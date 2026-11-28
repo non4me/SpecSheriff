@@ -50,7 +50,7 @@ test("@spec s-wyy7j3cmte47wag compares releases as semantic versions", () => {
   assert.ok(compareReleases("0.7.0", "0.7.1") < 0);
 });
 
-test("@spec s-wyy7j3cmte47wag writes the file of a recorded process, named with the process's ID, into specsheriff/viewer/ of the clone's git directory", () => {
+test("@spec s-wyy7j3cmte47wag records a process in a file named after the process's ID, in specsheriff/viewer/ in the clone's git directory", () => {
   const root = clone();
   const dir = recordsDir(root);
   assert.equal(dir.replaceAll("\\", "/"), join(root, ".git", "specsheriff", "viewer").replaceAll("\\", "/"));

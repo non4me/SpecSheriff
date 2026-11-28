@@ -37,7 +37,7 @@ const health = async (p: number) => {
   }
 };
 
-/** Ends the `sheriff view` process that serves the project, since the test's own shell, which is recorded for that process, outlives the test. */
+/** Ends the `sheriff view` process that serves the project, since the shell that runs the test, which is recorded as a process on whose behalf it runs, outlives the test. */
 function end(root: string): void {
   const server = readServer(recordsDir(root));
   if (server?.pid) {

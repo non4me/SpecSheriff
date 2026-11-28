@@ -3056,11 +3056,11 @@
               "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag writes its port, its process ID and its start time into the file `server`, and exits once no recorded process is running",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag compares releases as semantic versions",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag reads the process table, including the parent and the start time of each process",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records a process in a file named after the process's ID, in specsheriff/viewer/ in the clone's git directory",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records the outermost command-line shell among the ancestors where none of them is a harness, and, where none of them is a command-line shell, the process that ran sheriff view",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records the process of the harness that runs the session, found among the ancestors of the process that records it",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag refuses to record a process where the folder of the records cannot be written to, naming the folder",
-              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag sheriff view removes a file `server` that does not identify a running process, creates the file itself and starts the sheriff view process",
-              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag writes the file of a recorded process, named with the process's ID, into specsheriff/viewer/ of the clone's git directory"
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag sheriff view removes a file `server` that does not identify a running process, creates the file itself and starts the sheriff view process"
             ]
           }
         },
