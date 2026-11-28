@@ -438,7 +438,7 @@
           "kind": "TextRule",
           "title": "Project-wide settings",
           "status": "approved",
-          "text": "`sheriff.config.json` (§s-zefk589ykh37b8u) holds the project-wide settings of the SpecSheriff tools:\n- the glob patterns that match the files holding the system's code (§s-hheus6f395ynqvc) and those holding its tests;\n- for each check and each generator that the project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze): the rule that lists it, its name in that rule, the command that runs it, and the glob patterns that match the files holding its code and its tests (§s-utf4mbt7ref8g9c);\n- the entries that set the specification's approval status (§s-qzthyh7yqvfhsa2) and its `strict` flag (§s-q3pfzyaxvpr2zj2), and those that record which extensions of the guidelines (§s-mbmnsnxenmavu3z) the project has chosen (§s-9ttvcwpqkehm58g);\n- the command that runs the tests of the system's code and of the project's own checks and generators (§s-477gtdrkw34dzxw);\n- the project-wide settings of the reviewer (§s-xr5xxa9cxf2mq5u).\n\nThe SpecSheriff tools refuse a `sheriff.config.json` that is not valid JSON or does not conform to its schema (§s-zefk589ykh37b8u).\n\nTo find the SpecTags (§s-8xw4mgvpexyvw5q) that bind code and tests to their rules, the SpecSheriff tools read only the following files:\n- the files that match the glob patterns for code or for tests in `sheriff.config.json`;\n- the files into which `sheriff types` writes the types and the RuntimeChecks (§s-pvzms7d8kxb8dk2);\n- the bindings file (§s-trwczfskj5zmuft).\n\nA file that matches both a pattern for code and a pattern for tests is treated as a test.",
+          "text": "`sheriff.config.json` (§s-zefk589ykh37b8u) holds the project-wide settings of the SpecSheriff tools:\n- the glob patterns that match the files holding the system's code (§s-hheus6f395ynqvc) and those holding its tests;\n- for each check and each generator that the project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze): the rule that lists it, its name in that rule, the command that runs it, and the glob patterns that match the files holding its code and its tests (§s-utf4mbt7ref8g9c);\n- the entries that set the specification's approval status (§s-qzthyh7yqvfhsa2) and its `strict` flag (§s-q3pfzyaxvpr2zj2), and those that record which extensions of the guidelines (§s-mbmnsnxenmavu3z) the project has chosen (§s-9ttvcwpqkehm58g);\n- the command that runs the tests of the system's code and of the project's own checks and generators (§s-477gtdrkw34dzxw);\n- the project-wide settings of the reviewer (§s-xr5xxa9cxf2mq5u);\n- the key `viewerAutostart`, which says whether the agent's hook that runs when a session starts runs `sheriff view` (§s-8hp4kz9xthqc6u8), and whose default is `false`.\n\nThe SpecSheriff tools refuse a `sheriff.config.json` that is not valid JSON or does not conform to its schema (§s-zefk589ykh37b8u).\n\nTo find the SpecTags (§s-8xw4mgvpexyvw5q) that bind code and tests to their rules, the SpecSheriff tools read only the following files:\n- the files that match the glob patterns for code or for tests in `sheriff.config.json`;\n- the files into which `sheriff types` writes the types and the RuntimeChecks (§s-pvzms7d8kxb8dk2);\n- the bindings file (§s-trwczfskj5zmuft).\n\nA file that matches both a pattern for code and a pattern for tests is treated as a test.",
           "refs": [
             {
               "type": "implements",
@@ -498,7 +498,15 @@
             },
             {
               "type": "cites",
+              "to": "s-8hp4kz9xthqc6u8"
+            },
+            {
+              "type": "cites",
               "from": "s-282zba8mtxvxnm5"
+            },
+            {
+              "type": "cites",
+              "from": "s-8hp4kz9xthqc6u8"
             }
           ],
           "reason": "A setting kept in the repository is the same in every clone, so the SpecSheriff tools behave alike for everyone who works on the project.",
@@ -531,6 +539,7 @@
             ],
             "tests": [
               "skills/tools/test/unit/binding.test.ts::@spec s-tjsv2wv4j2cuapa reads a file of types as the system's code where the globs naming the code do not match it",
+              "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads the key viewerAutostart as false where the key is absent, and refuses a value that is neither true nor false",
               "skills/tools/test/unit/reindex.test.ts::@spec s-tjsv2wv4j2cuapa reads a file of RuntimeChecks that the stack lists as the system's code, even where the code's glob patterns do not match it"
             ]
           }
@@ -715,7 +724,7 @@
               "kind": "TextRule",
               "title": "The commands that `sheriff` accepts",
               "status": "approved",
-              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff guard`: checks an agent's edit before it is made, and refuses an edit that the SpecSheriff guidelines forbid (§s-4kd2pave7vm4hmd);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff approve`: records an owner's approval of a node, or the withdrawal of that approval (§s-v4qus7raqnwzneb);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3), for example the types and RuntimeChecks (§s-e877bnfa559tvk9) for the RecordTypes (§s-7vm323mhry2enx3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh).\n\n`sheriff` with no command prints the list of the commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of the commands;\n- exits with code 2.",
+              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff guard`: checks an agent's edit before it is made, and refuses an edit that the SpecSheriff guidelines forbid (§s-4kd2pave7vm4hmd);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff approve`: records an owner's approval of a node, or the withdrawal of that approval (§s-v4qus7raqnwzneb);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3), for example the types and RuntimeChecks (§s-e877bnfa559tvk9) for the RecordTypes (§s-7vm323mhry2enx3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh).\n\n`sheriff` with no command prints the list of the commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of the commands;\n- exits with code 2.",
               "refs": [
                 {
                   "type": "implements",
@@ -864,6 +873,10 @@
                 {
                   "type": "cites",
                   "to": "s-4s3aru64yudz4kh"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-wyy7j3cmte47wag"
                 },
                 {
                   "type": "cites",
@@ -1430,6 +1443,8 @@
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv archives a draft rule on the specification's approval status if the rule has ever been approved, deletes one that was never approved, and records no entry",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv leaves a rule on the specification's approval status unchanged where sheriff.config.json already holds an entry for that status",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv leaves unchanged a RecordType holding a field of type variant, a field whose values the domains add, or a field whose own list of values is empty, and names that RecordType and each such field of the three kinds",
+                  "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv names each extension that the project has not chosen and whose kinds of node or types of link the specification contains",
+                  "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv names no extension where the project has chosen every extension whose kinds of node and types of link the specification contains",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv names the folder specs/_viewer/ and goes on when its removal fails",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv removes every link of the type supersedes, which earlier releases wrote, and the schema then refuses one",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv removes from sheriff.config.json the setting by which an earlier release recognized the repository where the SpecSheriff guidelines are written, and keeps every other setting in its place",
@@ -2859,7 +2874,7 @@
           "kind": "TextRule",
           "title": "Serving the viewer",
           "status": "approved",
-          "text": "`sheriff view` serves a web page at `http://127.0.0.1:<port>/`, which can be opened only from the machine on which `sheriff view` runs. Where the project has chosen the Views extension (§s-qgg6sfawtmwvrbb, §s-9ttvcwpqkehm58g), the web page is the viewer of the specification (§s-rj7yxrktxywvxzj). Where the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm), the web page shows the diagram of the domains (§s-4azsb49pj6sech8). Where the project has chosen neither, `sheriff view` refuses to run, and the refusal names both extensions and `sheriff settings` (§s-chsfpkgpmfk4fft).\n\n`sheriff view` prints the web page's address. The port is the one that the option `--port` sets or, without that option, the first free port from 5278 to 5297. Where the port that `--port` sets is already in use when `sheriff view` starts, or where no port in that range is free, it refuses to run and names the port or the range.\n\n`sheriff view` reads the specification as `sheriff json` reads it (§s-w6gybeqn2ttydqx). It also reads the settings in `sheriff.config.json` (§s-tjsv2wv4j2cuapa), and the levels of the domains as the SpecSheriff tools read them (§s-t9j29hppag2nren). After each change to any file that it reads, it reads all of those files again, and each open web page is redrawn. A redrawn web page keeps open the box that the reader opened, keeps expanded the nodes that the reader expanded, keeps selected the node that the reader selected and keeps the display of drafts as the reader set it. Where `sheriff view` cannot read the specification, or where the settings, read again, show that the project has chosen neither the Views nor the Domains extension, the web page says so. It then keeps showing what `sheriff view` most recently read successfully.\n\nWithout `--detach`, `sheriff view` serves the web page until it is stopped. The options `--detach` and `--stop` work as follows:\n- `--detach` starts `sheriff view` in the background and prints the web page's address. Where a `sheriff view` process started by the same build of the SpecSheriff tools as the one that runs `--detach` already serves this project, `--detach` only prints that process's address. Where a `sheriff view` process started by another build serves the project, as happens after the plugin is updated, `--detach` stops that process and starts a new one.\n- `--stop` stops the `sheriff view` process that serves this project. Where no such process runs, `--stop` says so.\n\n`--detach` and `--stop` look for the `sheriff view` process that serves this project. They look for it on the port that `--port` sets or, without that option, on each port from 5278 to 5297.",
+          "text": "The `sheriff view` process serves a web page at `http://127.0.0.1:<port>/`, which can be opened only from the machine on which the process runs. Where the project has chosen the Views extension (§s-qgg6sfawtmwvrbb, §s-9ttvcwpqkehm58g), the web page is the viewer of the specification (§s-rj7yxrktxywvxzj). Where the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm), the web page shows the diagram of the domains (§s-4azsb49pj6sech8). Where the project has chosen neither, `sheriff view` refuses to run, and the refusal names both extensions and `sheriff settings` (§s-chsfpkgpmfk4fft).\n\n`sheriff view` does the following:\n- it records the process on whose behalf it runs (§s-wyy7j3cmte47wag);\n- where the file `server` (§s-wyy7j3cmte47wag) identifies a running `sheriff view` process, it reads that process's port from the file;\n- otherwise, it starts a `sheriff view` process in the background, on the port that the option `--port` sets or, without that option, on the first free port from 5278 to 5297;\n- it prints the web page's address and exits.\n\nWhere the port that `--port` sets is in use, or where no port from 5278 to 5297 is free, `sheriff view` refuses to start the process and names the port or the range.\n\nThe `sheriff view` process reads the specification as `sheriff json` reads it (§s-w6gybeqn2ttydqx). It also reads the settings in `sheriff.config.json` (§s-tjsv2wv4j2cuapa), and the levels of the domains as the SpecSheriff tools read them (§s-t9j29hppag2nren). After each change to any file that it reads, it reads all of those files again, and each open web page is redrawn. A redrawn web page keeps the following as the reader left them:\n- the box (§s-exgg4vm4ds7t9jg) that the reader opened;\n- the nodes that the reader expanded;\n- the node that the reader selected;\n- the display of drafts.\n\nWhere the `sheriff view` process cannot read the specification, or where the settings, read again, show that the project has chosen neither the Views nor the Domains extension, the web page says so. It then keeps showing what the process most recently read successfully.\n\nWhere `viewerAutostart` in the project-wide settings (§s-tjsv2wv4j2cuapa) is `false`, `sheriff view` prints a notice after the web page's address: setting `viewerAutostart` to `true` makes the agent's hook start `sheriff view` whenever a session starts (§s-8hp4kz9xthqc6u8).",
           "refs": [
             {
               "type": "implements",
@@ -2899,16 +2914,36 @@
             },
             {
               "type": "cites",
+              "to": "s-wyy7j3cmte47wag"
+            },
+            {
+              "type": "cites",
+              "to": "s-8hp4kz9xthqc6u8"
+            },
+            {
+              "type": "cites",
+              "to": "s-exgg4vm4ds7t9jg"
+            },
+            {
+              "type": "cites",
               "from": "s-f5rz6b7dhxejjts"
             },
             {
               "type": "cites",
+              "from": "s-wyy7j3cmte47wag"
+            },
+            {
+              "type": "cites",
               "from": "s-exgg4vm4ds7t9jg"
+            },
+            {
+              "type": "cites",
+              "from": "s-8hp4kz9xthqc6u8"
             }
           ],
           "reason": "A person who reviews the specification while an agent changes it needs to see each change as soon as it is made, on the machine where the work is done and in the specification as the other commands of the SpecSheriff tools read it.",
           "examples": [
-            "In a project that has chosen the Views extension, the owner runs `sheriff view --detach`, which prints `http://127.0.0.1:5278/`. An agent then changes the title of a rule, and the open web page shows the new title with the same node still selected. After an update of the plugin, `sheriff view --detach` stops the earlier `sheriff view` process and starts one from the new release. The most likely mistake is to keep the earlier process because it still responds. That process shows the specification as the earlier release draws it."
+            "In a project that has chosen the Views extension, a developer asks the agent to show the specification. The agent runs `sheriff view`, which prints `http://127.0.0.1:5278/` and a notice that `sheriff view` can be made to start whenever a session starts. The agent then changes the title of a rule, and the open web page shows the new title with the same node still selected. The most likely mistake is to start a second `sheriff view` process for a project that one already serves. The second process occupies another port, and the open web page stays connected to the first process."
           ],
           "meta": {
             "decisions": [
@@ -2923,14 +2958,25 @@
                 "problem": "Whether the owner agrees to the group of rules on the viewer of the specification, shown on one page with each node in full.",
                 "ruling": "The owner agreed to the group (\"A\", in answer to \"Do you agree to the group and to the proposal for the list of commands, and which option do you choose for the folder, A or B?\").",
                 "type": "textual"
+              },
+              {
+                "date": "2026-11-28",
+                "problem": "Whether the `sheriff view` process can be stopped by a request, which any web page open in a browser on the same machine can also send, and how the viewer is started.",
+                "ruling": "The owner ruled that the viewer is never stopped by a person or a command: `--stop`, the request to stop and the replacement of a running process by `--detach` are removed (\"нужно вообще убрать остановку\"). `sheriff view` is started in three ways: by the agent at the user's request, by a person in a terminal, and at the start of a session where the settings turn that on (\"должно быть несколько возможностей запускать сервер\"). The notice that `sheriff view` can be made to start with each session is printed only when it is started.",
+                "type": "textual"
+              },
+              {
+                "date": "2026-11-28",
+                "problem": "Whether the owner agrees to the group of rules on how `sheriff view` is started and how long its process runs, shown on one page with each node in full.",
+                "ruling": "The owner agreed to the group (\"ок\", in answer to \"Do you agree to the group?\").",
+                "type": "textual"
               }
             ],
             "tests": [
-              "skills/tools/test/e2e/view.test.ts::@spec s-282zba8mtxvxnm5 sheriff view --detach starts the viewer in the background and prints its address, and a second --detach starts no second one",
-              "skills/tools/test/e2e/view.test.ts::@spec s-282zba8mtxvxnm5 sheriff view --detach stops a viewer of the project that another build of the SpecSheriff tools started, and starts a new one",
-              "skills/tools/test/e2e/view.test.ts::@spec s-282zba8mtxvxnm5 sheriff view --stop stops the sheriff view process that serves the project and, where there is none, says that there is none",
-              "skills/tools/test/e2e/view.test.ts::@spec s-282zba8mtxvxnm5 sheriff view refuses to run on the port that --port sets if the viewer of another project already serves on it, naming the port",
+              "skills/tools/test/e2e/view.test.ts::@spec s-282zba8mtxvxnm5 sheriff view prints no notice where viewerAutostart is true",
               "skills/tools/test/e2e/view.test.ts::@spec s-282zba8mtxvxnm5 sheriff view refuses to run where the project has chosen neither the Views nor the Domains extension, naming both extensions and sheriff settings",
+              "skills/tools/test/e2e/view.test.ts::@spec s-282zba8mtxvxnm5 sheriff view refuses to start the process where the port that --port sets is in use, naming the port",
+              "skills/tools/test/e2e/view.test.ts::@spec s-282zba8mtxvxnm5 sheriff view starts the sheriff view process in the background, prints its address and the notice, and a second sheriff view starts no second process",
               "skills/tools/test/unit/view-server.test.ts::@spec s-282zba8mtxvxnm5 answers a health-check request with the project's root and the identifier of the build of the SpecSheriff tools",
               "skills/tools/test/unit/view-server.test.ts::@spec s-282zba8mtxvxnm5 answers only requests addressed to the machine on which it runs",
               "skills/tools/test/unit/view-server.test.ts::@spec s-282zba8mtxvxnm5 only reads files: the working tree is unchanged after the web page has been served",
@@ -2938,17 +2984,90 @@
               "skills/tools/test/unit/view-server.test.ts::@spec s-282zba8mtxvxnm5 refuses to run where no port in its range is free, naming the range",
               "skills/tools/test/unit/view-server.test.ts::@spec s-282zba8mtxvxnm5 reports that it cannot read the specification, and keeps what it last read successfully",
               "skills/tools/test/unit/view-server.test.ts::@spec s-282zba8mtxvxnm5 reports that the settings, read again, show that the project has chosen neither the Views nor the Domains extension",
-              "skills/tools/test/unit/view-server.test.ts::@spec s-282zba8mtxvxnm5 stops serving when asked to stop",
               "skills/tools/test/unit/view-server.test.ts::@spec s-282zba8mtxvxnm5 takes the first free port in its range, and refuses to run on the port that `--port` sets where that port is in use",
               "skills/tools/test/unit/view.test.ts::@spec s-282zba8mtxvxnm5 reads the specification as `sheriff json` reads it: an extension that the project receives from the plugin but has not chosen is left out",
               "skills/tools/test/unit/view.test.ts::@spec s-282zba8mtxvxnm5 refuses to run where the project has chosen neither the Views nor the Domains extension, with a refusal that names both extensions and `sheriff settings`",
               "skills/tools/test/unit/view.test.ts::@spec s-282zba8mtxvxnm5 returns no diagram of the domains where the project has chosen the Views extension and not the Domains extension",
-              "skills/tools/test/unit/view.test.ts::@spec s-282zba8mtxvxnm5 returns only the diagram of the domains where the project has chosen the Domains extension and not the Views extension"
+              "skills/tools/test/unit/view.test.ts::@spec s-282zba8mtxvxnm5 returns only the diagram of the domains where the project has chosen the Domains extension and not the Views extension",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-282zba8mtxvxnm5 sheriff view refuses to start the process on a port in use, naming the port",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-282zba8mtxvxnm5 sheriff view takes the port of the running sheriff view process that the file `server` identifies, and starts no other process"
             ]
           }
         },
         {
           "location": "_guidelines/tools/9",
+          "sid": "s-wyy7j3cmte47wag",
+          "kind": "TextRule",
+          "title": "How long the `sheriff view` process runs",
+          "status": "approved",
+          "text": "The `sheriff view` process (§s-282zba8mtxvxnm5) keeps running as long as at least one of the processes recorded for it is running.\n\nA process is recorded for the `sheriff view` process by the command `sheriff view` (§s-282zba8mtxvxnm5) and by the agent's hooks (§s-8hp4kz9xthqc6u8). For a session of Claude Code or Codex CLI, the recorded process is that of the harness that runs the session (§s-st6td4mua9uqt9z), found among the ancestors of the process that records it. Where no such harness is among those ancestors, the recorded process is the outermost command-line shell among them, such as the shell of a terminal. Where no command-line shell is among them either, the recorded process is the one that ran `sheriff view`.\n\nThe file of a recorded process is in the folder `specsheriff/viewer/` of the clone's git directory, and its name is the ID of that process. It contains the time at which that process started, the release of the SpecSheriff tools that wrote the file, and the path to their `dist/cli.js`. A file whose process ID now belongs to a process that started at a different time is treated as the file of a process that is no longer running. Where `sheriff view` cannot write to that folder, it refuses to run and names the folder.\n\nThe file `server` in the same folder holds the port, the process ID and the start time of the `sheriff view` process that serves the project. `sheriff view` starts that process only after it has itself created the file `server`. Before that, it removes a file `server` that identifies no running process. So at most one `sheriff view` process serves the project.\n\nEvery 30 seconds, the `sheriff view` process removes the file of each recorded process that is no longer running. Where no such file is left, the process removes the file `server` and exits.\n\nWhere the file of a recorded process was written by a release of the SpecSheriff tools that is later than the one that started the `sheriff view` process, with releases compared as semantic versions, the process hands over to the `sheriff view` process of the latest such release at its next 30-second check:\n- it stops serving;\n- it starts the `sheriff view` process of that release on the port that it has served and records that process in the file `server`;\n- it exits.\n\nWhere that release's `dist/cli.js` no longer exists, no hand-over takes place, and the file then counts only as the record of its process.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-rj7yxrktxywvxzj"
+            },
+            {
+              "type": "cites",
+              "to": "s-282zba8mtxvxnm5"
+            },
+            {
+              "type": "cites",
+              "to": "s-8hp4kz9xthqc6u8"
+            },
+            {
+              "type": "cites",
+              "to": "s-st6td4mua9uqt9z"
+            },
+            {
+              "type": "cites",
+              "from": "s-f5rz6b7dhxejjts"
+            },
+            {
+              "type": "cites",
+              "from": "s-282zba8mtxvxnm5"
+            },
+            {
+              "type": "cites",
+              "from": "s-8hp4kz9xthqc6u8"
+            }
+          ],
+          "reason": "A `sheriff view` process that a person has to stop is either left running after the work that needed it or stopped while a session still uses it. A request to stop it could also come from any web page open in a browser on the machine. So only the sessions and terminals that use it keep it running, through files that no web page can write to.",
+          "examples": [
+            "Two sessions of Claude Code work on one project, and the first of them started `sheriff view`. When the first session ends, the second is still running, so the `sheriff view` process keeps serving. Within 30 seconds of the end of the second session, the process exits. The most likely mistake is to record the shell in which the agent ran `sheriff view`. That shell exits immediately, and the `sheriff view` process exits within 30 seconds of it."
+          ],
+          "meta": {
+            "decisions": [
+              {
+                "date": "2026-11-28",
+                "problem": "When the `sheriff view` process should stop, now that no person or command stops it.",
+                "ruling": "The owner accepted the rule that the `sheriff view` process runs while at least one process recorded for it, the process of an agent's session or of a terminal, is running, and stops within about 30 seconds after the last of them ends; pings from the sessions and open web pages do not count (\"да, принимаем\"). Earlier in the same discussion, the owner had proposed that a session tell the `sheriff view` process the version of its tools, so that the process of a later version replaces the running one; the rule keeps that.",
+                "type": "textual"
+              },
+              {
+                "date": "2026-11-28",
+                "problem": "Whether the owner agrees to the group of rules on how `sheriff view` is started and how long its process runs, shown on one page with each node in full.",
+                "ruling": "The owner agreed to the group (\"ок\", in answer to \"Do you agree to the group?\").",
+                "type": "textual"
+              }
+            ],
+            "tests": [
+              "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag does not hand over to a release whose dist/cli.js no longer exists, and counts its file only as the record of its process",
+              "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag hands over to the sheriff view process of a later release, on the port that it served",
+              "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag keeps running while at least one recorded process is running, and removes the file of each recorded process that no longer runs",
+              "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag treats a file whose process ID belongs to a process that started at a different time as that of a process that no longer runs",
+              "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag writes its port, its process ID and its start time into the file `server`, and exits once no recorded process is running",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag compares releases as semantic versions",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag reads the process table, including the parent and the start time of each process",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records a process in a file named after the process's ID, in specsheriff/viewer/ in the clone's git directory",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records the outermost command-line shell among the ancestors where none of them is a harness, and, where none of them is a command-line shell, the process that ran sheriff view",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records the process of the harness that runs the session, found among the ancestors of the process that records it",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag refuses to record a process where the folder of the records cannot be written to, naming the folder",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag sheriff view removes a file `server` that does not identify a running process, creates the file itself and starts the sheriff view process"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/10",
           "sid": "s-exgg4vm4ds7t9jg",
           "kind": "TextRule",
           "title": "The top of the web page that `sheriff view` serves",
@@ -3013,6 +3132,10 @@
             },
             {
               "type": "cites",
+              "from": "s-282zba8mtxvxnm5"
+            },
+            {
+              "type": "cites",
               "from": "s-4s3aru64yudz4kh"
             }
           ],
@@ -3037,7 +3160,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/10",
+          "location": "_guidelines/tools/11",
           "sid": "s-4s3aru64yudz4kh",
           "kind": "TextRule",
           "title": "The nodes drawn on the web page that `sheriff view` serves",
@@ -3118,7 +3241,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/11",
+          "location": "_guidelines/tools/12",
           "sid": "s-k4nqjr96ux7a5m7",
           "kind": "TextRule",
           "title": "How a node is written in Markdown",
@@ -3245,7 +3368,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/12",
+          "location": "_guidelines/tools/13",
           "sid": "s-e3495enbc5h75c3",
           "kind": "TextRule",
           "title": "Writing the human-readable export",
@@ -3327,7 +3450,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/13",
+          "location": "_guidelines/tools/14",
           "sid": "s-2dhbqy43tcm6qj2",
           "kind": "TextRule",
           "title": "Printing one node",
@@ -3397,12 +3520,12 @@
           }
         },
         {
-          "location": "_guidelines/tools/14",
+          "location": "_guidelines/tools/15",
           "sid": "s-477gtdrkw34dzxw",
           "kind": "TextRule",
           "title": "The hooks",
           "status": "approved",
-          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54), and each of which runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p):\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs), and runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) and which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x):\n  - when a session starts, a hook that turns the git hooks on (§s-jgcveum8dwdnyzr), updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps, names each hook that holds what an earlier release of `sheriff init` wrote (§s-4mej6ccn7xu3d3p), and has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n  - before an edit made with the file-editing tools, a hook that runs `sheriff guard` (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that writes what is generated from the nodes and runs the checks (§s-hcmpjmwtgfwzncu).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history.\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so.",
+          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54), and each of which runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p):\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs), and runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) and which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - names each hook that holds what an earlier release of `sheriff init` wrote (§s-4mej6ccn7xu3d3p);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools, a hook that runs `sheriff guard` (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that writes what is generated from the nodes, runs the checks (§s-hcmpjmwtgfwzncu) and records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history.\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so.",
           "refs": [
             {
               "type": "implements",
@@ -3506,6 +3629,10 @@
             },
             {
               "type": "cites",
+              "to": "s-8hp4kz9xthqc6u8"
+            },
+            {
+              "type": "cites",
               "from": "s-tjsv2wv4j2cuapa"
             },
             {
@@ -3519,6 +3646,10 @@
             {
               "type": "cites",
               "from": "s-p29yawkkkgk7kxb"
+            },
+            {
+              "type": "cites",
+              "from": "s-8hp4kz9xthqc6u8"
             },
             {
               "type": "cites",
@@ -3561,7 +3692,7 @@
               "from": "s-n76wt2bkqdmh78x"
             }
           ],
-          "reason": "A check reads the commit being made, because judging anything else would pass or refuse what is not being committed. The hooks that the repository keeps and those that the plugin for Claude Code declares run each check at the moment set for it in every clone, whoever makes the change (§s-epaw9sgyaajzn8g).",
+          "reason": "The hooks that the repository keeps and those that the plugin for Claude Code declares run each check at the moment set for it in every clone, whoever makes the change (§s-epaw9sgyaajzn8g). A check reads the commit being made, because judging anything else would pass or refuse what is not being committed.",
           "examples": [
             "A developer stages a change to rule R and leaves a second change to R unstaged. On the commit, `sheriff validate` reads R as it is staged. The most likely mistake is to run the checks on the working tree, so that they judge the second change, which the commit does not hold."
           ],
@@ -3684,7 +3815,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/15",
+          "location": "_guidelines/tools/16",
           "sid": "s-npnmwyt6s3gypwe",
           "kind": "TextRule",
           "title": "The pre-commit hook",
@@ -3827,7 +3958,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/16",
+          "location": "_guidelines/tools/17",
           "sid": "s-8a5eyy5n5hnsgrs",
           "kind": "TextRule",
           "title": "The working tree compared with what a push sends",
@@ -3873,7 +4004,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/17",
+          "location": "_guidelines/tools/18",
           "sid": "s-jgcveum8dwdnyzr",
           "kind": "TextRule",
           "title": "Turning the git hooks on when a session starts",
@@ -3935,7 +4066,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/18",
+          "location": "_guidelines/tools/19",
           "sid": "s-p29yawkkkgk7kxb",
           "kind": "TextRule",
           "title": "The settings of each runner when a session starts",
@@ -4006,7 +4137,82 @@
           }
         },
         {
-          "location": "_guidelines/tools/19",
+          "location": "_guidelines/tools/20",
+          "sid": "s-8hp4kz9xthqc6u8",
+          "kind": "TextRule",
+          "title": "`sheriff view` and the agent's sessions",
+          "status": "approved",
+          "text": "In a project that has chosen the Views or the Domains extension, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) does the following:\n- where `viewerAutostart` in the project-wide settings (§s-tjsv2wv4j2cuapa) is `true`, it runs `sheriff view` (§s-282zba8mtxvxnm5) and gives the agent the address of the web page that `sheriff view` serves, or the refusal message that `sheriff view` printed;\n- otherwise, where the file `server` (§s-wyy7j3cmte47wag) identifies a running `sheriff view` process, it adds the process of the session's harness to the processes recorded for that `sheriff view` process (§s-wyy7j3cmte47wag).\n\nThe agent's hook that runs after an edit or a shell command (§s-hcmpjmwtgfwzncu) records the process of the session's harness in the same way as the hook that runs when a session starts, whenever the file `server` identifies a running `sheriff view` process, including a run in which the hook runs none of the SpecSheriff tools.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-rj7yxrktxywvxzj"
+            },
+            {
+              "type": "cites",
+              "to": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "to": "s-tjsv2wv4j2cuapa"
+            },
+            {
+              "type": "cites",
+              "to": "s-282zba8mtxvxnm5"
+            },
+            {
+              "type": "cites",
+              "to": "s-wyy7j3cmte47wag"
+            },
+            {
+              "type": "cites",
+              "to": "s-hcmpjmwtgfwzncu"
+            },
+            {
+              "type": "cites",
+              "from": "s-tjsv2wv4j2cuapa"
+            },
+            {
+              "type": "cites",
+              "from": "s-282zba8mtxvxnm5"
+            },
+            {
+              "type": "cites",
+              "from": "s-wyy7j3cmte47wag"
+            },
+            {
+              "type": "cites",
+              "from": "s-477gtdrkw34dzxw"
+            }
+          ],
+          "reason": "The web page that `sheriff view` serves is for whoever works on the project with an agent, so the `sheriff view` process keeps running for every session of the agent, not only for the session or terminal that started it.",
+          "examples": [
+            "Session A starts `sheriff view` at the user's request. Session B, which began earlier, is recorded after its next shell command. When session A ends, the `sheriff view` process keeps serving session B. The most likely mistake is to record a session only when it starts. The `sheriff view` process would then exit when session A ends, while session B still uses it."
+          ],
+          "meta": {
+            "decisions": [
+              {
+                "date": "2026-11-28",
+                "problem": "Whether the viewer starts when a session starts, and who decides it.",
+                "ruling": "The owner ruled that the viewer starts when a session starts only where a setting in `sheriff.config.json` turns that on (\"в sheriff.config.json\"); the setting is off by default (\"Б\"), and any participant may change it, as an ordinary setting (\"ок\").",
+                "type": "textual"
+              },
+              {
+                "date": "2026-11-28",
+                "problem": "Whether the owner agrees to the group of rules on how `sheriff view` is started and how long its process runs, shown on one page with each node in full.",
+                "ruling": "The owner agreed to the group (\"ок\", in answer to \"Do you agree to the group?\").",
+                "type": "textual"
+              }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness where the file `server` names a running sheriff view process, regardless of what the checks that it runs afterwards find",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 where viewerAutostart is not true, the agent's hook that runs when a session starts starts no sheriff view process",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true, the agent's hook that runs when a session starts runs sheriff view and gives the agent the web page's address"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/21",
           "sid": "s-hcmpjmwtgfwzncu",
           "kind": "TextRule",
           "title": "The agent's hook after an edit",
@@ -4095,6 +4301,10 @@
             },
             {
               "type": "cites",
+              "from": "s-8hp4kz9xthqc6u8"
+            },
+            {
+              "type": "cites",
               "from": "s-st6td4mua9uqt9z"
             },
             {
@@ -4144,7 +4354,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/20",
+          "location": "_guidelines/tools/22",
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
@@ -4204,7 +4414,7 @@
           },
           "children": [
             {
-              "location": "_guidelines/tools/20.1",
+              "location": "_guidelines/tools/22.1",
               "sid": "s-6uqu6vn5fnp7fwb",
               "kind": "section",
               "title": "Checks run by `sheriff validate`",
@@ -4222,7 +4432,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/20.1.1",
+                  "location": "_guidelines/tools/22.1.1",
                   "sid": "s-7zqsstgnuc772ba",
                   "kind": "TextRule",
                   "title": "A key written more than once in one object",
@@ -4288,7 +4498,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.2",
+                  "location": "_guidelines/tools/22.1.2",
                   "sid": "s-xzcw3hv4hmxz7h7",
                   "kind": "TextRule",
                   "title": "How the schema of the specification is composed",
@@ -4420,7 +4630,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.3",
+                  "location": "_guidelines/tools/22.1.3",
                   "sid": "s-mhsb6fjsq5xn6c9",
                   "kind": "TextRule",
                   "title": "The chosen extensions and the installed plugin",
@@ -4479,7 +4689,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.4",
+                  "location": "_guidelines/tools/22.1.4",
                   "sid": "s-ynqb8zt3fy28asp",
                   "kind": "TextRule",
                   "title": "Validation against the schema before a command works on the files",
@@ -4536,7 +4746,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.5",
+                  "location": "_guidelines/tools/22.1.5",
                   "sid": "s-vke5hakwf3uyrjs",
                   "kind": "TextRule",
                   "title": "Duplicate sids, terms and names of RecordTypes",
@@ -4597,7 +4807,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.6",
+                  "location": "_guidelines/tools/22.1.6",
                   "sid": "s-yauyedny2yzvs4c",
                   "kind": "TextRule",
                   "title": "Term nodes outside the contracts section",
@@ -4660,7 +4870,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.7",
+                  "location": "_guidelines/tools/22.1.7",
                   "sid": "s-76becsjwmasc2r2",
                   "kind": "TextRule",
                   "title": "Terms defined in a domain",
@@ -4728,7 +4938,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.8",
+                  "location": "_guidelines/tools/22.1.8",
                   "sid": "s-stxmhq3hgfndvn6",
                   "kind": "TextRule",
                   "title": "A location that differs from the computed one",
@@ -4783,7 +4993,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.9",
+                  "location": "_guidelines/tools/22.1.9",
                   "sid": "s-ygg5kpcxgzq3m7w",
                   "kind": "TextRule",
                   "title": "How a node's location is computed",
@@ -4892,7 +5102,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.10",
+                  "location": "_guidelines/tools/22.1.10",
                   "sid": "s-95w92rnjuv3sst8",
                   "kind": "TextRule",
                   "title": "An approved node with no approval in force",
@@ -4964,7 +5174,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.11",
+                  "location": "_guidelines/tools/22.1.11",
                   "sid": "s-75ue25v6r23jkk8",
                   "kind": "TextRule",
                   "title": "Who an added approval names",
@@ -5028,7 +5238,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.12",
+                  "location": "_guidelines/tools/22.1.12",
                   "sid": "s-j4webte36gkraju",
                   "kind": "TextRule",
                   "title": "A removed node and the archive",
@@ -5091,12 +5301,13 @@
                     ],
                     "tests": [
                       "skills/tools/test/unit/validate.test.ts::@spec s-j4webte36gkraju deletes a section outright, an approval given for it under an earlier release aside, and refuses one standing in the archive",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-j4webte36gkraju matches a removed node and the parent's archive whose kind an earlier release wrote under its earlier name, as sheriff reindex rewrites that name",
                       "skills/tools/test/unit/validate.test.ts::@spec s-j4webte36gkraju refuses a removed node that was ever approved and has no entry in the archive, matched by location, kind and wording, and refuses an entry that no removal calls for"
                     ]
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.13",
+                  "location": "_guidelines/tools/22.1.13",
                   "sid": "s-hw84ynkvhgzcnpr",
                   "kind": "TextRule",
                   "title": "Validation of a file of the archive",
@@ -5144,7 +5355,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.14",
+                  "location": "_guidelines/tools/22.1.14",
                   "sid": "s-c4rn9fj4czk768b",
                   "kind": "TextRule",
                   "title": "The target of a link",
@@ -5192,7 +5403,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.15",
+                  "location": "_guidelines/tools/22.1.15",
                   "sid": "s-qzyacnqwvaeaps4",
                   "kind": "TextRule",
                   "title": "Citations and the links that match them",
@@ -5258,7 +5469,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.16",
+                  "location": "_guidelines/tools/22.1.16",
                   "sid": "s-pvnnr844f3y964m",
                   "kind": "TextRule",
                   "title": "Link types reserved for terms",
@@ -5320,7 +5531,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.17",
+                  "location": "_guidelines/tools/22.1.17",
                   "sid": "s-68zhvb5vfprznmd",
                   "kind": "TextRule",
                   "title": "The bounds of a range in a ratio",
@@ -5363,7 +5574,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.18",
+                  "location": "_guidelines/tools/22.1.18",
                   "sid": "s-agc6fb3vx46pc23",
                   "kind": "TextRule",
                   "title": "Values built from other nodes",
@@ -5465,7 +5676,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.19",
+                  "location": "_guidelines/tools/22.1.19",
                   "sid": "s-8esbyvaj2yx5eqf",
                   "kind": "TextRule",
                   "title": "One header for each domain",
@@ -5513,7 +5724,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.20",
+                  "location": "_guidelines/tools/22.1.20",
                   "sid": "s-e2vdhfsndy5stq9",
                   "kind": "TextRule",
                   "title": "A run of words in capitals",
@@ -5572,7 +5783,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.21",
+                  "location": "_guidelines/tools/22.1.21",
                   "sid": "s-zhen42p6mnaxu7w",
                   "kind": "TextRule",
                   "title": "A section with a rule in it",
@@ -5642,7 +5853,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.22",
+                  "location": "_guidelines/tools/22.1.22",
                   "sid": "s-qvgzubkrafadqgf",
                   "kind": "TextRule",
                   "title": "`exempts` links",
@@ -5726,7 +5937,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.23",
+                  "location": "_guidelines/tools/22.1.23",
                   "sid": "s-p3n666zfjdrrw6a",
                   "kind": "TextRule",
                   "title": "`consumes` links",
@@ -5785,7 +5996,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.24",
+                  "location": "_guidelines/tools/22.1.24",
                   "sid": "s-75r4pg4wdqu3gw5",
                   "kind": "TextRule",
                   "title": "A link from the SpecSheriff guidelines to an extension of the guidelines",
@@ -5836,7 +6047,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.25",
+                  "location": "_guidelines/tools/22.1.25",
                   "sid": "s-vuujweu57sxsa58",
                   "kind": "TextRule",
                   "title": "Domains that use one another in a cycle",
@@ -5886,7 +6097,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.26",
+                  "location": "_guidelines/tools/22.1.26",
                   "sid": "s-ezq8csd433vj6fj",
                   "kind": "TextRule",
                   "title": "A RecordType that refers to a RecordType outside its part of the system",
@@ -5974,7 +6185,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.27",
+                  "location": "_guidelines/tools/22.1.27",
                   "sid": "s-yhe32vrbygjyd66",
                   "kind": "TextRule",
                   "title": "What a `$ref` within a RecordType names",
@@ -6018,7 +6229,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.28",
+                  "location": "_guidelines/tools/22.1.28",
                   "sid": "s-uxmkwbnpgtjzkgv",
                   "kind": "TextRule",
                   "title": "The level in a domain's header",
@@ -6082,7 +6293,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.29",
+                  "location": "_guidelines/tools/22.1.29",
                   "sid": "s-c2r9jndrjbtbsv6",
                   "kind": "TextRule",
                   "title": "What a RecordType variant must agree with",
@@ -6237,7 +6448,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.30",
+                  "location": "_guidelines/tools/22.1.30",
                   "sid": "s-qg2yqec2cgmcg2w",
                   "kind": "TextRule",
                   "title": "`\"type\": \"object\"` in a RecordType's `schema`",
@@ -6292,7 +6503,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.31",
+                  "location": "_guidelines/tools/22.1.31",
                   "sid": "s-3anv9qcmx8pwp2w",
                   "kind": "TextRule",
                   "title": "An identifier followed to its end",
@@ -6388,7 +6599,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.32",
+                  "location": "_guidelines/tools/22.1.32",
                   "sid": "s-5nf87c3e3jg9v7c",
                   "kind": "TextRule",
                   "title": "Where the values of a field with `enum` are collected from",
@@ -6526,7 +6737,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.33",
+                  "location": "_guidelines/tools/22.1.33",
                   "sid": "s-dk3zfkbhc3v6xbp",
                   "kind": "TextRule",
                   "title": "Fields with `enum` that `sheriff validate` accepts",
@@ -6602,7 +6813,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.34",
+                  "location": "_guidelines/tools/22.1.34",
                   "sid": "s-j4t9vusnsajmqdw",
                   "kind": "TextRule",
                   "title": "The meta-schema of a RecordType's `schema`",
@@ -6653,7 +6864,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.35",
+                  "location": "_guidelines/tools/22.1.35",
                   "sid": "s-cdachayybfvg4na",
                   "kind": "TextRule",
                   "title": "An object in a list",
@@ -6714,7 +6925,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.36",
+                  "location": "_guidelines/tools/22.1.36",
                   "sid": "s-6bmnsbskg6en4nf",
                   "kind": "TextRule",
                   "title": "Copies of the files that the SpecSheriff plugin delivers",
@@ -6757,7 +6968,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.37",
+                  "location": "_guidelines/tools/22.1.37",
                   "sid": "s-yprj7d6tnvauggr",
                   "kind": "TextRule",
                   "title": "`implements` and `refines` links in the appendices and in a project's own guidelines",
@@ -6854,7 +7065,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.38",
+                  "location": "_guidelines/tools/22.1.38",
                   "sid": "s-gvafe6bnstwab8b",
                   "kind": "TextRule",
                   "title": "Files of the technical appendix named after the domains",
@@ -6911,7 +7122,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.39",
+                  "location": "_guidelines/tools/22.1.39",
                   "sid": "s-g7auhqvzzbkw644",
                   "kind": "TextRule",
                   "title": "Sections of the technical appendix matched to the base specification",
@@ -6975,7 +7186,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.1.40",
+                  "location": "_guidelines/tools/22.1.40",
                   "sid": "s-7pk89t8z6wymmj9",
                   "kind": "TextRule",
                   "title": "How a project's own check is run",
@@ -7100,7 +7311,7 @@
               ]
             },
             {
-              "location": "_guidelines/tools/20.2",
+              "location": "_guidelines/tools/22.2",
               "sid": "s-p34692nwceaxq2p",
               "kind": "section",
               "title": "Checks run by `sheriff binding`",
@@ -7118,7 +7329,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/20.2.1",
+                  "location": "_guidelines/tools/22.2.1",
                   "sid": "s-2x58az67bm6cxq2",
                   "kind": "TextRule",
                   "title": "What a commit adds, changes and removes in the code and the tests",
@@ -7270,7 +7481,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.2",
+                  "location": "_guidelines/tools/22.2.2",
                   "sid": "s-u6mj5yv8ngnz79v",
                   "kind": "TextRule",
                   "title": "How two versions of code are compared",
@@ -7342,7 +7553,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.3",
+                  "location": "_guidelines/tools/22.2.3",
                   "sid": "s-9rtrj24myzjvshu",
                   "kind": "TextRule",
                   "title": "SpecTags on the system's code other than tests",
@@ -7453,7 +7664,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.4",
+                  "location": "_guidelines/tools/22.2.4",
                   "sid": "s-36x8amvunmv2kp5",
                   "kind": "TextRule",
                   "title": "A SpecTag that names no node",
@@ -7505,7 +7716,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.5",
+                  "location": "_guidelines/tools/22.2.5",
                   "sid": "s-3xx2eukc8gtd2tx",
                   "kind": "TextRule",
                   "title": "Code and tests outside the commit that no SpecTag binds",
@@ -7610,7 +7821,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.6",
+                  "location": "_guidelines/tools/22.2.6",
                   "sid": "s-w93jfnqynfa47pf",
                   "kind": "TextRule",
                   "title": "The code and the tests of a draft rule",
@@ -7667,7 +7878,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.7",
+                  "location": "_guidelines/tools/22.2.7",
                   "sid": "s-j9r8z4xdrfkfs47",
                   "kind": "TextRule",
                   "title": "Entries that only an owner of the specification records",
@@ -7765,7 +7976,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.8",
+                  "location": "_guidelines/tools/22.2.8",
                   "sid": "s-utf4mbt7ref8g9c",
                   "kind": "TextRule",
                   "title": "The SpecTags the tests carry",
@@ -7892,7 +8103,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.9",
+                  "location": "_guidelines/tools/22.2.9",
                   "sid": "s-8wp7xm7g3u8gscq",
                   "kind": "TextRule",
                   "title": "A test for each rule whose code a commit changes",
@@ -7959,7 +8170,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.10",
+                  "location": "_guidelines/tools/22.2.10",
                   "sid": "s-t383grkn3q68dpf",
                   "kind": "TextRule",
                   "title": "A node's `meta.code` and `meta.tests`",
@@ -8034,7 +8245,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.11",
+                  "location": "_guidelines/tools/22.2.11",
                   "sid": "s-5hb9k2e34dgn284",
                   "kind": "TextRule",
                   "title": "A list and its declaration",
@@ -8103,7 +8314,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.12",
+                  "location": "_guidelines/tools/22.2.12",
                   "sid": "s-czxaqvaesmu3gru",
                   "kind": "TextRule",
                   "title": "The list of a project's own kinds of node",
@@ -8162,7 +8373,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.13",
+                  "location": "_guidelines/tools/22.2.13",
                   "sid": "s-nh8b2hjvzasdxmd",
                   "kind": "TextRule",
                   "title": "A node's location outside the specification",
@@ -8246,7 +8457,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.14",
+                  "location": "_guidelines/tools/22.2.14",
                   "sid": "s-dbk2vyeg8z5jxna",
                   "kind": "TextRule",
                   "title": "Generated copies checked against their nodes",
@@ -8404,7 +8615,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.2.15",
+                  "location": "_guidelines/tools/22.2.15",
                   "sid": "s-jgejd5rpd9d43pd",
                   "kind": "TextRule",
                   "title": "An approved rule without code or a test",
@@ -8542,7 +8753,7 @@
               ]
             },
             {
-              "location": "_guidelines/tools/20.3",
+              "location": "_guidelines/tools/22.3",
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
@@ -8560,7 +8771,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/20.3.1",
+                  "location": "_guidelines/tools/22.3.1",
                   "sid": "s-m8nmfsxkcfu7cjp",
                   "kind": "TextRule",
                   "title": "A citation or a SpecTag outside the specification",
@@ -8653,7 +8864,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.3.2",
+                  "location": "_guidelines/tools/22.3.2",
                   "sid": "s-st6td4mua9uqt9z",
                   "kind": "TextRule",
                   "title": "An edit judged before it is made",
@@ -8742,6 +8953,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-wyy7j3cmte47wag"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-477gtdrkw34dzxw"
                     },
                     {
@@ -8806,7 +9021,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.3.3",
+                  "location": "_guidelines/tools/22.3.3",
                   "sid": "s-qqs2svksmjct753",
                   "kind": "TextRule",
                   "title": "The nodes that a commit message must name",
@@ -8893,7 +9108,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.3.4",
+                  "location": "_guidelines/tools/22.3.4",
                   "sid": "s-txbwsthdqhvyzd2",
                   "kind": "TextRule",
                   "title": "An approved rule whose tests or code lag behind it",
@@ -8995,7 +9210,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.3.5",
+                  "location": "_guidelines/tools/22.3.5",
                   "sid": "s-vp24dqydygztqbt",
                   "kind": "TextRule",
                   "title": "The review of a commit",
@@ -9125,7 +9340,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.3.6",
+                  "location": "_guidelines/tools/22.3.6",
                   "sid": "s-rd9nftptjuz6bwv",
                   "kind": "TextRule",
                   "title": "The judgement on the code that a commit changes",
@@ -9234,7 +9449,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.3.7",
+                  "location": "_guidelines/tools/22.3.7",
                   "sid": "s-kgqxg4gunzynwsv",
                   "kind": "TextRule",
                   "title": "The judgement on a statement that a rule's implementation needs no change",
@@ -9289,7 +9504,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.3.8",
+                  "location": "_guidelines/tools/22.3.8",
                   "sid": "s-4bwa4zepd4nwcv8",
                   "kind": "TextRule",
                   "title": "The judgement on a node of the technical appendix that a commit approves",
@@ -9377,7 +9592,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.3.9",
+                  "location": "_guidelines/tools/22.3.9",
                   "sid": "s-7vpsdsy8dpqdy6r",
                   "kind": "TextRule",
                   "title": "The judgement on a comment that a commit adds or changes",
@@ -9457,7 +9672,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/20.3.10",
+                  "location": "_guidelines/tools/22.3.10",
                   "sid": "s-b6qdtghnyha3fhk",
                   "kind": "TextRule",
                   "title": "Running the tests before a push",
@@ -9587,7 +9802,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/21",
+          "location": "_guidelines/tools/23",
           "sid": "s-6c4hyyrnprekk32",
           "kind": "section",
           "title": "SpecTags in the code and the tests",
@@ -9615,7 +9830,7 @@
           },
           "children": [
             {
-              "location": "_guidelines/tools/21.1",
+              "location": "_guidelines/tools/23.1",
               "sid": "s-5z5gnu7pahr82xp",
               "kind": "TextRule",
               "title": "The form of a SpecTag",
@@ -9796,7 +10011,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/21.2",
+              "location": "_guidelines/tools/23.2",
               "sid": "s-33fw3ga4ctd94dq",
               "kind": "TextRule",
               "title": "SpecTags in a file whose language is described",
@@ -9893,7 +10108,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/21.3",
+              "location": "_guidelines/tools/23.3",
               "sid": "s-5qdjyf6t898rsd4",
               "kind": "TextRule",
               "title": "SpecTags at the start of a file",
@@ -9969,7 +10184,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/21.4",
+              "location": "_guidelines/tools/23.4",
               "sid": "s-trwczfskj5zmuft",
               "kind": "TextRule",
               "title": "The bindings file",
@@ -10069,7 +10284,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/21.5",
+              "location": "_guidelines/tools/23.5",
               "sid": "s-zrsc6asgmhv8tnc",
               "kind": "TextRule",
               "title": "How a test declares the rule it is written from",
@@ -10178,7 +10393,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/22",
+          "location": "_guidelines/tools/24",
           "sid": "s-7gab4ptjt2khfr5",
           "kind": "TextRule",
           "title": "How a commit message states that a rule's implementation needs no change",
@@ -10225,7 +10440,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/23",
+          "location": "_guidelines/tools/25",
           "sid": "s-v36s7dm8s3yewtr",
           "kind": "section",
           "title": "Who runs the reviewer",
@@ -10249,7 +10464,7 @@
           },
           "children": [
             {
-              "location": "_guidelines/tools/23.1",
+              "location": "_guidelines/tools/25.1",
               "sid": "s-xr5xxa9cxf2mq5u",
               "kind": "TextRule",
               "title": "Which runner runs the reviewer",
@@ -10451,7 +10666,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/23.2",
+              "location": "_guidelines/tools/25.2",
               "sid": "s-68ds99w8wd67aae",
               "kind": "TextRule",
               "title": "The reviewer's verdict",
@@ -10527,7 +10742,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/23.3",
+              "location": "_guidelines/tools/25.3",
               "sid": "s-avvnasjhsfkgajh",
               "kind": "TextRule",
               "title": "How a runner is started",
@@ -10629,7 +10844,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/23.4",
+              "location": "_guidelines/tools/25.4",
               "sid": "s-wgedv32rdaqca9k",
               "kind": "TextRule",
               "title": "The time limit of a run",
@@ -10674,7 +10889,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/23.5",
+              "location": "_guidelines/tools/25.5",
               "sid": "s-3wh8uhgn9jr2k74",
               "kind": "TextRule",
               "title": "The runner `claude`",
@@ -10718,7 +10933,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/23.6",
+              "location": "_guidelines/tools/25.6",
               "sid": "s-u2n5hwwqkb6zk4z",
               "kind": "TextRule",
               "title": "The runner `codex`",
@@ -10770,7 +10985,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/23.7",
+              "location": "_guidelines/tools/25.7",
               "sid": "s-tnz9zgqx8c629a7",
               "kind": "TextRule",
               "title": "The settings of each runner",
@@ -10863,7 +11078,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/24",
+          "location": "_guidelines/tools/26",
           "sid": "s-e75g25ajrm2kqj5",
           "kind": "section",
           "title": "The approvals of nodes",
@@ -10891,7 +11106,7 @@
           },
           "children": [
             {
-              "location": "_guidelines/tools/24.1",
+              "location": "_guidelines/tools/26.1",
               "sid": "s-v4qus7raqnwzneb",
               "kind": "TextRule",
               "title": "How an approval is recorded",
@@ -11056,7 +11271,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/24.2",
+              "location": "_guidelines/tools/26.2",
               "sid": "s-f5brvuuu6xmkj6t",
               "kind": "TextRule",
               "title": "The fingerprint of a node's wording",
@@ -11152,7 +11367,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/24.3",
+              "location": "_guidelines/tools/26.3",
               "sid": "s-upkur92ry6332y5",
               "kind": "TextRule",
               "title": "Approving a node",
@@ -11232,7 +11447,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/24.4",
+              "location": "_guidelines/tools/26.4",
               "sid": "s-xybjqp2rxh8gszf",
               "kind": "TextRule",
               "title": "Withdrawing the approval of a node",
@@ -11310,7 +11525,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/25",
+          "location": "_guidelines/tools/27",
           "sid": "s-4mej6ccn7xu3d3p",
           "kind": "TextRule",
           "title": "A git hook runs the SpecSheriff tools that a plugin keeps on the machine",
@@ -11435,7 +11650,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/26",
+          "location": "_guidelines/tools/28",
           "sid": "s-n4m5zvh96yb299p",
           "kind": "TextRule",
           "title": "The project's own tools in a git hook",
@@ -11528,7 +11743,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/27",
+          "location": "_guidelines/tools/29",
           "sid": "s-zh2vcr3xjumppg5",
           "kind": "TextRule",
           "title": "The plugin for Claude Code",
@@ -11680,7 +11895,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/28",
+          "location": "_guidelines/tools/30",
           "sid": "s-2pdy9gw2jrjvfb4",
           "kind": "TextRule",
           "title": "The plugin for Codex CLI",
@@ -11775,7 +11990,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/29",
+          "location": "_guidelines/tools/31",
           "sid": "s-kq6wmdud9c7j2k9",
           "kind": "TextRule",
           "title": "The skills of the SpecSheriff plugins",
@@ -11853,7 +12068,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/30",
+          "location": "_guidelines/tools/32",
           "sid": "s-ttsc8tpnu46q53s",
           "kind": "TextRule",
           "title": "The skill `spec-init`",
@@ -11924,7 +12139,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/31",
+          "location": "_guidelines/tools/33",
           "sid": "s-jn3rauw6a8zeefn",
           "kind": "TextRule",
           "title": "The skill `spec-remove`",
@@ -11960,7 +12175,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/32",
+          "location": "_guidelines/tools/34",
           "sid": "s-h343yq2mua648eg",
           "kind": "TextRule",
           "title": "The skill `spec-settings`",
@@ -12005,7 +12220,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/33",
+          "location": "_guidelines/tools/35",
           "sid": "s-n76wt2bkqdmh78x",
           "kind": "TextRule",
           "title": "The agent's hooks for Codex CLI",
@@ -12101,7 +12316,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/34",
+          "location": "_guidelines/tools/36",
           "sid": "s-pvzms7d8kxb8dk2",
           "kind": "TextRule",
           "title": "Where the types and RuntimeChecks generated from the RecordTypes are written",
@@ -12211,7 +12426,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/35",
+          "location": "_guidelines/tools/37",
           "sid": "s-axxezge5duzemgs",
           "kind": "TextRule",
           "title": "The validator of the RuntimeChecks",
@@ -12247,7 +12462,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/36",
+          "location": "_guidelines/tools/38",
           "sid": "s-suv42g8r3ra2h6b",
           "kind": "TextRule",
           "title": "What is generated from a RecordType",
@@ -12387,7 +12602,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/37",
+          "location": "_guidelines/tools/39",
           "sid": "s-nk8td3ez58gahc4",
           "kind": "TextRule",
           "title": "A RecordType that its variants refine",
@@ -12485,7 +12700,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/38",
+          "location": "_guidelines/tools/40",
           "sid": "s-4npdup7mjkva69y",
           "kind": "TextRule",
           "title": "The type that the schema of a field gives",

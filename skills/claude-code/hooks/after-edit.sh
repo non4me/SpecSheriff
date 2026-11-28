@@ -15,6 +15,8 @@ plugin="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$root/sheriff.config.json" ] || exit 0
 cd "$root" || exit 0
+# The session is recorded for the viewer of the specification, whatever else this hook runs (s-8hp4kz9xthqc6u8).
+node "$plugin/tools/dist/viewer-session.js" join "$root" 2>/dev/null
 sheriff() { node "$plugin/tools/dist/cli.js" "$@"; }
 changed=$(node "$plugin/hooks/changed.mjs" diff 2>/dev/null) || changed="spec tags generator"
 [ "$changed" = none ] && exit 0

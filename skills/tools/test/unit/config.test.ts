@@ -13,7 +13,7 @@ function withConfig(text: string): string {
 }
 
 test("@spec s-zefk589ykh37b8u reads the globs naming where the system's code and its tests live", () => {
-  const config = loadConfig(withConfig('{ "code": ["src/**/*.ts"], "tests": ["test/**/*.test.ts"] }'));
+  const { viewerAutostart: _, ...config } = loadConfig(withConfig('{ "code": ["src/**/*.ts"], "tests": ["test/**/*.test.ts"] }'));
   assert.deepEqual(config, {
     code: ["src/**/*.ts"], tests: ["test/**/*.test.ts"], testCommand: null,
     review: { runner: "claude", minutes: 20 }, checks: [], generators: [], approvalStatus: [], strict: [], extensions: [],
@@ -119,4 +119,10 @@ test("@spec s-zefk589ykh37b8u reads each of the project's own checks and generat
   assert.deepEqual(config.checks, [tool]);
   assert.deepEqual(config.generators, [{ ...tool, name: "routes" }]);
   assert.throws(() => loadConfig(withConfig(JSON.stringify({ code: [], tests: [], checks: [{ ...tool, command: undefined }] }))), /checks.*command/);
+});
+
+test("@spec s-tjsv2wv4j2cuapa reads the key viewerAutostart as false where the key is absent, and refuses a value that is neither true nor false", () => {
+  assert.equal(loadConfig(withConfig(JSON.stringify({ code: [], tests: [] }))).viewerAutostart, false);
+  assert.equal(loadConfig(withConfig(JSON.stringify({ code: [], tests: [], viewerAutostart: true }))).viewerAutostart, true);
+  assert.throws(() => loadConfig(withConfig(JSON.stringify({ code: [], tests: [], viewerAutostart: "yes" }))), /viewerAutostart/);
 });

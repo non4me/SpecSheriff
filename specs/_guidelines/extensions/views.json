@@ -228,11 +228,19 @@
             },
             {
               "type": "implements",
+              "from": "s-wyy7j3cmte47wag"
+            },
+            {
+              "type": "implements",
               "from": "s-exgg4vm4ds7t9jg"
             },
             {
               "type": "implements",
               "from": "s-4s3aru64yudz4kh"
+            },
+            {
+              "type": "implements",
+              "from": "s-8hp4kz9xthqc6u8"
             }
           ],
           "reason": "The map (§s-zu8ne3wq84zchc4) shows the shape of the specification. The export shows its text. A person who works on the specification also needs to see each node together with the nodes it is linked to. Since the specification changes while that person reads it, what that person sees is useful only if it keeps up with each change.",

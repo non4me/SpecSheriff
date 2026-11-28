@@ -1,0 +1,240 @@
+import { spawn, spawnSync } from "node:child_process";
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync, writeSync } from "node:fs";
+import { createServer } from "node:net";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/**
+ * How long the `sheriff view` process runs (s-wyy7j3cmte47wag): the files that record the processes on whose behalf it runs, the file
+ * `server` that names the process serving the project, and the process table that tells which of them are still running.
+ */
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+/** The range of ports from which `sheriff view` takes the first free one where `--port` is not given (s-282zba8mtxvxnm5). */
+export const DEFAULT_PORT = 5278;
+export const LAST_PORT = 5297;
+
+/** A running process, as the system's process table shows it. `started` tells a process apart from a later one given the same ID. */
+export interface ProcessInfo {
+  pid: number;
+  ppid: number;
+  name: string;
+  command: string;
+  started: string;
+}
+
+/** The file of a recorded process. */
+export interface Recorded {
+  pid: number;
+  started: string;
+  release: string;
+  cli: string;
+  sessions?: string[];
+}
+
+/** The file `server`: the `sheriff view` process that serves the project, or, while `port` is 0, the `sheriff view` command starting it. */
+export interface ServerFile {
+  port: number;
+  pid: number;
+  started: string;
+}
+
+/** The processes running on the machine. */
+export function processTable(): Map<number, ProcessInfo> {
+  const table = new Map<number, ProcessInfo>();
+  if (process.platform === "win32") {
+    const script =
+      "Get-CimInstance Win32_Process | ForEach-Object { $s = if ($_.CreationDate) { $_.CreationDate.ToUniversalTime().ToString('o') } else { '' }; " +
+      '"$($_.ProcessId)`t$($_.ParentProcessId)`t$s`t$($_.Name)`t$($_.CommandLine)" }';
+    const out = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 26 });
+    for (const line of (out.stdout ?? "").split(/\r?\n/)) {
+      const [pid, ppid, started, name, ...command] = line.split("\t");
+      if (pid && /^\d+$/.test(pid)) table.set(Number(pid), { pid: Number(pid), ppid: Number(ppid), started: started ?? "", name: name ?? "", command: command.join("\t") });
+    }
+    return table;
+  }
+  const out = spawnSync("ps", ["-A", "-o", "pid=,ppid=,lstart=,args="], { encoding: "utf8", env: { ...process.env, LC_ALL: "C" }, maxBuffer: 1 << 26 });
+  for (const line of (out.stdout ?? "").split("\n")) {
+    const hit = /^\s*(\d+)\s+(\d+)\s+(\S+\s+\S+\s+\d+\s+[\d:]+\s+\d+)\s+(.*)$/.exec(line);
+    if (!hit) continue;
+    const command = hit[4]!;
+    table.set(Number(hit[1]), { pid: Number(hit[1]), ppid: Number(hit[2]), started: hit[3]!, name: basename(command.split(/\s+/)[0] ?? "").replace(/^-/, ""), command });
+  }
+  return table;
+}
+
+const HARNESS = /^(claude|codex)(\.exe)?$/i;
+const SHELL = /^-?(bash|sh|zsh|fish|dash|ksh|mksh|tcsh|csh|pwsh|powershell|cmd|nu)(\.exe)?$/i;
+const isHarness = (p: ProcessInfo) => HARNESS.test(p.name) || /@anthropic-ai[\\/]claude-code|@openai[\\/]codex/.test(p.command);
+
+/**
+ * The process to record on behalf of the process `from`: the harness of the agent's session among its ancestors, otherwise the outermost
+ * command-line shell among them, otherwise the process that ran it.
+ */
+export function requester(table: Map<number, ProcessInfo>, from = process.pid): ProcessInfo | null {
+  const chain: ProcessInfo[] = [];
+  const seen = new Set<number>([from]);
+  for (let pid = table.get(from)?.ppid; pid && table.has(pid) && !seen.has(pid); pid = table.get(pid)!.ppid) {
+    seen.add(pid);
+    chain.push(table.get(pid)!);
+  }
+  return chain.find(isHarness) ?? chain.filter((p) => SHELL.test(p.name)).at(-1) ?? chain[0] ?? null;
+}
+
+/** Whether the process that `pid` and `started` name is still running: the same ID, and a process that started at the same time. */
+export const running = (table: Map<number, ProcessInfo>, pid: number, started: string) => table.get(pid)?.started === started;
+
+/** The folder of the records: `specsheriff/viewer/` in the clone's git directory. */
+export function recordsDir(root: string): string {
+  const git = spawnSync("git", ["rev-parse", "--absolute-git-dir"], { cwd: root, encoding: "utf8" });
+  if (git.status !== 0) throw new Error(`${resolve(root)} is not a git repository, so sheriff view has nowhere to record the processes it runs for`);
+  return join(git.stdout.trim(), "specsheriff", "viewer");
+}
+
+/** The release of the SpecSheriff tools that this code belongs to. */
+export function release(): string {
+  try {
+    return String(JSON.parse(readFileSync(join(HERE, "..", "package.json"), "utf8")).version ?? "0.0.0");
+  } catch {
+    return "0.0.0";
+  }
+}
+
+/** Compares two releases as semantic versions: negative where `a` is earlier, positive where it is later. */
+export function compareReleases(a: string, b: string): number {
+  const parts = (v: string) => v.split("-")[0]!.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const [x, y] = [parts(a), parts(b)];
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0);
+  return 0;
+}
+
+/**
+ * Writes the file of the recorded process `p` into `dir`, and throws where `dir` cannot be written to. The file also keeps the IDs
+ * of the sessions whose hooks have recorded that process, so that a later hook of the same session finds its record without reading the
+ * process table.
+ */
+export function record(dir: string, p: { pid: number; started: string }, cli: string, session?: string): void {
+  try {
+    mkdirSync(dir, { recursive: true });
+    const earlier = records(dir).find((r) => r.pid === p.pid && r.started === p.started);
+    const sessions = [...new Set([...(earlier?.sessions ?? []), ...(session ? [session] : [])])];
+    const recorded: Recorded = { pid: p.pid, started: p.started, release: release(), cli, ...(sessions.length ? { sessions } : {}) };
+    writeFileSync(join(dir, String(p.pid)), JSON.stringify(recorded) + "\n");
+  } catch {
+    throw new Error(`sheriff view cannot write to ${dir}`);
+  }
+}
+
+/** The files of the recorded processes in `dir`. */
+export function records(dir: string): Recorded[] {
+  if (!existsSync(dir)) return [];
+  const found: Recorded[] = [];
+  for (const name of readdirSync(dir)) {
+    if (!/^\d+$/.test(name)) continue;
+    try {
+      found.push(JSON.parse(readFileSync(join(dir, name), "utf8")) as Recorded);
+    } catch {
+      // A file being written is read again at the next check.
+    }
+  }
+  return found;
+}
+
+export const serverPath = (dir: string) => join(dir, "server");
+
+export function readServer(dir: string): ServerFile | null {
+  try {
+    return JSON.parse(readFileSync(serverPath(dir), "utf8")) as ServerFile;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether `port` is free on 127.0.0.1. */
+function free(port: number): Promise<boolean> {
+  return new Promise((done) => {
+    const probe = createServer();
+    probe.once("error", () => done(false));
+    probe.listen(port, "127.0.0.1", () => probe.close(() => done(true)));
+  });
+}
+
+export const NOTICE = 'To start the viewer whenever a session starts, set "viewerAutostart": true in sheriff.config.json.';
+
+/**
+ * `sheriff view` (s-282zba8mtxvxnm5): records the process on whose behalf it runs, takes the port of the running `sheriff view` process
+ * that the file `server` names or starts one in the background, and returns the web page's address.
+ */
+export async function startViewer(rootGiven: string, cli: string, opts: { port?: number; first?: number; last?: number; from?: number } = {}): Promise<string> {
+  const root = resolve(rootGiven);
+  const dir = recordsDir(root);
+  let table = processTable();
+  const own = table.get(process.pid);
+  const asking = requester(table, opts.from ?? process.pid) ?? { pid: process.ppid, started: table.get(process.ppid)?.started ?? "" };
+  record(dir, asking, cli);
+
+  const deadline = Date.now() + 15000;
+  for (;;) {
+    const server = readServer(dir);
+    if (server && server.port && running(table, server.pid, server.started)) return `http://127.0.0.1:${server.port}/`;
+    if (!server || !running(table, server.pid, server.started)) {
+      // A file `server` that names no running process is left by a process that ended without removing it.
+      if (server) rmSync(serverPath(dir), { force: true });
+      let fd: number;
+      try {
+        fd = openSync(serverPath(dir), "wx");
+      } catch {
+        fd = -1;
+      }
+      if (fd >= 0) {
+        writeSync(fd, JSON.stringify({ port: 0, pid: process.pid, started: own?.started ?? "" } satisfies ServerFile) + "\n");
+        closeSync(fd);
+        return await launch(root, dir, cli, opts);
+      }
+    }
+    if (Date.now() > deadline) throw new Error("another sheriff view is starting the viewer of this project, and it has not started");
+    await new Promise((done) => setTimeout(done, 200));
+    table = processTable();
+  }
+}
+
+/** Starts the `sheriff view` process in the background, once this command has created the file `server`. */
+async function launch(root: string, dir: string, cli: string, opts: { port?: number; first?: number; last?: number }): Promise<string> {
+  let port = 0;
+  try {
+    if (opts.port !== undefined) {
+      if (!(await free(opts.port))) throw new Error(`port ${opts.port} is already in use`);
+      port = opts.port;
+    } else {
+      const first = opts.first ?? DEFAULT_PORT;
+      const last = opts.last ?? LAST_PORT;
+      for (let p = first; p <= last && !port; p++) if (await free(p)) port = p;
+      if (!port) throw new Error(`no port from ${first} to ${last} is free`);
+    }
+  } catch (refusal) {
+    rmSync(serverPath(dir), { force: true });
+    throw refusal;
+  }
+  spawnServing(root, cli, port);
+  for (let i = 0; i < 150; i++) {
+    const server = readServer(dir);
+    if (server && server.port === port && server.pid !== process.pid) return `http://127.0.0.1:${port}/`;
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  rmSync(serverPath(dir), { force: true });
+  throw new Error(`the viewer did not start on port ${port}`);
+}
+
+/** Runs `cli` as the `sheriff view` process serving on `port`, in the background and detached from this process, and returns its process ID. */
+export function spawnServing(root: string, cli: string, port: number): number {
+  const child = spawn(process.execPath, [cli, "view"], {
+    cwd: root,
+    detached: true,
+    stdio: "ignore",
+    windowsHide: true,
+    env: { ...process.env, SPECSHERIFF_VIEW_SERVE: String(port) },
+  });
+  child.unref();
+  return child.pid ?? 0;
+}

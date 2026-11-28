@@ -185,11 +185,23 @@ fault costs no version number:
    installed, a session started and a commit of code without a SpecTag made, the commit must be refused —
    git on Windows records no executable bit of its own, so only this shows that the hooks reach a
    clone able to run.
-5. All passing, the rehearsed commits are fetched here and pushed to GitHub as they are — `main` at
-   `v<version>^1`, `release` and the tag at `v<version>`. The project on the clean machine is
-   switched to GitHub by the guide's lines, installs and makes one commit.
-6. A fault is fixed on `main`, the stand-in deleted, and the rehearsal run again with the same
-   number; a round after a fix runs again what the fix can reach.
+5. A copy of the worked example, cloned into a folder of its own, is upgraded to the release being
+   rehearsed. The settings that the copy's specification needs are chosen with `sheriff settings`, the
+   release's `sheriff reindex` runs, and the changes are committed through the release's git hooks.
+   The worked example was written for the previous release and uses every extension, so this step shows
+   whether a project can upgrade to the new release. Every node must keep its approval, except a node
+   that the guide says becomes a draft when a project upgrades. A refusal of the commit has one of two
+   causes:
+   - a fault in the release, which is fixed on `main`;
+   - a change that the new release's rules require of the worked example, which is made in the worked
+     example once the release is published.
+6. Once every step has passed, the rehearsed commits are fetched here and pushed to GitHub as they are,
+   with `main` at the parent of the release commit, and `release` and the tag `v<version>` at the release
+   commit. The project on the clean machine is switched to GitHub by the commands in the guide, and the
+   plugin is installed there again and one commit made.
+7. When a step finds a fault, the fault is fixed on `main`, the stand-in is deleted, and the rehearsal is
+   run again with the same version number. A round of the rehearsal that follows a fix repeats the steps
+   that the fix can affect.
 
 Every command run on the clean machine starts in a folder of its own, such as `cd ~`: a `wsl`
 command starts in the Windows folder it is run from, and `claude plugin` commands run from this

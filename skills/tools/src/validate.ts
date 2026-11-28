@@ -8,7 +8,7 @@ import { approvedWordings } from "./approved-wording.ts";
 import { addedApprovals, APPROVALS, everApproved, readApprovals, stands } from "./approvals.ts";
 import { keysTwice } from "./json-text.ts";
 import { builtStatuses, citations, fingerprint, isContainer, isProjectKind, locations, modelOf, incoming, isDomain, levelsOf, ownersOf, partOf, PROJECT } from "./model.ts";
-import { headerIndex, judgedHere } from "./reindex.ts";
+import { headerIndex, judgedHere, RENAMED_KINDS } from "./reindex.ts";
 import { EXTENSION, isArchive, loadSchema, missingExtensions, readExtension } from "./schema.ts";
 import { recordTypeChecks } from "./recordtypes.ts";
 import { cellNodes, specPaths, withTaken, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
@@ -306,9 +306,10 @@ function schemaPaths(root: string): string[] {
  * its sid and the commit does not. It must be archived where it was ever approved and its status is set by approvals.
  * Its entry is a node the commit adds to the archive with the location, the kind and the wording it had in the parent.
  * A node is added to the archive where the archive holds more nodes with its location, kind and wording than the parent's archive holds.
+ * A node's kind is compared by its current name, which `sheriff reindex` writes in place of the name that an earlier release wrote (s-gb8s9657a65hqmv).
  */
 function archiveFindings(spec: Specification, before: Specification, lines: ReturnType<typeof readApprovals>, writesGuidelines: boolean): Finding[] {
-  const key = (n: SpecNode) => `${n.location}\u0000${n.kind}\u0000${fingerprint(n)}`;
+  const key = (n: SpecNode) => `${n.location}\u0000${RENAMED_KINDS[n.kind] ?? n.kind}\u0000${fingerprint(n)}`;
   const counted = (s: Specification) => {
     const out = new Map<string, Array<{ node: SpecNode; path: string }>>();
     for (const f of s.archive) for (const node of f.data.nodes ?? []) out.set(key(node), [...(out.get(key(node)) ?? []), { node, path: f.path }]);

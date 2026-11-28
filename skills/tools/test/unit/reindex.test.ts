@@ -561,6 +561,38 @@ test("@spec s-gb8s9657a65hqmv removes every link of the type supersedes, which e
   assert.notDeepEqual(loadSchema(root).check(file("bank", "s", node("again", { refs: [{ type: "supersedes", to: sid("close") }] }))), [], "a supersedes link that this release reads");
 });
 
+test("@spec s-gb8s9657a65hqmv names each extension that the project has not chosen and whose kinds of node or types of link the specification contains", () => {
+  const field = { name: "number", type: { is: "text" }, required: true, text: "What the number is." };
+  const unchosen = (files: Record<string, unknown>) => bank({
+    "sheriff.config.json": { code: [], tests: [], extensions: [] },
+    // The extensions that the plugin delivers, none of them chosen.
+    ...Object.fromEntries(["domains", "recordtype", "views"].map((name) => [`specs/_guidelines/extensions/${name}.json`, file("_guidelines/extensions", name)])),
+    ...files,
+  });
+  const named = (root: string) => {
+    try {
+      reindex(root);
+    } catch (error) {
+      return ["domains", "recordtype", "views"].filter((name) => (error as Error).message.includes(`the extension "${name}"`));
+    }
+    assert.fail("the schema refuses the files");
+  };
+  // The kinds as an earlier release named them: a domain's header and a RecordType.
+  assert.deepEqual(named(unchosen({
+    "specs/bank/00-bank.json": file("bank", "00-bank", node("header", { kind: "domain", level: "core", sections: [] })),
+    "specs/contracts/k.json": file("contracts", "k", node("kinds", { kind: "section", text: "Kinds.", children: [node("account", { kind: "record", title: "account", fields: [field], unknown: "refused" })] })),
+  })), ["domains", "recordtype"]);
+  // A link of a type that only the Domains extension adds, from a rule, in a specification without a domain's header.
+  assert.deepEqual(named(unchosen({
+    "specs/bank/00-bank.json": file("bank", "00-bank", node("lending", { kind: "section", text: "Lending.", children: [node("lend", { refs: [{ type: "consumes", to: sid("shared") }] })] })),
+  })), ["domains"]);
+});
+
+test("@spec s-gb8s9657a65hqmv names no extension where the project has chosen every extension whose kinds of node and types of link the specification contains", () => {
+  const root = bank({ "specs/bank/00-bank.json": file("bank", "00-bank", node("header", { kind: "header", level: "core", sections: [], text: 1 })) });
+  assert.throws(() => reindex(root), (error: Error) => !/the extension "/.test(error.message) && /specs\/bank\/00-bank\.json/.test(error.message));
+});
+
 test("@spec s-rwqzepmrt77rv35 writes each node's meta.code and meta.tests from the SpecTags of the code and the tests, each file once, sorted, and removes a list that no SpecTag produces", async () => {
   const root = codeProject();
   put(root, "src/more.ts", `/** @spec ${sid("open")} */\nexport const more = 1;\n/** @spec ${sid("open")} */\nexport const most = 2;\n`);

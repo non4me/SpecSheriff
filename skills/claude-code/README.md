@@ -10,7 +10,8 @@ up and built with it from the start: [the saloon](https://github.com/non4me/spec
 
 - Claude Code.
 - git, with your email in `git config user.email`: the tools name the specification's owner by it.
-- Node.js 24 or later on the `PATH`. The hooks refuse to run on an older one and say so.
+- Node.js 24 or later on the `PATH`. On an older version, the git hooks run none of SpecSheriff's
+  checks, and say so when you commit and when you push.
 
 ## Installing it
 
@@ -30,19 +31,24 @@ read the repository with a credential it stores, which the background updates us
 specification. Ask the agent to set the repository up for SpecSheriff.
 
 **What it asks.** Where the system's code lives, where its tests live, and which command runs the
-tests. The code and the tests are named by glob patterns of files, such as `src/**/*.ts` and
-`test/**/*.test.ts`: a folder's name alone matches no file inside it. A file neither pattern names is
-read for nothing, which is how the repository's own scripts and configuration stay exempt from SpecTags.
+tests. It also asks for the reviewer's settings, unless you have already been asked for them on this
+machine. The code and the tests are named by glob patterns, such as `src/**/*.ts` and `test/**/*.test.ts`: a
+folder's name alone matches no file inside it. A file that neither pattern names needs no SpecTag,
+which is how the repository's own scripts and configuration stay exempt from SpecTags.
 
 **What it changes.** `sheriff init` writes the git hooks into `.githooks/` and turns them on;
 declares the marketplace and the plugin in `.claude/settings.json`, with automatic updates on; has
 git merge `specs/_approvals.jsonl` by union, by a line of `.gitattributes`, so that the approvals
 two branches record merge without a conflict; writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, the project's own
-guidelines, naming you as the specification's owner. The specification is a draft until its owners approve the rule "The specification is
-approved" that `project.json` holds, by `sheriff approve <sid>`: at once where the repository holds no
-code yet, and otherwise once every symbol and every test carries its SpecTag. It replaces a git hook or a declaration an earlier release of it wrote,
-naming each, and no other file that differs from what it would write: it names each one, and the
-skill shows you how it differs. The agent then commits what init wrote. When a session starts, the
+guidelines, naming you as the specification's owner. `project.json` contains one draft rule, "When the
+tests run", which says that the tests run before every push. The git hook `pre-push` applies that rule
+only once an owner has approved it. The specification itself is a draft until an owner approves it with
+`sheriff settings` or the skill `spec-settings`. Before the approval is recorded, the owner is shown the
+problems that the checks find.
+
+`sheriff init` replaces each git hook and each declaration that an earlier release of SpecSheriff
+wrote, and names each one. It leaves unchanged any other file that differs from what it would write, and
+names that file. The skill shows you how the file differs. The agent then commits what `sheriff init` wrote. When a session starts, the
 plugin names each git hook an earlier release wrote, so that you run `spec-init` again.
 
 **For everyone else.** A teammate who clones the repository and opens Claude Code in it is offered
@@ -177,7 +183,7 @@ given what they refuse and fixes it.
 
 | The refusal | What it means |
 |---|---|
-| `src/greet.js:1: greet carries no SpecTag` | Every symbol names the rule it implements by its SpecTag, `@spec <sid>`, in the comment above it, or says `@spec none` and why it implements none. |
+| `src/greet.js:1: greet carries no SpecTag that binds it` | Every symbol names the rule it implements by its SpecTag, `@spec <sid>`, in the comment above it, or says `@spec none` and why it implements none. |
 | a test carries no SpecTag | A test opens its name with the SpecTag of the rule it is written from, `test("@spec <sid> …")`; in Python it carries the mark `@pytest.mark.spec("@spec <sid>")`. |
 | a test carries the bare sid | The form 0.4.0 read: `sheriff reindex` writes the SpecTag of every such test. |
 | a SpecTag names a draft node | Nothing unapproved is implemented: have the rule approved first. |
@@ -185,22 +191,30 @@ given what they refuse and fixes it.
 | the message names no node | Name in the commit message the sid of every approved rule the changed code serves. |
 | the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that behaves is refused here. |
 | an approved node holds no approval | Its wording changed after it was approved; it needs one of its owners' approval again. |
-| puts the specification back to draft without a withdrawal | Only one of the specification's owners puts it back, by `sheriff approve --withdraw <sid>` of the rule "The specification is approved". |
+| the `by` of an entry of `approvalStatus`, `strict` or `extensions` is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
 
-Every refusal names the file and the line, or the node, it concerns; `sheriff show <sid>` prints a
-node with its links.
+A refusal that concerns a file names the file, and in most cases the line. A refusal that concerns a
+node names the node. `sheriff show <sid>` prints a node with its links.
 
 ## An approved rule is implemented
 
 Every approved rule of the project's specification is implemented: a symbol carries its SpecTag, and
 a test carries it too and passes. A SpecTag or a test on a rule of the technical appendix implementing
-it counts for it. `sheriff binding` reports each rule that lacks one, naming what it lacks; the report
-stops no commit, and a release of the SpecSheriff tools is made only when it is empty for their own
-guidelines.
+it counts for it.
 
-A rule that is not implemented in code — one a process or a person carries out — is exempted by a
-node of the project's own guidelines, `specs/_guidelines/project.json`, with a link of type
-`exempts` to the rule, or to a section to exempt every rule under it, and the reason in its own text.
+A rule that is not implemented in code, such as one that a process or a person follows, is exempted
+from implementation by a node of the project's own guidelines, `specs/_guidelines/project.json`. That node has a link of
+type `exempts` to the rule, or to a section, to exempt every rule under it, and gives the reason in its
+own text.
+
+While the specification is approved, `sheriff binding` refuses a commit that includes an approved rule
+lacking such a symbol, such a test or both. The refusal says what the rule lacks. A test marked as skipped or
+as expected to fail does not count. A commit includes a rule where it does any of the following:
+- it approves the rule, including an approval given again after the rule's wording changed;
+- it adds, changes or removes code or a test bound to the rule;
+- it removes an `implements` link through which code or a test was bound to the rule;
+- it ends the rule's exemption, or moves the rule out of `specs/tech/debt.json`, where the technical
+  debt is kept.
 
 ## `sheriff` in a terminal
 
@@ -216,10 +230,12 @@ An alias makes it `sheriff <command>`. `sheriff show <sid>` prints a node with i
 `sheriff binding` what the code and the tests lack, `sheriff guide` the guidelines whole, and
 `sheriff approve <sid>` records an owner's approval.
 
-Where the project has chosen the Views or the Domains extension, `sheriff view --detach` starts the
-viewer of the specification in the background. The viewer is a web page that is redrawn after each change to the
-specification. It is served at `http://127.0.0.1:5278/`, or on the first free port above 5278.
-`sheriff view --stop` stops it. You can also ask the agent to start the viewer.
+Where the project has chosen the Views or the Domains extension, `sheriff view` starts the viewer of
+the specification in the background and prints its address. The viewer is a web page that is redrawn
+after each change to the specification. It is served at `http://127.0.0.1:5278/`, or on the first
+free port from 5278 through 5297. You can also ask the agent to start the viewer. You do not need to stop
+it: it runs as long as an agent's session that uses it, or the terminal in which you ran `sheriff view`, is running. Where
+`sheriff.config.json` sets `"viewerAutostart": true`, every session of the agent starts the viewer.
 
 ## Updates
 
@@ -228,16 +244,37 @@ background, within ten minutes of the first message of an interactive session; t
 keeps the version it loaded, and the next session runs the new one, the git hooks included. `claude plugin update
 specsheriff@specsheriff-marketplace` takes it at once.
 
-As of 0.7.0, the first `sheriff reindex` rewrites what an earlier release wrote, keeps every
-approval in force, and names each file that it rewrites, for you to commit. It makes these changes:
+As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
+rewrites, for you to commit. It makes these changes:
 - the kind of node `rule` becomes `TextRule`, `record` and `recordType` become `RecordType`, and
   `domain` becomes `header`;
 - the key `rationale` becomes `reason`;
 - a RecordType's fields become its `schema`, written in JSON Schema;
 - `declaredIn`, which says where a list is declared, becomes `jsonSchema` or `valueList`;
-- the rule of `project.json` that set the specification's approval status becomes an entry in
+- the rule in `project.json` that set the specification's approval status becomes an entry in
   `sheriff.config.json`;
+- where `project.json` is then left with no rule on when the tests run, a draft of such a rule is
+  added to `project.json`;
+- each link of type `supersedes` is removed;
+- a domain's header loses its `code` field, which said where the domain's code is;
+- in the `ratio` of a link, `N` becomes `*`;
 - `@spec ` is put before each sid that opens a test's name without it.
+
+Where the project has not chosen an extension and the specification contains a node of a kind that
+the extension adds, such as a domain's header or a RecordType, `sheriff reindex` writes nothing and
+names the extension. An owner chooses it with `sheriff settings` or the skill `spec-settings`, and
+`sheriff reindex` is run again.
+
+A rule keeps its approval. Every term and every RecordType becomes a draft. The reason is that an
+approval now covers a node's kind, while an approval that an earlier release recorded does not. The
+wording of a RecordType changes as well, since its fields are rewritten as its `schema`.
+
+The meaning of these terms and RecordTypes has not changed, so the agent may approve them again on
+your behalf. The agent tells you about each node it approves.
+
+A commit that approves a RecordType again is refused where no test is bound to that RecordType, as
+the section "An approved rule is implemented" says. An earlier release reported that such a
+RecordType lacked a test, but did not refuse the commit.
 
 Four commands are renamed: `sheriff message` is now `sheriff commit-message`, `sheriff model` is
 `sheriff json`, `sheriff export` is `sheriff markdown`, and `sheriff render` is `sheriff map`.
@@ -246,10 +283,8 @@ Four commands are renamed: `sheriff message` is now `sheriff commit-message`, `s
 folder into which an earlier release wrote it. The new command `sheriff view` serves the viewer of
 the specification where the project has chosen the Views extension, and the diagram of the domains where it has chosen the Domains extension. An
 owner changes the specification's approval status, its `strict` flag and the chosen extensions with
-`sheriff settings`, or through the skill `spec-settings`. Where the specification holds a node of a
-kind that an extension adds, such as a domain's header or a RecordType, `sheriff reindex` names that
-extension, and an owner chooses it. A project's own check that reads `sheriff json` must from then on
-read `reason` and the new names of the kinds. Ask the agent to run `spec-init` again: `sheriff init`
+`sheriff settings`, or through the skill `spec-settings`. A project's own check that reads `sheriff json` must from then on
+read `reason` and the new names of the kinds of node. Ask the agent to run `spec-init` again: `sheriff init`
 replaces the git hooks that an earlier release wrote.
 
 As of 0.6.0, a node's approval status is `draft` or `approved`, a section or a domain's header may name several `owners`, and
@@ -278,7 +313,7 @@ hold for a branch whatever machine it came from runs the same hooks in CI, readi
 the commit being made:
 
 ```sh
-git clone --depth 1 --branch v0.6.0 https://github.com/non4me/SpecSheriff "$RUNNER_TEMP/specsheriff"
+git clone --depth 1 --branch v0.7.0 https://github.com/non4me/SpecSheriff "$RUNNER_TEMP/specsheriff"
 hooks="$RUNNER_TEMP/specsheriff/skills/claude-code/tools/hooks"
 base=$(git merge-base HEAD origin/main)
 git log --format=%B "$base..HEAD" > "$RUNNER_TEMP/message"

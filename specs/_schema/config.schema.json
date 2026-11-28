@@ -27,6 +27,11 @@
       "$comment": "The command that runs the tests of the system's code.",
       "type": "string"
     },
+    "viewerAutostart": {
+      "$comment": "Whether the agent's hook that runs when a session starts runs sheriff view (s-8hp4kz9xthqc6u8).",
+      "type": "boolean",
+      "default": false
+    },
     "review": {
       "type": "object",
       "properties": {

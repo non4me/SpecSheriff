@@ -1,10 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loc, node, sid, writing } from "../fixture.ts";
+import { file, loc, node, OWNER, repo, sid, writing } from "../fixture.ts";
+import { reindex } from "../../src/reindex.ts";
+import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
 import { ORDER_RULE } from "../../src/model.ts";
 import { approveSpecification, codeProject, OPEN, put, typedProject, withGenerator } from "../code-project.ts";
 import { current, PLUGIN, pluginHook, plugins } from "../plugin.ts";
@@ -492,4 +494,60 @@ test("@spec s-hcmpjmwtgfwzncu after an agent's edit to code alone, the hook rein
   const open = data.nodes[0].children.find((n: { sid: string }) => n.sid === sid("open"));
   assert.ok(open.meta.code.some((c: { file: string }) => c.file === "src/more.ts"), JSON.stringify(open.meta.code));
   assert.ok(!existsSync(join(root, "md-version")), "no export where the Views extension is not chosen");
+});
+
+/** A project that has chosen the Views extension, in a git repository, with the settings `settings` added. */
+function viewsProject(settings: Record<string, unknown> = {}): string {
+  const root = repo({
+    "sheriff.config.json": { code: [], tests: [], extensions: [{ name: "views", chosen: true, by: OWNER }], ...settings },
+    "specs/_guidelines/spec.json": file("_guidelines", "spec", node("base", { kind: "section", text: "The base.", children: [node("base rule")] })),
+  });
+  reindex(root);
+  git(root, "init", "-q");
+  return root;
+}
+
+/** Ends the `sheriff view` process that serves the project, which runs for as long as the test's own processes run. */
+function endViewer(root: string): void {
+  const server = readServer(recordsDir(root));
+  if (server?.pid) {
+    try {
+      process.kill(server.pid);
+    } catch {
+      // The process has already exited.
+    }
+  }
+}
+
+test("@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true, the agent's hook that runs when a session starts runs sheriff view and gives the agent the web page's address", () => {
+  const root = viewsProject({ viewerAutostart: true });
+  try {
+    const run = pluginHook("session-start.sh", machine, root);
+    assert.equal(run.status, 0, run.stderr);
+    const address = /SpecSheriff: the viewer of the specification: (http:\/\/127\.0\.0\.1:\d+\/)/.exec(run.stdout);
+    assert.ok(address, run.stdout);
+    assert.equal(`http://127.0.0.1:${readServer(recordsDir(root))?.port}/`, address[1]);
+  } finally {
+    endViewer(root);
+  }
+});
+
+test("@spec s-8hp4kz9xthqc6u8 where viewerAutostart is not true, the agent's hook that runs when a session starts starts no sheriff view process", () => {
+  const root = viewsProject();
+  const run = pluginHook("session-start.sh", machine, root);
+  assert.equal(run.status, 0, run.stderr);
+  assert.doesNotMatch(run.stdout, /viewer of the specification/);
+  assert.equal(existsSync(join(recordsDir(root), "server")), false);
+});
+
+test("@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness where the file `server` names a running sheriff view process, regardless of what the checks that it runs afterwards find", () => {
+  const root = viewsProject();
+  const dir = recordsDir(root);
+  mkdirSync(dir, { recursive: true });
+  const self = processTable().get(process.pid)!;
+  writeFileSync(join(dir, "server"), JSON.stringify({ port: 41996, pid: self.pid, started: self.started }));
+  // The checks refuse this project, which names no owner; the session is recorded before they run.
+  pluginHook("after-edit.sh", machine, root, JSON.stringify({ session_id: "a-session" }));
+  const recorded = readdirSync(dir).filter((name) => /^\d+$/.test(name)).map((name) => JSON.parse(readFileSync(join(dir, name), "utf8")));
+  assert.ok(recorded.some((r) => r.sessions?.includes("a-session")), JSON.stringify(recorded));
 });

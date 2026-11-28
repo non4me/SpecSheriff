@@ -12,8 +12,9 @@ says what differs with Codex.
 
 - Codex CLI 0.166 or later.
 - git, with your email in `git config user.email`: the tools name the specification's owner by it.
-- Node.js 24 or later on the `PATH`, and `sh`, which Git for Windows provides. The hooks
-  refuse to run on an older Node.js and say so.
+- Node.js 24 or later on the `PATH`, and `sh`, which Git for Windows provides. On an older
+  version of Node.js, the git hooks run none of SpecSheriff's checks, and say so when you commit and
+  when you push.
 
 ## Installing it
 
@@ -35,10 +36,14 @@ specification. Ask the agent to set the repository up for SpecSheriff.
 them on; writes the agent's hooks for Codex into `.codex/hooks.json`, beside any hook already there;
 has git merge `specs/_approvals.jsonl` by union, by a line of `.gitattributes`, so that the approvals
 two branches record merge without a conflict; writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, naming you as the
-specification's owner. The specification is a draft until its owners approve the rule "The specification is
-approved" that `project.json` holds, by `sheriff approve <sid>`: at once where the repository holds no
-code yet, and otherwise once every symbol and every test carries its SpecTag. It replaces no file that differs from what it would write, naming each one. The agent then commits what
-init wrote. Codex's sandbox lets nothing write into `.codex/` or git's index, so the agent asks you
+specification's owner. `project.json` contains one draft rule, "When the tests run", which says that the
+tests run before every push. The git hook `pre-push` applies that rule only once an owner has approved
+it. The specification itself is a draft until an owner approves it with `sheriff settings` or the skill
+`spec-settings`. Before the approval is recorded, the owner is shown the problems that the checks find.
+
+`sheriff init --agent codex` replaces each git hook and each entry of `.codex/hooks.json` that an
+earlier release of SpecSheriff wrote, and names each one. It leaves unchanged any other file that differs
+from what it would write, and names that file. The agent then commits what `sheriff init` wrote. Codex's sandbox lets nothing write into `.codex/` or git's index, so the agent asks you
 to let `sheriff init` and the commit run outside it.
 
 **The agent's hooks.** One runs when a session starts, one before an edit made with `apply_patch`,
@@ -104,25 +109,45 @@ node ~/.codex/plugins/cache/specsheriff-marketplace/specsheriff/<version>/tools/
 `codex plugin marketplace upgrade specsheriff-marketplace` takes a new release; Codex keeps only the
 version installed last.
 
-As of 0.7.0, the first `sheriff reindex` rewrites what an earlier release wrote, keeps every
-approval in force, and names each file that it rewrites, for you to commit. It makes these changes:
+As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
+rewrites, for you to commit. It makes these changes:
 - the kind of node `rule` becomes `TextRule`, `record` and `recordType` become `RecordType`, and
   `domain` becomes `header`;
 - the key `rationale` becomes `reason`;
 - a RecordType's fields become its `schema`, written in JSON Schema;
 - `declaredIn`, which says where a list is declared, becomes `jsonSchema` or `valueList`;
-- the rule of `project.json` that set the specification's approval status becomes an entry in
+- the rule in `project.json` that set the specification's approval status becomes an entry in
   `sheriff.config.json`;
+- where `project.json` is then left with no rule on when the tests run, a draft of such a rule is
+  added to `project.json`;
+- each link of type `supersedes` is removed;
+- a domain's header loses its `code` field, which said where the domain's code is;
+- in the `ratio` of a link, `N` becomes `*`;
 - `@spec ` is put before each sid that opens a test's name without it.
+
+Where the project has not chosen an extension and the specification contains a node of a kind that
+the extension adds, such as a domain's header or a RecordType, `sheriff reindex` writes nothing and
+names the extension. An owner chooses it with `sheriff settings` or the skill `spec-settings`, and
+`sheriff reindex` is run again.
+
+A rule keeps its approval. Every term and every RecordType becomes a draft. The reason is that an
+approval now covers a node's kind, while an approval that an earlier release recorded does not. The
+wording of a RecordType changes as well, since its fields are rewritten as its `schema`.
+
+The meaning of these terms and RecordTypes has not changed, so the agent may approve them again on
+your behalf. The agent tells you about each node it approves.
+
+A commit that approves a RecordType again is refused where no test is bound to that RecordType. The
+section "An approved rule is implemented" of the [guide for Claude Code](../claude-code/README.md)
+describes the check that refuses such a commit. An earlier release reported that such a RecordType
+lacked a test, but did not refuse the commit.
 
 Four commands are renamed: `sheriff message` is now `sheriff commit-message`, `sheriff model` is
 `sheriff json`, `sheriff export` is `sheriff markdown`, and `sheriff render` is `sheriff map`.
 `sheriff markdown` and `sheriff map` run only where the project has chosen the Views extension. An
 owner changes the specification's approval status, its `strict` flag and the chosen extensions with
-`sheriff settings`, or through the skill `spec-settings`. Where the specification holds a node of a
-kind that an extension adds, such as a domain's header or a RecordType, `sheriff reindex` names that
-extension, and an owner chooses it. A project's own check that reads `sheriff json` must from then on
-read `reason` and the new names of the kinds. Ask the agent to run `spec-init` again: `sheriff init --agent codex`
+`sheriff settings`, or through the skill `spec-settings`. A project's own check that reads `sheriff json` must from then on
+read `reason` and the new names of the kinds of node. Ask the agent to run `spec-init` again: `sheriff init --agent codex`
 replaces the git hooks that an earlier release wrote.
 
 As of 0.6.0, a node's approval status is `draft` or `approved`, a section or a domain's header may name several `owners`, and

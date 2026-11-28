@@ -291,6 +291,28 @@ test(`@spec s-j4webte36gkraju refuses a removed node that was ever approved and 
   assert.ok(found.some((m) => m.includes("specs/_archive/bank.json") && m.includes("bank/1.3") && /no removed node/.test(m)), found.join("\n"));
 });
 
+test(`@spec s-j4webte36gkraju matches a removed node and the parent's archive whose kind an earlier release wrote under its earlier name, as sheriff reindex rewrites that name`, () => {
+  const before = good();
+  approve(before, [sid("close")], { me: OWNER });
+  writeArchive(before, entry("gone earlier", "bank/1.9"));
+  // The files of the parent commit as an earlier release wrote them. The kind of node TextRule appears under its earlier name, rule, in the node "close" and in the only node of the parent's archive.
+  edit(before, "specs/bank/a.json", (d) => (nodeIn(d, "close").kind = "rule"));
+  edit(before, "specs/_archive/bank.json", (d) => (d.nodes[0].kind = "rule"));
+  const root = mkdtempSync(join(tmpdir(), "sheriff-"));
+  cpSync(before, root, { recursive: true });
+  writing(root);
+  edit(root, "specs/bank/a.json", (d) => {
+    const accounts = d.nodes[0];
+    accounts.children = accounts.children.filter((n: any) => n.sid !== sid("close"));
+    nodeIn(d, "open").refs = [];
+    nodeIn(d, "open").text = "An account is opened.";
+  });
+  writeArchive(root, entry("gone earlier", "bank/1.9"), entry("close", "bank/1.2"));
+  reindex(root);
+  const found = messages(root, before);
+  assert.ok(!found.some((m) => /archive/.test(m)), found.join("\n"));
+});
+
 test(`@spec s-hw84ynkvhgzcnpr validates a file of the archive against its own schema alone, refusing a node with a sid or a link pointing at it, and admitting any other property`, () => {
   const root = good();
   writeArchive(root, { ...entry("old form", "bank/1.7"), fields: [{ name: "kind", type: { is: "text" } }], unknown: "refused" });

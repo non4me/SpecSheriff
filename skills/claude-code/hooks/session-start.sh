@@ -108,4 +108,6 @@ if [ "$(git config --get "specsheriff.review.${runner}Asked")" != true ]; then
     git config --global "specsheriff.review.${runner}Asked" true
   fi
 fi
+# The viewer of the specification: started where the settings turn that on, and told about this session (s-8hp4kz9xthqc6u8).
+node "$tools/dist/viewer-session.js" start "$root" 2>/dev/null
 exit 0
