@@ -188,10 +188,12 @@ fault costs no version number:
 5. A copy of the worked example, cloned into a folder of its own, is upgraded to the release being
    rehearsed. The settings that the copy's specification needs are chosen with `sheriff settings`, the
    release's `sheriff reindex` runs, and the changes are committed through the release's git hooks.
+   The copy's tests are then run with the `testCommand` of its `sheriff.config.json`. Code that the
+   release generates can fail when it is run, and only the tests show such a failure.
    The worked example was written for the previous release and uses every extension, so this step shows
    whether a project can upgrade to the new release. Every node must keep its approval, except a node
-   that the guide says becomes a draft when a project upgrades. A refusal of the commit has one of two
-   causes:
+   that the guide says becomes a draft when a project upgrades. A refusal of the commit, or a test that
+   fails, has one of two causes:
    - a fault in the release, which is fixed on `main`;
    - a change that the new release's rules require of the worked example, which is made in the worked
      example once the release is published.
