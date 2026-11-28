@@ -195,11 +195,16 @@ fault costs no version number:
    - a fault in the release, which is fixed on `main`;
    - a change that the new release's rules require of the worked example, which is made in the worked
      example once the release is published.
-6. Once every step has passed, the rehearsed commits are fetched here and pushed to GitHub as they are,
+6. An agent that took no part in the release compares both guides, `skills/claude-code/README.md` and
+   `skills/codex/README.md`, with the release's tools and the SpecSheriff guidelines. It reports each
+   statement of a guide that the tools or the guidelines contradict. Each statement it reports is
+   checked against the code, and a false one is fixed on `main`. The steps above run what the guides
+   tell a user to run, but they do not check what the guides merely state.
+7. Once every step has passed, the rehearsed commits are fetched here and pushed to GitHub as they are,
    with `main` at the parent of the release commit, and `release` and the tag `v<version>` at the release
    commit. The project on the clean machine is switched to GitHub by the commands in the guide, and the
    plugin is installed there again and one commit made.
-7. When a step finds a fault, the fault is fixed on `main`, the stand-in is deleted, and the rehearsal is
+8. When a step finds a fault, the fault is fixed on `main`, the stand-in is deleted, and the rehearsal is
    run again with the same version number. A round of the rehearsal that follows a fix repeats the steps
    that the fix can affect.
 
