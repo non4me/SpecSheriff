@@ -15,7 +15,9 @@ import { loadConfig, modelFlags, ownerSettings } from "./config.ts";
 import { modelOf } from "./model.ts";
 import { loadSpecification, specificationOf, type SpecFile, type Specification } from "./spec-files.ts";
 import { writeTypes } from "./types.ts";
-import { detach, serve, stop } from "./view-server.ts";
+import { serve } from "./view-server.ts";
+import { viewModel } from "./view.ts";
+import { NOTICE, recordsDir, startViewer } from "./viewer-life.ts";
 import { readAgainstSchema, validate } from "./validate.ts";
 
 const USAGE = `Usage: sheriff <command>
@@ -33,9 +35,9 @@ Commands:
   json                        print the model of the specification as JSON, which a project's own check or generator reads
   markdown                    write the readable export in markdown to md-version/, where the Views extension is chosen
   map                         write the map to specs/_map/, where the Views extension is chosen
-  view [--port <n>] [--detach|--stop]
-                              serve the viewer of the specification at http://127.0.0.1:<port>/, where the Views or
-                              the Domains extension is chosen; --detach starts it in the background, --stop stops it
+  view [--port <n>]           start the viewer of the specification at http://127.0.0.1:<port>/ in the background,
+                              unless it already runs, where the Views or the Domains extension is chosen; it runs as
+                              long as the agent's session or the terminal that asked for it runs
   guide                       print the guidelines and where the specification stands
   types                       write the types and runtime checks generated from the RecordTypes
                               into the files the technical appendix lists for them
@@ -254,17 +256,17 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       const at = args.indexOf("--port");
       const port = at >= 0 ? Number(args[at + 1]) : undefined;
       if (port !== undefined && !(Number.isInteger(port) && port > 0 && port < 65536)) throw new Error(`--port needs a port number, not ${args[at + 1] ?? "nothing"}`);
-      if (args.includes("--stop")) {
-        process.stdout.write((await stop(root, { port })) ? "stopped\n" : "no sheriff view process serves this project\n");
+      // The `sheriff view` process, which a `sheriff view` command starts in the background on the port it chose (s-wyy7j3cmte47wag).
+      const serving = process.env.SPECSHERIFF_VIEW_SERVE;
+      if (serving) {
+        const viewer = await serve(root, { port: Number(serving), records: recordsDir(root) });
+        await viewer.closed;
         return 0;
       }
-      if (args.includes("--detach")) {
-        process.stdout.write(`Specification viewer: ${await detach(root, process.argv[1]!, { port })}\n`);
-        return 0;
-      }
-      const viewer = await serve(root, { port });
-      process.stdout.write(`Specification viewer: ${viewer.url}\n`);
-      await viewer.closed;
+      // The first reading of the specification refuses a project that has chosen neither the Views nor the Domains extension.
+      viewModel(root);
+      process.stdout.write(`Specification viewer: ${await startViewer(root, process.argv[1]!, { port })}\n`);
+      if (!loadConfig(root).viewerAutostart) process.stdout.write(`${NOTICE}\n`);
       return 0;
     }
     default:

@@ -216,10 +216,12 @@ An alias makes it `sheriff <command>`. `sheriff show <sid>` prints a node with i
 `sheriff binding` what the code and the tests lack, `sheriff guide` the guidelines whole, and
 `sheriff approve <sid>` records an owner's approval.
 
-Where the project has chosen the Views or the Domains extension, `sheriff view --detach` starts the
-viewer of the specification in the background. The viewer is a web page that is redrawn after each change to the
-specification. It is served at `http://127.0.0.1:5278/`, or on the first free port above 5278.
-`sheriff view --stop` stops it. You can also ask the agent to start the viewer.
+Where the project has chosen the Views or the Domains extension, `sheriff view` starts the viewer of
+the specification in the background and prints its address. The viewer is a web page that is redrawn
+after each change to the specification. It is served at `http://127.0.0.1:5278/`, or on the first
+free port from 5278 through 5297. You can also ask the agent to start the viewer. You do not need to stop
+it: it runs as long as an agent's session that uses it, or the terminal in which you ran `sheriff view`, is running. Where
+`sheriff.config.json` sets `"viewerAutostart": true`, every session of the agent starts the viewer.
 
 ## Updates
 

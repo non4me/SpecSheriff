@@ -1,12 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { request } from "node:http";
 import { createServer } from "node:net";
-import { writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { reindex } from "../../src/reindex.ts";
 import { buildId, serve } from "../../src/view-server.ts";
+import { processTable, readServer, record, recordsDir } from "../../src/viewer-life.ts";
 import { file, node, OWNER, repo, sid } from "../fixture.ts";
 
 /**
@@ -55,6 +57,17 @@ async function nextModelEvent(url: string, act: () => void): Promise<{ built: st
   controller.abort();
   throw new Error("no model event");
 }
+
+/** A process that runs until it is killed, recorded as one on whose behalf the viewer runs, with its start time. */
+function sleeper(dir: string, cli = "cli.js"): ChildProcess {
+  const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1e6)"], { stdio: "ignore" });
+  const started = processTable().get(child.pid!)?.started ?? "";
+  record(dir, { pid: child.pid!, started }, cli);
+  return child;
+}
+
+/** Settles with true once `closed` settles, or with false after `ms` milliseconds. */
+const within = (closed: Promise<void>, ms: number) => Promise.race([closed.then(() => true), new Promise<boolean>((done) => setTimeout(() => done(false), ms))]);
 
 test("@spec s-282zba8mtxvxnm5 answers a health-check request with the project's root and the identifier of the build of the SpecSheriff tools", async () => {
   const root = project();
@@ -145,15 +158,6 @@ test("@spec s-282zba8mtxvxnm5 refuses to run where no port in its range is free,
   }
 });
 
-test("@spec s-282zba8mtxvxnm5 stops serving when asked to stop", async () => {
-  const root = project();
-  const viewer = await serve(root, ports());
-  const res = await fetch(`${viewer.url}stop`, { method: "POST" });
-  assert.equal(res.status, 200);
-  await viewer.closed;
-  await assert.rejects(fetch(`${viewer.url}health`));
-});
-
 /** Sends a request with the given headers and returns the status of its response. */
 function statusOf(url: string, path: string, method: string, headers: Record<string, string>): Promise<number> {
   return new Promise((done, fail) => {
@@ -191,4 +195,99 @@ test("@spec s-282zba8mtxvxnm5 only reads files: the working tree is unchanged af
     await viewer.close();
   }
   assert.equal(spawnSync("git", ["status", "--porcelain", "--ignored"], { cwd: root, encoding: "utf8" }).stdout, "");
+});
+
+test("@spec s-wyy7j3cmte47wag names its port, its process ID and its start time in the file `server`, and exits once no recorded process is running", async () => {
+  const root = project();
+  const dir = recordsDir(root);
+  const child = sleeper(dir);
+  const viewer = await serve(root, { ...ports(), records: dir, interval: 100 });
+  try {
+    const named = readServer(dir);
+    assert.equal(named?.port, viewer.port);
+    assert.equal(named?.pid, process.pid);
+    assert.equal(named?.started, processTable().get(process.pid)?.started);
+    assert.equal(await within(viewer.closed, 1500), false, "it keeps serving while the recorded process runs");
+    child.kill();
+    assert.equal(await within(viewer.closed, 10000), true, "it exits once the recorded process has ended");
+    assert.equal(existsSync(join(dir, "server")), false);
+  } finally {
+    child.kill();
+    await viewer.close();
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag keeps running while at least one recorded process is running, and removes the file of each recorded process that no longer runs", async () => {
+  const root = project();
+  const dir = recordsDir(root);
+  const ended = sleeper(dir);
+  const runs = sleeper(dir);
+  const viewer = await serve(root, { ...ports(), records: dir, interval: 100 });
+  try {
+    ended.kill();
+    const deadline = Date.now() + 10000;
+    while (existsSync(join(dir, String(ended.pid))) && Date.now() < deadline) await new Promise((done) => setTimeout(done, 100));
+    assert.equal(existsSync(join(dir, String(ended.pid))), false);
+    assert.equal(existsSync(join(dir, String(runs.pid))), true);
+    assert.equal((await fetch(`${viewer.url}health`)).status, 200);
+    // A request to stop is a request like any other: the viewer has no path that stops it.
+    assert.equal(await statusOf(viewer.url, "/stop", "POST", { Host: `127.0.0.1:${viewer.port}` }), 404);
+    assert.equal(await within(viewer.closed, 500), false);
+  } finally {
+    ended.kill();
+    runs.kill();
+    await viewer.close();
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag treats a file whose process ID belongs to a process that started at a different time as that of a process that no longer runs", async () => {
+  const root = project();
+  const dir = recordsDir(root);
+  record(dir, { pid: process.pid, started: "a different time" }, "cli.js");
+  const viewer = await serve(root, { ...ports(), records: dir, interval: 100 });
+  try {
+    assert.equal(await within(viewer.closed, 10000), true);
+  } finally {
+    await viewer.close();
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag hands over to the sheriff view process of a later release, on the port that it served", async () => {
+  const root = project();
+  const dir = recordsDir(root);
+  const scratch = mkdtempSync(join(tmpdir(), "sheriff-later-"));
+  const mark = join(scratch, "started.json");
+  const later = join(scratch, "cli.js");
+  writeFileSync(later, `require("node:fs").writeFileSync(${JSON.stringify(mark)}, JSON.stringify({ argv: process.argv.slice(2), port: process.env.SPECSHERIFF_VIEW_SERVE, pid: process.pid }));\n`);
+  const child = sleeper(dir);
+  const viewer = await serve(root, { ...ports(), records: dir, interval: 100 });
+  try {
+    writeFileSync(join(dir, String(child.pid)), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, String(child.pid)), "utf8")), release: "999.0.0", cli: later }));
+    assert.equal(await within(viewer.closed, 10000), true, "it stops serving");
+    const deadline = Date.now() + 10000;
+    while (!existsSync(mark) && Date.now() < deadline) await new Promise((done) => setTimeout(done, 100));
+    const started = JSON.parse(readFileSync(mark, "utf8"));
+    assert.deepEqual(started.argv, ["view"]);
+    assert.equal(started.port, String(viewer.port));
+    assert.equal(readServer(dir)?.pid, started.pid);
+  } finally {
+    child.kill();
+    await viewer.close();
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag does not hand over to a release whose dist/cli.js no longer exists, and counts its file only as the record of its process", async () => {
+  const root = project();
+  const dir = recordsDir(root);
+  const child = sleeper(dir, join(tmpdir(), "no-such-release", "cli.js"));
+  writeFileSync(join(dir, String(child.pid)), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, String(child.pid)), "utf8")), release: "999.0.0" }));
+  const viewer = await serve(root, { ...ports(), records: dir, interval: 100 });
+  try {
+    assert.equal(await within(viewer.closed, 1500), false);
+    child.kill();
+    assert.equal(await within(viewer.closed, 10000), true);
+  } finally {
+    child.kill();
+    await viewer.close();
+  }
 });

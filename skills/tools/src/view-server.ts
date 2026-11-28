@@ -1,23 +1,19 @@
 import http from "node:http";
-import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, watch, type FSWatcher } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, watch, writeFileSync, type FSWatcher } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CARRIED } from "./spec-files.ts";
 import { viewModel } from "./view.ts";
+import { compareReleases, DEFAULT_PORT, LAST_PORT, processTable, readServer, records, release, running, serverPath, spawnServing, type ServerFile } from "./viewer-life.ts";
 
-/** The range of ports from which `sheriff view` takes the first free one where `--port` is not given (s-282zba8mtxvxnm5). */
-export const DEFAULT_PORT = 5278;
-export const LAST_PORT = 5297;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const PAGE = join(HERE, "..", "assets", "viewer", "index.html");
 
 /**
  * The identifier of the build of the SpecSheriff tools that this code belongs to: a hash of every module in this module's folder, this
- * one included, and of the web page. A plugin update, or a new build in this repository, produces a different value. `--detach`
- * uses this value to recognise a viewer that it must replace (s-282zba8mtxvxnm5).
+ * one included, and of the web page. A plugin update, or a new build in this repository, produces a different value.
  */
 export function buildId(): string {
   const hash = createHash("sha256");
@@ -57,12 +53,14 @@ function listen(server: http.Server, port: number): Promise<boolean> {
  * Serves the web page of the viewer at 127.0.0.1 (s-282zba8mtxvxnm5). It answers:
  * - `/` with the page, and `/model.json` with the model that the page is drawn from;
  * - `/events` with the events that tell each open page to redraw;
- * - `/health` with the project's root and the identifier of the build of the SpecSheriff tools;
- * - a POST to `/stop` by stopping the server.
+ * - `/health` with the project's root and the identifier of the build of the SpecSheriff tools.
  * It reads the specification again after each change to a file that it reads. Where it cannot, it keeps the model that it last
  * built successfully and sends the error to the open pages. It takes the port given in `port`, or else the first free port from `first` to `last`.
+ *
+ * Given the folder of the records, it names itself in the file `server` there and runs only as long as a recorded process runs
+ * (s-wyy7j3cmte47wag). It checks the records every `interval` milliseconds, 30 seconds unless the tests set another interval.
  */
-export async function serve(rootGiven: string, opts: { port?: number; first?: number; last?: number } = {}): Promise<Viewer> {
+export async function serve(rootGiven: string, opts: { port?: number; first?: number; last?: number; records?: string; interval?: number } = {}): Promise<Viewer> {
   const root = resolve(rootGiven);
   const build = buildId();
   // The first reading of the specification throws where the project has chosen neither the Views nor the Domains extension.
@@ -121,11 +119,6 @@ export async function serve(rootGiven: string, opts: { port?: number; first?: nu
       if (path === "/model.json") return reply(200, "application/json", modelJson);
       if (path === "/status") return reply(200, "application/json", JSON.stringify({ built: model.built, error }));
       if (path === "/") return reply(200, "text/html; charset=utf-8", readFileSync(PAGE));
-      if (path === "/stop" && req.method === "POST") {
-        reply(200, "text/plain", "stopping");
-        void stop();
-        return undefined;
-      }
       if (path === "/events") {
         res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
         res.write("retry: 2000\n\n");
@@ -155,10 +148,12 @@ export async function serve(rootGiven: string, opts: { port?: number; first?: nu
   let finish: () => void = () => {};
   const closed = new Promise<void>((done) => { finish = done; });
   let stopping: Promise<void> | null = null;
+  let check: NodeJS.Timeout | undefined;
   stop = () => {
     stopping ??= new Promise<void>((done) => {
       clearTimeout(timer);
       clearInterval(ping);
+      clearInterval(check);
       for (const w of watchers) w.close();
       for (const res of clients) res.end();
       clients.clear();
@@ -170,86 +165,45 @@ export async function serve(rootGiven: string, opts: { port?: number; first?: nu
     });
     return stopping;
   };
+
+  const dir = opts.records;
+  if (dir !== undefined) {
+    const table = processTable();
+    const self: ServerFile = { port, pid: process.pid, started: table.get(process.pid)?.started ?? "" };
+    writeFileSync(serverPath(dir), JSON.stringify(self) + "\n");
+    let busy = false;
+    check = setInterval(() => {
+      if (busy) return;
+      busy = true;
+      void lifetime(dir, self).catch(() => {}).finally(() => (busy = false));
+    }, opts.interval ?? 30000);
+  }
+
+  /** One check of the records: the files of processes that no longer run are removed, and the process stops or hands over. */
+  async function lifetime(dir: string, self: ServerFile): Promise<void> {
+    const table = processTable();
+    // A process table that could not be read says nothing about the recorded processes, so this check is left to the next one.
+    if (!table.has(process.pid)) return;
+    const alive = records(dir).filter((r) => {
+      if (running(table, r.pid, r.started)) return true;
+      rmSync(join(dir, String(r.pid)), { force: true });
+      return false;
+    });
+    const own = release();
+    const later = alive
+      .filter((r) => compareReleases(r.release, own) > 0 && existsSync(r.cli))
+      .sort((a, b) => compareReleases(b.release, a.release))[0];
+    if (alive.length && !later) return;
+    await stop();
+    if (!later) {
+      const named = readServer(dir);
+      if (named?.pid === self.pid) rmSync(serverPath(dir), { force: true });
+      return;
+    }
+    const pid = spawnServing(root, later.cli, self.port);
+    const next = processTable();
+    writeFileSync(serverPath(dir), JSON.stringify({ port: self.port, pid, started: next.get(pid)?.started ?? "" } satisfies ServerFile) + "\n");
+  }
+
   return { url: `http://127.0.0.1:${port}/`, port, close: stop, closed };
-}
-
-/** What answers `/health` on a port: a viewer, with its project's root and build ID; another program; or nothing. */
-function healthAt(port: number): Promise<{ root: string; build: string } | "other" | null> {
-  return new Promise((done) => {
-    const req = http.get({ host: "127.0.0.1", port, path: "/health", timeout: 1000 }, (res) => {
-      let body = "";
-      res.setEncoding("utf8");
-      res.on("data", (chunk) => (body += chunk));
-      res.on("end", () => {
-        try {
-          const answer = JSON.parse(body) as { root?: unknown; build?: unknown };
-          done(typeof answer.root === "string" && typeof answer.build === "string" ? { root: answer.root, build: answer.build } : "other");
-        } catch {
-          done("other");
-        }
-      });
-    });
-    req.on("timeout", () => req.destroy());
-    req.on("error", (error: NodeJS.ErrnoException) => done(error.code === "ECONNREFUSED" ? null : "other"));
-  });
-}
-
-/** Asks the viewer on the port to stop, and waits until the port no longer answers. */
-async function stopAt(port: number): Promise<void> {
-  await new Promise<void>((done) => {
-    const req = http.request({ host: "127.0.0.1", port, path: "/stop", method: "POST", timeout: 2000 }, (res) => {
-      res.resume();
-      res.on("end", done);
-    });
-    req.on("timeout", () => req.destroy());
-    req.on("error", () => done());
-    req.end();
-  });
-  for (let i = 0; i < 50 && (await healthAt(port)) !== null; i++) await new Promise((done) => setTimeout(done, 100));
-}
-
-/** The ports on which `--detach` and `--stop` look for the viewer of a project: the one that `--port` sets, or the whole range. */
-const portsToSearch = (port?: number) => (port !== undefined ? [port] : Array.from({ length: LAST_PORT - DEFAULT_PORT + 1 }, (_, i) => DEFAULT_PORT + i));
-
-/** The port on which the viewer of the project answers, with the ID of the build that started it. */
-async function viewerOf(root: string, port?: number): Promise<{ port: number; build: string } | null> {
-  for (const p of portsToSearch(port)) {
-    const answer = await healthAt(p);
-    if (answer && answer !== "other" && answer.root === root) return { port: p, build: answer.build };
-  }
-  return null;
-}
-
-/**
- * Starts the viewer of the project in the background and returns its address (s-282zba8mtxvxnm5). Where the viewer of the project
- * already answers and this build started it, `detach` starts no second viewer and returns the address of the running one. Where another
- * build started the running viewer, `detach` stops it first. `detach` starts the new viewer by running `cli` with the argument `view` in a separate process,
- * detached from this one.
- */
-export async function detach(rootGiven: string, cli: string, opts: { port?: number } = {}): Promise<string> {
-  const root = resolve(rootGiven);
-  // The settings and the specification are read first, so that this call throws for a project that has chosen neither the Views
-  // nor the Domains extension.
-  viewModel(root);
-  const build = buildId();
-  const running = await viewerOf(root, opts.port);
-  if (running?.build === build) return `http://127.0.0.1:${running.port}/`;
-  if (running) await stopAt(running.port);
-  if (opts.port !== undefined && (await healthAt(opts.port)) !== null) throw new Error(`port ${opts.port} is already in use`);
-  const args = [cli, "view", ...(opts.port !== undefined ? ["--port", String(opts.port)] : [])];
-  spawn(process.execPath, args, { cwd: root, detached: true, stdio: "ignore", windowsHide: true }).unref();
-  for (let i = 0; i < 100; i++) {
-    const started = await viewerOf(root, opts.port);
-    if (started?.build === build) return `http://127.0.0.1:${started.port}/`;
-    await new Promise((done) => setTimeout(done, 100));
-  }
-  throw new Error(opts.port !== undefined ? `the viewer did not start on port ${opts.port}` : `the viewer did not start on any port from ${DEFAULT_PORT} to ${LAST_PORT}`);
-}
-
-/** Stops the viewer of the project, and returns whether one was running (s-282zba8mtxvxnm5). */
-export async function stop(rootGiven: string, opts: { port?: number } = {}): Promise<boolean> {
-  const running = await viewerOf(resolve(rootGiven), opts.port);
-  if (!running) return false;
-  await stopAt(running.port);
-  return true;
 }
