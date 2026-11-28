@@ -185,7 +185,7 @@ given what they refuse and fixes it.
 | the message names no node | Name in the commit message the sid of every approved rule the changed code serves. |
 | the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that behaves is refused here. |
 | an approved node holds no approval | Its wording changed after it was approved; it needs one of its owners' approval again. |
-| puts the specification back to draft without a withdrawal | Only one of the specification's owners puts it back, by `sheriff approve --withdraw <sid>` of the rule "The specification is approved". |
+| the `by` of an entry of `approvalStatus`, `strict` or `extensions` is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
 
 Every refusal names the file and the line, or the node, it concerns; `sheriff show <sid>` prints a
 node with its links.

@@ -60,7 +60,7 @@ the node each test is written from, opening its name or in its mark; the lists o
 a question for the owner — a rule is missing, or the code should go — never a SpecTag chosen because
 it is near.
 
-Once every symbol of the system's code and every test carries a SpecTag, the specification's owners
-approve the rule "The specification is approved" in the project's own guidelines, by
-`sheriff approve <sid>`. Until then the specification is a draft, and the checks report rather than
-refuse what a commit leaves without a SpecTag.
+Once every symbol in the system's code and every test carries a SpecTag, the specification is ready
+to be approved. One of its owners approves it with the skill `spec-settings`, which runs
+`sheriff settings status approved`. While the specification is a draft, no commit is refused because
+a symbol or a test that it does not change carries no SpecTag.
