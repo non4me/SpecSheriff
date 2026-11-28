@@ -230,16 +230,25 @@ background, within ten minutes of the first message of an interactive session; t
 keeps the version it loaded, and the next session runs the new one, the git hooks included. `claude plugin update
 specsheriff@specsheriff-marketplace` takes it at once.
 
-As of 0.7.0, the first `sheriff reindex` rewrites what an earlier release wrote, keeps every
-approval in force, and names each file that it rewrites, for you to commit. It makes these changes:
+As of 0.7.0, the first run of `sheriff reindex` rewrites what an earlier release wrote, and names each
+file that it rewrites, for you to commit. It makes these changes:
 - the kind of node `rule` becomes `TextRule`, `record` and `recordType` become `RecordType`, and
   `domain` becomes `header`;
 - the key `rationale` becomes `reason`;
 - a RecordType's fields become its `schema`, written in JSON Schema;
 - `declaredIn`, which says where a list is declared, becomes `jsonSchema` or `valueList`;
-- the rule of `project.json` that set the specification's approval status becomes an entry in
+- the rule in `project.json` that set the specification's approval status becomes an entry in
   `sheriff.config.json`;
+- where `project.json` is then left with no rule on when the tests run, a draft of such a rule is
+  added to `project.json`;
 - `@spec ` is put before each sid that opens a test's name without it.
+
+A rule keeps its approval. Every term and every RecordType becomes a draft. The reason is that an
+approval now covers a node's kind, while an approval that an earlier release recorded does not. The
+wording of a RecordType changes as well, since its fields are rewritten as its `schema`.
+
+The meaning of these terms and RecordTypes has not changed, so the agent may approve them again on
+your behalf. The agent tells you about each node it approves.
 
 Four commands are renamed: `sheriff message` is now `sheriff commit-message`, `sheriff model` is
 `sheriff json`, `sheriff export` is `sheriff markdown`, and `sheriff render` is `sheriff map`.
