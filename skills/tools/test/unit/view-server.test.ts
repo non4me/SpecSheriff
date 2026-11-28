@@ -197,7 +197,7 @@ test("@spec s-282zba8mtxvxnm5 only reads files: the working tree is unchanged af
   assert.equal(spawnSync("git", ["status", "--porcelain", "--ignored"], { cwd: root, encoding: "utf8" }).stdout, "");
 });
 
-test("@spec s-wyy7j3cmte47wag names its port, its process ID and its start time in the file `server`, and exits once no recorded process is running", async () => {
+test("@spec s-wyy7j3cmte47wag writes its port, its process ID and its start time into the file `server`, and exits once no recorded process is running", async () => {
   const root = project();
   const dir = recordsDir(root);
   const child = sleeper(dir);

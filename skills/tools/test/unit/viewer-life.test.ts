@@ -21,13 +21,13 @@ const table = (rows: Array<[number, number, string, string?]>) =>
 test("@spec s-wyy7j3cmte47wag records the process of the harness that runs the session, found among the ancestors of the process that records it", () => {
   const rows = table([[1, 0, "explorer.exe"], [2, 1, "pwsh.exe"], [3, 2, "claude.exe"], [4, 3, "bash.exe"], [5, 4, "sh.exe"], [6, 5, "node.exe"]]);
   assert.equal(requester(rows, 6)?.pid, 3);
-  // Codex CLI installed by npm runs as a Node.js process, and its command line names its package.
+  // Codex CLI installed with npm runs as a Node.js process, and its command line names its package.
   const codex = table([[1, 0, "zsh"], [2, 1, "node", "node /usr/lib/node_modules/@openai/codex/bin/codex.js"], [3, 2, "sh"], [4, 3, "node"]]);
   assert.equal(requester(codex, 4)?.pid, 2);
 });
 
 test("@spec s-wyy7j3cmte47wag records the outermost command-line shell among the ancestors where none of them is a harness, and, where none of them is a command-line shell, the process that ran sheriff view", () => {
-  // A wrapper that npm writes on Windows runs `sheriff` through cmd.exe, as a child of the terminal's shell.
+  // A wrapper that npm creates on Windows runs `sheriff` through cmd.exe, as a child of the terminal's shell.
   const terminal = table([[1, 0, "WindowsTerminal.exe"], [2, 1, "pwsh.exe"], [3, 2, "cmd.exe"], [4, 3, "node.exe"]]);
   assert.equal(requester(terminal, 4)?.pid, 2);
   const login = table([[1, 0, "sshd"], [2, 1, "-bash", "-bash"], [3, 2, "node"]]);
@@ -36,7 +36,7 @@ test("@spec s-wyy7j3cmte47wag records the outermost command-line shell among the
   assert.equal(requester(noShell, 3)?.pid, 2);
 });
 
-test("@spec s-wyy7j3cmte47wag reads the process table with each process's parent and its start time", () => {
+test("@spec s-wyy7j3cmte47wag reads the process table, including the parent and the start time of each process", () => {
   const rows = processTable();
   const self = rows.get(process.pid);
   assert.ok(self, "the table holds this process");
@@ -50,7 +50,7 @@ test("@spec s-wyy7j3cmte47wag compares releases as semantic versions", () => {
   assert.ok(compareReleases("0.7.0", "0.7.1") < 0);
 });
 
-test("@spec s-wyy7j3cmte47wag writes the file of a recorded process into specsheriff/viewer/ of the clone's git directory, whose name is the process's ID", () => {
+test("@spec s-wyy7j3cmte47wag writes the file of a recorded process, named with the process's ID, into specsheriff/viewer/ of the clone's git directory", () => {
   const root = clone();
   const dir = recordsDir(root);
   assert.equal(dir.replaceAll("\\", "/"), join(root, ".git", "specsheriff", "viewer").replaceAll("\\", "/"));
@@ -62,14 +62,14 @@ test("@spec s-wyy7j3cmte47wag writes the file of a recorded process into specshe
   assert.match(recorded.release, /^\d+\.\d+\.\d+/);
 });
 
-test("@spec s-wyy7j3cmte47wag refuses where the folder of the records cannot be written to, naming the folder", () => {
+test("@spec s-wyy7j3cmte47wag refuses to record a process where the folder of the records cannot be written to, naming the folder", () => {
   const root = clone();
   const blocked = join(root, "a file");
   writeFileSync(blocked, "");
   assert.throws(() => record(join(blocked, "viewer"), { pid: 1, started: "" }, "cli.js"), /a file/);
 });
 
-test("@spec s-282zba8mtxvxnm5 sheriff view takes the port of the running sheriff view process that the file `server` names, and starts no other", async () => {
+test("@spec s-282zba8mtxvxnm5 sheriff view takes the port of the running sheriff view process that the file `server` identifies, and starts no other process", async () => {
   const root = clone();
   const dir = recordsDir(root);
   mkdirSync(dir, { recursive: true });
@@ -90,12 +90,12 @@ test("@spec s-282zba8mtxvxnm5 sheriff view refuses to start the process on a por
   }
 });
 
-test("@spec s-wyy7j3cmte47wag sheriff view removes a file `server` that does not name a running process, creates the file itself and starts the sheriff view process", async () => {
+test("@spec s-wyy7j3cmte47wag sheriff view removes a file `server` that does not identify a running process, creates the file itself and starts the sheriff view process", async () => {
   const root = clone();
   const dir = recordsDir(root);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "server"), JSON.stringify({ port: 41998, pid: process.pid, started: "a different time" }));
-  // A stand-in for the `sheriff view` process, which names itself in the file `server` as the real process does, and exits.
+  // A stand-in for the `sheriff view` process, which writes its port and process ID into the file `server` as the real process does, and then exits.
   const cli = join(mkdtempSync(join(tmpdir(), "sheriff-serving-")), "cli.cjs");
   writeFileSync(cli, `const { writeFileSync } = require("node:fs");
 writeFileSync(${JSON.stringify(join(dir, "server"))}, JSON.stringify({ port: Number(process.env.SPECSHERIFF_VIEW_SERVE), pid: process.pid, started: "now" }));
