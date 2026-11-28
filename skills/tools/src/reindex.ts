@@ -116,10 +116,10 @@ export function newSid(taken: Set<string>): string {
   }
 }
 
-/** The keys earlier releases of the tools wrote under another name, each with its name now. */
+/** The keys earlier releases of the tools wrote under another name, each with its current name. */
 const RENAMED_KEYS: Record<string, string> = { id: "location", rationale: "reason" };
-/** The kinds earlier releases wrote under another name. */
-const RENAMED_KINDS: Record<string, string> = { record: "RecordType", recordType: "RecordType", rule: "TextRule", domain: "header" };
+/** The kinds of node that earlier releases wrote under another name, each with its current name. */
+export const RENAMED_KINDS: Record<string, string> = { record: "RecordType", recordType: "RecordType", rule: "TextRule", domain: "header" };
 
 /** A field of a RecordType, and the neutral type of a field, as earlier releases wrote them. */
 type EarlierType = { is: string; values?: string[]; from?: string; kind?: string; of?: EarlierType; record?: string } & Record<string, unknown>;

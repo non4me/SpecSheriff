@@ -5299,6 +5299,7 @@
                     ],
                     "tests": [
                       "skills/tools/test/unit/validate.test.ts::@spec s-j4webte36gkraju deletes a section outright, an approval given for it under an earlier release aside, and refuses one standing in the archive",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-j4webte36gkraju matches a removed node and the parent's archive whose kind an earlier release wrote under its earlier name, as sheriff reindex rewrites that name",
                       "skills/tools/test/unit/validate.test.ts::@spec s-j4webte36gkraju refuses a removed node that was ever approved and has no entry in the archive, matched by location, kind and wording, and refuses an entry that no removal calls for"
                     ]
                   }
