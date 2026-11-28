@@ -179,6 +179,45 @@ export function schemaRefusals(root: string, files: Array<{ path: string; data: 
   return files.flatMap((f) => (isArchive(f.path) ? schema.checkArchive(f.data) : schema.check(f.data)).map((message) => ({ where: f.path, message })));
 }
 
+/**
+ * Names each extension that the plugin delivers and the project has not chosen, where the given files contain a node of a kind
+ * or a link of a type that the extension adds. Each such extension is named on a line of its own (s-gb8s9657a65hqmv).
+ */
+export function unchosenExtensions(root: string, files: Array<{ path: string; data: unknown }>): string[] {
+  const folder = join(schemaDir(root), "extensions");
+  if (!existsSync(folder)) return [];
+  const chosen = new Set(chosenExtensions(root));
+  const byName = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  const names = readdirSync(folder).filter((n) => n.endsWith(".schema.json")).map((n) => n.slice(0, -".schema.json".length));
+  const out: string[] = [];
+  for (const name of names.filter((n) => !chosen.has(n) && extensionDelivered(root, n)).sort(byName)) {
+    let added: Extension;
+    try {
+      added = JSON.parse(readFileSync(join(folder, `${name}.schema.json`), "utf8")) as Extension;
+    } catch {
+      continue;
+    }
+    const kinds = new Set(Object.keys(added.kinds ?? {}));
+    const types = new Set(added.linkTypes ?? []);
+    // The files are not yet valid. So anything that is not an object is skipped, and the cells of a table are searched only where they can be read.
+    const holds = (n: unknown): boolean => {
+      if (!n || typeof n !== "object" || Array.isArray(n)) return false;
+      const node = n as Json;
+      if (kinds.has(node.kind) || (Array.isArray(node.refs) && node.refs.some((r: Json) => r && types.has(r.type)))) return true;
+      if (Array.isArray(node.children) && node.children.some(holds)) return true;
+      try {
+        return Array.isArray(node.groups) && node.groups.some((g: Json) => g.rows.some((row: Json) => Object.values(row.cells as Json).some((c: Json) => holds(c?.node))));
+      } catch {
+        return false;
+      }
+    };
+    if (files.some((f) => Array.isArray((f.data as Json)?.nodes) && (f.data as Json).nodes.some(holds))) {
+      out.push(`the project has not chosen the extension "${name}", which adds a kind of node or a type of link that the specification contains`);
+    }
+  }
+  return out;
+}
+
 /** Each chosen extension of the guidelines whose file the installed plugin does not deliver (s-mhsb6fjsq5xn6c9). */
 export function missingExtensions(root: string): Refusal[] {
   return chosenExtensions(root)

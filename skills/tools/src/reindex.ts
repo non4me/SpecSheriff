@@ -7,7 +7,7 @@ import { trackedFiles } from "./diff.ts";
 import { migrateApprovals, readApprovals, stands } from "./approvals.ts";
 import { mergeKeys, type KeyTwice } from "./json-text.ts";
 import { APPROVAL_RULE, builtStatuses, fingerprint, incoming, isContainer, locations, partOf, PROJECT, SID, statusNow, TESTS_PASS_RULE, testsRunRule } from "./model.ts";
-import { EXTENSION, isArchive, missingExtensions, schemaRefusals, type Extension } from "./schema.ts";
+import { EXTENSION, isArchive, missingExtensions, schemaRefusals, unchosenExtensions, type Extension } from "./schema.ts";
 import { fieldKey, gather, schemasWithin, sourcedFields } from "./values.ts";
 import { boundLists, readBound } from "./lists.ts";
 import { canonical, cellNodes, specPaths, withTaken, writesGuidelines, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
@@ -424,7 +424,8 @@ export function reindex(root: string): ReindexReport {
   const extension = renamedExtension(root);
   // Validated once what an earlier release wrote is changed, and before anything is computed (s-xzcw3hv4hmxz7h7).
   const refused = schemaRefusals(root, files.map((f) => ({ path: f.path, data: asValidated(f) })), extension ?? undefined);
-  if (refused.length) throw new Error(`the schema refuses what the reindex reads, so it writes no file:\n${[...left, ...refused.map((r) => `${r.where}: ${r.message}`)].join("\n")}`);
+  // The message first names each extension that the project has not chosen and whose kinds of node or types of link are found in the files (s-gb8s9657a65hqmv).
+  if (refused.length) throw new Error(`the schema refuses what the reindex reads, so it writes no file:\n${[...unchosenExtensions(root, files), ...left, ...refused.map((r) => `${r.where}: ${r.message}`)].join("\n")}`);
   const testsRun = replaceApprovingRule(root, files, report);
   giveSids(files);
   if (testsRun) report.added.push(...addedTestsRule(files));
