@@ -424,7 +424,8 @@ export function reindex(root: string): ReindexReport {
   const extension = renamedExtension(root);
   // Validated once what an earlier release wrote is changed, and before anything is computed (s-xzcw3hv4hmxz7h7).
   const refused = schemaRefusals(root, files.map((f) => ({ path: f.path, data: asValidated(f) })), extension ?? undefined);
-  // The message first names each extension that the project has not chosen and whose kinds of node or types of link are found in the files (s-gb8s9657a65hqmv).
+  // Each extension of the guidelines that the project has not chosen, and whose kinds of node or types of link occur in the files of the specification, is named on a line of its own.
+  // In the error message, those lines come before the lines that report the schema's refusals (s-gb8s9657a65hqmv).
   if (refused.length) throw new Error(`the schema refuses what the reindex reads, so it writes no file:\n${[...unchosenExtensions(root, files), ...left, ...refused.map((r) => `${r.where}: ${r.message}`)].join("\n")}`);
   const testsRun = replaceApprovingRule(root, files, report);
   giveSids(files);

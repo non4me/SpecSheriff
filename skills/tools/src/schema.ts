@@ -199,7 +199,7 @@ export function unchosenExtensions(root: string, files: Array<{ path: string; da
     }
     const kinds = new Set(Object.keys(added.kinds ?? {}));
     const types = new Set(added.linkTypes ?? []);
-    // The files are not yet valid. So anything that is not an object is skipped, and the cells of a table are searched only where they can be read.
+    // The files may be invalid. Therefore, anything that is not an object is skipped, and the cells of a table are searched only where they can be read.
     const holds = (n: unknown): boolean => {
       if (!n || typeof n !== "object" || Array.isArray(n)) return false;
       const node = n as Json;

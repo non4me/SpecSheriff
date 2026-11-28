@@ -582,7 +582,7 @@ test("@spec s-gb8s9657a65hqmv names each extension that the project has not chos
     "specs/bank/00-bank.json": file("bank", "00-bank", node("header", { kind: "domain", level: "core", sections: [] })),
     "specs/contracts/k.json": file("contracts", "k", node("kinds", { kind: "section", text: "Kinds.", children: [node("account", { kind: "record", title: "account", fields: [field], unknown: "refused" })] })),
   })), ["domains", "recordtype"]);
-  // A link of the type that only the Domains extension adds, on a rule, in a specification without a header.
+  // A link of a type that only the Domains extension adds, from a rule, in a specification without a domain's header.
   assert.deepEqual(named(unchosen({
     "specs/bank/00-bank.json": file("bank", "00-bank", node("lending", { kind: "section", text: "Lending.", children: [node("lend", { refs: [{ type: "consumes", to: sid("shared") }] })] })),
   })), ["domains"]);
