@@ -32,7 +32,11 @@ test("@spec s-k4nqjr96ux7a5m7 shows a node found by its sid with every value its
   }
 });
 
-/** A section holding a TableRule with two groups, a node in each row's first cell, and a line break in a text cell. */
+/**
+ * A section that contains a TableRule and then a rule. The TableRule has two groups of one row each. The first cell of each
+ * row contains a node, and the text cell of the first row contains a line break. The node in the first row has a todo, and
+ * the rule after the TableRule cites that node.
+ */
 function tabled() {
   const cell = (n: string) => {
     const { title: _, ...rest } = node(n);
@@ -45,10 +49,11 @@ function tabled() {
         text: "What is checked, and what a failure costs.",
         columns: [{ key: "check", heading: "What is checked", holds: "node" }, { key: "cost", heading: "On failure", holds: "text" }],
         groups: [
-          { heading: "On a commit", rows: [{ cells: { check: { node: cell("first check") }, cost: { text: "refused\nand named" } } }] },
+          { heading: "On a commit", rows: [{ cells: { check: { node: { ...cell("first check"), meta: { todos: [{ date: "2026-11-29", by: "owner@example.org", text: "Name the file." }] } } }, cost: { text: "refused\nand named" } } }] },
           { heading: "On a push", rows: [{ cells: { check: { node: cell("second check") }, cost: { text: "reported" } } }] },
         ],
       }),
+      node("citing rule", { text: `Cites §${sid("first check")}.`, refs: [{ type: "cites", to: sid("first check") }] }),
     ] })),
   });
   reindex(root);
@@ -70,6 +75,19 @@ test("@spec s-k4nqjr96ux7a5m7 writes a node in a cell with its location alone as
   const place = "- column: What is checked\n- group: On a commit\n- On failure: refused<br>and named";
   assert.ok(out.includes(place), out);
   assert.ok(out.indexOf(place) < out.indexOf("What first check requires."), out);
+});
+
+test("@spec s-k4nqjr96ux7a5m7 names a node in a cell at the other end of a link by its sid and location alone", () => {
+  const spec = tabled();
+  const at = spec.nodes.get(sid("first check"))!.node.location;
+  const out = nodeMarkdown(spec, spec.nodes.get(sid("citing rule"))!.node, 1);
+  assert.ok(out.split("\n").includes(`- cites → ${sid("first check")} ${at}`), out);
+});
+
+test("@spec s-fprt8xysafzjqv9 prints the node of a todo by its sid and location alone where the node is in a cell and so has no title", () => {
+  const spec = tabled();
+  const at = spec.nodes.get(sid("first check"))!.node.location;
+  assert.equal(todos(spec), `2026-11-29 · owner@example.org\nName the file.\n${sid("first check")} · ${at}\n`);
 });
 
 test("@spec s-k4nqjr96ux7a5m7 writes the columns and groups of a TableRule as a table for each group, each node's cell holding its location and its text, and the nodes in its cells after it", () => {
@@ -116,7 +134,8 @@ test("@spec s-k4nqjr96ux7a5m7 names every link a node makes or receives by its t
   const out = show(spec, "s-kag2m9tzdnduxdx");
   for (const r of node.refs) {
     const other = spec.nodes.get((r.to ?? r.from)!)!.node;
-    assert.ok(out.includes(`- ${r.type} ${r.to ? "→" : "←"} ${other.sid} ${other.location} ${other.title}\n`), `${r.type} ${other.location}`);
+    const named = other.title ? `${other.sid} ${other.location} ${other.title}` : `${other.sid} ${other.location}`;
+    assert.ok(out.split("\n").includes(`- ${r.type} ${r.to ? "→" : "←"} ${named}`), `${r.type} ${other.location}`);
   }
   const terms = fixture();
   assert.ok(show(terms, sid("Bill")).includes(`- term-relation 0..*:1 ← ${sid("payer")} ${terms.nodes.get(sid("payer"))!.node.location} payer\n`));

@@ -1864,6 +1864,9 @@
                     "ruling": "The owner agreed to the node (\"ok\").",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/show.test.ts::@spec s-fprt8xysafzjqv9 prints the node of a todo by its sid and location alone where the node is in a cell and so has no title"
                 ]
               }
             },
@@ -3330,6 +3333,7 @@
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes a node with every value its file holds, each that is not text under its key as JSON",
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes a node's children after it, each under a heading one level deeper than its parent's",
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes each link with its type, its direction, its ratio and the sid, location and title of the node at the other end",
+              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 names a node in a cell at the other end of a link by its sid and location alone",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 names every link a node makes or receives by its type, its direction, its ratio and the sid, location and title of the node at the other end",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 shows a node found by its sid with every value its file holds, each that is not text under its key as JSON",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a list whose members are objects as a table, the property it names first",

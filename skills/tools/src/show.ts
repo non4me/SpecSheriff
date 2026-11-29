@@ -6,11 +6,14 @@ type Ref = SpecNode["refs"][number];
 /** The values a node's heading, its first lines, its links and the nodes under it already write. */
 const WRITTEN = new Set(["location", "sid", "kind", "title", "status", "text", "reason", "refs", "children"]);
 
-/** A link with its type, its direction, its ratio where it holds one, and the node at the other end. */
+/**
+ * A link with its type, its direction, its ratio where it holds one, and the node at the other end. That node is named by
+ * its sid, location and title. A node in a cell of a TableRule has no title, so it is named by its sid and location alone.
+ */
 function link(spec: Specification, r: Ref): string {
   const at = (r.to ?? r.from)!;
   const other = spec.nodes.get(at)?.node;
-  return `- ${r.type}${r.ratio ? ` ${r.ratio}` : ""} ${r.to ? "→" : "←"} ${other ? `${other.sid} ${other.location} ${other.title}` : `${at} (no node)`}`;
+  return `- ${r.type}${r.ratio ? ` ${r.ratio}` : ""} ${r.to ? "→" : "←"} ${other ? `${other.sid} ${other.location}${other.title ? ` ${other.title}` : ""}` : `${at} (no node)`}`;
 }
 
 /**
@@ -57,7 +60,7 @@ function schemaWithGathered(spec: Specification, node: SpecNode): string {
 const inCell = (text: string) => text.replaceAll("\r\n", "\n").replaceAll("\n", "<br>");
 
 /** The place of a node in a cell: the heading of its column, the heading of its group, and the text cells of its row, each under its column's heading. */
-function cellPlace(spec: Specification, sid: string): string | null {
+export function cellPlace(spec: Specification, sid: string): string | null {
   const at = spec.nodes.get(sid);
   if (!at?.cell) return null;
   const headings = new Map(((at.parent?.columns as TableColumn[] | undefined) ?? []).map((c) => [c.key, c.heading]));
@@ -110,15 +113,17 @@ export function nodeMarkdown(spec: Specification, n: SpecNode, depth: number, { 
 }
 
 /**
- * Every item of the todos of the specification, the archive left out: the newest first, those of one day in the order
- * the specification reads — its files in the code-point order of their paths, the nodes of each in the order they
- * stand — each with its date, its author, what is to be done, and the sid, location and title of its node.
+ * Every todo item in the specification, except the items of the nodes in the archive. The newest items come first. Items
+ * with the same date come in the order in which the specification is read. The specification's files are read in the
+ * code-point order of their paths, and the nodes of each file in the order in which they appear in it. Each item is
+ * written with its date, its author, what is to be done, and the sid, location and title of its node. A node in a cell
+ * of a TableRule has no title, so the item names that node by its sid and location alone.
  */
 export function todos(spec: Specification): string {
   const byPath = (a: { file: { path: string } }, b: { file: { path: string } }) => (a.file.path < b.file.path ? -1 : a.file.path > b.file.path ? 1 : 0);
   const items = [...spec.nodes.values()].sort(byPath).flatMap(({ node }) => ((node.meta?.todos ?? []) as Array<{ date: string; by: string; text: string }>).map((item) => ({ node, item })));
   const newestFirst = items.sort((a, b) => (a.item.date > b.item.date ? -1 : a.item.date < b.item.date ? 1 : 0));
-  return newestFirst.map(({ node, item }) => `${item.date} · ${item.by}\n${item.text}\n${node.sid} · ${node.location} · ${node.title}\n`).join("\n");
+  return newestFirst.map(({ node, item }) => `${item.date} · ${item.by}\n${item.text}\n${node.sid} · ${node.location}${node.title ? ` · ${node.title}` : ""}\n`).join("\n");
 }
 
 /** A node, found by its sid or its location, alone. */
