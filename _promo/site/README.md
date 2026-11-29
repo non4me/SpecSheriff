@@ -89,9 +89,9 @@ The node's structure is [`specs/_schema/node.schema.json`](../../specs/_schema/n
 
 - the title, the kind, the text and, apart from it, the reason;
 - the status: a node is approved when one of its owners has approved its present wording, recorded
-  in [`specs/_approvals.jsonl`](../../specs/_approvals.jsonl), and a draft otherwise; a section's and
-  a domain header's status is built from the nodes under it. The page says "approved" or "a draft,
-  awaiting its owners' approval", and never shows the email address that file records;
+  in the node's `approval` field, and a draft otherwise; the status of a section or of a domain's header
+  is derived from the nodes under it. The page says "approved" or "a draft, awaiting its owners'
+  approval", and never shows the email address that the field records;
 - a list's members, a section's or a header's owners;
 - the links it makes and the links made to it, each with its type (what each type means is the rule
   §s-sn6au3vcr9uy5pm) and the other node's title;

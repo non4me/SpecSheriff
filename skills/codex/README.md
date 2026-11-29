@@ -34,8 +34,7 @@ specification. Ask the agent to set the repository up for SpecSheriff.
 
 **What it changes.** `sheriff init --agent codex` writes the git hooks into `.githooks/` and turns
 them on; writes the agent's hooks for Codex into `.codex/hooks.json`, beside any hook already there;
-has git merge `specs/_approvals.jsonl` by union, by a line of `.gitattributes`, so that the approvals
-two branches record merge without a conflict; writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, naming you as the
+writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, naming you as the
 specification's owner. `project.json` contains one draft rule, "When the tests run", which says that the
 tests run before every push. The git hook `pre-push` applies that rule only once an owner has approved
 it. The specification itself is a draft until an owner approves it with `sheriff settings` or the skill
@@ -109,6 +108,17 @@ node ~/.codex/plugins/cache/specsheriff-marketplace/specsheriff/<version>/tools/
 `codex plugin marketplace upgrade specsheriff-marketplace` takes a new release; Codex keeps only the
 version installed last.
 
+As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
+longer in `specs/_approvals.jsonl`. The first `sheriff reindex` run with 0.8.0 moves the approvals recorded in that
+file into the nodes, keeps every approval, and removes the file. It also removes the line of `.gitattributes` that had
+git merge that file by union, and removes `.gitattributes` where nothing else is left in it. It names each file that it
+changes, for you to commit.
+
+As of 0.8.0, the agent's hooks for Codex include a hook that runs before a shell command. Codex CLI cannot ask you to
+confirm a command, so that hook refuses each `sheriff approve` that the agent runs, and you run the command
+yourself. Ask the agent to set the repository up again, through `spec-init`, so that `sheriff init --agent codex`
+adds that hook to `.codex/hooks.json`.
+
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
 rewrites, for you to commit. It makes these changes:
 - the kind of node `rule` becomes `TextRule`, `record` and `recordType` become `RecordType`, and
@@ -160,6 +170,4 @@ As of 0.6.0, a node's approval status is `draft` or `approved`, a section or a d
 `sheriff approve` replaces `sheriff confirm`. The first `sheriff reindex` run with 0.6.0 rewrites what an
 earlier release wrote — `""` and `checked`, `owner`, `specs/_confirmations.jsonl` — and keeps every
 approval; it names each file it writes, for you to commit. A project's own check that reads `owner`
-from `sheriff json` must from then on read `owners`, a list. Ask the agent to set up the repository again, through
-`spec-init`: `sheriff init --agent codex` then has git merge `specs/_approvals.jsonl` by union, so
-that the approvals that two branches record merge without a conflict.
+from `sheriff json` must from then on read `owners`, a list.

@@ -37,9 +37,7 @@ folder's name alone matches no file inside it. A file that neither pattern names
 which is how the repository's own scripts and configuration stay exempt from SpecTags.
 
 **What it changes.** `sheriff init` writes the git hooks into `.githooks/` and turns them on;
-declares the marketplace and the plugin in `.claude/settings.json`, with automatic updates on; has
-git merge `specs/_approvals.jsonl` by union, by a line of `.gitattributes`, so that the approvals
-two branches record merge without a conflict; writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, the project's own
+declares the marketplace and the plugin in `.claude/settings.json`, with automatic updates on; writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, the project's own
 guidelines, naming you as the specification's owner. `project.json` contains one draft rule, "When the
 tests run", which says that the tests run before every push. The git hook `pre-push` applies that rule
 only once an owner has approved it. The specification itself is a draft until an owner approves it with
@@ -244,6 +242,15 @@ background, within ten minutes of the first message of an interactive session; t
 keeps the version it loaded, and the next session runs the new one, the git hooks included. `claude plugin update
 specsheriff@specsheriff-marketplace` takes it at once.
 
+As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
+longer in `specs/_approvals.jsonl`. The first `sheriff reindex` run with 0.8.0 moves the approvals recorded in that
+file into the nodes, keeps every approval, and removes the file. It also removes the line of `.gitattributes` that had
+git merge that file by union, and removes `.gitattributes` where nothing else is left in it. It names each file that it
+changes, for you to commit.
+
+As of 0.8.0, before the agent runs `sheriff approve`, Claude Code asks you to confirm the command, since
+only an owner of a node approves it, or the agent on an owner's behalf in the cases that the guidelines list.
+
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
 rewrites, for you to commit. It makes these changes:
 - the kind of node `rule` becomes `TextRule`, `record` and `recordType` become `RecordType`, and
@@ -297,9 +304,7 @@ As of 0.6.0, a node's approval status is `draft` or `approved`, a section or a d
 `sheriff approve` replaces `sheriff confirm`. The first `sheriff reindex` run with 0.6.0 rewrites what an
 earlier release wrote — `""` and `checked`, `owner`, `specs/_confirmations.jsonl` — and keeps every
 approval; it names each file it writes, for you to commit. A project's own check that reads `owner`
-from `sheriff json` must from then on read `owners`, a list. Ask the agent to set up the repository again, through
-`spec-init`: `sheriff init` then has git merge `specs/_approvals.jsonl` by union, so that the
-approvals that two branches record merge without a conflict.
+from `sheriff json` must from then on read `owners`, a list.
 
 ## The plugin for pytest
 

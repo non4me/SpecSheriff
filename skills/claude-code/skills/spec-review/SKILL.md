@@ -72,7 +72,9 @@ weighed by.
 
 - Run `sheriff approve <sid>`. It records the approval under the email git is configured with and
   refuses where that is none of the node's owners — so it runs where the owner works. It rebuilds
-  the status of every section and header after it.
+  the status of every section and header once it has recorded the approval. Before the command runs, the agent's harness asks
+  the user to confirm it. Where the harness cannot ask the user, the plugin's hook refuses the
+  command, and the user runs it themselves.
 - A node whose wording changes only in that it now states what one of its owners approved in another
   node, or only by a replacement that leaves the meaning unchanged, such as a renamed term or path,
   is not shown again: approve it on behalf of one of its owners and report it in a table, naming the node it follows from; the
