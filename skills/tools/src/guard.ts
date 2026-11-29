@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { readCode, type Tag } from "./code.ts";
 import { loadConfig, readsAs } from "./config.ts";
-import { inForce, type Approval } from "./approvals.ts";
+import { APPROVALS, CONFIRMATIONS, inForce, type Approval } from "./approvals.ts";
 import { parentSpecification } from "./binding.ts";
 import { trackedFiles } from "./diff.ts";
 import { compareFiles } from "./versions.ts";
@@ -53,8 +53,9 @@ function afterEdit(tool: string, input: NonNullable<HookInput["tool_input"]>, cu
 /**
  * Judges an edit an agent is about to make, made with the file tools or as a patch in Codex's format:
  * the reason it is refused, or null where it may be made. It refuses an edit that would leave a node approved with a wording
- * for which no approval is in force, change a node's approval, or change the code of a rule whose SpecTag no test carries. It
- * refuses the whole patch where it refuses one of the patch's files or cannot read or apply the patch.
+ * for which no approval is in force, change a node's approval, write an approvals file of a release before 0.8.0, or change the
+ * code of a rule whose SpecTag no test carries. It refuses the whole patch where it refuses one of the patch's files or cannot
+ * read or apply the patch.
  */
 export async function guard(root: string, input: HookInput): Promise<string | null> {
   const tool = input.tool_name ?? "";
@@ -118,6 +119,11 @@ function approvalEdits(root: string, spec: Specification, edited: Map<string, un
 
 /** Judges the files an edit touches, each as it is and as the edit leaves it, together. */
 async function judge(root: string, files: EditedFile[]): Promise<string | null> {
+  // `sheriff reindex` moves the approvals recorded in `specs/_approvals.jsonl` and `specs/_confirmations.jsonl`, which releases
+  // before 0.8.0 wrote, into the nodes. An agent's edit that creates, changes or removes either of the two files would therefore
+  // record approvals without `sheriff approve` (s-st6td4mua9uqt9z).
+  const journals = files.filter((f) => f.path === APPROVALS || f.path === CONFIRMATIONS);
+  if (journals.length) return journals.map((f) => `${f.path}: the edit writes approvals that only sheriff approve records`).join("\n");
   // Only `sheriff settings` changes the lists that record the settings only an owner changes (s-st6td4mua9uqt9z). A settings file
   // that is missing or is not valid JSON is treated as holding none of those lists.
   const settings = files.find((f) => f.path === "sheriff.config.json");

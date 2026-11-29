@@ -254,6 +254,21 @@ test("@spec s-83ev4wwesbwnhnp judges no tool that makes no edit, and no file out
 
 const patch = (...lines: string[]) => ({ tool_name: "apply_patch", tool_input: { command: ["*** Begin Patch", ...lines, "*** End Patch"].join("\n") } });
 
+test("@spec s-st6td4mua9uqt9z refuses an edit to the approvals file or the confirmations file of a release before 0.8.0, naming the file and sheriff approve", async () => {
+  const root = codeProject();
+  const forged = `{"sid":"${sid("draft")}","fingerprint":"${"0".repeat(64)}","by":"${OWNER}"}\n`;
+  for (const file of ["_approvals", "_confirmations"]) {
+    const refused = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "specs", `${file}.jsonl`), content: forged } });
+    assert.match(refused ?? "", new RegExp(`specs/${file}\\.jsonl: .*sheriff approve`));
+  }
+  const approvals = join(root, "specs", "_approvals.jsonl");
+  writeFileSync(approvals, forged);
+  assert.match((await guard(root, edit(approvals, OWNER, "other@example.com"))) ?? "", /specs\/_approvals\.jsonl: .*sheriff approve/);
+  assert.match((await guard(root, patch("*** Delete File: specs/_approvals.jsonl"))) ?? "", /specs\/_approvals\.jsonl: .*sheriff approve/);
+  const moved = await guard(root, patch("*** Update File: README.md", "*** Move to: specs/_confirmations.jsonl", "@@", `-See §${sid("open")}.`, "+forged"));
+  assert.match(moved ?? "", /specs\/_confirmations\.jsonl: .*sheriff approve/);
+});
+
 test("@spec s-n76wt2bkqdmh78x judges each file a patch adds, updates, deletes or moves as an edit made with the file tools", async () => {
   const root = codeProject();
   const line = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8").split("\n").find((l) => l.includes("What open requires."))!;
