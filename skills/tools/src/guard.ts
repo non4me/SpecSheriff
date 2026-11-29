@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { readCode, type Tag } from "./code.ts";
 import { loadConfig, readsAs } from "./config.ts";
@@ -77,8 +77,38 @@ export async function guard(root: string, input: HookInput): Promise<string | nu
     if (next === null) return null;
     files = [{ path, before: current, after: next }];
   }
-  return judge(root, files.filter((f) => !f.path.startsWith("..")));
+  return judge(root, files.filter((f) => !f.path.startsWith("..")).map((f) => ({ ...f, path: spelled(root, f.path) })));
 }
+
+/** Whether the file system treats two names that differ only in letter case as naming the same file, as it does on Windows and macOS. */
+const IGNORES_CASE = process.platform === "win32" || process.platform === "darwin";
+
+/**
+ * The path with the letter case that the file system stores, where the file system ignores letter case. Each segment of the path
+ * that names an existing directory entry is given that entry's letter case. An edit to `Specs/a.json` is thus judged as an edit to
+ * `specs/a.json`, which it really is.
+ */
+function spelled(root: string, path: string): string {
+  if (!IGNORES_CASE) return path;
+  let dir = root;
+  return path
+    .split("/")
+    .map((part) => {
+      let entries: string[] = [];
+      try {
+        entries = readdirSync(dir);
+      } catch {
+        // a segment of the path below a folder that does not exist keeps its letter case
+      }
+      const name = entries.find((e) => e === part) ?? entries.find((e) => e.toLowerCase() === part.toLowerCase()) ?? part;
+      dir = join(dir, name);
+      return name;
+    })
+    .join("/");
+}
+
+/** Whether a path names one of the approvals files that releases before 0.8.0 used to write. Where the file system ignores letter case, so does this test. */
+const isJournal = (path: string) => [APPROVALS, CONFIRMATIONS].some((j) => (IGNORES_CASE ? j.toLowerCase() === path.toLowerCase() : j === path));
 
 /** Whether two approvals are the same: the same fingerprint, the same approver and the same withdrawal, if any. */
 const sameApproval = (a?: Approval, b?: Approval) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -119,10 +149,10 @@ function approvalEdits(root: string, spec: Specification, edited: Map<string, un
 
 /** Judges the files an edit touches, each as it is and as the edit leaves it, together. */
 async function judge(root: string, files: EditedFile[]): Promise<string | null> {
-  // `sheriff reindex` moves the approvals recorded in `specs/_approvals.jsonl` and `specs/_confirmations.jsonl`, which releases
-  // before 0.8.0 wrote, into the nodes. An agent's edit that creates, changes or removes either of the two files would therefore
-  // record approvals without `sheriff approve` (s-st6td4mua9uqt9z).
-  const journals = files.filter((f) => f.path === APPROVALS || f.path === CONFIRMATIONS);
+  // `sheriff reindex` moves into the nodes the approvals recorded in `specs/_approvals.jsonl` and `specs/_confirmations.jsonl`, files
+  // that releases before 0.8.0 used to write. An agent's edit that creates, changes or removes either of the two files would
+  // therefore record approvals without going through `sheriff approve` (s-st6td4mua9uqt9z).
+  const journals = files.filter((f) => isJournal(f.path));
   if (journals.length) return journals.map((f) => `${f.path}: the edit writes approvals that only sheriff approve records`).join("\n");
   // Only `sheriff settings` changes the lists that record the settings only an owner changes (s-st6td4mua9uqt9z). A settings file
   // that is missing or is not valid JSON is treated as holding none of those lists.

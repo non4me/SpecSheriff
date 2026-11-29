@@ -9518,6 +9518,7 @@
                       }
                     ],
                     "tests": [
+                      "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z judges an edit to a path written in a different letter case as an edit to the file that the path names, where the file system ignores letter case",
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z lets an edit move an approved node or archive it, matching the node as the last commit holds it where the working tree no longer does",
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z names sheriff reindex where only a test carrying a bare sid names the rule whose code an edit changes",
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z names the file and the location of a node that an edit would leave approved with a wording that no approval records",

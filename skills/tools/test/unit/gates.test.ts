@@ -269,6 +269,20 @@ test("@spec s-st6td4mua9uqt9z refuses an edit to the approvals file or the confi
   assert.match(moved ?? "", /specs\/_confirmations\.jsonl: .*sheriff approve/);
 });
 
+test("@spec s-st6td4mua9uqt9z judges an edit to a path written in a different letter case as an edit to the file that the path names, where the file system ignores letter case", { skip: process.platform !== "win32" && process.platform !== "darwin" }, async () => {
+  const root = codeProject();
+  const forged = `{"sid":"${sid("draft")}","fingerprint":"${"0".repeat(64)}","by":"${OWNER}"}\n`;
+  const journal = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "Specs", "_Approvals.jsonl"), content: forged } });
+  assert.match(journal ?? "", /specs\/_approvals\.jsonl: .*sheriff approve/i);
+  const changed = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8").replace(`"by": "${OWNER}"`, `"by": "other@example.com"`);
+  const node = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "SPECS", "Contracts", "C.json"), content: changed } });
+  assert.match(node ?? "", new RegExp(`specs/contracts/c\\.json: ${sid("open")} \\(contracts/1\\.1\\): .*approval.*sheriff approve`));
+  const settings = JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+  const approved = { ...settings, approvalStatus: [...(settings.approvalStatus ?? []), { status: "approved", by: OWNER }] };
+  const config = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "Sheriff.Config.json"), content: JSON.stringify(approved, null, 2) + "\n" } });
+  assert.match(config ?? "", /approvalStatus.*sheriff settings/);
+});
+
 test("@spec s-n76wt2bkqdmh78x judges each file a patch adds, updates, deletes or moves as an edit made with the file tools", async () => {
   const root = codeProject();
   const line = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8").split("\n").find((l) => l.includes("What open requires."))!;
