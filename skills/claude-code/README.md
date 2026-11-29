@@ -92,8 +92,8 @@ release. The reviewer is run by the agent whose plugin runs the git hooks, unles
 
 ## Taking SpecSheriff out: the skill `spec-remove`
 
-`sheriff remove` takes out of the repository what `sheriff init` writes, for either agent: the git
-hooks, the declarations, the line of `.gitattributes`, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which is the
+`sheriff remove` removes from the repository what `sheriff init` writes, for either agent: the git
+hooks, the declarations, the line in `.gitattributes` that releases before 0.8.0 wrote, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which is the
 project's own, and each hook or declaration that differs from what init writes, naming each. It stages
 nothing; the agent commits it once you agree, and then offers to remove the plugin from the machine:
 
@@ -112,8 +112,10 @@ the commit through, as above.
 specification, and before it answers how the specification works. Ask it about the guidelines, or
 about any rule, and it takes this skill.
 
-**What it asks.** Nothing. It prints the guidelines — the SpecSheriff guidelines and the project's
-own — with every node's wording and links, and works by them.
+**What it asks.** Nothing. It prints the guidelines that the project follows: the SpecSheriff guidelines, each
+extension that the project has chosen, and the project's own guidelines. Each node is printed with its wording and
+its outgoing links. The nodes of the appendix of the tools are listed by title, and `sheriff show <sid>`
+prints one in full. The skill works from what it prints.
 
 **What it changes.** Nothing.
 
@@ -188,7 +190,7 @@ given what they refuse and fixes it.
 | a rule whose code changes has no test | Write the test first; it carries the rule's SpecTag. |
 | the message names no node | Name in the commit message the sid of every approved rule the changed code serves. |
 | the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that behaves is refused here. |
-| an approved node holds no approval | Its wording changed after it was approved; it needs one of its owners' approval again. |
+| an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn; it needs approval from one of its owners again. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
 | the `by` of an entry of `approvalStatus`, `strict` or `extensions` is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
 
 A refusal that concerns a file names the file, and in most cases the line. A refusal that concerns a
@@ -225,7 +227,7 @@ node "$(git config --global --get specsheriff.claudePluginData)/dist/cli.js" <co
 ```
 
 An alias makes it `sheriff <command>`. `sheriff show <sid>` prints a node with its links,
-`sheriff binding` what the code and the tests lack, `sheriff guide` the guidelines whole, and
+`sheriff binding` what the code and the tests lack, `sheriff guide` the guidelines that the project follows, and
 `sheriff approve <sid>` records an owner's approval.
 
 Where the project has chosen the Views or the Domains extension, `sheriff view` starts the viewer of
@@ -243,13 +245,17 @@ keeps the version it loaded, and the next session runs the new one, the git hook
 specsheriff@specsheriff-marketplace` takes it at once.
 
 As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
-longer in `specs/_approvals.jsonl`. The first `sheriff reindex` run with 0.8.0 moves the approvals recorded in that
-file into the nodes, keeps every approval, and removes the file. It also removes the line of `.gitattributes` that told
-git to merge that file with the union merge driver, and removes `.gitattributes` where nothing else is left in it. It names each file that it
+longer in `specs/_approvals.jsonl`. Run `sheriff reindex` once after the upgrade, and commit what it changes before
+you commit anything else. Until it has been run, the checks refuse every approved node, because they find no approval in
+the nodes. That run moves the latest approval that the file records for each node into that node. It then removes
+the file. The file's lines for a sid that no node holds, such as the sid of a removed node, are moved nowhere. It also removes the line in `.gitattributes` that told
+git to merge the approvals file with the union merge driver, and removes `.gitattributes` where nothing else is left in it. It names each file that it
 changes, for you to commit.
 
-As of 0.8.0, before the agent runs `sheriff approve`, Claude Code asks you to confirm the command, since
-a node is approved only by one of its owners, or by the agent on an owner's behalf in the cases that the guidelines list.
+As of 0.8.0, before the agent runs a `sheriff approve` command that approves a node, Claude Code asks you to confirm
+the command, since a node is approved only by one of its owners, or by the agent on an owner's behalf in the cases
+that the guidelines list. A withdrawal, `sheriff approve --withdraw`, runs without asking, since anyone may withdraw
+an approval.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
 rewrites, for you to commit. It makes these changes:

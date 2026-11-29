@@ -46,9 +46,9 @@ from what it would write, and names that file. The agent then commits what `sher
 to let `sheriff init` and the commit run outside it.
 
 **The agent's hooks.** One runs when a session starts, one before an edit made with `apply_patch`,
-and one after such an edit or a shell command. Each only looks for this plugin in Codex's cache and
-calls its script, so Codex asks you once to trust the project and each hook, and again only when a
-release changes that lookup. Where the plugin is not installed, the hooks do nothing.
+one after such an edit or a shell command, and one before a shell command. Each hook only looks for this plugin in
+Codex's cache and calls its script, so Codex asks you once to trust the project and each hook, and again only when a
+release changes that lookup or adds a hook, as release 0.8.0 does. Where the plugin is not installed, the hooks do nothing.
 
 **For everyone else.** A teammate who clones the repository installs the plugin, opens Codex in it
 and trusts the project and its hooks. The first session turns the git hooks on.
@@ -109,14 +109,17 @@ node ~/.codex/plugins/cache/specsheriff-marketplace/specsheriff/<version>/tools/
 version installed last.
 
 As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
-longer in `specs/_approvals.jsonl`. The first `sheriff reindex` run with 0.8.0 moves the approvals recorded in that
-file into the nodes, keeps every approval, and removes the file. It also removes the line of `.gitattributes` that told
-git to merge that file with the union merge driver, and removes `.gitattributes` where nothing else is left in it. It names each file that it
+longer in `specs/_approvals.jsonl`. Run `sheriff reindex` once after the upgrade, and commit what it changes before
+you commit anything else. Until it has been run, the checks refuse every approved node, because they find no approval in
+the nodes. That run moves the latest approval that the file records for each node into that node. It then removes
+the file. The file's lines for a sid that no node holds, such as the sid of a removed node, are moved nowhere. It also removes the line in `.gitattributes` that told
+git to merge the approvals file with the union merge driver, and removes `.gitattributes` where nothing else is left in it. It names each file that it
 changes, for you to commit.
 
 As of 0.8.0, the agent's hooks for Codex include a hook that runs before a shell command. Codex CLI cannot ask you to
-confirm a command, so the hook refuses each `sheriff approve` that the agent runs, and you run the command
-yourself. Ask the agent to set the repository up again, through `spec-init`, so that `sheriff init --agent codex`
+confirm a command, so the hook refuses each command of the agent that approves a node with `sheriff approve`, and
+you run the command yourself. A withdrawal, `sheriff approve --withdraw`, is not refused, since anyone may withdraw
+an approval. Ask the agent to set the repository up again, through `spec-init`, so that `sheriff init --agent codex`
 adds that hook to `.codex/hooks.json`.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
