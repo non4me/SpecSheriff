@@ -38,7 +38,7 @@ export function approvedWordings(root: string, spec: Specification): ApprovedWor
     }
     return history.get(sid)!;
   };
-  /** The wording of the node whose fingerprint is given, as the files hold it or, failing that, the latest commit on the branch. */
+  /** The wording of the node that has the given fingerprint: from the files or, failing that, from the latest commit on the branch that holds it. */
   const held = (sid: string, print: string): SpecNode | undefined => {
     const now = spec.nodes.get(sid);
     if (now && fingerprint(now.node, now.cell) === print) return now.node;
@@ -50,7 +50,7 @@ export function approvedWordings(root: string, spec: Specification): ApprovedWor
     const last = spec.nodes.get(sid)?.node.approval;
     let found = last ? held(sid, last.fingerprint) : undefined;
     if (last && !found) {
-      // The wordings that the node's approval held in the commits of the branch, the latest commit first.
+      // The wordings whose fingerprints the node's approval recorded in the commits of the branch, starting with the latest commit.
       const earlier = [...new Set(versions(sid).flatMap((v) => (v.node.approval ? [v.node.approval.fingerprint] : [])))].filter((p) => p !== last.fingerprint);
       for (const print of earlier) if ((found = held(sid, print))) break;
       named.push(sid);

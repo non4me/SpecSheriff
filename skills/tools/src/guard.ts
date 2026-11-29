@@ -86,7 +86,7 @@ const sameApproval = (a?: Approval, b?: Approval) => JSON.stringify(a ?? null) =
  * The refusals for the nodes whose approval an edit changes (s-st6td4mua9uqt9z), since only `sheriff approve` records an approval and
  * its withdrawal. Each node that the edit leaves in the files that the repository keeps is compared with the same node as the working
  * tree held it before the edit or, where the working tree did not hold it, as the last commit holds it. An entry of the archive that the edit
- * adds or changes is compared with the node that it archives, which has the entry's location, kind and wording (s-j4webte36gkraju).
+ * adds or changes is compared with the node that the entry archives, that is, the node with the entry's location, kind and wording (s-j4webte36gkraju).
  */
 function approvalEdits(root: string, spec: Specification, edited: Map<string, unknown>, after: Specification, written: SpecFile[]): string[] {
   let last: Specification | null | undefined;

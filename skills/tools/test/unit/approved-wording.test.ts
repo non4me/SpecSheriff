@@ -87,7 +87,7 @@ test("@spec s-t9j29hppag2nren takes a rule's refines links from the latest commi
   relink(sid("listed rule"));
   commit(root, "linked back");
   assert.deepEqual(refined(), [sid("other rule")]);
-  // The same owner withdraws the approval and approves the same wording again: the commit that adds it again is the latest one.
+  // The same owner withdraws the approval and approves the same wording again: the commit that adds the approval again becomes the latest commit that added it.
   approve(root, [sid("our list")], { me: OWNER, withdraw: true });
   commit(root, "withdrawn");
   approve(root, [sid("our list")], { me: OWNER });

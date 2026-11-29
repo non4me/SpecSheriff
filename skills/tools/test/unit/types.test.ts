@@ -256,7 +256,7 @@ test("@spec s-a8fn72xa782wvbk takes the refines links of a RecordType from the l
   edit(root, CONTRACTS, "whole", (n) => (n.refs = [{ type: "refines", to: sid("second part") }]));
   assert.match(generated(root)["src/types.ts"]!, /export type Whole = \{\n {2}a\?: string;\n {2}c\?: string;\n\};/);
   // The owner withdraws the approval and approves the same wording again. Until the commit that adds the approval again has been made,
-  // the links in the files are the ones that count. After that commit, the links that "whole" has in that commit count.
+  // the links in the files are the ones that count. After that commit, the links that the node "whole" has in that commit count.
   approve(root, [sid("whole")], { me: OWNER, withdraw: true });
   commit(root);
   approve(root, [sid("whole")], { me: OWNER });

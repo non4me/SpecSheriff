@@ -46,7 +46,7 @@ test("@spec s-v4qus7raqnwzneb records the approval in the node's approval field:
   assert.deepEqual(Object.keys(at.approval!), ["fingerprint", "by"]);
 });
 
-test("@spec s-v4qus7raqnwzneb counts an approval in force where the node's approval holds the fingerprint of its current wording and no withdrawnBy", () => {
+test("@spec s-v4qus7raqnwzneb counts an approval as in force where the node's approval holds the fingerprint of its current wording and no withdrawnBy", () => {
   const n = node("rule");
   const print = fingerprint(n);
   assert.equal(inForce(n, print), false, "a node that has never been approved");
@@ -114,7 +114,7 @@ test("@spec s-upkur92ry6332y5 refuses a sid no node holds, and a node no owner i
   assert.throws(() => approve(lone, [sid("lone")], { me: OWNER }), /no owner/);
 });
 
-test("@spec s-xybjqp2rxh8gszf lets anyone withdraw an approval by adding withdrawnBy, which names them, and makes the node a draft", () => {
+test("@spec s-xybjqp2rxh8gszf withdraws an approval for whoever runs it: adds withdrawnBy with that person's email address and makes the node a draft", () => {
   const root = project();
   approve(root, [sid("levels")], { me: OWNER });
   approve(root, [sid("levels")], { me: "someone@example.org", withdraw: true });
@@ -126,7 +126,7 @@ test("@spec s-xybjqp2rxh8gszf lets anyone withdraw an approval by adding withdra
   assert.equal(statusOf(root, "levels"), "approved");
 });
 
-test("@spec s-xybjqp2rxh8gszf withdraws the approval whether or not it is of the node's current wording, and leaves the approval as it is where it holds withdrawnBy or where there is none", () => {
+test("@spec s-xybjqp2rxh8gszf withdraws the approval whether or not it is of the node's current wording, and leaves the approval as it is where it holds withdrawnBy or where the node has no approval", () => {
   const root = project();
   approve(root, [sid("levels")], { me: OWNER });
   const earlier = fingerprint(nodeOf(root, "levels"));

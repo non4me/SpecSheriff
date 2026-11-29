@@ -278,7 +278,7 @@ test("@spec s-7unxytshhc4md54 sheriff init writes, as a draft and under the sect
   }
 });
 
-/** The line that releases of sheriff init before 0.8.0 appended to .gitattributes, to have git merge the approvals file by union. */
+/** The line that releases of sheriff init before 0.8.0 appended to .gitattributes, to tell git to merge the approvals file with the union merge driver. */
 const UNION = "specs/_approvals.jsonl merge=union";
 const attributesOf = (root: string) => readFileSync(join(root, ".gitattributes"), "utf8");
 

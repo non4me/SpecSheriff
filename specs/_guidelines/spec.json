@@ -13027,8 +13027,8 @@
                 "decisions": [
                   {
                     "date": "2026-11-29",
-                    "problem": "In round 1 of the rehearsal of release 0.7.0, an agent asked to write the test and the code of a new rule ran `sheriff approve` on the rule and committed it, although the owner had not seen the rule. The skills forbid this, but no deterministic check stopped the agent.",
-                    "ruling": "Of the three options put to the owner, the owner chose the one in which the user confirms each command of an agent that approves a node (\"A\"). The other two were to have such a command refused in an agent's shell, so that the user runs every approval, and to leave the ban to the skills alone.",
+                    "problem": "In round 1 of the rehearsal for release 0.7.0, an agent that had been asked to write the test and the code for a new rule ran `sheriff approve` on the rule and committed it, although the owner had not seen the rule. The skills forbid this, but no deterministic check stopped the agent.",
+                    "ruling": "Of the three options put to the owner, the owner chose the one in which the user confirms each of an agent's commands that approves a node (\"A\"). The other two were to have such a command refused in an agent's shell, so that the user runs every command that approves a node, and to leave the ban to the skills only.",
                     "type": "textual"
                   }
                 ]

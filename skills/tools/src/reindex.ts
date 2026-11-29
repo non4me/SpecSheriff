@@ -28,8 +28,8 @@ export interface ReindexReport {
   /** The folders that the reindex failed to remove, each with the reason for the failure. The reindex continues after each failure. */
   notRemoved: Array<{ path: string; reason: string }>;
   /**
-   * The files removed once the approvals that a release before 0.8.0 kept in them are in the nodes (s-gb8s9657a65hqmv). Among them is
-   * `.gitattributes`, if its only line was the one that had git merge the approvals file by union.
+   * The files removed once the approvals that a release before 0.8.0 kept in them are in the nodes (s-gb8s9657a65hqmv).
+   * `.gitattributes` is removed with them if its only line was the one that told git to merge the approvals file with the union merge driver.
    */
   removedJournal: string[];
 }
@@ -399,7 +399,7 @@ export function headerIndex(spec: Specification, sections: SpecNode[], built: Re
 
 /**
  * Removes the files in which releases before 0.8.0 kept the approvals, once the approvals are in the nodes, and each line of
- * `.gitattributes` that had git merge the approvals file by union. It removes `.gitattributes` where the file is left holding nothing
+ * `.gitattributes` that told git to merge the approvals file with the union merge driver. It removes `.gitattributes` where the file is left holding nothing
  * but blank lines (s-gb8s9657a65hqmv).
  */
 function removeJournal(root: string, report: ReindexReport): void {
@@ -448,8 +448,8 @@ export function reindex(root: string): ReindexReport {
   });
   const earlier = files.map((f) => JSON.stringify(f.data));
   const left = renameEarlier(files);
-  // The approvals that a release before 0.8.0 kept in a file of their own move into the nodes, before the rule of `project.json` on the
-  // specification's approval status is replaced, since the entry that replaces it names the owner who last approved it (s-gb8s9657a65hqmv).
+  // The approvals that a release before 0.8.0 kept in a file of their own are moved into the nodes, before the rule of `project.json` on the
+  // specification's approval status is replaced, since the entry that replaces it names the owner who last approved that rule (s-gb8s9657a65hqmv).
   const journalled = [APPROVALS, CONFIRMATIONS].some((path) => existsSync(join(root, path)));
   if (journalled) moveApprovals(specificationOf(files), journal(root));
   files.forEach((f, i) => JSON.stringify(f.data) !== earlier[i] && report.rewritten.push(f.path));

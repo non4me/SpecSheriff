@@ -294,7 +294,7 @@ export function remove(root: string): RemoveReport {
     if (took) settle(root, codexPath, codex, report);
   }
 
-  // The line that had git merge the approvals file by union, which releases before 0.8.0 appended, whoever wrote it, and the file
+  // The line that told git to merge the approvals file with the union merge driver, which releases before 0.8.0 appended, whoever wrote it, and the file
   // that its removal leaves holding only blank lines.
   if (existsSync(join(root, ATTRIBUTES))) {
     const lines = readFileSync(join(root, ATTRIBUTES), "utf8").split(/(?<=\n)/);

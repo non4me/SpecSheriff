@@ -12,12 +12,12 @@ export const APPROVALS = "specs/_approvals.jsonl";
 /** The file in which even earlier releases kept the approvals as confirmations, each naming its owner where a line of the approvals file names `by`. */
 export const CONFIRMATIONS = "specs/_confirmations.jsonl";
 
-/** The line that releases of `sheriff init` before 0.8.0 appended to `.gitattributes`, to have git merge the approvals file by union. */
+/** The line that releases of `sheriff init` before 0.8.0 appended to `.gitattributes`, to tell git to merge the approvals file with the union merge driver. */
 const UNION_LINE = `${APPROVALS} merge=union`;
 /** Whether a line of `.gitattributes` is the line that those releases appended, whitespace and line endings aside (s-7unxytshhc4md54, s-gb8s9657a65hqmv). */
 export const isUnionLine = (line: string) => line.trim().split(/\s+/).join(" ") === UNION_LINE;
 
-/** A line of the approvals file of a release before 0.8.0: an approval of a wording of a node, or its withdrawal. */
+/** A line of the approvals file of a release before 0.8.0: an approval of a wording of a node, or the withdrawal of such an approval. */
 export interface JournalLine {
   sid: string;
   fingerprint: string;
@@ -45,7 +45,7 @@ export function parseJournal(text: string, name = APPROVALS): JournalLine[] {
 
 /**
  * The lines of the approvals file, followed by those of the confirmations file, since an earlier release appended them in that
- * order. They are read from the working tree, or from the commit where one is named.
+ * order. They are read from the working tree or, where a commit is named, from that commit.
  */
 export function journal(root: string, ref?: string): JournalLine[] {
   const read = (path: string) => {
@@ -111,7 +111,7 @@ export function addedApprovals(spec: Specification, parent: Specification | null
 }
 
 /**
- * Approves the nodes as `me` (s-upkur92ry6332y5), or withdraws their approval (s-xybjqp2rxh8gszf). Where one of them may not be
+ * Approves the nodes as `me` (s-upkur92ry6332y5), or withdraws their approval (s-xybjqp2rxh8gszf). Where any of them may not be
  * approved or withdrawn, it refuses all of them, so that a run records all that it names or nothing. Approving a TableRule also
  * approves each node in its cells. Withdrawing the approval of a TableRule withdraws only the table's own approval.
  */

@@ -244,12 +244,12 @@ specsheriff@specsheriff-marketplace` takes it at once.
 
 As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
 longer in `specs/_approvals.jsonl`. The first `sheriff reindex` run with 0.8.0 moves the approvals recorded in that
-file into the nodes, keeps every approval, and removes the file. It also removes the line of `.gitattributes` that had
-git merge that file by union, and removes `.gitattributes` where nothing else is left in it. It names each file that it
+file into the nodes, keeps every approval, and removes the file. It also removes the line of `.gitattributes` that told
+git to merge that file with the union merge driver, and removes `.gitattributes` where nothing else is left in it. It names each file that it
 changes, for you to commit.
 
 As of 0.8.0, before the agent runs `sheriff approve`, Claude Code asks you to confirm the command, since
-only an owner of a node approves it, or the agent on an owner's behalf in the cases that the guidelines list.
+a node is approved only by one of its owners, or by the agent on an owner's behalf in the cases that the guidelines list.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
 rewrites, for you to commit. It makes these changes:

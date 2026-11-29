@@ -88,9 +88,9 @@ The node's structure is [`specs/_schema/node.schema.json`](../../specs/_schema/n
 `npx sheriff show <sid>` prints in this repository is everything the page shows. In particular:
 
 - the title, the kind, the text and, apart from it, the reason;
-- the status: a node is approved when one of its owners has approved its present wording, recorded
-  in the node's `approval` field, and a draft otherwise; the status of a section or of a domain's header
-  is derived from the nodes under it. The page says "approved" or "a draft, awaiting its owners'
+- the status: a node is approved when one of its owners has approved its present wording, and a draft
+  otherwise. The approval is recorded in the node's `approval` field. The status of a section or of a
+  domain's header is derived from the nodes under it. The page says "approved" or "a draft, awaiting its owners'
   approval", and never shows the email address that the field records;
 - a list's members, a section's or a header's owners;
 - the links it makes and the links made to it, each with its type (what each type means is the rule

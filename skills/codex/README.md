@@ -110,12 +110,12 @@ version installed last.
 
 As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
 longer in `specs/_approvals.jsonl`. The first `sheriff reindex` run with 0.8.0 moves the approvals recorded in that
-file into the nodes, keeps every approval, and removes the file. It also removes the line of `.gitattributes` that had
-git merge that file by union, and removes `.gitattributes` where nothing else is left in it. It names each file that it
+file into the nodes, keeps every approval, and removes the file. It also removes the line of `.gitattributes` that told
+git to merge that file with the union merge driver, and removes `.gitattributes` where nothing else is left in it. It names each file that it
 changes, for you to commit.
 
 As of 0.8.0, the agent's hooks for Codex include a hook that runs before a shell command. Codex CLI cannot ask you to
-confirm a command, so that hook refuses each `sheriff approve` that the agent runs, and you run the command
+confirm a command, so the hook refuses each `sheriff approve` that the agent runs, and you run the command
 yourself. Ask the agent to set the repository up again, through `spec-init`, so that `sheriff init --agent codex`
 adds that hook to `.codex/hooks.json`.
 

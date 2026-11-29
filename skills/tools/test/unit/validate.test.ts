@@ -246,7 +246,7 @@ test(`@spec s-75ue25v6r23jkk8 judges only an approval that the commit adds: one 
 
 test(`@spec s-75ue25v6r23jkk8 reads the parent's nodes with the approvals that sheriff reindex would move into them, so the commit that moves them adds none`, () => {
   const root = good();
-  // An approval that a release before 0.8.0 recorded in the approvals file, by someone who is no longer one of the node's owners.
+  // An approval of the node "close" that a release before 0.8.0 recorded in the approvals file. Whoever gave it is no longer an owner of that node.
   writeFileSync(join(root, "specs", "_approvals.jsonl"), JSON.stringify({ sid: sid("close"), fingerprint: closePrint(root), by: "former@example.org" }) + "\n");
   edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "close").status = "approved"));
   git(root, "init", "-q");
@@ -350,7 +350,7 @@ test(`@spec s-j4webte36gkraju matches a removed node and the parent's archive wh
   assert.ok(!found.some((m) => /archive/.test(m)), found.join("\n"));
 });
 
-test(`@spec s-j4webte36gkraju refuses the entry of a removed node that lacks the approval that the node had in the commit's parent`, () => {
+test(`@spec s-j4webte36gkraju refuses a removed node's entry that lacks the approval that the node had in the commit's parent`, () => {
   const before = good();
   approve(before, [sid("close")], { me: OWNER });
   const root = copyOf(before);
