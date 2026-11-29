@@ -186,22 +186,31 @@ fault costs no version number:
    git on Windows records no executable bit of its own, so only this shows that the hooks reach a
    clone able to run.
 5. A copy of the worked example, cloned into a folder of its own, is upgraded to the release being
-   rehearsed. The settings that the copy's specification needs are chosen with `sheriff settings`, the
-   release's `sheriff reindex` runs, and the changes are committed through the release's git hooks.
-   The worked example was written for the previous release and uses every extension, so this step shows
-   whether a project can upgrade to the new release. Every node must keep its approval, except a node
-   that the guide says becomes a draft when a project upgrades. A refusal of the commit has one of two
-   causes:
+   rehearsed. The settings that the copy's specification needs are chosen with `sheriff settings`, then
+   the release's `sheriff reindex` is run, and the changes are committed through the release's git hooks.
+   The copy's tests are then run with the command that `testCommand` names in its `sheriff.config.json`.
+   Code that the release's tools generate can fail when it is run, and only the tests show such a failure.
+   The worked example was written for the previous release and uses every extension. This step therefore
+   shows whether a project can upgrade to the new release. Every node must keep its approval, except a node
+   that the guides say becomes a draft when a project upgrades. A refusal of the commit, or a test that
+   fails, has one of two causes:
    - a fault in the release, which is fixed on `main`;
    - a change that the new release's rules require of the worked example, which is made in the worked
      example once the release is published.
-6. Once every step has passed, the rehearsed commits are fetched here and pushed to GitHub as they are,
-   with `main` at the parent of the release commit, and `release` and the tag `v<version>` at the release
-   commit. The project on the clean machine is switched to GitHub by the commands in the guide, and the
-   plugin is installed there again and one commit made.
-7. When a step finds a fault, the fault is fixed on `main`, the stand-in is deleted, and the rehearsal is
-   run again with the same version number. A round of the rehearsal that follows a fix repeats the steps
-   that the fix can affect.
+6. An agent that took no part in making the release compares both guides, `skills/claude-code/README.md`
+   and `skills/codex/README.md`, with the release's tools and the SpecSheriff guidelines. It reports each
+   statement of a guide that contradicts the tools or the guidelines. Each statement it reports is
+   checked against the tools' code, and the guide is corrected on `main` where the statement is false.
+   The steps above run what the guides tell a user to run, but they do not check what the guides merely
+   state.
+7. Once every step has passed, the commits made in the rehearsal are fetched into this repository and
+   pushed to GitHub as they are. `main` is pushed so that it points to the parent of the release
+   commit, and `release` and the tag `v<version>` so that they point to the release commit. The project
+   on the clean machine is then switched to GitHub by the commands in the guide for Claude Code. The
+   plugin is installed there again, and one commit is made.
+8. When a step finds a fault, the fault is fixed on `main` and the stand-in for GitHub is deleted. The
+   rehearsal is then run again with the same version number. A round of the rehearsal that follows a
+   fix repeats the steps that the fix can affect.
 
 Every command run on the clean machine starts in a folder of its own, such as `cd ~`: a `wsl`
 command starts in the Windows folder it is run from, and `claude plugin` commands run from this
