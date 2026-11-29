@@ -349,6 +349,23 @@ test("@spec s-vp24dqydygztqbt gives the reviewer the change and the wording of t
   assert.ok(!nodes.includes("Drafting is described here."), nodes);
 });
 
+test("@spec s-vp24dqydygztqbt gives the reviewer the wording of a node in a cell with the headings of its column and its group and the text cells of its row, and with no title", async () => {
+  const root = codeProject();
+  const { title: _, ...rowCheck } = node("row check");
+  put(root, "specs/contracts/t.json", JSON.stringify(file("contracts", "t", node("checks", { kind: "section", text: "Checks.", children: [
+    node("checks table", {
+      kind: "TableRule",
+      text: "What is checked, and what a failure costs.",
+      columns: [{ key: "check", heading: "What is checked", holds: "node" }, { key: "cost", heading: "On failure", holds: "text" }],
+      groups: [{ heading: "On a commit", rows: [{ cells: { check: { node: rowCheck }, cost: { text: "refused" } } }] }],
+    }),
+  ] })), null, 2) + "\n");
+  reindex(root);
+  const nodes = sectionOf(await reviewInput(root, `Checks (${sid("row check")})\n`), "The nodes that the message and the SpecTags name")!;
+  for (const part of ["- column: What is checked", "- group: On a commit", "- On failure: refused", "What row check requires."]) assert.ok(nodes.includes(part), nodes);
+  assert.ok(!nodes.includes("undefined"), nodes);
+});
+
 test("@spec s-vp24dqydygztqbt asks for a verdict on a commit whose message states that a rule's implementation needs no change, and on one that approves a node of the technical appendix implementing a rule of the base specification", async () => {
   const root = codeProject();
   let asked = 0;

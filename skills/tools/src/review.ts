@@ -10,6 +10,7 @@ import { base, changes, git } from "./diff.ts";
 import { runGenerators } from "./generators.ts";
 import { messageText, noChangeTrailers } from "./message.ts";
 import { partOf } from "./model.ts";
+import { cellPlace } from "./show.ts";
 import { loadSpecification, type SpecNode, type Specification } from "./spec-files.ts";
 import { typeFiles } from "./types.ts";
 import type { Finding } from "./validate.ts";
@@ -128,9 +129,15 @@ function shown(piece: Piece, level = "##"): string {
 /** The keys of a node that are shown in its wording apart from the fields of its kind, and the keys that are not part of its wording. */
 const APART = new Set(["location", "sid", "status", "refs", "meta", "children", "owner", "owners", "sections", "archived", "kind", "title", "text", "reason", "examples"]);
 
-/** A node's wording: its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (s-nyh9yk22ba6g77q). */
-function wordingOf(node: SpecNode, level = "##"): string {
-  const parts = [`${level} ${node.location} ${node.title} (${node.sid})`, "", node.text ?? ""];
+/**
+ * A node's wording, which is what an approval covers (s-nyh9yk22ba6g77q): its title, its text, its reason, its examples and
+ * the fields that its kind adds. A node in a cell of a TableRule has no title. The wording of such a node includes the
+ * headings of its column and of its group and the text cells of its row. The reviewer's input lists all of these before the
+ * node's text.
+ */
+function wordingOf(spec: Specification, node: SpecNode, level = "##"): string {
+  const place = cellPlace(spec, node.sid);
+  const parts = [`${level} ${node.location}${place ? "" : ` ${node.title}`} (${node.sid})`, "", ...(place ? [place, ""] : []), node.text ?? ""];
   if (node.reason) parts.push("", `Why: ${node.reason}`);
   const examples = (node as { examples?: unknown }).examples;
   if (examples !== undefined) parts.push("", "Examples:", JSON.stringify(examples, null, 2));
@@ -261,7 +268,7 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
   const named = new Set([...(messageText(text).match(SIDS) ?? []), ...[...pieces, ...comments.map((c) => c.described)].flatMap((p) => p.tags)]);
   const nodes = [...named].flatMap((sid) => {
     const node = spec.nodes.get(sid)?.node;
-    return node ? [wordingOf(node)] : [];
+    return node ? [wordingOf(spec, node)] : [];
   });
   const sections = [`# The commit's message\n\n${messageText(text).trim()}`, `# The nodes that the message and the SpecTags name\n\n${nodes.join("\n\n") || "(none)"}`];
   if (pieces.length || removes) {
@@ -278,8 +285,8 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
       const code = boundPieces(root, spec, commit, generated, sid).map((piece) => shown(piece, "####"));
       return [
         `## ${sid}`,
-        `### Its wording before the commit\n\n${before ? wordingOf(before, "####") : "(the commit's parent holds no such node)"}`,
-        `### Its wording after the commit\n\n${after ? wordingOf(after, "####") : "(the commit removes the node)"}`,
+        `### Its wording before the commit\n\n${before && parent ? wordingOf(parent, before, "####") : "(the commit's parent holds no such node)"}`,
+        `### Its wording after the commit\n\n${after ? wordingOf(spec, after, "####") : "(the commit removes the node)"}`,
         `### The code and the tests bound to it\n\n${code.join("\n\n") || "(none)"}`,
       ].join("\n\n");
     });
@@ -287,8 +294,8 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
   }
   if (appendix.length) {
     const each = appendix.map((sid) => {
-      const rules = bearingRules(spec, sid).map((rule) => wordingOf(spec.nodes.get(rule)!.node, "####"));
-      return `${wordingOf(spec.nodes.get(sid)!.node)}\n\n### The rules of the base specification that bear on it\n\n${rules.join("\n\n")}`;
+      const rules = bearingRules(spec, sid).map((rule) => wordingOf(spec, spec.nodes.get(rule)!.node, "####"));
+      return `${wordingOf(spec, spec.nodes.get(sid)!.node)}\n\n### The rules of the base specification that bear on it\n\n${rules.join("\n\n")}`;
     });
     sections.push(`# The nodes of the technical appendix that the commit approves\n\n${each.join("\n\n")}`);
   }
