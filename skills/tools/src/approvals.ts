@@ -111,8 +111,8 @@ export function addedApprovals(spec: Specification, parent: Specification | null
 }
 
 /**
- * Approves the nodes as `me` (s-upkur92ry6332y5), or withdraws their approval (s-xybjqp2rxh8gszf). Where any of them may not be
- * approved or withdrawn, it refuses all of them, so that a run records all that it names or nothing. Approving a TableRule also
+ * Approves the nodes as `me` (s-upkur92ry6332y5), or withdraws their approval (s-xybjqp2rxh8gszf). Where any of them cannot be
+ * approved, or cannot have its approval withdrawn, it refuses all of them, so that a run records either everything that it names or nothing. Approving a TableRule also
  * approves each node in its cells. Withdrawing the approval of a TableRule withdraws only the table's own approval.
  */
 export function approve(root: string, sids: string[], { me, withdraw = false }: { me: string; withdraw?: boolean }): void {

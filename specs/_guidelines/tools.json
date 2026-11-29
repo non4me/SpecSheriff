@@ -1483,7 +1483,7 @@
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv leaves a rule on the specification's approval status unchanged where sheriff.config.json already holds an entry for that status",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv leaves unchanged a RecordType holding a field of type variant, a field whose values the domains add, or a field whose own list of values is empty, and names that RecordType and each such field of the three kinds",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv moves an approval only into a node whose approval status is set by approvals and that has no approval, and drops the lines for a sid that no node holds",
-                  "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv moves the approvals of the approvals file of a release before 0.8.0 into the nodes, then removes that file and each line of .gitattributes that told git to merge it with the union merge driver",
+                  "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv moves the approvals from the approvals file written by a release before 0.8.0 into the nodes, then removes that file and each line of .gitattributes that told git to merge that file with the union merge driver",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv names each extension that the project has not chosen and whose kinds of node or types of link the specification contains",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv names no extension where the project has chosen every extension whose kinds of node and types of link the specification contains",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-gb8s9657a65hqmv names the folder specs/_viewer/ and goes on when its removal fails",
@@ -11890,7 +11890,7 @@
                 ],
                 "tests": [
                   "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb counts an approval as in force where the node's approval holds the fingerprint of its current wording and no withdrawnBy",
-                  "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb records the approval in the node's approval field: the fingerprint of the approved wording, then who approved it"
+                  "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb records the approval in the node's approval field: the fingerprint of the approved wording, then the email address of whoever approved it"
                 ]
               }
             },
@@ -12180,7 +12180,7 @@
                   "skills/tools/test/unit/approve.test.ts::@spec s-xybjqp2rxh8gszf refuses to withdraw the approval of a section and of a domain's header, whose approval status is derived",
                   "skills/tools/test/unit/approve.test.ts::@spec s-xybjqp2rxh8gszf withdraws an approval for whoever runs it: adds withdrawnBy with that person's email address and makes the node a draft",
                   "skills/tools/test/unit/approve.test.ts::@spec s-xybjqp2rxh8gszf withdraws only the approval of a TableRule itself and leaves the nodes in its cells approved",
-                  "skills/tools/test/unit/approve.test.ts::@spec s-xybjqp2rxh8gszf withdraws the approval whether or not it is of the node's current wording, and leaves the approval as it is where it holds withdrawnBy or where the node has no approval"
+                  "skills/tools/test/unit/approve.test.ts::@spec s-xybjqp2rxh8gszf withdraws the approval whether or not it is of the node's current wording, and leaves the approval as it is where it holds withdrawnBy, and changes nothing where the node has no approval"
                 ]
               }
             },
@@ -12233,8 +12233,8 @@
                 "decisions": [
                   {
                     "date": "2026-11-29",
-                    "problem": "In round 1 of the rehearsal for release 0.7.0, an agent that had been asked to write the test and the code for a new rule wrote the rule's reason on its own, ran `sheriff approve` on the rule and committed it, although the owner had not seen the rule. The skills forbid this, but no deterministic check stopped the agent. Tested on 2026-11-29: in Claude Code, a hook that answers `ask` stopped a command in the permission mode that skips every prompt, while in Codex CLI 0.166 a hook answering `ask` let the command run and only `deny` stopped it.",
-                    "ruling": "Of the three options put to the owner, the owner chose the one in which the plugin's hook has the user confirm each of the agent's commands that approves a node (\"A\"). The other two were to have `sheriff approve` refuse to run in an agent's shell, so that the user runs in a terminal every command that approves a node, and to leave the ban to the skills only.",
+                    "problem": "In round 1 of the rehearsal for release 0.7.0, an agent that had been asked to write the test and the code for a new rule wrote the rule's reason on its own, ran `sheriff approve` on the rule and committed it, although the owner had not seen the rule. The skills forbid this, but no deterministic check stopped the agent. How a hook that answers `ask` behaves was tested on 2026-11-29: in Claude Code, a hook that answers `ask` stopped a command in the permission mode that skips every prompt, while in Codex CLI 0.166 a hook answering `ask` let the command run and only `deny` stopped it.",
+                    "ruling": "Of the three options put to the owner, the owner chose the one in which the plugin's hook has the user confirm each of the agent's commands that approve a node (\"A\"). The other two were to have `sheriff approve` refuse to run in an agent's shell, so that the user runs in a terminal every command that approves a node, and to leave the ban to the skills only.",
                     "type": "textual"
                   }
                 ],

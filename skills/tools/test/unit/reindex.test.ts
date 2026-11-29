@@ -229,7 +229,7 @@ const editFile = (root: string, path: string, change: (data: any) => void) => {
   writeFileSync(join(root, path), JSON.stringify(data, null, 2) + "\n");
 };
 
-test("@spec s-gb8s9657a65hqmv moves the approvals of the approvals file of a release before 0.8.0 into the nodes, then removes that file and each line of .gitattributes that told git to merge it with the union merge driver", () => {
+test("@spec s-gb8s9657a65hqmv moves the approvals from the approvals file written by a release before 0.8.0 into the nodes, then removes that file and each line of .gitattributes that told git to merge that file with the union merge driver", () => {
   const root = bank();
   editFile(root, "specs/_guidelines/project.json", (d) => (nodeIn(d, "levels").status = "approved"));
   journal(root, line("levels", fingerprint(at(root, "levels")), OWNER));

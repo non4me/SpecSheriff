@@ -37,7 +37,7 @@ const statusOf = (root: string, name: string) => nodeOf(root, name).status;
 /** Sets the node's status in its file by hand, as an edit would. */
 const setStatus = (root: string, status: string) => writeFileSync(PROJECT(root), readFileSync(PROJECT(root), "utf8").replace(/"status": "(approved|draft)"(?=,\n\s*"approval")/, `"status": "${status}"`));
 
-test("@spec s-v4qus7raqnwzneb records the approval in the node's approval field: the fingerprint of the approved wording, then who approved it", () => {
+test("@spec s-v4qus7raqnwzneb records the approval in the node's approval field: the fingerprint of the approved wording, then the email address of whoever approved it", () => {
   const root = project();
   approve(root, [sid("levels")], { me: OWNER });
   const at = nodeOf(root, "levels");
@@ -126,7 +126,7 @@ test("@spec s-xybjqp2rxh8gszf withdraws an approval for whoever runs it: adds wi
   assert.equal(statusOf(root, "levels"), "approved");
 });
 
-test("@spec s-xybjqp2rxh8gszf withdraws the approval whether or not it is of the node's current wording, and leaves the approval as it is where it holds withdrawnBy or where the node has no approval", () => {
+test("@spec s-xybjqp2rxh8gszf withdraws the approval whether or not it is of the node's current wording, and leaves the approval as it is where it holds withdrawnBy, and changes nothing where the node has no approval", () => {
   const root = project();
   approve(root, [sid("levels")], { me: OWNER });
   const earlier = fingerprint(nodeOf(root, "levels"));
