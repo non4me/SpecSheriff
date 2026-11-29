@@ -37,8 +37,35 @@ test("@spec s-zh2vcr3xjumppg5 the plugin declares the agent's hooks and the one 
     hooks[event].filter((e: any) => !tool || new RegExp(`^(${e.matcher})$`).test(tool)).flatMap((e: any) => e.hooks.map((h: any) => h.command)).join("\n");
   for (const tool of ["Edit", "MultiEdit", "Write"]) assert.match(command("PreToolUse", tool), /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/guard\.sh/, tool);
   for (const tool of ["Edit", "MultiEdit", "Write", "Bash", "PowerShell"]) assert.match(command("PostToolUse", tool), /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/after-edit\.sh/, tool);
-  assert.equal(command("PreToolUse", "Bash"), "");
+  for (const tool of ["Bash", "PowerShell"]) assert.equal(command("PreToolUse", tool), 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/before-command.sh"', tool);
   assert.match(command("SessionStart"), /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/session-start\.sh/);
+});
+
+/** What Claude Code hands the hook before a shell command that the tool `tool` runs. */
+const shellCommand = (command: string, tool = "Bash") => JSON.stringify({ tool_name: tool, tool_input: { command } });
+
+test("@spec s-477gtdrkw34dzxw before a shell command that approves a node, the agent's hook has the user decide whether the command runs", () => {
+  const root = gitRepo(true);
+  const run = pluginHook("before-command.sh", plugins(), root, shellCommand("npx sheriff approve s-1"));
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "ask");
+});
+
+test("@spec s-bv6sfnm7q65pwk2 in Claude Code, the hook before a shell command asks the user to confirm a command that approves a node, and gives no permission decision for any other command", () => {
+  const root = gitRepo(true);
+  const p = plugins();
+  for (const tool of ["Bash", "PowerShell"]) {
+    const asked = pluginHook("before-command.sh", p, root, shellCommand("npx sheriff approve s-1", tool));
+    assert.equal(asked.status, 0, asked.stderr);
+    const { hookSpecificOutput } = JSON.parse(asked.stdout);
+    assert.equal(hookSpecificOutput.hookEventName, "PreToolUse");
+    assert.equal(hookSpecificOutput.permissionDecision, "ask");
+    for (const other of ["npx sheriff approve --withdraw s-1", "npx sheriff validate"]) {
+      const run = pluginHook("before-command.sh", p, root, shellCommand(other, tool));
+      assert.equal(run.status, 0, run.stderr);
+      assert.equal(run.stdout + run.stderr, "", other);
+    }
+  }
 });
 
 test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json the plugin's hooks do nothing but keep the plugin's copy of the tools up to date and record where that copy is", () => {
@@ -46,6 +73,9 @@ test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json th
   const p = plugins();
   const edit = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "a.ts"), content: "export const a = 1;\n" } });
   assert.equal(pluginHook("guard.sh", p, root, edit).status, 0);
+  const before = pluginHook("before-command.sh", p, root, shellCommand("npx sheriff approve s-1"));
+  assert.equal(before.status, 0, before.stderr);
+  assert.equal(before.stdout, "");
   const after = pluginHook("after-edit.sh", p, root);
   assert.equal(after.status, 0, after.stderr);
   const start = pluginHook("session-start.sh", p, root);

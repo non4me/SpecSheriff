@@ -1157,6 +1157,10 @@
                       "from": "s-83ev4wwesbwnhnp"
                     },
                     {
+                      "type": "cites",
+                      "from": "s-ctkr3q6j9fpf4sw"
+                    },
+                    {
                       "type": "implements",
                       "from": "s-zefk589ykh37b8u"
                     },
@@ -1179,6 +1183,10 @@
                     {
                       "type": "implements",
                       "from": "s-upkur92ry6332y5"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-bv6sfnm7q65pwk2"
                     }
                   ],
                   "reason": "An approval means that someone accountable for a rule has agreed to what it states or, in the cases that §s-t5uw8zfxzhfdg86 lists, that an agent has approved the rule on that person's behalf and reported it to them. So it is theirs to give. A named approver is checked against the node's owners. A named approver can also be asked about the approval later. The requirements in a table are read and agreed to together, so approving them one by one would only repeat a single agreement.",
@@ -1475,11 +1483,19 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-ctkr3q6j9fpf4sw"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-4bwa4zepd4nwcv8"
                     },
                     {
                       "type": "cites",
                       "from": "s-f5brvuuu6xmkj6t"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-bv6sfnm7q65pwk2"
                     }
                   ],
                   "reason": "An owner's approval is worth waiting for only where a wording states something new that nothing else checks. A wording that restates an approved one, or does not change the meaning, states nothing new. What a node of the technical appendix adds to the rule it implements is checked by the independent reviewer in the commit in which the node is approved (§s-nyh9yk22ba6g77q). The agent's report informs the owner of each such approval, so that the owner can withdraw an approval they disagree with (§s-fpq35tf3pehgk64).",
@@ -10478,7 +10494,7 @@
               "kind": "TextRule",
               "title": "When the checks run",
               "status": "approved",
-              "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension;\n- on a commit: every check in those tables except the tests and the review;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
+              "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a command that records the approval of a node: the check that requires the user who works with the agent to confirm that command (§s-ctkr3q6j9fpf4sw);\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension;\n- on a commit: every check in those tables except the tests and the review;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
               "refs": [
                 {
                   "type": "cites",
@@ -10507,6 +10523,10 @@
                 {
                   "type": "cites",
                   "to": "s-2fau85dfyyeq66m"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-ctkr3q6j9fpf4sw"
                 },
                 {
                   "type": "implements",
@@ -12301,6 +12321,43 @@
               "text": "Whoever revises a rule first checks why it exists. Where there is no longer a reason for it, they remove the rule rather than reword it.",
               "refs": [],
               "reason": "Reworded, a rule with no reason left would keep a requirement nobody needs."
+            },
+            {
+              "location": "_guidelines/spec/10.19",
+              "sid": "s-ctkr3q6j9fpf4sw",
+              "kind": "TextRule",
+              "title": "An agent's command that records the approval of a node",
+              "status": "approved",
+              "text": "Before an agent runs a command that records the approval of a node (§s-67vekyup7y8smap), the user who works with the agent confirms the command. Where the agent's harness cannot ask the user to confirm the command, the harness or the SpecSheriff tools refuse it, so that the user runs it themselves.",
+              "reason": "An agent records either an approval that an owner gave or one that the rule on approvals made on an owner's behalf allows (§s-t5uw8zfxzhfdg86). A check that runs at a commit takes the recorded approvals as given, so only the user's confirmation before the command keeps an agent from recording an approval that no owner gave.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-67vekyup7y8smap"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-t5uw8zfxzhfdg86"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-epaw9sgyaajzn8g"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-bv6sfnm7q65pwk2"
+                }
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-11-29",
+                    "problem": "In round 1 of the rehearsal of release 0.7.0, an agent asked to write the test and the code of a new rule ran `sheriff approve` on the rule and committed it, although the owner had not seen the rule. The skills forbid this, but no deterministic check stopped the agent.",
+                    "ruling": "Of the three options put to the owner, the owner chose the one in which the user confirms each command of an agent that approves a node (\"A\"). The other two were to have such a command refused in an agent's shell, so that the user runs every approval, and to leave the ban to the skills alone.",
+                    "type": "textual"
+                  }
+                ]
+              }
             }
           ]
         }

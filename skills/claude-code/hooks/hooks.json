@@ -19,6 +19,15 @@
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.sh\""
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/before-command.sh\""
+          }
+        ]
       }
     ],
     "PostToolUse": [

@@ -60,17 +60,22 @@ const codexCommand = (script: string) =>
   "for p in \"$h\"/plugins/cache/specsheriff-marketplace/specsheriff/*/; do :; done; " +
   `if [ -f "\${p}hooks/${script}" ]; then exec sh "\${p}hooks/${script}"; fi'`;
 
-/** The agent's hooks for Codex, by event: the matcher of the tools each is run for, and the script it calls. */
-const CODEX_HOOKS: Record<string, { matcher?: string; script: string }> = {
-  SessionStart: { script: "session-start.sh" },
-  PreToolUse: { matcher: "Edit|Write", script: "guard.sh" },
-  PostToolUse: { matcher: "Edit|Write|Bash", script: "after-edit.sh" },
-};
+/** The agent's hooks for Codex: the event each is run on, the matcher of the tools it is run for, and the script it calls. */
+const CODEX_HOOKS: Array<{ event: string; matcher?: string; script: string }> = [
+  { event: "SessionStart", script: "session-start.sh" },
+  { event: "PreToolUse", matcher: "Edit|Write", script: "guard.sh" },
+  { event: "PreToolUse", matcher: "Bash", script: "before-command.sh" },
+  { event: "PostToolUse", matcher: "Edit|Write|Bash", script: "after-edit.sh" },
+];
+const CODEX_EVENTS = [...new Set(CODEX_HOOKS.map((h) => h.event))];
 type CodexEntry = { matcher?: string; hooks: Array<{ type: string; command: string }> };
-const codexEntry = (event: string): CodexEntry => {
-  const { matcher, script } = CODEX_HOOKS[event]!;
-  return { ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command: codexCommand(script) }] };
-};
+const codexEntry = ({ matcher, script }: (typeof CODEX_HOOKS)[number]): CodexEntry => ({
+  ...(matcher ? { matcher } : {}),
+  hooks: [{ type: "command", command: codexCommand(script) }],
+});
+/** The entries of `.codex/hooks.json` that sheriff init writes for the event. */
+const codexEntries = (event: string) => CODEX_HOOKS.filter((h) => h.event === event).map(codexEntry);
+const sameEntry = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** Whether an entry of `.codex/hooks.json` is one an earlier release of sheriff init wrote for the event. */
 const codexEntryBefore = (event: string, entry: unknown) => writtenBefore(`codex-${event}`, JSON.stringify(entry));
 /** Whether an entry of `.codex/hooks.json` calls the plugin for Codex CLI, as every entry sheriff init writes does. */
@@ -237,14 +242,17 @@ function writeCodexHooks(root: string, report: InitReport): void {
   let changed = false;
   let replaced = false;
   let differs = false;
-  for (const event of Object.keys(CODEX_HOOKS)) {
+  for (const event of CODEX_EVENTS) {
     const entries = (hooks[event] ??= []);
-    const ours = codexEntry(event);
-    if (entries.some((e) => JSON.stringify(e) === JSON.stringify(ours))) continue;
-    const before = entries.findIndex((e) => codexEntryBefore(event, e));
-    if (before >= 0) (entries[before] = ours), (replaced = true);
-    else if (entries.some(callsPlugin)) differs = true;
-    else entries.push(ours), (changed = true);
+    const all = codexEntries(event);
+    for (const ours of all) {
+      if (entries.some((e) => sameEntry(e, ours))) continue;
+      const before = entries.findIndex((e) => codexEntryBefore(event, e));
+      if (before >= 0) (entries[before] = ours), (replaced = true);
+      // An entry calling the plugin that is none of those written now is one the project changed.
+      else if (entries.some((e) => callsPlugin(e) && !all.some((o) => sameEntry(e, o)))) differs = true;
+      else entries.push(ours), (changed = true);
+    }
   }
   if (differs) report.left.push(path);
   if (replaced) report.replaced.push(path);
@@ -296,10 +304,10 @@ export function remove(root: string): RemoveReport {
   if (codex?.hooks && typeof codex.hooks === "object") {
     let took = false;
     let differs = false;
-    for (const event of Object.keys(CODEX_HOOKS)) {
+    for (const event of CODEX_EVENTS) {
       const entries = codex.hooks[event];
       if (!Array.isArray(entries)) continue;
-      const kept = entries.filter((e) => JSON.stringify(e) !== JSON.stringify(codexEntry(event)) && !codexEntryBefore(event, e));
+      const kept = entries.filter((e) => !codexEntries(event).some((o) => sameEntry(e, o)) && !codexEntryBefore(event, e));
       if (kept.some(callsPlugin)) differs = true;
       if (kept.length === entries.length) continue;
       took = true;

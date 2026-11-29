@@ -101,6 +101,7 @@ test("@spec s-7unxytshhc4md54 sheriff init --agent codex writes the agent's hook
   assert.ok(commandsOf(hooks.PreToolUse).includes("echo theirs"));
   assert.ok(commandsOf(hooks.SessionStart).some((c) => c.includes("hooks/session-start.sh")));
   assert.ok(commandsOf(hooks.PreToolUse).some((c) => c.includes("hooks/guard.sh")));
+  assert.ok(commandsOf(hooks.PreToolUse).some((c) => c.includes("hooks/before-command.sh")));
   assert.ok(commandsOf(hooks.PostToolUse).some((c) => c.includes("hooks/after-edit.sh")));
   for (const path of [".githooks/pre-commit", ".githooks/commit-msg", ".githooks/pre-push", "sheriff.config.json", "specs/_guidelines/project.json"]) {
     assert.ok(existsSync(join(root, path)), path);

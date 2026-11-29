@@ -153,4 +153,4 @@ for (const skill of readdirSync(join(claude, "skills"))) {
 // The scripts the agent's hooks for Codex call; Codex reads its hooks from the project, never from the plugin.
 rmSync(join(codex, "hooks"), { recursive: true, force: true });
 mkdirSync(join(codex, "hooks"));
-for (const script of ["session-start.sh", "guard.sh", "after-edit.sh", "changed.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));
+for (const script of ["session-start.sh", "guard.sh", "before-command.sh", "after-edit.sh", "changed.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));

@@ -25,6 +25,8 @@ function setUpForCodex(taking = true): string {
 }
 
 const patch = (...lines: string[]) => JSON.stringify({ tool_name: "apply_patch", tool_input: { command: ["*** Begin Patch", ...lines, "*** End Patch"].join("\n") } });
+/** What Codex hands a hook before a shell command. */
+const shellCommand = (command: string) => JSON.stringify({ tool_name: "Bash", tool_input: { command } });
 
 test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, and the SpecSheriff tools, and declares no hooks", () => {
   const manifest = json(`${CODEX_PLUGIN}/.codex-plugin/plugin.json`);
@@ -34,7 +36,7 @@ test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the S
   assert.deepEqual(manifest.hooks, {});
   assert.ok(!existsSync(`${CODEX_PLUGIN}/hooks/hooks.json`));
   // The scripts the agent's hooks for Codex call, each as the plugin for Claude Code holds it.
-  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "changed.mjs", "guard.sh", "session-start.sh"]);
+  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "changed.mjs", "guard.sh", "session-start.sh"]);
   for (const script of readdirSync(`${CODEX_PLUGIN}/hooks`)) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
   for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/${name}`), read(join(REPO, "specs", "_guidelines", name)), name);
   for (const name of readdirSync(join(REPO, "specs", "_guidelines", "extensions"))) {
@@ -119,21 +121,34 @@ test("@spec s-xr5xxa9cxf2mq5u the build writes beside each plugin's release the 
 test("@spec s-n76wt2bkqdmh78x each of the agent's hooks for Codex holds only the lookup of the plugin in Codex's cache and a call to its script, and does nothing where it finds no plugin", () => {
   const root = setUpForCodex();
   const { hooks } = json(join(root, ".codex", "hooks.json"));
-  const entry = (event: string) => hooks[event].find((e: any) => e.hooks.some((h: any) => h.command.includes("specsheriff")));
-  const matches = (event: string, tool: string) => new RegExp(`^(${entry(event).matcher})$`).test(tool);
-  for (const tool of ["Edit", "Write"]) assert.ok(matches("PreToolUse", tool), tool);
-  for (const tool of ["Edit", "Write", "Bash"]) assert.ok(matches("PostToolUse", tool), tool);
-  assert.ok(!matches("PreToolUse", "Bash"));
-  for (const [event, script] of [["SessionStart", "session-start.sh"], ["PreToolUse", "guard.sh"], ["PostToolUse", "after-edit.sh"]] as const) {
-    const [hook] = entry(event).hooks;
-    assert.match(hook.command, /\$\{CODEX_HOME:-\$HOME\/\.codex\}/, event);
-    assert.match(hook.command, /\/plugins\/cache\/specsheriff-marketplace\/specsheriff\/\*\//, event);
-    assert.ok(hook.command.includes(`hooks/${script}`), event);
-    assert.doesNotMatch(hook.command, /sheriff (guard|reindex|validate)/, event);
+  // The commands of the hooks of SpecSheriff that Codex runs for the event and, where given, the tool.
+  const commands = (event: string, tool?: string) =>
+    hooks[event]
+      .filter((e: any) => !tool || new RegExp(`^(${e.matcher})$`).test(tool))
+      .flatMap((e: any) => e.hooks.map((h: any) => h.command))
+      .filter((c: string) => c.includes("specsheriff"));
+  const expected = [
+    ["SessionStart", undefined, "session-start.sh"],
+    ["PreToolUse", "Edit", "guard.sh"],
+    ["PreToolUse", "Write", "guard.sh"],
+    ["PreToolUse", "Bash", "before-command.sh"],
+    ["PostToolUse", "Edit", "after-edit.sh"],
+    ["PostToolUse", "Write", "after-edit.sh"],
+    ["PostToolUse", "Bash", "after-edit.sh"],
+  ] as const;
+  for (const [event, tool, script] of expected) {
+    const found = commands(event, tool);
+    assert.equal(found.length, 1, `${event} ${tool}`);
+    const [command] = found;
+    assert.match(command, /\$\{CODEX_HOME:-\$HOME\/\.codex\}/, event);
+    assert.match(command, /\/plugins\/cache\/specsheriff-marketplace\/specsheriff\/\*\//, event);
+    assert.ok(command.includes(`hooks/${script}`), `${event} ${tool}`);
+    assert.doesNotMatch(command, /sheriff (approve|guard|reindex|validate)/, event);
   }
   const none = codexHome(false);
   const refused = patch("*** Add File: specs/_approvals.jsonl", "+forged");
-  for (const [event, input] of [["SessionStart", "{}"], ["PreToolUse", refused], ["PostToolUse", refused]] as const) {
+  const approving = shellCommand("npx sheriff approve s-1");
+  for (const [event, input] of [["SessionStart", "{}"], ["PreToolUse", refused], ["PreToolUse", approving], ["PostToolUse", refused]] as const) {
     const run = codexHook(event, none, root, input);
     assert.equal(run.status, 0, `${event}: ${run.stderr}`);
     assert.equal(run.stdout + run.stderr, "", event);
@@ -145,7 +160,8 @@ test("@spec s-n76wt2bkqdmh78x the scripts the agent's hooks for Codex call do no
   const root = setUpForCodex(false);
   const codex = codexHome();
   const refused = patch("*** Add File: specs/_approvals.jsonl", "+forged");
-  for (const [event, input] of [["SessionStart", "{}"], ["PreToolUse", refused], ["PostToolUse", refused]] as const) {
+  const approving = shellCommand("npx sheriff approve s-1");
+  for (const [event, input] of [["SessionStart", "{}"], ["PreToolUse", refused], ["PreToolUse", approving], ["PostToolUse", refused]] as const) {
     const run = codexHook(event, codex, root, input);
     assert.equal(run.status, 0, `${event}: ${run.stderr}`);
     assert.equal(run.stdout, "", event);
@@ -166,6 +182,28 @@ test("@spec s-n76wt2bkqdmh78x before an edit made with apply_patch, the hook ref
   assert.equal(hookSpecificOutput.hookEventName, "PreToolUse");
   assert.equal(hookSpecificOutput.permissionDecision, "deny");
   assert.match(hookSpecificOutput.permissionDecisionReason, /_approvals\.jsonl is written by sheriff approve alone/);
+});
+
+test("@spec s-n76wt2bkqdmh78x before a shell command that approves a node, the hook answers with the JSON of a denial whose reason asks the user to run the command themselves", () => {
+  const root = setUpForCodex();
+  const run = codexHook("PreToolUse", codexHome(), root, shellCommand("npx sheriff approve s-1"));
+  assert.equal(run.status, 0, run.stderr);
+  const { hookSpecificOutput } = JSON.parse(run.stdout);
+  assert.equal(hookSpecificOutput.hookEventName, "PreToolUse");
+  assert.equal(hookSpecificOutput.permissionDecision, "deny");
+  assert.match(hookSpecificOutput.permissionDecisionReason, /the user to run it themselves/);
+});
+
+test("@spec s-bv6sfnm7q65pwk2 in Codex CLI, the hook before a shell command denies a command that approves a node, and gives no permission decision for any other command", () => {
+  const root = setUpForCodex();
+  const codex = codexHome();
+  const denied = codexHook("PreToolUse", codex, root, shellCommand("npx sheriff approve s-1"));
+  assert.equal(JSON.parse(denied.stdout).hookSpecificOutput.permissionDecision, "deny");
+  for (const other of ["npx sheriff approve --withdraw s-1", "npx sheriff validate"]) {
+    const run = codexHook("PreToolUse", codex, root, shellCommand(other));
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stdout + run.stderr, "", other);
+  }
 });
 
 test("@spec s-n76wt2bkqdmh78x after an edit, the hook runs the checks over the working tree and reports to the agent what they refuse", () => {

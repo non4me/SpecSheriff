@@ -55,10 +55,24 @@ export function codexHome(installed = true): { home: string; env: NodeJS.Process
   return { home, env: { ...process.env, CODEX_HOME: home, CLAUDE_CODE_PLUGIN_CACHE_DIR: claude, GIT_CONFIG_GLOBAL: gitConfig() } };
 }
 
-/** Runs the agent's hook for Codex that `event` names in the project's `.codex/hooks.json`, as Codex runs a hook's command. */
+/** The names under which a matcher of Codex's hooks matches a tool that Codex names in a hook's input: `apply_patch` as `Edit` or `Write`. */
+const MATCHED_AS: Record<string, string[]> = { apply_patch: ["apply_patch", "Edit", "Write"] };
+
+/**
+ * Runs the agent's hook for Codex that `event` names in the project's `.codex/hooks.json`, as Codex runs a hook's command. Where
+ * the input names a tool, the hook run is the one whose matcher matches that tool.
+ */
 export function codexHook(event: string, codex: ReturnType<typeof codexHome>, cwd: string, input = "") {
   const { hooks } = JSON.parse(readFileSync(join(cwd, ".codex", "hooks.json"), "utf8"));
-  const ours = (hooks?.[event] ?? []).flatMap((e: { hooks: Array<{ command: string }> }) => e.hooks.map((h) => h.command)).filter((c: string) => c.includes("specsheriff"));
+  let tool: string | undefined;
+  try {
+    tool = JSON.parse(input).tool_name;
+  } catch {}
+  const matches = (matcher?: string) => !matcher || !tool || (MATCHED_AS[tool] ?? [tool]).some((name) => new RegExp(`^(${matcher})$`).test(name));
+  const ours = (hooks?.[event] ?? [])
+    .filter((e: { matcher?: string }) => matches(e.matcher))
+    .flatMap((e: { hooks: Array<{ command: string }> }) => e.hooks.map((h) => h.command))
+    .filter((c: string) => c.includes("specsheriff"));
   if (ours.length !== 1) throw new Error(`${event}: ${ours.length} hooks of SpecSheriff`);
   return spawnSync("sh", ["-c", ours[0]], { cwd, input, encoding: "utf8", env: codex.env });
 }
