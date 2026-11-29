@@ -8,10 +8,21 @@ description: The guidelines this project's specification is kept and implemented
 `sheriff` here is the command of the SpecSheriff tools this plugin carries:
 `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
-Run `sheriff guide` and read what it prints, whole, before anything else. It is the guidelines as
-they stand at this moment — the SpecSheriff guidelines every project shares, their base and the
-appendix of the tools, and this project's own guidelines — every node with its wording and its links, and the figures counted
-off the specification as it printed them. Work by them.
+Run `sheriff guide` and read everything it prints before you do anything else. It prints the guidelines
+as they are now:
+- the SpecSheriff guidelines, which every project shares;
+- the extensions of the guidelines that this project has chosen;
+- this project's own guidelines.
+
+First, `sheriff guide` prints how many nodes the guidelines and each other part of the project's
+specification contain, counted when the command runs. Then it prints each node of the guidelines listed
+above with its wording and its outgoing links. Follow
+these guidelines.
+
+After the guidelines, `sheriff guide` lists the nodes of the appendix of the tools. The appendix describes
+how the SpecSheriff tools implement the guidelines, for example, what their commands and hooks do and what
+form a SpecTag takes. Before you do anything that a node in that list describes, print the node with
+`sheriff show <sid>` and follow it too.
 
 This skill holds nothing of the guidelines itself, so that it can never say less than they do, or
 something else.

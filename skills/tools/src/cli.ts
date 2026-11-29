@@ -11,7 +11,7 @@ import { review } from "./review.ts";
 import { reindex, rewriteTests, writeLists } from "./reindex.ts";
 import { changeSetting, parseChange, settingsText, type Change } from "./settings.ts";
 import { show, todos } from "./show.ts";
-import { loadConfig, modelFlags, ownerSettings } from "./config.ts";
+import { loadConfig, modelFlags, ownerSettings, strictDefault } from "./config.ts";
 import { modelOf } from "./model.ts";
 import { loadSpecification, specificationOf, type SpecFile, type Specification } from "./spec-files.ts";
 import { writeTypes } from "./types.ts";
@@ -173,7 +173,7 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       process.stdout.write(JSON.stringify(modelOf(spec, modelFlags(root, loadConfig(root), spec)), null, 2) + "\n");
       return 0;
     case "guide":
-      process.stdout.write(guide(loadSpecification(root), ownerSettings(loadConfig(root), false).approved));
+      process.stdout.write(guide(loadSpecification(root), ownerSettings(loadConfig(root), strictDefault(root))));
       return 0;
     case "types": {
       const report = writeTypes(root);

@@ -86,8 +86,8 @@ tools, [`tools.json`](../specs/_guidelines/tools.json), says how the SpecSheriff
 out: where the files are, the commands, the agent's hooks and git's, how each check is made,
 how the code and a test carry their SpecTag, who runs the reviewer and how an approval is recorded
 (§s-a4rbry4hsu34hy8). A project takes both whole, with the skills that apply them and updated with
-them, and keeps beside them guidelines of its own that refine them (§s-bsya3febm6u64ab). `sheriff guide` prints them all, and
-`sheriff show <sid>` one node.
+them, and keeps beside them guidelines of its own that refine them (§s-bsya3febm6u64ab). `sheriff guide` prints the
+guidelines that a project follows and lists the nodes of the appendix. `sheriff show <sid>` prints one node.
 
 ## The skills the method needs
 

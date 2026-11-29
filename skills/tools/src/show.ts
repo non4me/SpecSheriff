@@ -87,11 +87,12 @@ function tableMarkdown(n: SpecNode): string {
 }
 
 /**
- * A node as the export, the guide and `sheriff show` write it: every value that its file holds, each value that is not text
- * written as JSON under its key, the metadata only where asked for, and, only where asked for, the nodes under it, each a heading
- * level deeper than the node above it. A node in a cell, which has no title, is headed by its location alone.
+ * A node as the export, the guide and `sheriff show` write it, with every value that the node's file holds for it. Each
+ * non-text value is written as JSON under its key. The metadata is written only where the caller requests it, and so are
+ * the nodes under the node, each at a heading level one deeper than the node above it. A node in a cell of a TableRule has
+ * no title, so its heading consists of its location alone. The guide requests each node without its incoming links.
  */
-export function nodeMarkdown(spec: Specification, n: SpecNode, depth: number, { metadata = true, children = true } = {}): string {
+export function nodeMarkdown(spec: Specification, n: SpecNode, depth: number, { metadata = true, children = true, incoming = true } = {}): string {
   const place = cellPlace(spec, n.sid);
   const parts = [`${"#".repeat(Math.min(depth, 6))} ${n.location}${place ? "" : ` ${n.title}`}`, `\`${n.sid}\` · ${n.kind} · ${n.status}`];
   if (place) parts.push(place);
@@ -105,11 +106,12 @@ export function nodeMarkdown(spec: Specification, n: SpecNode, depth: number, { 
     else if (key === "schema" && n.kind === "RecordType") parts.push(schemaWithGathered(spec, n));
     else parts.push(typeof value === "string" ? `**${key}:** ${value}` : `**${key}:**\n\n\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\``);
   }
-  if (n.refs.length) parts.push(["**Links:**", "", ...n.refs.map((r) => link(spec, r))].join("\n"));
+  const refs = incoming ? n.refs : n.refs.filter((r) => r.to);
+  if (refs.length) parts.push(["**Links:**", "", ...refs.map((r) => link(spec, r))].join("\n"));
   const own = parts.join("\n\n");
   // The nodes in the cells of a TableRule follow its children, in the order in which their locations are computed.
   const below = [...(n.children ?? []), ...(n.kind === "TableRule" ? cellNodes(n).map((c) => c.node) : [])];
-  return children ? [own, ...below.map((c) => nodeMarkdown(spec, c, depth + 1, { metadata }))].join("\n\n") : own;
+  return children ? [own, ...below.map((c) => nodeMarkdown(spec, c, depth + 1, { metadata, incoming }))].join("\n\n") : own;
 }
 
 /**

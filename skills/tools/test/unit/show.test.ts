@@ -77,6 +77,15 @@ test("@spec s-k4nqjr96ux7a5m7 writes a node in a cell with its location alone as
   assert.ok(out.indexOf(place) < out.indexOf("What first check requires."), out);
 });
 
+test("@spec s-k4nqjr96ux7a5m7 writes a node for sheriff guide without its incoming links and its metadata", () => {
+  const spec = fixture();
+  const forGuide = (name: string) => nodeMarkdown(spec, spec.nodes.get(sid(name))!.node, 1, { metadata: false, incoming: false });
+  assert.ok(show(spec, sid("Bill")).includes(`- term-relation 0..*:1 ← ${sid("payer")}`), "sheriff show writes the incoming link");
+  assert.ok(!forGuide("Bill").includes(" ← ") && !forGuide("Bill").includes("**Links:**"), forGuide("Bill"));
+  assert.ok(forGuide("payer").includes(`- term-relation 1:0..* → ${sid("Bill")}`), forGuide("payer"));
+  assert.ok(!forGuide("billed rule").includes("**meta:**") && !forGuide("billed rule").includes("Add USD."), forGuide("billed rule"));
+});
+
 test("@spec s-k4nqjr96ux7a5m7 names a node in a cell at the other end of a link by its sid and location alone", () => {
   const spec = tabled();
   const at = spec.nodes.get(sid("first check"))!.node.location;

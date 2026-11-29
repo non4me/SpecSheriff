@@ -9,7 +9,8 @@ import { exportMarkdown, guide, outline, render } from "../../src/generated.ts";
 import { domainDiagram } from "../../src/model.ts";
 import { approvedWordings } from "../../src/approved-wording.ts";
 import { reindex } from "../../src/reindex.ts";
-import { loadSpecification, type SpecNode } from "../../src/spec-files.ts";
+import { cellNodes, loadSpecification, type SpecNode } from "../../src/spec-files.ts";
+import { loadConfig, ownerSettings, strictDefault } from "../../src/config.ts";
 import { REPO } from "../repo.ts";
 import { file, loc, node, OWNER, repo, sid, table, taking } from "../fixture.ts";
 import { LEVELS_RULE } from "../../src/model.ts";
@@ -187,16 +188,69 @@ test("@spec s-k4nqjr96ux7a5m7 the export writes a node's children after it, each
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
 });
 
-test("@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, except its metadata", () => {
+/** The settings that `sheriff guide` is given: the specification's approval status, its strict flag and the extensions that the project has chosen. */
+const settingsOf = (root: string) => ownerSettings(loadConfig(root), strictDefault(root));
+
+/** The part of a Markdown text from a node's heading up to, but not including, the next heading of any level. */
+const blockOf = (md: string, heading: string) => {
+  const start = md.indexOf(`${heading}\n`);
+  assert.ok(start >= 0, heading);
+  const next = md.slice(start + heading.length).search(/^#/m);
+  return next < 0 ? md.slice(start) : md.slice(start, start + heading.length + next);
+};
+
+test("@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, except its metadata and its incoming links", () => {
   const root = everything();
   exportMarkdown(root);
-  const out = guide(loadSpecification(root), false);
+  const spec = loadSpecification(root);
+  const out = guide(spec, settingsOf(root));
   const md = exported(root, loc("_guidelines", "spec"));
-  const metadata = md.slice(md.indexOf("**meta:**"), md.indexOf("**Links:**", md.indexOf("**meta:**")));
+  const heading = (name: string) => `## ${spec.nodes.get(sid(name))!.node.location} ${name}`;
+  const listed = blockOf(md, heading("listed rule"));
+  const metadata = listed.slice(listed.indexOf("**meta:**"), listed.indexOf("**Links:**"));
   assert.ok(metadata.includes("Which colours."));
-  assert.ok(out.includes(md.replace(metadata, "").trimEnd()), "the export of the base, its metadata left out");
+  assert.equal(blockOf(out, heading("listed rule")), listed.replace(metadata, ""), "the export of a node, its metadata left out");
+  assert.ok(md.includes(`- implements ← ${sid("listed rule")}`), "the export holds the incoming link");
+  assert.ok(!out.includes(" ← "), out);
+  assert.ok(!blockOf(out, `# ${spec.nodes.get(sid("base"))!.node.location} base`).includes("**Links:**"), "a node whose only link is incoming has no links written");
   assert.ok(!out.includes("Which colours.") && !out.includes("**meta:**"));
   assert.ok(out.includes(`**list:**`) && out.includes(`- implements → ${sid("base")}`));
+});
+
+test("@spec s-jk8v3srrved7ram sheriff guide prints the nodes of each extension that the project has chosen, and the name and purpose of each extension that the plugin delivers and the project has not chosen", () => {
+  const root = taking({ "sheriff.config.json": { code: [], tests: [], extensions: [{ name: "views", chosen: true, by: OWNER }] } });
+  const spec = loadSpecification(root);
+  const out = guide(spec, settingsOf(root));
+  const top = (name: string) => spec.files.find((f) => f.path === `specs/_guidelines/extensions/${name}.json`)!.data.nodes[0]!;
+  assert.ok(out.includes(`\`${top("views").sid}\` ·`), "the chosen extension's nodes are printed");
+  for (const name of ["domains", "recordtype"]) {
+    assert.ok(!out.includes(`\`${top(name).sid}\` ·`), `${name}: its nodes are not printed`);
+    assert.ok(out.includes(`- \`${name}\`: ${top(name).text}\n`), `${name}: its name and purpose are printed`);
+  }
+});
+
+test("@spec s-jk8v3srrved7ram sheriff guide lists the nodes of the appendix of the tools after the guidelines, in the order of their locations, each with its location, title and sid", () => {
+  const spec = loadSpecification(REPO);
+  const out = guide(spec, settingsOf(REPO));
+  const at = out.indexOf("\n# The appendix of the tools");
+  assert.ok(at > out.indexOf(`\`${spec.files.find((f) => f.path === "specs/_guidelines/project.json")!.data.nodes[0]!.sid}\` ·`), "the list follows the guidelines");
+  const appendix = out.slice(at + 1);
+  assert.match(appendix.split("\n")[0]!, /^# The appendix of the tools, which is not part of the guidelines$/);
+  assert.ok(appendix.includes("`sheriff show <sid>` prints each node of this list with every value that the node's file holds for it."), appendix.slice(0, 400));
+  const tools = spec.files.find((f) => f.path === "specs/_guidelines/tools.json")!;
+  const inOrder = (nodes: SpecNode[]): SpecNode[] => nodes.flatMap((n) => [n, ...inOrder([...(n.children ?? []), ...cellNodes(n).map((c) => c.node)])]);
+  const expected = inOrder(tools.data.nodes);
+  assert.deepEqual([...appendix.matchAll(/^- .* \((s-[a-z0-9]+)\)$/gm)].map((m) => m[1]), expected.map((n) => n.sid));
+  for (const n of expected) {
+    assert.ok(appendix.includes(`\n- ${n.location} ${n.title} (${n.sid})\n`), n.location);
+    assert.ok(!out.includes(`\`${n.sid}\` ·`), `${n.location}: not printed in full`);
+  }
+});
+
+test("@spec s-jk8v3srrved7ram sheriff guide prints whether the specification's strict flag is on", () => {
+  const root = project();
+  assert.match(guide(loadSpecification(root), { ...settingsOf(root), strict: false }), /^The specification's strict flag is off\.$/m);
+  assert.match(guide(loadSpecification(root), { ...settingsOf(root), strict: true }), /^The specification's strict flag is on\.$/m);
 });
 
 test("@spec s-jsqxdx47wkkj7gp exporting again changes nothing, and leaves no export of a file that is gone", () => {
@@ -318,18 +372,29 @@ test("@spec s-zu8ne3wq84zchc4 the map shows the structure and each node's status
   assert.ok(!readFileSync(join(root, "specs", "_map", "index.html"), "utf8").includes("What zeta rule requires."));
 });
 
-test("@spec s-xtqebaxjrqjsjwn sheriff guide prints every node of the guidelines and the figures counted off the model as it prints", () => {
+test("@spec s-xtqebaxjrqjsjwn sheriff guide prints the number of nodes of each part, counted off the model as it prints", () => {
   const root = project();
-  const out = guide(loadSpecification(root), false);
-  for (const name of ["base", "base rule", "project", "our levels"]) assert.ok(out.includes(sid(name)), name);
-  assert.ok(!out.includes(sid("shared rule")));
+  const out = guide(loadSpecification(root), settingsOf(root));
   assert.match(out, /_guidelines: 4 nodes, 4 approved/);
   assert.match(out, /alpha: 3 nodes, 0 approved/);
-  assert.match(out, /The specification is a draft\./);
 });
 
-test("@spec s-f5rz6b7dhxejjts sheriff guide prints the SpecSheriff guidelines of this repository whole", () => {
+test("@spec s-jk8v3srrved7ram sheriff guide prints the nodes of the guidelines and no node of the base specification, and whether the specification is approved", () => {
+  const root = project();
+  const out = guide(loadSpecification(root), settingsOf(root));
+  for (const name of ["base", "base rule", "project", "our levels"]) assert.ok(out.includes(`\`${sid(name)}\` ·`), name);
+  assert.ok(!out.includes(sid("shared rule")));
+  assert.match(out, /^The specification is a draft\.$/m);
+});
+
+test("@spec s-jk8v3srrved7ram sheriff guide prints in full every node of the guidelines that this repository follows, and names every other node of its guidelines and its appendix of the tools", () => {
   const spec = loadSpecification(REPO);
-  const out = guide(spec, false);
-  for (const [s, at] of spec.nodes) if (at.file.path.startsWith("specs/_guidelines/")) assert.ok(out.includes(s), s);
+  const settings = settingsOf(REPO);
+  const out = guide(spec, settings);
+  for (const [s, at] of spec.nodes) {
+    const extension = at.file.path.match(/^specs\/_guidelines\/extensions\/(.+)\.json$/)?.[1];
+    if (at.file.path === "specs/_guidelines/tools.json") assert.ok(out.includes(`(${s})\n`), `${s}: listed`);
+    else if (extension && !settings.extensions.has(extension)) assert.ok(out.includes(`- \`${extension}\`: `), `${s}: its extension named`);
+    else if (at.file.path.startsWith("specs/_guidelines/")) assert.ok(out.includes(`\`${s}\` ·`), `${s}: in full`);
+  }
 });

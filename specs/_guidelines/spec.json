@@ -4681,6 +4681,10 @@
                 {
                   "type": "checks",
                   "from": "s-x8usyy38qa56k6a"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-jk8v3srrved7ram"
                 }
               ],
               "reason": "A link says how a node bears on another, so the linking node declares it."
@@ -4773,6 +4777,10 @@
                 {
                   "type": "cites",
                   "from": "s-gb8s9657a65hqmv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-k4nqjr96ux7a5m7"
                 },
                 {
                   "type": "cites",
@@ -5646,7 +5654,7 @@
                       }
                     ],
                     "tests": [
-                      "skills/tools/test/unit/generated.test.ts::@spec s-xtqebaxjrqjsjwn sheriff guide prints every node of the guidelines and the figures counted off the model as it prints"
+                      "skills/tools/test/unit/generated.test.ts::@spec s-xtqebaxjrqjsjwn sheriff guide prints the number of nodes of each part, counted off the model as it prints"
                     ]
                   }
                 },
@@ -6311,6 +6319,10 @@
                 {
                   "type": "implements",
                   "from": "s-ztseyetus7np6br"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-jk8v3srrved7ram"
                 },
                 {
                   "type": "cites",
