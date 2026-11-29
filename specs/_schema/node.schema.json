@@ -39,6 +39,26 @@
           }
         },
         {
+          "$comment": "A node whose approval status is set by approvals: a node of any kind except a section or a domain's header, whose approval status is derived from the nodes under it (s-9kfdycuq34beqvs). Only such a node holds an approval (s-v4qus7raqnwzneb).",
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "section",
+                  "header"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "approval": {
+                "$ref": "#/$defs/approval"
+              }
+            }
+          }
+        },
+        {
           "$comment": "One rule. A rule may describe a list.",
           "if": {
             "properties": {
@@ -264,6 +284,29 @@
         "draft",
         "approved"
       ]
+    },
+    "approval": {
+      "$comment": "The approval of the node's wording: the fingerprint of the approved wording and the email address of whoever approved it, and, after a withdrawal, the email address of whoever withdrew it (s-v4qus7raqnwzneb). Written by sheriff approve, and by sheriff reindex where it moves the approvals that an earlier release recorded.",
+      "type": "object",
+      "properties": {
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "withdrawnBy": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "fingerprint",
+        "by"
+      ],
+      "additionalProperties": false
     },
     "owners": {
       "$comment": "The owners of a domain or a section, each named by an email, with equal rights; absent where the owners above hold.",

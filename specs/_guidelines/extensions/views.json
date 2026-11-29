@@ -51,6 +51,10 @@
           "kind": "TextRule",
           "title": "The human-readable export",
           "status": "approved",
+          "approval": {
+            "fingerprint": "dbb166e136c3c20bb8c6e66ca0ab742cf151b1bd9433f1cb608a330471232158",
+            "by": "vladimir.troyanenko@gmail.com"
+          },
           "text": "The human-readable export is the specification written for a person to read, for example in Markdown. It contains every node with every value that the node's file holds for that node. It shows each link with the node at the link's other end: that node's sid, location (§s-kag2m9tzdnduxdx) and title. Where that node has no title, such as a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6), the export shows only its sid and location.\n\nThe export keeps the order and the nesting of the nodes: each node is followed by its children, nested under it.",
           "refs": [
             {
@@ -105,6 +109,10 @@
           "kind": "TextRule",
           "title": "The map of the specification",
           "status": "approved",
+          "approval": {
+            "fingerprint": "97bc785580b45769618be0cd0822abfcccc6f997985f4f76f5e42e92e6363d4c",
+            "by": "vladimir.troyanenko@gmail.com"
+          },
           "text": "The map is the specification seen from above. It is drawn from the nodes and holds no facts of its own.\n\nThe map shows only the title and the approval status (§s-tgrnpagrb58tya7) of each node, nested as the nodes are nested in the specification. It labels a node that has no title, such as a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6), with its location (§s-kag2m9tzdnduxdx). A branch of the map can be opened and closed, so that a reader goes to the part they came for while the rest of the map stays in view.\n\nThe top-level branches of the map appear in this order: the guidelines, the appendix of the tools, the base specification and the technical appendix (§s-qmmzf9nksfsa3qp).",
           "refs": [
             {
@@ -184,6 +192,10 @@
           "kind": "TextRule",
           "title": "The viewer of the specification",
           "status": "approved",
+          "approval": {
+            "fingerprint": "2adfbc59544c1df7624b4a53e875eee70410dadf361f303322a96929780e72f3",
+            "by": "vladimir.troyanenko@gmail.com"
+          },
           "text": "The viewer is a web page that shows the specification. It is redrawn in place whenever the specification changes. It is drawn from the nodes and holds no facts of its own.\n\nThe viewer shows:\n- each file of the guidelines (§s-qmmzf9nksfsa3qp), the appendix of the tools (§s-a4rbry4hsu34hy8), the contracts section (§s-z6tq6a3btnvvwx7), every other section into which the base specification is divided (or, where the base specification is not divided, the rest of it as a whole) and the technical appendix (§s-tj38pvm38nepaf5);\n- for each of these, the number of its approved nodes and the number of all its nodes, both numbers counting only the nodes whose approval status is not derived (§s-9kfdycuq34beqvs);\n- the nodes of whichever of these the reader opens, nested as they are nested in the specification, each with its approval status (§s-tgrnpagrb58tya7) and with its title, where it has one;\n- each link between two nodes that the viewer shows, as a line that shows the link's type;\n- the node that the reader selects, as the human-readable export shows it (§s-ce24ynwabt5yx8h).\n\nUntil the reader asks to see the drafts, the viewer shows only the approved nodes and the nodes above them.",
           "refs": [
             {

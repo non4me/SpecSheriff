@@ -58,7 +58,7 @@ test("@spec s-a8fn72xa782wvbk takes a node's last approved wording from the late
   assert.deepEqual(found.named, []);
 });
 
-test("@spec s-a8fn72xa782wvbk reports a node whose last approved wording is found neither in the files nor on the branch, and takes the latest wording that an earlier approval records", () => {
+test("@spec s-a8fn72xa782wvbk reports a node whose last approved wording is found neither in the files nor on the branch, and takes the latest wording that the node's approval held in a commit of the current branch", () => {
   const root = listed();
   approve(root, [sid("our list")], { me: OWNER });
   commit(root, "approved");
@@ -70,7 +70,7 @@ test("@spec s-a8fn72xa782wvbk reports a node whose last approved wording is foun
   assert.deepEqual(found.named, [sid("our list")]);
 });
 
-test("@spec s-t9j29hppag2nren takes a rule's refines links from the commit that added its last approval, and from the files until that commit is made", () => {
+test("@spec s-t9j29hppag2nren takes a rule's refines links from the latest commit that added its last approval, and from the files until that commit is made", () => {
   const root = listed();
   approve(root, [sid("our list")], { me: OWNER });
   const relink = (to: string) => {
@@ -87,4 +87,12 @@ test("@spec s-t9j29hppag2nren takes a rule's refines links from the commit that 
   relink(sid("listed rule"));
   commit(root, "linked back");
   assert.deepEqual(refined(), [sid("other rule")]);
+  // The same owner withdraws the approval and approves the same wording again: the commit that adds it again is the latest one.
+  approve(root, [sid("our list")], { me: OWNER, withdraw: true });
+  commit(root, "withdrawn");
+  approve(root, [sid("our list")], { me: OWNER });
+  assert.deepEqual(refined(), [sid("listed rule")], "the links of the files, until the commit that adds the approval again is made");
+  commit(root, "approved again");
+  relink(sid("other rule"));
+  assert.deepEqual(refined(), [sid("listed rule")]);
 });

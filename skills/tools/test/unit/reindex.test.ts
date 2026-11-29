@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { approve, readApprovals } from "../../src/approvals.ts";
+import { approve } from "../../src/approvals.ts";
 import { reindex, removeEarlierMap, rewriteTests, writeLists } from "../../src/reindex.ts";
 import { loadSchema } from "../../src/schema.ts";
 import { loadSpecification, specPaths } from "../../src/spec-files.ts";
@@ -103,7 +103,7 @@ test("@spec s-f5rz6b7dhxejjts gives a sid to a node that has none, its location 
   assert.deepEqual(Object.keys(added).slice(0, 3), ["location", "sid", "kind"]);
 });
 
-test("@spec s-5ah25f6gy99panq makes a draft an approved node no approval stands for, sections and headers left out, and names each", () => {
+test("@spec s-5ah25f6gy99panq makes a draft each approved node for whose current wording no approval is in force, sections and headers left out, and names each", () => {
   const root = bank();
   approve(root, [sid("levels")], { me: OWNER });
   const path = join(root, "specs", "contracts", "c.json");
@@ -195,7 +195,7 @@ test("@spec s-gb8s9657a65hqmv leaves a rule on the specification's approval stat
   assert.deepEqual(settingsOf(root).approvalStatus, [{ status: "draft", by: OWNER }]);
 });
 
-test("@spec s-f5rz6b7dhxejjts rewrites the statuses, the owners and the confirmations an earlier release wrote, keeping every approval", () => {
+test("@spec s-f5rz6b7dhxejjts rewrites the statuses, the owners and the confirmations an earlier release wrote, keeping every approval in the nodes", () => {
   const root = bank();
   const path = join(root, "specs", "_guidelines", "project.json");
   const data = JSON.parse(readFileSync(path, "utf8"));
@@ -206,7 +206,7 @@ test("@spec s-f5rz6b7dhxejjts rewrites the statuses, the owners and the confirma
   writeFileSync(path, JSON.stringify(data));
   const print = fingerprint(data.nodes[0].children[0]);
   writeFileSync(join(root, "specs", "_confirmations.jsonl"), JSON.stringify({ sid: sid("levels"), fingerprint: print, owner: OWNER }) + "\n");
-  writeFileSync(join(root, "specs", "_approvals.jsonl"), JSON.stringify({ sid: sid("open"), fingerprint: "0", by: OWNER }) + "\n");
+  writeFileSync(join(root, "specs", "_approvals.jsonl"), JSON.stringify({ sid: sid("open"), fingerprint: "0".repeat(64), by: OWNER }) + "\n");
   reindex(root);
   const top = JSON.parse(readFileSync(path, "utf8")).nodes[0];
   assert.deepEqual(top.owners, [OWNER]);
@@ -214,9 +214,65 @@ test("@spec s-f5rz6b7dhxejjts rewrites the statuses, the owners and the confirma
   assert.equal(Object.keys(top).indexOf("owners"), Object.keys(data.nodes[0]).indexOf("owner"));
   assert.equal(at(root, "levels").status, "approved");
   assert.ok(!existsSync(join(root, "specs", "_confirmations.jsonl")));
-  // The confirmations are appended after the lines that the approvals file already holds (s-gb8s9657a65hqmv).
-  assert.deepEqual(readApprovals(root), [{ sid: sid("open"), fingerprint: "0", by: OWNER }, { sid: sid("levels"), fingerprint: print, by: OWNER }]);
-  assert.deepEqual(readFileSync(join(root, "specs", "_approvals.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l).sid), [sid("open"), sid("levels")]);
+  assert.ok(!existsSync(join(root, "specs", "_approvals.jsonl")));
+  assert.deepEqual(at(root, "levels").approval, { fingerprint: print, by: OWNER });
+  assert.deepEqual(at(root, "open").approval, { fingerprint: "0".repeat(64), by: OWNER });
+});
+
+/** A line of the approvals file of a release before 0.8.0: an approval of a wording of the node or, where `withdrawn` is true, the withdrawal of that approval. */
+const line = (name: string, print: string, by: string, withdrawn = false) => JSON.stringify({ sid: sid(name), fingerprint: print, ...(withdrawn ? { withdrawn: true } : {}), by });
+const journal = (root: string, ...lines: string[]) => writeFileSync(join(root, "specs", "_approvals.jsonl"), lines.join("\n") + "\n");
+const F1 = "1".repeat(64);
+const editFile = (root: string, path: string, change: (data: any) => void) => {
+  const data = JSON.parse(readFileSync(join(root, path), "utf8"));
+  change(data);
+  writeFileSync(join(root, path), JSON.stringify(data, null, 2) + "\n");
+};
+
+test("@spec s-gb8s9657a65hqmv moves the approvals of the approvals file of a release before 0.8.0 into the nodes, then removes that file and each line of .gitattributes that had git merge it by union", () => {
+  const root = bank();
+  editFile(root, "specs/_guidelines/project.json", (d) => (nodeIn(d, "levels").status = "approved"));
+  journal(root, line("levels", fingerprint(at(root, "levels")), OWNER));
+  writeFileSync(join(root, ".gitattributes"), "*.png binary\r\nspecs/_approvals.jsonl   merge=union\r\n");
+  const report = reindex(root);
+  assert.deepEqual(at(root, "levels").approval, { fingerprint: fingerprint(at(root, "levels")), by: OWNER });
+  assert.equal(at(root, "levels").status, "approved");
+  assert.ok(!existsSync(join(root, "specs", "_approvals.jsonl")));
+  assert.equal(readFileSync(join(root, ".gitattributes"), "utf8"), "*.png binary\r\n");
+  assert.ok(report.removedJournal.includes("specs/_approvals.jsonl"));
+  assert.ok(report.rewritten.includes(".gitattributes"));
+  const alone = bank();
+  journal(alone, line("levels", fingerprint(at(alone, "levels")), OWNER));
+  writeFileSync(join(alone, ".gitattributes"), "specs/_approvals.jsonl merge=union\n\n");
+  assert.ok(reindex(alone).removedJournal.includes(".gitattributes"));
+  assert.ok(!existsSync(join(alone, ".gitattributes")));
+});
+
+test("@spec s-gb8s9657a65hqmv takes as a node's last approval the last line for its current wording where that line is an approval, otherwise the last line that approves any of its wordings, with the withdrawal that a later line records", () => {
+  const root = bank();
+  const F2 = fingerprint(at(root, "open"));
+  // The example given in the rule: approvals of F1 and then F2 by a@, then withdrawals of both by d@, while "open" holds F2.
+  journal(root, line("open", F1, "a@example.org"), line("open", F2, "a@example.org"), line("open", F1, "d@example.org", true), line("open", F2, "d@example.org", true),
+    // "close" holds a wording for which the file records an approval, and the file then records an approval of another wording of "close".
+    line("close", fingerprint(at(root, "close")), OWNER), line("close", F1, "b@example.org"),
+    // "levels" holds a wording that no line approves.
+    line("levels", F1, OWNER));
+  reindex(root);
+  assert.deepEqual(at(root, "open").approval, { fingerprint: F2, by: "a@example.org", withdrawnBy: "d@example.org" });
+  assert.equal(at(root, "open").status, "draft");
+  assert.deepEqual(at(root, "close").approval, { fingerprint: fingerprint(at(root, "close")), by: OWNER });
+  assert.deepEqual(at(root, "levels").approval, { fingerprint: F1, by: OWNER });
+});
+
+test("@spec s-gb8s9657a65hqmv moves an approval only into a node whose approval status is set by approvals and that has no approval, and drops the lines for a sid that no node holds", () => {
+  const root = bank();
+  editFile(root, "specs/bank/a.json", (d) => (nodeIn(d, "close").approval = { fingerprint: F1, by: "kept@example.org" }));
+  journal(root, line("accounts", F1, OWNER), line("header", F1, OWNER), line("close", fingerprint(at(root, "close")), OWNER), line("gone", F1, OWNER));
+  reindex(root);
+  assert.equal(at(root, "accounts").approval, undefined);
+  assert.equal(at(root, "header").approval, undefined);
+  assert.deepEqual(at(root, "close").approval, { fingerprint: F1, by: "kept@example.org" });
+  assert.ok(!existsSync(join(root, "specs", "_approvals.jsonl")));
 });
 
 test("@spec s-bsya3febm6u64ab leaves the status of the SpecSheriff guidelines a project takes as it stands, and judges it where they are written", () => {

@@ -8,6 +8,8 @@ export interface SpecNode {
   kind: string;
   title: string;
   status: string;
+  /** The approval of the node's wording (s-v4qus7raqnwzneb). */
+  approval?: { fingerprint: string; by: string; withdrawnBy?: string };
   text: string;
   refs: Array<{ type: string; to?: string; from?: string; ratio?: string }>;
   reason?: string;

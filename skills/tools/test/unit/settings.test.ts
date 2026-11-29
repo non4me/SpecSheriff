@@ -110,6 +110,15 @@ test("@spec s-m59dqwkw2e96wne judges the working tree as if one commit added eve
   assert.deepEqual(settingsOf(root).approvalStatus, [{ status: "approved", by: OWNER }]);
 });
 
+test("@spec s-m59dqwkw2e96wne treats the approval of a draft node as unchanged by the commit that the checks assume, so the checks add no approval to a draft", async () => {
+  const root = project();
+  // A draft that holds an approval of an earlier wording, recorded by someone who is not one of its owners.
+  editSpec(root, (d) => (d.nodes[0].children.find((n: any) => n.sid === sid("draft")).approval = { fingerprint: "0".repeat(64), by: "stranger@example.org" }));
+  commitAll(root);
+  const result = await changeSetting(root, { status: "approved" }, { me: OWNER });
+  assert.ok(!result.found.some((f) => /stranger/.test(f)), result.found.join("\n"));
+});
+
 test("@spec s-m59dqwkw2e96wne refuses to approve the specification while the strict flag is on and a check that the flag makes stricter would refuse, naming the command that lists what it finds", async () => {
   const root = project();
   setSettings(root, (s) => (s.strict = [{ on: true, by: OWNER }]));

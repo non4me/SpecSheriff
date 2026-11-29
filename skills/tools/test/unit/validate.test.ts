@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, stat
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
-import { binding } from "../../src/binding.ts";
+import { binding, parentSpecification } from "../../src/binding.ts";
 import { guard } from "../../src/guard.ts";
 import { reindex } from "../../src/reindex.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
@@ -211,20 +211,56 @@ test(`@spec s-95w92rnjuv3sst8 refuses an approved node for whose wording no appr
   reindex(root);
   assert.deepEqual(messages(root), []);
   edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "open").status = "approved"));
-  expectOne(root, new RegExp(`${sid("open")}.*approved, but no approval stands for its wording`));
+  expectOne(root, new RegExp(`${sid("open")}.*approved, but no approval of its current wording is in force`));
 });
 
-test(`@spec s-75ue25v6r23jkk8 refuses an approval of a sid that is held by no node in the files that the repository keeps, naming the sid and the approver's email address`, () => {
-  const root = good();
-  writeFileSync(join(root, "specs", "_approvals.jsonl"), readFileSync(join(root, "specs", "_approvals.jsonl"), "utf8") + JSON.stringify({ sid: NONE, fingerprint: "0", by: OWNER }) + "\n");
-  expectOne(root, new RegExp(`specs/_approvals\\.jsonl: an approval of ${NONE} by ${OWNER.replaceAll(".", "\\.")}, a sid that no node of the files that the repository keeps holds`));
+/** Gives the node "close" the given approval, as an edit of its file would, and makes the node approved. */
+const approveClose = (root: string, approval: object) =>
+  edit(root, "specs/bank/a.json", (d) => {
+    nodeIn(d, "close").status = "approved";
+    nodeIn(d, "close").approval = approval;
+  });
+const closePrint = (root: string) => fingerprint(loadSpecification(root).nodes.get(sid("close"))!.node);
+/** A copy of the repository at the given root, marked as the one where the guidelines are written. */
+const copyOf = (from: string) => {
+  const root = mkdtempSync(join(tmpdir(), "sheriff-"));
+  cpSync(from, root, { recursive: true });
+  writing(root);
+  return root;
+};
+
+test(`@spec s-75ue25v6r23jkk8 judges only an approval that the commit adds: one that differs from the parent's in its fingerprint or its by, or that is not withdrawn where the parent's is`, () => {
+  const before = good();
+  const by = "stranger@example.org";
+  approveClose(before, { fingerprint: closePrint(before), by });
+  const root = copyOf(before);
+  const judged = () => messages(root, before).some((m) => m.includes(sid("close")) && /stranger/.test(m));
+  assert.equal(judged(), false, "the approval that the parent holds");
+  approveClose(before, { fingerprint: closePrint(before), by, withdrawnBy: OWNER });
+  assert.equal(judged(), true, "the parent's approval was withdrawn");
+  approveClose(before, { fingerprint: closePrint(before), by: OWNER });
+  assert.equal(judged(), true, "the parent's approval names someone else");
+  approveClose(before, { fingerprint: "0".repeat(64), by });
+  assert.equal(judged(), true, "the parent's approval is of another wording");
 });
 
-test(`@spec s-75ue25v6r23jkk8 refuses an approval that the commit records and that was given by someone who is not one of the node's owners as the commit lists them`, () => {
+test(`@spec s-75ue25v6r23jkk8 reads the parent's nodes with the approvals that sheriff reindex would move into them, so the commit that moves them adds none`, () => {
   const root = good();
-  const line = (name: string, by: string) => JSON.stringify({ sid: sid(name), fingerprint: fingerprint(loadSpecification(root).nodes.get(sid(name))!.node), by }) + "\n";
-  writeFileSync(join(root, "specs", "_approvals.jsonl"), line("close", "stranger@example.org"));
+  // An approval that a release before 0.8.0 recorded in the approvals file, by someone who is no longer one of the node's owners.
+  writeFileSync(join(root, "specs", "_approvals.jsonl"), JSON.stringify({ sid: sid("close"), fingerprint: closePrint(root), by: "former@example.org" }) + "\n");
   edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "close").status = "approved"));
+  git(root, "init", "-q");
+  git(root, "add", "-A");
+  git(root, "-c", "user.email=owner@example.org", "-c", "user.name=Owner", "commit", "-q", "-m", "as an earlier release left it");
+  reindex(root);
+  assert.equal(loadSpecification(root).nodes.get(sid("close"))!.node.approval!.by, "former@example.org");
+  const found = validate(root, { before: parentSpecification(root) ?? undefined }).map((f) => `${f.where}: ${f.message}`);
+  assert.ok(!found.some((m) => /former/.test(m)), found.join("\n"));
+});
+
+test(`@spec s-75ue25v6r23jkk8 refuses an approval that the commit adds and that names someone who is not one of the node's owners as the commit lists them`, () => {
+  const root = good();
+  approveClose(root, { fingerprint: closePrint(root), by: "stranger@example.org" });
   reindex(root);
   expectOne(root, new RegExp(`${sid("close")}.*approved by stranger@example\\.org, who is none of its owners`));
   edit(root, "specs/_guidelines/project.json", (d) => (d.nodes[0].owners = [OWNER, "stranger@example.org"]));
@@ -283,9 +319,10 @@ test(`@spec s-j4webte36gkraju refuses a removed node that was ever approved and 
   });
   reindex(root);
   expectOne(root, new RegExp(`${sid("close")}.*archive`), before);
-  writeArchive(root, entry("close", "bank/1.2", { text: "Another wording." }));
+  const { approval } = loadSpecification(before).nodes.get(sid("close"))!.node;
+  writeArchive(root, entry("close", "bank/1.2", { text: "Another wording.", approval }));
   expectOne(root, new RegExp(`${sid("close")}.*archive`), before);
-  writeArchive(root, entry("close", "bank/1.2"), entry("never", "bank/1.3"));
+  writeArchive(root, entry("close", "bank/1.2", { approval }), entry("never", "bank/1.3"));
   const found = messages(root, before);
   assert.ok(!found.some((m) => m.includes(`${sid("close")}`) && /archive/.test(m)), found.join("\n"));
   assert.ok(found.some((m) => m.includes("specs/_archive/bank.json") && m.includes("bank/1.3") && /no removed node/.test(m)), found.join("\n"));
@@ -307,10 +344,25 @@ test(`@spec s-j4webte36gkraju matches a removed node and the parent's archive wh
     nodeIn(d, "open").refs = [];
     nodeIn(d, "open").text = "An account is opened.";
   });
-  writeArchive(root, entry("gone earlier", "bank/1.9"), entry("close", "bank/1.2"));
+  writeArchive(root, entry("gone earlier", "bank/1.9"), entry("close", "bank/1.2", { approval: loadSpecification(before).nodes.get(sid("close"))!.node.approval }));
   reindex(root);
   const found = messages(root, before);
   assert.ok(!found.some((m) => /archive/.test(m)), found.join("\n"));
+});
+
+test(`@spec s-j4webte36gkraju refuses the entry of a removed node that lacks the approval that the node had in the commit's parent`, () => {
+  const before = good();
+  approve(before, [sid("close")], { me: OWNER });
+  const root = copyOf(before);
+  edit(root, "specs/bank/a.json", (d) => {
+    const accounts = d.nodes[0];
+    accounts.children = accounts.children.filter((n: any) => n.sid !== sid("close"));
+    nodeIn(d, "open").refs = [];
+    nodeIn(d, "open").text = "An account is opened.";
+  });
+  writeArchive(root, entry("close", "bank/1.2"));
+  reindex(root);
+  expectOne(root, new RegExp(`specs/_archive/bank\\.json: bank/1\\.2: the entry of the removed node ${sid("close")} lacks the approval that the node had before the commit`), before);
 });
 
 test(`@spec s-hw84ynkvhgzcnpr validates a file of the archive against its own schema alone, refusing a node with a sid or a link pointing at it, and admitting any other property`, () => {

@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { loadConfig, modelFlags, ownerSettings, strictDefault, type Config } from "./config.ts";
 import { git as gitIn } from "./diff.ts";
 import { approvedWordings } from "./approved-wording.ts";
-import { addedApprovals, APPROVALS, everApproved, readApprovals, stands } from "./approvals.ts";
+import { addedApprovals, inForce, type Approval } from "./approvals.ts";
 import { keysTwice } from "./json-text.ts";
 import { builtStatuses, citations, fingerprint, isContainer, isProjectKind, locations, modelOf, incoming, isDomain, levelsOf, ownersOf, partOf, PROJECT } from "./model.ts";
 import { headerIndex, judgedHere, RENAMED_KINDS } from "./reindex.ts";
@@ -99,29 +99,22 @@ export function validate(root: string, { before, strict = false }: ValidateOptio
   }
 
   // Approvals, the approval statuses of sections and headers (s-95w92rnjuv3sst8, s-agc6fb3vx46pc23), and the archive.
-  const lines = readApprovals(root);
   const statuses = builtStatuses(spec);
   for (const [sid, { node, cell }] of kept) {
     if (isContainer(node.kind)) {
       if (statuses.get(sid) !== node.status) refuse(sid, `its status is ${node.status}, while the nodes under it make it ${statuses.get(sid)} (s-9kfdycuq34beqvs)`);
-    } else if (node.status === "approved" && !stands(lines, sid, fingerprint(node, cell))) {
-      refuse(sid, "approved, but no approval stands for its wording");
+    } else if (node.status === "approved" && !inForce(node, fingerprint(node, cell))) {
+      refuse(sid, "approved, but no approval of its current wording is in force");
     }
   }
   for (const [sid, { node }] of spec.nodes) if (node.archived) refuse(sid, "carries the reason of its removal, but is not in the archive");
-  // Who an approval names is checked in the commit that records it, against the owners as they are recorded in that commit.
-  // An approval that a commit adds names a node in the files that the repository keeps and one of that node's owners (s-75ue25v6r23jkk8).
-  for (const line of addedApprovals(root, lines)) {
-    if (line.withdrawn) continue;
-    const at = spec.nodes.get(line.sid);
-    if (!at || at.file.taken) {
-      findings.push({ where: APPROVALS, message: `an approval of ${line.sid} by ${line.by}, a sid that no node of the files that the repository keeps holds` });
-      continue;
-    }
-    const owners = ownersOf(spec, line.sid);
-    if (!owners.includes(line.by)) refuse(line.sid, `approved by ${line.by}, who is none of its owners (${owners.join(", ") || "none named"})`);
+  // Who an approval names is checked in the commit that adds it, against the owners as they are recorded in that commit: an
+  // approval that a commit adds names one of the owners of its node (s-75ue25v6r23jkk8).
+  for (const { sid, approval } of addedApprovals(spec, before ?? null)) {
+    const owners = ownersOf(spec, sid);
+    if (!owners.includes(approval.by)) refuse(sid, `approved by ${approval.by}, who is none of its owners (${owners.join(", ") || "none named"})`);
   }
-  if (before) findings.push(...archiveFindings(spec, before, lines, writes));
+  if (before) findings.push(...archiveFindings(spec, before, writes));
 
   // Links and citations (s-c4rn9fj4czk768b, s-qzyacnqwvaeaps4, s-pvnnr844f3y964m).
   const built = incoming(spec);
@@ -308,7 +301,7 @@ function schemaPaths(root: string): string[] {
  * A node is added to the archive where the archive holds more nodes with its location, kind and wording than the parent's archive holds.
  * A node's kind is compared by its current name, which `sheriff reindex` writes in place of the name that an earlier release wrote (s-gb8s9657a65hqmv).
  */
-function archiveFindings(spec: Specification, before: Specification, lines: ReturnType<typeof readApprovals>, writesGuidelines: boolean): Finding[] {
+function archiveFindings(spec: Specification, before: Specification, writesGuidelines: boolean): Finding[] {
   const key = (n: SpecNode) => `${n.location}\u0000${RENAMED_KINDS[n.kind] ?? n.kind}\u0000${fingerprint(n)}`;
   const counted = (s: Specification) => {
     const out = new Map<string, Array<{ node: SpecNode; path: string }>>();
@@ -324,16 +317,25 @@ function archiveFindings(spec: Specification, before: Specification, lines: Retu
   const findings: Finding[] = [];
   for (const [sid, at] of before.nodes) {
     if (spec.nodes.has(sid) || !judgedHere(at.file.path, writesGuidelines)) continue;
-    if (isContainer(at.node.kind) || !everApproved(lines, sid)) continue;
-    const entries = added.get(key(at.node));
-    if (entries?.length) entries.shift();
-    else findings.push({ where: `${at.file.path}: ${sid} (${at.node.location})`, message: "removed after an approval was given for it, but not in the archive with its location, kind and wording" });
+    const approval = at.node.approval;
+    if (isContainer(at.node.kind) || !approval) continue;
+    const entries = added.get(key(at.node)) ?? [];
+    // The archive entry keeps the approval that the removed node had in the commit's parent (s-j4webte36gkraju).
+    const same = entries.findIndex((e) => sameApproval(e.node.approval, approval));
+    if (same >= 0) entries.splice(same, 1);
+    else if (entries.length) {
+      const { node, path } = entries.shift()!;
+      findings.push({ where: `${path}: ${node.location}`, message: `the entry of the removed node ${sid} lacks the approval that the node had before the commit` });
+    } else findings.push({ where: `${at.file.path}: ${sid} (${at.node.location})`, message: "removed after an approval was given for it, but not in the archive with its location, kind and wording" });
   }
   for (const entries of added.values()) {
     for (const { node, path } of entries) findings.push({ where: `${path}: ${node.location}`, message: "added to the archive, but is the entry of no removed node that must be archived" });
   }
   return findings;
 }
+
+/** Whether two approvals are the same: the same fingerprint, the same approver and the same withdrawal, if any. */
+const sameApproval = (a?: Approval, b?: Approval) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /** Every node in `nodes` and every node under any of them, including the nodes in the cells of a TableRule. */
 function walk(nodes: SpecNode[] | undefined, visit: (n: SpecNode) => void): void {

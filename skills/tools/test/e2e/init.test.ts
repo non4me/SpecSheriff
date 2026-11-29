@@ -173,7 +173,7 @@ test("@spec s-7unxytshhc4md54 sheriff remove removes what sheriff init writes fo
   assert.match(run.stdout, /left as it is: specs\//);
   assert.ok(existsSync(join(root, "sheriff.bindings.json")));
   assert.match(run.stdout, /left as it is: sheriff\.bindings\.json/);
-  for (const path of [".githooks/pre-commit", ".githooks/commit-msg", ".githooks/pre-push", ".claude/settings.json", ".codex/hooks.json", ".gitattributes", "sheriff.config.json"]) {
+  for (const path of [".githooks/pre-commit", ".githooks/commit-msg", ".githooks/pre-push", ".claude/settings.json", ".codex/hooks.json", "sheriff.config.json"]) {
     assert.match(run.stdout, new RegExp(`removed: ${path.replaceAll(".", "\\.")}`), path);
   }
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "");
@@ -278,58 +278,11 @@ test("@spec s-7unxytshhc4md54 sheriff init writes, as a draft and under the sect
   }
 });
 
+/** The line that releases of sheriff init before 0.8.0 appended to .gitattributes, to have git merge the approvals file by union. */
 const UNION = "specs/_approvals.jsonl merge=union";
 const attributesOf = (root: string) => readFileSync(join(root, ".gitattributes"), "utf8");
-const mergeOf = (root: string) => git(root, "check-attr", "merge", "--", "specs/_approvals.jsonl").stdout.trim();
 
-test("@spec s-7unxytshhc4md54 sheriff init has git merge the approvals by union, appending its line to .gitattributes, writing the file where it is missing", () => {
-  const root = fresh();
-  const run = sheriff(root, "init");
-  assert.equal(run.status, 0, run.stderr);
-  assert.equal(attributesOf(root), `${UNION}\n`);
-  assert.equal(mergeOf(root), "specs/_approvals.jsonl: merge: union");
-  assert.match(run.stdout, /written: \.gitattributes/);
-});
-
-test("@spec s-7unxytshhc4md54 sheriff init appends its line on a line of its own, ending as the file's lines end, keeping every other line", () => {
-  const root = fresh();
-  writeFileSync(join(root, ".gitattributes"), "*.png binary\r\n*.txt text");
-  sheriff(root, "init");
-  assert.equal(attributesOf(root), `*.png binary\r\n*.txt text\r\n${UNION}\r\n`);
-  assert.equal(mergeOf(root), "specs/_approvals.jsonl: merge: union");
-});
-
-test("@spec s-7unxytshhc4md54 sheriff init appends nothing where git already merges the approvals by union, however the line is written", () => {
-  const root = fresh();
-  writeFileSync(join(root, ".gitattributes"), "specs/_approvals.jsonl   merge=union text\r\n");
-  const run = sheriff(root, "init");
-  assert.equal(attributesOf(root), "specs/_approvals.jsonl   merge=union text\r\n");
-  assert.doesNotMatch(run.stdout, /\.gitattributes/);
-});
-
-test("@spec s-7unxytshhc4md54 sheriff init appends nothing where git gives the approvals' merge attribute any other state, and names that state", () => {
-  for (const [file, text, state] of [[".gitattributes", "*.jsonl binary\n", "unset"], ["specs/.gitattributes", "_approvals.jsonl merge=binary\n", "binary"]] as const) {
-    const root = fresh();
-    mkdirSync(join(root, "specs"));
-    writeFileSync(join(root, file), text);
-    const run = sheriff(root, "init");
-    assert.equal(run.status, 0, run.stderr);
-    assert.equal(readFileSync(join(root, file), "utf8"), text);
-    if (file !== ".gitattributes") assert.ok(!existsSync(join(root, ".gitattributes")));
-    assert.match(run.stdout, new RegExp(`specs/_approvals\\.jsonl.*merge.*${state}`), run.stdout);
-  }
-});
-
-test("@spec s-7unxytshhc4md54 sheriff init, outside a git repository, appends its line unless the file holds it already, spacing and line endings aside", () => {
-  const root = mkdtempSync(join(tmpdir(), "sheriff-init-plain-"));
-  sheriff(root, "init");
-  assert.equal(attributesOf(root), `${UNION}\n`);
-  writeFileSync(join(root, ".gitattributes"), "specs/_approvals.jsonl \t merge=union\r\n");
-  sheriff(root, "init");
-  assert.equal(attributesOf(root), "specs/_approvals.jsonl \t merge=union\r\n");
-});
-
-test("@spec s-7unxytshhc4md54 sheriff remove takes out each line of .gitattributes that is the line sheriff init appends, keeping every other line, and the file left holding nothing but blank lines", () => {
+test("@spec s-7unxytshhc4md54 sheriff remove takes out each line of .gitattributes that releases of sheriff init before 0.8.0 appended, keeping every other line, and the file left holding nothing but blank lines", () => {
   const kept = fresh();
   writeFileSync(join(kept, ".gitattributes"), `*.png binary\r\n specs/_approvals.jsonl  merge=union \r\n`);
   const run = sheriff(kept, "remove");

@@ -4,13 +4,13 @@ import { dirname, join, posix } from "node:path";
 import { readCode } from "./code.ts";
 import { loadConfig, ownerSettings, readsAs, strictDefault } from "./config.ts";
 import { trackedFiles } from "./diff.ts";
-import { migrateApprovals, readApprovals, stands } from "./approvals.ts";
+import { APPROVALS, CONFIRMATIONS, inForce, isUnionLine, journal, moveApprovals } from "./approvals.ts";
 import { mergeKeys, type KeyTwice } from "./json-text.ts";
 import { APPROVAL_RULE, builtStatuses, fingerprint, incoming, isContainer, locations, partOf, PROJECT, SID, statusNow, TESTS_PASS_RULE, testsRunRule } from "./model.ts";
 import { EXTENSION, isArchive, missingExtensions, schemaRefusals, unchosenExtensions, type Extension } from "./schema.ts";
 import { fieldKey, gather, schemasWithin, sourcedFields } from "./values.ts";
 import { boundLists, readBound } from "./lists.ts";
-import { canonical, cellNodes, specPaths, withTaken, writesGuidelines, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
+import { canonical, cellNodes, specificationOf, specPaths, withTaken, writesGuidelines, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
 export interface ReindexReport {
   /** Every key whose values were merged, with the file it is in. */
@@ -27,6 +27,11 @@ export interface ReindexReport {
   removed: string[];
   /** The folders that the reindex failed to remove, each with the reason for the failure. The reindex continues after each failure. */
   notRemoved: Array<{ path: string; reason: string }>;
+  /**
+   * The files removed once the approvals that a release before 0.8.0 kept in them are in the nodes (s-gb8s9657a65hqmv). Among them is
+   * `.gitattributes`, if its only line was the one that had git merge the approvals file by union.
+   */
+  removedJournal: string[];
 }
 
 /** The folder into which releases before 0.7.0 wrote the map. The map's folder `specs/_map/` replaced it. */
@@ -70,7 +75,6 @@ function replaceApprovingRule(root: string, files: SpecFile[], report: ReindexRe
     });
   project.data.nodes = strip(project.data.nodes ?? []);
   if (!removed.length) return false;
-  const lines = readApprovals(root);
   const archivePath = "specs/_archive/guidelines.json";
   const archive = () => {
     let f = files.find((x) => x.path === archivePath);
@@ -79,13 +83,12 @@ function replaceApprovingRule(root: string, files: SpecFile[], report: ReindexRe
   };
   const date = new Date().toISOString().slice(0, 10);
   for (const rule of removed) {
-    const approvals = lines.filter((l) => l.sid === rule.sid && !l.withdrawn);
     const { sid: _, refs, ...rest } = rule;
     const entry = (reason: string) => archive().data.nodes.push({ ...rest, refs: (refs ?? []).filter((r) => !r.from), archived: { date, reason } } as unknown as SpecNode);
-    if (statusNow(rule.status) === "approved" && approvals.length) {
-      settings.approvalStatus = [{ status: "approved", by: approvals.at(-1)!.by }];
+    if (statusNow(rule.status) === "approved" && rule.approval) {
+      settings.approvalStatus = [{ status: "approved", by: rule.approval.by }];
       entry("Replaced by the entry in `sheriff.config.json` that records the specification's approval status");
-    } else if (approvals.length) entry("The specification's approval status is recorded in `sheriff.config.json`");
+    } else if (rule.approval) entry("The specification's approval status is recorded in `sheriff.config.json`");
   }
   if (settings.approvalStatus) {
     writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
@@ -394,6 +397,31 @@ export function headerIndex(spec: Specification, sections: SpecNode[], built: Re
   });
 }
 
+/**
+ * Removes the files in which releases before 0.8.0 kept the approvals, once the approvals are in the nodes, and each line of
+ * `.gitattributes` that had git merge the approvals file by union. It removes `.gitattributes` where the file is left holding nothing
+ * but blank lines (s-gb8s9657a65hqmv).
+ */
+function removeJournal(root: string, report: ReindexReport): void {
+  for (const path of [APPROVALS, CONFIRMATIONS]) {
+    if (!existsSync(join(root, path))) continue;
+    rmSync(join(root, path));
+    report.removedJournal.push(path);
+  }
+  const attributes = join(root, ".gitattributes");
+  if (!existsSync(attributes)) return;
+  const lines = readFileSync(attributes, "utf8").split(/(?<=\n)/);
+  const kept = lines.filter((l) => !isUnionLine(l));
+  if (kept.length === lines.length) return;
+  if (kept.join("").trim()) {
+    writeFileSync(attributes, kept.join(""));
+    report.rewritten.push(".gitattributes");
+  } else {
+    rmSync(attributes);
+    report.removedJournal.push(".gitattributes");
+  }
+}
+
 /** Whether a node's status is judged by the approvals here, rather than taken with the SpecSheriff guidelines at their version. */
 export function judgedHere(path: string, writesSpecSheriffGuidelines: boolean): boolean {
   return writesSpecSheriffGuidelines || !partOf(path).specSheriffGuidelines;
@@ -405,7 +433,7 @@ export function reindex(root: string): ReindexReport {
   const missing = missingExtensions(root);
   if (missing.length) throw new Error(`the installed plugin lacks a chosen extension, so the reindex writes no file:\n${missing.map((m) => `${m.where}: ${m.message}`).join("\n")}`);
   const writesSpecSheriffGuidelines = writesGuidelines(root);
-  const report: ReindexReport = { merged: [], drafted: [], written: [], added: [], rewritten: [], removed: [], notRemoved: [] };
+  const report: ReindexReport = { merged: [], drafted: [], written: [], added: [], rewritten: [], removed: [], notRemoved: [], removedJournal: [] };
   const texts = new Map<string, string>();
   const files: SpecFile[] = specPaths(root).map((path) => {
     const text = readFileSync(join(root, path), "utf8");
@@ -420,6 +448,10 @@ export function reindex(root: string): ReindexReport {
   });
   const earlier = files.map((f) => JSON.stringify(f.data));
   const left = renameEarlier(files);
+  // The approvals that a release before 0.8.0 kept in a file of their own move into the nodes, before the rule of `project.json` on the
+  // specification's approval status is replaced, since the entry that replaces it names the owner who last approved it (s-gb8s9657a65hqmv).
+  const journalled = [APPROVALS, CONFIRMATIONS].some((path) => existsSync(join(root, path)));
+  if (journalled) moveApprovals(specificationOf(files), journal(root));
   files.forEach((f, i) => JSON.stringify(f.data) !== earlier[i] && report.rewritten.push(f.path));
   const extension = renamedExtension(root);
   // Validated once what an earlier release wrote is changed, and before anything is computed (s-xzcw3hv4hmxz7h7).
@@ -458,10 +490,9 @@ export function reindex(root: string): ReindexReport {
 
   // An approved node whose wording no approval stands for is a draft (s-5ah25f6gy99panq); a section's and a domain's
   // header's status is then built from the nodes under it (s-9kfdycuq34beqvs).
-  const lines = readApprovals(root);
   for (const [sid, { node, file, cell }] of spec.nodes) {
     if (isContainer(node.kind) || !judgedHere(file.path, writesSpecSheriffGuidelines)) continue;
-    if (node.status === "approved" && !stands(lines, sid, fingerprint(node, cell))) {
+    if (node.status === "approved" && !inForce(node, fingerprint(node, cell))) {
       node.status = "draft";
       report.drafted.push(sid);
     }
@@ -470,8 +501,6 @@ export function reindex(root: string): ReindexReport {
     const at = spec.nodes.get(sid)!;
     if (judgedHere(at.file.path, writesSpecSheriffGuidelines)) at.node.status = status;
   }
-  // The confirmations an earlier release kept move into the approvals, read above from either file.
-  if (migrateApprovals(root)) report.written.push("specs/_approvals.jsonl");
 
   // Only the repository's own files are written, never the SpecSheriff guidelines it takes from the tools.
   for (const f of [...spec.files, ...spec.archive]) {
@@ -495,6 +524,7 @@ export function reindex(root: string): ReindexReport {
     writeFileSync(settings, JSON.stringify(raw, null, 2) + "\n");
     report.written.push("sheriff.config.json");
   }
+  if (journalled) removeJournal(root, report);
   const { removed, failed } = removeEarlierMap(root);
   report.removed.push(...removed);
   report.notRemoved.push(...failed);

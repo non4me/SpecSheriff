@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { file, loc, node, OWNER, repo, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
-import { ORDER_RULE } from "../../src/model.ts";
+import { FIXTURES_RULE, ORDER_RULE } from "../../src/model.ts";
 import { approveSpecification, codeProject, OPEN, put, typedProject, withGenerator } from "../code-project.ts";
 import { current, PLUGIN, pluginHook, plugins } from "../plugin.ts";
 
@@ -301,6 +301,23 @@ test("@spec s-b6qdtghnyha3fhk the pre-push hook runs the tests where a ref's com
   assert.notEqual(git(root, "push", "-q", "origin", "HEAD").status, 0, "the commit that approves it is tested");
   const deleted = git(root, "push", "-q", "origin", ":other");
   assert.equal(deleted.status, 0, deleted.stderr);
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook takes the refines links of a rule of project.json from the latest commit that added the rule's last approval", () => {
+  const root = pushing();
+  testCommand(root, 'node -e "process.exit(1)"');
+  // An approval does not cover links, so pointing the rule's refines link at another rule leaves the rule approved. The link that the
+  // commit which added the approval holds still counts.
+  const path = join(root, "specs", "_guidelines", "project.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  const rule = data.nodes[0].children.find((n: any) => n.sid === sid("tests run"));
+  rule.refs = rule.refs.map((r: any) => (r.type === "refines" ? { ...r, to: FIXTURES_RULE } : r));
+  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+  sheriff(root, "reindex");
+  git(root, "add", "-A");
+  const relinked = commit(root, "Relinked");
+  assert.equal(relinked.status, 0, relinked.stdout + relinked.stderr);
+  assert.notEqual(git(root, "push", "-q", "origin", "HEAD").status, 0, "the tests run, and they fail");
 });
 
 test("@spec s-b6qdtghnyha3fhk the pre-push hook runs no test where the project's own guidelines do not name a push as the moment at which the tests run, or only a draft rule names it, and names the reason", () => {

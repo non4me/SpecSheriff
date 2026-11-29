@@ -55,12 +55,12 @@ export function codexHome(installed = true): { home: string; env: NodeJS.Process
   return { home, env: { ...process.env, CODEX_HOME: home, CLAUDE_CODE_PLUGIN_CACHE_DIR: claude, GIT_CONFIG_GLOBAL: gitConfig() } };
 }
 
-/** The names under which a matcher of Codex's hooks matches a tool that Codex names in a hook's input: `apply_patch` as `Edit` or `Write`. */
+/** The names under which a matcher in Codex's hooks matches a tool that Codex names in a hook's input: `apply_patch` as `Edit` or `Write`. */
 const MATCHED_AS: Record<string, string[]> = { apply_patch: ["apply_patch", "Edit", "Write"] };
 
 /**
  * Runs the agent's hook for Codex that `event` names in the project's `.codex/hooks.json`, as Codex runs a hook's command. Where
- * the input names a tool, the hook run is the one whose matcher matches that tool.
+ * the input names a tool, the hook that runs is the one whose matcher matches that tool.
  */
 export function codexHook(event: string, codex: ReturnType<typeof codexHome>, cwd: string, input = "") {
   const { hooks } = JSON.parse(readFileSync(join(cwd, ".codex", "hooks.json"), "utf8"));

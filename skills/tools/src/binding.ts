@@ -5,8 +5,8 @@ import { compareFiles, tagText, type Unit } from "./versions.ts";
 import { allSymbols, boundLists, codeReader, noCommentFormats, readAll, readOwnTools, reader } from "./lists.ts";
 import { BINDINGS, parseBindings, readBindings, type Bindings } from "./bindings.ts";
 import { loadConfig, ownerSettings, readsAs, strictDefault, type Config } from "./config.ts";
-import { before, changes, git, trackedFiles } from "./diff.ts";
-import { APPROVALS, parseApprovals } from "./approvals.ts";
+import { base, before, changes, git, trackedFiles } from "./diff.ts";
+import { addedApprovals, journal, moveApprovals } from "./approvals.ts";
 import { APPROVAL_RULE, fixtureGlobs, isFixture, isProjectKind, locations, partOf, PROJECT, specificationOwners, statusNow } from "./model.ts";
 import { needsCode, schemaRefusals } from "./schema.ts";
 import { clashes, runGenerators } from "./generators.ts";
@@ -210,7 +210,10 @@ export function parentSpecification(root: string, ref = "HEAD"): Specification |
       // A file that the parent cannot parse holds no node to compare with.
     }
   }
-  return specificationOf(files);
+  const spec = specificationOf(files);
+  // Each node is given the approval that `sheriff reindex` would move into it from the approvals file of a release before 0.8.0 (s-gb8s9657a65hqmv).
+  moveApprovals(spec, journal(root, ref));
+  return spec;
 }
 
 /**
@@ -261,23 +264,8 @@ function implementationFindings(root: string, spec: Specification, config: Confi
   const include = (sids: Iterable<string>, state: Specification | null) => {
     for (const s of sids) for (const r of implemented(state ?? spec, s)) included.add(r);
   };
-  // The approvals that the commit adds: the lines that the approvals file holds more often than in the parent.
-  const lines = (text: string | null) => (text ?? "").split("\n").filter((l) => l.trim());
-  const was = new Map<string, number>();
-  for (const l of lines(before(root, APPROVALS))) was.set(l, (was.get(l) ?? 0) + 1);
-  const now = existsSync(join(root, APPROVALS)) ? readFileSync(join(root, APPROVALS), "utf8") : null;
-  for (const l of lines(now)) {
-    const left = was.get(l) ?? 0;
-    if (left > 0) was.set(l, left - 1);
-    else {
-      try {
-        const sid = (JSON.parse(l) as { sid?: unknown }).sid;
-        if (typeof sid === "string") included.add(sid);
-      } catch {
-        // A line that is no approval adds none.
-      }
-    }
-  }
+  // The rules whose approval the commit adds (s-75ue25v6r23jkk8).
+  for (const { sid } of addedApprovals(spec, parent)) included.add(sid);
   // The code and the tests that the commit adds, changes or removes, with their SpecTags in the parent and after the commit.
   const touched = (tags: Tag[]) => tags.flatMap((t) => (t.sid ? [t.sid] : []));
   for (const symbols of commit.changedSymbols.values()) for (const s of symbols) {
@@ -750,5 +738,5 @@ function approvingRuleOwner(root: string): string | undefined {
   walk(nodes);
   const rule = all.find((n) => n.refs?.some((r) => r.type === "refines" && r.to === APPROVAL_RULE) && statusNow(n.status) === "approved");
   if (!rule) return undefined;
-  return parseApprovals(before(root, APPROVALS) ?? "").filter((a) => a.sid === rule.sid && !a.withdrawn).at(-1)?.by;
+  return rule.approval?.by ?? journal(root, base(root)).filter((a) => a.sid === rule.sid && !a.withdrawn).at(-1)?.by;
 }

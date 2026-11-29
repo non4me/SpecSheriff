@@ -21,6 +21,10 @@
           "kind": "TextRule",
           "title": "When the tests run",
           "status": "approved",
+          "approval": {
+            "fingerprint": "f4223fc66e16d3efbab996b803503c0cd00e5912796b3f481e4dec59da97e450",
+            "by": "vladimir.troyanenko@gmail.com"
+          },
           "text": "The tests run before every push.",
           "refs": [
             {

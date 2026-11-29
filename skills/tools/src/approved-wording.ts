@@ -1,6 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { APPROVALS, lastApproval, readApprovals, type Approval } from "./approvals.ts";
+import { adds, journal, moveApprovals, type Approval } from "./approvals.ts";
 import { git } from "./diff.ts";
 import { fingerprint } from "./model.ts";
 import { renameEarlier } from "./reindex.ts";
@@ -9,20 +7,20 @@ import { specificationOf, type CellPlace, type SpecFile, type SpecNode, type Spe
 export interface ApprovedWordings {
   /** The node in its last approved wording, or nothing where no wording of it was ever approved or no approved wording is found anywhere. */
   wording(sid: string): SpecNode | undefined;
-  /** The node's links as the commit that added its last approval holds them, or as the files hold them until that commit is made. */
+  /** The node's links as the latest commit that added its last approval holds them, or as the files hold them until that commit is made. */
   links(sid: string): SpecNode["refs"];
   /** The nodes whose last approved wording is found neither in the files nor on the current branch; for each, the wording of an earlier approval is used. */
   readonly named: string[];
 }
 
 /**
- * The last approved wording of each node (s-a8fn72xa782wvbk), which is the wording whose fingerprint the node's last
- * approval records. It is taken from the files of the specification where they contain it. Otherwise it is taken from
- * the latest commit on the current branch whose files contain it, read as `sheriff reindex` would rewrite it. Where
- * neither the files nor any commit on the branch contains it, the node is reported under its sid. Its wording is then the latest one that an approval records and
- * that the files or the branch contain.
+ * The last approved wording of each node (s-a8fn72xa782wvbk), which is the wording whose fingerprint the node's last approval
+ * records. It is taken from the files of the specification where they hold it. Otherwise it is taken from the latest commit on the
+ * current branch whose files hold it, read as `sheriff reindex` would rewrite it. Where neither holds it, the node is reported under
+ * its sid. The wording used is then the latest of those that the node's approval held in the commits of the branch, among those
+ * that the files or the branch hold.
  */
-export function approvedWordings(root: string, spec: Specification, lines: Approval[] = readApprovals(root)): ApprovedWordings {
+export function approvedWordings(root: string, spec: Specification): ApprovedWordings {
   const named: string[] = [];
   const history = new Map<string, Array<{ node: SpecNode; cell?: CellPlace }>>();
   const cache = new Map<string, SpecNode | undefined>();
@@ -40,38 +38,42 @@ export function approvedWordings(root: string, spec: Specification, lines: Appro
     }
     return history.get(sid)!;
   };
+  /** The wording of the node whose fingerprint is given, as the files hold it or, failing that, the latest commit on the branch. */
+  const held = (sid: string, print: string): SpecNode | undefined => {
+    const now = spec.nodes.get(sid);
+    if (now && fingerprint(now.node, now.cell) === print) return now.node;
+    return versions(sid).find((v) => fingerprint(v.node, v.cell) === print)?.node;
+  };
 
   const wording = (sid: string): SpecNode | undefined => {
     if (cache.has(sid)) return cache.get(sid);
-    const now = spec.nodes.get(sid);
-    // The node's last approval first (s-v4qus7raqnwzneb), then its earlier approvals, latest first.
-    const last = lastApproval(lines, sid, now ? fingerprint(now.node, now.cell) : "");
-    const earlier = lines.filter((l) => l.sid === sid && !l.withdrawn && l !== last).reverse();
-    let found: SpecNode | undefined;
-    for (const [i, approval] of (last ? [last, ...earlier] : []).entries()) {
-      if (now && fingerprint(now.node, now.cell) === approval.fingerprint) found = now.node;
-      else found = versions(sid).find((v) => fingerprint(v.node, v.cell) === approval.fingerprint)?.node;
-      if (found) {
-        if (i > 0) named.push(sid);
-        break;
-      }
+    const last = spec.nodes.get(sid)?.node.approval;
+    let found = last ? held(sid, last.fingerprint) : undefined;
+    if (last && !found) {
+      // The wordings that the node's approval held in the commits of the branch, the latest commit first.
+      const earlier = [...new Set(versions(sid).flatMap((v) => (v.node.approval ? [v.node.approval.fingerprint] : [])))].filter((p) => p !== last.fingerprint);
+      for (const print of earlier) if ((found = held(sid, print))) break;
+      named.push(sid);
     }
     cache.set(sid, found);
     return found;
   };
 
   const links = (sid: string): SpecNode["refs"] => {
-    const now = spec.nodes.get(sid)?.node.refs ?? [];
     const at = spec.nodes.get(sid);
-    const commit = approvingCommit(root, sid, lastApproval(lines, sid, at ? fingerprint(at.node, at.cell) : "")?.fingerprint);
+    const now = at?.node.refs ?? [];
+    const commit = at?.node.approval ? approvingCommit(root, sid, at.node.approval) : undefined;
     return commit ? (nodeAt(root, commit, sid)?.node.refs ?? now) : now;
   };
 
   return { wording, links, named };
 }
 
-/** The node with the given sid as the files of a commit hold it, with the earlier names of its keys and kinds replaced by the current ones. */
-function nodeAt(root: string, commit: string, sid: string): { node: SpecNode; cell?: CellPlace } | undefined {
+/**
+ * The node with the given sid as the files of a commit hold it, read as `sheriff reindex` would rewrite it. The earlier names of
+ * its keys and kinds are replaced by the current ones. The approval that the commit's approvals file records is moved into it.
+ */
+export function nodeAt(root: string, commit: string, sid: string): { node: SpecNode; cell?: CellPlace } | undefined {
   const paths = git(root, "grep", "-l", "-F", sid, commit, "--", "specs/").out.split("\n").filter(Boolean).map((p) => p.slice(commit.length + 1));
   const files: SpecFile[] = [];
   for (const path of paths.filter((p) => p.endsWith(".json") && !p.startsWith("specs/_archive/"))) {
@@ -84,24 +86,29 @@ function nodeAt(root: string, commit: string, sid: string): { node: SpecNode; ce
     }
   }
   renameEarlier(files);
-  const at = specificationOf(files).nodes.get(sid);
+  const spec = specificationOf(files);
+  moveApprovals(spec, journal(root, commit).filter((l) => l.sid === sid));
+  const at = spec.nodes.get(sid);
   return at ? { node: at.node, ...(at.cell ? { cell: at.cell } : {}) } : undefined;
 }
 
-/** The latest commit on the current branch that added the node's last approval, or none while that approval is not committed. */
-function approvingCommit(root: string, sid: string, print?: string): string | undefined {
-  const path = join(root, APPROVALS);
-  if (!existsSync(path)) return undefined;
-  const last = readFileSync(path, "utf8").split("\n").filter((l) => {
-    try {
-      const a = JSON.parse(l) as Approval;
-      return a.sid === sid && !a.withdrawn && (print === undefined || a.fingerprint === print);
-    } catch {
-      return false;
-    }
-  }).at(-1);
-  if (!last) return undefined;
-  const committed = git(root, "show", `HEAD:${APPROVALS}`);
-  if (!committed.ok || !committed.out.split("\n").includes(last)) return undefined;
-  return git(root, "log", "--format=%H", "-S", last, "HEAD", "--", APPROVALS).out.split("\n").find(Boolean);
+/**
+ * The latest commit, among `ref` and its ancestors, that added the given approval of the node (s-75ue25v6r23jkk8), or none while
+ * the approval is not yet committed. A commit can add the approval only where the commit changes how often the approval's fingerprint or the key
+ * `withdrawnBy` occurs under `specs/`. The key is counted as well, because approving the same wording again removes the withdrawal.
+ */
+export function approvingCommit(root: string, sid: string, approval: Approval, ref = "HEAD"): string | undefined {
+  const parentOf = (commit: string) => git(root, "rev-parse", "-q", "--verify", `${commit}^1`).out.trim();
+  const at = (commit: string) => (commit ? nodeAt(root, commit, sid)?.node.approval : undefined);
+  const same = (a?: Approval) => a?.fingerprint === approval.fingerprint && a.by === approval.by;
+  // An approval that the working tree adds to what `ref` holds is not yet committed.
+  if (adds(approval, at(ref))) return undefined;
+  const changing = (word: string) => git(root, "log", "--format=%H", `-S${word}`, ref, "--", "specs/").out.split("\n").filter(Boolean);
+  const candidates = new Set([...changing(approval.fingerprint), ...changing("withdrawnBy")]);
+  const ordered = git(root, "log", "--format=%H", ref, "--", "specs/").out.split("\n").filter((c) => candidates.has(c));
+  for (const commit of ordered) {
+    const now = at(commit);
+    if (same(now) && adds(now, at(parentOf(commit)))) return commit;
+  }
+  return undefined;
 }

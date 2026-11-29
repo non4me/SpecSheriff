@@ -1,4 +1,4 @@
-// What the agent's hook before a shell command runs (s-bv6sfnm7q65pwk2). It reads the command from its standard input, as the
+// The script that the agent's hook runs before a shell command (s-bv6sfnm7q65pwk2). It reads the command from its standard input, as the
 // agent's harness describes it, and the agent from its argument. For a command that approves a node, it writes the harness's
 // permission decision to its standard output. Claude Code is told to ask the user to confirm the command. Codex CLI ignores a
 // hook's `ask`, so it is told to deny the command. For any other command, nothing is written.

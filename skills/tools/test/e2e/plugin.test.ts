@@ -41,7 +41,7 @@ test("@spec s-zh2vcr3xjumppg5 the plugin declares the agent's hooks and the one 
   assert.match(command("SessionStart"), /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/session-start\.sh/);
 });
 
-/** What Claude Code hands the hook before a shell command that the tool `tool` runs. */
+/** What Claude Code hands the hook that runs before a shell command that the tool `tool` runs. */
 const shellCommand = (command: string, tool = "Bash") => JSON.stringify({ tool_name: tool, tool_input: { command } });
 
 test("@spec s-477gtdrkw34dzxw before a shell command that approves a node, the agent's hook has the user decide whether the command runs", () => {

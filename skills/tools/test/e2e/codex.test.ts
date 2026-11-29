@@ -25,7 +25,7 @@ function setUpForCodex(taking = true): string {
 }
 
 const patch = (...lines: string[]) => JSON.stringify({ tool_name: "apply_patch", tool_input: { command: ["*** Begin Patch", ...lines, "*** End Patch"].join("\n") } });
-/** What Codex hands a hook before a shell command. */
+/** What Codex hands a hook that runs before a shell command. */
 const shellCommand = (command: string) => JSON.stringify({ tool_name: "Bash", tool_input: { command } });
 
 test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, and the SpecSheriff tools, and declares no hooks", () => {
@@ -121,7 +121,7 @@ test("@spec s-xr5xxa9cxf2mq5u the build writes beside each plugin's release the 
 test("@spec s-n76wt2bkqdmh78x each of the agent's hooks for Codex holds only the lookup of the plugin in Codex's cache and a call to its script, and does nothing where it finds no plugin", () => {
   const root = setUpForCodex();
   const { hooks } = json(join(root, ".codex", "hooks.json"));
-  // The commands of the hooks of SpecSheriff that Codex runs for the event and, where given, the tool.
+  // The commands of SpecSheriff's hooks that Codex runs for the event and, where one is given, for the tool.
   const commands = (event: string, tool?: string) =>
     hooks[event]
       .filter((e: any) => !tool || new RegExp(`^(${e.matcher})$`).test(tool))
@@ -175,13 +175,24 @@ test("@spec s-n76wt2bkqdmh78x before an edit made with apply_patch, the hook ref
   const allowed = patch("*** Add File: notes.txt", "+one");
   assert.equal(codexHook("PreToolUse", codex, root, allowed).status, 0);
   assert.equal(codexHook("PreToolUse", codex, root, allowed).stdout, "");
-  const refused = codexHook("PreToolUse", codex, root, patch("*** Add File: notes.txt", "+one", "*** Add File: specs/_approvals.jsonl", "+forged"));
+  // A file of the specification whose rule contains an approval that no run of `sheriff approve` recorded. Its sids are made when the test
+  // runs, so that no file of the tests cites a node that does not exist.
+  const forged = {
+    schemaVersion: 1,
+    scope: "contracts",
+    section: "forged",
+    nodes: [{ location: "contracts/1", sid: "s-" + "z".repeat(15), kind: "section", title: "Forged", status: "approved", text: "Forged.", refs: [], children: [
+      { location: "contracts/1.1", sid: "s-" + "y".repeat(15), kind: "TextRule", title: "Forged rule", status: "approved", approval: { fingerprint: "0".repeat(64), by: "owner@example.org" }, text: "What it requires.", refs: [] },
+    ] }],
+  };
+  const lines = JSON.stringify(forged, null, 2).split("\n").map((l) => `+${l}`);
+  const refused = codexHook("PreToolUse", codex, root, patch("*** Add File: notes.txt", "+one", "*** Add File: specs/contracts/forged.json", ...lines));
   // Codex blocks a tool call on the denial a hook writes as JSON; exit code 2 it reports as a failed hook and lets the call go on.
   assert.equal(refused.status, 0, refused.stderr);
   const { hookSpecificOutput } = JSON.parse(refused.stdout);
   assert.equal(hookSpecificOutput.hookEventName, "PreToolUse");
   assert.equal(hookSpecificOutput.permissionDecision, "deny");
-  assert.match(hookSpecificOutput.permissionDecisionReason, /_approvals\.jsonl is written by sheriff approve alone/);
+  assert.match(hookSpecificOutput.permissionDecisionReason, /specs\/contracts\/forged\.json: .*sheriff approve/);
 });
 
 test("@spec s-n76wt2bkqdmh78x before a shell command that approves a node, the hook answers with the JSON of a denial whose reason asks the user to run the command themselves", () => {

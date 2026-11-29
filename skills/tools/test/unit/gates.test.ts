@@ -200,7 +200,7 @@ test("@spec s-83ev4wwesbwnhnp refuses an edit before it is made, where the edit 
   const path = join(root, "specs", "contracts", "c.json");
   const text = readFileSync(path, "utf8");
   const refused = await guard(root, edit(path, "What open requires.", "What open requires, reworded."));
-  assert.match(refused ?? "", new RegExp(`${sid("open")}.*would stand approved over a wording for which no approval stands`));
+  assert.match(refused ?? "", new RegExp(`${sid("open")}.*would stand approved over a wording for which no approval is in force`));
   const drafted = text.replace("What open requires.", "What open requires, reworded.").replace(/("sid": "[^"]+",\n\s+"kind": "TextRule",\n\s+"title": "open",\n\s+"status": )"approved"/, '$1"draft"');
   assert.equal(await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: drafted } }), null);
 });
@@ -214,13 +214,36 @@ test("@spec s-83ev4wwesbwnhnp lets an edit change a node's owners, an approved n
   assert.equal(await guard(root, { tool_name: "Write", tool_input: { file_path: contracts, content: section } }), null);
 });
 
-test("@spec s-83ev4wwesbwnhnp refuses before it is made an edit of the approvals made with the agent's file tools", async () => {
+/** The text of the contracts file with the node "open" removed, and that node. */
+function withoutOpen(root: string): { text: string; open: any } {
+  const data = JSON.parse(readFileSync(join(root, "specs", "contracts", "c.json"), "utf8"));
+  const section = data.nodes[0];
+  const open = section.children.find((n: any) => n.sid === sid("open"));
+  section.children = section.children.filter((n: any) => n !== open);
+  return { text: JSON.stringify(data, null, 2) + "\n", open };
+}
+
+test("@spec s-st6td4mua9uqt9z refuses an edit that changes the approval of a node, naming the node and sheriff approve", async () => {
   const root = codeProject();
-  const path = join(root, "specs", "_approvals.jsonl");
-  const forged = `{"sid":"${sid("draft")}","fingerprint":"0","by":"${OWNER}"}\n`;
-  assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: readFileSync(path, "utf8") + forged } })) ?? "", /_approvals\.jsonl is written by sheriff approve alone/);
-  const [first] = readFileSync(path, "utf8").split("\n");
-  assert.match((await guard(root, edit(path, first!, first!.replace(OWNER, "other@example.com")))) ?? "", /_approvals\.jsonl is written by sheriff approve alone/);
+  const path = join(root, "specs", "contracts", "c.json");
+  const refused = await guard(root, edit(path, `"by": "${OWNER}"`, `"by": "other@example.com"`));
+  assert.match(refused ?? "", new RegExp(`specs/contracts/c\\.json: ${sid("open")} \\(contracts/1\\.1\\): .*approval.*sheriff approve`));
+  const forged = readFileSync(path, "utf8").replace(/("title": "draft",\n(\s+)"status": "draft",)/, `$1\n$2"approval": { "fingerprint": "${"0".repeat(64)}", "by": "${OWNER}" },`);
+  assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: forged } })) ?? "", new RegExp(`${sid("draft")}.*sheriff approve`));
+});
+
+test("@spec s-st6td4mua9uqt9z lets an edit move an approved node or archive it, matching the node as the last commit holds it where the working tree no longer does", async () => {
+  const root = codeProject();
+  const { text, open } = withoutOpen(root);
+  assert.equal(await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "specs", "contracts", "c.json"), content: text } }), null);
+  writeFileSync(join(root, "specs", "contracts", "c.json"), text);
+  const moved = JSON.stringify({ schemaVersion: 1, scope: "contracts", section: "moved", nodes: [{ ...node("moved here", { kind: "section", text: "Moved here." }), children: [open] }] }, null, 2) + "\n";
+  assert.equal(await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "specs", "contracts", "moved.json"), content: moved } }), null);
+  const { sid: _, refs: __, ...kept } = open;
+  const archive = (approval: unknown) => JSON.stringify({ schemaVersion: 1, scope: "contracts", section: "contracts", nodes: [{ ...kept, approval, refs: [], archived: { date: "2026-11-29", reason: "Gone." } }] }, null, 2) + "\n";
+  const archivePath = join(root, "specs", "_archive", "contracts.json");
+  assert.equal(await guard(root, { tool_name: "Write", tool_input: { file_path: archivePath, content: archive(open.approval) } }), null);
+  assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: archivePath, content: archive({ ...open.approval, by: "other@example.com" }) } })) ?? "", /specs\/_archive\/contracts\.json: .*approval.*sheriff approve/);
 });
 
 test("@spec s-83ev4wwesbwnhnp judges no tool that makes no edit, and no file outside the repository's code, tests and specification", async () => {
@@ -238,9 +261,9 @@ test("@spec s-n76wt2bkqdmh78x judges each file a patch adds, updates, deletes or
   assert.match(reworded ?? "", new RegExp(`${sid("open")}.*would stand approved`));
   const added = await guard(root, patch("*** Add File: src/draft.ts", `+/** @spec ${sid("draft")} */`, "+export const drafted = 1;"));
   assert.match(added ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
-  assert.match((await guard(root, patch("*** Delete File: specs/_approvals.jsonl"))) ?? "", /_approvals\.jsonl is written by sheriff approve alone/);
-  const moved = await guard(root, patch("*** Update File: README.md", "*** Move to: specs/_approvals.jsonl", "@@", `-See §${sid("open")}.`, "+forged"));
-  assert.match(moved ?? "", /_approvals\.jsonl is written by sheriff approve alone/);
+  const by = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8").split("\n").find((l) => l.includes(`"by": "${OWNER}"`))!;
+  const forged = await guard(root, patch("*** Update File: specs/contracts/c.json", "@@", `-${by}`, `+${by.replace(OWNER, "other@example.com")}`));
+  assert.match(forged ?? "", new RegExp(`${sid("open")}.*sheriff approve`));
   assert.equal(await guard(root, patch("*** Update File: src/open.ts", "@@", " export function open(amount: number) {", "-  return amount;", "+  return amount * 2;")), null);
   const declared = OPEN_TEST.trimEnd();
   assert.equal(await guard(root, patch("*** Update File: test/open.test.ts", "*** Move to: test/opened.test.ts", "@@", `-${declared}`, `+${declared.replace("an account", "an account at once")}`)), null);
@@ -738,7 +761,7 @@ test("@spec s-kgqxg4gunzynwsv gives the reviewer, for each rule that a trailer n
   assert.match(SYSTEM_PROMPT, /"statement"/);
 });
 
-test("@spec s-4bwa4zepd4nwcv8 gives the reviewer each node of the technical appendix that the commit approves and that implements a rule of the base specification, with the rules of the base specification that bear on it", async () => {
+test("@spec s-4bwa4zepd4nwcv8 gives the reviewer each node of the technical appendix whose approval the commit adds and that implements a rule of the base specification, with the rules of the base specification that bear on it", async () => {
   const root = codeProject();
   editSpec(root, (d) => d.nodes.push(node("billing", { kind: "section", text: "Billing.", children: [
     node("bill", { text: `Bills what §${sid("open")} opens.`, refs: [{ type: "cites", to: sid("open") }] }),
@@ -754,6 +777,10 @@ test("@spec s-4bwa4zepd4nwcv8 gives the reviewer each node of the technical appe
   }
   assert.ok(!section.includes("What other requires."), section);
   assert.match(SYSTEM_PROMPT, /"appendix"/);
+  // Once those approvals are committed, a commit that leaves them as they are adds none, and the reviewer is given no such node.
+  commitAll(root);
+  put(root, "notes.md", "Notes.\n");
+  assert.equal(sectionOf(await reviewInput(root, "Notes\n"), "The nodes of the technical appendix that the commit approves"), undefined);
 });
 
 test("@spec s-4bwa4zepd4nwcv8 gives, for a rule of the base specification in no section, the other rules of its folder that are in no section either", async () => {

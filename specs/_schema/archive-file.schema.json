@@ -79,6 +79,9 @@
             "reason"
           ],
           "additionalProperties": false
+        },
+        "approval": {
+          "$ref": "node.schema.json#/$defs/approval"
         }
       },
       "required": [

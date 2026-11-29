@@ -1,4 +1,4 @@
-import { APPROVALS, CONFIRMATIONS, lastApproval, parseApprovals } from "./approvals.ts";
+import { approvingCommit, nodeAt } from "./approved-wording.ts";
 import { git } from "./diff.ts";
 import { fingerprint, PROJECT, TESTS_PASS_RULE } from "./model.ts";
 import type { SpecNode } from "./spec-files.ts";
@@ -42,14 +42,15 @@ function approved(commit: string): boolean {
 /**
  * Whether the project's own guidelines, as of the commit, name a push as the moment at which the tests run. Each rule of
  * `project.json` is read in its last approved wording as of the commit, found in the commit or its ancestors (s-a8fn72xa782wvbk).
- * Its `refines` links are taken from the commit that added that approval, since an approval does not cover links (s-5ah25f6gy99panq).
+ * Its `refines` links are taken from the latest commit that added that approval, since an approval does not cover links
+ * (s-5ah25f6gy99panq).
  */
 function namesPush(commit: string): boolean {
-  const lines = [APPROVALS, CONFIRMATIONS].flatMap((path) => parseApprovals(show(commit, path) ?? "", path));
   for (const node of nodesOf(read(commit, PROJECT))) {
-    const approval = lastApproval(lines, node.sid, fingerprint(node));
-    if (!approval || approval.withdrawn) continue;
-    const added = git(root, "log", "-1", "--format=%H", `-S${approval.fingerprint}`, commit, "--", APPROVALS, CONFIRMATIONS).out.trim();
+    // The rule's last approval, as `sheriff reindex` would move it into the rule from an earlier release's approvals file.
+    const approval = nodeAt(root, commit, node.sid)?.node.approval;
+    if (!approval) continue;
+    const added = approvingCommit(root, node.sid, approval, commit);
     if (!added) continue;
     const linked = nodesOf(read(added, PROJECT)).find((n) => n.sid === node.sid);
     if (!linked?.refs?.some((r) => r.type === "refines" && r.to === TESTS_PASS_RULE)) continue;

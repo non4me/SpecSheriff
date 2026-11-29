@@ -1,10 +1,24 @@
-import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { before as committed } from "./diff.ts";
+import { git } from "./diff.ts";
 import { fingerprint, isContainer, ownersOf } from "./model.ts";
-import { cellNodes, loadSpecification, writeSpecFile } from "./spec-files.ts";
+import { cellNodes, loadSpecification, writeSpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
-export interface Approval {
+/** The approval of a node's wording, kept in the node's `approval` field (s-v4qus7raqnwzneb). */
+export type Approval = NonNullable<SpecNode["approval"]>;
+
+/** The file in which releases before 0.8.0 kept the approvals, one line per approval (s-gb8s9657a65hqmv). */
+export const APPROVALS = "specs/_approvals.jsonl";
+/** The file in which even earlier releases kept the approvals as confirmations, each naming its owner where a line of the approvals file names `by`. */
+export const CONFIRMATIONS = "specs/_confirmations.jsonl";
+
+/** The line that releases of `sheriff init` before 0.8.0 appended to `.gitattributes`, to have git merge the approvals file by union. */
+const UNION_LINE = `${APPROVALS} merge=union`;
+/** Whether a line of `.gitattributes` is the line that those releases appended, whitespace and line endings aside (s-7unxytshhc4md54, s-gb8s9657a65hqmv). */
+export const isUnionLine = (line: string) => line.trim().split(/\s+/).join(" ") === UNION_LINE;
+
+/** A line of the approvals file of a release before 0.8.0: an approval of a wording of a node, or its withdrawal. */
+export interface JournalLine {
   sid: string;
   fingerprint: string;
   /** Whoever approved, or withdrew the approval. */
@@ -12,12 +26,8 @@ export interface Approval {
   withdrawn?: true;
 }
 
-export const APPROVALS = "specs/_approvals.jsonl";
-/** The file earlier releases kept the confirmations in, each naming its owner where an approval names `by`. */
-export const CONFIRMATIONS = "specs/_confirmations.jsonl";
-
 /** The lines of an approvals file, or of an earlier release's confirmations, each `owner` read as `by`. */
-export function parseApprovals(text: string, name = APPROVALS): Approval[] {
+export function parseJournal(text: string, name = APPROVALS): JournalLine[] {
   return text
     .split("\n")
     .filter((line) => line.trim())
@@ -29,74 +39,84 @@ export function parseApprovals(text: string, name = APPROVALS): Approval[] {
         throw new Error(`${name}: line ${i + 1}: ${(error as Error).message}`);
       }
       const { owner, by, ...rest } = value;
-      return { ...rest, by: (by ?? owner) as string } as Approval;
+      return { ...rest, by: (by ?? owner) as string } as JournalLine;
     });
 }
 
 /**
- * The approvals of the repository (s-v4qus7raqnwzneb): the lines of the approvals file, then those that an earlier release kept as
- * confirmations, as `sheriff reindex` appends them (s-gb8s9657a65hqmv).
+ * The lines of the approvals file, followed by those of the confirmations file, since an earlier release appended them in that
+ * order. They are read from the working tree, or from the commit where one is named.
  */
-export function readApprovals(root: string): Approval[] {
-  const read = (path: string) => (existsSync(join(root, path)) ? parseApprovals(readFileSync(join(root, path), "utf8"), path) : []);
-  return [...read(APPROVALS), ...read(CONFIRMATIONS)];
+export function journal(root: string, ref?: string): JournalLine[] {
+  const read = (path: string) => {
+    if (ref === undefined) return existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
+    const shown = git(root, "show", `${ref}:${path}`);
+    return shown.ok ? shown.out : "";
+  };
+  return [...parseJournal(read(APPROVALS)), ...parseJournal(read(CONFIRMATIONS), CONFIRMATIONS)];
+}
+
+/** Whether an approval of the wording whose fingerprint is given is in force for the node: its approval holds that fingerprint and no withdrawal. */
+export function inForce(node: SpecNode, print: string): boolean {
+  return node.approval?.fingerprint === print && !node.approval.withdrawnBy;
+}
+
+/** Writes the approval into the node, right after its status, where the schema places the field. */
+function setApproval(node: SpecNode, approval: Approval): void {
+  const entries = Object.entries(node).filter(([k]) => k !== "approval");
+  const after = entries.findIndex(([k]) => k === "status") + 1;
+  entries.splice(after || entries.length, 0, ["approval", approval]);
+  for (const k of Object.keys(node)) delete node[k];
+  Object.assign(node, Object.fromEntries(entries));
 }
 
 /**
- * Moves an earlier release's confirmations into the approvals, each line's `owner` written as `by`, appended after the lines
- * that the approvals file already holds, and removes the old file; says whether it changed anything (s-gb8s9657a65hqmv).
+ * Moves the approvals that a release before 0.8.0 recorded into the nodes of the files that the repository keeps (s-gb8s9657a65hqmv).
+ * It moves them only into a node whose approval status is set by approvals, unlike the status of a section or of a domain's header.
+ * A node that already has an approval keeps it. Any other node takes its last approval. That is the last line for its sid and the fingerprint of its current
+ * wording, where that line is an approval. Otherwise it is the last line for its sid that is an approval. Where a later line for the
+ * same sid and fingerprint withdraws that approval, the last such line gives `withdrawnBy`.
  */
-export function migrateApprovals(root: string): boolean {
-  const old = join(root, CONFIRMATIONS);
-  if (!existsSync(old)) return false;
-  const lines = parseApprovals(readFileSync(old, "utf8"), CONFIRMATIONS);
-  const now = join(root, APPROVALS);
-  const kept = existsSync(now) ? readFileSync(now, "utf8") : "";
-  const ordered = (a: Approval) => JSON.stringify({ sid: a.sid, fingerprint: a.fingerprint, ...(a.withdrawn ? { withdrawn: true } : {}), by: a.by });
-  writeFileSync(now, [...(kept ? [kept.replace(/\n$/, "")] : []), ...lines.map(ordered)].join("\n") + "\n");
-  rmSync(old);
-  return true;
-}
-
-/** The line that decides for a wording of a node: the latest for the node's sid and that fingerprint. */
-export function latest(lines: Approval[], sid: string, print: string): Approval | undefined {
-  return lines.findLast((l) => l.sid === sid && l.fingerprint === print);
-}
-
-/** Whether an approval stands for that wording of the node: the line deciding for it is an approval. */
-export function stands(lines: Approval[], sid: string, print: string): boolean {
-  const line = latest(lines, sid, print);
-  return line !== undefined && !line.withdrawn;
+export function moveApprovals(spec: Specification, lines: JournalLine[]): void {
+  if (!lines.length) return;
+  for (const [sid, { node, file, cell }] of spec.nodes) {
+    if (file.taken || node.approval || isContainer(node.kind)) continue;
+    const own = lines.findLast((l) => l.sid === sid && l.fingerprint === fingerprint(node, cell));
+    const last = own && !own.withdrawn ? own : lines.findLast((l) => l.sid === sid && !l.withdrawn);
+    if (!last) continue;
+    const withdrawal = lines.slice(lines.lastIndexOf(last) + 1).findLast((l) => l.sid === sid && l.fingerprint === last.fingerprint && l.withdrawn);
+    setApproval(node, { fingerprint: last.fingerprint, by: last.by, ...(withdrawal ? { withdrawnBy: withdrawal.by } : {}) });
+  }
 }
 
 /**
- * A node's last approval (s-v4qus7raqnwzneb): the latest line for its sid and the fingerprint of its current wording, where that
- * line is an approval; otherwise the latest line for its sid that is an approval, whether or not a later line withdraws it.
+ * Whether a commit adds the approval that a node has after the commit, given the node's approval in the commit's parent
+ * (s-75ue25v6r23jkk8). It does so where the two differ in their fingerprint or in who approved. It also does so where the parent's
+ * approval was withdrawn and the approval after the commit is not withdrawn.
  */
-export function lastApproval(lines: Approval[], sid: string, current: string): Approval | undefined {
-  const own = latest(lines, sid, current);
-  return own && !own.withdrawn ? own : lines.findLast((l) => l.sid === sid && !l.withdrawn);
+export function adds(now: Approval | undefined, was: Approval | undefined): boolean {
+  if (!now) return false;
+  return !was || now.fingerprint !== was.fingerprint || now.by !== was.by || (!now.withdrawnBy && !!was.withdrawnBy);
 }
 
-/** Whether any wording of the node was ever approved. */
-export function everApproved(lines: Approval[], sid: string): boolean {
-  return lines.some((l) => l.sid === sid && !l.withdrawn);
-}
-
-/** The fingerprint of each wording of the node for which an approval stands, whether the node holds it or not. */
-export function standingPrints(lines: Approval[], sid: string): string[] {
-  const prints = new Set(lines.filter((l) => l.sid === sid).map((l) => l.fingerprint));
-  return [...prints].filter((print) => stands(lines, sid, print));
+/** The nodes of the files that the repository keeps whose approval a commit adds, compared with the commit's parent (s-75ue25v6r23jkk8). */
+export function addedApprovals(spec: Specification, parent: Specification | null): Array<{ sid: string; approval: Approval }> {
+  const added: Array<{ sid: string; approval: Approval }> = [];
+  for (const [sid, { node, file }] of spec.nodes) {
+    if (file.taken) continue;
+    const now = node.approval;
+    if (now && adds(now, parent?.nodes.get(sid)?.node.approval)) added.push({ sid, approval: now });
+  }
+  return added;
 }
 
 /**
- * Approves the nodes as `me` (s-upkur92ry6332y5), or withdraws their approval (s-xybjqp2rxh8gszf); refuses all of them where one
- * may not be, so that a run records what it names or nothing. Approving a TableRule also approves each node in its cells, after
- * the table, in the order of the rows and the columns; withdrawing it withdraws only the approvals of the table's own wordings.
+ * Approves the nodes as `me` (s-upkur92ry6332y5), or withdraws their approval (s-xybjqp2rxh8gszf). Where one of them may not be
+ * approved or withdrawn, it refuses all of them, so that a run records all that it names or nothing. Approving a TableRule also
+ * approves each node in its cells. Withdrawing the approval of a TableRule withdraws only the table's own approval.
  */
 export function approve(root: string, sids: string[], { me, withdraw = false }: { me: string; withdraw?: boolean }): void {
   const spec = loadSpecification(root);
-  const lines = readApprovals(root);
 
   for (const sid of sids) {
     const at = spec.nodes.get(sid);
@@ -113,42 +133,22 @@ export function approve(root: string, sids: string[], { me, withdraw = false }: 
     if (!owners.length) throw new Error(`${sid}: no owner is named for this node`);
     if (!owners.includes(me)) throw new Error(`${sid}: its owners are ${owners.join(", ")}, not ${me}`);
   }
-  // The nodes in the cells of each TableRule that is being approved follow it, row by row and, within a row, column by column.
+  // The nodes in the cells of each TableRule that is being approved are approved with it.
   const named = withdraw ? sids : sids.flatMap((sid) => [sid, ...cellNodes(spec.nodes.get(sid)!.node).map((c) => c.node.sid)]);
   const changed = new Set<string>();
   for (const sid of named) {
     const at = spec.nodes.get(sid)!;
-    // A withdrawal takes back the approval of every wording for which one stands, one line for each.
-    const print = fingerprint(at.node, at.cell);
-    const added: Approval[] = withdraw
-      ? standingPrints(lines, sid).map((p): Approval => ({ sid, fingerprint: p, withdrawn: true, by: me }))
-      : stands(lines, sid, print) ? [] : [{ sid, fingerprint: print, by: me }];
-    for (const a of added) {
-      appendFileSync(join(root, APPROVALS), JSON.stringify(a) + "\n");
-      lines.push(a);
+    const was = JSON.stringify(at.node);
+    const approval = at.node.approval;
+    if (withdraw) {
+      if (approval && !approval.withdrawnBy) setApproval(at.node, { ...approval, withdrawnBy: me });
+      at.node.status = "draft";
+    } else {
+      const print = fingerprint(at.node, at.cell);
+      if (!inForce(at.node, print)) setApproval(at.node, { fingerprint: print, by: me });
+      at.node.status = "approved";
     }
-    const status = withdraw ? "draft" : "approved";
-    if (at.node.status !== status) {
-      at.node.status = status;
-      changed.add(at.file.path);
-    }
+    if (JSON.stringify(at.node) !== was) changed.add(at.file.path);
   }
   for (const f of spec.files) if (changed.has(f.path)) writeSpecFile(root, f);
-}
-
-/**
- * The approvals a commit records: the lines that the approvals file holds beyond those in the last commit, read together
- * with what an earlier release kept as confirmations, so that the lines a release carries over are not judged again (s-75ue25v6r23jkk8).
- */
-export function addedApprovals(root: string, lines: Approval[]): Approval[] {
-  const key = (a: Approval) => [a.sid, a.fingerprint, a.by, a.withdrawn ? 1 : 0].join(" ");
-  const last = new Map<string, number>();
-  for (const path of [CONFIRMATIONS, APPROVALS]) {
-    for (const a of parseApprovals(committed(root, path) ?? "", path)) last.set(key(a), (last.get(key(a)) ?? 0) + 1);
-  }
-  return lines.filter((a) => {
-    const left = last.get(key(a)) ?? 0;
-    if (left) last.set(key(a), left - 1);
-    return !left;
-  });
 }

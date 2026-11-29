@@ -2,15 +2,14 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { APPROVALS } from "./approvals.ts";
 import { binding, citationsOutside, parentSpecification, untagged } from "./binding.ts";
 import { BINDINGS } from "./bindings.ts";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
 import { git } from "./diff.ts";
 import { reader } from "./lists.ts";
-import { fingerprint, specificationOwners } from "./model.ts";
+import { specificationOwners } from "./model.ts";
 import { isArchive, readExtension, type Extension } from "./schema.ts";
-import { CARRIED, loadSpecification, schemaDir, specPaths, writesGuidelines, type SpecNode, type Specification } from "./spec-files.ts";
+import { CARRIED, cellNodes, loadSpecification, schemaDir, specPaths, writesGuidelines, type SpecNode, type Specification } from "./spec-files.ts";
 import { generateTypes } from "./types.ts";
 import { readAgainstSchema, strictOwnChecks, validate, type Finding } from "./validate.ts";
 
@@ -141,8 +140,9 @@ const shown = (f: Finding) => `${f.where}: ${f.reported ? "reported: " : ""}${f.
 /**
  * The checks before an approval (s-m59dqwkw2e96wne), made on a copy of the working tree in a repository of its own. The copy has
  * two commits. The second adds the nodes of the specification, the approvals in force, the system's code and tests, and the bindings
- * file. The first holds everything else that the repository keeps. In both commits, the settings contain an
- * entry that approves the specification, so that the checks treat the specification as approved. The copy is deleted after the checks.
+ * file. The first holds everything else that the repository keeps, including the approval of each draft node, so that the second
+ * adds no approval to a draft. In both commits, the settings contain an entry that approves the specification, so that the checks
+ * treat the specification as approved. The copy is deleted after the checks.
  */
 async function approvalChecks(root: string, me: string): Promise<string[]> {
   const base = mkdtempSync(join(tmpdir(), "sheriff-approval-"));
@@ -157,20 +157,6 @@ async function approvalChecks(root: string, me: string): Promise<string[]> {
     const nodeFiles = new Set(specPaths(root).filter((p) => !isArchive(p)));
     const added = (path: string) => nodeFiles.has(path) || reads(path) !== null || path === BINDINGS;
 
-    // The approval in force for each approved node: the last line that approves its current wording.
-    const lines = existsSync(join(root, APPROVALS)) ? readFileSync(join(root, APPROVALS), "utf8").split("\n") : [];
-    const inForce = new Set<number>();
-    for (const [sid, { node, file, cell }] of spec.nodes) {
-      if (file.taken || node.status !== "approved") continue;
-      const print = fingerprint(node, cell);
-      for (let i = lines.length - 1; i >= 0; i--) {
-        const line = parseLine(lines[i]!);
-        if (line?.sid === sid && line.fingerprint === print && !line.withdrawn) {
-          inForce.add(i);
-          break;
-        }
-      }
-    }
     const settings = JSON.parse(readFileSync(join(root, FILE), "utf8")) as Record<string, unknown>;
     settings.approvalStatus = [...(Array.isArray(settings.approvalStatus) ? settings.approvalStatus : []), { status: "approved", by: me }];
 
@@ -185,8 +171,13 @@ async function approvalChecks(root: string, me: string): Promise<string[]> {
     const env = { ...process.env, GIT_CONFIG_GLOBAL: empty, GIT_CONFIG_SYSTEM: empty, GIT_CONFIG_NOSYSTEM: "1" };
     const run = (...args: string[]) => spawnSync("git", args, { cwd: copy, env, encoding: "utf8" });
     mkdirSync(copy);
-    for (const path of paths) if (!added(path) && path !== APPROVALS && path !== FILE) put(path, null);
-    if (lines.length) put(APPROVALS, lines.filter((_, i) => !inForce.has(i)).join("\n"));
+    for (const path of paths) if (!added(path) && path !== FILE) put(path, null);
+    // Among the nodes, the first commit holds only the draft nodes that have an approval, with the nodes above them.
+    for (const f of spec.files) {
+      if (f.taken || !nodeFiles.has(f.path)) continue;
+      const nodes = draftApprovals(f.data.nodes ?? []);
+      if (nodes.length) put(f.path, JSON.stringify({ ...f.data, nodes }, null, 2) + "\n");
+    }
     put(FILE, JSON.stringify(settings, null, 2) + "\n");
     run("init", "-q");
     run("config", "user.email", me);
@@ -194,7 +185,6 @@ async function approvalChecks(root: string, me: string): Promise<string[]> {
     run("add", "-A");
     run("commit", "-q", "--allow-empty", "-m", "what the approval leaves unchanged");
     for (const path of paths) if (added(path)) put(path, null);
-    if (lines.length) put(APPROVALS, lines.join("\n"));
     run("add", "-A");
 
     if (writesGuidelines(root)) process.env.SPECSHERIFF_GUIDELINES_REPO = copy;
@@ -216,13 +206,22 @@ async function approvalChecks(root: string, me: string): Promise<string[]> {
   }
 }
 
-function parseLine(line: string): { sid?: string; fingerprint?: string; withdrawn?: boolean } | null {
-  try {
-    const value = JSON.parse(line) as unknown;
-    return value && typeof value === "object" ? (value as { sid?: string; fingerprint?: string; withdrawn?: boolean }) : null;
-  } catch {
-    return null;
-  }
+/**
+ * The nodes as the first commit of the checks before an approval holds them: each draft node that has an approval, with its approval,
+ * and the nodes above such a node, whose own approvals are left out. A TableRule kept there keeps its cells, and only a draft node in
+ * a cell keeps its approval.
+ */
+function draftApprovals(nodes: SpecNode[]): SpecNode[] {
+  const kept = (n: SpecNode) => n.status === "draft" && Boolean(n.approval);
+  const holds = (n: SpecNode): boolean => kept(n) || (n.children ?? []).some(holds) || cellNodes(n).some((c) => kept(c.node));
+  const reduce = (n: SpecNode): SpecNode => {
+    const out: SpecNode = JSON.parse(JSON.stringify(n));
+    if (!kept(n)) delete out.approval;
+    if (n.children) out.children = n.children.filter(holds).map(reduce);
+    for (const c of cellNodes(out)) if (!kept(c.node)) delete c.node.approval;
+    return out;
+  };
+  return nodes.filter(holds).map(reduce);
 }
 
 /**

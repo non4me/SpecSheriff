@@ -81,12 +81,20 @@ test("@spec s-jau82aq9juv9zzh sheriff validate refuses a removed node an approva
   assert.match(run.stdout, new RegExp(`${sid("term")}.*not in the archive`));
 });
 
+/** The approval that the node with the given name in the contracts file holds. */
+const approvalOf = (root: string, name: string) => {
+  let found: unknown;
+  const walk = (nodes: any[]) => nodes.forEach((n) => (n.sid === sid(name) ? (found = n.approval) : walk(n.children ?? [])));
+  walk(JSON.parse(readFileSync(join(root, "specs", "contracts", "c.json"), "utf8")).nodes);
+  return found as { by: string; withdrawnBy?: string } | undefined;
+};
+
 test("@spec s-upkur92ry6332y5 sheriff approve approves as the email git is configured with, and refuses where that is none of the node's owners", () => {
   const root = project();
   sheriff(root, "reindex");
   const ok = sheriff(root, "approve", sid("ours"));
   assert.equal(ok.status, 0, ok.stderr);
-  assert.match(readFileSync(join(root, "specs", "_approvals.jsonl"), "utf8"), new RegExp(`"by":"${OWNER}"`));
+  assert.equal(approvalOf(root, "ours")?.by, OWNER);
   // The section holding the node is built approved at once, so the next commit finds its status current (s-9kfdycuq34beqvs).
   assert.equal(JSON.parse(readFileSync(join(root, "specs", "contracts", "c.json"), "utf8")).nodes[1].status, "approved");
   git(root, "config", "user.email", "someone@example.org");
@@ -102,7 +110,7 @@ test("@spec s-xybjqp2rxh8gszf sheriff approve --withdraw records the withdrawal 
   git(root, "config", "user.email", "someone@example.org");
   const withdrawn = sheriff(root, "approve", "--withdraw", sid("ours"));
   assert.equal(withdrawn.status, 0, withdrawn.stderr);
-  assert.match(readFileSync(join(root, "specs", "_approvals.jsonl"), "utf8"), /"withdrawn":true,"by":"someone@example\.org"/);
+  assert.equal(approvalOf(root, "ours")?.withdrawnBy, "someone@example.org");
 });
 
 test("@spec s-f5rz6b7dhxejjts sheriff refuses the confirm command, which an earlier release accepted", () => {

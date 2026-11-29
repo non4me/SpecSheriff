@@ -1,5 +1,4 @@
 import { spawnSync } from "node:child_process";
-import { APPROVALS, CONFIRMATIONS, lastApproval, parseApprovals, type Approval } from "./approvals.ts";
 import { implemented, implementing, parentSpecification, readCommit, type Commit } from "./binding.ts";
 import type { Tag } from "./code.ts";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
@@ -96,13 +95,9 @@ export async function message(root: string, text: string): Promise<Finding[]> {
   return findings;
 }
 
-/** The specification and the approvals as a commit holds them, the approvals in the form into which `sheriff reindex` rewrites them. */
-function stateAt(root: string, ref: string): { spec: Specification | null; lines: Approval[] } {
-  const shown = (path: string) => {
-    const at = git(root, "show", `${ref}:${path}`);
-    return at.ok ? at.out : "";
-  };
-  return { spec: parentSpecification(root, ref), lines: [...parseApprovals(shown(APPROVALS)), ...parseApprovals(shown(CONFIRMATIONS), CONFIRMATIONS)] };
+/** The specification as a commit holds it, each node with the approval that `sheriff reindex` would move into it (s-gb8s9657a65hqmv). */
+function stateAt(root: string, ref: string): { spec: Specification | null } {
+  return { spec: parentSpecification(root, ref) };
 }
 
 /**
@@ -152,9 +147,8 @@ function lagging(root: string, spec: Specification, commit: Commit, text: string
     if (node.status !== "approved" || !isRule(node.kind) || stated.has(sid)) continue;
     const now = fingerprint(node, cell);
     // The approved wording counts as changed where, for each parent, it differs from the last approval that the parent records for the rule.
-    const reworded = parents.every(({ spec: was, lines }) => {
-      const at = was?.nodes.get(sid);
-      const last = lastApproval(lines, sid, at ? fingerprint(at.node, at.cell) : "");
+    const reworded = parents.every(({ spec: was }) => {
+      const last = was?.nodes.get(sid)?.node.approval;
       return last !== undefined && last.fingerprint !== now;
     });
     const testsLag = reworded && before(sid, "tests") && !tests.has(sid);

@@ -246,7 +246,7 @@ test("@spec s-a8fn72xa782wvbk leaves out a RecordType that has never been approv
   assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(root, "schemas/checks.json"), "utf8")).$defs), ["Kept"]);
 });
 
-test("@spec s-a8fn72xa782wvbk takes the refines links of a RecordType from the commit that added its last approval", () => {
+test("@spec s-a8fn72xa782wvbk takes the refines links of a RecordType from the latest commit that added its last approval", () => {
   const root = project([
     record("first part", shape({ a: { type: "string" } })),
     record("second part", shape({ b: { type: "string" } })),
@@ -255,6 +255,15 @@ test("@spec s-a8fn72xa782wvbk takes the refines links of a RecordType from the c
   commit(root);
   edit(root, CONTRACTS, "whole", (n) => (n.refs = [{ type: "refines", to: sid("second part") }]));
   assert.match(generated(root)["src/types.ts"]!, /export type Whole = \{\n {2}a\?: string;\n {2}c\?: string;\n\};/);
+  // The same owner withdraws the approval and approves the same wording again. Until the commit that adds it again is made, the links
+  // of the files count; after that commit, its links count.
+  approve(root, [sid("whole")], { me: OWNER, withdraw: true });
+  commit(root);
+  approve(root, [sid("whole")], { me: OWNER });
+  assert.match(generated(root)["src/types.ts"]!, /export type Whole = \{\n {2}b\?: string;\n {2}c\?: string;\n\};/);
+  commit(root);
+  edit(root, CONTRACTS, "whole", (n) => (n.refs = [{ type: "refines", to: sid("first part") }]));
+  assert.match(generated(root)["src/types.ts"]!, /export type Whole = \{\n {2}b\?: string;\n {2}c\?: string;\n\};/);
 });
 
 test("@spec s-a8fn72xa782wvbk generates from the values gathered beside a field as the files hold them, even where the RecordType's approved wording comes from a commit", () => {

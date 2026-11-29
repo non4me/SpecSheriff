@@ -1,6 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
-import { APPROVALS } from "./approvals.ts";
+import { isUnionLine } from "./approvals.ts";
 import { git } from "./diff.ts";
 import { testsRunRule } from "./model.ts";
 import { newSid } from "./reindex.ts";
@@ -98,31 +98,7 @@ const writeSettings = (root: string, path: string, settings: object) => {
   writeFileSync(join(root, path), JSON.stringify(settings, null, 2) + "\n");
 };
 
-/** The line of `.gitattributes` that has git merge the approvals by union (s-7unxytshhc4md54). */
-const UNION = `${APPROVALS} merge=union`;
 const ATTRIBUTES = ".gitattributes";
-/** Whether a line of `.gitattributes` is the line init appends, spacing and line endings aside. */
-const isUnion = (line: string) => line.trim().split(/\s+/).join(" ") === UNION;
-
-/**
- * Has git merge the approvals by union: appends the line where git leaves their merge attribute unspecified, and names
- * any other state of it, appending nothing; outside a git repository, appends it unless the file holds it already.
- */
-function mergeByUnion(root: string, report: InitReport): void {
-  const full = join(root, ATTRIBUTES);
-  const held = existsSync(full) ? readFileSync(full, "utf8") : null;
-  const asked = git(root, "check-attr", "merge", "--", APPROVALS);
-  const state = asked.ok ? asked.out.trim().split(": ").at(-1)! : held?.split("\n").some(isUnion) ? "union" : "unspecified";
-  if (state === "union") return;
-  if (state !== "unspecified") {
-    report.notes.push(`git merges ${APPROVALS} by the setting merge: ${state}, which sheriff init leaves as the project's; its approvals conflict where two branches are merged`);
-    return;
-  }
-  const eol = held?.includes("\r\n") ? "\r\n" : "\n";
-  const lead = held && !held.endsWith("\n") ? eol : "";
-  writeFileSync(full, `${held ?? ""}${lead}${UNION}${eol}`);
-  report.written.push(ATTRIBUTES);
-}
 
 /**
  * Sets a repository up for the SpecSheriff tools and the agent named: replaces a hook or a declaration an
@@ -157,7 +133,6 @@ export function init(root: string, agent: string = "claude"): InitReport {
 
   if (agent === "claude") declareToClaude(root, report);
   else writeCodexHooks(root, report);
-  mergeByUnion(root, report);
 
   // Taking up the method moves where git looks for hooks, so a hook the repository ran before stops running: each is
   // named, with where to move it to keep it running (s-n4m5zvh96yb299p).
@@ -249,7 +224,7 @@ function writeCodexHooks(root: string, report: InitReport): void {
       if (entries.some((e) => sameEntry(e, ours))) continue;
       const before = entries.findIndex((e) => codexEntryBefore(event, e));
       if (before >= 0) (entries[before] = ours), (replaced = true);
-      // An entry calling the plugin that is none of those written now is one the project changed.
+      // An entry that calls the plugin and is not one of those written now is one that the project changed.
       else if (entries.some((e) => callsPlugin(e) && !all.some((o) => sameEntry(e, o)))) differs = true;
       else entries.push(ours), (changed = true);
     }
@@ -319,10 +294,11 @@ export function remove(root: string): RemoveReport {
     if (took) settle(root, codexPath, codex, report);
   }
 
-  // The line that has git merge the approvals by union, whoever wrote it, and the file it leaves holding only blank lines.
+  // The line that had git merge the approvals file by union, which releases before 0.8.0 appended, whoever wrote it, and the file
+  // that its removal leaves holding only blank lines.
   if (existsSync(join(root, ATTRIBUTES))) {
     const lines = readFileSync(join(root, ATTRIBUTES), "utf8").split(/(?<=\n)/);
-    const kept = lines.filter((l) => !isUnion(l));
+    const kept = lines.filter((l) => !isUnionLine(l));
     if (kept.length !== lines.length) {
       if (kept.join("").trim()) {
         writeFileSync(join(root, ATTRIBUTES), kept.join(""));

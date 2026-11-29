@@ -2,7 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { approve } from "./approvals.ts";
-import { binding, citationsOutside, untagged } from "./binding.ts";
+import { binding, citationsOutside, parentSpecification, untagged } from "./binding.ts";
 import { exportMarkdown, guide, render } from "./generated.ts";
 import { guard } from "./guard.ts";
 import { init, remove } from "./init.ts";
@@ -13,7 +13,7 @@ import { changeSetting, parseChange, settingsText, type Change } from "./setting
 import { show, todos } from "./show.ts";
 import { loadConfig, modelFlags, ownerSettings, strictDefault } from "./config.ts";
 import { modelOf } from "./model.ts";
-import { loadSpecification, specificationOf, type SpecFile, type Specification } from "./spec-files.ts";
+import { loadSpecification, type Specification } from "./spec-files.ts";
 import { writeTypes } from "./types.ts";
 import { serve } from "./view-server.ts";
 import { viewModel } from "./view.ts";
@@ -62,14 +62,7 @@ const git = (...args: string[]) => spawnSync("git", args, { cwd: root, encoding:
 
 /** The specification as the last commit holds it, or none where there is no commit. */
 function lastCommitted(): Specification | undefined {
-  const listed = git("ls-tree", "-r", "--name-only", "HEAD", "specs");
-  if (listed.status !== 0) return undefined;
-  const files: SpecFile[] = [];
-  for (const path of listed.stdout.split("\n").filter((p) => p.endsWith(".json") && !/^specs\/_(schema|viewer)\//.test(p))) {
-    const shown = git("show", `HEAD:${path}`);
-    if (shown.status === 0) files.push({ path, data: JSON.parse(shown.stdout) });
-  }
-  return specificationOf(files);
+  return parentSpecification(root) ?? undefined;
 }
 
 /** Whether a person who can be asked to choose and to confirm is at a terminal. */
@@ -139,6 +132,7 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       for (const s of report.added) process.stdout.write(`added a draft rule, which the SpecSheriff tools read only once it is approved: ${s}\n`);
       for (const f of report.removed) process.stdout.write(`removed the folder into which an earlier release wrote the map: ${f}\n`);
       for (const f of report.notRemoved) process.stdout.write(`could not remove the folder into which an earlier release wrote the map: ${f.path}: ${f.reason}\n`);
+      for (const f of report.removedJournal) process.stdout.write(`removed, since the approvals that an earlier release kept apart from the nodes are now in the nodes: ${f}\n`);
       for (const f of await rewriteTests(root)) process.stdout.write(`rewritten: ${f}\n`);
       for (const f of await writeLists(root)) process.stdout.write(`written: ${f}\n`);
       return 0;

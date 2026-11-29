@@ -2,18 +2,19 @@ import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { readCode, type Tag } from "./code.ts";
 import { loadConfig, readsAs } from "./config.ts";
-import { APPROVALS, readApprovals, stands } from "./approvals.ts";
+import { inForce, type Approval } from "./approvals.ts";
+import { parentSpecification } from "./binding.ts";
 import { trackedFiles } from "./diff.ts";
 import { compareFiles } from "./versions.ts";
 import { fingerprint, isContainer, isProjectKind } from "./model.ts";
 import { patchedFiles, PatchError, type EditedFile } from "./patch.ts";
 import { judgedHere } from "./reindex.ts";
-import { missingExtensions, needsCode } from "./schema.ts";
+import { isArchive, missingExtensions, needsCode } from "./schema.ts";
 import { BINDINGS, parseBindings } from "./bindings.ts";
 
 /** The keys of `sheriff.config.json` whose lists record the settings that only an owner of the specification changes (s-d3nkw9b6mn98vuw). */
 const OWNER_LISTS = ["approvalStatus", "strict", "extensions"];
-import { loadSpecification, specificationOf, writesGuidelines, type Located, type SpecFile, type SpecNode } from "./spec-files.ts";
+import { loadSpecification, specificationOf, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
 interface Edit {
   old_string: string;
@@ -51,9 +52,9 @@ function afterEdit(tool: string, input: NonNullable<HookInput["tool_input"]>, cu
 
 /**
  * Judges an edit an agent is about to make, made with the file tools or as a patch in Codex's format:
- * the reason it is refused, or null where it may be made. It refuses an edit that would leave a node
- * approved over a wording for which no approval stands, or change the code of a rule no test carries the SpecTag
- * of, and a patch whole where it refuses one of its files or cannot read or apply the patch.
+ * the reason it is refused, or null where it may be made. It refuses an edit that would leave a node approved with a wording
+ * for which no approval is in force, change a node's approval, or change the code of a rule whose SpecTag no test carries. It
+ * refuses the whole patch where it refuses one of the patch's files or cannot read or apply the patch.
  */
 export async function guard(root: string, input: HookInput): Promise<string | null> {
   const tool = input.tool_name ?? "";
@@ -70,7 +71,6 @@ export async function guard(root: string, input: HookInput): Promise<string | nu
     if (!given?.file_path || !["Write", "Edit", "MultiEdit"].includes(tool)) return null;
     const path = relative(root, isAbsolute(given.file_path) ? given.file_path : join(root, given.file_path)).split(sep).join("/");
     if (path.startsWith("..")) return null;
-    if (path === APPROVALS) return judge(root, [{ path, before: "", after: "" }]);
     const current = existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
     const next = afterEdit(tool, given, current);
     if (next === null) return null;
@@ -79,12 +79,45 @@ export async function guard(root: string, input: HookInput): Promise<string | nu
   return judge(root, files.filter((f) => !f.path.startsWith("..")));
 }
 
+/** Whether two approvals are the same: the same fingerprint, the same approver and the same withdrawal, if any. */
+const sameApproval = (a?: Approval, b?: Approval) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/**
+ * The refusals for the nodes whose approval an edit changes (s-st6td4mua9uqt9z), since only `sheriff approve` records an approval and
+ * its withdrawal. Each node that the edit leaves in the files that the repository keeps is compared with the same node as the working
+ * tree held it before the edit or, where the working tree did not hold it, as the last commit holds it. An entry of the archive that the edit
+ * adds or changes is compared with the node that it archives, which has the entry's location, kind and wording (s-j4webte36gkraju).
+ */
+function approvalEdits(root: string, spec: Specification, edited: Map<string, unknown>, after: Specification, written: SpecFile[]): string[] {
+  let last: Specification | null | undefined;
+  const committed = () => (last === undefined ? (last = parentSpecification(root)) : last);
+  const reasons: string[] = [];
+  const refusal = "the edit changes its approval, which only sheriff approve records, together with each withdrawal of an approval";
+  for (const [sid, { node, file }] of after.nodes) {
+    if (!edited.has(file.path) || file.taken) continue;
+    const before = spec.nodes.get(sid) ?? committed()?.nodes.get(sid);
+    if (!sameApproval(node.approval, before?.node.approval)) reasons.push(`${file.path}: ${sid} (${node.location}): ${refusal}`);
+  }
+  const key = (n: SpecNode) => `${n.location}\u0000${n.kind}\u0000${fingerprint(n)}`;
+  const entry = (n: SpecNode) => `${key(n)}\u0000${JSON.stringify(n.approval ?? null)}`;
+  const held = new Map<string, number>();
+  for (const f of spec.archive) if (edited.has(f.path)) for (const n of f.data.nodes ?? []) held.set(entry(n), (held.get(entry(n)) ?? 0) + 1);
+  for (const f of written.filter((w) => isArchive(w.path))) {
+    for (const n of f.data.nodes ?? []) {
+      const left = held.get(entry(n)) ?? 0;
+      if (left) {
+        held.set(entry(n), left - 1);
+        continue;
+      }
+      const archived = [...spec.nodes.values(), ...(committed()?.nodes.values() ?? [])].find((at) => !at.file.taken && key(at.node) === key(n));
+      if (!sameApproval(n.approval, archived?.node.approval)) reasons.push(`${f.path}: ${n.location}: ${refusal}`);
+    }
+  }
+  return reasons;
+}
+
 /** Judges the files an edit touches, each as it is and as the edit leaves it, together. */
 async function judge(root: string, files: EditedFile[]): Promise<string | null> {
-  // Only the procedure that records an approval or withdraws one writes the approvals.
-  if (files.some((f) => f.path === APPROVALS)) {
-    return `${APPROVALS} is written by sheriff approve alone, which records an approval or its withdrawal: leave the node a draft for one of its owners to approve`;
-  }
   // Only `sheriff settings` changes the lists that record the settings only an owner changes (s-st6td4mua9uqt9z). A settings file
   // that is missing or is not valid JSON is treated as holding none of those lists.
   const settings = files.find((f) => f.path === "sheriff.config.json");
@@ -126,16 +159,16 @@ async function judge(root: string, files: EditedFile[]): Promise<string | null> 
     const was = new Map<string, Located>();
     for (const [sid, at] of spec.nodes) if (edited.has(at.file.path)) was.set(sid, at);
     const written = [...edited].flatMap(([path, data]) => (data ? [{ path, data }] : []));
-    const after = specificationOf([...spec.files.filter((f) => !edited.has(f.path)), ...spec.archive, ...written]);
-    const lines = readApprovals(root);
+    const after = specificationOf([...spec.files.filter((f) => !edited.has(f.path)), ...spec.archive.filter((f) => !edited.has(f.path)), ...written]);
     for (const [sid, { node, file, cell }] of after.nodes) {
       if (node.status !== "approved" || isContainer(node.kind) || !judgedHere(file.path, writesGuidelines(root))) continue;
-      if (stands(lines, sid, fingerprint(node, cell))) continue;
+      if (inForce(node, fingerprint(node, cell))) continue;
       const old = was.get(sid);
       // A node the edit leaves as it was is the reindex's to make a draft, not this edit's fault.
       const touched = edited.has(file.path) && (!old || old.node.status !== "approved" || fingerprint(old.node, old.cell) !== fingerprint(node, cell));
-      if (touched) reasons.push(`${file.path}: ${sid} (${node.location}) would stand approved over a wording for which no approval stands: leave it a draft for one of its owners to approve`);
+      if (touched) reasons.push(`${file.path}: ${sid} (${node.location}) would stand approved over a wording for which no approval is in force: leave it a draft for one of its owners to approve`);
     }
+    reasons.push(...approvalEdits(root, spec, edited, after, written));
   }
 
   const code = files.filter((f) => readsAs(config, f.path) === "code");

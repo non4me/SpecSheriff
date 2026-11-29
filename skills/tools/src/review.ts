@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { delimiter, isAbsolute, join } from "node:path";
-import { addedApprovals, readApprovals } from "./approvals.ts";
+import { addedApprovals } from "./approvals.ts";
 import { implementing, parentSpecification, readCommit, type Commit } from "./binding.ts";
 import type { CodeComment, CodeFile, CodeSymbol, CodeTest, Tag } from "./code.ts";
 import { loadConfig, ownerSettings, strictDefault, type Config, type ReviewSettings } from "./config.ts";
@@ -256,7 +256,7 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
   // The specification of the commit's parent is read only where a trailer needs the wording that a rule had there.
   const parent = trailers.length ? parentSpecification(root) : null;
   const statements = trailers.filter((sid) => spec.nodes.has(sid) || parent?.nodes.has(sid));
-  const approvedNow = new Set(addedApprovals(root, readApprovals(root)).filter((a) => !a.withdrawn).map((a) => a.sid));
+  const approvedNow = new Set(addedApprovals(spec, parent ?? parentSpecification(root)).map((a) => a.sid));
   const appendix = [...approvedNow].filter((sid) => {
     const at = spec.nodes.get(sid);
     return !!at && partOf(at.file.path).part === "tech" && at.node.refs.some((r) => r.type === "implements" && !!r.to && isBaseRule(spec, r.to));
