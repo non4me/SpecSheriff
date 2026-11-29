@@ -86,7 +86,7 @@ const IGNORES_CASE = process.platform === "win32" || process.platform === "darwi
 /**
  * The path with the letter case that the file system stores, where the file system ignores letter case. Each segment of the path
  * that names an existing directory entry is given that entry's letter case. An edit to `Specs/a.json` is thus judged as an edit to
- * `specs/a.json`, which it really is.
+ * `specs/a.json`, which is what it actually is.
  */
 function spelled(root: string, path: string): string {
   if (!IGNORES_CASE) return path;
@@ -98,7 +98,7 @@ function spelled(root: string, path: string): string {
       try {
         entries = readdirSync(dir);
       } catch {
-        // a segment of the path below a folder that does not exist keeps its letter case
+        // a segment of the path under a directory that does not exist keeps the letter case it was written with
       }
       const name = entries.find((e) => e === part) ?? entries.find((e) => e.toLowerCase() === part.toLowerCase()) ?? part;
       dir = join(dir, name);
@@ -107,7 +107,7 @@ function spelled(root: string, path: string): string {
     .join("/");
 }
 
-/** Whether a path names one of the approvals files that releases before 0.8.0 used to write. Where the file system ignores letter case, so does this test. */
+/** Whether a path names one of the approvals files that releases before 0.8.0 used to write. Where the file system ignores letter case, so does this check. */
 const isJournal = (path: string) => [APPROVALS, CONFIRMATIONS].some((j) => (IGNORES_CASE ? j.toLowerCase() === path.toLowerCase() : j === path));
 
 /** Whether two approvals are the same: the same fingerprint, the same approver and the same withdrawal, if any. */
