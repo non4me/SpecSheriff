@@ -142,11 +142,11 @@ section "An approved rule is implemented" of the [guide for Claude Code](../clau
 describes the check that refuses such a commit. An earlier release reported that such a RecordType
 lacked a test, but did not refuse the commit.
 
-As of 0.7.0, each RecordType's definition in the runtime checks that `sheriff types` writes has the
-RecordType's sid as its `$anchor`. A `$ref` to another RecordType points to that anchor. Ajv 8
-resolves such a `$ref`, but its strict mode, which Ajv turns on by default, rejects `$anchor` as an
-unknown keyword. If your project runs the runtime checks with Ajv and leaves its strict mode on,
-register the keyword with `ajv.addKeyword("$anchor")`.
+As of 0.7.0, in the runtime checks written by `sheriff types`, each RecordType's definition has the
+RecordType's sid as its `$anchor`. A `$ref` to another RecordType points to the `$anchor` of that
+other RecordType. Ajv 8 resolves such a `$ref`, but its strict mode, which Ajv turns on by default,
+rejects `$anchor` as an unknown keyword. If your project runs the runtime checks with Ajv and leaves
+its strict mode on, register the keyword with `ajv.addKeyword("$anchor")`.
 
 Four commands are renamed: `sheriff message` is now `sheriff commit-message`, `sheriff model` is
 `sheriff json`, `sheriff export` is `sheriff markdown`, and `sheriff render` is `sheriff map`.

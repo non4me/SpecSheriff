@@ -186,12 +186,12 @@ fault costs no version number:
    git on Windows records no executable bit of its own, so only this shows that the hooks reach a
    clone able to run.
 5. A copy of the worked example, cloned into a folder of its own, is upgraded to the release being
-   rehearsed. The settings that the copy's specification needs are chosen with `sheriff settings`, the
-   release's `sheriff reindex` runs, and the changes are committed through the release's git hooks.
+   rehearsed. The settings that the copy's specification needs are chosen with `sheriff settings`, then
+   the release's `sheriff reindex` is run, and the changes are committed through the release's git hooks.
    The copy's tests are then run with the command that `testCommand` names in its `sheriff.config.json`.
    Code that the release's tools generate can fail when it is run, and only the tests show such a failure.
-   The worked example was written for the previous release and uses every extension. So this step shows
-   whether a project can upgrade to the new release. Every node must keep its approval, except a node
+   The worked example was written for the previous release and uses every extension. This step therefore
+   shows whether a project can upgrade to the new release. Every node must keep its approval, except a node
    that the guides say becomes a draft when a project upgrades. A refusal of the commit, or a test that
    fails, has one of two causes:
    - a fault in the release, which is fixed on `main`;
@@ -204,10 +204,10 @@ fault costs no version number:
    The steps above run what the guides tell a user to run, but they do not check what the guides merely
    state.
 7. Once every step has passed, the commits made in the rehearsal are fetched into this repository and
-   pushed to GitHub as they are. `main` is pushed at the parent of the release commit, and `release` and
-   the tag `v<version>` at the release commit. The project on the clean machine is then switched to
-   GitHub by the commands in the guide for Claude Code. The plugin is installed there again, and one
-   commit is made.
+   pushed to GitHub as they are. `main` is pushed so that it points to the parent of the release
+   commit, and `release` and the tag `v<version>` so that they point to the release commit. The project
+   on the clean machine is then switched to GitHub by the commands in the guide for Claude Code. The
+   plugin is installed there again, and one commit is made.
 8. When a step finds a fault, the fault is fixed on `main` and the stand-in for GitHub is deleted. The
    rehearsal is then run again with the same version number. A round of the rehearsal that follows a
    fix repeats the steps that the fix can affect.
