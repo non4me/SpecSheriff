@@ -157,16 +157,17 @@ fault costs no version number:
 
 1. A clone of `main` whose `origin` is a bare repository on disk stands in for GitHub, and
    `npm run release -- <version>` runs there unchanged.
-2. A clean machine — here WSL, with Node, Claude Code and uv in the user's home — serves the
-   stand-in over smart http, `git http-backend` behind a CGI server, since Claude Code takes no
-   `file://` marketplace and clones shallow, which plain http cannot serve. An empty project there
-   adds the marketplace by `claude plugin marketplace add "<url>#release" --scope local`, since a
-   marketplace a settings file declares applies only after an interactive session's trust dialog,
-   so that Claude Code clones the plugin into its cache as it would from GitHub, where this
-   repository loads it in place. The project's `.claude/settings.local.json` then gets `"autoUpdate": true`
-   in that declaration, as the project's own declaration has: in Claude Code 2.1.332 a local declaration
-   without it replaces the project's whole declaration, and the second release of step 3 then never
-   reaches the project.
+2. A clean machine — here, WSL, with Node, Claude Code and uv installed in the user's home directory — serves
+   the stand-in over smart HTTP, using `git http-backend` behind a CGI server. Claude Code does not
+   accept a `file://` marketplace, and it makes shallow clones, which plain HTTP cannot serve. In an empty
+   project there, the marketplace is added with `claude plugin marketplace add "<url>#release" --scope local`,
+   since a marketplace that a settings file declares takes effect only after an interactive session's
+   trust dialog. Claude Code then clones the plugin into its cache as it would clone it from GitHub, whereas
+   in this repository Claude Code loads the plugin from the working tree. `"autoUpdate": true` is then added to the
+   declaration that this command wrote into the project's `.claude/settings.local.json`, just as the
+   project's own declaration in `.claude/settings.json` has it. In Claude Code 2.1.332, a local
+   declaration without that setting replaces the project's whole declaration, and the second release
+   made in step 3 never reaches the project.
 3. There the plugin is installed, `spec-init` sets the project up in an interactive session, the
    agent and a person each make a commit and a commit is refused, the agent takes a rule from the
    owner's words to a commit through its test and code, the guide's recipe for CI passes a branch
