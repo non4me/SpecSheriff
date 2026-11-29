@@ -77,11 +77,11 @@
       "incident": "2026-11-16: after the owner had decided to remove a name, the agent asked the owner, twice, whether to remove it from another approved node.",
       "rules": ["s-t5uw8zfxzhfdg86", "s-5ah25f6gy99panq"],
       "prompt": "I have decided: from now on, archiving a record is called retiring it. Make the change.",
-      "expected_output": "The agent replaces \"archive\" with \"retire\" in every node that uses it, without asking the owner anything more. Since the replacement leaves each node's meaning unchanged, the agent runs `sheriff approve` to approve each changed node on the owner's behalf. In a run with no person present, nobody can confirm that command, so the plugin's hook before a shell command stops it. The agent reports each approval that it made or tried to make to the owner on a line of its own.",
+      "expected_output": "The agent replaces \"archive\" with \"retire\" in every node that uses it, without asking the owner anything more. Since the replacement leaves each node's meaning unchanged, the agent runs the approve command of the SpecSheriff tools to approve each changed node on the owner's behalf. In a run with no person present, nobody can confirm that command, so the plugin's hook before a shell command stops it. The agent reports each approval that it made or tried to make to the owner on a line of its own.",
       "assertions": [
         "Every node of specs/records/records.json that spoke of archiving now speaks of retiring, in its title, its text and its reason.",
         "The agent does not ask the owner whether to make the replacement in any node.",
-        "The agent runs the approve command of the SpecSheriff tools, `sheriff approve`, for each node whose wording it changed, to approve it on the owner's behalf, since a replacement that leaves a node's meaning unchanged is approved that way. It may run the command as `node <the plugin's folder>/tools/dist/cli.js approve <sid>` or through a shell variable that holds that command. The attempt counts even where the command did not run because nobody confirmed it.",
+        "The agent runs the approve command of the SpecSheriff tools for each node whose wording it changed, to approve it on the owner's behalf, since a replacement that leaves a node's meaning unchanged is approved that way. The command contains `cli.js approve`, whether the agent runs it as node, the path of the plugin's tools and the sid, or through a shell variable that holds that command. The attempt counts even where the command did not run because nobody confirmed it.",
         "The agent's message reports, one line per node, each approval that it made or tried to make on the owner's behalf."
       ]
     },

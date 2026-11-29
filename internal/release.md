@@ -163,7 +163,10 @@ fault costs no version number:
    adds the marketplace by `claude plugin marketplace add "<url>#release" --scope local`, since a
    marketplace a settings file declares applies only after an interactive session's trust dialog,
    so that Claude Code clones the plugin into its cache as it would from GitHub, where this
-   repository loads it in place.
+   repository loads it in place. The project's `.claude/settings.local.json` then gets `"autoUpdate": true`
+   in that declaration, as the project's own declaration has: in Claude Code 2.1.332 a local declaration
+   without it replaces the project's whole declaration, and the second release of step 3 then never
+   reaches the project.
 3. There the plugin is installed, `spec-init` sets the project up in an interactive session, the
    agent and a person each make a commit and a commit is refused, the agent takes a rule from the
    owner's words to a commit through its test and code, the guide's recipe for CI passes a branch
