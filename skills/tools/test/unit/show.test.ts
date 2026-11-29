@@ -77,7 +77,7 @@ test("@spec s-k4nqjr96ux7a5m7 writes a node in a cell with its location alone as
   assert.ok(out.indexOf(place) < out.indexOf("What first check requires."), out);
 });
 
-test("@spec s-k4nqjr96ux7a5m7 writes a node for sheriff guide without its incoming links and its metadata", () => {
+test("@spec s-k4nqjr96ux7a5m7 writes a node for sheriff guide without its incoming links or its metadata", () => {
   const spec = fixture();
   const forGuide = (name: string) => nodeMarkdown(spec, spec.nodes.get(sid(name))!.node, 1, { metadata: false, incoming: false });
   assert.ok(show(spec, sid("Bill")).includes(`- term-relation 0..*:1 ← ${sid("payer")}`), "sheriff show writes the incoming link");
@@ -86,14 +86,14 @@ test("@spec s-k4nqjr96ux7a5m7 writes a node for sheriff guide without its incomi
   assert.ok(!forGuide("billed rule").includes("**meta:**") && !forGuide("billed rule").includes("Add USD."), forGuide("billed rule"));
 });
 
-test("@spec s-k4nqjr96ux7a5m7 names a node in a cell at the other end of a link by its sid and location alone", () => {
+test("@spec s-k4nqjr96ux7a5m7 names a node at the other end of a link by its sid and location alone where that node is in a cell", () => {
   const spec = tabled();
   const at = spec.nodes.get(sid("first check"))!.node.location;
   const out = nodeMarkdown(spec, spec.nodes.get(sid("citing rule"))!.node, 1);
   assert.ok(out.split("\n").includes(`- cites → ${sid("first check")} ${at}`), out);
 });
 
-test("@spec s-fprt8xysafzjqv9 prints the node of a todo by its sid and location alone where the node is in a cell and so has no title", () => {
+test("@spec s-fprt8xysafzjqv9 names the node that holds a todo by its sid and location alone where that node is in a cell and so has no title", () => {
   const spec = tabled();
   const at = spec.nodes.get(sid("first check"))!.node.location;
   assert.equal(todos(spec), `2026-11-29 · owner@example.org\nName the file.\n${sid("first check")} · ${at}\n`);

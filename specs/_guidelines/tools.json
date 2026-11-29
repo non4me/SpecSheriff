@@ -1865,7 +1865,7 @@
                   }
                 ],
                 "tests": [
-                  "skills/tools/test/unit/show.test.ts::@spec s-fprt8xysafzjqv9 prints the node of a todo by its sid and location alone where the node is in a cell and so has no title"
+                  "skills/tools/test/unit/show.test.ts::@spec s-fprt8xysafzjqv9 names the node that holds a todo by its sid and location alone where that node is in a cell and so has no title"
                 ]
               }
             },
@@ -1875,7 +1875,7 @@
               "kind": "TextRule",
               "title": "The guidelines that a project follows, printed in one place",
               "status": "approved",
-              "text": "`sheriff guide` prints the guidelines that the project follows, each node with its outgoing links only (§s-yku67x4mehbmv6f) and without its metadata (§s-k4nqjr96ux7a5m7):\n- the SpecSheriff guidelines;\n- each extension of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g);\n- the project's own guidelines (§s-u7tw6m8npxmv5tu).\n\nFor each of the other extensions that the plugin delivers, `sheriff guide` prints the extension's name and what the extension is for.\n\nAfter the guidelines, `sheriff guide` prints a list of the nodes of the appendix of the tools (§s-a4rbry4hsu34hy8), in the order in which the computation of locations visits them (§s-ygg5kpcxgzq3m7w). The list gives each node's location (§s-kag2m9tzdnduxdx), title and sid. The heading of the list says that the appendix is not part of the guidelines. A line under the heading states that `sheriff show` prints each node of the list with every value that the node's file holds for it (§s-2dhbqy43tcm6qj2).\n\n`sheriff guide` also prints how many nodes each part of the specification holds and how many of those nodes are approved. It counts them each time it runs. It prints whether the specification is approved (§s-qzthyh7yqvfhsa2) and whether the specification's `strict` flag is on (§s-q3pfzyaxvpr2zj2).",
+              "text": "`sheriff guide` prints the guidelines that the project follows, each node with only its outgoing links (§s-yku67x4mehbmv6f) and without its metadata (§s-k4nqjr96ux7a5m7):\n- the SpecSheriff guidelines;\n- each extension of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g);\n- the project's own guidelines (§s-u7tw6m8npxmv5tu).\n\nFor each of the other extensions that the plugin delivers, `sheriff guide` prints the extension's name and what the extension is for.\n\nAfter the guidelines, `sheriff guide` prints a list of the nodes of the appendix of the tools (§s-a4rbry4hsu34hy8), in the order in which the computation of locations visits them (§s-ygg5kpcxgzq3m7w). The list gives each node's location (§s-kag2m9tzdnduxdx), title and sid. The heading of the list says that the appendix is not part of the guidelines. A line under the heading states that `sheriff show` prints each node of the list with every value that the node's file holds for it (§s-2dhbqy43tcm6qj2).\n\n`sheriff guide` also prints how many nodes each part of the specification holds and how many of those nodes are approved. It counts them each time it runs. It prints whether the specification is approved (§s-qzthyh7yqvfhsa2) and whether the specification's `strict` flag is on (§s-q3pfzyaxvpr2zj2).",
               "refs": [
                 {
                   "type": "implements",
@@ -1930,7 +1930,7 @@
                   "from": "s-k4nqjr96ux7a5m7"
                 }
               ],
-              "reason": "An agent reads the guidelines before it works on the specification. Printed by one command, they are exactly the rules that the project follows, whatever release of the SpecSheriff tools it uses and whichever extensions it has chosen.\n\nThe output of `sheriff guide` contains in full only what every agent needs, so that an agent can read all of it before it starts its work. The list of the nodes of the appendix of the tools leads the agent to what only some tasks need, such as the form of a SpecTag (§s-5z5gnu7pahr82xp).",
+              "reason": "An agent reads the guidelines before it works on the specification. Printed by one command, they are exactly the rules that the project follows, whatever release of the SpecSheriff tools it uses and whichever extensions it has chosen.\n\nThe output of `sheriff guide` contains in full only what every agent needs, so that an agent can read all of it before it starts its work. The list of the nodes of the appendix of the tools points the agent to what only some tasks need, such as the form of a SpecTag (§s-5z5gnu7pahr82xp).",
               "meta": {
                 "decisions": [
                   {
@@ -1941,18 +1941,18 @@
                   },
                   {
                     "date": "2026-11-29",
-                    "problem": "`sheriff guide` printed the appendix of the tools in full, and printed each node with both its incoming and its outgoing links. The skill `spec` tells an agent to read all of that output before it starts work, and the output was too long to read in one go. In the rehearsal of release 0.7.0, the agent in an attempt with the plugin read several hundred kilobytes of that output, while the agent in an attempt without the plugin read a few dozen kilobytes in all.",
-                    "ruling": "Of three options put to the owner, the owner chose the one in which `sheriff guide` prints the guidelines in full, each node with its outgoing links, and the appendix of the tools as a list of its nodes, each with its location, its title and its sid, under a line saying that `sheriff show <sid>` prints a node in full. The other two options were to print everything without any links, and to print only a list of every node.",
+                    "problem": "`sheriff guide` printed the appendix of the tools in full, and printed each node with both its incoming and its outgoing links. The `spec` skill tells an agent to read all of that output before it starts work, and the output was too long to read in one go. In the rehearsal of release 0.7.0, the agent in the run with the plugin read several hundred kilobytes of that output, while the agent in the run without the plugin read a few dozen kilobytes in total.",
+                    "ruling": "Of the three options put to the owner, the owner chose the one in which `sheriff guide` prints the guidelines in full, each node with its outgoing links, and the appendix of the tools as a list of its nodes, each with its location, its title and its sid, under a line saying that `sheriff show <sid>` prints a node in full. The other two options were to print everything without any links, and to print only a list of every node.",
                     "type": "textual"
                   }
                 ],
                 "tests": [
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide lists the nodes of the appendix of the tools after the guidelines, in the order of their locations, each with its location, title and sid",
-                  "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints in full every node of the guidelines that this repository follows, and names every other node of its guidelines and its appendix of the tools",
+                  "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints in full every node of the guidelines that this repository follows, lists every node of its appendix of the tools, and names every extension that it has not chosen",
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints the nodes of each extension that the project has chosen, and the name and purpose of each extension that the plugin delivers and the project has not chosen",
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints the nodes of the guidelines and no node of the base specification, and whether the specification is approved",
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints whether the specification's strict flag is on",
-                  "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, except its metadata and its incoming links"
+                  "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, except for its metadata and its incoming links"
                 ]
               }
             },
@@ -3367,11 +3367,11 @@
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes a node with every value its file holds, each that is not text under its key as JSON",
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes a node's children after it, each under a heading one level deeper than its parent's",
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes each link with its type, its direction, its ratio and the sid, location and title of the node at the other end",
-              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 names a node in a cell at the other end of a link by its sid and location alone",
+              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 names a node at the other end of a link by its sid and location alone where that node is in a cell",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 names every link a node makes or receives by its type, its direction, its ratio and the sid, location and title of the node at the other end",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 shows a node found by its sid with every value its file holds, each that is not text under its key as JSON",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a list whose members are objects as a table, the property it names first",
-              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a node for sheriff guide without its incoming links and its metadata",
+              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a node for sheriff guide without its incoming links or its metadata",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a node in a cell with its location alone as its heading, and its column, its group and the text cells of its row before its text",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes the columns and groups of a TableRule as a table for each group, each node's cell holding its location and its text, and the nodes in its cells after it",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes the values gathered beside a field after the schema's JSON, headed by the field's JSON Pointer, each with the sid, location and title of the node it comes from",

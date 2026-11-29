@@ -5654,7 +5654,7 @@
                       }
                     ],
                     "tests": [
-                      "skills/tools/test/unit/generated.test.ts::@spec s-xtqebaxjrqjsjwn sheriff guide prints the number of nodes of each part, counted off the model as it prints"
+                      "skills/tools/test/unit/generated.test.ts::@spec s-xtqebaxjrqjsjwn sheriff guide prints the number of nodes in each part of the specification, counted from the model of the specification each time it runs"
                     ]
                   }
                 },

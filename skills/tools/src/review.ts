@@ -132,7 +132,7 @@ const APART = new Set(["location", "sid", "status", "refs", "meta", "children", 
 /**
  * A node's wording, which is what an approval covers (s-nyh9yk22ba6g77q): its title, its text, its reason, its examples and
  * the fields that its kind adds. A node in a cell of a TableRule has no title. The wording of such a node includes the
- * headings of its column and of its group and the text cells of its row. The reviewer's input lists all of these before the
+ * headings of its column and of its group and the text cells of its row. The reviewer's input places all of these before the
  * node's text.
  */
 function wordingOf(spec: Specification, node: SpecNode, level = "##"): string {

@@ -20,8 +20,8 @@ above with its wording and its outgoing links. Follow
 these guidelines.
 
 After the guidelines, `sheriff guide` lists the nodes of the appendix of the tools. The appendix describes
-how the SpecSheriff tools implement the guidelines, for example, what their commands and hooks do and what
-form a SpecTag takes. Before you do anything that a node in that list describes, print the node with
+how the SpecSheriff tools implement the guidelines. For example, it describes what their commands and hooks
+do and what form a SpecTag takes. Before you do anything that a node in that list describes, print the node with
 `sheriff show <sid>` and follow it too.
 
 This skill holds nothing of the guidelines itself, so that it can never say less than they do, or

@@ -199,7 +199,7 @@ const blockOf = (md: string, heading: string) => {
   return next < 0 ? md.slice(start) : md.slice(start, start + heading.length + next);
 };
 
-test("@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, except its metadata and its incoming links", () => {
+test("@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, except for its metadata and its incoming links", () => {
   const root = everything();
   exportMarkdown(root);
   const spec = loadSpecification(root);
@@ -372,7 +372,7 @@ test("@spec s-zu8ne3wq84zchc4 the map shows the structure and each node's status
   assert.ok(!readFileSync(join(root, "specs", "_map", "index.html"), "utf8").includes("What zeta rule requires."));
 });
 
-test("@spec s-xtqebaxjrqjsjwn sheriff guide prints the number of nodes of each part, counted off the model as it prints", () => {
+test("@spec s-xtqebaxjrqjsjwn sheriff guide prints the number of nodes in each part of the specification, counted from the model of the specification each time it runs", () => {
   const root = project();
   const out = guide(loadSpecification(root), settingsOf(root));
   assert.match(out, /_guidelines: 4 nodes, 4 approved/);
@@ -387,7 +387,7 @@ test("@spec s-jk8v3srrved7ram sheriff guide prints the nodes of the guidelines a
   assert.match(out, /^The specification is a draft\.$/m);
 });
 
-test("@spec s-jk8v3srrved7ram sheriff guide prints in full every node of the guidelines that this repository follows, and names every other node of its guidelines and its appendix of the tools", () => {
+test("@spec s-jk8v3srrved7ram sheriff guide prints in full every node of the guidelines that this repository follows, lists every node of its appendix of the tools, and names every extension that it has not chosen", () => {
   const spec = loadSpecification(REPO);
   const settings = settingsOf(REPO);
   const out = guide(spec, settings);
