@@ -95,7 +95,7 @@ release. The reviewer is run by the agent whose plugin runs the git hooks, unles
 `sheriff remove` removes from the repository what `sheriff init` writes, for either agent: the git
 hooks, the declarations, the line in `.gitattributes` that releases before 0.8.0 wrote, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which is the
 project's own, and each hook or declaration that differs from what init writes, naming each. It stages
-nothing; the agent commits it once you agree, and then offers to remove the plugin from the machine:
+nothing; the agent commits the result once you agree, and then offers to remove the plugin from the machine:
 
 ```sh
 claude plugin uninstall specsheriff@specsheriff-marketplace
@@ -112,10 +112,10 @@ the commit through, as above.
 specification, and before it answers how the specification works. Ask it about the guidelines, or
 about any rule, and it takes this skill.
 
-**What it asks.** Nothing. It prints the guidelines that the project follows: the SpecSheriff guidelines, each
+**What it asks.** Nothing. It runs `sheriff guide`, which prints the guidelines that the project follows: the SpecSheriff guidelines, each
 extension that the project has chosen, and the project's own guidelines. Each node is printed with its wording and
 its outgoing links. The nodes of the appendix of the tools are listed by title, and `sheriff show <sid>`
-prints one in full. The skill works from what it prints.
+prints one in full. The skill then works from what `sheriff guide` printed.
 
 **What it changes.** Nothing.
 
@@ -245,17 +245,26 @@ keeps the version it loaded, and the next session runs the new one, the git hook
 specsheriff@specsheriff-marketplace` takes it at once.
 
 As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
-longer in `specs/_approvals.jsonl`. Run `sheriff reindex` once after the upgrade, and commit what it changes before
-you commit anything else. Until it has been run, the checks refuse every approved node, because they find no approval in
-the nodes. That run moves the latest approval that the file records for each node into that node. It then removes
-the file. The file's lines for a sid that no node holds, such as the sid of a removed node, are moved nowhere. It also removes the line in `.gitattributes` that told
-git to merge the approvals file with the union merge driver, and removes `.gitattributes` where nothing else is left in it. It names each file that it
-changes, for you to commit.
+longer in `specs/_approvals.jsonl`. Everyone who commits to the repository needs release 0.8.0 of the plugin before
+the commit that moves the approvals reaches them, since the tools of earlier releases refuse a node that holds an
+`approval`.
+
+Run `sheriff reindex` once after the upgrade, and commit what it changes before you commit anything else. Until it
+has been run, the checks refuse every approved node, because they find no approval in the nodes. Where the repository
+holds `specs/_approvals.jsonl`, the run does the following:
+- it copies an approval into the `approval` field of each node that has none yet: the last approval of the node's
+  current wording that the file records or, where the file records none, the last approval that the file records
+  for the node;
+- it removes the file, and with it the file's lines for a sid that no node holds, such as the sid of a removed node;
+- it removes the line in `.gitattributes` that tells git to merge the file with the union merge driver, and removes
+  `.gitattributes` where nothing else is left in it.
+
+The run names each file that it changes, for you to commit.
 
 As of 0.8.0, before the agent runs a `sheriff approve` command that approves a node, Claude Code asks you to confirm
 the command, since a node is approved only by one of its owners, or by the agent on an owner's behalf in the cases
-that the guidelines list. A withdrawal, `sheriff approve --withdraw`, runs without asking, since anyone may withdraw
-an approval.
+that the guidelines list. The hook does not ask you about a withdrawal, `sheriff approve --withdraw`, since anyone may
+withdraw an approval. Claude Code's own permission settings still apply to that command.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
 rewrites, for you to commit. It makes these changes:

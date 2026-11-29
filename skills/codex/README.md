@@ -109,12 +109,21 @@ node ~/.codex/plugins/cache/specsheriff-marketplace/specsheriff/<version>/tools/
 version installed last.
 
 As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
-longer in `specs/_approvals.jsonl`. Run `sheriff reindex` once after the upgrade, and commit what it changes before
-you commit anything else. Until it has been run, the checks refuse every approved node, because they find no approval in
-the nodes. That run moves the latest approval that the file records for each node into that node. It then removes
-the file. The file's lines for a sid that no node holds, such as the sid of a removed node, are moved nowhere. It also removes the line in `.gitattributes` that told
-git to merge the approvals file with the union merge driver, and removes `.gitattributes` where nothing else is left in it. It names each file that it
-changes, for you to commit.
+longer in `specs/_approvals.jsonl`. Everyone who commits to the repository needs release 0.8.0 of the plugin before
+the commit that moves the approvals reaches them, since the tools of earlier releases refuse a node that holds an
+`approval`.
+
+Run `sheriff reindex` once after the upgrade, and commit what it changes before you commit anything else. Until it
+has been run, the checks refuse every approved node, because they find no approval in the nodes. Where the repository
+holds `specs/_approvals.jsonl`, the run does the following:
+- it copies an approval into the `approval` field of each node that has none yet: the last approval of the node's
+  current wording that the file records or, where the file records none, the last approval that the file records
+  for the node;
+- it removes the file, and with it the file's lines for a sid that no node holds, such as the sid of a removed node;
+- it removes the line in `.gitattributes` that tells git to merge the file with the union merge driver, and removes
+  `.gitattributes` where nothing else is left in it.
+
+The run names each file that it changes, for you to commit.
 
 As of 0.8.0, the agent's hooks for Codex include a hook that runs before a shell command. Codex CLI cannot ask you to
 confirm a command, so the hook refuses each command of the agent that approves a node with `sheriff approve`, and
