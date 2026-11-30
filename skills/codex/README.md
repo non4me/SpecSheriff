@@ -111,6 +111,12 @@ node ~/.codex/plugins/cache/specsheriff-marketplace/specsheriff/<version>/tools/
 `codex plugin marketplace upgrade specsheriff-marketplace` takes a new release; Codex keeps only the
 version installed last.
 
+As of 0.9.0, the `approval` of a node also holds the key `updatedAt`: the time at which `sheriff approve` last changed
+the approval. That is the time of the withdrawal if the approval was withdrawn, and the time of the approval otherwise. An approval
+that an earlier release recorded holds no time until it is next changed. Everyone who commits to the repository needs
+release 0.9.0 or later of the plugin before the first approval that this release records reaches them, since the tools of earlier
+releases refuse an `approval` that holds `updatedAt`.
+
 As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
 longer in `specs/_approvals.jsonl`. Everyone who commits to the repository needs release 0.8.0 of the plugin before
 the commit that moves the approvals reaches them, since the tools of earlier releases refuse a node that holds an

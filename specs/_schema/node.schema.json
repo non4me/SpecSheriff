@@ -286,7 +286,7 @@
       ]
     },
     "approval": {
-      "$comment": "The approval of the node's wording: the fingerprint of the approved wording and the email address of whoever approved it, and, after a withdrawal, the email address of whoever withdrew it (s-v4qus7raqnwzneb). Written by sheriff approve, and by sheriff reindex where it moves the approvals that an earlier release recorded.",
+      "$comment": "The approval of the node's wording: the fingerprint of the approved wording; the email address of whoever approved it; after a withdrawal, the email address of whoever withdrew it; and the time at which the object was last changed (s-v4qus7raqnwzneb). Written by sheriff approve, and by sheriff reindex where it moves the approvals that an earlier release recorded.",
       "type": "object",
       "properties": {
         "fingerprint": {
@@ -300,6 +300,10 @@
         "withdrawnBy": {
           "type": "string",
           "minLength": 1
+        },
+        "updatedAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
         }
       },
       "required": [

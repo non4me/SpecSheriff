@@ -9,7 +9,7 @@ export interface SpecNode {
   title: string;
   status: string;
   /** The approval of the node's wording (s-v4qus7raqnwzneb). */
-  approval?: { fingerprint: string; by: string; withdrawnBy?: string };
+  approval?: { fingerprint: string; by: string; withdrawnBy?: string; updatedAt?: string };
   text: string;
   refs: Array<{ type: string; to?: string; from?: string; ratio?: string }>;
   reason?: string;

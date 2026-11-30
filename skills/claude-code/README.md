@@ -138,7 +138,7 @@ Each doubt that the checking agent has about what the node states is put to you 
 the reason for that doubt.
 
 **What it changes.** The node, written as a draft; on your approval, `sheriff approve` records it
-under your git email and marks the node approved. A node is implemented only once approved. A
+under your git email, with the time of the approval, and marks the node approved. A node is implemented only once approved. A
 section's and a domain's header's status nobody approves: it is built from the nodes under them,
 approved once all of them are. A decision goes to the node it settled, work put off to its todos.
 
@@ -253,6 +253,12 @@ A project's settings turn automatic updates on. Claude Code then takes a new rel
 background, within ten minutes of the first message of an interactive session; the running session
 keeps the version it loaded, and the next session runs the new one, the git hooks included. `claude plugin update
 specsheriff@specsheriff-marketplace` takes it at once.
+
+As of 0.9.0, the `approval` of a node also holds the key `updatedAt`: the time at which `sheriff approve` last changed
+the approval. That is the time of the withdrawal if the approval was withdrawn, and the time of the approval otherwise. An approval
+that an earlier release recorded holds no time until it is next changed. Everyone who commits to the repository needs
+release 0.9.0 or later of the plugin before the first approval that this release records reaches them, since the tools of earlier
+releases refuse an `approval` that holds `updatedAt`.
 
 As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
 longer in `specs/_approvals.jsonl`. Everyone who commits to the repository needs release 0.8.0 of the plugin before

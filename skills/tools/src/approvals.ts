@@ -61,6 +61,9 @@ export function inForce(node: SpecNode, print: string): boolean {
   return node.approval?.fingerprint === print && !node.approval.withdrawnBy;
 }
 
+/** The time of a run of `sheriff approve`, as an approval records it: an RFC 3339 timestamp in UTC, precise to the second (s-v4qus7raqnwzneb). */
+const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+
 /** Writes the approval into the node, right after its status, where the schema places the field. */
 function setApproval(node: SpecNode, approval: Approval): void {
   const entries = Object.entries(node).filter(([k]) => k !== "approval");
@@ -136,16 +139,18 @@ export function approve(root: string, sids: string[], { me, withdraw = false }: 
   // The nodes in the cells of each TableRule that is being approved are approved with it.
   const named = withdraw ? sids : sids.flatMap((sid) => [sid, ...cellNodes(spec.nodes.get(sid)!.node).map((c) => c.node.sid)]);
   const changed = new Set<string>();
+  // Every approval and every withdrawal that one run records holds the same time.
+  const updatedAt = now();
   for (const sid of named) {
     const at = spec.nodes.get(sid)!;
     const was = JSON.stringify(at.node);
     const approval = at.node.approval;
     if (withdraw) {
-      if (approval && !approval.withdrawnBy) setApproval(at.node, { ...approval, withdrawnBy: me });
+      if (approval && !approval.withdrawnBy) setApproval(at.node, { fingerprint: approval.fingerprint, by: approval.by, withdrawnBy: me, updatedAt });
       at.node.status = "draft";
     } else {
       const print = fingerprint(at.node, at.cell);
-      if (!inForce(at.node, print)) setApproval(at.node, { fingerprint: print, by: me });
+      if (!inForce(at.node, print)) setApproval(at.node, { fingerprint: print, by: me, updatedAt });
       at.node.status = "approved";
     }
     if (JSON.stringify(at.node) !== was) changed.add(at.file.path);

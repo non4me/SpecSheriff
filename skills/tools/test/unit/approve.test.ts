@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { approve, inForce } from "../../src/approvals.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
 import { fingerprint, FIXTURES_RULE, LEVELS_RULE } from "../../src/model.ts";
-import { file, node, NONE, OWNER, repo, sid, table, taking } from "../fixture.ts";
+import { loadSchema } from "../../src/schema.ts";
+import { file, node, NONE, OWNER, repo, sid, table, taking, writing } from "../fixture.ts";
+import { REPO } from "../repo.ts";
 
 const OTHER = "other@example.org";
 
@@ -37,13 +39,57 @@ const statusOf = (root: string, name: string) => nodeOf(root, name).status;
 /** Sets the node's status in its file by hand, as an edit would. */
 const setStatus = (root: string, status: string) => writeFileSync(PROJECT(root), readFileSync(PROJECT(root), "utf8").replace(/"status": "(approved|draft)"(?=,\n\s*"approval")/, `"status": "${status}"`));
 
-test("@spec s-v4qus7raqnwzneb records the approval in the node's approval field: the fingerprint of the approved wording, then the email address of whoever approved it", () => {
+/**
+ * Asserts that the time is an RFC 3339 timestamp in UTC, precise to the second and ending with Z. It must be no earlier than
+ * the start of the second in which `since` falls, and no later than the moment of the check.
+ */
+function recordedSince(time: string | undefined, since: number): void {
+  assert.match(time ?? "", /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+  const at = Date.parse(time!);
+  assert.ok(at >= Math.floor(since / 1000) * 1000 && at <= Date.now(), `${time} is not the time of the run`);
+}
+
+test("@spec s-v4qus7raqnwzneb records the approval in the node's approval field: the fingerprint of the approved wording, the email address of whoever approved it, then the time at which the approval was recorded", () => {
   const root = project();
+  const since = Date.now();
   approve(root, [sid("levels")], { me: OWNER });
   const at = nodeOf(root, "levels");
   assert.equal(at.status, "approved");
-  assert.deepEqual(at.approval, { fingerprint: fingerprint(at), by: OWNER });
-  assert.deepEqual(Object.keys(at.approval!), ["fingerprint", "by"]);
+  assert.deepEqual(Object.keys(at.approval!), ["fingerprint", "by", "updatedAt"]);
+  assert.equal(at.approval!.fingerprint, fingerprint(at));
+  assert.equal(at.approval!.by, OWNER);
+  recordedSince(at.approval!.updatedAt, since);
+});
+
+test("@spec s-v4qus7raqnwzneb an approval that an earlier release recorded holds no updatedAt until sheriff approve --withdraw changes it", () => {
+  const root = project();
+  approve(root, [sid("levels")], { me: OWNER });
+  // The approval as a release before 0.9.0 wrote it, without the time.
+  writeFileSync(PROJECT(root), readFileSync(PROJECT(root), "utf8").replace(/,\n\s*"updatedAt": "[^"]+"/, ""));
+  assert.deepEqual(Object.keys(nodeOf(root, "levels").approval!), ["fingerprint", "by"]);
+  const since = Date.now();
+  approve(root, [sid("levels")], { me: OTHER, withdraw: true });
+  const approval = nodeOf(root, "levels").approval!;
+  assert.deepEqual(Object.keys(approval), ["fingerprint", "by", "withdrawnBy", "updatedAt"]);
+  recordedSince(approval.updatedAt, since);
+});
+
+test("@spec s-v4qus7raqnwzneb the schema of a node accepts updatedAt only as an RFC 3339 timestamp in UTC, precise to the second and ending with Z", () => {
+  // The SpecSheriff guidelines are written in this repository, so its own schema is the one that the tools apply here.
+  const was = process.env.SPECSHERIFF_GUIDELINES_REPO;
+  writing(REPO);
+  const schema = loadSchema(REPO);
+  writing(was ?? null);
+  const rule = (updatedAt: string) => ({
+    schemaVersion: 1,
+    scope: "x",
+    section: "x",
+    nodes: [{ location: "x/1", sid: sid("ok"), kind: "TextRule", title: "t", status: "approved", approval: { fingerprint: "0".repeat(64), by: OWNER, updatedAt }, text: "", refs: [] }],
+  });
+  assert.deepEqual(schema.check(rule("2026-11-30T15:42:07Z")), []);
+  for (const wrong of ["2026-11-30T15:42:07.123Z", "2026-11-30T15:42:07+00:00", "2026-11-30 15:42:07Z", "2026-11-30"]) {
+    assert.notDeepEqual(schema.check(rule(wrong)), [], wrong);
+  }
 });
 
 test("@spec s-v4qus7raqnwzneb counts an approval as in force where the node's approval holds the fingerprint of its current wording and no withdrawnBy", () => {
@@ -70,20 +116,24 @@ test("@spec s-67vekyup7y8smap lets any one of a node's owners approve it, the ap
 test("@spec s-upkur92ry6332y5 leaves the node's approval as it is where an approval of its current wording is already in force, and only sets the status", () => {
   const root = project();
   approve(root, [sid("levels")], { me: OWNER });
+  const first = nodeOf(root, "levels").approval;
   setStatus(root, "draft");
   approve(root, [sid("levels")], { me: OTHER });
-  assert.equal(nodeOf(root, "levels").approval!.by, OWNER);
+  assert.deepEqual(nodeOf(root, "levels").approval, first, "the approval, its time included, as the first run wrote it");
   assert.equal(statusOf(root, "levels"), "approved");
 });
 
-test("@spec s-upkur92ry6332y5 writes the fingerprint of the current wording and who approves it in place of whatever the approval held", () => {
+test("@spec s-upkur92ry6332y5 writes the fingerprint of the current wording, the email address of whoever approves it and the time at which the command runs, in place of whatever the approval held", () => {
   const root = project();
   approve(root, [sid("levels")], { me: OWNER });
   approve(root, [sid("levels")], { me: OWNER, withdraw: true });
   writeFileSync(PROJECT(root), readFileSync(PROJECT(root), "utf8").replace("What levels requires.", "What levels requires now."));
+  const since = Date.now();
   approve(root, [sid("levels")], { me: OTHER });
   const at = nodeOf(root, "levels");
-  assert.deepEqual(at.approval, { fingerprint: fingerprint(at), by: OTHER });
+  const { updatedAt, ...rest } = at.approval!;
+  assert.deepEqual(rest, { fingerprint: fingerprint(at), by: OTHER });
+  recordedSince(updatedAt, since);
 });
 
 test("@spec s-upkur92ry6332y5 refuses to approve a section and a domain's header, whose approval status is derived", () => {
@@ -114,15 +164,19 @@ test("@spec s-upkur92ry6332y5 refuses a sid no node holds, and a node no owner i
   assert.throws(() => approve(lone, [sid("lone")], { me: OWNER }), /no owner/);
 });
 
-test("@spec s-xybjqp2rxh8gszf withdraws an approval for whoever runs it: adds withdrawnBy with that person's email address and makes the node a draft", () => {
+test("@spec s-xybjqp2rxh8gszf withdraws an approval on behalf of whoever runs it: writes withdrawnBy with that person's email address and updatedAt with the time at which the command runs, and makes the node a draft", () => {
   const root = project();
   approve(root, [sid("levels")], { me: OWNER });
+  const since = Date.now();
   approve(root, [sid("levels")], { me: "someone@example.org", withdraw: true });
   const at = nodeOf(root, "levels");
   assert.equal(at.status, "draft");
-  assert.deepEqual(at.approval, { fingerprint: fingerprint(at), by: OWNER, withdrawnBy: "someone@example.org" });
+  const { updatedAt, ...rest } = at.approval!;
+  assert.deepEqual(rest, { fingerprint: fingerprint(at), by: OWNER, withdrawnBy: "someone@example.org" });
+  assert.deepEqual(Object.keys(at.approval!), ["fingerprint", "by", "withdrawnBy", "updatedAt"]);
+  recordedSince(updatedAt, since);
   approve(root, [sid("levels")], { me: OWNER });
-  assert.deepEqual(nodeOf(root, "levels").approval, { fingerprint: fingerprint(at), by: OWNER });
+  assert.deepEqual(Object.keys(nodeOf(root, "levels").approval!), ["fingerprint", "by", "updatedAt"]);
   assert.equal(statusOf(root, "levels"), "approved");
 });
 
@@ -132,9 +186,11 @@ test("@spec s-xybjqp2rxh8gszf withdraws the approval whether or not it is of the
   const earlier = fingerprint(nodeOf(root, "levels"));
   writeFileSync(PROJECT(root), readFileSync(PROJECT(root), "utf8").replace("What levels requires.", "What levels requires now."));
   approve(root, [sid("levels")], { me: OTHER, withdraw: true });
-  assert.deepEqual(nodeOf(root, "levels").approval, { fingerprint: earlier, by: OWNER, withdrawnBy: OTHER });
+  const withdrawn = nodeOf(root, "levels").approval!;
+  const { updatedAt: _, ...rest } = withdrawn;
+  assert.deepEqual(rest, { fingerprint: earlier, by: OWNER, withdrawnBy: OTHER });
   approve(root, [sid("levels")], { me: OWNER, withdraw: true });
-  assert.equal(nodeOf(root, "levels").approval!.withdrawnBy, OTHER);
+  assert.deepEqual(nodeOf(root, "levels").approval, withdrawn, "the first withdrawal, its time included");
   approve(root, [sid("open")], { me: OWNER, withdraw: true });
   assert.equal(nodeOf(root, "open").approval, undefined);
   assert.equal(statusOf(root, "open"), "draft");
