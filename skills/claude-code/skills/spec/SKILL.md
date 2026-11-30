@@ -1,6 +1,6 @@
 ---
 name: spec
-description: The guidelines this project's specification is kept and implemented by. Load it before writing or changing a node under specs/, a test, or code bound to the specification, and before answering how the specification works here.
+description: The guidelines that say how this project's specification is kept and implemented. Load this skill before writing or changing a node of the specification, before writing or changing code or a test that a SpecTag binds, or is to bind, to a node, and before answering a question about how the project keeps and implements its specification.
 ---
 
 # spec
@@ -9,24 +9,18 @@ description: The guidelines this project's specification is kept and implemented
 `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
 Run `sheriff guide` and read everything it prints before you do anything else. It prints the guidelines
-as they are now:
+that the project follows:
 - the SpecSheriff guidelines, which every project shares;
 - the extensions of the guidelines that this project has chosen;
 - this project's own guidelines.
 
-First, `sheriff guide` prints how many nodes the guidelines and each other part of the project's
-specification contain, counted when the command runs. Then it prints each node of the guidelines listed
-above with its wording and its outgoing links. Follow
-these guidelines.
-
 After the guidelines, `sheriff guide` lists the nodes of the appendix of the tools. The appendix describes
-how the SpecSheriff tools implement the guidelines. For example, it describes what their commands and hooks
-do and what form a SpecTag takes. Before you do anything that a node in that list describes, print the node with
-`sheriff show <sid>` and follow it too.
+how the SpecSheriff tools implement the guidelines, for example what their commands and hooks do and what
+form a SpecTag takes. Before you do anything that a node in that list describes, print the node with
+`sheriff show <sid>` and follow it.
 
-This skill holds nothing of the guidelines itself, so that it can never say less than they do, or
-something else.
+Where the text of any node leaves you unsure what the node requires, print the node with
+`sheriff show <sid>`, which also shows the links to it from other nodes.
 
-Where a rule's text leaves you unsure what it requires, `sheriff show <sid>` prints it with every
-link it makes and receives. To work with the specification's owners on a node, use the skill
-`spec-review`; to bring the project's existing documents into the specification, `spec-adopt`.
+To work on a node with its owners, use the skill `spec-review`. To bring a project's existing documents
+into the specification, use the skill `spec-adopt`.

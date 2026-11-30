@@ -108,27 +108,32 @@ the commit through, as above.
 
 ### `spec` — the guidelines as they stand
 
-**When.** The agent takes it before it writes or changes a node, a test or code bound to the
-specification, and before it answers how the specification works. Ask it about the guidelines, or
-about any rule, and it takes this skill.
+**When.** The agent loads it before any of the following:
+- writing or changing a node;
+- writing or changing code or a test that a SpecTag binds, or is to bind, to a node;
+- answering a question about how the project keeps and implements its specification.
 
-**What it asks.** Nothing. It runs `sheriff guide`, which prints the guidelines that the project follows: the SpecSheriff guidelines, each
+Ask the agent about the guidelines, or about any rule, and it loads this skill.
+
+**What it asks.** Nothing. The agent runs `sheriff guide`, which prints the guidelines that the project follows: the SpecSheriff guidelines, each
 extension that the project has chosen, and the project's own guidelines. Each node is printed with its wording and
 its outgoing links. The nodes of the appendix of the tools are listed by title, and `sheriff show <sid>`
-prints one in full. The skill then works from what `sheriff guide` printed.
+prints one in full. The agent prints a node of the appendix before it does what the node describes. The
+agent also prints any node whose text leaves it unsure what the node requires. The skill then works from
+what `sheriff guide` printed.
 
 **What it changes.** Nothing.
 
 ### `spec-review` — working on the specification with its owners
 
-**When.** Whenever a node is drafted, changed or put to an owner, and whenever an owner reads a part
-of the specification. Ask for a new rule in your own words, and the agent drafts it by this skill.
+**When.** Whenever a node is drafted, changed or shown to an owner, and whenever an owner reviews a
+part of the specification. Ask for a new rule in your own words, and the agent drafts it using this skill.
 
-**What it asks.** Whether you approve a node, one node at a time, shown in full: its title, its location
-and sid, its text and its reason, with the changes marked. Before it shows you a node, another agent
-that did not write it looks for what is wrong with it; a doubt that would change what the node states
-comes to you with its reason. Answer with a plain "ok": a reply that asks a question
-approves nothing.
+**What it asks.** Whether you approve a node. It shows one node at a time, in full: its location, its
+sid and the whole of its wording, with each changed passage in bold. Each message asks one question.
+Before it shows you a node, another agent that did not write the node looks for what is wrong with it.
+Each doubt that the checking agent has about what the node states is put to you as a separate question, with
+its reason. Answer with a plain "ok": a reply that asks a question approves nothing.
 
 **What it changes.** The node, written as a draft; on your approval, `sheriff approve` records it
 under your git email and marks the node approved. A node is implemented only once approved. A
@@ -140,13 +145,16 @@ approved once all of them are. A decision goes to the node it settled, work put 
 **When.** When a project takes up the method with a specification, requirements or design notes it
 already has.
 
-**What it asks.** Where the documentation is, then which documents to bring in and into which part of
-the specification — a domain, the contracts, the technical appendix, or the project's own
-guidelines.
+**What it asks.** Where the documentation is. It lists every file there and marks each file that it
+cannot read as text. Then it asks which documents to bring in, and into which part of the
+specification: the base specification or one of its domains, the contracts, the technical appendix,
+or the project's own guidelines.
 
-**What it changes.** It writes each document into nodes exactly as it reads, word for word, and
-deletes the originals in the same commit, so that no second version of the rules remains. It moves
-every citation onto a sid. Then it goes over the nodes with you by `spec-review`, and once a part is
+**What it changes.** It writes each document into draft nodes exactly as the document is worded. It
+deletes the originals in the commit that adds the nodes, so that no second version of the rules
+remains. Where the schema or `sheriff validate` refuses a node brought in this way, it changes the
+node only as the refusal requires: it adds a title or a link, changes the title of a section or moves
+the node. Each such change is listed for you. It replaces every citation by number or heading with a citation by sid. Then it goes over the nodes with you using `spec-review`, and once a part is
 approved, binds its code and tests: a SpecTag on every symbol and on every test.
 
 ## What the checks refuse

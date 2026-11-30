@@ -133,7 +133,6 @@ const OVERLAYS = [
     from: " A setting that the user set as an option of this plugin must be changed\n   in `/config`, since at the start of each session the plugin overwrites that setting in the git\n   configuration with the option's value.",
     to: "",
   },
-  { skills: ["spec-adopt"], from: "the git hooks, the plugin declared for every\nclone,", to: "the git hooks, the agent's hooks for\nCodex," },
   { skills: ["spec-remove"], from: "its git hooks, the plugin declared for every clone", to: "its git hooks, the agent's hooks for Codex" },
   { skills: ["spec-remove"], from: "`claude plugin uninstall specsheriff@specsheriff-marketplace`", to: "`codex plugin remove specsheriff@specsheriff-marketplace`" },
 ];

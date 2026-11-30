@@ -12853,7 +12853,7 @@
               {
                 "date": "2026-11-25",
                 "problem": "The SpecSheriff plugins held the skills `spec`, `spec-review` and `spec-adopt`, and no node described them.",
-                "ruling": "The owner chose option A of the third question of group 8 of task T25: `spec`, `spec-review` and `spec-adopt` were to be described in nodes of their own by a task after T25. Task T34 described them in §s-napfbkb4dv28vg7, §s-49tybqcw5ruk76e and §s-qd9fprmeg8pe6n6, which the owner approved on 2026-11-30.",
+                "ruling": "The owner chose option A of the third question of group 8 of task T25: `spec`, `spec-review` and `spec-adopt` were to be described in nodes of their own, in a task that follows T25. Task T34 described them in §s-napfbkb4dv28vg7, §s-49tybqcw5ruk76e and §s-qd9fprmeg8pe6n6, which the owner approved on 2026-11-30.",
                 "type": "textual"
               }
             ],
@@ -12925,9 +12925,12 @@
               {
                 "date": "2026-11-30",
                 "problem": "Whether the owner agrees to the group of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ок\", once each of the group's three questions had been settled on its own.",
+                "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the group's three questions had been settled separately.",
                 "type": "textual"
               }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-napfbkb4dv28vg7 spec has the agent read what sheriff guide prints before anything else and print a node with sheriff show before doing what an appendix node describes or where a node's text leaves the agent unsure, and it names spec-review and spec-adopt"
             ]
           }
         },
@@ -12983,9 +12986,12 @@
                   {
                     "date": "2026-11-30",
                     "problem": "Whether the owner agrees to the group of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ок\", once each of the group's three questions had been settled on its own.",
+                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the group's three questions had been settled separately.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-66um223fcxhhyrf spec-review's description names drafting or changing a node, showing a node to an owner and working with an owner who reviews a part of the specification, and the skill loads spec first"
                 ]
               }
             },
@@ -13032,9 +13038,12 @@
                   {
                     "date": "2026-11-30",
                     "problem": "Whether the owner agrees to the group of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ок\", once each of the group's three questions had been settled on its own.",
+                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the group's three questions had been settled separately.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-5sv8d7uh259gkz2 spec-review drafts a node according to the guidelines, checks for signs that a sentence, paragraph or node states more than one thought or requirement, has another agent check the draft, raises each doubt of that agent as a question of its own, and writes the node as a draft"
                 ]
               }
             },
@@ -13079,9 +13088,12 @@
                   {
                     "date": "2026-11-30",
                     "problem": "Whether the owner agrees to the group of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ок\", once each of the group's three questions had been settled on its own.",
+                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the group's three questions had been settled separately.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-27htacsbfafr6sy spec-review counts the occurrences of the ordinary word in another sense before it proposes a name, and may propose rewording them instead"
                 ]
               }
             },
@@ -13130,9 +13142,12 @@
                   {
                     "date": "2026-11-30",
                     "problem": "Whether the owner agrees to the group of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ок\", once each of the group's three questions had been settled on its own.",
+                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the group's three questions had been settled separately.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-x23exz5n43avevw spec-review shows one node at a time in full with its changed passages in bold, asks one question per message, and reads a part of the specification again once all of it is approved"
                 ]
               }
             },
@@ -13175,9 +13190,12 @@
                   {
                     "date": "2026-11-30",
                     "problem": "Whether the owner agrees to the group of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ок\", once each of the group's three questions had been settled on its own.",
+                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the group's three questions had been settled separately.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-4e6arzc3gk582z9 spec-review records an approval with sheriff approve and reports each approval given on an owner's behalf in a table, naming the case and what the approval follows from"
                 ]
               }
             }
@@ -13285,9 +13303,12 @@
               {
                 "date": "2026-11-30",
                 "problem": "Whether the owner agrees to the group of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ок\", once each of the group's three questions had been settled on its own.",
+                "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the group's three questions had been settled separately.",
                 "type": "textual"
               }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt lists every file of the documentation directory, turns the files that the owner chose into draft nodes word for word, changes a node only as far as a refusal requires, deletes the originals in the commit that adds the nodes, and binds the code, guided by what sheriff binding reports as missing"
             ]
           },
           "examples": [

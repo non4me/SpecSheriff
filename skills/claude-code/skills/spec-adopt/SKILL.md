@@ -1,66 +1,64 @@
 ---
 name: spec-adopt
-description: Bringing a project's existing documents — a specification, requirements, design notes — into the specification's nodes, and its code and tests under the checks. Use when a project takes up this method with documents or code it already has.
+description: Turning a project's existing documents — a specification, requirements, design notes — into nodes of the specification, and binding its existing code and tests to the rules with SpecTags. Use when a project that already has documents or code adopts SpecSheriff.
 ---
 
 # spec-adopt
 
-The existing documents become nodes first, exactly as they read; only then are they gone over with
-the owner. Rewriting while importing loses what nobody notices was lost. Load the skill `spec` first.
+The existing documents become nodes first, exactly as they are worded, and are reworded only in the
+review with the owner. A document rewritten while it is brought in can lose content without anyone
+noticing. Load the skill `spec` first. `sheriff` here is the command that runs the SpecSheriff tools this
+plugin carries: `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
-## Before you start
+Where the repository has no `sheriff.config.json`, use the skill `spec-init` before the steps below.
 
-The skill `spec-init` has set the repository up: the git hooks, the plugin declared for every
-clone, `sheriff.config.json` naming where the system's code and its tests live, and
-`specs/_guidelines/project.json` naming the owner. `sheriff` here is the command of the SpecSheriff
-tools this plugin carries: `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
+## The steps
 
-## 1. Ask where the documentation is
+1. Ask the owner which directory of the repository holds the project's current documentation.
+2. List every file in that directory, at any depth, with its first heading and the part of the
+   specification where you propose to place it: the contracts section, the base specification or one of
+   its domains, the technical appendix, or the project's own guidelines. Point out each file that is not
+   readable as text.
+3. Ask the owner which of the listed files to bring into which parts.
+4. Turn each file that the owner has chosen into nodes, in the part that the owner has chosen for it. Use the specification file that the appendix of the tools names for that part
+   (s-zefk589ykh37b8u), or, where it names a directory, a new file in that directory named after the file
+   that is brought in. How a
+   file becomes nodes is described below.
+5. Run `sheriff reindex`, which gives each new node its sid and its location.
+6. Wherever a node, the code, the tests or the rest of the documentation refers, by number, identifier or
+   heading, to a place in a file that has been turned into nodes, replace the reference with a citation
+   `§<sid>` of the node that now holds that place's content. Give each citing node a link to the cited node: `cites`, or
+   the type that says how the two relate. `sheriff validate` and `sheriff citations` find the references
+   that remain.
+7. Once every file that the owner has chosen has been turned into nodes and
+   `sheriff validate` passes, delete those files in the commit that adds the nodes.
+8. Go over the nodes with the owner, using the skill `spec-review`.
+9. Once the rules of a part are approved, bind to those rules the code that implements them and the tests
+   written from them, guided by what `sheriff binding` reports as missing.
 
-Ask the owner for the directory that holds the project's current documentation. Walk it
-recursively and list every document in it — markdown and text — with its first heading, and the part
-of the specification you would bring each into: a domain, contracts, the technical appendix, or
-the project's own guidelines, the directories it stands in suggesting which. Put the list to the
-owner; they may leave a document out or move it to another part. Then import what they agreed, as
-step 2 says. Once every document is in the nodes and `sheriff validate` passes, the originals are
-deleted in the same commit: kept beside the nodes, they would be a second version of the rules.
+## How a file becomes nodes (s-qd9fprmeg8pe6n6)
 
-## 2. Import verbatim
+- A heading that has a requirement or another heading under it becomes a section. The section's text is whatever
+  the file holds under the heading before the first requirement or heading under it.
+- A heading that has neither a requirement nor another heading under it becomes a rule, with that heading
+  as its title and everything that the file holds under it as its text.
+- Each requirement, numbered or otherwise identified, becomes a rule. The paragraphs, tables and code
+  blocks that continue it become part of the rule's text.
+- A reason that the file gives for a requirement, such as a paragraph headed "Rationale", becomes the rule's
+  reason.
+- Each definition of a word, such as an entry in a glossary, becomes a term in the contracts section.
+- Every word stays as it is in the file, and nothing is dropped, merged or reordered, except that each
+  definition of a word goes to the contracts section.
+- Every new node is a draft.
 
-Read each document the owner agreed, whole. Then write it into nodes, one part of the specification per file as the
-appendix of the tools lays them out — a domain under `specs/<domain>/` opening with its header,
-what the domains share under `specs/contracts/`:
+Where the schema of the specification or `sheriff validate` refuses a node brought in from a file, change
+that node only as far as the refusal requires: add a title or a link, change the title of a section, or move the
+node. List each change so that it can be reviewed with the owner in step 8.
 
-- a heading becomes a section, its preamble the section's text;
-- a numbered requirement becomes a rule, its continuation paragraphs, tables and code blocks part
-  of its text; a reason the document gives for it becomes its `reason`;
-- every word stays as the document has it, and nothing is dropped, merged or reordered;
-- every status is `""`, and no node gets a sid or a location by hand.
+## Code and tests
 
-Run `sheriff reindex`: it gives every node its sid and its location.
+Where some of the system's code, other than technical code (s-2jcmb9xe9d64t2t), implements no rule, show that code to the
+owner, who decides whether a rule is missing or the code should be removed.
 
-## 3. Move every citation onto a sid
-
-Wherever a document cited another place by its number or its heading, cite the node by its sid,
-`§<sid>`, and give the node the link: `cites`, or the type that says how the two bear on each other.
-Do the same in the code, the tests and the other documents. `sheriff validate` and
-`sheriff citations` find what is left.
-
-## 4. Go over it with the owner
-
-By the skill `spec-review`, one node at a time, one part at a time. This is where the wording is
-brought to the guidelines' section on how a rule is written, a rule too broad is split, a rule that
-states the obvious goes — each change shown, each node approved by one of its owners.
-
-## 5. Bind the code and the tests
-
-Once a part's rules are approved, `sheriff binding` shows what its code and tests lack: a SpecTag
-on every symbol, naming the node it implements or saying it implements none and why; the SpecTag of
-the node each test is written from, opening its name or in its mark; the lists of code and tests in the nodes' metadata. Code that implements no rule at all is
-a question for the owner — a rule is missing, or the code should go — never a SpecTag chosen because
-it is near.
-
-Once every symbol in the system's code and every test carries a SpecTag, the specification is ready
-to be approved. One of its owners approves it with the skill `spec-settings`, which runs
-`sheriff settings status approved`. While the specification is a draft, no commit is refused because
-a symbol or a test that it does not change carries no SpecTag.
+Once SpecTags bind all of the system's code, its tests included, tell the owner that the specification
+can be approved with the skill `spec-settings`.

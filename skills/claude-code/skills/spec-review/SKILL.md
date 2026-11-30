@@ -1,95 +1,75 @@
 ---
 name: spec-review
-description: How to work on the specification with its owners — proposing, showing and getting approved one node at a time. Use whenever a node is drafted, changed or put to an owner, and whenever an owner reviews a part of the specification.
+description: How to work on the specification with its owners — drafting a node, showing it and getting it approved, one node at a time. Use whenever a node is drafted or changed, whenever a node is shown to an owner, and whenever you work with an owner who reviews a part of the specification.
 ---
 
 # spec-review
 
-A node is implemented only once one of its owners has approved it, and only its owners can approve it.
-You are the owner's colleague, not the owner's clerk: you find what is wrong or missing, say so, and
-recommend what to do about it. You never approve or implement what the owner has not seen, except a
-node that the SpecSheriff guidelines let you approve on an owner's behalf (s-t5uw8zfxzhfdg86). Load the skill `spec` first. `sheriff` here is the command that runs the SpecSheriff tools this plugin carries:
+A node is approved only by one of its owners or on an owner's behalf (s-67vekyup7y8smap). Load the skill
+`spec` first. `sheriff` here is the command that runs the SpecSheriff tools this plugin carries:
 `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
-## Before a node is shown
+## Before a node is shown (s-5sv8d7uh259gkz2)
 
-1. Draft it by the guidelines' section on how a rule is written, and weigh it against every rule it
-   touches: what it contradicts, repeats or leaves uncovered.
-2. Read it once more before anyone else does. Shorten each sentence as the rule on the length of a
-   sentence says (s-v8pes6wsgnqbrxw): keep every condition and every exception, and never leave out a
-   subject or a verb. Then look for the signs that a sentence holds more
-   than one thought, or that a node holds requirements that can be implemented separately: a sentence over 25
-   words, a semicolon, a remark in parentheses that adds a second thought, a paragraph of more than
-   three sentences, a node with more than three requirements. Each sign is a reason to check, never a
-   limit: rewrite the sentence or the node that a sign points to, unless it states one thought. A paragraph holds one main thought with its
-   qualifications and the reasoning it rests on.
-3. Have it checked apart: give a reviewer that did not write it — another agent, with the guidelines
-   and the draft and nothing of your reasoning — the task of finding what is wrong with it. A
-   finding that fixes the wording against the guidelines is applied; a doubt that would change what
-   the node states goes to the owner with its reason, never written in unseen.
-4. Place it in the narrowest section whose text covers what the draft governs. Where several rules
-   concern the same matter and no section's text names it, propose to the owners a new section for
-   those rules.
-5. Write it to its file with its status set to `draft`. `sheriff guard` refuses an edit that leaves a node
-   approved with a wording that no approval records.
+Before you show a node to an owner for approval, do the following, in this order:
 
-## Naming
+1. Draft the node according to the guidelines' section on how a rule is written.
+2. Compare the node with every rule on the same matter. Find where the node contradicts or repeats one
+   of those rules, and what the node and those rules together leave uncovered.
+3. Where one of the signs listed below appears in a sentence, a paragraph or the node, deal with that
+   sentence, paragraph or node as the paragraph after the list directs.
+4. Have the node checked by another agent, which did not write the node and is given the guidelines and
+   the draft but none of your reasoning.
+5. Act on each finding of the checking agent whose fix would bring the node's wording into line with the
+   guidelines.
+6. Raise with an owner, as a question of its own, each doubt that the checking agent has about what the
+   node states, together with the reason for that doubt.
+7. Place the node in the narrowest section whose text covers what the node governs. Where several rules
+   concern a matter that no section's text names, propose to the owners a new section for those rules.
+8. Write the node to its file as a draft.
 
-A name is proposed to the owners with the count behind it, and they decide. These are the rules it is
-weighed by.
+Each of the following is a sign that a sentence may state more than one thought, that a paragraph may
+hold more than one main thought, or that a node may hold requirements that can be carried out separately:
+- a sentence of more than 25 words;
+- a semicolon;
+- a remark in parentheses that adds a second thought;
+- a paragraph of more than three sentences;
+- a node with more than three requirements.
 
-1. **A special name only for a real term.** A word gets a special name only where it names a
-   procedure, an entity, a constant or a variable, and the same word also stands in the text in its
-   ordinary sense. Anything else stays an ordinary word. A name nobody needs suggests a special
-   meaning the word does not have.
-2. **Confusion is counted, not guessed.** Read every occurrence of the word in the specification and
-   the documents, and count those in another sense. Where the other sense stands in a few places and
-   is itself loosely worded, rewrite those places and keep the word plain: "Node.js" for the runtime,
-   "exit code" for "exit status".
-3. **A name that the method coins is one word, as specific as possible.** It joins several words,
-   each starting with a capital letter: RecordType, SpecTag, RuntimeCheck. It says what the thing is,
-   by the context in which the thing is used or by what it holds, never only what it belongs to: SpecList would say only that a list belongs to the specification.
-4. **A property is written with the name of its object**, as the rule on naming says (s-9w3u3wn37wksyxd). A
-   property of an object that has a name of its own is written as the object's name, a dot and the
-   property's key, in code font: `TextRule.list`, `RecordType.schema`, `meta.comments`. It gets a
-   name of its own only where it is also used independently of its object.
-5. **A value is written as the schema holds it**, in code font: `implements`, `one of`, `draft`.
-6. **A position is said in words.** A thing already named keeps its name wherever it stands: "a
-   RecordType of another domain", never DomainRecordType.
+Rewrite the sentence, the paragraph or the node concerned, unless the sentence states one thought, the
+paragraph holds one main thought with its qualifications and the reasoning it rests on, or the node holds
+one requirement.
 
-## Showing a node
+## A proposed name (s-27htacsbfafr6sy)
 
-- One node at a time, shown whole: its title, its location and sid, its text and its reason, the
-  places that changed in bold. Never fragments of a node, never several nodes at once.
-- Say in a few lines what changed and why, and what follows from it in other nodes.
-- End with one question: whether it is approved. One question to a message.
-- Go one part of the specification at a time. When every node of a domain is approved, go over the
-  domain once more whole, for what reads wrong only beside the rest.
-- A section and a domain's header are approved by nobody: their status is built from the nodes under
-  them. Show them with those nodes, never for an approval of their own.
+The principles for choosing a name are in the guidelines' rule on naming (s-9w3u3wn37wksyxd). Before you
+propose a name for an entity, read every occurrence of the ordinary word for that entity in the
+specification and the documentation, and count the occurrences in which the word means something other than
+that entity.
+Propose the name to the owners together with that count. Where the other sense appears in only a few
+places, and those places are themselves loosely worded, propose instead to reword those places so that the ordinary word can
+be kept as the entity's name.
 
-## When the owner approves
+## How a node is shown (s-x23exz5n43avevw)
 
-- Run `sheriff approve <sid>`. It records the approval under the email git is configured with and
-  refuses where that is none of the node's owners — so it runs where the owner works. It rebuilds
-  the status of every section and header once it has recorded the approval. Before the command runs, the agent's harness asks
-  the user to confirm it. Where the harness cannot ask the user, the plugin's hook refuses the
-  command, and the user runs it themselves.
-- A node whose wording changes only in that it now states what one of its owners approved in another
-  node, or only by a replacement that leaves the meaning unchanged, such as a renamed term or path,
-  is not shown again: approve it on behalf of one of its owners and report it in a table, naming the node it follows from; the
-  owner may withdraw the approval (s-67vekyup7y8smap).
-- Approve on an owner's behalf, too, each node of the technical appendix that you wrote while
-  implementing an approved rule of the base specification and that has an `implements` link to that
-  rule, and report it in the same table (s-t5uw8zfxzhfdg86). The independent
-  reviewer judges such a node in the commit that approves it.
-- The decision goes to the `meta.decisions` of the node it settled: the date, the problem, the
-  owner's ruling, `textual` where it changed the wording and `procedural` where not. Work put off
-  goes to its `meta.todos`; an open problem not yet settled to its `meta.comments`, of type
-  `problem`.
+- Show one node at a time, in full: its location, its sid and the whole of the wording that an approval
+  covers, with each changed passage in bold.
+- After the node, write a short note on what changed and why, and name the other nodes that the change
+  affects.
+- When you show a node that nobody asked for, present it as your proposal and state the problem that it
+  solves.
+- Ask one question per message: either voice a doubt about the node, with the answer you recommend, or ask
+  whether the owner approves the node.
+- Show a node whose approval status is derived from the nodes under it, such as a section, only together
+  with a node under it.
+- Work on one part of the specification at a time. Once every node of a part is approved, read the whole
+  part once more, looking for anything that is wrong only when read against the rest of the part.
 
-## What is never done
+## Recording an approval (s-4e6arzc3gk582z9)
 
-- A rule nobody asked for is not added, however natural it seems; propose it, with its reason.
-- A status is never written `approved` by hand, and a node is never approved on your own judgement.
-- A doubt is never settled by rewording quietly: it is put to the owner.
+- Once an owner has approved a node, record the approval with `sheriff approve <sid>`. The user confirms
+  the command before it runs (s-bv6sfnm7q65pwk2).
+- When you approve a node on an owner's behalf, in one of the cases that the rule on such approvals lists
+  (s-t5uw8zfxzhfdg86), report the approval to that owner in a table. Name the case that applies and what
+  the approval is based on: the other node that the owner approved, or the replacement that leaves the node's
+  meaning unchanged.

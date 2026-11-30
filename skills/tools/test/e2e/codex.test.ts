@@ -109,6 +109,111 @@ test("@spec s-h343yq2mua648eg spec-settings shows the settings as sheriff settin
   }
 });
 
+/** The front matter and the body of a skill's SKILL.md in a plugin. */
+const skill = (plugin: string, name: string) => {
+  const [, description = "", ...body] = read(`${plugin}/skills/${name}/SKILL.md`).split("---");
+  return { description, body: body.join("---") };
+};
+
+test("@spec s-napfbkb4dv28vg7 spec has the agent read what sheriff guide prints before anything else and print a node with sheriff show before doing what an appendix node describes or where a node's text leaves the agent unsure, and it names spec-review and spec-adopt", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const { description, body } = skill(plugin, "spec");
+    assert.match(description, /writing or changing a node of the specification/, plugin);
+    assert.match(description, /code or a test that a SpecTag binds, or is to bind, to a node/, plugin);
+    assert.match(description, /how the project keeps and implements its specification/, plugin);
+    assert.match(body, /Run `sheriff guide` and read everything it prints before you do anything else/, plugin);
+    assert.match(body, /Before you do anything that a node in that list describes, print the node with\s+`sheriff show <sid>` and follow it/, plugin);
+    assert.match(body, /leaves you unsure what the node requires/, plugin);
+    assert.match(body, /`spec-review`/, plugin);
+    assert.match(body, /`spec-adopt`/, plugin);
+  }
+});
+
+test("@spec s-66um223fcxhhyrf spec-review's description names drafting or changing a node, showing a node to an owner and working with an owner who reviews a part of the specification, and the skill loads spec first", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const { description, body } = skill(plugin, "spec-review");
+    assert.match(description, /whenever a node is drafted or changed/, plugin);
+    assert.match(description, /whenever a node is shown to an owner/, plugin);
+    assert.match(description, /an owner who reviews a part of the specification/, plugin);
+    assert.match(body, /Load the skill\s+`spec` first/, plugin);
+  }
+});
+
+test("@spec s-5sv8d7uh259gkz2 spec-review drafts a node according to the guidelines, checks for signs that a sentence, paragraph or node states more than one thought or requirement, has another agent check the draft, raises each doubt of that agent as a question of its own, and writes the node as a draft", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const { body } = skill(plugin, "spec-review");
+    for (const phrase of [
+      /how a rule is written/,
+      /every rule on the same matter/,
+      /a sentence of more than 25 words/,
+      /a semicolon/,
+      /a remark in parentheses that adds a second thought/,
+      /a paragraph of more than three sentences/,
+      /a node with more than three requirements/,
+      /checked by another agent, which did not write the node/,
+      /none of your reasoning/,
+      /as a question of its own/,
+      /the narrowest section/,
+      /Write the node to its file as a draft/,
+    ]) assert.match(body, phrase, `${plugin}: ${phrase}`);
+  }
+});
+
+test("@spec s-27htacsbfafr6sy spec-review counts the occurrences of the ordinary word in another sense before it proposes a name, and may propose rewording them instead", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const { body } = skill(plugin, "spec-review");
+    assert.match(body, /every occurrence of the ordinary word for that entity/, plugin);
+    assert.match(body, /Propose the name to the owners together with that count/, plugin);
+    assert.match(body, /reword those places so that the ordinary word can\s+be kept/, plugin);
+    assert.match(body, /s-9w3u3wn37wksyxd/, plugin);
+  }
+});
+
+test("@spec s-x23exz5n43avevw spec-review shows one node at a time in full with its changed passages in bold, asks one question per message, and reads a part of the specification again once all of it is approved", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const { body } = skill(plugin, "spec-review");
+    assert.match(body, /Show one node at a time, in full/, plugin);
+    assert.match(body, /each changed passage in bold/, plugin);
+    assert.match(body, /name the other nodes that the change\s+affects/, plugin);
+    assert.match(body, /a node that nobody asked for, present it as your proposal/, plugin);
+    assert.match(body, /Ask one question per message/, plugin);
+    assert.match(body, /only together\s+with a node under it/, plugin);
+    assert.match(body, /read the whole\s+part once more/, plugin);
+  }
+});
+
+test("@spec s-4e6arzc3gk582z9 spec-review records an approval with sheriff approve and reports each approval given on an owner's behalf in a table, naming the case and what the approval follows from", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const { body } = skill(plugin, "spec-review");
+    assert.match(body, /record the approval with `sheriff approve <sid>`/, plugin);
+    assert.match(body, /on an owner's behalf, in one of the cases that the rule on such approvals lists\s+\(s-t5uw8zfxzhfdg86\)/, plugin);
+    assert.match(body, /in a table/, plugin);
+    assert.match(body, /Name the case that applies/, plugin);
+  }
+});
+
+test("@spec s-qd9fprmeg8pe6n6 spec-adopt lists every file of the documentation directory, turns the files that the owner chose into draft nodes word for word, changes a node only as far as a refusal requires, deletes the originals in the commit that adds the nodes, and binds the code, guided by what sheriff binding reports as missing", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const { description, body } = skill(plugin, "spec-adopt");
+    assert.match(description, /a project that already has documents or code adopts SpecSheriff/, plugin);
+    for (const phrase of [
+      /Where the repository has no `sheriff\.config\.json`, use the skill `spec-init`/,
+      /List every file in that directory, at any depth/,
+      /Point out each file that is not\s+readable as text/,
+      /s-zefk589ykh37b8u/,
+      /Run `sheriff reindex`/,
+      /delete those files in the commit that adds the nodes/,
+      /using the skill `spec-review`/,
+      /guided by what `sheriff binding` reports as missing/,
+      /A heading that has neither a requirement nor another heading under it becomes a rule/,
+      /becomes a term in the contracts section/,
+      /Every new node is a draft/,
+      /change\s+that node only as far as the refusal requires/,
+      /can be approved with the skill `spec-settings`/,
+    ]) assert.match(body, phrase, `${plugin}: ${phrase}`);
+  }
+});
+
 test("@spec s-xr5xxa9cxf2mq5u the build writes beside each plugin's release the agent whose runner its tools take", () => {
   assert.equal(read(`${PLUGIN}/tools/agent`), "claude\n");
   assert.equal(read(`${CODEX_PLUGIN}/tools/agent`), "codex\n");
