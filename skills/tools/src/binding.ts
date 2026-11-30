@@ -199,10 +199,10 @@ export async function binding(root: string): Promise<BindingFinding[]> {
 
 /** The specification as a commit holds it, the commit's parent by default, or none where there is no such commit. */
 export function parentSpecification(root: string, ref = "HEAD"): Specification | null {
-  const listed = git(root, "ls-tree", "-r", "--name-only", ref, "specs");
+  const listed = git(root, "ls-tree", "-r", "-z", "--name-only", ref, "specs");
   if (!listed.ok) return null;
   const files: SpecFile[] = [];
-  for (const path of listed.out.split("\n").filter((p) => p.endsWith(".json") && !/^specs\/_(schema|viewer)\//.test(p))) {
+  for (const path of listed.out.split("\0").filter((p) => p.endsWith(".json") && !/^specs\/_(schema|viewer)\//.test(p))) {
     const shown = git(root, "show", `${ref}:${path}`);
     try {
       if (shown.ok) files.push({ path, data: JSON.parse(shown.out) });

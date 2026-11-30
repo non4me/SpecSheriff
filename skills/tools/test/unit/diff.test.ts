@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import "../repo.ts";
-import { changes } from "../../src/diff.ts";
+import { changes, trackedFiles } from "../../src/diff.ts";
 
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
 
@@ -30,4 +30,12 @@ test("@spec s-2x58az67bm6cxq2 reads a removed line that starts with -- and an ad
   assert.equal(change!.before, undefined);
   assert.deepEqual(change!.removed, [{ line: 1, text: "-- the accounts" }]);
   assert.deepEqual(change!.added, [{ line: 1, text: "++ counted" }]);
+});
+
+test("@spec s-2x58az67bm6cxq2 reads the path of a file whose name has characters outside ASCII as the file system spells it, whether git tracks the file or not", () => {
+  const root = committed({ "übersicht.ts": "export const a = 1;\n" });
+  writeFileSync(join(root, "übersicht.ts"), "export const a = 2;\n");
+  writeFileSync(join(root, "préférences.ts"), "export const b = 1;\n");
+  assert.deepEqual(changes(root).map((c) => c.path).sort(), ["préférences.ts", "übersicht.ts"]);
+  assert.deepEqual(trackedFiles(root), ["préférences.ts", "übersicht.ts"]);
 });

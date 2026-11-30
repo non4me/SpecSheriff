@@ -7924,6 +7924,7 @@
                       "skills/tools/test/unit/binding.test.ts::@spec s-2x58az67bm6cxq2 counts as changed a test whose only change puts @spec before the bare sid it carried, since the commit adds its SpecTag",
                       "skills/tools/test/unit/binding.test.ts::@spec s-2x58az67bm6cxq2 determines what a commit removes: each symbol of a file that it deletes, with its SpecTags",
                       "skills/tools/test/unit/diff.test.ts::@spec s-2x58az67bm6cxq2 reads a removed line that starts with -- and an added line that starts with ++ as lines of the file, not as the names of files",
+                      "skills/tools/test/unit/diff.test.ts::@spec s-2x58az67bm6cxq2 reads the path of a file whose name has characters outside ASCII as the file system spells it, whether git tracks the file or not",
                       "skills/tools/test/unit/versions.test.ts::@spec s-2x58az67bm6cxq2 counts a symbol whose lines the commit deletes as changed, one it deletes whole as removed, and one it writes as added",
                       "skills/tools/test/unit/versions.test.ts::@spec s-2x58az67bm6cxq2 counts as unchanged a SpecTag whose comment is reformatted around it, and as changed a symbol whose SpecTag's text changes",
                       "skills/tools/test/unit/versions.test.ts::@spec s-2x58az67bm6cxq2 treats the code outside every symbol, imports aside, as one more symbol, named by its file alone"

@@ -274,10 +274,10 @@ function projectChecks(root: string, config: Config, spec: Specification, strict
 function snapshot(root: string): Map<string, string> | null {
   const listed = (...args: string[]) => {
     const run = gitIn(root, ...args);
-    return run.ok ? run.out.split("\n").filter(Boolean) : null;
+    return run.ok ? run.out.split("\0").filter(Boolean) : null;
   };
-  const untracked = listed("ls-files", "-o", "--exclude-standard")?.filter((p) => !p.endsWith("/")) ?? null;
-  const changed = listed("diff", "--name-only", "--relative");
+  const untracked = listed("ls-files", "-z", "-o", "--exclude-standard")?.filter((p) => !p.endsWith("/")) ?? null;
+  const changed = listed("diff", "-z", "--name-only", "--relative");
   if (!untracked || !changed) return null;
   const content = (p: string) => (existsSync(join(root, p)) ? createHash("sha1").update(readFileSync(join(root, p))).digest("hex") : "");
   return new Map([...new Set([...untracked, ...changed])].map((p) => [p, content(p)]));

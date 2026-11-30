@@ -17,7 +17,7 @@ own_listed() {
 
 # Each file of the working tree that git lists as changed, removed or untracked and does not ignore, with a hash of its content.
 own_snapshot() {
-  (cd "$root" && git ls-files -m -d -o --exclude-standard | LC_ALL=C sort -u | while IFS= read -r f; do
+  (cd "$root" && git -c core.quotePath=false ls-files -m -d -o --exclude-standard | LC_ALL=C sort -u | while IFS= read -r f; do
     if [ -f "$f" ]; then printf '%s %s\n' "$(git hash-object -- "$f")" "$f"; else printf 'removed %s\n' "$f"; fi
   done)
 }

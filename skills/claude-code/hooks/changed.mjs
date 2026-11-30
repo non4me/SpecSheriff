@@ -51,7 +51,7 @@ if (process.argv[2] === "snapshot") {
     for (const p of new Set([...Object.keys(now.files), ...Object.keys(was.files)])) if (now.files[p] !== was.files[p]) changed.add(p);
     if (now.head !== was.head) {
       try {
-        for (const p of git("diff", "--name-only", was.head, now.head).split("\n").filter(Boolean)) changed.add(p);
+        for (const p of git("diff", "-z", "--name-only", was.head, now.head).split("\0").filter(Boolean)) changed.add(p);
       } catch {
         changed.add("specs/");
       }
