@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { file, loc, node, OWNER, repo, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
@@ -443,6 +444,26 @@ test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit runs the checks onl
   assert.equal(unchanged.stderr, "");
   put(root, "src/open.ts", OPEN + "export function close() { return 1; }\n");
   assert.equal(afterEdit().status, 2);
+});
+
+test("@spec s-zefk589ykh37b8u the SpecSheriff tools that a hook runs in its copy of what is staged recognise the copy as the repository where the guidelines are written, also where the temporary folder is reached through a symbolic link", () => {
+  const root = mkdtempSync(join(tmpdir(), "sheriff-guidelines-"));
+  git(root, "init", "-q");
+  writeFileSync(join(root, "a.txt"), "a\n");
+  git(root, "add", "-A");
+  git(root, "-c", "user.email=owner@example.org", "-c", "user.name=Owner", "commit", "-qm", "first");
+  const real = mkdtempSync(join(tmpdir(), "sheriff-real-tmp-"));
+  const linked = `${real}-linked`;
+  try {
+    symlinkSync(real, linked, "dir");
+  } catch {
+    return; // a machine that does not let a test create a symbolic link
+  }
+  const recognised = `node -e "import(process.argv[1]).then((m) => console.log(m.writesGuidelines(process.cwd())))" "${pathToFileURL(join(PLUGIN, "tools", "dist", "spec-files.js")).href}"`;
+  const run = spawnSync("sh", ["-c", `. "${PLUGIN}/tools/hooks/staged.sh" && cd "$GIT_WORK_TREE" && ${recognised}`], {
+    cwd: root, encoding: "utf8", env: { ...process.env, TMPDIR: linked, SPECSHERIFF_GUIDELINES_REPO: root },
+  });
+  assert.equal(run.stdout.trim(), "true", run.stderr);
 });
 
 test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit reports a failure of sheriff markdown and of sheriff map to the agent, and runs the checks after them", () => {

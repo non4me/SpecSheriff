@@ -299,6 +299,7 @@
           "reason": "The SpecSheriff tools find every file without a setting that says where it is kept, whatever the project and wherever the plugin is installed. A person or an agent who knows where a file is kept in one project finds it in any other. The SpecSheriff tools recognize the repository where the SpecSheriff guidelines are written by an environment variable, so that the settings of every project contain nothing that only that repository needs. The variable holds the path to that repository's root, so that no other repository on the same machine is recognized as that repository.",
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-zefk589ykh37b8u the SpecSheriff tools that a hook runs in its copy of what is staged recognise the copy as the repository where the guidelines are written, also where the temporary folder is reached through a symbolic link",
               "skills/tools/test/unit/config.test.ts::@spec s-zefk589ykh37b8u accepts the setting writesSpecSheriffGuidelines that an earlier release wrote, and ignores it",
               "skills/tools/test/unit/config.test.ts::@spec s-zefk589ykh37b8u reads each of the project's own checks and generators: the rule listing it, its name there, its command and the globs of its code and tests",
               "skills/tools/test/unit/config.test.ts::@spec s-zefk589ykh37b8u reads the code for tags, the tests for sids, and a file neither names for neither",

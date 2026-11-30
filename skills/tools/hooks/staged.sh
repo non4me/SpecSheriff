@@ -5,7 +5,9 @@ case "${GIT_INDEX_FILE:-}" in
   "" | /* | [A-Za-z]:*) ;;
   *) GIT_INDEX_FILE="$root/$GIT_INDEX_FILE"; export GIT_INDEX_FILE ;;
 esac
-staged=$(mktemp -d) || exit 1
+# The copy's physical path. The SpecSheriff tools compare their working directory with SPECSHERIFF_GUIDELINES_REPO, set below.
+# A path through a symbolic link, such as that of a temporary folder on macOS, would not match it.
+staged=$(mktemp -d) && staged=$(cd "$staged" && pwd -P) || exit 1
 trap 'rm -rf "$staged"' EXIT
 git checkout-index -a --prefix="$staged/" || exit 1
 # The repository where the SpecSheriff guidelines are written is recognized by the path to its root in

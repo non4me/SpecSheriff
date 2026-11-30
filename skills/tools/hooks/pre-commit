@@ -16,7 +16,7 @@ own_rewriting "$@" || failed=1
 # git's own environment, which the project's own tools run in, kept before the checks point git at a copy of what is staged.
 git_dir=${GIT_DIR-} work_tree=${GIT_WORK_TREE-} marked=${SPECSHERIFF_GUIDELINES_REPO-}
 . "$(dirname "$0")/staged.sh"
-second=$(mktemp -d) || exit 1
+second=$(mktemp -d) && second=$(cd "$second" && pwd -P) || exit 1
 trap 'rm -rf "$staged" "$second" "$own_input"' EXIT
 git checkout-index -a --prefix="$second/" || exit 1
 written=$(cd "$second" && { [ "${SPECSHERIFF_GUIDELINES_REPO-}" = "$staged" ] && SPECSHERIFF_GUIDELINES_REPO="$second"; sheriff types; })
