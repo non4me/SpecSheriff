@@ -10,7 +10,7 @@
 // they run is not treated as checked; `changed.mjs note` then records that state, or the current one where none was saved,
 // in the clone's git directory.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, posix } from "node:path";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
@@ -25,9 +25,18 @@ function present() {
   } catch {}
   const paths = git("status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
     .split("\0").filter(Boolean).map((line) => line.slice(3));
-  const there = paths.filter((p) => existsSync(p));
-  const hashes = there.length ? execFileSync("git", ["hash-object", "--stdin-paths"], { input: there.join("\n"), encoding: "utf8" }).trim().split("\n") : [];
-  const files = Object.fromEntries(paths.map((p) => [p, there.includes(p) ? hashes[there.indexOf(p)] : "gone"]));
+  // Git lists a submodule, or a git repository nested in the working tree, as one folder. Git cannot hash a folder, so the
+  // script records it as a folder.
+  const folder = (p) => {
+    try {
+      return lstatSync(p).isDirectory();
+    } catch {
+      return false;
+    }
+  };
+  const there = paths.filter((p) => existsSync(p) && !folder(p));
+  const hashes = there.length ? execFileSync("git", ["hash-object", "--stdin-paths"], { input: there.join("\n"), encoding: "utf8", maxBuffer: 1 << 28 }).trim().split("\n") : [];
+  const files = Object.fromEntries(paths.map((p) => [p, there.includes(p) ? hashes[there.indexOf(p)] : folder(p) ? "folder" : "gone"]));
   return { head, files };
 }
 

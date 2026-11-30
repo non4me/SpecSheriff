@@ -446,6 +446,20 @@ test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit runs the checks onl
   assert.equal(afterEdit().status, 2);
 });
 
+test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit records what it checked where the working tree holds a git repository of its own that git does not track", () => {
+  const root = hooked();
+  // A repository nested in the working tree, which git lists as one untracked folder.
+  mkdirSync(join(root, "nested"));
+  git(join(root, "nested"), "init", "-q");
+  writeFileSync(join(root, "nested", "notes.txt"), "notes\n");
+  const afterEdit = () => pluginHook("after-edit.sh", machine, root);
+  put(root, "src/open.ts", OPEN + "export function close() {}\n");
+  assert.equal(afterEdit().status, 2);
+  const unchanged = afterEdit();
+  assert.equal(unchanged.status, 0, unchanged.stderr);
+  assert.equal(unchanged.stderr, "");
+});
+
 test("@spec s-zefk589ykh37b8u the SpecSheriff tools that a hook runs in its copy of what is staged recognise the copy as the repository where the guidelines are written, including where the temporary folder is reached through a symbolic link", () => {
   const root = mkdtempSync(join(tmpdir(), "sheriff-guidelines-"));
   git(root, "init", "-q");
