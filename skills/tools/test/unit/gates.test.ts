@@ -189,7 +189,7 @@ test("@spec s-st6td4mua9uqt9z reads the tests as the edit would leave the workin
   assert.match((await guard(root, edit(join(root, "src", "open.ts"), "return amount;", "return amount * 2;"))) ?? "", /no test carries/);
 });
 
-test("@spec s-st6td4mua9uqt9z builds the edited file with CRLF line endings as Claude Code's Edit leaves it, matching the text to replace with the line endings read as LF", async () => {
+test("@spec s-st6td4mua9uqt9z builds the edited file with CRLF line endings as Claude Code's Edit leaves it, matching the text to replace against the file's content with its line endings read as LF", async () => {
   const root = codeProject();
   // The file's first symbol is bound to a rule that no test names, and the edit leaves that symbol as it was.
   put(root, "src/draft.ts", `/** @spec ${sid("states")} */\r\nexport const kept = 1;\r\n\r\n/** @spec ${sid("draft")} */\r\nexport function drafted() {\r\n  return 1;\r\n}\r\n`);
