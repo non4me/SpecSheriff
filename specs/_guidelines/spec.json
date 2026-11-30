@@ -12736,6 +12736,9 @@
                     "ruling": "The owner answered \"but I have already made decisions on these questions\": the proposal only carries out the owner's choice of option A in the first question of group 8 (2026-11-25), so it is agreed to on the owner's behalf.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/hooks.test.ts::@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they decide whether the tests run"
                 ]
               }
             },

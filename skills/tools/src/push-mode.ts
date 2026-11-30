@@ -11,7 +11,8 @@ import type { SpecNode } from "./spec-files.ts";
  * - the project's own guidelines, as of that commit, name a push as the moment at which the tests run.
  * Where at least one commit meets both, the script prints each such commit on a line that starts with the word `run`, and exits
  * with status 0. The pre-push hook then compares the working tree with only those commits (s-8a5eyy5n5hnsgrs). Otherwise the script
- * prints, for each ref, the conditions that its commit does not meet, and exits with status 1.
+ * prints, for each ref, the conditions that its commit does not meet, and exits with status 3. Any other status means that the
+ * script failed before it decided.
  */
 const root = process.cwd();
 const show = (commit: string, path: string): string | null => {
@@ -85,4 +86,4 @@ for (let i = 0; i + 1 < args.length; i += 2) {
   else reasons.push(`${ref}: ${why.join(", and ")}`);
 }
 for (const line of meeting.length ? [...new Set(meeting)].map((c) => `run ${c}`) : reasons) process.stdout.write(`${line}\n`);
-process.exit(meeting.length ? 0 : 1);
+process.exit(meeting.length ? 0 : 3);

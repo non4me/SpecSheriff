@@ -278,6 +278,18 @@ test("@spec s-8a5eyy5n5hnsgrs the pre-push hook compares the working tree only w
   assert.equal(deleted.status, 0, deleted.stderr);
 });
 
+test("@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they decide whether the tests run", () => {
+  const root = pushing();
+  // A commit made without the hooks, whose project.json stores its nodes in an object instead of a list.
+  const path = join(root, "specs", "_guidelines", "project.json");
+  writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, "utf8")), nodes: { broken: true } }, null, 2) + "\n");
+  git(root, "add", "-A");
+  assert.equal(git(root, "commit", "-qm", "Broken", "--no-verify").status, 0);
+  const pushed = git(root, "push", "-q", "origin", "HEAD");
+  assert.notEqual(pushed.status, 0, pushed.stderr);
+  assert.match(pushed.stderr, /could not decide whether the tests run/);
+});
+
 test("@spec s-b6qdtghnyha3fhk the pre-push hook runs no test where the ref's commit leaves the specification a draft, compares nothing with the working tree, and names the reason for the ref", () => {
   const root = pushing(false);
   testCommand(root, 'node -e "process.exit(1)"');
