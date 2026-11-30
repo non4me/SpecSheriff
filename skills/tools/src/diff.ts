@@ -51,13 +51,20 @@ export function changes(root: string): FileChange[] {
   let current: FileChange | null = null;
   let oldAt = 0;
   let newAt = 0;
+  // Whether the lines read so far for the current file include its first hunk. A line of a hunk that starts with `--- ` or
+  // `+++ `, such as a removed line `-- note`, is a line of the file and not one of its headers.
+  let inHunk = false;
   for (const raw of git(root, "diff", base(root), "-U0", "-M", "--no-color", "--no-ext-diff").out.split("\n")) {
     if (raw.startsWith("diff --git ")) {
       const m = / b\/(.*)$/.exec(raw);
       current = { path: m ? m[1]! : "", added: [], removed: [] };
       out.push(current);
+      inHunk = false;
     } else if (!current) continue;
-    else if (raw.startsWith("rename from ")) current.before = raw.slice("rename from ".length);
+    else if (inHunk && (raw.startsWith("-") || raw.startsWith("+"))) {
+      if (raw.startsWith("-")) current.removed.push({ line: oldAt++, text: raw.slice(1) });
+      else current.added.push({ line: newAt++, text: raw.slice(1) });
+    } else if (raw.startsWith("rename from ")) current.before = raw.slice("rename from ".length);
     else if (raw.startsWith("+++ ")) current.path = raw === "+++ /dev/null" ? current.path : raw.slice(6);
     else if (raw.startsWith("--- ")) {
       if (raw !== "--- /dev/null" && !current.before && raw.slice(6) !== current.path) current.before = raw.slice(6);
@@ -65,8 +72,8 @@ export function changes(root: string): FileChange[] {
       const m = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(raw)!;
       oldAt = Number(m[1]);
       newAt = Number(m[2]);
-    } else if (raw.startsWith("-")) current.removed.push({ line: oldAt++, text: raw.slice(1) });
-    else if (raw.startsWith("+")) current.added.push({ line: newAt++, text: raw.slice(1) });
+      inHunk = true;
+    }
   }
   for (const path of listedFiles(git(root, "ls-files", "--others", "--exclude-standard").out)) {
     const lines = readFileSync(join(root, path), "utf8").split("\n");
