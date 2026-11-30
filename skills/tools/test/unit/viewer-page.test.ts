@@ -126,3 +126,10 @@ test("@spec s-4s3aru64yudz4kh renders a node's Markdown as formatted text, with 
   assert.ok(html.includes(`>§${other}</span>`), html);
   assert.ok(html.includes(`title="x/1 the other"`), html);
 });
+
+test("@spec s-9e5cqpw3fpqs3qa HTML-escapes each value that the web page writes into an attribute", () => {
+  const page = readFileSync(PAGE, "utf8");
+  const unescaped = [...page.matchAll(/="\$\{(?!esc\()([^}]*)\}"/g)].map((m) => m[1]);
+  // The only value written without a call to esc is a sid extracted from text that the page has already escaped.
+  assert.deepEqual(unescaped, ["sid"]);
+});

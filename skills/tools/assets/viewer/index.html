@@ -808,7 +808,7 @@ function partPanel(name) {
   if (!p) return "";
   let h = `<h2>${esc(p.name)}</h2><span class="note">approved ${p.approved} of ${p.all}</span><h3>Files</h3>`;
   h += p.files.map((f) => `<div class="row">${esc(f)}</div>`).join("");
-  h += `<h3>At the top</h3>` + topsOf(p).map((s) => `<div class="row"><span class="go" data-sid="${s}">${esc(tailOf(nodes[s]))} ${esc(plain(nodes[s].title))}</span></div>`).join("");
+  h += `<h3>At the top</h3>` + topsOf(p).map((s) => `<div class="row"><span class="go" data-sid="${esc(s)}">${esc(tailOf(nodes[s]))} ${esc(plain(nodes[s].title))}</span></div>`).join("");
   return h;
 }
 let panelHtml = null;
