@@ -14,7 +14,7 @@ import { BINDINGS, parseBindings } from "./bindings.ts";
 
 /** The keys of `sheriff.config.json` whose lists record the settings that only an owner of the specification changes (s-d3nkw9b6mn98vuw). */
 const OWNER_LISTS = ["approvalStatus", "strict", "extensions"];
-import { loadSpecification, specificationOf, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
+import { loadSpecification, nodesOf, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
 interface Edit {
   old_string: string;
@@ -110,6 +110,9 @@ function spelled(root: string, path: string): string {
 /** Whether a path names one of the approvals files that releases before 0.8.0 used to write. Where the file system ignores letter case, so does this check. */
 const isJournal = (path: string) => [APPROVALS, CONFIRMATIONS].some((j) => (IGNORES_CASE ? j.toLowerCase() === path.toLowerCase() : j === path));
 
+/** How a refusal names a node: by its sid and location, or by its title if the reindex has not yet given it a sid. */
+const named = (node: SpecNode) => (node.sid ? `${node.sid} (${node.location})` : `the node "${node.title}", which has no sid yet`);
+
 /** Whether two approvals are the same: the same fingerprint, the same approver and the same withdrawal, if any. */
 const sameApproval = (a?: Approval, b?: Approval) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
@@ -119,15 +122,15 @@ const sameApproval = (a?: Approval, b?: Approval) => JSON.stringify(a ?? null) =
  * tree held it before the edit or, where the working tree did not hold it, as the last commit holds it. An entry of the archive that the edit
  * adds or changes is compared with the node that the entry archives, that is, the node with the entry's location, kind and wording (s-j4webte36gkraju).
  */
-function approvalEdits(root: string, spec: Specification, edited: Map<string, unknown>, after: Specification, written: SpecFile[]): string[] {
+function approvalEdits(root: string, spec: Specification, edited: Map<string, unknown>, written: SpecFile[]): string[] {
   let last: Specification | null | undefined;
   const committed = () => (last === undefined ? (last = parentSpecification(root)) : last);
   const reasons: string[] = [];
   const refusal = "the edit changes its approval, which only sheriff approve records, together with each withdrawal of an approval";
-  for (const [sid, { node, file }] of after.nodes) {
-    if (!edited.has(file.path) || file.taken) continue;
-    const before = spec.nodes.get(sid) ?? committed()?.nodes.get(sid);
-    if (!sameApproval(node.approval, before?.node.approval)) reasons.push(`${file.path}: ${sid} (${node.location}): ${refusal}`);
+  for (const { node, file } of written.filter((f) => !isArchive(f.path)).flatMap(nodesOf)) {
+    // A node without a sid matches no node before the edit.
+    const before = node.sid ? (spec.nodes.get(node.sid) ?? committed()?.nodes.get(node.sid)) : undefined;
+    if (!sameApproval(node.approval, before?.node.approval)) reasons.push(`${file.path}: ${named(node)}: ${refusal}`);
   }
   const key = (n: SpecNode) => `${n.location}\u0000${n.kind}\u0000${fingerprint(n)}`;
   const entry = (n: SpecNode) => `${key(n)}\u0000${JSON.stringify(n.approval ?? null)}`;
@@ -195,16 +198,16 @@ async function judge(root: string, files: EditedFile[]): Promise<string | null> 
     const was = new Map<string, Located>();
     for (const [sid, at] of spec.nodes) if (edited.has(at.file.path)) was.set(sid, at);
     const written = [...edited].flatMap(([path, data]) => (data ? [{ path, data }] : []));
-    const after = specificationOf([...spec.files.filter((f) => !edited.has(f.path)), ...spec.archive.filter((f) => !edited.has(f.path)), ...written]);
-    for (const [sid, { node, file, cell }] of after.nodes) {
+    // The guard judges each node of the written files, not each sid. A node without a sid and a node with another node's sid are thus judged too.
+    for (const { node, file, cell } of written.filter((f) => !isArchive(f.path)).flatMap(nodesOf)) {
       if (node.status !== "approved" || isContainer(node.kind) || !judgedHere(file.path, writesGuidelines(root))) continue;
       if (inForce(node, fingerprint(node, cell))) continue;
-      const old = was.get(sid);
+      const old = node.sid ? was.get(node.sid) : undefined;
       // A node the edit leaves as it was is the reindex's to make a draft, not this edit's fault.
-      const touched = edited.has(file.path) && (!old || old.node.status !== "approved" || fingerprint(old.node, old.cell) !== fingerprint(node, cell));
-      if (touched) reasons.push(`${file.path}: ${sid} (${node.location}) would stand approved over a wording for which no approval is in force: leave it a draft for one of its owners to approve`);
+      const touched = !old || old.node.status !== "approved" || fingerprint(old.node, old.cell) !== fingerprint(node, cell);
+      if (touched) reasons.push(`${file.path}: ${named(node)} would stand approved over a wording for which no approval is in force: leave it a draft for one of its owners to approve`);
     }
-    reasons.push(...approvalEdits(root, spec, edited, after, written));
+    reasons.push(...approvalEdits(root, spec, edited, written));
   }
 
   const code = files.filter((f) => readsAs(config, f.path) === "code");

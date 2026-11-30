@@ -100,6 +100,21 @@ export function specPaths(root: string): string[] {
   return jsonFiles(root, "specs").sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
+/**
+ * Every node of a file, each listed before its children and the nodes in its cells. The list includes a node without a sid and
+ * a node whose sid another node also has.
+ */
+export function nodesOf(file: SpecFile): Located[] {
+  const out: Located[] = [];
+  const walk = (node: SpecNode, parent: SpecNode | null, cell?: CellPlace) => {
+    out.push(cell ? { node, file, parent, cell } : { node, file, parent });
+    for (const child of node.children ?? []) walk(child, node);
+    for (const at of cellNodes(node)) walk(at.node, node, at.cell);
+  };
+  for (const node of file.data.nodes ?? []) walk(node, null);
+  return out;
+}
+
 /** The specification the files make, the archive's set apart. */
 export function specificationOf(files: SpecFile[]): Specification {
   const spec: Specification = { files: [], archive: [], nodes: new Map() };
@@ -109,12 +124,7 @@ export function specificationOf(files: SpecFile[]): Specification {
       continue;
     }
     spec.files.push(file);
-    const walk = (node: SpecNode, parent: SpecNode | null, cell?: CellPlace) => {
-      spec.nodes.set(node.sid, cell ? { node, file, parent, cell } : { node, file, parent });
-      for (const child of node.children ?? []) walk(child, node);
-      for (const at of cellNodes(node)) walk(at.node, node, at.cell);
-    };
-    for (const node of file.data.nodes ?? []) walk(node, null);
+    for (const at of nodesOf(file)) spec.nodes.set(at.node.sid, at);
   }
   return spec;
 }

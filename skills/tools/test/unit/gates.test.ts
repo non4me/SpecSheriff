@@ -12,6 +12,7 @@ import { loadConfig } from "../../src/config.ts";
 import { writeTypes } from "../../src/types.ts";
 import { file, node, NONE, OWNER, sid } from "../fixture.ts";
 import { approve } from "../../src/approvals.ts";
+import { fingerprint } from "../../src/model.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
 import { approveSpecification, codeProject, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, typedProject, withGenerator } from "../code-project.ts";
 
@@ -230,6 +231,22 @@ test("@spec s-st6td4mua9uqt9z refuses an edit that changes the approval of a nod
   assert.match(refused ?? "", new RegExp(`specs/contracts/c\\.json: ${sid("open")} \\(contracts/1\\.1\\): .*approval.*sheriff approve`));
   const forged = readFileSync(path, "utf8").replace(/("title": "draft",\n(\s+)"status": "draft",)/, `$1\n$2"approval": { "fingerprint": "${"0".repeat(64)}", "by": "${OWNER}" },`);
   assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: forged } })) ?? "", new RegExp(`${sid("draft")}.*sheriff approve`));
+});
+
+test("@spec s-st6td4mua9uqt9z judges every node that an edit leaves in a file, a node without a sid and a node with another node's sid included", async () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "c.json");
+  const write = (data: unknown) => guard(root, { tool_name: "Write", tool_input: { file_path: path, content: JSON.stringify(data, null, 2) + "\n" } });
+  const forged = (n: any) => ({ ...n, status: "approved", approval: { fingerprint: fingerprint(n), by: OWNER } });
+  // Two nodes without a sid: the first approved with an approval that the edit forges, the second a draft after it.
+  const sidless = JSON.parse(readFileSync(path, "utf8"));
+  sidless.nodes[0].children.push(forged({ kind: "TextRule", title: "forged", text: "What nobody approved." }), { kind: "TextRule", title: "plain", status: "draft", text: "A draft." });
+  assert.match((await write(sidless)) ?? "", /forged.*sheriff approve/);
+  // A reworded copy of an approved node, with the node's sid and an approval forged for the new wording, before the node itself.
+  const copied = JSON.parse(readFileSync(path, "utf8"));
+  const { sid: _, ...open } = nodeIn(copied, "open");
+  copied.nodes[0].children.unshift({ sid: sid("open"), ...forged({ ...open, text: "What open requires, reworded." }) });
+  assert.match((await write(copied)) ?? "", new RegExp(`${sid("open")}.*sheriff approve`));
 });
 
 test("@spec s-st6td4mua9uqt9z lets an edit move an approved node or archive it, matching the node as the last commit holds it where the working tree no longer does", async () => {
