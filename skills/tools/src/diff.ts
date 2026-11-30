@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export interface Line {
@@ -18,8 +18,8 @@ export interface FileChange {
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 
 /**
- * Runs git in the repository. By default, git writes a path with characters outside ASCII in double quotes, with octal
- * escapes. Here it writes such a path as the file system spells it.
+ * Runs git in the repository. By default, git writes a path with non-ASCII characters in double quotes, with octal
+ * escapes. Here it writes such a path as the file system stores it.
  */
 export function git(root: string, ...args: string[]): { ok: boolean; out: string } {
   const run = spawnSync("git", ["-c", "core.quotePath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
@@ -27,8 +27,8 @@ export function git(root: string, ...args: string[]): { ok: boolean; out: string
 }
 
 /**
- * A path as git writes it in the header of a diff. Git puts a path that has a double quote, a backslash or a control
- * character in double quotes, with C escapes, which this function undoes.
+ * A path as git writes it in the header of a diff. Git puts a path that contains a double-quote character, a backslash or a
+ * control character in double quotes, with C-style escapes, which this function undoes.
  */
 function unquoted(path: string): string {
   if (!path.startsWith('"') || !path.endsWith('"')) return path;
@@ -103,7 +103,16 @@ export function changes(root: string): FileChange[] {
     }
   }
   for (const path of listedFiles(git(root, "ls-files", "-z", "--others", "--exclude-standard").out)) {
-    const lines = readFileSync(join(root, path), "utf8").split("\n");
+    // Only a regular file is read. Git stores a symbolic link as the path of its target, not as the content of its target.
+    // This code skips a file removed after git listed it, and a file that cannot be read.
+    let text: string;
+    try {
+      if (!lstatSync(join(root, path)).isFile()) continue;
+      text = readFileSync(join(root, path), "utf8");
+    } catch {
+      continue;
+    }
+    const lines = text.split("\n");
     if (lines.at(-1) === "") lines.pop();
     out.push({ path, added: lines.map((text, i) => ({ line: i + 1, text })), removed: [] });
   }

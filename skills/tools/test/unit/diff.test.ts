@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -9,7 +9,7 @@ import { changes, trackedFiles } from "../../src/diff.ts";
 
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
 
-/** A repository whose one commit contains the given files. */
+/** A repository with a single commit that contains the given files. */
 function committed(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), "sheriff-diff-"));
   git(root, "init", "-q");
@@ -32,7 +32,28 @@ test("@spec s-2x58az67bm6cxq2 reads a removed line that starts with -- and an ad
   assert.deepEqual(change!.added, [{ line: 1, text: "++ counted" }]);
 });
 
-test("@spec s-2x58az67bm6cxq2 reads the path of a file whose name has characters outside ASCII as the file system spells it, whether git tracks the file or not", () => {
+/** Whether this machine lets a test create symbolic links, which Windows allows only in developer mode or to an administrator. */
+function canLink(): boolean {
+  const dir = mkdtempSync(join(tmpdir(), "sheriff-link-"));
+  try {
+    symlinkSync("missing", join(dir, "link"), "file");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+test("@spec s-2x58az67bm6cxq2 reads, of the files that git does not track, only the regular ones: a symbolic link to a directory, or a dangling one, is not read", { skip: !canLink() }, () => {
+  const root = committed({ "a.ts": "export const a = 1;\n" });
+  mkdirSync(join(root, "shared"));
+  writeFileSync(join(root, "shared", "c.ts"), "export const c = 1;\n");
+  symlinkSync("shared", join(root, "linked"), "dir");
+  symlinkSync("missing.ts", join(root, "dangling"), "file");
+  writeFileSync(join(root, "b.ts"), "export const b = 1;\n");
+  assert.deepEqual(changes(root).map((c) => c.path).sort(), ["b.ts", "shared/c.ts"]);
+});
+
+test("@spec s-2x58az67bm6cxq2 reads the path of a file whose name contains non-ASCII characters as the file system stores it, whether git tracks the file or not", () => {
   const root = committed({ "übersicht.ts": "export const a = 1;\n" });
   writeFileSync(join(root, "übersicht.ts"), "export const a = 2;\n");
   writeFileSync(join(root, "préférences.ts"), "export const b = 1;\n");
