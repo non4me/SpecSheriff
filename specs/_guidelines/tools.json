@@ -3339,7 +3339,7 @@
               {
                 "date": "2026-11-30",
                 "by": "the agent, from the review of the rule on escaping (s-9e5cqpw3fpqs3qa)",
-                "text": "No rule describes the panel that the web page shows for an opened box: the part's files and the nodes at its top. Describe that panel in a rule, or remove it from the web page (s-2jcmb9xe9d64t2t)."
+                "text": "No rule describes the panel that the web page shows for an open box: the part's files and the top-level nodes of the part. Describe that panel in a rule, or remove it from the web page (s-2jcmb9xe9d64t2t)."
               }
             ]
           }
@@ -3469,7 +3469,7 @@
             "decisions": [
               {
                 "date": "2026-11-30",
-                "problem": "A review of the code of the SpecSheriff tools, run in the cloud, found that the viewer's web page wrote the sid of each top-level node of a part into an HTML attribute without escaping it, so that a sid holding a double quote and markup ran a script on the page. The code fix is one call to the page's escaping function, but the commit reviewer refused its test, since no rule said that the page escapes what it reads. A node of the appendix of the tools that implements a rule of an extension cannot be approved on the owner's behalf.",
+                "problem": "A review of the code of the SpecSheriff tools, run in the cloud, found that the viewer's web page wrote the sid of each top-level node of a part into an HTML attribute without escaping it, so that a sid containing a double quote and markup caused a script to run on the page. The code fix is one call to the page's escaping function, but the commit reviewer refused the commit because of its test: no rule said that the page escapes what it reads. A node of the appendix of the tools that implements a rule of an extension cannot be approved on the owner's behalf.",
                 "ruling": "The owner approved the new node (\"ок\"): the web page HTML-escapes any text from the files that the `sheriff view` process reads, before writing the text into its HTML.",
                 "type": "textual"
               }

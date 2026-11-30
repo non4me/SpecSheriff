@@ -644,7 +644,7 @@ test("@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when
   writeFileSync(child, `import { writeFileSync } from "node:fs";\nsetTimeout(() => writeFileSync(${JSON.stringify(marker)}, "alive"), 4000);\n`);
   const parent = join(dir, "parent.mjs");
   writeFileSync(parent, `import { spawn } from "node:child_process";\nspawn(process.execPath, [${JSON.stringify(child)}], { stdio: "ignore" });\nsetTimeout(() => {}, 60000);\n`);
-  // The process that enforces a limit of ten minutes, ended after one second, as a Ctrl-C during a commit ends it.
+  // Terminates the process that enforces a time limit of ten minutes after one second, as Ctrl-C does during a commit.
   const watchdog = spawn(process.execPath, ["-e", WATCHDOG, JSON.stringify({ program: process.execPath, args: [parent], ms: 600_000 })], { stdio: ["pipe", "ignore", "ignore"] });
   watchdog.stdin.end();
   await new Promise((done) => setTimeout(done, 1000));

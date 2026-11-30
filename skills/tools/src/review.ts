@@ -394,8 +394,8 @@ const timer = setTimeout(() => {
   process.stderr.write("\\u0000SHERIFF-LIMIT");
   process.exit(124);
 }, ms);
-// The runner's processes are a group of their own, which a signal to this process, such as a Ctrl-C during a commit, does not
-// reach. This process ends them before it exits, since nothing else would end them once the time limit has passed.
+// The runner's processes form a process group of their own, which a signal sent to this process, such as Ctrl-C during a commit,
+// does not reach. This process terminates them before it exits: once it has exited, nothing would terminate them when the time limit is reached.
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => { clearTimeout(timer); end(); process.exit(130); });
 child.on("error", (e) => { clearTimeout(timer); process.stderr.write("\\u0000SHERIFF-MISSING " + e.code); process.exit(127); });
 child.on("close", (code) => { clearTimeout(timer); process.stdout.write(out, () => process.stderr.write(err, () => process.exit(code ?? 1))); });
@@ -534,7 +534,7 @@ function readVerdict(out: string): Verdict | null {
     }
   };
   let value = parse(out) as { result?: unknown; structured_output?: unknown } | null;
-  // The Claude Code CLI, given a schema, puts the answer that conforms to it in structured_output; result may then hold free text.
+  // The Claude Code CLI, given a schema, puts the answer that conforms to the schema in `structured_output`. `result` may then hold free text.
   if (value && value.structured_output && typeof value.structured_output === "object") value = value.structured_output as { result?: unknown };
   else if (value && typeof value.result === "string") value = parse(value.result) as { result?: unknown } | null;
   const v = value as Verdict | null;
