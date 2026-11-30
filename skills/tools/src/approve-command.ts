@@ -9,7 +9,7 @@ const TOOLS = /(?:sheriff(?:\.cmd|\.ps1)?|specsheriff-tools|cli\.js)["'\s]+appro
  * Whether a shell command approves a node with `sheriff approve` (s-bv6sfnm7q65pwk2). It does so where one of its parts names the
  * SpecSheriff tools, followed by the word `approve`, unless the word after `approve` is `--withdraw`. A command such as
  * `… | xargs sheriff approve` approves nodes too, since `xargs` adds the sids only when the command runs. Its parts are the pieces
- * of its text between `;`, `&`, `|` and line breaks.
+ * of its text separated by `;`, `&`, `|` or line breaks.
  */
 export function approvesNode(command: string): boolean {
   return command.split(/[;&|\r\n]/).some((part) => [...part.matchAll(TOOLS)].some(([, word]) => word !== "--withdraw"));

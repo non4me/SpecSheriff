@@ -68,7 +68,7 @@ test("@spec s-bv6sfnm7q65pwk2 in Claude Code, the hook before a shell command as
   }
 });
 
-test("@spec s-st6td4mua9uqt9z the hook that runs before an edit refuses the edit where sheriff guard stops with an error, giving the error as the reason, in Claude Code and in Codex CLI", () => {
+test("@spec s-st6td4mua9uqt9z the hook that runs before an edit refuses the edit, giving the error as the reason, where sheriff guard stops with an error, in Claude Code and in Codex CLI", () => {
   const root = gitRepo(true);
   // A plugin whose SpecSheriff tools stop with an error before sheriff guard judges anything.
   const plugin = mkdtempSync(join(tmpdir(), "sheriff-broken-plugin-"));

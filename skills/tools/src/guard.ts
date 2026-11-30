@@ -189,7 +189,7 @@ async function judgeAll(root: string, files: EditedFile[]): Promise<string | nul
     const changed = OWNER_LISTS.filter((_, i) => was[i] !== now[i]);
     if (changed.length) return `sheriff.config.json: the edit changes ${changed.join(", ")}, which an owner of the specification changes only with sheriff settings`;
   }
-  // The edit is judged as if it did not write a file that cannot be read as it is before the edit. The agent can then repair
+  // The edit is judged as if it did not write a file that cannot be read in the state it is in before the edit. The agent can then repair
   // that file. A file that cannot be read and that the edit does not write makes the guard refuse the edit and name the file
   // (s-st6td4mua9uqt9z).
   const isSpecFile = (path: string) => path.startsWith("specs/") && path.endsWith(".json") && !path.startsWith("specs/_schema/");

@@ -212,7 +212,7 @@ test("@spec s-st6td4mua9uqt9z refuses an edit while a file of the specification 
   assert.equal(await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "README.md"), content: "Notes.\n" } }), null);
 });
 
-test("@spec s-st6td4mua9uqt9z refuses an edit while sheriff.config.json is refused, naming the file, and judges an edit to that file only by the lists that an owner changes", async () => {
+test("@spec s-st6td4mua9uqt9z refuses an edit while the SpecSheriff tools refuse sheriff.config.json, naming the file, and judges an edit to that file only by the lists that an owner changes", async () => {
   const root = codeProject();
   const path = join(root, "sheriff.config.json");
   const settings = JSON.parse(readFileSync(path, "utf8"));

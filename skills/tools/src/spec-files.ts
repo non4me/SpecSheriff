@@ -129,7 +129,7 @@ export function specificationOf(files: SpecFile[]): Specification {
   return spec;
 }
 
-/** The specification the repository's files make. It does not read the files that `skipped` names, as if the repository did not hold them. */
+/** The specification that the repository's files make up. It does not read the files that `skipped` names, as if the repository did not hold them. */
 export function loadSpecification(root: string, skipped: ReadonlySet<string> = new Set()): Specification {
   return withTaken(root, specPaths(root).filter((path) => !skipped.has(path)).map((path) => readSpecFile(root, path)));
 }

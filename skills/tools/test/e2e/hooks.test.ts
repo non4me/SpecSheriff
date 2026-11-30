@@ -446,7 +446,7 @@ test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit runs the checks onl
   assert.equal(afterEdit().status, 2);
 });
 
-test("@spec s-zefk589ykh37b8u the SpecSheriff tools that a hook runs in its copy of what is staged recognise the copy as the repository where the guidelines are written, also where the temporary folder is reached through a symbolic link", () => {
+test("@spec s-zefk589ykh37b8u the SpecSheriff tools that a hook runs in its copy of what is staged recognise the copy as the repository where the guidelines are written, including where the temporary folder is reached through a symbolic link", () => {
   const root = mkdtempSync(join(tmpdir(), "sheriff-guidelines-"));
   git(root, "init", "-q");
   writeFileSync(join(root, "a.txt"), "a\n");
@@ -475,7 +475,7 @@ test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit reports a failure o
   writeFileSync(path, JSON.stringify(settings, null, 2) + "\n");
   git(root, "add", "-A");
   commit(root, "Views chosen");
-  // A file where the export's folder and the map's folder go, so that neither command can write its files.
+  // Files at the paths of the export folder and the map folder, so that neither sheriff markdown nor sheriff map can write its files.
   rmSync(join(root, "md-version"), { recursive: true, force: true });
   rmSync(join(root, "specs", "_map"), { recursive: true, force: true });
   writeFileSync(join(root, "md-version"), "not a folder\n");
