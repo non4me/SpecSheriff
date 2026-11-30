@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { approvesNode } from "../../src/approve-command.ts";
 
-test("@spec s-bv6sfnm7q65pwk2 counts a command as approving a node where one of its parts names the SpecSheriff tools, followed by the word approve and a word other than --withdraw", () => {
+test("@spec s-bv6sfnm7q65pwk2 counts a command as approving a node where one of its parts names the SpecSheriff tools, followed by the word approve, unless the word after approve is --withdraw", () => {
   for (const command of [
     "npx sheriff approve s-1",
     'node "D:/SpecSheriff/skills/claude-code/tools/dist/cli.js" approve s-1 s-2',
@@ -13,13 +13,20 @@ test("@spec s-bv6sfnm7q65pwk2 counts a command as approving a node where one of 
     "npm test; npx sheriff  approve s-1",
     "npm test | tail -1 || npx sheriff approve s-1",
     "echo start\nnpx sheriff approve s-1",
+    "npx sheriff approve",
+    "sort -u sids.txt | xargs sheriff approve",
+    "git grep -ho s-1 specs | xargs npx sheriff approve ",
+    "(cd specs; git grep -l x | xargs sheriff approve)",
+    "echo $(sort -u sids.txt | xargs sheriff approve)",
+    "sort -u sids.txt | xargs sheriff approve>log.txt",
   ]) assert.ok(approvesNode(command), command);
 });
 
 test("@spec s-bv6sfnm7q65pwk2 counts no other command as approving a node", () => {
   for (const command of [
     "npx sheriff approve --withdraw s-1",
-    "npx sheriff approve",
+    "xargs npx sheriff approve --withdraw < sids.txt",
+    "(xargs npx sheriff approve --withdraw)",
     "npx sheriff approved s-1",
     "npx sheriff validate",
     "echo approve s-1",

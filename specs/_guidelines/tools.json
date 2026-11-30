@@ -12229,13 +12229,14 @@
               "title": "An agent's command that approves a node",
               "status": "approved",
               "approval": {
-                "fingerprint": "2cea5a56316b3be471f04e62592deaddb9803369da904be221b16374f5205781",
+                "fingerprint": "49562835e519e881b83b853a8a8462168da2d5182a4bcb4cac0734e96e182f45",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "Before an agent runs a shell command that approves a node with `sheriff approve` (§s-upkur92ry6332y5), the agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) has the user decide whether the command runs:\n- in Claude Code, the hook answers with the permission decision `ask`, so that Claude Code runs the command only after the user confirms it;\n- in Codex CLI, the hook answers with the permission decision `deny` and a reason that asks the user to run the command themselves.\n\nA command counts as approving a node where one of its parts contains `sheriff`, `sheriff.cmd`, `sheriff.ps1`, `specsheriff-tools` or `cli.js`, followed, after any quotation marks and whitespace, by the word `approve` and then by a word other than `--withdraw`. The parts of a command are the pieces of its text separated by `;`, `&`, `|` or a line break.\n\nFor any other command, the hook gives no permission decision.",
+              "text": "Before an agent runs a shell command that approves a node with `sheriff approve` (§s-upkur92ry6332y5), the agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) has the user decide whether the command runs:\n- in Claude Code, the hook answers with the permission decision `ask`, so that Claude Code runs the command only after the user confirms it;\n- in Codex CLI, the hook answers with the permission decision `deny` and a reason that asks the user to run the command themselves.\n\nA command is considered to approve a node where one of its parts contains `sheriff`, `sheriff.cmd`, `sheriff.ps1`, `specsheriff-tools` or `cli.js`, followed, after any quotation marks and whitespace, by the word `approve`, unless the word after `approve` is `--withdraw`. The parts of a command are the pieces of its text separated by `;`, `&`, `|` or a line break.\n\nFor any other command, the hook gives no permission decision.",
               "reason": "Only a node's owners approve it, and an agent approves a node on an owner's behalf only in the cases that the rule on such approvals lists (§s-67vekyup7y8smap, §s-t5uw8zfxzhfdg86). A skill can do no more than tell the agent this, whereas the user's decision stops an approval that the agent makes by mistake before the approval is recorded. Codex CLI runs a command unless a hook denies it, whatever else the hook answers, so in Codex CLI the hook denies the command and the user runs it themselves.",
               "examples": [
-                "Asked to write the test and the code for a new rule, an agent runs `sheriff approve` for that rule. In Claude Code, the user is asked to confirm the command, refuses it, and the rule stays a draft. The most likely mistake is to have the hook deny the command in Claude Code too, which leaves the agent unable to record an approval that the owner gave in the conversation."
+                "Asked to write the test and the code for a new rule, an agent runs `sheriff approve` for that rule. In Claude Code, the user is asked to confirm the command, refuses it, and the rule stays a draft. The most likely mistake is to have the hook deny the command in Claude Code too, which leaves the agent unable to record an approval that the owner gave in the conversation.",
+                "An agent runs `sort -u sids.txt | xargs sheriff approve`. The last part of the command ends with `approve`, since `xargs` adds the sids only when the command runs. The command is considered to approve a node. The most likely mistake is to require a word after `approve`, which lets such a command record approvals without the user's confirmation."
               ],
               "refs": [
                 {
@@ -12274,12 +12275,18 @@
                     "problem": "In round 1 of the rehearsal for release 0.7.0, an agent that had been asked to write the test and the code for a new rule wrote the rule's reason on its own, ran `sheriff approve` on the rule and committed it, although the owner had not seen the rule. The skills forbid this, but no deterministic check stopped the agent. How a hook that answers `ask` behaves was tested on 2026-11-29: in Claude Code, a hook that answers `ask` stopped a command in the permission mode that skips every prompt, while in Codex CLI 0.166 a hook answering `ask` let the command run and only `deny` stopped it.",
                     "ruling": "Of the three options put to the owner, the owner chose the one in which the plugin's hook has the user confirm each of the agent's commands that approve a node (\"A\"). The other two were to have `sheriff approve` refuse to run in an agent's shell, so that the user runs in a terminal every command that approves a node, and to leave the ban to the skills only.",
                     "type": "textual"
+                  },
+                  {
+                    "date": "2026-11-30",
+                    "problem": "A review run in the cloud on the code of the SpecSheriff tools found that a command counted as approving a node only where a word followed `approve`. A command that passes the sids on standard input, such as `… | xargs sheriff approve`, therefore ran without the user's confirmation and recorded approvals under the user's git identity. The reviewer of the rule also proposed deleting the third paragraph, \"For any other command, the hook gives no permission decision\", since the rule that only what the rules require is done (s-2jcmb9xe9d64t2t) already covers it.",
+                    "ruling": "The owner accepted the new wording, in which a command also counts as approving a node where no word follows `approve`, and chose to keep the third paragraph (\"A\"): without it, an implementer could have the hook answer `allow` for every other command, which would skip Claude Code's own permission prompts.",
+                    "type": "textual"
                   }
                 ],
                 "tests": [
                   "skills/tools/test/e2e/codex.test.ts::@spec s-bv6sfnm7q65pwk2 in Codex CLI, the hook before a shell command denies a command that approves a node, and gives no permission decision for any other command",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-bv6sfnm7q65pwk2 in Claude Code, the hook before a shell command asks the user to confirm a command that approves a node, and gives no permission decision for any other command",
-                  "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 counts a command as approving a node where one of its parts names the SpecSheriff tools, followed by the word approve and a word other than --withdraw",
+                  "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 counts a command as approving a node where one of its parts names the SpecSheriff tools, followed by the word approve, unless the word after approve is --withdraw",
                   "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 counts no other command as approving a node"
                 ]
               }
