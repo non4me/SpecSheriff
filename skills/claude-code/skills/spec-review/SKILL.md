@@ -20,10 +20,10 @@ Before you show a node to an owner for approval, do the following, in this order
    sentence, paragraph or node as the paragraph after the list directs.
 4. Have the node checked by another agent, which did not write the node and is given the guidelines and
    the draft but none of your reasoning.
-5. Act on each finding of the checking agent whose fix would bring the node's wording into line with the
-   guidelines.
-6. Raise with an owner, as a question of its own, each doubt that the checking agent has about what the
-   node states, together with the reason for that doubt.
+5. Act on each of the checking agent's findings whose fix would bring the node's wording into line with
+   the guidelines.
+6. Raise with an owner each doubt that the checking agent has about what the node states, as a separate
+   question, together with the reason for that doubt.
 7. Place the node in the narrowest section whose text covers what the node governs. Where several rules
    concern a matter that no section's text names, propose to the owners a new section for those rules.
 8. Write the node to its file as a draft.
@@ -58,7 +58,7 @@ be kept as the entity's name.
   affects.
 - When you show a node that nobody asked for, present it as your proposal and state the problem that it
   solves.
-- Ask one question per message: either voice a doubt about the node, with the answer you recommend, or ask
+- Ask one question per message: either phrase a doubt about the node as a question, with the answer you recommend, or ask
   whether the owner approves the node.
 - Show a node whose approval status is derived from the nodes under it, such as a section, only together
   with a node under it.

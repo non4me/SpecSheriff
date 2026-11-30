@@ -119,7 +119,7 @@ Ask the agent about the guidelines, or about any rule, and it loads this skill.
 extension that the project has chosen, and the project's own guidelines. Each node is printed with its wording and
 its outgoing links. The nodes of the appendix of the tools are listed by title, and `sheriff show <sid>`
 prints one in full. The agent prints a node of the appendix before it does what the node describes. The
-agent also prints any node whose text leaves it unsure what the node requires. The skill then works from
+agent also prints any node whose text leaves it unsure what the node requires. The agent then works from
 what `sheriff guide` printed.
 
 **What it changes.** Nothing.
@@ -133,7 +133,7 @@ part of the specification. Ask for a new rule in your own words, and the agent d
 sid and the whole of its wording, with each changed passage in bold. Each message asks one question.
 Before it shows you a node, another agent that did not write the node looks for what is wrong with it.
 Each doubt that the checking agent has about what the node states is put to you as a separate question, with
-its reason. Answer with a plain "ok": a reply that asks a question approves nothing.
+its reason. To approve, answer with a plain "ok": a reply that asks a question approves nothing.
 
 **What it changes.** The node, written as a draft; on your approval, `sheriff approve` records it
 under your git email and marks the node approved. A node is implemented only once approved. A
@@ -145,17 +145,17 @@ approved once all of them are. A decision goes to the node it settled, work put 
 **When.** When a project takes up the method with a specification, requirements or design notes it
 already has.
 
-**What it asks.** Where the documentation is. It lists every file there and marks each file that it
-cannot read as text. Then it asks which documents to bring in, and into which part of the
-specification: the base specification or one of its domains, the contracts, the technical appendix,
+**What it asks.** Where the documentation is. It lists every file there and marks each file that is
+not readable as text. Then it asks which documents to bring in, and into which part of the
+specification: the base specification or one of its domains, the contracts section, the technical appendix,
 or the project's own guidelines.
 
-**What it changes.** It writes each document into draft nodes exactly as the document is worded. It
+**What it changes.** It turns each document into draft nodes exactly as the document is worded. It
 deletes the originals in the commit that adds the nodes, so that no second version of the rules
 remains. Where the schema or `sheriff validate` refuses a node brought in this way, it changes the
-node only as the refusal requires: it adds a title or a link, changes the title of a section or moves
+node only as far as the refusal requires: it adds a title or a link, changes the title of a section or moves
 the node. Each such change is listed for you. It replaces every citation by number or heading with a citation by sid. Then it goes over the nodes with you using `spec-review`, and once a part is
-approved, binds its code and tests: a SpecTag on every symbol and on every test.
+approved, binds its code and tests to its rules: a SpecTag on every symbol and on every test.
 
 ## What the checks refuse
 
