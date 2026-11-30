@@ -189,6 +189,16 @@ test("@spec s-st6td4mua9uqt9z reads the tests as the edit would leave the workin
   assert.match((await guard(root, edit(join(root, "src", "open.ts"), "return amount;", "return amount * 2;"))) ?? "", /no test carries/);
 });
 
+test("@spec s-st6td4mua9uqt9z builds a file with CRLF line endings as Claude Code's Edit leaves it, matching the text to replace with the line endings read as LF", async () => {
+  const root = codeProject();
+  put(root, "src/draft.ts", `/** @spec ${sid("draft")} */\r\nexport function drafted() {\r\n  return 1;\r\n}\r\n`);
+  const refused = await guard(root, edit(join(root, "src", "draft.ts"), "export function drafted() {\n  return 1;", "export function drafted() {\n  return 2;"));
+  assert.match(refused ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
+  // Only the edited symbol counts as changed: the file keeps its CRLF line endings.
+  put(root, "test/draft.test.ts", `test("@spec ${sid("draft")} drafts", () => {});\n`);
+  assert.equal(await guard(root, edit(join(root, "src", "draft.ts"), "export function drafted() {\n  return 1;", "export function drafted() {\n  return 2;")), null);
+});
+
 test("@spec s-st6td4mua9uqt9z names sheriff reindex where only a test carrying a bare sid names the rule whose code an edit changes", async () => {
   const root = codeProject();
   put(root, "test/open.test.ts", `test("${sid("open")} opens an account", () => {});\n`);

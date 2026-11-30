@@ -9542,6 +9542,7 @@
                       }
                     ],
                     "tests": [
+                      "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z builds a file with CRLF line endings as Claude Code's Edit leaves it, matching the text to replace with the line endings read as LF",
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z judges an edit to a path written in a different letter case as an edit to the file that the path names, where the file system ignores letter case",
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z judges every node that an edit leaves in a file, a node without a sid and a node with another node's sid included",
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z lets an edit move an approved node or archive it, matching the node as the last commit holds it where the working tree no longer does",

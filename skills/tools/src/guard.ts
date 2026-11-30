@@ -73,9 +73,11 @@ export async function guard(root: string, input: HookInput): Promise<string | nu
     const path = relative(root, isAbsolute(given.file_path) ? given.file_path : join(root, given.file_path)).split(sep).join("/");
     if (path.startsWith("..")) return null;
     const current = existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
-    const next = afterEdit(tool, given, current);
+    // Claude Code's Edit and MultiEdit read a file's CRLF line endings as LF when they look for the text to replace. The file they write keeps CRLF.
+    const crlf = tool !== "Write" && current.includes("\r\n");
+    const next = afterEdit(tool, given, crlf ? current.replaceAll("\r\n", "\n") : current);
     if (next === null) return null;
-    files = [{ path, before: current, after: next }];
+    files = [{ path, before: current, after: crlf ? next.replace(/\r?\n/g, "\r\n") : next }];
   }
   return judge(root, files.filter((f) => !f.path.startsWith("..")).map((f) => ({ ...f, path: spelled(root, f.path) })));
 }
