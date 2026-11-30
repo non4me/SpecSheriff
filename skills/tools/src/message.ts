@@ -2,8 +2,8 @@ import { spawnSync } from "node:child_process";
 import { implemented, implementing, parentSpecification, readCommit, type Commit } from "./binding.ts";
 import type { Tag } from "./code.ts";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
-import { fingerprint, isProjectKind } from "./model.ts";
-import { needsCode } from "./schema.ts";
+import { fingerprint } from "./model.ts";
+import { ruleKinds } from "./schema.ts";
 import { git } from "./diff.ts";
 import { codeReader } from "./lists.ts";
 import { loadSpecification, type Specification } from "./spec-files.ts";
@@ -111,8 +111,7 @@ function lagging(root: string, spec: Specification, commit: Commit, text: string
   const merging = git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD").ok;
   const parent = stateAt(root, "HEAD");
   const parents = merging ? [parent, stateAt(root, "MERGE_HEAD")] : [parent];
-  const needs = needsCode(root);
-  const isRule = (kind?: string) => kind === "TextRule" || kind === "TableRule" || kind === "RecordType" || Boolean(kind && isProjectKind(kind) && needs(kind));
+  const isRule = ruleKinds(root);
   // The rules whose tests or code the commit adds, changes or removes, read from the specification after the commit and from that of
   // its parent.
   const tests = new Set<string>();

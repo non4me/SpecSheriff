@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
 import { extensionDelivered, schemaDir, toolsVersion } from "./spec-files.ts";
+import { isProjectKind } from "./model.ts";
 
 /** A refusal, with the file it is about. */
 export interface Refusal {
@@ -92,6 +93,15 @@ function schemaDocuments(dir: string): Json[] {
     .sort()
     .map(parsed)
     .filter((document): document is Json => document !== null && typeof document.$schema === "string");
+}
+
+/**
+ * Whether a kind of node is one that a SpecTag names as a rule (s-5z5gnu7pahr82xp). Such a kind is a TextRule, a TableRule, a
+ * RecordType, or a project's own kind whose nodes need code.
+ */
+export function ruleKinds(root: string): (kind?: string) => boolean {
+  const needs = needsCode(root);
+  return (kind) => kind === "TextRule" || kind === "TableRule" || kind === "RecordType" || Boolean(kind && isProjectKind(kind) && needs(kind));
 }
 
 /** Whether the nodes of a kind need code: every kind does, except a kind that an extension of the schema declares as needing none (s-vsh384ybt4w25a2). */

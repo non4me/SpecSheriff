@@ -8,7 +8,7 @@ import { loadConfig, ownerSettings, readsAs, strictDefault, type Config } from "
 import { base, before, changes, git, trackedFiles } from "./diff.ts";
 import { addedApprovals, journal, moveApprovals } from "./approvals.ts";
 import { APPROVAL_RULE, fixtureGlobs, isFixture, isProjectKind, locations, partOf, PROJECT, specificationOwners, statusNow } from "./model.ts";
-import { needsCode, schemaRefusals } from "./schema.ts";
+import { needsCode, ruleKinds, schemaRefusals } from "./schema.ts";
 import { clashes, runGenerators } from "./generators.ts";
 import { judgedHere } from "./reindex.ts";
 import { Ajv2020 } from "ajv/dist/2020.js";
@@ -123,8 +123,7 @@ export function changedTags(commit: Commit): Set<string> {
 export async function untagged(root: string): Promise<string[]> {
   const config = loadConfig(root);
   const spec = loadSpecification(root);
-  const needs = needsCode(root);
-  const isRule = (kind?: string) => kind === "TableRule" || kind === "RecordType" || kind === "TextRule" || Boolean(kind && isProjectKind(kind) && needs(kind));
+  const isRule = ruleKinds(root);
   const kindOf = (sid: string) => spec.nodes.get(sid)?.node.kind;
   const bound = (tags: Tag[]) => tags.some((t) => (t.none !== undefined ? tags.length === 1 : Boolean(t.sid && isRule(kindOf(t.sid)))));
   const { codeFiles, testFiles } = await readCommit(root, config, spec);
@@ -162,7 +161,7 @@ export async function binding(root: string): Promise<BindingFinding[]> {
   const needs = needsCode(root);
   const coded = (kind?: string) => kind === "TextRule" || Boolean(kind && isProjectKind(kind) && needs(kind));
   // The kinds of node that a SpecTag names as a rule (s-5z5gnu7pahr82xp).
-  const isRule = (kind?: string) => kind === "TableRule" || kind === "RecordType" || coded(kind);
+  const isRule = ruleKinds(root);
   const commit = await readCommit(root, config, spec);
   const { codeFiles, testFiles } = commit;
   findings.push(...entryFindings(root, config, spec));

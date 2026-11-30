@@ -6,10 +6,10 @@ import { APPROVALS, CONFIRMATIONS, inForce, type Approval } from "./approvals.ts
 import { parentSpecification } from "./binding.ts";
 import { trackedFiles } from "./diff.ts";
 import { compareFiles } from "./versions.ts";
-import { fingerprint, isContainer, isProjectKind } from "./model.ts";
+import { fingerprint, isContainer } from "./model.ts";
 import { patchedFiles, PatchError, type EditedFile } from "./patch.ts";
 import { judgedHere } from "./reindex.ts";
-import { isArchive, missingExtensions, needsCode } from "./schema.ts";
+import { isArchive, missingExtensions, ruleKinds } from "./schema.ts";
 import { BINDINGS, parseBindings } from "./bindings.ts";
 
 /** The keys of `sheriff.config.json` whose lists record the settings that only an owner of the specification changes (s-d3nkw9b6mn98vuw). */
@@ -268,8 +268,7 @@ async function judgeAll(root: string, files: EditedFile[]): Promise<string | nul
     }
     const spec = specification();
     // The kinds of node that a SpecTag names as a rule (s-5z5gnu7pahr82xp).
-    const needs = needsCode(root);
-    const isRule = (kind?: string) => kind === "TextRule" || kind === "TableRule" || kind === "RecordType" || Boolean(kind && isProjectKind(kind) && needs(kind));
+    const isRule = ruleKinds(root);
     const rules = new Set<string>();
     for (const tags of touched) for (const g of tags) if (g.sid && isRule(spec.nodes.get(g.sid)?.node.kind)) rules.add(g.sid);
     if (rules.size) {
