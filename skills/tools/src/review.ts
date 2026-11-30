@@ -376,7 +376,7 @@ function resolveProgram(command: string): { program: string; args: string[] } | 
  * program started (s-xr5xxa9cxf2mq5u): on Windows with `taskkill /T`, elsewhere by killing the program's process group. It forwards the
  * program's output and exit status, and writes to standard error that the limit was reached or that the program was not found.
  */
-const WATCHDOG = `
+export const WATCHDOG = `
 const { spawn, spawnSync } = require("node:child_process");
 const { program, args, ms } = JSON.parse(process.argv[1]);
 const child = spawn(program, args, { stdio: ["pipe", "pipe", "pipe"], detached: process.platform !== "win32" });
@@ -385,12 +385,18 @@ child.stdout.on("data", (d) => (out += d));
 child.stderr.on("data", (d) => (err += d));
 child.stdin.on("error", () => {});
 process.stdin.pipe(child.stdin);
-const timer = setTimeout(() => {
+const end = () => {
   if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
   else { try { process.kill(-child.pid, "SIGKILL"); } catch {} }
+};
+const timer = setTimeout(() => {
+  end();
   process.stderr.write("\\u0000SHERIFF-LIMIT");
   process.exit(124);
 }, ms);
+// The runner's processes are a group of their own, which a signal to this process, such as a Ctrl-C during a commit, does not
+// reach. This process ends them before it exits, since nothing else would end them once the time limit has passed.
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => { clearTimeout(timer); end(); process.exit(130); });
 child.on("error", (e) => { clearTimeout(timer); process.stderr.write("\\u0000SHERIFF-MISSING " + e.code); process.exit(127); });
 child.on("close", (code) => { clearTimeout(timer); process.stdout.write(out, () => process.stderr.write(err, () => process.exit(code ?? 1))); });
 `;

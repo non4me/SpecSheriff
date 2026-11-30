@@ -11596,6 +11596,7 @@
                 ],
                 "tests": [
                   "skills/tools/test/unit/config.test.ts::@spec s-wgedv32rdaqca9k reads the time limit of a review from review.minutes in the project's settings, twenty minutes unless set",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when the process that enforces the time limit is itself ended, so that no run outlives the limit",
                   "skills/tools/test/unit/gates.test.ts::@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when the review runs out of time"
                 ]
               }

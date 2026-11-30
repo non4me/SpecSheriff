@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { guard } from "../../src/guard.ts";
 import { message, noChangeTrailers } from "../../src/message.ts";
-import { claudeArgs, claudeRunner, codexArgs, codexRunner, programOfShim, review, reviewInput, runCli, runnerEnv, runnerSettings, SYSTEM_PROMPT, VERDICT_SCHEMA, type Runner } from "../../src/review.ts";
-import { spawnSync } from "node:child_process";
+import { claudeArgs, claudeRunner, codexArgs, codexRunner, programOfShim, review, reviewInput, runCli, runnerEnv, runnerSettings, SYSTEM_PROMPT, VERDICT_SCHEMA, WATCHDOG, type Runner } from "../../src/review.ts";
+import { spawn, spawnSync } from "node:child_process";
 import { gitConfig } from "../repo.ts";
 import { loadConfig } from "../../src/config.ts";
 import { writeTypes } from "../../src/types.ts";
@@ -635,6 +635,22 @@ test("@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when
   assert.equal(result.status, "timeout");
   await new Promise((done) => setTimeout(done, 5000));
   assert.ok(!existsSync(marker), "a process that the runner started outlived the limit");
+});
+
+test("@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when the process that enforces the time limit is itself ended, so that no run outlives the limit", { skip: process.platform === "win32" }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), "sheriff-tree-"));
+  const marker = join(dir, "outlived.txt");
+  const child = join(dir, "child.mjs");
+  writeFileSync(child, `import { writeFileSync } from "node:fs";\nsetTimeout(() => writeFileSync(${JSON.stringify(marker)}, "alive"), 4000);\n`);
+  const parent = join(dir, "parent.mjs");
+  writeFileSync(parent, `import { spawn } from "node:child_process";\nspawn(process.execPath, [${JSON.stringify(child)}], { stdio: "ignore" });\nsetTimeout(() => {}, 60000);\n`);
+  // The process that enforces a limit of ten minutes, ended after one second, as a Ctrl-C during a commit ends it.
+  const watchdog = spawn(process.execPath, ["-e", WATCHDOG, JSON.stringify({ program: process.execPath, args: [parent], ms: 600_000 })], { stdio: ["pipe", "ignore", "ignore"] });
+  watchdog.stdin.end();
+  await new Promise((done) => setTimeout(done, 1000));
+  watchdog.kill("SIGTERM");
+  await new Promise((done) => setTimeout(done, 5000));
+  assert.ok(!existsSync(marker), "a process that the runner started outlived the process that enforces the limit");
 });
 
 test("@spec s-3wh8uhgn9jr2k74 starts the Claude Code CLI in print mode, without keeping a session, with the given model, reasoning effort and fallback model", () => {
