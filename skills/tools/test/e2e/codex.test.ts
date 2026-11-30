@@ -115,7 +115,7 @@ const skill = (plugin: string, name: string) => {
   return { description, body: body.join("---") };
 };
 
-test("@spec s-napfbkb4dv28vg7 spec has the agent read, before anything else, what sheriff guide prints and print a node with sheriff show before doing what an appendix node describes, or wherever a node's text leaves the agent unsure, and it names spec-review and spec-adopt", () => {
+test("@spec s-napfbkb4dv28vg7 spec has the agent read, before anything else, what sheriff guide prints, then print a node with sheriff show before doing what an appendix node describes or whenever a node's text leaves the agent unsure, and it names spec-review and spec-adopt", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const { description, body } = skill(plugin, "spec");
     assert.match(description, /writing or changing a node of the specification/, plugin);
@@ -159,7 +159,7 @@ test("@spec s-5sv8d7uh259gkz2 spec-review drafts a node according to the guideli
   }
 });
 
-test("@spec s-27htacsbfafr6sy spec-review counts the occurrences of the ordinary word in another sense before it proposes a name, and may propose rewording them instead", () => {
+test("@spec s-27htacsbfafr6sy spec-review counts the occurrences of the ordinary word in another sense before it proposes a name, and proposes rewording them instead where they are few and loosely worded", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const { body } = skill(plugin, "spec-review");
     assert.match(body, /every occurrence of the ordinary word for that entity/, plugin);

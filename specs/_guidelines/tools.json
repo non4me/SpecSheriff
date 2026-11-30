@@ -12925,12 +12925,12 @@
               {
                 "date": "2026-11-30",
                 "problem": "Whether the owner agrees to the group of nodes of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the three questions raised about the group's nodes had been settled separately.",
+                "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after the three questions raised about the group's nodes had been settled one at a time.",
                 "type": "textual"
               }
             ],
             "tests": [
-              "skills/tools/test/e2e/codex.test.ts::@spec s-napfbkb4dv28vg7 spec has the agent read, before anything else, what sheriff guide prints and print a node with sheriff show before doing what an appendix node describes, or wherever a node's text leaves the agent unsure, and it names spec-review and spec-adopt"
+              "skills/tools/test/e2e/codex.test.ts::@spec s-napfbkb4dv28vg7 spec has the agent read, before anything else, what sheriff guide prints, then print a node with sheriff show before doing what an appendix node describes or whenever a node's text leaves the agent unsure, and it names spec-review and spec-adopt"
             ]
           }
         },
@@ -12986,7 +12986,7 @@
                   {
                     "date": "2026-11-30",
                     "problem": "Whether the owner agrees to the group of nodes of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the three questions raised about the group's nodes had been settled separately.",
+                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after the three questions raised about the group's nodes had been settled one at a time.",
                     "type": "textual"
                   }
                 ],
@@ -13002,10 +13002,10 @@
               "title": "Before a node is shown",
               "status": "approved",
               "approval": {
-                "fingerprint": "990b1e44739de7a7300b7d3b32af2b023c0f420da383ba079bc0d2fecf58b04f",
+                "fingerprint": "af452eaf7c461a5fd0b021c7d20887d0db0d383b59658b7b9e0a8f24ecf66656",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "Before a node is shown to an owner for approval, `spec-review` has the agent do the following, in this order:\n1. draft the node according to the rules on how a rule is written (§s-s5s83353kfzt2mf);\n2. compare the node with every rule on the same matter, and find where the node contradicts or repeats one of those rules and what the node and those rules together leave uncovered;\n3. check each sentence, paragraph and node in which one of the signs listed below appears;\n4. have the node checked by another agent, which did not write the node and is given the guidelines and the draft but none of the reasoning of the agent that drafted it;\n5. apply each finding of the checking agent that would bring the wording into line with the guidelines;\n6. raise with an owner each doubt that the checking agent has about what the node states, as a separate question (§s-x23exz5n43avevw), together with the reason for that doubt;\n7. place the node in the narrowest section whose text covers what the node governs, or, where several rules concern a matter that no section's text names, propose to the owners a new section for those rules;\n8. write the node to its file as a draft.\n\nEach of the following is a sign that a sentence may state more than one thought (§s-jrw6dhuthu4t8eq), that a paragraph may hold more than one main thought, or that a node may hold requirements that can be carried out separately (§s-6j8ystpj2yzcchq):\n- a sentence of more than 25 words;\n- a semicolon;\n- a remark in parentheses that adds a second thought;\n- a paragraph of more than three sentences;\n- a node with more than three requirements.\n\nThe agent rewrites the sentence, the paragraph or the node concerned, unless the sentence states one thought, the paragraph holds one main thought with its qualifications and the reasoning it rests on, or the node holds one requirement.",
+              "text": "Before a node is shown to an owner for approval, `spec-review` has the agent do the following, in this order:\n1. draft the node according to the rules on how a rule is written (§s-s5s83353kfzt2mf);\n2. compare the node with every rule on the same matter, and find where the node contradicts or repeats one of those rules and what the node and those rules together leave uncovered;\n3. check each sentence, paragraph and node in which one of the signs listed below appears;\n4. have the node checked by another agent, which did not write the node and is given the guidelines and the draft but none of the reasoning of the agent that drafted it;\n5. act on each finding of the checking agent where doing so would bring the wording into line with the guidelines;\n6. raise with an owner each doubt that the checking agent has about what the node states, as a separate question (§s-x23exz5n43avevw), together with the reason for that doubt;\n7. place the node in the narrowest section whose text covers what the node governs, or, where several rules concern a matter that no section's text names, propose to the owners a new section for those rules;\n8. write the node to its file as a draft.\n\nEach of the following is a sign that a sentence may state more than one thought (§s-jrw6dhuthu4t8eq), that a paragraph may hold more than one main thought, or that a node may hold requirements that can be carried out separately (§s-6j8ystpj2yzcchq):\n- a sentence of more than 25 words;\n- a semicolon;\n- a remark in parentheses that adds a second thought;\n- a paragraph of more than three sentences;\n- a node with more than three requirements.\n\nThe agent rewrites the sentence, the paragraph or the node concerned, unless the sentence states one thought, the paragraph holds one main thought with its qualifications and the reasoning it rests on, or the node holds one requirement.",
               "refs": [
                 {
                   "type": "implements",
@@ -13038,7 +13038,7 @@
                   {
                     "date": "2026-11-30",
                     "problem": "Whether the owner agrees to the group of nodes of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the three questions raised about the group's nodes had been settled separately.",
+                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after the three questions raised about the group's nodes had been settled one at a time.",
                     "type": "textual"
                   }
                 ],
@@ -13088,12 +13088,12 @@
                   {
                     "date": "2026-11-30",
                     "problem": "Whether the owner agrees to the group of nodes of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the three questions raised about the group's nodes had been settled separately.",
+                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after the three questions raised about the group's nodes had been settled one at a time.",
                     "type": "textual"
                   }
                 ],
                 "tests": [
-                  "skills/tools/test/e2e/codex.test.ts::@spec s-27htacsbfafr6sy spec-review counts the occurrences of the ordinary word in another sense before it proposes a name, and may propose rewording them instead"
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-27htacsbfafr6sy spec-review counts the occurrences of the ordinary word in another sense before it proposes a name, and proposes rewording them instead where they are few and loosely worded"
                 ]
               }
             },
@@ -13142,7 +13142,7 @@
                   {
                     "date": "2026-11-30",
                     "problem": "Whether the owner agrees to the group of nodes of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the three questions raised about the group's nodes had been settled separately.",
+                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after the three questions raised about the group's nodes had been settled one at a time.",
                     "type": "textual"
                   }
                 ],
@@ -13158,10 +13158,10 @@
               "title": "Recording an approval",
               "status": "approved",
               "approval": {
-                "fingerprint": "62736be606d4124a1ed164b272c6dabe4b92476ea026dcebb0a82345dbf52c3e",
+                "fingerprint": "00f3041f8143b8f2008fd090c92e3e652df31524368ccb11c2b8b45a8e1ec132",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "Once an owner has approved a node, `spec-review` has the agent record the approval with `sheriff approve` (§s-upkur92ry6332y5). When the agent approves a node on an owner's behalf in one of the cases that the rule on such approvals lists (§s-t5uw8zfxzhfdg86), it reports the approval to that owner in a table, naming that case and what the approval is based on: the other node that the owner approved, or the replacement that leaves the node's meaning unchanged.",
+              "text": "Once an owner has approved a node, `spec-review` has the agent record the approval with `sheriff approve` (§s-upkur92ry6332y5). When the agent approves a node on an owner's behalf in one of the cases that the rule on such approvals lists (§s-t5uw8zfxzhfdg86), it reports the approval to that owner in a table, naming that case and what the approval is based on: another node that the owner approved, or a replacement that leaves the node's meaning unchanged.",
               "refs": [
                 {
                   "type": "implements",
@@ -13190,7 +13190,7 @@
                   {
                     "date": "2026-11-30",
                     "problem": "Whether the owner agrees to the group of nodes of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the three questions raised about the group's nodes had been settled separately.",
+                    "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after the three questions raised about the group's nodes had been settled one at a time.",
                     "type": "textual"
                   }
                 ],
@@ -13209,10 +13209,10 @@
           "title": "The skill `spec-adopt`",
           "status": "approved",
           "approval": {
-            "fingerprint": "d0db48cfc150def0199570c990dbfaa81a42b0a334aadf5b4366e5127aef003a",
+            "fingerprint": "8ef99bd4a3786051c4ef08a449beca3fa2925e7e27c09584bcc30f88d2dc472f",
             "by": "vladimir.troyanenko@gmail.com"
           },
-          "text": "`spec-adopt` has an agent bring a project's existing documents into the nodes of its specification, and bind the project's existing code and tests to its rules with SpecTags (§s-8xw4mgvpexyvw5q). The description of `spec-adopt`, by which an agent decides when to load the skill, states the occasion on which a project adopts SpecSheriff when it already has documents or code.\n\n`spec-adopt` has the agent load `spec` (§s-napfbkb4dv28vg7) first. Where the repository has no `sheriff.config.json`, the agent then uses the skill `spec-init` (§s-ttsc8tpnu46q53s).\n\n`spec-adopt` has the agent do the following, in this order:\n1. ask the owner for the directory in the repository that holds the project's current documentation;\n2. list every file in that directory, at any depth, with its first heading and the part of the specification where the agent proposes to place it, marking each file that is not readable as text;\n3. ask the owner which of the listed files to bring into which parts;\n4. write each file that the owner has chosen into nodes, in the part that the owner has chosen for it: in the file that the rule on where a project's files are kept specifies for that part (§s-zefk589ykh37b8u) or, where that rule specifies a directory, in a new file in that directory named after the file that is brought in;\n5. run `sheriff reindex` (§s-ztseyetus7np6br), which gives each new node its sid and its location;\n6. wherever a node, the code, the tests or the rest of the documentation refers, by number, identifier or heading, to a place in a file brought into the nodes, cite instead, by its sid, the node that now holds the content of that place, and give each citing node a link to the cited node (§s-cxtt6jvhqcey2k9);\n7. once every file that the owner has chosen has been written into nodes and `sheriff validate` (§s-6uqu6vn5fnp7fwb) passes, delete those files in the commit that adds the nodes;\n8. go over the nodes with the owner using `spec-review` (§s-49tybqcw5ruk76e);\n9. once the rules of a part are approved, bind that part's code and tests to their rules, guided by what `sheriff binding` (§s-p34692nwceaxq2p) reports they lack.\n\nIn step 4, the agent writes each file into nodes exactly as the file is worded:\n- each heading that has a requirement or another heading under it becomes a section, whose text is whatever the file holds under the heading before the first requirement or heading under it;\n- each heading that has neither a requirement nor another heading under it becomes a rule with that heading as its title and all that the file holds under the heading as its text;\n- each requirement, numbered or otherwise identified, becomes a rule, and its continuation paragraphs, tables and code blocks become part of the rule's text;\n- a reason that the file gives for a requirement, such as its rationale, becomes the rule's reason;\n- each definition of a word, such as an entry in a glossary, becomes a term (§s-khqsmy6mhejkrhg) in the contracts section (§s-z6tq6a3btnvvwx7);\n- the wording stays word for word as in the file, and nothing is dropped, merged or reordered, except that each definition of a word goes to the contracts section;\n- every new node is a draft.\n\nAs an exception to the way in which the agent writes a file into nodes in step 4, where the schema of the specification (§s-eferktypcj7njt5) or `sheriff validate` refuses a node brought in from a file, the agent changes that node only as the refusal requires: by adding a title or a link, by changing the title of a section or by moving the node. The agent lists each change for the review in step 8.\n\nWhere any of the system's code (§s-hheus6f395ynqvc), other than technical code (§s-2jcmb9xe9d64t2t), implements no rule, `spec-adopt` has the agent show that code to the owner, who decides whether a rule is missing or the code should be removed.\n\nOnce SpecTags bind all of the system's code, its tests included (§s-kgbzk2ph9e6jfb4), `spec-adopt` has the agent tell the owner that the specification can be approved with the skill `spec-settings` (§s-h343yq2mua648eg).",
+          "text": "`spec-adopt` has an agent bring a project's existing documents into the nodes of its specification, and bind the project's existing code and tests to its rules with SpecTags (§s-8xw4mgvpexyvw5q). The description of `spec-adopt`, by which an agent decides when to load the skill, names one occasion: a project that already has documents or code adopts SpecSheriff.\n\n`spec-adopt` has the agent load `spec` (§s-napfbkb4dv28vg7) first. Where the repository has no `sheriff.config.json`, the agent then uses the skill `spec-init` (§s-ttsc8tpnu46q53s).\n\n`spec-adopt` has the agent do the following, in this order:\n1. ask the owner for the directory in the repository that holds the project's current documentation;\n2. list every file in that directory, at any depth, with its first heading and the part of the specification where the agent proposes to place it, marking each file that is not readable as text;\n3. ask the owner which of the listed files to bring into which parts;\n4. write each file that the owner has chosen into nodes, in the part that the owner has chosen for it: in the specification file that the rule on where a project's files are kept specifies for that part (§s-zefk589ykh37b8u) or, where that rule specifies a directory, in a new file in that directory named after the file that is brought in;\n5. run `sheriff reindex` (§s-ztseyetus7np6br), which gives each new node its sid and its location;\n6. wherever a node, the code, the tests or the rest of the documentation refers, by number, identifier or heading, to a place in a file brought into the nodes, cite instead, by its sid, the node that now holds the content of that place, and give each citing node a link to the cited node (§s-cxtt6jvhqcey2k9);\n7. once every file that the owner has chosen has been written into nodes and `sheriff validate` (§s-6uqu6vn5fnp7fwb) passes, delete those files in the commit that adds the nodes;\n8. go over the nodes with the owner using `spec-review` (§s-49tybqcw5ruk76e);\n9. once the rules of a part are approved, bind that part's code and tests to their rules, guided by what `sheriff binding` (§s-p34692nwceaxq2p) reports they lack.\n\nIn step 4, the agent writes each file into nodes exactly as the file is worded:\n- each heading that has a requirement or another heading under it becomes a section, whose text is whatever the file holds under the heading before the first requirement or heading under it;\n- each heading that has neither a requirement nor another heading under it becomes a rule with that heading as its title and all that the file holds under the heading as its text;\n- each requirement, numbered or otherwise identified, becomes a rule, and the paragraphs, tables and code blocks that continue it become part of the rule's text;\n- a reason that the file gives for a requirement, such as a paragraph headed \"Rationale\", becomes the rule's reason;\n- each definition of a word, such as an entry in a glossary, becomes a term (§s-khqsmy6mhejkrhg) in the contracts section (§s-z6tq6a3btnvvwx7);\n- the wording is kept word for word as it is in the file, and nothing is dropped, merged or reordered, except that each definition of a word goes to the contracts section;\n- every new node is a draft.\n\nAs an exception to the way in which the agent writes a file into nodes in step 4, where the schema of the specification (§s-eferktypcj7njt5) or `sheriff validate` refuses a node brought in from a file, the agent changes that node only as far as the refusal requires: by adding a title or a link, by changing the title of a section or by moving the node. The agent lists each change for the review in step 8.\n\nWhere any of the system's code (§s-hheus6f395ynqvc), other than technical code (§s-2jcmb9xe9d64t2t), implements no rule, `spec-adopt` has the agent show that code to the owner, who decides whether a rule is missing or the code should be removed.\n\nOnce SpecTags bind all of the system's code, its tests included (§s-kgbzk2ph9e6jfb4), `spec-adopt` has the agent tell the owner that the specification can be approved with the skill `spec-settings` (§s-h343yq2mua648eg).",
           "refs": [
             {
               "type": "implements",
@@ -13291,19 +13291,19 @@
               "from": "s-napfbkb4dv28vg7"
             }
           ],
-          "reason": "A document rewritten while it is brought into nodes can lose content without anyone noticing, so it is brought in exactly as it is worded, and is reworded only in the review with the owner. Kept alongside the nodes, the original documents would be a second source of truth (§s-xqs2e24mx5253ye).",
+          "reason": "A document reworded while it is brought into nodes can lose content without anyone noticing. So the nodes take the document's wording unchanged, and that wording is changed only in the review with the owner. Kept alongside the nodes, the original documents would be a second source of truth (§s-xqs2e24mx5253ye).",
           "meta": {
             "decisions": [
               {
                 "date": "2026-11-30",
-                "problem": "Whether `spec-adopt` may change a node brought in from a file when the schema of the specification or `sheriff validate` refuses that node. The skill brought documents in word for word and added nothing, so the import stopped at a rule without a title, at a section without a rule, and at a section of the technical appendix whose path of titles matched that of no section of the base specification.",
-                "ruling": "The owner chose option A, answering the question \"Do we allow the agent to change a node as a refusal requires (option A)?\" with \"A\": the agent changes such a node only as the refusal requires, by adding a title or a link, by changing the title of a section or by moving the node, and lists each change so that it can be reviewed with the owner. Option B would have let the agent add only the titles that the schema requires, and would have kept the import out of every commit until the review was finished.",
+                "problem": "Whether `spec-adopt` may change a node brought in from a file when the schema of the specification or `sheriff validate` refuses that node. The skill brought documents in word for word and added nothing, so the import stopped at a rule without a title, at a section without a rule, and at a section of the technical appendix whose path of titles matched the path of no section of the base specification.",
+                "ruling": "The owner chose option A, answering the question \"Do we allow the agent to change a node as a refusal requires (option A)?\" with \"A\": the agent changes such a node only as far as the refusal requires, by adding a title or a link, by changing the title of a section or by moving the node, and lists each change so that it can be reviewed with the owner. Option B would have let the agent add only the titles that the schema requires, and would have kept the import out of every commit until the review was finished.",
                 "type": "textual"
               },
               {
                 "date": "2026-11-30",
                 "problem": "Whether the owner agrees to the group of nodes of task T34: the nodes that describe the skills `spec`, `spec-review` and `spec-adopt`, shown on one page with each node in full.",
-                "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after each of the three questions raised about the group's nodes had been settled separately.",
+                "ruling": "The owner agreed to the group, answering \"Do you agree to the nodes of the group?\" with \"ok\", after the three questions raised about the group's nodes had been settled one at a time.",
                 "type": "textual"
               }
             ],
@@ -13314,7 +13314,7 @@
               {
                 "date": "2026-11-30",
                 "by": "agent",
-                "text": "The citation of s-kgbzk2ph9e6jfb4 after \"its tests included\" covers only the system's code other than tests. When the node next changes, also cite the rule that a test contains a reference to its rule (s-nrjxfvpkq3m8hzm)."
+                "text": "The rule cited after \"its tests included\", s-kgbzk2ph9e6jfb4, covers only the system's code other than tests. When the node next changes, also cite the rule requiring a test to contain a reference to a rule of the specification (s-nrjxfvpkq3m8hzm)."
               }
             ]
           },

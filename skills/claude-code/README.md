@@ -116,8 +116,8 @@ the commit through, as above.
 Ask the agent about the guidelines, or about any rule, and it loads this skill.
 
 **What it asks.** Nothing. The agent runs `sheriff guide`, which prints the guidelines that the project follows: the SpecSheriff guidelines, each
-extension that the project has chosen, and the project's own guidelines. Each node is printed with its wording and
-its outgoing links. The nodes of the appendix of the tools are listed by title, and `sheriff show <sid>`
+extension that the project has chosen, and the project's own guidelines. Each node of the guidelines is printed with
+its wording and its outgoing links. The nodes of the appendix of the tools are listed by title, and `sheriff show <sid>`
 prints one in full. The agent prints a node of the appendix before it does what the node describes. The
 agent also prints any node whose text leaves it unsure what the node requires. The agent then works from
 what `sheriff guide` printed.
@@ -133,7 +133,7 @@ part of the specification. Ask for a new rule in your own words, and the agent d
 sid and the whole of its wording, with each changed passage in bold. Each message asks one question.
 Before it shows you a node, another agent that did not write the node looks for what is wrong with it.
 Each doubt that the checking agent has about what the node states is put to you as a separate question, with
-its reason. To approve, answer with a plain "ok": a reply that asks a question approves nothing.
+the reason for that doubt. To approve, answer with a plain "ok": a reply that asks a question approves nothing.
 
 **What it changes.** The node, written as a draft; on your approval, `sheriff approve` records it
 under your git email and marks the node approved. A node is implemented only once approved. A

@@ -20,8 +20,8 @@ Before you show a node to an owner for approval, do the following, in this order
    sentence, paragraph or node as the paragraph after the list directs.
 4. Have the node checked by another agent, which did not write the node and is given the guidelines and
    the draft but none of your reasoning.
-5. Act on each of the checking agent's findings whose fix would bring the node's wording into line with
-   the guidelines.
+5. Act on each of the checking agent's findings where doing so would bring the node's wording into line
+   with the guidelines.
 6. Raise with an owner each doubt that the checking agent has about what the node states, as a separate
    question, together with the reason for that doubt.
 7. Place the node in the narrowest section whose text covers what the node governs. Where several rules
@@ -71,5 +71,5 @@ be kept as the entity's name.
   the command before it runs (s-bv6sfnm7q65pwk2).
 - When you approve a node on an owner's behalf, in one of the cases that the rule on such approvals lists
   (s-t5uw8zfxzhfdg86), report the approval to that owner in a table. Name the case that applies and what
-  the approval is based on: the other node that the owner approved, or the replacement that leaves the node's
+  the approval is based on: another node that the owner approved, or a replacement that leaves the node's
   meaning unchanged.
