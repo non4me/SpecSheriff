@@ -4592,6 +4592,7 @@
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu after an agent's edit to code alone, the hook reindexes and runs the checks, and writes neither the types nor the export",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu after an agent's edit to the code of a project's own generator alone, the hook writes the types and writes neither the export nor the map",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu after an agent's edit, a file changed while the checks run is checked at the next edit, not treated as checked",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu the agent's hook after an edit reports a failure of sheriff markdown and of sheriff map to the agent, and runs the checks after them",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu the agent's hook after an edit runs the checks only where something changed since they last ran",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu the agent's hook after an edit tells the agent about each node that the reindex made a draft"
             ]

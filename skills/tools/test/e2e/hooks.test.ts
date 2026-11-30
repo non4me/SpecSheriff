@@ -445,6 +445,28 @@ test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit runs the checks onl
   assert.equal(afterEdit().status, 2);
 });
 
+test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit reports a failure of sheriff markdown and of sheriff map to the agent, and runs the checks after them", () => {
+  const root = hooked();
+  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: 1, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
+  const path = join(root, "sheriff.config.json");
+  const settings = JSON.parse(readFileSync(path, "utf8"));
+  settings.extensions = [{ name: "views", chosen: true, by: "owner@example.org" }];
+  writeFileSync(path, JSON.stringify(settings, null, 2) + "\n");
+  git(root, "add", "-A");
+  commit(root, "Views chosen");
+  // A file where the export's folder and the map's folder go, so that neither command can write its files.
+  rmSync(join(root, "md-version"), { recursive: true, force: true });
+  rmSync(join(root, "specs", "_map"), { recursive: true, force: true });
+  writeFileSync(join(root, "md-version"), "not a folder\n");
+  writeFileSync(join(root, "specs", "_map"), "not a folder\n");
+  const spec = join(root, "specs", "contracts", "c.json");
+  writeFileSync(spec, readFileSync(spec, "utf8").replace(`"location": "${loc("contracts", "1")}"`, `"location": "${loc("contracts", "9")}"`));
+  const run = pluginHook("after-edit.sh", machine, root);
+  assert.equal(run.status, 2, run.stdout + run.stderr);
+  assert.match(run.stderr, /sheriff markdown/);
+  assert.match(run.stderr, /sheriff map/);
+});
+
 test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit tells the agent about each node that the reindex made a draft", () => {
   const root = hooked();
   const path = join(root, "specs", "contracts", "c.json");
