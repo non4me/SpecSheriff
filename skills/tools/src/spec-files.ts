@@ -129,8 +129,19 @@ export function specificationOf(files: SpecFile[]): Specification {
   return spec;
 }
 
-export function loadSpecification(root: string): Specification {
-  return withTaken(root, specPaths(root).map((path) => readSpecFile(root, path)));
+/** The specification the repository's files make. It does not read the files that `skipped` names, as if the repository did not hold them. */
+export function loadSpecification(root: string, skipped: ReadonlySet<string> = new Set()): Specification {
+  return withTaken(root, specPaths(root).filter((path) => !skipped.has(path)).map((path) => readSpecFile(root, path)));
+}
+
+/** Whether a file of the specification is valid JSON. */
+export function readableSpecFile(root: string, path: string): boolean {
+  try {
+    readSpecFile(root, path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** The SpecSheriff guidelines and their schema as the SpecSheriff tools carry them. */

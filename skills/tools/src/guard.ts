@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { readCode, type Tag } from "./code.ts";
-import { loadConfig, readsAs } from "./config.ts";
+import { loadConfig, readsAs, type Config } from "./config.ts";
 import { APPROVALS, CONFIRMATIONS, inForce, type Approval } from "./approvals.ts";
 import { parentSpecification } from "./binding.ts";
 import { trackedFiles } from "./diff.ts";
@@ -14,7 +14,7 @@ import { BINDINGS, parseBindings } from "./bindings.ts";
 
 /** The keys of `sheriff.config.json` whose lists record the settings that only an owner of the specification changes (s-d3nkw9b6mn98vuw). */
 const OWNER_LISTS = ["approvalStatus", "strict", "extensions"];
-import { loadSpecification, nodesOf, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
+import { loadSpecification, nodesOf, readableSpecFile, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
 interface Edit {
   old_string: string;
@@ -154,6 +154,18 @@ function approvalEdits(root: string, spec: Specification, edited: Map<string, un
 
 /** Judges the files an edit touches, each as it is and as the edit leaves it, together. */
 async function judge(root: string, files: EditedFile[]): Promise<string | null> {
+  try {
+    return await judgeAll(root, files);
+  } catch (error) {
+    if (error instanceof Unjudged) return error.message;
+    throw error;
+  }
+}
+
+/** A file that `sheriff guard` needs and cannot read, which keeps it from judging the edit. */
+class Unjudged extends Error {}
+
+async function judgeAll(root: string, files: EditedFile[]): Promise<string | null> {
   // `sheriff reindex` moves into the nodes the approvals recorded in `specs/_approvals.jsonl` and `specs/_confirmations.jsonl`, files
   // that releases before 0.8.0 used to write. An agent's edit that creates, changes or removes either of the two files would
   // therefore record approvals without going through `sheriff approve` (s-st6td4mua9uqt9z).
@@ -177,7 +189,29 @@ async function judge(root: string, files: EditedFile[]): Promise<string | null> 
     const changed = OWNER_LISTS.filter((_, i) => was[i] !== now[i]);
     if (changed.length) return `sheriff.config.json: the edit changes ${changed.join(", ")}, which an owner of the specification changes only with sheriff settings`;
   }
-  const config = loadConfig(root);
+  // The edit is judged as if it did not write a file that cannot be read as it is before the edit. The agent can then repair
+  // that file. A file that cannot be read and that the edit does not write makes the guard refuse the edit and name the file
+  // (s-st6td4mua9uqt9z).
+  const isSpecFile = (path: string) => path.startsWith("specs/") && path.endsWith(".json") && !path.startsWith("specs/_schema/");
+  const unreadable = new Set(files.filter((f) => isSpecFile(f.path) && existsSync(join(root, f.path)) && !readableSpecFile(root, f.path)).map((f) => f.path));
+  let config: Config;
+  try {
+    config = loadConfig(root);
+  } catch (error) {
+    if (!settings) return `${(error as Error).message}: sheriff guard cannot read sheriff.config.json, which it needs to judge the edit`;
+    // The edit writes the settings, which have been judged above by the lists that an owner changes.
+    unreadable.add(settings.path);
+    if (files.every((f) => unreadable.has(f.path))) return null;
+    return `${(error as Error).message}: sheriff guard cannot read sheriff.config.json, which it needs to judge the rest of the edit`;
+  }
+  files = files.filter((f) => !unreadable.has(f.path));
+  const specification = (): Specification => {
+    try {
+      return loadSpecification(root, unreadable);
+    } catch (error) {
+      throw new Unjudged(`${(error as Error).message}: sheriff guard cannot read this file of the specification, which it needs to judge the edit`);
+    }
+  };
   // Every edit is refused while a chosen extension of the guidelines is missing from the plugin (s-mhsb6fjsq5xn6c9).
   const missing = missingExtensions(root);
   if (missing.length) return missing.map((m) => `${m.where}: ${m.message}`).join("\n");
@@ -196,7 +230,7 @@ async function judge(root: string, files: EditedFile[]): Promise<string | null> 
     }
   }
   if (edited.size) {
-    const spec = loadSpecification(root);
+    const spec = specification();
     const was = new Map<string, Located>();
     for (const [sid, at] of spec.nodes) if (edited.has(at.file.path)) was.set(sid, at);
     const written = [...edited].flatMap(([path, data]) => (data ? [{ path, data }] : []));
@@ -232,7 +266,7 @@ async function judge(root: string, files: EditedFile[]): Promise<string | null> 
       const now = parseBindings(bindingsEdit.after).entries;
       for (const [path, tags] of now) if (JSON.stringify(tags) !== JSON.stringify(was.get(path) ?? null)) touched.push(tags);
     }
-    const spec = loadSpecification(root);
+    const spec = specification();
     // The kinds of node that a SpecTag names as a rule (s-5z5gnu7pahr82xp).
     const needs = needsCode(root);
     const isRule = (kind?: string) => kind === "TextRule" || kind === "TableRule" || kind === "RecordType" || Boolean(kind && isProjectKind(kind) && needs(kind));

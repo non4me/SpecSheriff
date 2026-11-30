@@ -68,6 +68,27 @@ test("@spec s-bv6sfnm7q65pwk2 in Claude Code, the hook before a shell command as
   }
 });
 
+test("@spec s-st6td4mua9uqt9z the hook that runs before an edit refuses the edit where sheriff guard stops with an error, giving the error as the reason, in Claude Code and in Codex CLI", () => {
+  const root = gitRepo(true);
+  // A plugin whose SpecSheriff tools stop with an error before sheriff guard judges anything.
+  const plugin = mkdtempSync(join(tmpdir(), "sheriff-broken-plugin-"));
+  mkdirSync(join(plugin, "hooks"));
+  mkdirSync(join(plugin, "tools", "dist"), { recursive: true });
+  writeFileSync(join(plugin, "hooks", "guard.sh"), read(`${PLUGIN}/hooks/guard.sh`));
+  writeFileSync(join(plugin, "tools", "dist", "cli.js"), 'throw new Error("the tools are broken");\n');
+  const edit = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "a.ts"), content: "export const a = 1;\n" } });
+  const run = () => spawnSync("sh", [join(plugin, "hooks", "guard.sh")], { cwd: root, input: edit, encoding: "utf8", env: { ...process.env, CLAUDE_PLUGIN_ROOT: plugin } });
+  const claude = run();
+  assert.equal(claude.status, 2, claude.stdout + claude.stderr);
+  assert.match(claude.stderr, /the tools are broken/);
+  writeFileSync(join(plugin, "tools", "agent"), "codex\n");
+  const codex = run();
+  assert.equal(codex.status, 0, codex.stderr);
+  const { hookSpecificOutput } = JSON.parse(codex.stdout);
+  assert.equal(hookSpecificOutput.permissionDecision, "deny");
+  assert.match(hookSpecificOutput.permissionDecisionReason, /the tools are broken/);
+});
+
 test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json the plugin's hooks do nothing but keep the plugin's copy of the tools up to date and record where that copy is", () => {
   const root = gitRepo(false);
   const p = plugins();

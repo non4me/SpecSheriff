@@ -202,6 +202,27 @@ test("@spec s-st6td4mua9uqt9z builds the edited file with CRLF line endings as C
   assert.equal(await changed(), null);
 });
 
+test("@spec s-st6td4mua9uqt9z refuses an edit while a file of the specification that it needs cannot be read, naming the file, and judges an edit to that file as if the edit did not write it", async () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "c.json");
+  const text = readFileSync(path, "utf8");
+  put(root, "specs/contracts/c.json", text.slice(0, -10));
+  assert.match((await guard(root, edit(join(root, "src", "open.ts"), "return amount;", "return amount * 2;"))) ?? "", /specs\/contracts\/c\.json/);
+  assert.equal(await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: text } }), null);
+  assert.equal(await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "README.md"), content: "Notes.\n" } }), null);
+});
+
+test("@spec s-st6td4mua9uqt9z refuses an edit while sheriff.config.json is refused, naming the file, and judges an edit to that file only by the lists that an owner changes", async () => {
+  const root = codeProject();
+  const path = join(root, "sheriff.config.json");
+  const settings = JSON.parse(readFileSync(path, "utf8"));
+  put(root, "sheriff.config.json", JSON.stringify({ ...settings, unknown: true }, null, 2) + "\n");
+  assert.match((await guard(root, edit(join(root, "src", "open.ts"), "return amount;", "return amount * 2;"))) ?? "", /sheriff\.config\.json/);
+  assert.equal(await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: JSON.stringify(settings, null, 2) + "\n" } }), null);
+  const approved = { ...settings, approvalStatus: [{ status: "approved", by: OWNER }] };
+  assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: JSON.stringify(approved, null, 2) + "\n" } })) ?? "", /approvalStatus.*sheriff settings/);
+});
+
 test("@spec s-st6td4mua9uqt9z names sheriff reindex where only a test carrying a bare sid names the rule whose code an edit changes", async () => {
   const root = codeProject();
   put(root, "test/open.test.ts", `test("${sid("open")} opens an account", () => {});\n`);
