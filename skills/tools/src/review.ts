@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { delimiter, isAbsolute, join } from "node:path";
 import { addedApprovals } from "./approvals.ts";
@@ -504,14 +504,26 @@ export const codexRunner: Runner = (input, settings) => {
     mkdirSync(home);
     mkdirSync(workDir);
     const auth = join(process.env.CODEX_HOME || join(homedir(), ".codex"), "auth.json");
-    if (existsSync(auth)) copyFileSync(auth, join(home, "auth.json"));
+    const copied = existsSync(auth) ? readFileSync(auth) : null;
+    if (copied) writeFileSync(join(home, "auth.json"), copied);
     const files = { prompt: join(runDir, "reviewer.md"), schema: join(runDir, "verdict.schema.json"), out: join(runDir, "verdict.json") };
     writeFileSync(files.prompt, SYSTEM_PROMPT);
     writeFileSync(files.schema, VERDICT_SCHEMA);
-    const run = runCli("codex", codexArgs(settings.values, files), "Codex CLI", input, settings, workDir, { CODEX_HOME: home });
-    if (run.status !== "ok") return run;
-    if (!existsSync(files.out)) return { status: "failed", detail: `the Codex CLI wrote no answer: ${run.out.trim().slice(0, 300)}` };
-    return { status: "ok", out: readFileSync(files.out, "utf8") };
+    try {
+      const run = runCli("codex", codexArgs(settings.values, files), "Codex CLI", input, settings, workDir, { CODEX_HOME: home });
+      if (run.status !== "ok") return run;
+      if (!existsSync(files.out)) return { status: "failed", detail: `the Codex CLI wrote no answer: ${run.out.trim().slice(0, 300)}` };
+      return { status: "ok", out: readFileSync(files.out, "utf8") };
+    } finally {
+      // Codex may refresh the credentials in the run's home during the run, and the user's old refresh token may then no longer be
+      // accepted. The refreshed credentials are copied back over the user's credentials, whatever the outcome of the run, unless the
+      // user's credentials have changed in the meantime.
+      const used = join(home, "auth.json");
+      if (copied && existsSync(used) && existsSync(auth)) {
+        const refreshed = readFileSync(used);
+        if (!refreshed.equals(copied) && readFileSync(auth).equals(copied)) writeFileSync(auth, refreshed);
+      }
+    }
   } finally {
     rmSync(runDir, { recursive: true, force: true });
   }

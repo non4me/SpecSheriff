@@ -746,6 +746,43 @@ test("@spec s-u2n5hwwqkb6zk4z runs the Codex CLI with a Codex home of its own ho
   }
 });
 
+test("@spec s-u2n5hwwqkb6zk4z copies credentials that the Codex CLI refreshed during a run over the user's credentials, whatever the outcome of the run, unless the user's credentials have changed in the meantime", () => {
+  const user = mkdtempSync(join(tmpdir(), "sheriff-user-codex-"));
+  const bin = mkdtempSync(join(tmpdir(), "sheriff-fake-codex-"));
+  const plan = join(bin, "plan.json");
+  // A stand-in for the Codex CLI. It refreshes the credentials in its Codex home, and does what plan.json says: it changes the
+  // user's credentials too, and exits with the exit code that plan.json specifies.
+  writeFileSync(join(bin, "fake.mjs"), [
+    'import { readFileSync, writeFileSync } from "node:fs";',
+    `const plan = JSON.parse(readFileSync(${JSON.stringify(plan)}, "utf8"));`,
+    'writeFileSync(process.env.CODEX_HOME + "/auth.json", \'{"token":"refreshed"}\');',
+    `if (plan.userChanges) writeFileSync(${JSON.stringify(join(user, "auth.json"))}, '{"token":"signed in again"}');`,
+    "const args = process.argv.slice(2);",
+    'writeFileSync(args[args.indexOf("-o") + 1], JSON.stringify({ verdict: "pass", findings: [] }));',
+    "process.exit(plan.exit);",
+  ].join("\n"));
+  writeFileSync(join(bin, "codex"), '#!/bin/sh\nexec node "$(dirname "$0")/fake.mjs" "$@"\n', { mode: 0o755 });
+  writeFileSync(join(bin, "codex.cmd"), '@node "%~dp0fake.mjs" %*\r\n');
+  const saved = { PATH: process.env.PATH, CODEX_HOME: process.env.CODEX_HOME };
+  process.env.PATH = [bin, process.env.PATH].join(delimiter);
+  process.env.CODEX_HOME = user;
+  const run = (exit: number, userChanges: boolean) => {
+    writeFileSync(join(user, "auth.json"), '{"token":"old"}');
+    writeFileSync(plan, JSON.stringify({ exit, userChanges }));
+    codexRunner("the reviewer's input\n", { minutes: 20, values: { codexModel: "", codexEffort: "high" } });
+    return readFileSync(join(user, "auth.json"), "utf8");
+  };
+  try {
+    assert.equal(run(0, false), '{"token":"refreshed"}');
+    assert.equal(run(1, false), '{"token":"refreshed"}', "a failed run keeps the refreshed credentials too");
+    assert.equal(run(0, true), '{"token":"signed in again"}', "credentials that the user changed during the run stay as the user left them");
+  } finally {
+    process.env.PATH = saved.PATH;
+    if (saved.CODEX_HOME === undefined) delete process.env.CODEX_HOME;
+    else process.env.CODEX_HOME = saved.CODEX_HOME;
+  }
+});
+
 test("@spec s-68ds99w8wd67aae holds the Claude Code CLI's answer to the schema of the verdict", () => {
   const args = claudeArgs({ claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" }, "/prompt.md");
   assert.equal(args[args.indexOf("--json-schema") + 1], VERDICT_SCHEMA);

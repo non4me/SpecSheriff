@@ -11657,10 +11657,10 @@
               "title": "The runner `codex`",
               "status": "approved",
               "approval": {
-                "fingerprint": "cd3f37d8bc369be3c376e094f16c9ea624fd3247bec41b2a8bbd0d0daf957449",
+                "fingerprint": "0d152d757893d7774908e5645650624b80d8e7f2dfbe21781439afb242a0975c",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "The runner `codex` (§s-xr5xxa9cxf2mq5u) is the Codex CLI run as `codex exec`, with a Codex home of its own. That home is created in a temporary directory for the run and deleted after it. It holds only a copy of the user's credentials.\n\nThe runner `codex` runs with:\n- its sandbox read-only;\n- its session not kept;\n- no skill offered.\n\nThe runner `codex` requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7).",
+              "text": "The runner `codex` (§s-xr5xxa9cxf2mq5u) is the Codex CLI run as `codex exec`, with a Codex home of its own. That home is created in a temporary directory for the run and deleted after it. It holds only a copy of the user's credentials. Where the Codex CLI has changed the credentials in that home, `sheriff review` copies them over the user's credentials before it deletes the home, whatever the outcome of the run. It does so only where the user's credentials are still those that it copied into the home.\n\nThe runner `codex` runs with:\n- its sandbox read-only;\n- its session not kept;\n- no skill offered.\n\nThe runner `codex` requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7).",
               "refs": [
                 {
                   "type": "implements",
@@ -11687,7 +11687,7 @@
                   "from": "s-tnz9zgqx8c629a7"
                 }
               ],
-              "reason": "Codex offers no way to run without its own home directory and tools, so the runner restricts both.",
+              "reason": "A review is kept apart from the user's own Codex, yet leaves the user's credentials valid. Codex offers no way to run without its own home directory and tools. During a run, it may also refresh the credentials in that home, after which the credentials that the user holds may no longer be accepted.",
               "examples": [
                 "`sheriff review` makes a temporary directory, copies the user's `auth.json` into it, and starts `codex exec` with `CODEX_HOME` set to that directory, so the user's own configuration and skills stay out of the run. The most likely mistake is to leave `CODEX_HOME` at the user's own Codex home, which brings that configuration and those skills into the review."
               ],
@@ -11698,9 +11698,16 @@
                     "problem": "Whether the owner agrees to group 2 of stage 2 of task T25, the reviewer's check of a commit and the SpecTag in code and in tests, shown on one page with each node in full.",
                     "ruling": "The owner agreed to the group (\"agreed\", in answer to \"Do you agree to group 2?\").",
                     "type": "textual"
+                  },
+                  {
+                    "date": "2026-11-30",
+                    "problem": "A review of the code of the SpecSheriff tools, run in the cloud, found that the `codex` runner copied the user's `auth.json` into a Codex home directory created for the run and deleted that home after the run. Codex refreshes its tokens when `last_refresh` is about eight days old and writes the new ones into the `auth.json` in the home that it uses, and OpenAI's guide to using Codex in CI/CD says to keep the refreshed file, since the old refresh token may no longer be accepted. A refresh during a review was therefore lost with the temporary home, and the user's own Codex sign-in could stop working.",
+                    "ruling": "The owner accepted the new wording (\"ок\"): where the Codex CLI has changed the credentials in the run's home, `sheriff review` copies them over the user's credentials before it deletes the home, whatever the outcome of the run, and only where the user's credentials are still those that it copied. The reason is rewritten to say that a review is kept apart from the user's own Codex yet leaves the user's credentials valid.",
+                    "type": "textual"
                   }
                 ],
                 "tests": [
+                  "skills/tools/test/unit/gates.test.ts::@spec s-u2n5hwwqkb6zk4z copies credentials that the Codex CLI refreshed during a run over the user's credentials, whatever the outcome of the run, unless the user's credentials have changed in the meantime",
                   "skills/tools/test/unit/gates.test.ts::@spec s-u2n5hwwqkb6zk4z runs the Codex CLI with a Codex home of its own holding a copy of the user's sign-in credentials and nothing else, which is deleted after the run",
                   "skills/tools/test/unit/gates.test.ts::@spec s-u2n5hwwqkb6zk4z starts the Codex CLI with the codex exec command, in a read-only sandbox, without keeping a session, with no skills and with the given model and reasoning effort"
                 ]
