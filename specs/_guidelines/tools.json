@@ -11431,6 +11431,7 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae passes where the reviewer passes, and refuses, naming the nodes, the file and the line of each finding",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae reads a verdict that passes with findings on comments alone, each a warning, and one that refuses with a finding under a judgement other than the one on comments",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae reads an answer that passes with a finding on code, or refuses with none, as one that cannot be read",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae reads the verdict from structured_output, where the Claude Code CLI puts the answer that conforms to the schema, whatever text result holds",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae refuses the commit where the review cannot be carried out, and says why",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae requires the Codex CLI's answer to match the schema of the verdict, and reads it from the file that the CLI writes",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae the schema of the verdict allows the verdicts \\\"pass\\\" and \\\"refuse\\\", and requires each finding to name its nodes, its problem, its judgement, its file and its line"

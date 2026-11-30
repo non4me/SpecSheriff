@@ -735,6 +735,17 @@ test("@spec s-68ds99w8wd67aae holds the Claude Code CLI's answer to the schema o
   assert.equal(args[args.indexOf("--json-schema") + 1], VERDICT_SCHEMA);
 });
 
+test("@spec s-68ds99w8wd67aae reads the verdict from structured_output, where the Claude Code CLI puts the answer that conforms to the schema, whatever text result holds", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  const msg = `Accounts (${sid("open")})\n`;
+  const finding = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles" };
+  const envelope: Runner = () => ({ status: "ok", out: JSON.stringify({ result: "The commit is refused.", structured_output: { verdict: "refuse", findings: [finding] } }) });
+  const found = texts(await review(root, msg, { run: envelope }));
+  assert.ok(!found.some((m) => /cannot be read/.test(m)), found.join("\n"));
+  assert.ok(found.some((m) => m.startsWith("src/open.ts:3") && m.includes("doubles")), found.join("\n"));
+});
+
 test("@spec s-68ds99w8wd67aae reads an answer that passes with a finding on code, or refuses with none, as one that cannot be read", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);

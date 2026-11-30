@@ -527,8 +527,10 @@ function readVerdict(out: string): Verdict | null {
       return null;
     }
   };
-  let value = parse(out) as { result?: unknown } | null;
-  if (value && typeof value.result === "string") value = parse(value.result) as { result?: unknown } | null;
+  let value = parse(out) as { result?: unknown; structured_output?: unknown } | null;
+  // The Claude Code CLI, given a schema, puts the answer that conforms to it in structured_output; result may then hold free text.
+  if (value && value.structured_output && typeof value.structured_output === "object") value = value.structured_output as { result?: unknown };
+  else if (value && typeof value.result === "string") value = parse(value.result) as { result?: unknown } | null;
   const v = value as Verdict | null;
   if (!v || (v.verdict !== "pass" && v.verdict !== "refuse") || !Array.isArray(v.findings)) return null;
   const sound = v.findings.every((f) =>
