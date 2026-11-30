@@ -280,7 +280,7 @@ test("@spec s-8a5eyy5n5hnsgrs the pre-push hook compares the working tree only w
 
 test("@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they decide whether the tests run", () => {
   const root = pushing();
-  // A commit made without the hooks, whose project.json stores its nodes in an object instead of a list.
+  // A commit made without the hooks, in which project.json stores its nodes in an object rather than a list.
   const path = join(root, "specs", "_guidelines", "project.json");
   writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, "utf8")), nodes: { broken: true } }, null, 2) + "\n");
   git(root, "add", "-A");

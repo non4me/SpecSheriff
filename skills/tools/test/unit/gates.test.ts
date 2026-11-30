@@ -189,14 +189,17 @@ test("@spec s-st6td4mua9uqt9z reads the tests as the edit would leave the workin
   assert.match((await guard(root, edit(join(root, "src", "open.ts"), "return amount;", "return amount * 2;"))) ?? "", /no test carries/);
 });
 
-test("@spec s-st6td4mua9uqt9z builds a file with CRLF line endings as Claude Code's Edit leaves it, matching the text to replace with the line endings read as LF", async () => {
+test("@spec s-st6td4mua9uqt9z builds the edited file with CRLF line endings as Claude Code's Edit leaves it, matching the text to replace with the line endings read as LF", async () => {
   const root = codeProject();
-  put(root, "src/draft.ts", `/** @spec ${sid("draft")} */\r\nexport function drafted() {\r\n  return 1;\r\n}\r\n`);
-  const refused = await guard(root, edit(join(root, "src", "draft.ts"), "export function drafted() {\n  return 1;", "export function drafted() {\n  return 2;"));
-  assert.match(refused ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
-  // Only the edited symbol counts as changed: the file keeps its CRLF line endings.
+  // The file's first symbol is bound to a rule that no test names, and the edit leaves that symbol as it was.
+  put(root, "src/draft.ts", `/** @spec ${sid("states")} */\r\nexport const kept = 1;\r\n\r\n/** @spec ${sid("draft")} */\r\nexport function drafted() {\r\n  return 1;\r\n}\r\n`);
+  const changed = () => guard(root, edit(join(root, "src", "draft.ts"), "export function drafted() {\n  return 1;", "export function drafted() {\n  return 2;"));
+  const refused = (await changed()) ?? "";
+  assert.match(refused, new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
+  assert.doesNotMatch(refused, new RegExp(sid("states")));
+  // With a test of the edited symbol's rule, the edit goes through. The first symbol, which the edit leaves as it was, does not count as changed.
   put(root, "test/draft.test.ts", `test("@spec ${sid("draft")} drafts", () => {});\n`);
-  assert.equal(await guard(root, edit(join(root, "src", "draft.ts"), "export function drafted() {\n  return 1;", "export function drafted() {\n  return 2;")), null);
+  assert.equal(await changed(), null);
 });
 
 test("@spec s-st6td4mua9uqt9z names sheriff reindex where only a test carrying a bare sid names the rule whose code an edit changes", async () => {
@@ -310,7 +313,7 @@ test("@spec s-st6td4mua9uqt9z judges an edit to a path written in a different le
   assert.match(config ?? "", /approvalStatus.*sheriff settings/);
 });
 
-test("@spec s-n76wt2bkqdmh78x applies to a file each part of a patch that updates it, each part to the file as the parts before it leave it", async () => {
+test("@spec s-n76wt2bkqdmh78x applies each part of a patch that updates a file to that file as the preceding parts leave it", async () => {
   const root = codeProject();
   const lines = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8").split("\n");
   const text = lines.find((l) => l.includes("What open requires."))!;

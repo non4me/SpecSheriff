@@ -12,7 +12,7 @@ import type { SpecNode } from "./spec-files.ts";
  * Where at least one commit meets both, the script prints each such commit on a line that starts with the word `run`, and exits
  * with status 0. The pre-push hook then compares the working tree with only those commits (s-8a5eyy5n5hnsgrs). Otherwise the script
  * prints, for each ref, the conditions that its commit does not meet, and exits with status 3. Any other status means that the
- * script failed before it decided.
+ * script failed before it reached a decision.
  */
 const root = process.cwd();
 const show = (commit: string, path: string): string | null => {

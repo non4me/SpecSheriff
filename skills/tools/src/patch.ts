@@ -112,10 +112,10 @@ function update(text: string, hunk: Hunk): string {
 }
 
 /**
- * The files a patch in Codex's format touches, each listed once, as it is and as the patch leaves it. A moved file is
+ * The files a patch in Codex's format touches, each listed once, as it is on disk and as the patch leaves it. A moved file is
  * deleted at its old path and added at its new one. Codex applies the parts of a patch one after another, so each
- * part applies to the file as the parts before it left it. The patch's paths are read from `cwd`, and returned
- * from `root` with forward slashes.
+ * part applies to the file as the preceding parts left it. The patch's paths are resolved against `cwd`, and
+ * returned relative to `root` with forward slashes.
  */
 export function patchedFiles(root: string, cwd: string, patch: string): EditedFile[] {
   const fromRoot = (path: string) => relative(root, isAbsolute(path) ? path : resolve(cwd, path)).split(sep).join("/");
