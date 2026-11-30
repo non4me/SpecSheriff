@@ -11,7 +11,8 @@ up and built with it from the start: [the saloon](https://github.com/non4me/spec
 - Claude Code.
 - git, with your email in `git config user.email`: the tools name the specification's owner by it.
 - Node.js 24 or later on the `PATH`. On an older version, the git hooks run none of SpecSheriff's
-  checks, and say so when you commit and when you push.
+  checks, and say so when you commit and when you push. Where Node.js cannot run `sheriff guard` at all,
+  every edit that the agent makes with `Edit`, `MultiEdit` or `Write` is refused.
 
 ## Installing it
 
@@ -46,7 +47,7 @@ problems that the checks find.
 
 `sheriff init` replaces each git hook and each declaration that an earlier release of SpecSheriff
 wrote, and names each one. It leaves unchanged any other file that differs from what it would write, and
-names that file. The skill shows you how the file differs. The agent then commits what `sheriff init` wrote. When a session starts, the
+names that file. Commit what `sheriff init` wrote, or ask the agent to commit it. When a session starts, the
 plugin names each git hook an earlier release wrote, so that you run `spec-init` again.
 
 **For everyone else.** A teammate who clones the repository and opens Claude Code in it is offered
@@ -95,7 +96,8 @@ release. The reviewer is run by the agent whose plugin runs the git hooks, unles
 `sheriff remove` removes from the repository what `sheriff init` writes, for either agent: the git
 hooks, the declarations, the line in `.gitattributes` that releases before 0.8.0 wrote, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which is the
 project's own, and each hook or declaration that differs from what init writes, naming each. It stages
-nothing; the agent commits the result once you agree, and then offers to remove the plugin from the machine:
+nothing, so commit the result, or ask the agent to commit it. After `sheriff remove` has run, the agent offers to
+remove the plugin from the machine:
 
 ```sh
 claude plugin uninstall specsheriff@specsheriff-marketplace
@@ -133,7 +135,7 @@ part of the specification. Ask for a new rule in your own words, and the agent d
 sid and the whole of its wording, with each changed passage in bold. Each message asks one question.
 Before it shows you a node, another agent that did not write the node looks for what is wrong with it.
 Each doubt that the checking agent has about what the node states is put to you as a separate question, with
-the reason for that doubt. To approve, answer with a plain "ok": a reply that asks a question approves nothing.
+the reason for that doubt.
 
 **What it changes.** The node, written as a draft; on your approval, `sheriff approve` records it
 under your git email and marks the node approved. A node is implemented only once approved. A
@@ -159,7 +161,7 @@ approved, binds its code and tests to its rules: a SpecTag on every symbol and o
 
 ## What the checks refuse
 
-**At every edit the agent makes.** Before an edit, `sheriff guard` judges it: it refuses an edit that adds
+**At every edit the agent makes.** Before an edit made with `Edit`, `MultiEdit` or `Write`, `sheriff guard` judges it: it refuses an edit that adds
 code whose rule has no test yet, since the test is written first, and an edit that would leave a node
 approved with a wording that no approval records. After an edit that changes a file, the specification is reindexed and the
 generated types are written. Where the project has chosen the Views extension, the readable export and

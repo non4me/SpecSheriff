@@ -14,7 +14,8 @@ says what differs with Codex.
 - git, with your email in `git config user.email`: the tools name the specification's owner by it.
 - Node.js 24 or later on the `PATH`, and `sh`, which Git for Windows provides. On an older
   version of Node.js, the git hooks run none of SpecSheriff's checks, and say so when you commit and
-  when you push.
+  when you push. Where Node.js cannot run `sheriff guard` at all, every edit that the agent makes with
+  `apply_patch` is refused.
 
 ## Installing it
 
@@ -42,8 +43,8 @@ it. The specification itself is a draft until an owner approves it with `sheriff
 
 `sheriff init --agent codex` replaces each git hook and each entry of `.codex/hooks.json` that an
 earlier release of SpecSheriff wrote, and names each one. It leaves unchanged any other file that differs
-from what it would write, and names that file. The agent then commits what `sheriff init` wrote. Codex's sandbox lets nothing write into `.codex/` or git's index, so the agent asks you
-to let `sheriff init` and the commit run outside it.
+from what it would write, and names that file. Commit what `sheriff init` wrote, or ask the agent to commit it. Codex's sandbox lets nothing write into `.codex/` or git's index, so the agent asks you
+to allow `sheriff init`, and any commit that the agent makes, to run outside the sandbox.
 
 **The agent's hooks.** One runs when a session starts, one before an edit made with `apply_patch`,
 one after such an edit or a shell command, and one before a shell command. Each hook only looks for this plugin in
@@ -67,6 +68,8 @@ At each commit that changes code, the commit-msg hook asks an independent review
 does only what its rules say. With this plugin it runs `codex exec` in an empty folder, with a Codex
 home of its own made for the run that holds a copy of your sign-in and nothing else: no settings,
 instructions, skills or hooks of yours reach it, its tools are turned off, and it may write nothing.
+If Codex refreshes that copy during the run, `sheriff review` overwrites your own credentials with it, so that
+your Codex stays signed in. Where your credentials have changed in the meantime, it leaves them as they are.
 
 The skills work in your session, at the model and the effort you choose there. The reviewer runs
 outside it, at your cost, at the settings in your global git configuration:
