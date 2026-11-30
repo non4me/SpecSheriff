@@ -61,6 +61,36 @@ export function processTable(): Map<number, ProcessInfo> {
     const command = hit[4]!;
     table.set(Number(hit[1]), { pid: Number(hit[1]), ppid: Number(hit[2]), started: hit[3]!, name: basename(command.split(/\s+/)[0] ?? "").replace(/^-/, ""), command });
   }
+  // Where `ps` is missing or reports no start times, the table does not even contain this process. That happens in a Linux
+  // container without procps, or with the BusyBox `ps`, and Linux then provides the same information in /proc.
+  return table.has(process.pid) ? table : procTable();
+}
+
+/**
+ * The processes running on the machine, read from /proc: each process's parent ID and start time from `/proc/<pid>/stat`, and its
+ * command from `/proc/<pid>/cmdline`. The start time is the one that /proc reports, in clock ticks since the machine booted. The
+ * table is empty where /proc cannot be read.
+ */
+export function procTable(): Map<number, ProcessInfo> {
+  const table = new Map<number, ProcessInfo>();
+  let entries: string[] = [];
+  try {
+    entries = readdirSync("/proc").filter((name) => /^\d+$/.test(name));
+  } catch {
+    return table;
+  }
+  for (const entry of entries) {
+    try {
+      const stat = readFileSync(`/proc/${entry}/stat`, "utf8");
+      // The process's name, in parentheses, may itself contain spaces and parentheses. The fields after the last ")" are separated by spaces.
+      const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+      const args = readFileSync(`/proc/${entry}/cmdline`, "utf8").split("\0").filter(Boolean);
+      const command = args.join(" ") || stat.slice(stat.indexOf("(") + 1, stat.lastIndexOf(")"));
+      table.set(Number(entry), { pid: Number(entry), ppid: Number(fields[1]), started: `ticks ${fields[19]}`, name: basename(args[0] ?? command).replace(/^-/, ""), command });
+    } catch {
+      // a process that ended while the table was being read
+    }
+  }
   return table;
 }
 

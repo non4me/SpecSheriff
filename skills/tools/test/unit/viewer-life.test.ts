@@ -5,7 +5,7 @@ import { createServer } from "node:net";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { compareReleases, processTable, readServer, record, recordsDir, requester, startViewer, type ProcessInfo } from "../../src/viewer-life.ts";
+import { compareReleases, processTable, procTable, readServer, record, recordsDir, requester, startViewer, type ProcessInfo } from "../../src/viewer-life.ts";
 
 /** A clone of an empty repository, with its git directory. */
 function clone(): string {
@@ -104,4 +104,13 @@ writeFileSync(${JSON.stringify(join(dir, "server"))}, JSON.stringify({ port: Num
   const named = readServer(dir);
   assert.equal(named?.port, 41995);
   assert.notEqual(named?.pid, process.pid);
+});
+
+test("@spec s-wyy7j3cmte47wag reads each process's parent and start time from /proc where ps cannot give them, as in a container without procps", { skip: !existsSync("/proc/self/stat") }, () => {
+  const first = procTable();
+  const own = first.get(process.pid);
+  assert.equal(own?.ppid, process.ppid);
+  assert.ok(own?.started, "a start time");
+  assert.equal(procTable().get(process.pid)?.started, own?.started, "the same start time at each reading");
+  assert.ok(own?.command.includes(process.execPath) || own?.command.includes("node"), own?.command);
 });
