@@ -47,7 +47,7 @@ problems that the checks find.
 
 `sheriff init` replaces each git hook and each declaration that an earlier release of SpecSheriff
 wrote, and names each one. It leaves unchanged any other file that differs from what it would write, and
-names that file. Commit what `sheriff init` wrote, or ask the agent to commit it. When a session starts, the
+names that file. Commit what `sheriff init` wrote, or ask the agent to do so. When a session starts, the
 plugin names each git hook an earlier release wrote, so that you run `spec-init` again.
 
 **For everyone else.** A teammate who clones the repository and opens Claude Code in it is offered
@@ -94,9 +94,9 @@ release. The reviewer is run by the agent whose plugin runs the git hooks, unles
 ## Taking SpecSheriff out: the skill `spec-remove`
 
 `sheriff remove` removes from the repository what `sheriff init` writes, for either agent: the git
-hooks, the declarations, the line in `.gitattributes` that releases before 0.8.0 wrote, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which is the
+hooks, the declarations, the line in `.gitattributes` that any release before 0.8.0 wrote, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which is the
 project's own, and each hook or declaration that differs from what init writes, naming each. It stages
-nothing, so commit the result, or ask the agent to commit it. After `sheriff remove` has run, the agent offers to
+nothing, so commit the result, or ask the agent to do so. After `sheriff remove` has run, the agent offers to
 remove the plugin from the machine:
 
 ```sh
