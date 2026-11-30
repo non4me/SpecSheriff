@@ -112,32 +112,40 @@ function update(text: string, hunk: Hunk): string {
 }
 
 /**
- * The files a patch in Codex's format touches, each as it is and as the patch leaves it; a moved file is
- * deleted at its old path and added at its new one. The patch's paths are read from `cwd`, and returned
+ * The files a patch in Codex's format touches, each listed once, as it is and as the patch leaves it. A moved file is
+ * deleted at its old path and added at its new one. Codex applies the parts of a patch one after another, so each
+ * part applies to the file as the parts before it left it. The patch's paths are read from `cwd`, and returned
  * from `root` with forward slashes.
  */
 export function patchedFiles(root: string, cwd: string, patch: string): EditedFile[] {
   const fromRoot = (path: string) => relative(root, isAbsolute(path) ? path : resolve(cwd, path)).split(sep).join("/");
   const read = (path: string) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null);
-  const files: EditedFile[] = [];
+  // Each file that the patch touches: its text on disk, and its text as the parts of the patch so far leave it.
+  const disk = new Map<string, string | null>();
+  const now = new Map<string, string | null>();
+  const current = (path: string) => (now.has(path) ? now.get(path)! : read(path));
+  const set = (path: string, text: string | null) => {
+    if (!disk.has(path)) disk.set(path, read(path));
+    now.set(path, text);
+  };
   for (const hunk of readPatch(patch)) {
     const path = fromRoot(hunk.path);
-    const before = read(path);
     if (hunk.kind === "add") {
-      files.push({ path, before: before ?? "", after: hunk.lines.map((l) => l.slice(1)).join("\n") + "\n" });
+      set(path, hunk.lines.map((l) => l.slice(1)).join("\n") + "\n");
       continue;
     }
+    const before = current(path);
     if (before === null) throw new PatchError(`cannot apply the patch to ${hunk.path}: no such file`);
     if (hunk.kind === "delete") {
-      files.push({ path, before, after: null });
+      set(path, null);
       continue;
     }
     const after = update(before, hunk);
-    if (!hunk.moveTo) files.push({ path, before, after });
+    if (!hunk.moveTo) set(path, after);
     else {
-      const to = fromRoot(hunk.moveTo);
-      files.push({ path, before, after: null }, { path: to, before: read(to) ?? "", after });
+      set(path, null);
+      set(fromRoot(hunk.moveTo), after);
     }
   }
-  return files;
+  return [...now].map(([path, after]) => ({ path, before: disk.get(path) ?? "", after }));
 }

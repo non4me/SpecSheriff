@@ -300,6 +300,18 @@ test("@spec s-st6td4mua9uqt9z judges an edit to a path written in a different le
   assert.match(config ?? "", /approvalStatus.*sheriff settings/);
 });
 
+test("@spec s-n76wt2bkqdmh78x applies to a file each part of a patch that updates it, each part to the file as the parts before it leave it", async () => {
+  const root = codeProject();
+  const lines = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8").split("\n");
+  const text = lines.find((l) => l.includes("What open requires."))!;
+  const title = lines.find((l) => l.includes('"title": "draft"'))!;
+  const twice = patch(
+    "*** Update File: specs/contracts/c.json", "@@", `-${text}`, `+${text.replace("requires.", "requires, reworded.")}`,
+    "*** Update File: specs/contracts/c.json", "@@", `-${title}`, `+${title.replace('"draft"', '"drafted"')}`,
+  );
+  assert.match((await guard(root, twice)) ?? "", new RegExp(`${sid("open")}.*would stand approved`));
+});
+
 test("@spec s-n76wt2bkqdmh78x judges each file a patch adds, updates, deletes or moves as an edit made with the file tools", async () => {
   const root = codeProject();
   const line = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8").split("\n").find((l) => l.includes("What open requires."))!;

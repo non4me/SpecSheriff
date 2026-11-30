@@ -13579,6 +13579,7 @@
               "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x before an edit made with apply_patch, the hook refuses the whole patch where sheriff guard refuses one of its files",
               "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x each of the agent's hooks for Codex holds only the lookup of the plugin in Codex's cache and a call to its script, and does nothing where it finds no plugin",
               "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x the scripts the agent's hooks for Codex call do nothing in a repository holding no sheriff.config.json",
+              "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x applies to a file each part of a patch that updates it, each part to the file as the parts before it leave it",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x judges each file a patch adds, updates, deletes or moves as an edit made with the file tools",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x reads the paths of a patch from the directory the session works in",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x refuses a patch it cannot read or apply",
