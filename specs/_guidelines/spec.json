@@ -309,6 +309,10 @@
                     {
                       "type": "cites",
                       "from": "s-4bwa4zepd4nwcv8"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-27htacsbfafr6sy"
                     }
                   ],
                   "reason": "The base specification is meant to outlive the technology stack: the system can be rebuilt on another stack, with another version of the technical appendix, without editing a single rule. A technology that is part of what the system does stays the same on every stack, so naming it makes no rule go stale.",
@@ -824,6 +828,10 @@
                     {
                       "type": "cites",
                       "from": "s-kh8qcd5kxgh9z3j"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-qd9fprmeg8pe6n6"
                     }
                   ],
                   "reason": "Two sources of truth sooner or later disagree, and then nobody knows which of them is right. The code cannot be the source, since code cannot be checked against itself. Content that another team maintains would become a second source if it were copied into the specification, so a node of the technical appendix names that content with its version, and each new version needs the approval of the node's owners.",
@@ -876,6 +884,10 @@
                     {
                       "type": "cites",
                       "from": "s-5z5gnu7pahr82xp"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-qd9fprmeg8pe6n6"
                     }
                   ],
                   "reason": "Work beyond the rules is work nobody agreed to. Nothing in the specification checks it. It changes the system without its owners knowing.\n\nTechnical code adds nothing to what the system does. It is marked as technical (§s-kgbzk2ph9e6jfb4), so it stays visible.",
@@ -1251,6 +1263,22 @@
                     {
                       "type": "cites",
                       "from": "s-bv6sfnm7q65pwk2"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-49tybqcw5ruk76e"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-66um223fcxhhyrf"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-x23exz5n43avevw"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-4e6arzc3gk582z9"
                     }
                   ],
                   "reason": "An approval means that someone accountable for a rule has agreed to what it states or, in the cases that §s-t5uw8zfxzhfdg86 lists, that an agent has approved the rule on that person's behalf and reported it to them. So it is theirs to give. A named approver is checked against the node's owners. A named approver can also be asked about the approval later. The requirements in a table are read and agreed to together, so approving them one by one would only repeat a single agreement.",
@@ -1417,6 +1445,10 @@
                     {
                       "type": "cites",
                       "from": "s-xybjqp2rxh8gszf"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-x23exz5n43avevw"
                     }
                   ],
                   "reason": "A node requires only what its wording states. Its kind is part of that wording, since the kind decides, for example, whether code must implement the node. So an approval lapses when that wording changes, and not otherwise. Everything else about a node changes as the specification grows around it.",
@@ -1568,6 +1600,10 @@
                     {
                       "type": "cites",
                       "from": "s-bv6sfnm7q65pwk2"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-4e6arzc3gk582z9"
                     }
                   ],
                   "reason": "An owner's approval is worth waiting for only where a wording states something new that nothing else checks. A wording that restates an approved one, or does not change the meaning, states nothing new. What a node of the technical appendix adds to the rule it implements is checked by the independent reviewer in the commit in which the node is approved (§s-nyh9yk22ba6g77q). The agent's report informs the owner of each such approval, so that the owner can withdraw an approval they disagree with (§s-fpq35tf3pehgk64).",
@@ -1646,6 +1682,10 @@
                     {
                       "type": "implements",
                       "from": "s-xybjqp2rxh8gszf"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-4e6arzc3gk582z9"
                     }
                   ],
                   "reason": "A withdrawal approves nothing on anyone's behalf, so whoever finds an approved rule wrong can stop any further change to its code (§s-utvqbypzhmgndug) without waiting for its owners. The name on it tells the owners whom to ask. The SpecSheriff guidelines and their extensions are approved where they are written (§s-bsya3febm6u64ab), so not just anyone may withdraw their approval.",
@@ -1743,6 +1783,10 @@
                     {
                       "type": "cites",
                       "from": "s-st6td4mua9uqt9z"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-x23exz5n43avevw"
                     }
                   ],
                   "reason": "A section's status lets one easily see the approval state of the nodes inside it. This can be useful where only sections are visible.",
@@ -2173,6 +2217,10 @@
                     {
                       "type": "implements",
                       "from": "s-trwczfskj5zmuft"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-qd9fprmeg8pe6n6"
                     }
                   ],
                   "reason": "Binding each file of the system's code as precisely as its format allows lets the checks immediately find code that has lost its link to the specification.",
@@ -3244,6 +3292,10 @@
                 {
                   "type": "cites",
                   "from": "s-zh2vcr3xjumppg5"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-napfbkb4dv28vg7"
                 }
               ],
               "reason": "The tools can change while the rules they carry out stay the same, so the appendix of the tools is kept apart from the rules. The guidelines hardly change, while the appendix of the tools changes with every release of the tools, as a technical appendix does.",
@@ -3434,6 +3486,10 @@
                 {
                   "type": "cites",
                   "from": "s-trwczfskj5zmuft"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-napfbkb4dv28vg7"
                 }
               ],
               "reason": "The SpecSheriff guidelines, shared by every project, let a tool, a skill or a reader move from one project to the next. A project may also need what they cannot foresee.\n\nA project's own rules refine or extend the rules they build on, and never contradict them, as the technical appendix does with the base. A rule of the SpecSheriff guidelines or of an extension can then be relied on in every project that uses it, without reading that project's own rules.",
@@ -3583,6 +3639,10 @@
                 {
                   "type": "implements",
                   "from": "s-2pdy9gw2jrjvfb4"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-napfbkb4dv28vg7"
                 }
               ],
               "reason": "Because they come in full with the plugin, the SpecSheriff guidelines and their extensions read the same in every project on the same release. For the same reason, they stand approved there as they were approved where they are written. A copy changed in one project would be a second version that none of their authors reads.",
@@ -3870,6 +3930,10 @@
                 {
                   "type": "cites",
                   "from": "s-5nf87c3e3jg9v7c"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qd9fprmeg8pe6n6"
                 }
               ],
               "reason": "Sections that coin their own words, or make their own rules for the same matter, stop understanding one another.\n\nKeeping in the contracts section only what binds more than one section keeps that section from answering for what a single section defines.\n\nThe contracts section exists only to agree on what the parts of a specification share, so a specification with nothing shared has nothing to put in it. It stands apart since it belongs to none of the others.",
@@ -3996,6 +4060,10 @@
                 {
                   "type": "cites",
                   "from": "s-nh8b2hjvzasdxmd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qd9fprmeg8pe6n6"
                 }
               ],
               "reason": "Behaviour written into a term applies in every rule that uses the word, yet none of them states it. Whoever reads such a rule does not see what it requires.",
@@ -4465,6 +4533,10 @@
                 {
                   "type": "cites",
                   "from": "s-f5brvuuu6xmkj6t"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qd9fprmeg8pe6n6"
                 },
                 {
                   "type": "cites",
@@ -4948,6 +5020,10 @@
                 {
                   "type": "cites",
                   "from": "s-m8nmfsxkcfu7cjp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qd9fprmeg8pe6n6"
                 }
               ],
               "reason": "Whoever changes a node learns what relies on it from the links pointing at it. Those links are built only from declared links, never from citations.\n\nA node's links already name the nodes they point at. A node under it has links of its own. The nodes a built value is copied from hold the links themselves.\n\nA node of the archive is no longer part of the specification, so a change to a node it cites breaks nothing.",
@@ -5195,7 +5271,12 @@
           "title": "How a rule is written",
           "status": "approved",
           "text": "How a node of the specification is written.",
-          "refs": [],
+          "refs": [
+            {
+              "type": "cites",
+              "from": "s-5sv8d7uh259gkz2"
+            }
+          ],
           "children": [
             {
               "location": "_guidelines/spec/7.1",
@@ -5216,6 +5297,10 @@
                 {
                   "type": "cites",
                   "from": "s-e2vdhfsndy5stq9"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-5sv8d7uh259gkz2"
                 }
               ],
               "reason": "Those who write or review nodes apply the rules of this section in the same way only when they share the goal, the reader and the scope that this node sets out.",
@@ -5448,6 +5533,10 @@
                     {
                       "type": "cites",
                       "from": "s-pvnnr844f3y964m"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-27htacsbfafr6sy"
                     }
                   ],
                   "reason": "A name is read in every node that uses it, far from its definition. A reader applies those nodes correctly only if the name means the same thing in all of them.",
@@ -5500,6 +5589,10 @@
                                   {
                                     "type": "cites",
                                     "to": "s-9w3u3wn37wksyxd"
+                                  },
+                                  {
+                                    "type": "implements",
+                                    "from": "s-27htacsbfafr6sy"
                                   }
                                 ],
                                 "reason": "A coined name that nobody needs suggests a special meaning to the reader that is not there. It is also one more name that every reader has to learn.",
@@ -5617,6 +5710,10 @@
                                   {
                                     "type": "cites",
                                     "to": "s-me9k7g34jqb4rzn"
+                                  },
+                                  {
+                                    "type": "cites",
+                                    "from": "s-27htacsbfafr6sy"
                                   }
                                 ],
                                 "reason": "A property's key written next to the property's object means the same thing in every node, even where the key is a general word. Code font sets the key apart from the ordinary word it may coincide with.",
@@ -5882,6 +5979,10 @@
                     {
                       "type": "cites",
                       "from": "s-juucyammgq4shq8"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-5sv8d7uh259gkz2"
                     }
                   ],
                   "reason": "A sentence holding several thoughts is read in several ways. Each reader takes a different clause for the requirement and the rest for an aside.",
@@ -5915,6 +6016,10 @@
                     {
                       "type": "cites",
                       "to": "s-juucyammgq4shq8"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-5sv8d7uh259gkz2"
                     }
                   ],
                   "reason": "A rule is applied from the node it is read in. A requirement it needs that is stated in another node is missed by whoever reads the rule alone. A requirement assembled from several nodes is harder to carry out than one stated whole in one node. A main thought read without its qualifications is carried out even where they narrow it.\n\nA node is approved, cited and bound to code as a whole. A SpecTag naming a node that contains requirements carried out separately does not say which of them the code implements.",
@@ -7289,6 +7394,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-qd9fprmeg8pe6n6"
+                },
+                {
+                  "type": "cites",
                   "from": "s-ttsc8tpnu46q53s"
                 }
               ],
@@ -7644,6 +7753,14 @@
                 {
                   "type": "implements",
                   "from": "s-zrsc6asgmhv8tnc"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-napfbkb4dv28vg7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qd9fprmeg8pe6n6"
                 }
               ],
               "reason": "Whether a rule is implemented is determined by its code and a passing test together (§s-6fw72j65jkqrfpf). A reference to the rule, written the same way in both, lets that be read off the code and the tests themselves.",
