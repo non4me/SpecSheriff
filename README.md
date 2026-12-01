@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="_promo/brand/exports/coin-dark.svg" alt="SpecSheriff — no code without a rule" width="220">
+  <img src=".github/coin-dark.svg" alt="SpecSheriff — no code without a rule" width="220">
 </p>
 
 # SpecSheriff
@@ -47,7 +47,8 @@ by their owner, and the tools hold this repository to them. The worked example, 
 ## License
 
 What a project installs — the tools, the skills, the guidelines and the worked example — is licensed
-under the [Apache License 2.0](LICENSE). What is read and shared — everything under `docs/` and
-`_promo/`, the articles and the pictures among it — is licensed under
-[Creative Commons Attribution 4.0 International](LICENSE-docs): reuse it freely, naming SpecSheriff
-and linking here. The mark in [`_promo/brand/`](_promo/brand/) is under neither: [how it may be used](_promo/brand/README.md).
+under the [Apache License 2.0](LICENSE). What is read and shared — everything under `docs/` — is
+licensed under [Creative Commons Attribution 4.0 International](LICENSE-docs): reuse it freely,
+naming SpecSheriff and linking here. The mark, the coin at the top of this page, is under neither.
+Anyone may use it unchanged to refer to SpecSheriff, and nobody may change it or use it as the mark
+of another product or project.

@@ -39,10 +39,10 @@ all work in this repository:
   layout, commands, hooks, the table showing how each check is made, the syntax of the SpecTag, the reviewer's
   runner, how an approval is recorded. It is the specification the tools are built from.
 
-What a project installs (tools, skills, guidelines, example) is licensed under Apache 2.0; `docs/` and `_promo/`
-are licensed under CC BY 4.0, except the mark in `_promo/brand/`, which is under no open licence. `_promo/` holds
-all promotional material — the mark, the pictures, the style guide, the articles and the brief
-for the SpecSheriff website — and none of it is kept anywhere else.
+What a project installs (tools, skills, guidelines, example) is licensed under Apache 2.0, and `docs/` under
+CC BY 4.0. The promotional material is kept in the private repository `non4me/specsheriff-site-content`: the mark,
+the pictures, the style guide, the articles and the brief for the SpecSheriff website. None of it is kept here, except
+the coin that `README.md` shows, `.github/coin-dark.svg`. The coin is under no open licence.
 
 ## The node files
 
