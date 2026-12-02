@@ -41,8 +41,8 @@ what each refusal of the checks means.
 
 ## Status
 
-The release 0.6.0 carries the plugins for Claude Code and for Codex CLI: the guidelines are approved
-by their owner, and the tools hold this repository to them. The worked example, the saloon, is built and published.
+The latest release carries the plugins for Claude Code and for Codex CLI. The SpecSheriff guidelines
+are approved by their owner, and the SpecSheriff tools hold this repository to them. The worked example, the saloon, is built and published.
 
 ## License
 
