@@ -73,7 +73,7 @@ test("a changed rule gives minor versions", (t) => {
   assert.equal(git(dir, "status", "--porcelain"), "");
 });
 
-test("a file of the plugin gives the plugin and the project a patch", (t) => {
+test("a file that belongs to the plugin gives the plugin and the project a patch", (t) => {
   const dir = repository(t);
   write(dir, "skills/codex/README.md", "The guide, corrected.\n");
   commitAll(dir, "Guides: a sentence corrected");

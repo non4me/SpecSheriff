@@ -73,11 +73,11 @@ test("a changed rule of the base gives every part and the project a minor versio
   assert.deepEqual(levels({ rules, paths: ["specs/_guidelines/spec.json"], major: false }), { guidelines: "minor", tools: "minor", plugin: "minor", project: "minor" });
 });
 
-test("a file of the tools gives the tools, the plugin and the project a patch", () => {
+test("a file that belongs to the tools gives the tools, the plugin and the project a patch", () => {
   assert.deepEqual(levels({ rules: NONE, paths: ["skills/tools/src/x.ts"], major: false }), { guidelines: null, tools: "patch", plugin: "patch", project: "patch" });
 });
 
-test("a file of the plugin gives the plugin and the project a patch", () => {
+test("a file that belongs to the plugin gives the plugin and the project a patch", () => {
   assert.deepEqual(levels({ rules: NONE, paths: ["skills/codex/README.md"], major: false }), { guidelines: null, tools: null, plugin: "patch", project: "patch" });
 });
 

@@ -110,12 +110,12 @@ with the first parent of the commit that this tag points to. That parent is the 
 The versions written in that commit are raised as follows:
 
 - The guidelines' version gets a major version bump when `--major` is given. Otherwise it gets a minor version bump if a
-  rule of the guidelines was added, changed or removed. It gets a patch version bump if files of the guidelines changed
-  while none of their rules did.
-- The tools' version is raised by at least as much as the guidelines' version, since the tools' package contains a
-  copy of the guidelines. If a file of the tools changed, the tools' version gets at least a patch version bump.
+  rule of the guidelines was added, changed or removed. It gets a patch version bump if files that belong to the
+  guidelines changed while none of their rules did.
+- The tools' version is raised by at least as much as the guidelines' version, since the tools' package contains a copy
+  of the guidelines. If a file that belongs to the tools changed, the tools' version gets at least a patch version bump.
 - The plugins' version is raised by at least as much as the tools' version, since the plugins contain the tools. If a
-  file of the plugins changed, the plugins' version gets at least a patch version bump.
+  file that belongs to the plugins changed, the plugins' version gets at least a patch version bump.
 - The project's version gets the same bump as the part whose version is raised the most. If a file that
   belongs to no part changed, the project's version gets at least a patch version bump.
 
@@ -263,22 +263,24 @@ fault costs no version number:
    Code 2.1.332, a local declaration without that setting replaces the project's declaration entirely,
    and the second release made in step 3 would then never reach the project.
 3. In that empty project, the plugin is installed and `spec-init` sets the project up in an interactive session. The
-   agent and a person each make a commit, and a commit is refused. The agent carries a rule from the owner's words
-   through its test and its code to a commit. The guide's recipe for CI passes a branch and refuses a branch whose
-   commit was made by bypassing the hooks. The plugin for pytest is installed with pip from `release`, with the latest
-   version of pytest. A second release is then made from a separate clone of the stand-in, after a commit in that clone
-   that changes a file of the plugins, since a release stops when nothing has changed. That release must reach the
-   project on the clean machine with no action by anyone, within ten minutes after the first message of an interactive
-   session. It must reach the git hooks at the start of the next session. The plugin for Codex CLI is installed there
-   from the stand-in with the commands in the guide for Codex CLI, with the stand-in's URL in place of GitHub's. A
-   project is set up by that plugin's `spec-init` in an interactive Codex session, with the project and its hooks
-   trusted. There, an edit that the guard refuses is blocked and its reason is shown, a commit of code without a SpecTag
-   is refused, and the reviewer runs on Codex. Once `codex plugin remove` has run, and no tools of the plugin for Claude
-   Code are on the machine either, a commit goes through with the notice that no SpecSheriff check ran, while the hooks
-   stay enabled. For both agents, the reviewer's settings are asked for once. Claude Code shows the plugin's options
-   when it enables the plugin, whether through `claude plugin install` or through a project's declaration, and the hook
-   that runs at the start of a session writes them into the git configuration. In Codex's first session in the project,
-   the agent asks for them. A review that runs with an unconfirmed setting says that the setting is unconfirmed.
+   agent and a person each make a commit, and a commit that fails a check of the git hooks is refused. The agent carries
+   a rule from the owner's words through its test and its code to a commit. The guide's recipe for CI accepts a branch
+   and refuses a branch with a commit made with the hooks bypassed. The plugin for pytest is installed with pip from the
+   `release` branch, together with the latest version of pytest. A second release is then made from a separate clone of
+   the stand-in, after a commit in that clone that changes a file that belongs to the plugins, since a release stops
+   when nothing has changed. That release must reach the project on the clean machine with no action by anyone, within
+   ten minutes after the first message of an interactive session. The git hooks must run the tools of that release from
+   the start of the next session. The plugin for Codex CLI is installed there from the stand-in with the commands in the
+   guide for Codex CLI, with the stand-in's URL in place of GitHub's. A project is set up by that plugin's `spec-init`
+   in an interactive Codex session, with the project and its hooks trusted. There, an edit that the guard refuses is
+   blocked and the reason for the refusal is shown, a commit containing code without a SpecTag is refused, and the
+   commit reviewer runs through Codex. Once `codex plugin remove` has run, and no tools of the plugin for Claude Code
+   are on the machine either, a commit goes through with a notice that no SpecSheriff check ran, while the hooks stay
+   enabled. For both agents, the user is asked for the reviewer's settings once. Claude Code shows the plugin's options
+   when it enables the plugin, whether through `claude plugin install` or through the plugin's declaration in a project,
+   and the hook that runs at the start of a session writes the user's answers into the git configuration. In Codex's
+   first session in the project, the agent asks the user for those settings. A review that runs with an unconfirmed
+   setting says that the setting is unconfirmed.
 4. A project is also set up on Windows, by the `sheriff init` of the release in the stand-in, as
    `spec-init` runs it, and its setup committed there; cloned on the clean machine, with the plugin
    installed, a session started and a commit of code without a SpecTag made, the commit must be refused —
