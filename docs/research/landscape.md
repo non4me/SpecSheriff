@@ -1,7 +1,7 @@
 # The landscape: what already exists
 
-Surveyed on 2026-10-27; four tools added on 2026-10-29. The field moves month by month, and this
-survey is not exhaustive.
+Surveyed on 2026-10-27; four tools added on 2026-10-29; OpenSpec and Tessl reclassified as spec-anchored on 2026-12-02. The
+field changes from month to month, and this survey is not exhaustive.
 
 ## The vocabulary
 
@@ -22,7 +22,7 @@ generated from the specification.
 
 | Family | Examples | What they share with SpecSheriff | What they lack |
 |---|---|---|---|
-| Spec-driven toolkits for coding agents | GitHub Spec Kit, Kiro (AWS), OpenSpec, BMAD-METHOD, Tessl | a specification written before the code, guiding an agent | the specification is markdown scoped to one feature or one change; no binding of each declaration or test to a rule; no mechanical gate at the commit. In practice mostly spec-first |
+| Spec-driven toolkits for coding agents | GitHub Spec Kit, Kiro (AWS), OpenSpec, BMAD-METHOD, Tessl | a specification written before the code, guiding an agent | the specification is markdown; no binding of each symbol of the code or each test to a rule; no mechanical gate on a commit. Spec Kit, Kiro and BMAD-METHOD are spec-first in practice: their specification covers one feature or one change and is not maintained once the change is done. OpenSpec is spec-anchored. When a change is archived, the changes it makes to the requirements are merged into the specification of the system, in `openspec/specs/` (checked on openspec.dev on 2026-12-02). Tessl aims to be spec-anchored and explores spec-as-source (Böckeler, 2025) |
 | Requirements traceability from regulated industries | OpenFastTrace, StrictDoc, Doorstop, Sphinx-Needs, BMW Lobster, mantra | permanent identifiers, links, tags in code and tests, coverage reports; Doorstop's review stamp, which is cleared when an item's text changes, is the same idea as an owner's approval | built for human audit rather than for agents; no reviewer judging what the code does against the rules; no doctrine of how a rule is written; no split between a technology-free base and a replaceable technical appendix |
 | Recent research and small projects | Spec Growth Engine (H. Grabowski, arXiv 2606.27045 and 2610.11725, 2026); LiveSpec; KeelSpec | a machine-readable spec graph; contract kept apart from design; the agent's context scoped to an ownership path; a deterministic drift gate as a git hook (Spec Growth Engine). `@spec` anchors in code and an LLM review of plans (LiveSpec). Typed artefacts, cross-references and a CI gate on drift (KeelSpec) | code is held to the graph through its import graph, not through per-declaration tags (Spec Growth Engine); specifications are markdown per feature, and the LLM reviews the plan rather than the code against the rules (LiveSpec); no binding of code or tests to rules (KeelSpec) |
 
