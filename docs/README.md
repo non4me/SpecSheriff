@@ -14,14 +14,14 @@ not help for long: nothing holds the code to it, and it decays without anyone no
 ## The approach
 
 The specification is a set of small rules, each a node with a permanent identifier, its sid, and with
-its reason kept apart from what it requires (§s-kh8qcd5kxgh9z3j, §s-kag2m9tzdnduxdx,
+its reason kept apart from what it requires (§s-dmdnz4cvhcjnweu, §s-9spq78kdwsxr759,
 §s-dpe5kcz4eamv39g). A rule is implemented only once one of its owners has approved its wording, and a
 changed wording is a draft again until one of them approves it (§s-5ah25f6gy99panq,
 §s-67vekyup7y8smap, §s-utvqbypzhmgndug). An agent approves a node on an owner's behalf only where the
 change states nothing new, or where the agent wrote a node of the technical appendix while implementing
 an approved rule (§s-t5uw8zfxzhfdg86). It reports each such approval to that owner.
 
-Every change runs one way: the rule first, then its test, then the code (§s-ef93u6cnbs2sevr,
+Every change runs one way: the rule first, then its test, then the code (§s-4gk82vt7zhzp4jt,
 §s-rah8b37kytb682y). Every test carries the SpecTag `@spec <sid>` of the rule it is written from, and every symbol
 of the code carries the SpecTag of the rule it implements (§s-rah8b37kytb682y, §s-kgbzk2ph9e6jfb4), so that what a
 change touches is traced exactly, and an agent is given the rules that bear on its task rather than
