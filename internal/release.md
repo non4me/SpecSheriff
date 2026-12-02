@@ -166,16 +166,19 @@ run.
 
 `CHANGELOG.md` follows Keep a Changelog 1.1.0, with the newest entry first. An entry opens with the project's version
 and the date. Its next line names the versions of the guidelines, the tools and the plugins. Each of these parts whose
-version was bumped gets a section of its own:
+version was bumped gets a section of its own, unless the section would have nothing to list:
 
 - The rules added, changed or removed are listed by their titles under Added, Changed and Removed. The rules of the base
   and of the extensions are listed in the section on the guidelines. The rules of the appendix of the tools are listed
-  in the section on the tools.
+  in the section on the tools. A rule in a table's cell has no title. It is named by the table's title and the text of
+  the first cell of its row, or by its own first sentence where the table's first column holds rules.
 - The tools contain a copy of the guidelines, and the plugins contain the tools. If the guidelines' version was also
   bumped, the section on the tools says "Carries Guidelines 1.1.0.". If the tools' version was also bumped, the section
   on the plugins says "Carries Tools 1.1.0.".
 - Under Fixed, the section lists the first line of each commit that changed no rule. Such a commit is listed once, in
-  the section on the first part whose files it changed, taking the parts in the order guidelines, tools, plugins.
+  the section on the first part whose files it changed, where the parts are checked in this order: tools, plugins,
+  guidelines. The tools and the plugins come first because a commit that changes the tools also rewrites the lists of
+  code and tests in the guidelines' files.
 
 A commit that changed only files that belong to no part is listed under "Other files". The commits `Release: <version>`
 are left out. The sids are removed from the first line of each commit, so that no entry contains a sid.

@@ -23,13 +23,28 @@ export function partOf(path) {
 /** A file that belongs to the guidelines and contains rules: the base, the appendix of the tools, or an extension. */
 const holdsRules = (path) => partOf(path) === "guidelines" && !path.startsWith("specs/_schema/");
 
+const firstSentence = (node) => (node.text ?? "").split(/(?<=\.)\s/)[0];
+
+/**
+ * The name of a rule that has no title. A rule in a table's cell is named by the table's title, then the text of the
+ * row's first cell. Where the first column holds rules, the rule's first sentence stands for that text. Any other rule
+ * is named by its first sentence. No name contains a sid.
+ */
+function untitledRuleName(node, parent, cell) {
+  if (!cell) return withoutSids(firstSentence(node));
+  const first = parent.columns?.[0];
+  const label = first && first.holds !== "node" && cell.row[first.key] ? cell.row[first.key] : firstSentence(node);
+  return withoutSids(`${parent.title}: ${label}`);
+}
+
 /** Every rule in the guidelines' files, keyed by its sid: each node that is neither a section nor a header, including the nodes in the cells of a table. */
 export function rulesOf(files) {
   const rules = new Map();
   for (const file of files.filter((f) => holdsRules(f.path))) {
-    for (const { node, cell } of nodesOf(file)) {
+    for (const { node, cell, parent } of nodesOf(file)) {
       if (isContainer(node.kind)) continue;
-      rules.set(node.sid, { sid: node.sid, title: node.title, appendix: file.path === APPENDIX, fingerprint: fingerprint(node, cell) });
+      const title = node.title ?? untitledRuleName(node, parent, cell);
+      rules.set(node.sid, { sid: node.sid, title, appendix: file.path === APPENDIX, fingerprint: fingerprint(node, cell) });
     }
   }
   return rules;
@@ -65,8 +80,8 @@ export function bump(version, level) {
 }
 
 /**
- * The version bump that each part gets. The tools contain a copy of the guidelines and the plugins contain the tools, so
- * each gets at least the bump of the part it contains. The project gets the bump of the part whose version is raised
+ * The version bump that each part gets. The tools contain a copy of the guidelines and the plugins contain the tools,
+ * so each gets at least the bump of the part it contains. The project gets the bump of the part whose version is raised
  * the most, and at least a patch version bump if a file that belongs to no part changed.
  */
 export function levels({ rules, paths, major }) {
@@ -97,17 +112,21 @@ export function withoutSids(line) {
  * The changelog's entry for a release, in the format of Keep a Changelog 1.1.0. Rules are named by their titles: those
  * of the base and of the extensions under Guidelines, those of the appendix of the tools under Tools. Each commit that
  * changed no rule is listed once, under Fixed in the section on the first part it touched, or under Other files if it
- * touched no part.
+ * touched no part. The parts are checked in this order: tools, plugins, guidelines. The tools and the plugins come
+ * first because a commit that changes the tools also rewrites the lists of code and tests in the guidelines' files. A
+ * part's section with nothing to list is left out.
  */
 export function entry({ versions, levels, rules, commits, date }) {
   const kept = commits.filter((c) => !c.subject.startsWith("Release:") && !c.changedRule);
-  const home = (c) => PARTS.find((p) => c.parts.includes(p)) ?? null;
+  const home = (c) => ["tools", "plugin", "guidelines"].find((p) => c.parts.includes(p)) ?? null;
   const fixed = (part) => kept.filter((c) => home(c) === part).map((c) => withoutSids(c.subject));
   const list = (heading, items) => (items.length ? ["", `#### ${heading}`, ...items.map((i) => `- ${i}`)] : []);
   const ruleLists = (appendix) =>
     [["Added", rules.added], ["Changed", rules.changed], ["Removed", rules.removed]].flatMap(([heading, rs]) => list(heading, rs.filter((r) => r.appendix === appendix).map((r) => r.title)));
-  const section = (part, name, carries, ruleLines) =>
-    levels[part] ? ["", `### ${name} ${versions[part]}`, ...(carries ? ["", carries] : []), ...ruleLines, ...list("Fixed", fixed(part))] : [];
+  const section = (part, name, carries, ruleLines) => {
+    const body = [...(carries ? ["", carries] : []), ...ruleLines, ...list("Fixed", fixed(part))];
+    return levels[part] && body.length ? ["", `### ${name} ${versions[part]}`, ...body] : [];
+  };
 
   const baseRules = ruleLists(false);
   const appendixRules = ruleLists(true);
@@ -127,11 +146,16 @@ const CHANGELOG_HEAD =
   "# Changelog\n\nThe versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).\n\n";
 const CHANGELOG_TAIL = "The releases before 1.0.0 are the tags v0.1.0 to v0.9.0 and have no entries in this file.\n";
 
-/** The full text of CHANGELOG.md with a new entry above the newest one. If there is no changelog yet, the file is created. */
+/**
+ * The full text of CHANGELOG.md with a new entry above the newest one. If there is no changelog yet, the file is
+ * created. In a changelog with no entries, the new entry goes above the line about the releases before 1.0.0, or at the
+ * end if that line is missing.
+ */
 export function withEntry(changelog, newEntry) {
   if (!changelog) return `${CHANGELOG_HEAD}${newEntry}\n${CHANGELOG_TAIL}`;
   const newest = changelog.search(/^## \[/m);
   const at = newest >= 0 ? newest : changelog.indexOf(CHANGELOG_TAIL);
+  if (at < 0) return `${changelog.replace(/\n*$/, "\n\n")}${newEntry}`;
   return `${changelog.slice(0, at)}${newEntry}\n${changelog.slice(at)}`;
 }
 

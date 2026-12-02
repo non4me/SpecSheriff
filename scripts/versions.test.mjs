@@ -57,7 +57,7 @@ test("links and metadata are no change", () => {
 });
 
 test("drafts names a draft rule and not a draft section", () => {
-const files = [spec(section("2", "Part", [rule("3", "Done"), rule("4", "Not yet", "Not yet.", { status: "draft" })]), { ...section("5", "Empty", []), status: "draft" })];
+  const files = [spec(section("2", "Part", [rule("3", "Done"), rule("4", "Not yet", "Not yet.", { status: "draft" })]), { ...section("5", "Empty", []), status: "draft" })];
   assert.deepEqual(drafts(files), [sid("4")]);
 });
 
@@ -208,4 +208,44 @@ test("no entry contains a sid", () => {
   const rules = { added: [{ sid: sid("2"), title: "Added", appendix: false }], changed: [], removed: [{ sid: sid("3"), title: "Removed", appendix: true }] };
   const commits = [commit(`Guard: fixed (${sid("4")})`, ["tools"]), commit(`Docs: §${sid("5")} cited`, [])];
   assert.doesNotMatch(entry({ versions: all("1.1.0"), levels: MINOR, rules, commits, date: "2026-12-20" }), SID_FORM);
+});
+
+test("a rule in a table cell, which has no title, is named by its table and the first cell of its row", () => {
+  const untitled = { ...rule("3", "", "Holds."), title: undefined };
+  const c = ruleChanges([spec(table("2", untitled))], [spec(table("2", { ...untitled, text: "Holds otherwise." }))]);
+  assert.deepEqual(titles(c.changed), [["A table: one", false]]);
+});
+
+test("a rule in a table whose first column holds rules is named by its table and its first sentence, with no sid", () => {
+  const checks = (text) => ({
+    sid: sid("2"), location: "", kind: "TableRule", title: "The table of checks", status: "approved", text: "Checks.", refs: [],
+    columns: [{ key: "checked", heading: "What is checked", holds: "node" }, { key: "cost", heading: "Cost", holds: "text" }],
+    groups: [{ heading: null, rows: [{ cells: { checked: { node: { ...rule("3", "", text), title: undefined } }, cost: { text: "refused" } } }] }],
+  });
+  const c = ruleChanges([spec(checks(`Every domain has one header (§${sid("4")}). Its sid is kept.`))], [spec(checks(`Every domain has one header (§${sid("4")}). Its sid is never reused.`))]);
+  assert.deepEqual(titles(c.changed), [["The table of checks: Every domain has one header.", false]]);
+});
+
+test("entry lists a commit that touched the guidelines' files and the tools or the plugins under the tools or the plugins", () => {
+  const commits = [commit("Tools: a fix", ["guidelines", "tools"]), commit("Guides: a fix", ["guidelines", "plugin"]), commit("Guidelines: a section reworded", ["guidelines"])];
+  const text = entry({ versions: all("1.0.1"), levels: { project: "patch", guidelines: "patch", tools: "patch", plugin: "patch" }, rules: NONE, commits, date: "2026-12-20" });
+  assert.ok(text.includes("### Guidelines 1.0.1\n\n#### Fixed\n- Guidelines: a section reworded\n"));
+  assert.ok(text.includes("### Tools 1.0.1\n\nCarries Guidelines 1.0.1.\n\n#### Fixed\n- Tools: a fix\n"));
+  assert.ok(text.includes("### Plugin 1.0.1\n\nCarries Tools 1.0.1.\n\n#### Fixed\n- Guides: a fix\n"));
+});
+
+test("entry leaves out the section of a part that rose with nothing to list", () => {
+  const text = entry({ versions: all("1.0.0"), levels: { project: "major", guidelines: "major", tools: "major", plugin: "major" }, rules: NONE, commits: [commit("Docs: a fix", [])], date: "2026-12-20" });
+  assert.ok(!text.includes("### Guidelines"));
+  assert.ok(text.includes("### Tools 1.0.0\n\nCarries Guidelines 1.0.0.\n"));
+});
+
+test("withEntry puts the entry at the end of a changelog that has neither an entry nor the closing line", () => {
+  assert.equal(withEntry("# Changelog\n\nNotes kept by hand.\n", "## [1.0.1] - 2026-12-11\n\nSecond.\n"), "# Changelog\n\nNotes kept by hand.\n\n## [1.0.1] - 2026-12-11\n\nSecond.\n");
+});
+
+test("a rule with no title outside a table is named by its first sentence, with no sid", () => {
+  const untitled = (text) => ({ ...rule("3", "", text), title: undefined });
+  const c = ruleChanges([spec(untitled(`A rule (§${sid("4")}) holds. It holds now.`))], [spec(untitled(`A rule (§${sid("4")}) holds. It holds always.`))]);
+  assert.deepEqual(titles(c.changed), [["A rule holds.", false]]);
 });
