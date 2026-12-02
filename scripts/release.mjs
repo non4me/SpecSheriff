@@ -1,8 +1,8 @@
 // Makes a release of SpecSheriff, as internal/release.md describes. It computes the versions of the project and of its
-// parts from what changed since the previous release. It writes each version where its part names it, writes the
-// changelog's entry, and commits both on main. A commit on the branch release then adds the built tools to the plugin
-// for Claude Code. It also adds the built skills, hooks and tools to the plugin for Codex CLI. That commit is tagged
-// with the project's version and pushed with main in one atomic push.
+// parts from what changed since the previous release. It writes each version into the file where its part keeps it,
+// writes the changelog entry, and commits these changes on main. A commit on the `release` branch then adds the built
+// tools to the plugin for Claude Code. That commit also adds the built skills, hooks and tools to the plugin for Codex
+// CLI. It is tagged with the project's version and pushed with main in one atomic push.
 import { execFileSync, execSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,13 +22,14 @@ for (let i = 2; i < process.argv.length; i++) {
 }
 const run = (command, args, env = process.env) => execFileSync(command, args, { encoding: "utf8", env, stdio: ["ignore", "pipe", "inherit"] }).trim();
 const git = (...args) => run("git", args);
-// npm is a script on Windows, so it runs through the shell; the versions it is handed are computed, never typed.
+// On Windows npm is a `.cmd` script, so it has to be run through the shell. The versions it is handed are computed,
+// never typed in by a person.
 const npm = (command) => execSync(`npm ${command}`, { stdio: ["ignore", "ignore", "inherit"] });
 
 if (git("rev-parse", "--abbrev-ref", "HEAD") !== "main") throw new Error("a release is made from main");
 if (git("status", "--porcelain")) throw new Error("the working tree is not clean");
 
-// The versions and the changelog's entry, computed from what changed since the previous release.
+// The versions and the changelog entry, computed from what changed since the previous release.
 const changed = since(process.cwd());
 if (changed.drafts.length) throw new Error(`a release ships no rule that is a draft, and these rules are drafts: ${changed.drafts.join(", ")}`);
 const raised = levels({ rules: changed.rules, paths: changed.paths, major });
@@ -41,7 +42,8 @@ if (dryRun) {
   console.log(`${named}\n\n${changelogEntry}`);
   process.exit(0);
 }
-// The owner agrees to the changelog's text for a major version: the release stops with the generated entry as a draft.
+// A major version needs the owner's agreement to the text of its changelog entry, so the release stops and leaves the
+// generated entry as a draft.
 if (raised.project === "major" && !notes) {
   const draft = join(resolve(git("rev-parse", "--git-dir")), "specsheriff", `release-notes-${versions.project}.md`);
   mkdirSync(dirname(draft), { recursive: true });
@@ -63,9 +65,9 @@ if (unimplemented.length) throw new Error(`a release carries out every rule it s
 const { testSkillsHere } = await import("../internal/skill-evals/test-skills.mjs");
 const { summary: skillTests } = await testSkillsHere(process.cwd());
 
-// Each part's version is written where the part names it. The project's version and the guidelines' are written into
-// the root package.json and the lock. The tag is written where the guide's recipe for CI clones the tools. Last, the
-// changelog's entry is written.
+// Each part's version is written into the file where the part keeps it. The project's version and the guidelines'
+// version are written into the root package.json and package-lock.json. The tag's name is written into the guide's
+// recipe for CI, which clones the tools at that tag. Finally, the changelog entry is written.
 npm(`version ${versions.tools} -w specsheriff-tools --no-git-tag-version`);
 for (const [path, pattern, written] of [
   ["skills/claude-code/.claude-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],

@@ -80,7 +80,8 @@ const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 const { version } = json(join(pkg, "package.json"));
 const project = json(join(pkg, "../../package.json"));
 const plugin = json(join(claude, ".claude-plugin/plugin.json")).version;
-// The hooks read the tools' version from the first line; the second names the version of the project and of each part.
+// The hooks read the tools' version from the first line of tools/release. The second line names the versions of the
+// project and of each of its parts.
 const built = `${version} built ${new Date().toISOString()}\nproject ${project.version}, guidelines ${project.guidelinesVersion}, tools ${version}, plugin ${plugin}\n`;
 
 /** Lays the built tools out in a plugin's `tools/`, naming beside the release the agent whose runner they take. */

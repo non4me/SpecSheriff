@@ -1,5 +1,6 @@
 // Unit tests of scripts/versions.mjs. They check which part a path belongs to and which rules changed between two
-// releases. They also check how the version of each part and of the project rises, and what the changelog says.
+// releases. They also check how the version of each part and of the project rises, and what the changelog entry
+// contains.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bump, drafts, entry, levels, nextVersions, partOf, ruleChanges, withEntry, withoutSids } from "./versions.mjs";

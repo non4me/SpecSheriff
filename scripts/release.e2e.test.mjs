@@ -1,5 +1,6 @@
 // End-to-end tests of scripts/release.mjs. Each test runs the script in a temporary git repository with the files of
-// every part and a previous release. It checks the versions that the script computes and what the script refuses.
+// every part and a previous release. The test checks the versions that the script computes and the cases in which the
+// script refuses to make a release.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

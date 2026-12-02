@@ -1,13 +1,14 @@
 // Computes a release's versions, as internal/release.md describes. The project and each of its parts (the guidelines,
-// the tools and the plugin) get a version of their own. A part whose approved rules changed since the previous release
-// gets a minor version. A part whose files changed while none of its rules did gets a patch version.
+// the tools and the plugins) get a version of their own. A part whose approved rules were added, changed or removed
+// since the previous release gets a minor version bump. A part whose files changed while none of its rules did gets a
+// patch version bump.
 import { execFileSync } from "node:child_process";
 import { fingerprint, isContainer, statusNow } from "../skills/tools/src/model.ts";
 import { nodesOf } from "../skills/tools/src/spec-files.ts";
 
 export const PARTS = ["guidelines", "tools", "plugin"];
 
-/** The files of each part, by the start of their paths; a path under none of them belongs to the project only. */
+/** The files of each part, as path prefixes. A path that matches none of them belongs only to the project. */
 const PART_PATHS = {
   guidelines: ["specs/_guidelines/spec.json", "specs/_guidelines/tools.json", "specs/_guidelines/extensions/", "specs/_schema/"],
   tools: ["skills/tools/", "skills/pytest-specsheriff/"],
@@ -19,10 +20,10 @@ export function partOf(path) {
   return PARTS.find((part) => PART_PATHS[part].some((start) => path === start || (start.endsWith("/") && path.startsWith(start)))) ?? null;
 }
 
-/** A file of the guidelines that contains rules: the base, the appendix of the tools, or an extension. */
+/** A file that belongs to the guidelines and contains rules: the base, the appendix of the tools, or an extension. */
 const holdsRules = (path) => partOf(path) === "guidelines" && !path.startsWith("specs/_schema/");
 
-/** Every rule in the guidelines' files, by its sid: each node that is neither a section nor a header, including the nodes in the cells of a table. */
+/** Every rule in the guidelines' files, keyed by its sid: each node that is neither a section nor a header, including the nodes in the cells of a table. */
 export function rulesOf(files) {
   const rules = new Map();
   for (const file of files.filter((f) => holdsRules(f.path))) {
@@ -36,7 +37,7 @@ export function rulesOf(files) {
 
 const brief = ({ sid, title, appendix }) => ({ sid, title, appendix });
 
-/** The rules added, changed and removed between the base's files and HEAD's, a rule's wording compared by its fingerprint. */
+/** The rules added, changed and removed between the base commit's files and HEAD's files. A rule's wording is compared by its fingerprint. */
 export function ruleChanges(base, head) {
   const was = rulesOf(base);
   const now = rulesOf(head);
@@ -64,8 +65,9 @@ export function bump(version, level) {
 }
 
 /**
- * How far each version rises. The tools carry the guidelines and the plugin carries the tools, so each rises at least as far
- * as what it carries. The project rises as far as its highest part, or by a patch where only files under no part changed.
+ * The version bump that each part gets. The tools contain a copy of the guidelines and the plugins contain the tools, so
+ * each gets at least the bump of the part it contains. The project gets the bump of the part whose version is raised
+ * the most, and at least a patch version bump if a file that belongs to no part changed.
  */
 export function levels({ rules, paths, major }) {
   const changed = (part) => paths.some((p) => partOf(p) === part);
@@ -81,7 +83,7 @@ export function nextVersions(previous, raised) {
   return Object.fromEntries(Object.entries(previous).map(([part, version]) => [part, bump(version, raised[part])]));
 }
 
-/** A first line of a commit without the sids in it, together with the section sign or the parentheses around them. */
+/** The first line of a commit with its sids removed, along with the section sign or the parentheses around each of them. */
 export function withoutSids(line) {
   const sid = String.raw`§?s-[2-9a-hjkmnp-z]{15}`;
   return line
@@ -92,9 +94,10 @@ export function withoutSids(line) {
 }
 
 /**
- * The changelog's entry for a release, in the format of Keep a Changelog 1.1.0. Rules are named by their titles: the
- * base's and the extensions' under Guidelines, the appendix's under Tools. Each commit that changed no rule is listed
- * once, under Fixed of the first part it touched, or under Other files where it touched no part.
+ * The changelog's entry for a release, in the format of Keep a Changelog 1.1.0. Rules are named by their titles: those
+ * of the base and of the extensions under Guidelines, those of the appendix of the tools under Tools. Each commit that
+ * changed no rule is listed once, under Fixed in the section on the first part it touched, or under Other files if it
+ * touched no part.
  */
 export function entry({ versions, levels, rules, commits, date }) {
   const kept = commits.filter((c) => !c.subject.startsWith("Release:") && !c.changedRule);
@@ -124,7 +127,7 @@ const CHANGELOG_HEAD =
   "# Changelog\n\nThe versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).\n\n";
 const CHANGELOG_TAIL = "The releases before 1.0.0 are the tags v0.1.0 to v0.9.0 and have no entries in this file.\n";
 
-/** The whole of CHANGELOG.md with a new entry above the newest one; with no changelog yet, the file is started. */
+/** The full text of CHANGELOG.md with a new entry above the newest one. If there is no changelog yet, the file is created. */
 export function withEntry(changelog, newEntry) {
   if (!changelog) return `${CHANGELOG_HEAD}${newEntry}\n${CHANGELOG_TAIL}`;
   const newest = changelog.search(/^## \[/m);
@@ -141,9 +144,10 @@ const isEmpty = (c) => c.added.length + c.changed.length + c.removed.length === 
 
 /**
  * What changed since the previous release, read from the git repository at `root`. The previous release is the tag
- * `v<major>.<minor>.<patch>` with the highest version, and the base compared with HEAD is that tag's first parent, the
- * commit `Release: <version>` on main. The versions at the base are those the previous release wrote; a field the base
- * does not have is read as the tag's version.
+ * `v<major>.<minor>.<patch>` with the highest version. The base commit compared with HEAD is the first parent of the
+ * commit that this tag points to. That parent is the commit `Release: <version>` on main. The versions in the base
+ * commit are those that the previous release wrote. A version field that the base commit lacks is read as the version
+ * in the tag's name.
  */
 export function since(root) {
   const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
