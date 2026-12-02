@@ -21,6 +21,7 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (arg === "--notes" && process.argv[i + 1]) notes = process.argv[++i];
   else throw new Error(`a release computes its versions and takes only the options --major, --notes <file> and --dry-run: ${USAGE}`);
 }
+if (notes && !major) throw new Error(`--notes gives the changelog's entry of a major version, so it is used only with --major: ${USAGE}`);
 const run = (command, args, env = process.env) => execFileSync(command, args, { encoding: "utf8", env, stdio: ["ignore", "pipe", "inherit"] }).trim();
 const git = (...args) => run("git", args);
 // On Windows npm is a `.cmd` script, so it has to be run through the shell. The versions it is handed are computed,
@@ -32,12 +33,22 @@ if (git("status", "--porcelain")) throw new Error("the working tree is not clean
 
 // The versions and the changelog entry, computed from what changed since the previous release.
 const changed = since(process.cwd());
+// The previous release is on origin unless its push failed. A release made on top of it would then publish both.
+if (git("remote").split("\n").includes("origin") && !git("ls-remote", "--tags", "origin", `refs/tags/${changed.tag}`)) {
+  throw new Error(`${changed.tag} is tagged here but not on origin, which means that the push of that release failed. Finish it with git push --atomic origin main release ${changed.tag}, or drop that release as internal/release.md says under "An interrupted release".`);
+}
 if (changed.drafts.length) throw new Error(`a release ships no rule that is a draft, and these rules are drafts: ${changed.drafts.join(", ")}`);
 const raised = levels({ rules: changed.rules, paths: changed.paths, major });
 if (!raised.project) throw new Error(`nothing changed since ${changed.tag}`);
 const versions = nextVersions(changed.previous, raised);
 const generated = entry({ versions, levels: raised, rules: changed.rules, commits: changed.commits, date: new Date().toISOString().slice(0, 10) });
-const changelogEntry = notes ? readFileSync(notes, "utf8") : generated;
+// The notes end with one newline, as the generated entry does.
+const changelogEntry = notes ? readFileSync(notes, "utf8").replace(/\n*$/, "\n") : generated;
+if (notes && !changelogEntry.startsWith(`## [${versions.project}] - `)) throw new Error(`the notes open with the heading of this release's entry: ## [${versions.project}] - <date>`);
+// sheriff citations refuses, outside specs/, a sid that names no node and the number of a node. A sid that names a
+// node now names none once that node is removed, so the entry contains neither.
+const cited = [...changelogEntry.matchAll(/s-[2-9a-hjkmnp-z]{15}(?![0-9a-z])|§\d[\d.]*/g)].map((m) => m[0].replace(/\.$/, ""));
+if (cited.length) throw new Error(`the changelog's entry names ${cited.join(", ")}, and sheriff citations refuses a sid or the number of a node outside specs/`);
 const named = `project ${versions.project}, guidelines ${versions.guidelines}, tools ${versions.tools}, plugin ${versions.plugin}`;
 if (dryRun) {
   console.log(`${named}\n\n${changelogEntry}`);

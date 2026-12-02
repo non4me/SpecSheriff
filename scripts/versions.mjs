@@ -2,7 +2,7 @@
 // the tools and the plugins) get a version of their own. A part whose approved rules were added, changed or removed
 // since the previous release gets a minor version bump. A part whose files changed while none of its rules did gets a
 // patch version bump.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fingerprint, isContainer, statusNow } from "../skills/tools/src/model.ts";
 import { nodesOf } from "../skills/tools/src/spec-files.ts";
 
@@ -183,6 +183,15 @@ export function since(root) {
   if (!tags.length) throw new Error("the repository has no release tag v<major>.<minor>.<patch>");
   const tag = tags.at(-1);
   const base = git("rev-parse", `${tag}^1`);
+  // A release is made from main, so main's history contains the commit Release: of the newest release.
+  if (spawnSync("git", ["merge-base", "--is-ancestor", base, "HEAD"], { cwd: root }).status !== 0) {
+    throw new Error(`the newest release tag, ${tag}, is not on main: main's history lacks its commit Release:. If ${tag} was made by mistake, drop it with git tag -d ${tag}.`);
+  }
+  // A commit Release: whose release was never tagged is left by a release that stopped partway.
+  const last = git("log", "-1", "--format=%s");
+  if (last.startsWith("Release:") && git("rev-parse", "HEAD") !== base) {
+    throw new Error(`the last commit, ${last}, is left by a release that stopped before it made its tag. Undo the commit with git reset --hard HEAD^, then run the release again.`);
+  }
   const json = (rev, path) => {
     const listed = git("ls-tree", "--name-only", rev, "--", path);
     return listed ? JSON.parse(git("show", `${rev}:${path}`)) : null;

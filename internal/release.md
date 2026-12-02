@@ -87,7 +87,7 @@ project and of each of its parts from what has changed since the previous releas
 - `--major` gives every version a major version bump. It is used only when the owner decides that a change to the
   guidelines is incompatible with the previous release.
 - `--notes <file>` names a file that contains the changelog entry for a major version, in the wording that the owner
-  agreed to.
+  agreed to. It is accepted only together with `--major`.
 
 ### The parts and their versions
 
@@ -131,6 +131,11 @@ has therefore not changed. A version bump resets to zero the numbers after the o
 - A rule of the guidelines is a draft. `npm run release` names each such rule. A release ships the guidelines to every
   project, and a draft is a rule that none of its owners has approved.
 - Nothing has changed since the previous release.
+- The history of `main` lacks the commit `Release:` of the newest release tag. Such a tag was made by mistake, and the
+  error names the command that deletes it.
+- The last commit on `main` is a commit `Release:` whose release was never tagged, or the newest release tag is not on
+  `origin`. Either is left by a release that stopped partway, as the section "An interrupted release" describes.
+- The changelog entry contains a sid or the number of a node. `sheriff citations` refuses either outside `specs/`.
 
 ### The steps of a release
 
@@ -193,7 +198,22 @@ A major version is released only with a changelog entry whose text the owner has
 `npm run release -- --major` without `--notes` writes the generated entry to
 `.git/specsheriff/release-notes-<version>.md`, prints that path and stops before it changes anything. The agent
 rewrites the generated entry so that the owner can read it and agree to it. Once the owner agrees to its text,
-`npm run release -- --major --notes <file>` is run, and the file's text becomes the entry.
+`npm run release -- --major --notes <file>` is run, and the file's text becomes the entry. The file opens with the
+entry's heading, `## [<version>] - <date>`, and `npm run release` stops if the heading names another version.
+
+### An interrupted release
+
+A release that stops partway is recovered according to the step at which it stopped:
+
+- **Before the commit `Release: <version>`.** The files that step 4 writes may have changed. `git restore .` undoes
+  the changes, and `CHANGELOG.md` is deleted if git does not track it yet.
+- **After that commit and before the tag.** The next release stops until `git reset --hard HEAD^` removes the commit.
+- **After the tag, because the push failed.** The next release stops until the tag is on `origin`.
+  `git push --atomic origin main release v<version>` finishes the push. To drop the release instead, run
+  `git tag -d v<version>`, `git reset --hard HEAD^` and `git branch -f release origin/release`.
+
+A changelog entry that turns out to be wrong after the release is published is corrected in `CHANGELOG.md` by an
+ordinary commit.
 
 ### Checking the versions of the first releases
 
@@ -253,7 +273,8 @@ needs:
 A release is rehearsed before it is published, so that what reaches GitHub is what was tried and a
 fault costs no version number:
 
-1. A bare repository on disk stands in for GitHub. In a clone of `main` whose `origin` is that bare repository,
+1. A bare clone of this repository stands in for GitHub. It holds the tags of the earlier releases, and a release
+   stops if the newest of them is not on `origin`. In a clone of `main` whose `origin` is that bare repository,
    `npm run release` runs unchanged, with the options that the real release will use.
 2. A clean machine — here, WSL, with Node, Claude Code and uv installed in the user's home directory — serves
    the stand-in over smart HTTP, using `git http-backend` behind a CGI server. Claude Code does not
@@ -314,10 +335,10 @@ fault costs no version number:
    `release` and the tag `v<project version>` so that they point to the release commit. The marketplace declared in
    the project on the clean machine is then switched from the stand-in to GitHub by the commands in the guide for
    Claude Code. The plugin for Claude Code is installed in that project again, and one commit is made there.
-8. When a step reveals a fault, the fault is fixed on `main` and the stand-in for GitHub is deleted. The
-   rehearsal is then run again, repeating only the steps that the fix can affect. `npm run release` computes the
-   versions again, taking the fix into account. No version number is used up, since the tags made in the stand-in
-   are deleted with the stand-in.
+8. When a step reveals a fault, the fault is fixed on `main`, and the stand-in for GitHub and the clones made from it
+   are deleted. The rehearsal is then run again, repeating only the steps that the fix can affect. `npm run release`
+   computes the versions again, taking the fix into account. No version number is used up, since the tags made in
+   the rehearsal are deleted with the stand-in and its clones.
 
 Every command run on the clean machine starts in a folder of its own, such as `cd ~`: a `wsl`
 command starts in the Windows folder it is run from, and `claude plugin` commands run from this

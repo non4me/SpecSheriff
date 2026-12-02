@@ -239,3 +239,109 @@ test("a merge commit is left out of the changelog, and the commits it merges are
   assert.ok(r.stdout.includes("- Docs: a paragraph added"));
   assert.ok(!r.stdout.includes("Merge branch"));
 });
+
+test("a release tag whose commit Release: main does not contain stops the release, saying how to drop the tag", (t) => {
+  const dir = repository(t);
+  git(dir, "checkout", "-q", "-b", "other");
+  write(dir, "docs/README.md", "Written elsewhere.\n");
+  commitAll(dir, "Docs: written elsewhere");
+  release(dir, "0.10.0");
+  git(dir, "checkout", "-q", "main");
+  write(dir, "skills/codex/README.md", "The guide, corrected.\n");
+  commitAll(dir, "Guides: a sentence corrected");
+  const r = run(dir, "--dry-run");
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /v0\.10\.0/);
+  assert.ok(r.stderr.includes("git tag -d v0.10.0"));
+});
+
+test("a release that stopped after its commit Release: stops the next release until that commit is undone", (t) => {
+  const dir = repository(t);
+  write(dir, "docs/README.md", "The docs, longer.\n");
+  commitAll(dir, "Docs: a paragraph added");
+  write(dir, "CHANGELOG.md", "# Changelog\n");
+  commitAll(dir, "Release: 0.9.1");
+  const r = run(dir, "--dry-run");
+  assert.notEqual(r.status, 0);
+  assert.ok(r.stderr.includes("Release: 0.9.1"));
+  assert.ok(r.stderr.includes("git reset --hard HEAD^"));
+});
+
+test("a previous release whose tag is not on origin stops the release, saying how to finish its push", (t) => {
+  const dir = repository(t);
+  const origin = mkdtempSync(join(tmpdir(), "origin-"));
+  t.after(() => rmSync(origin, { recursive: true, force: true }));
+  git(origin, "init", "-q", "--bare");
+  git(dir, "remote", "add", "origin", origin);
+  git(dir, "push", "-q", "origin", "main", "v0.9.0");
+  write(dir, "docs/README.md", "The docs, longer.\n");
+  commitAll(dir, "Docs: a paragraph added");
+  release(dir, "0.9.1");
+  write(dir, "skills/codex/README.md", "The guide, corrected.\n");
+  commitAll(dir, "Guides: a sentence corrected");
+  const r = run(dir, "--dry-run");
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /v0\.9\.1 is tagged here but not on origin/);
+  assert.ok(r.stderr.includes("git push --atomic origin main release v0.9.1"));
+});
+
+test("a previous release whose tag is on origin does not stop the release", (t) => {
+  const dir = repository(t);
+  const origin = mkdtempSync(join(tmpdir(), "origin-"));
+  t.after(() => rmSync(origin, { recursive: true, force: true }));
+  git(origin, "init", "-q", "--bare");
+  git(dir, "remote", "add", "origin", origin);
+  git(dir, "push", "-q", "origin", "main", "v0.9.0");
+  write(dir, "skills/codex/README.md", "The guide, corrected.\n");
+  commitAll(dir, "Guides: a sentence corrected");
+  const r = run(dir, "--dry-run");
+  assert.equal(r.status, 0, r.stderr);
+});
+
+/** A file outside the repository holding the given notes, removed after the test. */
+function notesFile(t, text) {
+  const dir = mkdtempSync(join(tmpdir(), "notes-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  write(dir, "notes.md", text);
+  return join(dir, "notes.md");
+}
+
+test("--notes without --major is refused", (t) => {
+  const dir = repository(t);
+  write(dir, "docs/README.md", "The docs, longer.\n");
+  commitAll(dir, "Docs: a paragraph added");
+  const r = run(dir, "--dry-run", "--notes", notesFile(t, "## [0.9.1] - 2026-12-02\n\nThe entry.\n"));
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /--notes.*--major/);
+});
+
+test("notes that name a sid or the number of a node stop the release before anything is built", (t) => {
+  const dir = repository(t);
+  write(dir, "docs/README.md", "The docs, longer.\n");
+  commitAll(dir, "Docs: a paragraph added");
+  // The number of a node is built here, so that this file cites no node by its number.
+  for (const named of [sid("4"), ["§", "3.2"].join("")]) {
+    const r = run(dir, "--dry-run", "--major", "--notes", notesFile(t, `## [1.0.0] - 2026-12-02\n\nSee ${named}.\n`));
+    assert.notEqual(r.status, 0, named);
+    assert.ok(r.stderr.includes(named), named);
+    assert.match(r.stderr, /sheriff citations/, named);
+  }
+});
+
+test("notes that open with the heading of another version stop the release", (t) => {
+  const dir = repository(t);
+  write(dir, "docs/README.md", "The docs, longer.\n");
+  commitAll(dir, "Docs: a paragraph added");
+  const r = run(dir, "--dry-run", "--major", "--notes", notesFile(t, "## [2.0.0] - 2026-12-02\n\nThe entry.\n"));
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /## \[1\.0\.0\] - /);
+});
+
+test("notes with the version's heading are the entry, ending with one newline", (t) => {
+  const dir = repository(t);
+  write(dir, "docs/README.md", "The docs, longer.\n");
+  commitAll(dir, "Docs: a paragraph added");
+  const r = run(dir, "--dry-run", "--major", "--notes", notesFile(t, "## [1.0.0] - 2026-12-02\n\nThe entry agreed with the owner."));
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.stdout.endsWith("## [1.0.0] - 2026-12-02\n\nThe entry agreed with the owner.\n\n"));
+});
