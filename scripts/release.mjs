@@ -2,7 +2,7 @@
 // parts from what changed since the previous release. It writes each version into the file where its part keeps it,
 // writes the changelog entry, and commits these changes on main. A commit on the `release` branch then adds the built
 // tools to the plugin for Claude Code. That commit also adds the built skills, hooks and tools to the plugin for Codex
-// CLI. It is tagged with the project's version and pushed with main in one atomic push.
+// CLI. That commit is tagged with the project's version and pushed with main in one atomic push.
 import { execFileSync, execSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,8 +24,8 @@ for (let i = 2; i < process.argv.length; i++) {
 if (notes && !major) throw new Error(`--notes gives the changelog's entry of a major version, so it is used only with --major: ${USAGE}`);
 const run = (command, args, env = process.env) => execFileSync(command, args, { encoding: "utf8", env, stdio: ["ignore", "pipe", "inherit"] }).trim();
 const git = (...args) => run("git", args);
-// On Windows npm is a `.cmd` script, so it has to be run through the shell. The versions it is handed are computed,
-// never typed in by a person.
+// On Windows, npm is a `.cmd` script, so it has to be run through the shell. Every npm command that this script runs
+// is written in the script itself, so the shell receives no text from outside it.
 const npm = (command) => execSync(`npm ${command}`, { stdio: ["ignore", "ignore", "inherit"] });
 
 if (git("rev-parse", "--abbrev-ref", "HEAD") !== "main") throw new Error("a release is made from main");
@@ -75,7 +75,8 @@ const unimplemented = checked.stdout.split("\n").filter((l) => l.includes("repor
 if (unimplemented.length) throw new Error(`a release carries out every rule it states, and these are not implemented:\n${unimplemented.join("\n")}`);
 
 // The skills of both plugins are tested before the versions are written, so that a failure does not use up a version
-// number. The scores of the live run of tier 3 go into the release commit's message.
+// number. The scores of tier 3, the live run that internal/release.md describes under "Testing the skills", go into the
+// message of the release commit that this script makes on the `release` branch.
 const { testSkillsHere } = await import("../internal/skill-evals/test-skills.mjs");
 const { summary: skillTests } = await testSkillsHere(process.cwd());
 

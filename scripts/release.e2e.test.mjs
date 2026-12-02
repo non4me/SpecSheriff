@@ -1,7 +1,7 @@
 // End-to-end tests of scripts/release.mjs and scripts/release-files.mjs. Each test of release.mjs runs the script in a
-// temporary git repository that holds the files of every part and has a previous release. The test checks the versions
-// that the script computes and the cases in which the script refuses to make a release. Each test of release-files.mjs
-// writes a release's versions into a temporary directory laid out like this repository's root.
+// temporary git repository that holds the files of every part and has a previous release. Together, these tests check
+// the versions that the script computes and the cases in which the script refuses to make a release. Each test of
+// release-files.mjs writes a release's versions into a temporary directory laid out like this repository's root.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SCRIPT = fileURLToPath(new URL("./release.mjs", import.meta.url));
-/** A sid built from one character of the sid alphabet, so that this file contains no literal sid. */
+/** A sid built by repeating one character of the sid alphabet, so that this file contains no literal sid. */
 const sid = (c) => `s-${c.repeat(15)}`;
 const rule = (c, title, status = "approved") => ({ sid: sid(c), location: "", kind: "TextRule", title, status, text: `${title}.`, refs: [] });
 const specFile = (nodes) => ({ schemaVersion: 1, scope: "_guidelines", section: "", nodes });

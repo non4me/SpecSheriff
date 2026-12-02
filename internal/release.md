@@ -79,9 +79,9 @@ hooks only in a project its `config.toml` trusts, `[projects.'<path>'] trust_lev
 
 ## A release
 
-`npm run release` on a clean `main` makes a release. It takes no version number: it computes the version of the
-project and of each of its parts from what has changed since the previous release. Its options follow `--`, as in
-`npm run release -- --dry-run`:
+`npm run release` on a clean `main` makes a release. It takes no version number: it computes the version of the project
+and of each of its parts from what has changed since the previous release. Its options are given after `--`, as in `npm
+run release -- --dry-run`:
 
 - `--dry-run` prints the versions and the changelog entry that the release would write, and changes nothing.
 - `--major` gives every version a major version bump. It is used only when the owner decides that a change to the
@@ -96,13 +96,14 @@ project and of each of its parts from what has changed since the previous releas
 | The guidelines | `specs/_guidelines/spec.json`, `specs/_guidelines/tools.json`, `specs/_guidelines/extensions/`, `specs/_schema/` | the field `guidelinesVersion` of the root `package.json` |
 | The tools | `skills/tools/`, `skills/pytest-specsheriff/`, the root `package-lock.json` | `skills/tools/package.json`, the root `package-lock.json` and `skills/pytest-specsheriff/pyproject.toml` |
 | The plugins | `skills/claude-code/`, `skills/codex/`, `.claude-plugin/`, `.agents/plugins/` | `skills/claude-code/.claude-plugin/plugin.json` and `skills/codex/.codex-plugin/plugin.json` |
-| The project | every file | the field `version` of the root `package.json`, and `package-lock.json` |
+| The project | every file | the field `version` of the root `package.json` and of the root `package-lock.json` |
 
-The tools and the plugin for pytest share one version, since they are released together. The plugins for Claude Code
-and for Codex CLI share one version, since they are built from one source. A file that belongs to no part, such as
-`docs/` or `README.md`, affects only the project's version. The root `package-lock.json` belongs to the tools, since it
-pins the versions of the packages that the build copies into the plugins. A moved file counts as a change at its old
-path and at its new one. The build outputs that git ignores on `main` are never compared.
+The npm package of the tools and the plugin for pytest share one version, since they are released together. The plugins
+for Claude Code and for Codex CLI share one version, since they are built from one source. A file that belongs to no
+part, such as a file in `docs/` or `README.md`, affects only the project's version. The root `package-lock.json` belongs
+to the tools, since it pins the versions of the packages that the build copies into the plugins. A moved file counts as
+a change at its old path and at its new one. The build outputs that git ignores on `main` are never compared with the
+previous release.
 
 ### How each version is raised
 
@@ -113,26 +114,26 @@ The versions written in that commit are raised as follows:
 - The guidelines' version gets a major version bump when `--major` is given. Otherwise it gets a minor version bump if a
   rule of the guidelines was added, changed or removed. It gets a patch version bump if files that belong to the
   guidelines changed while none of their rules did.
-- The tools' version is raised by at least as much as the guidelines' version, since the tools' package contains a copy
+- The tools' version gets at least the bump that the guidelines' version gets, since the tools' package contains a copy
   of the guidelines. If a file that belongs to the tools changed, the tools' version gets at least a patch version bump.
-- The plugins' version is raised by at least as much as the tools' version, since the plugins contain the tools. If a
+- The plugins' version gets at least the bump that the tools' version gets, since the plugins contain the tools. If a
   file that belongs to the plugins changed, the plugins' version gets at least a patch version bump.
 - The project's version gets the same bump as the part whose version is raised the most. If a file that
   belongs to no part changed, the project's version gets at least a patch version bump.
 
 A rule is any node of the guidelines' files that is neither a section nor a header, including the nodes in the cells of
-a table. The rules of the base, of the appendix of the tools and of the extensions all count. Two wordings of a rule are
-compared by their fingerprints (s-f5brvuuu6xmkj6t). A rule that was moved, or that was given new links or new metadata,
-has therefore not changed. A version bump resets to zero the numbers after the one it raises, as Semantic Versioning
-2.0.0 requires.
+a table. The rules of the base, of the appendix of the tools and of the extensions all count as rules. Two wordings of a
+rule are compared by their fingerprints (s-f5brvuuu6xmkj6t). A rule that was moved, or that was given new links or new
+metadata, has therefore not changed. A version bump resets to zero the numbers after the one it raises, as Semantic
+Versioning 2.0.0 requires.
 
 `npm run release` stops before it changes anything in these cases:
 
-- A rule of the guidelines is a draft. `npm run release` names each such rule. A release ships the guidelines to every
-  project, and a draft is a rule that none of its owners has approved.
+- One or more rules of the guidelines are drafts. `npm run release` names each such rule. A release ships the guidelines
+  to every project, and a draft is a rule that none of its owners has approved.
 - Nothing has changed since the previous release.
-- The history of `main` does not contain the commit `Release: <version>` of the newest release tag. A release is made
-  from `main`, so such a tag was made by mistake. The error names the command that deletes the tag.
+- The history of `main` does not contain the commit `Release: <version>` of the newest release. A release is made from
+  `main`, so the tag of that release was created by mistake. The error message names the command that deletes the tag.
 - The last commit on `main` is a commit `Release: <version>` whose release was never tagged, or the newest release tag
   has not been pushed to `origin`. Either is left behind by a release that stopped partway, as the section "An
   interrupted release" describes.
@@ -145,22 +146,22 @@ has therefore not changed. A version bump resets to zero the numbers after the o
 
 1. It computes the versions and the changelog entry. With `--dry-run`, it prints them and stops. For a major version
    without `--notes`, it writes the generated entry to a file and stops, as the section "A major version" describes.
-2. It builds the tools and runs `sheriff binding`. It stops if `sheriff binding` refuses anything or reports an
+2. It builds the tools and runs `sheriff binding`. It stops if `sheriff binding` reports an error or reports an
    approved rule that is not implemented (s-6fw72j65jkqrfpf). Every rule of the guidelines that a release ships must
    be implemented.
 3. It tests the skills of both plugins, as the section "Testing the skills" describes. It stops if a test that can stop
    a release fails or does not complete.
 4. It writes each version into the files that the table above lists. It writes the tag's name, `v<project version>`,
-   into the guide's recipe for CI, in `skills/claude-code/README.md`. The recipe, run in a project's CI, then clones the
-   tools of the same release as the plugin that the project uses. It writes the changelog entry into `CHANGELOG.md`. It
-   commits these changes on `main` as `Release: <project version>`, with the git hooks running, as for any commit. The
-   commit's message names the versions of the guidelines, the tools and the plugins.
+   into the guide's recipe for CI, in `skills/claude-code/README.md`. When the recipe runs in a project's CI, it clones
+   the tools from the same release as the plugin that the project uses. `npm run release` writes the changelog entry
+   into `CHANGELOG.md`. It commits these changes on `main` as `Release: <project version>`, with the git hooks running,
+   as for any commit. The commit's message names the versions of the guidelines, the tools and the plugins.
 5. It builds the tools. The build writes the file `tools/release` into each plugin. The file's first line is
    `<tools version> built <time>`. The git hooks and the hook that runs at the start of a session read that line. The
    second line names the versions of the project, the guidelines, the tools and the plugins.
 6. It makes the release commit. Its tree is the tree of the commit made in step 4, with `skills/claude-code/tools/`,
    `skills/codex/skills/`, `skills/codex/hooks/` and `skills/codex/tools/` added. Its parents are that commit and the
-   last commit of `release`, if there is one. Its message names the versions of the guidelines, the tools and the
+   last commit on `release`, if there is one. Its message names the versions of the guidelines, the tools and the
    plugins, and contains the results of the skills' tests.
 7. It tags the release commit `v<project version>` and moves `release` to it. It pushes `main`, `release` and the tag
    in one atomic push, and the pre-push hook runs the tests first.
@@ -181,28 +182,28 @@ version was bumped gets a section of its own, unless the section would have noth
   in the section on the tools. A rule in a table's cell has no title. It is named by the table's title followed by the
   text of the first cell of its row. Where the table's first column holds rules, the rule's own first sentence is used
   in place of that text.
-- The tools contain a copy of the guidelines, and the plugins contain the tools. If the guidelines' version was also
-  bumped, the section on the tools says "Carries Guidelines 1.1.0.". If the tools' version was also bumped, the section
-  on the plugins says "Carries Tools 1.1.0.".
-- Under Fixed, the section lists the first line of each commit that changed no rule. Such a commit is listed once, in
-  the section on the first part whose files it changed, where the parts are checked in this order: tools, plugins,
-  guidelines. The tools and the plugins come first because a commit that changes the tools also rewrites the lists of
-  code and tests in the guidelines' files.
+- The tools contain a copy of the guidelines, and the plugins contain the tools. The section on the tools says, for
+  example, "Carries Guidelines 1.1.0." when the same release bumped the guidelines' version. The section on the plugins
+  says, for example, "Carries Tools 1.1.0." when the same release bumped the tools' version.
+- Under Fixed, each part's section lists the first line of each commit that changed no rule. Such a commit is listed
+  once, in the section on the first part whose files it changed, where the parts are checked in this order: tools,
+  plugins, guidelines. The tools and the plugins come first because a commit that changes the tools also rewrites the
+  lists of code and tests in the guidelines' files.
 
 A commit that changed only files that belong to no part is listed under "Other files". The commits `Release: <version>`
 and the merge commits are left out, and the commits that a merge brings in are listed. The sids are removed from the
 first line of each commit, so that no entry contains a sid. `sheriff citations` refuses a sid outside `specs/` that
-names no node (s-m8nmfsxkcfu7cjp). Otherwise, the sid of a rule that is later removed or archived would make
-`sheriff citations` refuse every later commit.
+names no node (s-m8nmfsxkcfu7cjp). If an entry kept a sid, the sid of a rule that is later removed or archived would
+make `sheriff citations` refuse every later commit.
 
 ### A major version
 
-A major version is released only with a changelog entry whose text the owner has agreed to.
-`npm run release -- --major` without `--notes` writes the generated entry to
-`.git/specsheriff/release-notes-<version>.md`, prints that path and stops before it changes anything. The agent
-rewrites the generated entry so that the owner can read it and agree to it. Once the owner agrees to its text,
-`npm run release -- --major --notes <file>` is run, and the file's text becomes the entry. The file opens with the
-entry's heading, `## [<version>] - <date>`, and `npm run release` stops if the heading names another version.
+A major version is released only with a changelog entry whose text the owner has agreed to. `npm run release -- --major`
+without `--notes` writes the generated entry to `.git/specsheriff/release-notes-<version>.md`, prints that path and
+stops before it changes anything. The agent rewrites the generated entry so that the owner can read it and agree to it.
+Once the owner agrees to its text, `npm run release -- --major --notes <file>` is run, and the file's text becomes the
+entry. The file opens with the entry's heading, `## [<version>] - <date>`, and `npm run release` stops if the heading
+names a version other than the one that it computed.
 
 ### An interrupted release
 
@@ -212,14 +213,14 @@ How to recover from a release that stopped partway depends on the point at which
   changed. `git restore .` undoes the changes. If git does not track `CHANGELOG.md` yet, delete that file as well.
 - **After the commit `Release: <version>` and before the tag.** `npm run release` refuses to start until
   `git reset --hard HEAD^` has removed that commit.
-- **After the tag, because the push failed.** `npm run release` refuses to start until the tag is on `origin`.
-  `git push --atomic origin main release v<version>` finishes the push. To drop the release instead, run
+- **After the tag, when the push failed.** `npm run release` refuses to start until the tag is on `origin`.
+  `git push --atomic origin main release v<version>` finishes the push. To abandon the release instead, run
   `git tag -d v<version>`, `git reset --hard HEAD^` and `git branch -f release origin/release`.
 
 If a changelog entry turns out to be wrong after the release is published, correct it with an ordinary commit to
 `CHANGELOG.md`.
 
-### Checking the versions of the first releases
+### Checking the first releases that `npm run release` makes
 
 After each release, the agent reads the versions and the changelog entry that the release wrote. It compares them with
 what has changed between the last two commits `Release: <version>` on `main`. If a version or the entry is wrong, the
@@ -277,9 +278,10 @@ needs:
 A release is rehearsed before it is published, so that what reaches GitHub is what was tried and a
 fault costs no version number:
 
-1. A bare clone of this repository stands in for GitHub. It holds the tags of the earlier releases, and a release
-   stops if the newest of them is not on `origin`. In a clone of `main` whose `origin` is that bare repository,
-   `npm run release` runs unchanged, with the options that the real release will use.
+1. A bare clone of this repository stands in for GitHub. It holds the tags of the earlier releases, and a release stops
+   if the newest of them is not on `origin`. In a clone of this repository with `main` checked out and with that bare
+   repository as its `origin`, `npm run release` is run with no change to the script and with the options that the real
+   release will use.
 2. A clean machine — here, WSL, with Node, Claude Code and uv installed in the user's home directory — serves
    the stand-in over smart HTTP, using `git http-backend` behind a CGI server. Claude Code does not
    accept a `file://` marketplace, and it makes shallow clones, which git's dumb HTTP protocol cannot
@@ -295,22 +297,22 @@ fault costs no version number:
 3. In that empty project, the plugin is installed and `spec-init` sets the project up in an interactive session. The
    agent and a person each make a commit, and a commit that fails a check of the git hooks is refused. The agent carries
    a rule from the owner's words through its test and its code to a commit. The guide's recipe for CI accepts a branch
-   and refuses a branch with a commit made with the hooks bypassed. The plugin for pytest is installed with pip from the
-   `release` branch, together with the latest version of pytest. A second release is then made from a separate clone of
-   the stand-in, after a commit in that clone that changes a file that belongs to the plugins, since a release stops
-   when nothing has changed. That release must reach the project on the clean machine with no action by anyone, within
-   ten minutes after the first message of an interactive session. The git hooks must run the tools of that release from
-   the start of the next session. The plugin for Codex CLI is installed there from the stand-in with the commands in the
-   guide for Codex CLI, with the stand-in's URL in place of GitHub's. A project is set up by that plugin's `spec-init`
-   in an interactive Codex session, with the project and its hooks trusted. There, an edit that the guard refuses is
-   blocked and the reason for the refusal is shown, a commit containing code without a SpecTag is refused, and the
-   commit reviewer runs through Codex. Once `codex plugin remove` has run, and no tools of the plugin for Claude Code
-   are on the machine either, a commit goes through with a notice that no SpecSheriff check ran, while the hooks stay
-   enabled. For both agents, the user is asked for the reviewer's settings once. Claude Code shows the plugin's options
-   when it enables the plugin, whether through `claude plugin install` or through the plugin's declaration in a project,
-   and the hook that runs at the start of a session writes the user's answers into the git configuration. In Codex's
-   first session in the project, the agent asks the user for those settings. A review that runs with an unconfirmed
-   setting says that the setting is unconfirmed.
+   whose commits all passed the git hooks, and refuses a branch that contains a commit made with the hooks bypassed. The
+   plugin for pytest is installed with pip from the `release` branch, together with the latest version of pytest. A
+   second release is then made from a separate clone of the stand-in, after a commit in that clone that changes a file
+   that belongs to the plugins, since a release stops when nothing has changed. That release must reach the project on
+   the clean machine with no action by anyone, within ten minutes of the first message of an interactive session. The
+   git hooks must run the tools of that release from the start of the next session. The plugin for Codex CLI is
+   installed there from the stand-in with the commands in the guide for Codex CLI, with the stand-in's URL in place of
+   GitHub's. A project is set up by that plugin's `spec-init` in an interactive Codex session, with the project and its
+   hooks trusted. There, an edit that the guard refuses is blocked and the reason for the refusal is shown, a commit
+   containing code without a SpecTag is refused, and the commit reviewer runs through Codex. Once `codex plugin remove`
+   has run, and no tools of the plugin for Claude Code are on the machine either, a commit goes through with a notice
+   that no SpecSheriff check ran, while the hooks stay enabled. For each of the two agents, the user is asked for the
+   reviewer's settings once. Claude Code shows the plugin's options when it enables the plugin, whether through `claude
+   plugin install` or through the plugin's declaration in a project, and the hook that runs at the start of a session
+   writes the user's answers into the git configuration. In the first Codex session in the project, the agent asks the
+   user for those settings. A review that runs with an unconfirmed setting says that the setting is unconfirmed.
 4. A project is also set up on Windows, by the `sheriff init` of the release in the stand-in, as
    `spec-init` runs it, and its setup committed there; cloned on the clean machine, with the plugin
    installed, a session started and a commit of code without a SpecTag made, the commit must be refused —

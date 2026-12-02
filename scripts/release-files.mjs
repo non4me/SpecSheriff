@@ -6,9 +6,10 @@ import { join } from "node:path";
 import { withEntry } from "./versions.mjs";
 
 /**
- * Each part's version is written into the file where the part keeps it. The project's version and the guidelines'
- * version are written into the root package.json and package-lock.json. The tag's name is written into the guide's
- * recipe for CI, which clones the tools at that tag. Finally, the changelog entry is written.
+ * Each part's version is written into the file where the part keeps it. The project's version is written into the root
+ * package.json and package-lock.json, and the guidelines' version into the root package.json. The name of the release's
+ * tag is written into the recipe for CI in the guide to the plugin for Claude Code, skills/claude-code/README.md. That
+ * recipe clones the tools at that tag. Finally, the changelog entry is written.
  */
 export function writeVersions(root, versions, changelogEntry) {
   const path = (p) => join(root, p);

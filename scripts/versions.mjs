@@ -30,8 +30,8 @@ const firstSentence = (node) => (node.text ?? "").split(/(?<=\.)\s/)[0];
 
 /**
  * The name of a rule that has no title. A rule in a table's cell is named by the table's title followed by the text of
- * the row's first cell. Where the first column holds rules, the rule's first sentence is used in place of that text.
- * Any other rule is named by its first sentence. No name contains a sid.
+ * the row's first cell. Where the first column holds rules, the first sentence of the rule itself is used in place of
+ * that text. Any other rule is named by its first sentence. No name contains a sid.
  */
 function untitledRuleName(node, parent, cell) {
   if (!cell) return withoutSids(firstSentence(node));
@@ -84,8 +84,8 @@ export function bump(version, level) {
 
 /**
  * The version bump that each part gets. The tools contain a copy of the guidelines and the plugins contain the tools,
- * so each gets at least the bump of the part it contains. The project gets the bump of the part whose version is raised
- * the most, and at least a patch version bump if a file that belongs to no part changed.
+ * so each of these two parts gets at least the bump of the part it contains. The project gets the bump of the part
+ * whose version is raised the most, and at least a patch version bump if a file that belongs to no part changed.
  */
 export function levels({ rules, paths, major }) {
   const changed = (part) => paths.some((p) => partOf(p) === part);
@@ -101,7 +101,10 @@ export function nextVersions(previous, raised) {
   return Object.fromEntries(Object.entries(previous).map(([part, version]) => [part, bump(version, raised[part])]));
 }
 
-/** The first line of a commit with its sids removed, along with the section sign or the parentheses around each of them. */
+/**
+ * The first line of a commit message with its sids removed, along with the section sign before each sid and the
+ * parentheses around the sids.
+ */
 export function withoutSids(line) {
   const sid = String.raw`§?s-[2-9a-hjkmnp-z]{15}`;
   return line
@@ -112,9 +115,9 @@ export function withoutSids(line) {
 }
 
 /**
- * The changelog's entry for a release, in the format of Keep a Changelog 1.1.0. Rules are named by their titles: those
+ * The changelog entry for a release, in the format of Keep a Changelog 1.1.0. Rules are named by their titles: those
  * of the base and of the extensions under Guidelines, those of the appendix of the tools under Tools. Each commit that
- * changed no rule is listed once, under Fixed in the section on the first part it touched, or under Other files if it
+ * changed no rule is listed once, under Fixed in the section for the first part it touched, or under Other files if it
  * touched no part. The parts are checked in this order: tools, plugins, guidelines. The tools and the plugins come
  * first because a commit that changes the tools also rewrites the lists of code and tests in the guidelines' files. A
  * part's section with nothing to list is left out.

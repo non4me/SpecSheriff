@@ -1,11 +1,11 @@
 // Unit tests of scripts/versions.mjs. They check which part a path belongs to and which rules changed between two
-// releases. They also check how the version of each part and of the project rises, and what the changelog entry
+// releases. They also check how the version of each part and of the project is raised, and what the changelog entry
 // contains.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bump, drafts, entry, levels, nextVersions, partOf, ruleChanges, withEntry, withoutSids } from "./versions.mjs";
 
-/** A sid built from one character of the sid alphabet, so that this file contains no literal sid. */
+/** A sid built by repeating one character of the sid alphabet, so that this file contains no literal sid. */
 const sid = (c) => `s-${c.repeat(15)}`;
 const rule = (c, title, text = `${title}.`, extra = {}) => ({ sid: sid(c), location: "", kind: "TextRule", title, status: "approved", text, refs: [], ...extra });
 const section = (c, title, children, text = "") => ({ sid: sid(c), location: "", kind: "section", title, status: "approved", text, refs: [], children });
