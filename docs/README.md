@@ -49,7 +49,7 @@ its object, a rule bound to a name rather than to a property (§s-s5s83353kfzt2m
 
 ## The principles
 
-Each principle is stated in full in [the principles](principles.md):
+Each principle is stated in full in [the principles document](principles.md):
 
 - [What SpecSheriff is for](principles.md#what-specsheriff-is-for): whatever a principle requires, a
   script checks or a skill carries out, so that nobody has to remember it.

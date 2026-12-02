@@ -7,8 +7,8 @@
 **No code ships without a rule that warrants it.**
 
 SpecSheriff is a method of spec-anchored development, together with the skills and the SpecSheriff tools that make
-coding agents follow it. Each project maintains its specification for the life of its system. Code is written only to implement rules
-that one of their owners has approved. Every edit an agent makes and every commit are checked against those rules.
+coding agents follow it. Each project maintains its specification for the life of its system. Code is written only to implement rules,
+each approved by one of its owners. Every edit an agent makes and every commit are checked against those rules.
 
 ## The problem it solves
 
@@ -18,15 +18,15 @@ review cannot keep up with what is generated. A specification written in prose b
 not help for long: nothing holds the code to it, and it decays without anyone noticing.
 
 SpecSheriff holds the code to the specification, change by change. Every rule has a permanent identifier, its sid.
-Every test and every piece of code names the rule it comes from by that rule's sid, so that what a change touches is
-traced exactly. Hooks check each edit an agent makes and every commit.
+Every test and every piece of code bears the sid of the rule it is written from. Through these sids, what a change
+touches is traced exactly. Hooks check each edit an agent makes and every commit.
 An independent reviewer refuses a commit whose code does something that the rules it implements do not state.
 
 ## The principles
 
 - The specification is the single source of truth.
 - [Three main documents, each changing at its own rate](docs/principles.md#three-documents-changing-at-three-rates):
-  - The guidelines are instructions for the agent. They describe this method and change only occasionally, when
+  - The guidelines are instructions for the agent. They describe the SpecSheriff method and change only occasionally, when
     updates to SpecSheriff are released.
   - The base specification is the central document of any project. It states what the system must do.
   - The technical appendix accompanies the base specification. It states how to build what the base specification
@@ -39,10 +39,10 @@ An independent reviewer refuses a commit whose code does something that the rule
 - [A rule is self-sufficient](docs/principles.md#a-rule-is-self-sufficient): everything that bears on a
   rule is in its node.
 - Rules are linked to one another and to the code: the method uses links of various types between rules, tests and
-  code. In effect, these links form a graph within the specification. The graph shows the agent exactly which
+  code. In effect, these links form a graph within the specification. The graph shows the agent exactly what
   context bears on each task.
 - [Nothing unapproved is implemented](docs/principles.md#nothing-unapproved-is-implemented): a rule is implemented
-  only once it has been approved. The approval confirms that one of the rule's owners agrees with its text and its
+  only after it has been approved. The approval confirms that one of the rule's owners agrees with its text and its
   reason.
 
 The details of the method are on [the SpecSheriff website](https://specsheriff.com/).
@@ -63,6 +63,6 @@ what each refusal of the checks means.
 What a project installs — the tools, the skills, the guidelines and the worked example — is licensed
 under the [Apache License 2.0](LICENSE). What is read and shared — everything under `docs/` — is
 licensed under [Creative Commons Attribution 4.0 International](LICENSE-docs): reuse it freely,
-naming SpecSheriff and linking here. The mark, the sheriff's badge at the top of this page, is under neither.
-Anyone may use it unchanged to refer to SpecSheriff, and nobody may change it or use it as the mark
+naming SpecSheriff and linking here. The mark, the sheriff's badge at the top of this page, is under neither licence.
+Anyone may use it unchanged to refer to SpecSheriff, but nobody may change it or use it as the mark
 of another product or project.
