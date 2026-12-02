@@ -42,7 +42,8 @@ all work in this repository:
 What a project installs (tools, skills, guidelines, example) is licensed under Apache 2.0, and `docs/` under
 CC BY 4.0. The promotional material is kept in the private repository `non4me/specsheriff-site-content`: the mark,
 the pictures, the style guide, the articles and the brief for the SpecSheriff website. None of it is kept here, except
-the coin that `README.md` shows, `.github/coin-dark.svg`. The coin is under no open licence.
+`.github/coin-dark.svg`, the image of the mark that `README.md` shows. The mark is a sheriff's badge. No open licence
+covers it.
 
 ## The node files
 

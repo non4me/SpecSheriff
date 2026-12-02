@@ -6,27 +6,46 @@
 
 **No code ships without a rule that warrants it.**
 
-SpecSheriff is a spec-anchored development method and the tools that enforce it: code is written only
-against approved rules of the specification, and every commit is checked against them.
+SpecSheriff is a method of spec-anchored development, together with the skills and the SpecSheriff tools that make
+coding agents follow it. Each project maintains its specification for the life of its system. Code is written only to implement rules
+that one of their owners has approved. Every edit an agent makes and every commit are checked against those rules.
 
-## Three parts
+## The problem it solves
 
-- **The theory** — what the method is and why: [the method on one page](docs/README.md), [the
-  principles](docs/principles.md), [what already exists and where this method
-  differs](docs/research/landscape.md), and the
-  SpecSheriff guidelines themselves as rule nodes in
-  [`specs/_guidelines/`](specs/_guidelines/): the base in `spec.json`, and in `tools.json` the
-  appendix saying how the tools carry it out.
-- **The skills** — what a practitioner installs: the plugin for Claude Code in
-  [`skills/claude-code`](skills/claude-code) and the plugin for Codex CLI in
-  [`skills/codex`](skills/codex), listed by the marketplace of this repository, each installed and
-  updated by its own agent and carrying the skills, the SpecSheriff guidelines and the SpecSheriff
-  tools (the command `sheriff`, built from [`skills/tools`](skills/tools)); and the tools' plugin for
-  pytest in [`skills/pytest-specsheriff`](skills/pytest-specsheriff).
-- **The worked example** — [the saloon](https://github.com/non4me/specsheriff-saloon) of a frontier
-  town, in a repository of its own, set up the way any project is: its history shows every rule
-  approved by its owner, every test written before its code, and a recorded run in which the
-  reviewer refuses a commit that every test and every other check let through.
+Coding agents write plausible code quickly. Nobody can then say which requirement a given line
+serves, a decision taken a month ago is undone in passing by a refactoring nobody asked for, and
+review cannot keep up with what is generated. A specification written in prose beside the code does
+not help for long: nothing holds the code to it, and it decays without anyone noticing.
+
+SpecSheriff holds the code to the specification, change by change. Every rule has a permanent identifier, its sid.
+Every test and every piece of code names the rule it comes from by that rule's sid, so that what a change touches is
+traced exactly. Hooks check each edit an agent makes and every commit.
+An independent reviewer refuses a commit whose code does something that the rules it implements do not state.
+
+## The principles
+
+- The specification is the single source of truth.
+- [Three main documents, each changing at its own rate](docs/principles.md#three-documents-changing-at-three-rates):
+  - The guidelines are instructions for the agent. They describe this method and change only occasionally, when
+    updates to SpecSheriff are released.
+  - The base specification is the central document of any project. It states what the system must do.
+  - The technical appendix accompanies the base specification. It states how to build what the base specification
+    requires. It also gives the necessary technical details, such as the technology stack.
+- [Implementation in one direction](docs/principles.md#the-specification-first-in-one-direction): rule → test → code.
+- [Deterministic checks hold every participant to the method](docs/principles.md#deterministic-checks-hold-every-participant-to-the-contract):
+  - at each edit an agent makes;
+  - at every commit;
+  - an independent reviewer makes the judgements that no deterministic check can make.
+- [A rule is self-sufficient](docs/principles.md#a-rule-is-self-sufficient): everything that bears on a
+  rule is in its node.
+- Rules are linked to one another and to the code: the method uses links of various types between rules, tests and
+  code. In effect, these links form a graph within the specification. The graph shows the agent exactly which
+  context bears on each task.
+- [Nothing unapproved is implemented](docs/principles.md#nothing-unapproved-is-implemented): a rule is implemented
+  only once it has been approved. The approval confirms that one of the rule's owners agrees with its text and its
+  reason.
+
+The details of the method are on [the SpecSheriff website](https://specsheriff.com/).
 
 ## Using it
 
@@ -39,16 +58,11 @@ Then ask the agent, in your repository, to set it up for SpecSheriff. [The
 guide](skills/claude-code/README.md) says when to take each skill, what it asks, what it changes, and
 what each refusal of the checks means.
 
-## Status
-
-The latest release carries the plugins for Claude Code and for Codex CLI. The SpecSheriff guidelines
-are approved by their owner, and the SpecSheriff tools hold this repository to them. The worked example, the saloon, is built and published.
-
 ## License
 
 What a project installs — the tools, the skills, the guidelines and the worked example — is licensed
 under the [Apache License 2.0](LICENSE). What is read and shared — everything under `docs/` — is
 licensed under [Creative Commons Attribution 4.0 International](LICENSE-docs): reuse it freely,
-naming SpecSheriff and linking here. The mark, the coin at the top of this page, is under neither.
+naming SpecSheriff and linking here. The mark, the sheriff's badge at the top of this page, is under neither.
 Anyone may use it unchanged to refer to SpecSheriff, and nobody may change it or use it as the mark
 of another product or project.

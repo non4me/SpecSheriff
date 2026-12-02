@@ -49,9 +49,9 @@ its object, a rule bound to a name rather than to a property (§s-s5s83353kfzt2m
 
 ## The principles
 
-Each in full in [the principles](principles.md):
+Each principle is stated in full in [the principles](principles.md):
 
-- [What SpecSheriff is for](principles.md#what-specsheriff-is-for): what a principle requires, a
+- [What SpecSheriff is for](principles.md#what-specsheriff-is-for): whatever a principle requires, a
   script checks or a skill carries out, so that nobody has to remember it.
 - [Three documents, changing at three rates](principles.md#three-documents-changing-at-three-rates):
   the guidelines, the base specification and the technical appendix.
@@ -64,8 +64,8 @@ Each in full in [the principles](principles.md):
 - [A rule is self-sufficient](principles.md#a-rule-is-self-sufficient): everything that bears on a
   rule is in its node.
 - [Nothing unapproved is implemented](principles.md#nothing-unapproved-is-implemented): a rule
-  waits for an approval by one of its owners, or on an owner's behalf in the cases that the
-  principle names.
+  waits for approval by one of its owners or, in the cases that the principle names, for approval
+  given on an owner's behalf.
 
 ## How it differs from what exists
 
