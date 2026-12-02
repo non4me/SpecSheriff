@@ -85,23 +85,7 @@
           "reason": "The files that a schema checks are hard for a person to read. The export lets a person read everything those files hold, and see where each link leads, without opening them.",
           "examples": [
             "A person outside the team reads a rule in the export and sees its reason, the decisions taken on it, and the title of every node it links to, without opening the specification's files."
-          ],
-          "meta": {
-            "decisions": [
-              {
-                "date": "2026-11-17",
-                "problem": "Where the rule on what the human-readable export shows belongs, since only the appendix of the tools described the export.",
-                "ruling": "The owner accepted a plan under which an extension on the views of the specification states what the export shows. A node of the appendix of the tools states how the tools write it and implements this node.",
-                "type": "procedural"
-              },
-              {
-                "date": "2026-11-25",
-                "problem": "Whether the owner agrees to proposal 2.1 of the questions about the base specification. Proposals 2.1 to 2.9, each of which carries out a decision the owner had already made, were shown on one page with each node in full.",
-                "ruling": "The owner answered \"but I have already made decisions on these questions\": the proposal only carries out the owner's choice of option A in the first question of group 7 (2026-11-25), so it is agreed to on the owner's behalf.",
-                "type": "textual"
-              }
-            ]
-          }
+          ]
         },
         {
           "location": "_guidelines/extensions/views/2",
@@ -149,38 +133,6 @@
             "Drawn as a mind map, the map opens with its top-level branches. A reader opens the branch of the base specification and one of its sections, and sees the titles of that section's rules, each with its approval status, while the other branches stay closed."
           ],
           "meta": {
-            "decisions": [
-              {
-                "date": "2026-11-06",
-                "problem": "The map showed the structure alone, so the state of the specification could not be seen at the level of its map.",
-                "ruling": "The owner: the map shows each node's status.",
-                "type": "textual"
-              },
-              {
-                "date": "2026-11-07",
-                "problem": "The node was written before the rules of one thought to a sentence (s-juucyammgq4shq8) and of what is applied together (s-6j8ystpj2yzcchq), and before the names of the method were settled.",
-                "ruling": "In the owner's name, carrying out those rules and the names the owner settled on 2026-11-07: the wording rewritten, its meaning unchanged.",
-                "type": "textual"
-              },
-              {
-                "date": "2026-11-17",
-                "problem": "An earlier restructuring had moved the rule on the map of the specification into the appendix of the tools.",
-                "ruling": "The owner accepted a plan under which the rule returns to the extension on the views of the specification and keeps its sid. The node of the appendix of the tools on building the map implements it.",
-                "type": "procedural"
-              },
-              {
-                "date": "2026-11-18",
-                "problem": "The rewritten node opened by calling the map a mind map and dropped phrases from the approved wording: that the map holds no facts of its own, and why a branch opens and closes.",
-                "ruling": "The owner: the node keeps those phrases and again opens by calling the map the specification seen from above. A mind map is named only in the example.",
-                "type": "textual"
-              },
-              {
-                "date": "2026-11-25",
-                "problem": "Whether the owner agrees to proposal 2.2 of the questions about the base specification. Proposals 2.1 to 2.9, each of which carries out a decision the owner had already made, were shown on one page with each node in full.",
-                "ruling": "The owner answered \"but I have already made decisions on these questions\": the proposal only carries out the owner's choice of option A in the first question of group 7 (2026-11-25), so it is agreed to on the owner's behalf.",
-                "type": "textual"
-              }
-            ],
             "tests": [
               "skills/tools/test/unit/generated.test.ts::@spec s-zu8ne3wq84zchc4 the map shows the structure and each node's status only, nothing of a rule's text"
             ]
@@ -231,10 +183,6 @@
               "to": "s-zu8ne3wq84zchc4"
             },
             {
-              "type": "cites",
-              "from": "s-zefk589ykh37b8u"
-            },
-            {
               "type": "implements",
               "from": "s-282zba8mtxvxnm5"
             },
@@ -264,20 +212,6 @@
             "An owner turns on the display of drafts, opens the appendix of the tools and selects a rule under review. The web page shows the rule's text, its reason, its decisions and each node it is linked to, and draws a line to each node of the appendix that the rule is linked to. When an agent changes the rule's title, the web page shows the new title at once. The most likely mistake is to show only the nodes' titles, as the map does, which leaves the reader to look up each link in the files."
           ],
           "meta": {
-            "decisions": [
-              {
-                "date": "2026-11-27",
-                "problem": "The Domains extension promised a diagram of the domains that no command of the SpecSheriff tools drew, and a project that adopted SpecSheriff got only the map. The owner's own viewer of the specification drew such a diagram but was not part of the plugin.",
-                "ruling": "The owner chose to make the owner's viewer a command of the SpecSheriff tools that serves a web page redrawn after each change, rather than a web page that the hooks rewrite or a diagram of the domains added to the map (\"A.\", in answer to \"Which way do we go?\").",
-                "type": "textual"
-              },
-              {
-                "date": "2026-11-28",
-                "problem": "Whether the owner agrees to the group of rules on the viewer of the specification, shown on one page with each node in full.",
-                "ruling": "The owner agreed to the group (\"A\", in answer to \"Do you agree to the group and to the proposal for the list of commands, and which option do you choose for the folder, A or B?\").",
-                "type": "textual"
-              }
-            ],
             "tests": [
               "skills/tools/test/unit/view.test.ts::@spec s-rj7yxrktxywvxzj counts, for each box, the nodes whose approval status is not derived, and how many of them are approved",
               "skills/tools/test/unit/viewer-page.test.ts::@spec s-rj7yxrktxywvxzj shows only the approved nodes and the nodes above them, until the reader asks to see the drafts"
