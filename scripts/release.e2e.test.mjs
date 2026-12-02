@@ -1,7 +1,7 @@
 // End-to-end tests of scripts/release.mjs and scripts/release-files.mjs. Each test of release.mjs runs the script in a
-// temporary git repository with the files of every part and a previous release. It checks the versions that the script
-// computes and the cases in which the script refuses to make a release. Each test of release-files.mjs writes a
-// release's versions into a temporary directory laid out as this repository's root is.
+// temporary git repository that holds the files of every part and has a previous release. The test checks the versions
+// that the script computes and the cases in which the script refuses to make a release. Each test of release-files.mjs
+// writes a release's versions into a temporary directory laid out like this repository's root.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -152,7 +152,7 @@ test("the built release file of each plugin names the version of the project and
   }
 });
 
-/** A temporary directory laid out as this repository's root is, with every file into which a release writes a version. */
+/** A temporary directory laid out like this repository's root, with every file into which a release writes a version. */
 function workspace(t) {
   const dir = mkdtempSync(join(tmpdir(), "release-files-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -240,7 +240,7 @@ test("a merge commit is left out of the changelog, and the commits it merges are
   assert.ok(!r.stdout.includes("Merge branch"));
 });
 
-test("a release tag whose commit Release: main does not contain stops the release, saying how to drop the tag", (t) => {
+test("a release tag whose commit `Release: <version>` is not in the history of main stops the release, saying how to delete the tag", (t) => {
   const dir = repository(t);
   git(dir, "checkout", "-q", "-b", "other");
   write(dir, "docs/README.md", "Written elsewhere.\n");
@@ -255,7 +255,7 @@ test("a release tag whose commit Release: main does not contain stops the releas
   assert.ok(r.stderr.includes("git tag -d v0.10.0"));
 });
 
-test("a release that stopped after its commit Release: stops the next release until that commit is undone", (t) => {
+test("a release that stopped after its commit `Release: <version>` stops the next release until that commit is removed", (t) => {
   const dir = repository(t);
   write(dir, "docs/README.md", "The docs, longer.\n");
   commitAll(dir, "Docs: a paragraph added");
@@ -298,7 +298,7 @@ test("a previous release whose tag is on origin does not stop the release", (t) 
   assert.equal(r.status, 0, r.stderr);
 });
 
-/** A file outside the repository holding the given notes, removed after the test. */
+/** A file that holds the given notes, in a temporary directory outside the test's repository. The directory is removed after the test. */
 function notesFile(t, text) {
   const dir = mkdtempSync(join(tmpdir(), "notes-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

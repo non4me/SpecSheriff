@@ -94,7 +94,7 @@ project and of each of its parts from what has changed since the previous releas
 | Part | Its files | Where its version is written |
 |---|---|---|
 | The guidelines | `specs/_guidelines/spec.json`, `specs/_guidelines/tools.json`, `specs/_guidelines/extensions/`, `specs/_schema/` | the field `guidelinesVersion` of the root `package.json` |
-| The tools | `skills/tools/`, `skills/pytest-specsheriff/`, the root `package-lock.json` | `skills/tools/package.json`, `package-lock.json` and `skills/pytest-specsheriff/pyproject.toml` |
+| The tools | `skills/tools/`, `skills/pytest-specsheriff/`, the root `package-lock.json` | `skills/tools/package.json`, the root `package-lock.json` and `skills/pytest-specsheriff/pyproject.toml` |
 | The plugins | `skills/claude-code/`, `skills/codex/`, `.claude-plugin/`, `.agents/plugins/` | `skills/claude-code/.claude-plugin/plugin.json` and `skills/codex/.codex-plugin/plugin.json` |
 | The project | every file | the field `version` of the root `package.json`, and `package-lock.json` |
 
@@ -131,11 +131,13 @@ has therefore not changed. A version bump resets to zero the numbers after the o
 - A rule of the guidelines is a draft. `npm run release` names each such rule. A release ships the guidelines to every
   project, and a draft is a rule that none of its owners has approved.
 - Nothing has changed since the previous release.
-- The history of `main` lacks the commit `Release:` of the newest release tag. Such a tag was made by mistake, and the
-  error names the command that deletes it.
-- The last commit on `main` is a commit `Release:` whose release was never tagged, or the newest release tag is not on
-  `origin`. Either is left by a release that stopped partway, as the section "An interrupted release" describes.
-- The changelog entry contains a sid or the number of a node. `sheriff citations` refuses either outside `specs/`.
+- The history of `main` does not contain the commit `Release: <version>` of the newest release tag. A release is made
+  from `main`, so such a tag was made by mistake. The error names the command that deletes the tag.
+- The last commit on `main` is a commit `Release: <version>` whose release was never tagged, or the newest release tag
+  has not been pushed to `origin`. Either is left behind by a release that stopped partway, as the section "An
+  interrupted release" describes.
+- The changelog entry contains a sid or the number of a node. Outside `specs/`, `sheriff citations` refuses the number
+  of a node, and it refuses a sid once the node that the sid names is removed.
 
 ### The steps of a release
 
@@ -176,8 +178,9 @@ version was bumped gets a section of its own, unless the section would have noth
 
 - The rules added, changed or removed are listed by their titles under Added, Changed and Removed. The rules of the base
   and of the extensions are listed in the section on the guidelines. The rules of the appendix of the tools are listed
-  in the section on the tools. A rule in a table's cell has no title. It is named by the table's title and the text of
-  the first cell of its row, or by its own first sentence where the table's first column holds rules.
+  in the section on the tools. A rule in a table's cell has no title. It is named by the table's title followed by the
+  text of the first cell of its row. Where the table's first column holds rules, the rule's own first sentence is used
+  in place of that text.
 - The tools contain a copy of the guidelines, and the plugins contain the tools. If the guidelines' version was also
   bumped, the section on the tools says "Carries Guidelines 1.1.0.". If the tools' version was also bumped, the section
   on the plugins says "Carries Tools 1.1.0.".
@@ -203,17 +206,18 @@ entry's heading, `## [<version>] - <date>`, and `npm run release` stops if the h
 
 ### An interrupted release
 
-A release that stops partway is recovered according to the step at which it stopped:
+How to recover from a release that stopped partway depends on the point at which it stopped:
 
-- **Before the commit `Release: <version>`.** The files that step 4 writes may have changed. `git restore .` undoes
-  the changes, and `CHANGELOG.md` is deleted if git does not track it yet.
-- **After that commit and before the tag.** The next release stops until `git reset --hard HEAD^` removes the commit.
-- **After the tag, because the push failed.** The next release stops until the tag is on `origin`.
+- **Before the commit `Release: <version>`.** The files that step 4 of "The steps of a release" writes may have
+  changed. `git restore .` undoes the changes. If git does not track `CHANGELOG.md` yet, delete that file as well.
+- **After the commit `Release: <version>` and before the tag.** The next release refuses to start until
+  `git reset --hard HEAD^` has removed that commit.
+- **After the tag, because the push failed.** The next release refuses to start until the tag is on `origin`.
   `git push --atomic origin main release v<version>` finishes the push. To drop the release instead, run
   `git tag -d v<version>`, `git reset --hard HEAD^` and `git branch -f release origin/release`.
 
-A changelog entry that turns out to be wrong after the release is published is corrected in `CHANGELOG.md` by an
-ordinary commit.
+If a changelog entry turns out to be wrong after the release is published, an ordinary commit corrects it in
+`CHANGELOG.md`.
 
 ### Checking the versions of the first releases
 

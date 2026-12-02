@@ -29,9 +29,9 @@ const holdsRules = (path) => partOf(path) === "guidelines" && !path.startsWith("
 const firstSentence = (node) => (node.text ?? "").split(/(?<=\.)\s/)[0];
 
 /**
- * The name of a rule that has no title. A rule in a table's cell is named by the table's title, then the text of the
- * row's first cell. Where the first column holds rules, the rule's first sentence stands for that text. Any other rule
- * is named by its first sentence. No name contains a sid.
+ * The name of a rule that has no title. A rule in a table's cell is named by the table's title followed by the text of
+ * the row's first cell. Where the first column holds rules, the rule's first sentence is used in place of that text.
+ * Any other rule is named by its first sentence. No name contains a sid.
  */
 function untitledRuleName(node, parent, cell) {
   if (!cell) return withoutSids(firstSentence(node));
@@ -177,20 +177,20 @@ const isEmpty = (c) => c.added.length + c.changed.length + c.removed.length === 
  * in the tag's name.
  */
 export function since(root) {
-  // A path with non-ASCII characters is read as it is, not quoted.
+  // git returns a path with non-ASCII characters as it is, without quotation marks.
   const git = (...args) => execFileSync("git", ["-c", "core.quotePath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
   const tags = git("tag", "--list", "v*").split("\n").filter((t) => RELEASE_TAG.test(t)).sort(byVersion);
   if (!tags.length) throw new Error("the repository has no release tag v<major>.<minor>.<patch>");
   const tag = tags.at(-1);
   const base = git("rev-parse", `${tag}^1`);
-  // A release is made from main, so main's history contains the commit Release: of the newest release.
+  // A release is made from main, so the history of main contains the commit `Release: <version>` of the newest release.
   if (spawnSync("git", ["merge-base", "--is-ancestor", base, "HEAD"], { cwd: root }).status !== 0) {
-    throw new Error(`the newest release tag, ${tag}, is not on main: main's history lacks its commit Release:. If ${tag} was made by mistake, drop it with git tag -d ${tag}.`);
+    throw new Error(`the newest release tag, ${tag}, is not on main: the history of main does not contain its commit "Release: ${tag.slice(1)}". If ${tag} was made by mistake, delete it with git tag -d ${tag}.`);
   }
-  // A commit Release: whose release was never tagged is left by a release that stopped partway.
+  // A commit `Release: <version>` whose release was never tagged is left behind by a release that stopped partway.
   const last = git("log", "-1", "--format=%s");
   if (last.startsWith("Release:") && git("rev-parse", "HEAD") !== base) {
-    throw new Error(`the last commit, ${last}, is left by a release that stopped before it made its tag. Undo the commit with git reset --hard HEAD^, then run the release again.`);
+    throw new Error(`the last commit, ${last}, is left behind by a release that stopped before it made its tag. Undo the commit with git reset --hard HEAD^, then run the release again.`);
   }
   const json = (rev, path) => {
     const listed = git("ls-tree", "--name-only", rev, "--", path);
@@ -198,7 +198,8 @@ export function since(root) {
   };
   const guidelinesAt = (rev) =>
     git("ls-tree", "-r", "--name-only", rev, "--", "specs/_guidelines").split("\n").filter((p) => holdsRules(p)).map((path) => ({ path, data: json(rev, path) }));
-  // A moved file counts as a change at its old path and at its new one, so that a part that lost a file is raised.
+  // A moved file counts as a change at its old path and at its new one, so that the version of a part that lost a
+  // file is raised.
   const changedPaths = (from, to) => git("diff", "--name-only", "--no-renames", from, to).split("\n").filter(Boolean);
 
   const tagged = tag.slice(1);
@@ -210,7 +211,7 @@ export function since(root) {
     plugin: json(base, "skills/claude-code/.claude-plugin/plugin.json")?.version ?? tagged,
   };
   const head = guidelinesAt("HEAD");
-  // A merge commit is left out, and the commits that it brings in are listed.
+  // A merge commit is left out of the changelog, and the commits that it brings in are listed there.
   const commits = git("log", "--reverse", "--no-merges", "--format=%H%x09%s", `${base}..HEAD`).split("\n").filter(Boolean).map((line) => {
     const [sha, ...subject] = line.split("\t");
     const files = changedPaths(`${sha}^`, sha);

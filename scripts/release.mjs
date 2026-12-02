@@ -33,7 +33,8 @@ if (git("status", "--porcelain")) throw new Error("the working tree is not clean
 
 // The versions and the changelog entry, computed from what changed since the previous release.
 const changed = since(process.cwd());
-// The previous release is on origin unless its push failed. A release made on top of it would then publish both.
+// The tag of the previous release is on origin unless that release's push failed. If the push failed, a release made
+// on top of the previous one would publish both releases at once.
 if (git("remote").split("\n").includes("origin") && !git("ls-remote", "--tags", "origin", `refs/tags/${changed.tag}`)) {
   throw new Error(`${changed.tag} is tagged here but not on origin, which means that the push of that release failed. Finish it with git push --atomic origin main release ${changed.tag}, or drop that release as internal/release.md says under "An interrupted release".`);
 }
@@ -42,11 +43,11 @@ const raised = levels({ rules: changed.rules, paths: changed.paths, major });
 if (!raised.project) throw new Error(`nothing changed since ${changed.tag}`);
 const versions = nextVersions(changed.previous, raised);
 const generated = entry({ versions, levels: raised, rules: changed.rules, commits: changed.commits, date: new Date().toISOString().slice(0, 10) });
-// The notes end with one newline, as the generated entry does.
+// The notes are made to end with a single newline, as the generated entry does.
 const changelogEntry = notes ? readFileSync(notes, "utf8").replace(/\n*$/, "\n") : generated;
 if (notes && !changelogEntry.startsWith(`## [${versions.project}] - `)) throw new Error(`the notes open with the heading of this release's entry: ## [${versions.project}] - <date>`);
-// sheriff citations refuses, outside specs/, a sid that names no node and the number of a node. A sid that names a
-// node now names none once that node is removed, so the entry contains neither.
+// Outside specs/, sheriff citations refuses a sid that names no node and the number of a node. A sid that names a
+// node today names none once that node is removed, so the entry contains neither a sid nor the number of a node.
 const cited = [...changelogEntry.matchAll(/s-[2-9a-hjkmnp-z]{15}(?![0-9a-z])|§\d[\d.]*/g)].map((m) => m[0].replace(/\.$/, ""));
 if (cited.length) throw new Error(`the changelog's entry names ${cited.join(", ")}, and sheriff citations refuses a sid or the number of a node outside specs/`);
 const named = `project ${versions.project}, guidelines ${versions.guidelines}, tools ${versions.tools}, plugin ${versions.plugin}`;
