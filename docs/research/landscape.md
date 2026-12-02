@@ -1,7 +1,8 @@
 # The landscape: what already exists
 
-Surveyed on 2026-10-27; four tools added on 2026-10-29; OpenSpec and Tessl reclassified as spec-anchored on 2026-12-02. The
-field changes from month to month, and this survey is not exhaustive.
+Surveyed on 2026-10-27; four tools added on 2026-10-29. On 2026-12-02, OpenSpec and Tessl were taken out of the
+spec-first toolkits, and Spec Kit was checked again at its source. The tools of spec-driven development change from
+month to month, and this survey is not exhaustive.
 
 ## The vocabulary
 
@@ -22,7 +23,7 @@ generated from the specification.
 
 | Family | Examples | What they share with SpecSheriff | What they lack |
 |---|---|---|---|
-| Spec-driven toolkits for coding agents | GitHub Spec Kit, Kiro (AWS), OpenSpec, BMAD-METHOD, Tessl | a specification written before the code, guiding an agent | the specification is markdown; no binding of each symbol of the code or each test to a rule; no mechanical gate on a commit. Spec Kit, Kiro and BMAD-METHOD are spec-first in practice: their specification covers one feature or one change and is not maintained once the change is done. OpenSpec is spec-anchored. When a change is archived, the changes it makes to the requirements are merged into the specification of the system, in `openspec/specs/` (checked on openspec.dev on 2026-12-02). Tessl aims to be spec-anchored and explores spec-as-source (Böckeler, 2025) |
+| Spec-driven toolkits for coding agents | GitHub Spec Kit, Kiro (AWS), OpenSpec, BMAD-METHOD, Tessl | a specification written before the code, guiding an agent | the specification is markdown; no binding of each symbol of the code or each test to a rule; no mechanical gate on a commit. Kiro and BMAD-METHOD are spec-first in practice: their specifications cover one feature or one change and are not maintained once the change is done. In Spec Kit, each team chooses what happens to a feature's specification once the feature is delivered. Spec Kit's documentation describes four ways of treating that specification, and names none of them as the default. One of these ways, the living spec, keeps each feature's `spec.md` as the contract that the code is held to. That way is spec-anchored. Nothing in Spec Kit checks that a team keeps to the way that the team chose. The workflow bundled with Spec Kit pauses for a person to approve or reject the whole specification, and then the whole plan. Nothing ties the person's decision to the text that the person approved or rejected. These statements about Spec Kit were checked at commit 8b2ac90 of github/spec-kit on 2026-12-02. OpenSpec is spec-anchored. When a change is archived, its edits to the requirements are merged into the specification of the system, in `openspec/specs/` (checked on openspec.dev on 2026-12-02). Tessl aims to be spec-anchored and explores spec-as-source (Böckeler, 2025) |
 | Requirements traceability from regulated industries | OpenFastTrace, StrictDoc, Doorstop, Sphinx-Needs, BMW Lobster, mantra | permanent identifiers, links, tags in code and tests, coverage reports; Doorstop's review stamp, which is cleared when an item's text changes, is the same idea as an owner's approval | built for human audit rather than for agents; no reviewer judging what the code does against the rules; no doctrine of how a rule is written; no split between a technology-free base and a replaceable technical appendix |
 | Recent research and small projects | Spec Growth Engine (H. Grabowski, arXiv 2606.27045 and 2610.11725, 2026); LiveSpec; KeelSpec | a machine-readable spec graph; contract kept apart from design; the agent's context scoped to an ownership path; a deterministic drift gate as a git hook (Spec Growth Engine). `@spec` anchors in code and an LLM review of plans (LiveSpec). Typed artefacts, cross-references and a CI gate on drift (KeelSpec) | code is held to the graph through its import graph, not through per-declaration tags (Spec Growth Engine); specifications are markdown per feature, and the LLM reviews the plan rather than the code against the rules (LiveSpec); no binding of code or tests to rules (KeelSpec) |
 
@@ -44,11 +45,14 @@ each edit an agent makes and at every commit; and the three parts below. SpecGat
 approval tied to the text and a deterministic gate, SpecDrive on permanent ids tagged into code
 and tests, Qodo on a model judging a change against its requirement.
 
-1. **An independent reviewer as a gate of every commit that changes code**, deliberately given nothing of the session
+1. **An independent reviewer as a gate on every commit that changes code**, deliberately given nothing of the session
    that wrote the code: only the change and the text of the rules the commit names. It refuses a
-   commit whose code does something no named rule states, or leaves out what one requires, naming
-   the rule and the line. Qodo's review is the nearest found: it reads the ticket rather than rules,
-   on the pull request, and advises.
+   commit whose code does something no named rule states, or leaves out what a named rule requires,
+   naming the rule and the line. Two of the reviews found come nearest to SpecSheriff's reviewer.
+   Qodo's review reads the ticket rather than rules, on the pull request, and only advises. Spec Kit's
+   converge step has the coding agent itself compare the code with the feature's specification, and
+   also look for code that the specification does not call for. The step adds a task for each gap it
+   finds and refuses no commit.
 2. **A doctrine of how a rule is written**, each item derived from a way requirements were seen to
    decay silently: a count in prose that goes stale, a figure measured on one instance, a general
    word without its object, a rule written against a name rather than a property, an allow-list
