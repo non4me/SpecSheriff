@@ -46,8 +46,9 @@ const generated = entry({ versions, levels: raised, rules: changed.rules, commit
 // The notes are made to end with a single newline, as the generated entry does.
 const changelogEntry = notes ? readFileSync(notes, "utf8").replace(/\n*$/, "\n") : generated;
 if (notes && !changelogEntry.startsWith(`## [${versions.project}] - `)) throw new Error(`the notes open with the heading of this release's entry: ## [${versions.project}] - <date>`);
-// Outside specs/, sheriff citations refuses a sid that names no node and the number of a node. A sid that names a
-// node today names none once that node is removed, so the entry contains neither a sid nor the number of a node.
+// Outside specs/, sheriff citations refuses a sid that names no node, and it refuses the number of a node. A sid that
+// names a node today names none once that node is removed, so the changelog entry must contain neither a sid nor the
+// number of a node.
 const cited = [...changelogEntry.matchAll(/s-[2-9a-hjkmnp-z]{15}(?![0-9a-z])|§\d[\d.]*/g)].map((m) => m[0].replace(/\.$/, ""));
 if (cited.length) throw new Error(`the changelog's entry names ${cited.join(", ")}, and sheriff citations refuses a sid or the number of a node outside specs/`);
 const named = `project ${versions.project}, guidelines ${versions.guidelines}, tools ${versions.tools}, plugin ${versions.plugin}`;

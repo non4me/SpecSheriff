@@ -210,13 +210,13 @@ How to recover from a release that stopped partway depends on the point at which
 
 - **Before the commit `Release: <version>`.** The files that step 4 of "The steps of a release" writes may have
   changed. `git restore .` undoes the changes. If git does not track `CHANGELOG.md` yet, delete that file as well.
-- **After the commit `Release: <version>` and before the tag.** The next release refuses to start until
+- **After the commit `Release: <version>` and before the tag.** `npm run release` refuses to start until
   `git reset --hard HEAD^` has removed that commit.
-- **After the tag, because the push failed.** The next release refuses to start until the tag is on `origin`.
+- **After the tag, because the push failed.** `npm run release` refuses to start until the tag is on `origin`.
   `git push --atomic origin main release v<version>` finishes the push. To drop the release instead, run
   `git tag -d v<version>`, `git reset --hard HEAD^` and `git branch -f release origin/release`.
 
-If a changelog entry turns out to be wrong after the release is published, an ordinary commit corrects it in
+If a changelog entry turns out to be wrong after the release is published, correct it with an ordinary commit to
 `CHANGELOG.md`.
 
 ### Checking the versions of the first releases

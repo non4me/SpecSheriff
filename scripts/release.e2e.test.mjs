@@ -298,7 +298,7 @@ test("a previous release whose tag is on origin does not stop the release", (t) 
   assert.equal(r.status, 0, r.stderr);
 });
 
-/** A file that holds the given notes, in a temporary directory outside the test's repository. The directory is removed after the test. */
+/** The path of a file that holds the given notes, in a temporary directory outside the test's repository. The directory is removed after the test. */
 function notesFile(t, text) {
   const dir = mkdtempSync(join(tmpdir(), "notes-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

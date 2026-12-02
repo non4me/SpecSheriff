@@ -12,9 +12,9 @@ import { withEntry } from "./versions.mjs";
  */
 export function writeVersions(root, versions, changelogEntry) {
   const path = (p) => join(root, p);
-  // On Windows npm is a `.cmd` script, so it has to be run through the shell. The version it is handed is computed,
+  // On Windows, npm is a `.cmd` script, so it has to be run through the shell. The version passed to npm is computed,
   // never typed in by a person. A release that does not raise the tools' version passes npm the tools' current version,
-  // and npm refuses that version without --allow-same-version.
+  // and npm refuses that version unless --allow-same-version is given.
   execSync(`npm version ${versions.tools} -w specsheriff-tools --no-git-tag-version --allow-same-version`, { cwd: root, stdio: ["ignore", "ignore", "inherit"] });
   for (const [file, pattern, written] of [
     ["skills/claude-code/.claude-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],

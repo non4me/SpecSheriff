@@ -177,7 +177,7 @@ const isEmpty = (c) => c.added.length + c.changed.length + c.removed.length === 
  * in the tag's name.
  */
 export function since(root) {
-  // git returns a path with non-ASCII characters as it is, without quotation marks.
+  // With core.quotePath=false, git prints a path with non-ASCII characters unchanged, without quotation marks.
   const git = (...args) => execFileSync("git", ["-c", "core.quotePath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
   const tags = git("tag", "--list", "v*").split("\n").filter((t) => RELEASE_TAG.test(t)).sort(byVersion);
   if (!tags.length) throw new Error("the repository has no release tag v<major>.<minor>.<patch>");
