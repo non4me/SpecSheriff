@@ -4,10 +4,11 @@
 // tools to the plugin for Claude Code. That commit also adds the built skills, hooks and tools to the plugin for Codex
 // CLI. It is tagged with the project's version and pushed with main in one atomic push.
 import { execFileSync, execSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { entry, levels, nextVersions, since, withEntry } from "./versions.mjs";
+import { writeVersions } from "./release-files.mjs";
+import { entry, levels, nextVersions, since } from "./versions.mjs";
 
 const USAGE = "npm run release -- [--major] [--notes <file>] [--dry-run]";
 let major = false;
@@ -65,31 +66,8 @@ if (unimplemented.length) throw new Error(`a release carries out every rule it s
 const { testSkillsHere } = await import("../internal/skill-evals/test-skills.mjs");
 const { summary: skillTests } = await testSkillsHere(process.cwd());
 
-// Each part's version is written into the file where the part keeps it. The project's version and the guidelines'
-// version are written into the root package.json and package-lock.json. The tag's name is written into the guide's
-// recipe for CI, which clones the tools at that tag. Finally, the changelog entry is written.
-npm(`version ${versions.tools} -w specsheriff-tools --no-git-tag-version`);
-for (const [path, pattern, written] of [
-  ["skills/claude-code/.claude-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
-  ["skills/codex/.codex-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
-  ["skills/pytest-specsheriff/pyproject.toml", /^version = "[^"]*"/m, `version = "${versions.tools}"`],
-  ["skills/claude-code/README.md", /--branch v\d+\.\d+\.\d+ /, `--branch v${versions.project} `],
-]) {
-  const text = readFileSync(path, "utf8");
-  if (!pattern.test(text)) throw new Error(`${path} names no version where the release writes it`);
-  writeFileSync(path, text.replace(pattern, () => written));
-}
-const writeJson = (path, change) => {
-  const data = JSON.parse(readFileSync(path, "utf8"));
-  change(data);
-  writeFileSync(path, `${JSON.stringify(data, null, 2)}\n`);
-};
-writeJson("package.json", (p) => Object.assign(p, { version: versions.project, guidelinesVersion: versions.guidelines }));
-writeJson("package-lock.json", (l) => {
-  l.version = versions.project;
-  l.packages[""].version = versions.project;
-});
-writeFileSync("CHANGELOG.md", withEntry(existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : null, changelogEntry));
+// Each part's version and the changelog entry are written into the files of the repository.
+writeVersions(process.cwd(), versions, changelogEntry);
 git("add", "-A");
 const partVersions = `Guidelines ${versions.guidelines}, tools ${versions.tools}, plugin ${versions.plugin}.`;
 git("commit", "-qm", `Release: ${versions.project}`, "-m", partVersions);

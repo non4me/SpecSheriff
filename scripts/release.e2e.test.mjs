@@ -1,6 +1,7 @@
-// End-to-end tests of scripts/release.mjs. Each test runs the script in a temporary git repository with the files of
-// every part and a previous release. The test checks the versions that the script computes and the cases in which the
-// script refuses to make a release.
+// End-to-end tests of scripts/release.mjs and scripts/release-files.mjs. Each test of release.mjs runs the script in a
+// temporary git repository with the files of every part and a previous release. It checks the versions that the script
+// computes and the cases in which the script refuses to make a release. Each test of release-files.mjs writes a
+// release's versions into a temporary directory laid out as this repository's root is.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -149,4 +150,51 @@ test("the built release file of each plugin names the version of the project and
     assert.match(first, /^\d+\.\d+\.\d+ built \S+$/, plugin);
     assert.equal(second, named, plugin);
   }
+});
+
+/** A temporary directory laid out as this repository's root is, with every file into which a release writes a version. */
+function workspace(t) {
+  const dir = mkdtempSync(join(tmpdir(), "release-files-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  write(dir, "package.json", { name: "SpecSheriff", version: "0.9.0", guidelinesVersion: "0.9.0", private: true, workspaces: ["skills/tools"] });
+  write(dir, "package-lock.json", {
+    name: "SpecSheriff", version: "0.9.0", lockfileVersion: 3, requires: true,
+    packages: {
+      "": { name: "SpecSheriff", version: "0.9.0", workspaces: ["skills/tools"] },
+      "node_modules/specsheriff-tools": { resolved: "skills/tools", link: true },
+      "skills/tools": { name: "specsheriff-tools", version: "0.9.0" },
+    },
+  });
+  write(dir, "skills/tools/package.json", { name: "specsheriff-tools", version: "0.9.0" });
+  write(dir, "skills/claude-code/.claude-plugin/plugin.json", { name: "specsheriff", version: "0.9.0" });
+  write(dir, "skills/codex/.codex-plugin/plugin.json", { name: "specsheriff", version: "0.9.0" });
+  write(dir, "skills/pytest-specsheriff/pyproject.toml", `[project]\nname = "pytest-specsheriff"\nversion = "0.9.0"\n`);
+  write(dir, "skills/claude-code/README.md", "git clone --depth 1 --branch v0.9.0 https://example.com/SpecSheriff\n");
+  return dir;
+}
+const read = (dir, path) => readFileSync(join(dir, path), "utf8");
+const versionIn = (dir, path) => JSON.parse(read(dir, path)).version;
+
+test("a release that does not raise the tools' version writes every other version and the changelog", async (t) => {
+  const { writeVersions } = await import("./release-files.mjs");
+  const dir = workspace(t);
+  writeVersions(dir, { project: "0.9.1", guidelines: "0.9.0", tools: "0.9.0", plugin: "0.9.1" }, "## [0.9.1] - 2026-12-02\n\nThe entry.\n");
+  assert.equal(versionIn(dir, "skills/tools/package.json"), "0.9.0");
+  assert.equal(versionIn(dir, "skills/claude-code/.claude-plugin/plugin.json"), "0.9.1");
+  assert.equal(versionIn(dir, "skills/codex/.codex-plugin/plugin.json"), "0.9.1");
+  assert.equal(versionIn(dir, "package.json"), "0.9.1");
+  assert.equal(JSON.parse(read(dir, "package.json")).guidelinesVersion, "0.9.0");
+  assert.equal(versionIn(dir, "package-lock.json"), "0.9.1");
+  assert.equal(JSON.parse(read(dir, "package-lock.json")).packages[""].version, "0.9.1");
+  assert.ok(read(dir, "skills/claude-code/README.md").includes("--branch v0.9.1 "));
+  assert.ok(read(dir, "CHANGELOG.md").includes("## [0.9.1] - 2026-12-02\n\nThe entry.\n"));
+});
+
+test("a release that raises the tools' version writes it into their package, the lock and the plugin for pytest", async (t) => {
+  const { writeVersions } = await import("./release-files.mjs");
+  const dir = workspace(t);
+  writeVersions(dir, { project: "0.10.0", guidelines: "0.10.0", tools: "0.10.0", plugin: "0.10.0" }, "## [0.10.0] - 2026-12-02\n\nThe entry.\n");
+  assert.equal(versionIn(dir, "skills/tools/package.json"), "0.10.0");
+  assert.equal(JSON.parse(read(dir, "package-lock.json")).packages["skills/tools"].version, "0.10.0");
+  assert.match(read(dir, "skills/pytest-specsheriff/pyproject.toml"), /^version = "0\.10\.0"$/m);
 });
