@@ -1,15 +1,15 @@
 # SpecSheriff for Claude Code
 
-The plugin `specsheriff` carries the method into a project: the skills an agent takes up, the
+The plugin `specsheriff` carries the method into a project: the skills an agent uses, the
 agent's hooks that check every edit, the SpecSheriff guidelines, and the SpecSheriff tools with
 their command `sheriff`. The git hooks it sets up check every commit, whether the agent or a person
-makes it. What the method is and why: [the method on one page](../../docs/README.md). A project set
+makes it. What the method is and why it exists: [the method on one page](../../docs/README.md). A project set
 up and built with it from the start: [the saloon](https://github.com/non4me/specsheriff-saloon).
 
 ## What it needs
 
 - Claude Code.
-- git, with your email in `git config user.email`: the tools name the specification's owner by it.
+- git, with your email in `git config user.email`: the tools identify the specification's owner by it.
 - Node.js 24 or later on the `PATH`. On an older version, the git hooks run none of SpecSheriff's
   checks, and say so when you commit and when you push. Where Node.js cannot run `sheriff guard` at all,
   every edit that the agent makes with `Edit`, `MultiEdit` or `Write` is refused.
@@ -21,14 +21,15 @@ claude plugin marketplace add non4me/SpecSheriff#release
 claude plugin install specsheriff@specsheriff-marketplace
 ```
 
-The branch `release` holds only releases, so a machine never reads the work in progress on `main`.
-In a session, `/plugin` does the same. From a private fork or mirror, git must already be able to
+The `release` branch holds only releases, so a machine never reads the work in progress on `main`.
+In a session, `/plugin` installs the plugin in the same way. When the plugin is installed from a private fork or
+mirror, git must already be able to
 read the repository with a credential it stores, which the background updates use too; a
 `GITHUB_TOKEN` alone does nothing for them.
 
 ## Setting a project up: the skill `spec-init`
 
-**When.** Once, when a repository takes up the method, before anything is written into its
+**When.** Once, when a repository adopts the method, before anything is written into its
 specification. Ask the agent to set the repository up for SpecSheriff.
 
 **What it asks.** Where the system's code lives, where its tests live, and which command runs the
@@ -48,20 +49,20 @@ problems that the checks find.
 `sheriff init` replaces each git hook and each declaration that an earlier release of SpecSheriff
 wrote, and names each one. It leaves unchanged any other file that differs from what it would write, and
 names that file. Commit what `sheriff init` wrote, or ask the agent to do so. When a session starts, the
-plugin names each git hook an earlier release wrote, so that you run `spec-init` again.
+plugin names each git hook an earlier release wrote, so that you know to run `spec-init` again.
 
 **For everyone else.** A teammate who clones the repository and opens Claude Code in it is offered
 the marketplace and the plugin once they trust the folder. The first session on a machine copies the
-tools to where the git hooks find them and turns the hooks on. A git hook that finds the tools of no
-plugin on the machine still runs the project's own tools, lets the commit through unless one of them
-fails, and says that no check of SpecSheriff ran; the hooks stay on.
+tools to where the git hooks find them and turns the hooks on. A git hook that finds no SpecSheriff
+tools on the machine still runs the project's own tools, lets the commit through unless one of them
+fails, and says that no SpecSheriff check ran; the hooks stay on.
 
 ## The reviewer's model and effort
 
-The skills work in your session, at the model and the effort you choose there; the plugin sets
-neither. The one run outside your session is the independent reviewer, at every commit that changes
-code, and you pay for it. Claude Code asks you for its settings once, when it enables the plugin, as
-the plugin's options; the defaults are named in each and set for none:
+The skills work in your session, with the model and the reasoning effort you choose there; the plugin sets
+neither. Only the independent reviewer runs outside your session, at every commit that changes code,
+and you pay for it. Claude Code asks you for its settings once, when it enables the plugin, as
+the plugin's options. Each option names its default, but none is filled in for you:
 
 | Option | Default | Kept in your git configuration as |
 |---|---|---|
@@ -69,18 +70,18 @@ the plugin's options; the defaults are named in each and set for none:
 | Reviewer's fallback model | `sonnet` | `specsheriff.review.claudeFallbackModel` |
 | Reviewer's reasoning effort | `high` | `specsheriff.review.claudeEffort` |
 
-`claude plugin install` in a terminal asks for none of them: give them there, as
+`claude plugin install` in a terminal asks for none of these options. Give them in the command, for example:
 
 ```sh
 claude plugin install specsheriff@specsheriff-marketplace --config claudeModel=opus --config claudeFallbackModel=sonnet --config claudeEffort=high
 ```
 
-or later in a session by `/plugin configure specsheriff@specsheriff-marketplace`. The session start
-writes what you gave into your global git configuration, where the git hooks read it, and writes it
-again when you change an option in `/config`. Where you gave none, the first session in a project
-taking the method asks you once, through the agent.
-A setting you have not confirmed runs at its default, and every review held so says which and how to
-confirm it.
+or later in a session with `/plugin configure specsheriff@specsheriff-marketplace`. When a session
+starts, the plugin writes what you gave into your global git configuration, where the git hooks read it,
+and writes it again when you change an option in `/config`. Where you gave none, the first session in a
+project that adopts the method asks you once, through the agent.
+A setting you have not confirmed falls back to its default, and every review that runs with such a setting
+names the setting and says how to confirm it.
 
 ## Moving between Claude Code and Codex CLI
 
@@ -103,8 +104,8 @@ remove the plugin from the machine:
 claude plugin uninstall specsheriff@specsheriff-marketplace
 ```
 
-Removing the plugin alone leaves no hook failing: a git hook that finds the tools of no plugin lets
-the commit through, as above.
+Removing the plugin alone does not cause any hook to fail: a git hook that finds no SpecSheriff tools
+lets the commit through, as above.
 
 ## The other skills
 
@@ -119,7 +120,8 @@ Ask the agent about the guidelines, or about any rule, and it loads this skill.
 
 **What it asks.** Nothing. The agent runs `sheriff guide`, which prints the guidelines that the project follows: the SpecSheriff guidelines, each
 extension that the project has chosen, and the project's own guidelines. Each node of the guidelines is printed with
-its wording and its outgoing links. The nodes of the appendix of the tools are listed by title, and `sheriff show <sid>`
+its wording and its outgoing links. The nodes of the appendix of the tools, which describes how the SpecSheriff
+tools implement the guidelines, are listed by title, and `sheriff show <sid>`
 prints one in full. The agent prints a node of the appendix before it does what the node describes. The
 agent also prints any node whose text leaves it unsure what the node requires. The agent then works from
 what `sheriff guide` printed.
@@ -138,14 +140,15 @@ Each doubt that the checking agent has about what the node states is put to you 
 the reason for that doubt.
 
 **What it changes.** The node, written as a draft; on your approval, `sheriff approve` records it
-under your git email, with the time of the approval, and marks the node approved. A node is implemented only once approved. A
-section's and a domain's header's status nobody approves: it is built from the nodes under them,
-approved once all of them are. A decision goes to the node it settled, work put off to its todos.
+under your git email, with the time of the approval, and marks the node approved. A node is implemented only once approved.
+Nobody approves a section or a domain's header: its status is derived from the nodes under it, and it is
+approved once all of those nodes are. A decision is recorded in the node it settled, and work put off is recorded in
+that node's todos.
 
 ### `spec-adopt` — bringing existing documents in
 
-**When.** When a project takes up the method with a specification, requirements or design notes it
-already has.
+**When.** When a project adopts the method and already has a specification, requirements or design
+notes.
 
 **What it asks.** Where the documentation is. It lists every file there and marks each file that is
 not readable as text. Then it asks which documents to bring in, and into which part of the
@@ -166,7 +169,7 @@ code whose rule has no test yet, since the test is written first, and an edit th
 approved with a wording that no approval records. After an edit that changes a file, the specification is reindexed and the
 generated types are written. Where the project has chosen the Views extension, the readable export and
 the map are written too. Then `sheriff validate`, `binding` and `citations` run, and the agent is
-given what they refuse and fixes it.
+shown what they refuse and fixes it.
 
 **At every commit, whoever makes it.**
 
@@ -189,19 +192,19 @@ given what they refuse and fixes it.
   commits being tested.
   For a ref whose commit leaves the specification a draft, it runs no test, and says why.
 
-**What a refusal means**, for the ones met most:
+**What the most common refusals mean:**
 
 | The refusal | What it means |
 |---|---|
 | `src/greet.js:1: greet carries no SpecTag that binds it` | Every symbol names the rule it implements by its SpecTag, `@spec <sid>`, in the comment above it, or says `@spec none` and why it implements none. |
 | a test carries no SpecTag | A test opens its name with the SpecTag of the rule it is written from, `test("@spec <sid> …")`; in Python it carries the mark `@pytest.mark.spec("@spec <sid>")`. |
-| a test carries the bare sid | The form 0.4.0 read: `sheriff reindex` writes the SpecTag of every such test. |
+| a test carries the bare sid | This is the form that release 0.4.0 used: `sheriff reindex` adds the SpecTag to every such test. |
 | a SpecTag names a draft node | Nothing unapproved is implemented: have the rule approved first. |
 | a rule whose code changes has no test | Write the test first; it carries the rule's SpecTag. |
 | the message names no node | Name in the commit message the sid of every approved rule the changed code serves. |
-| the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that behaves is refused here. |
+| the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that has behaviour is refused here. |
 | an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn; it needs approval from one of its owners again. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
-| the `by` of an entry of `approvalStatus`, `strict` or `extensions` is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
+| the `by` field of an entry in `approvalStatus`, `strict` or `extensions` names someone who is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
 
 A refusal that concerns a file names the file, and in most cases the line. A refusal that concerns a
 node names the node. `sheriff show <sid>` prints a node with its links.
@@ -209,8 +212,8 @@ node names the node. `sheriff show <sid>` prints a node with its links.
 ## An approved rule is implemented
 
 Every approved rule of the project's specification is implemented: a symbol carries its SpecTag, and
-a test carries it too and passes. A SpecTag or a test on a rule of the technical appendix implementing
-it counts for it.
+a test carries it too and passes. A SpecTag or a test bound to a rule of the technical appendix that
+implements the rule counts as implementing the rule.
 
 A rule that is not implemented in code, such as one that a process or a person follows, is exempted
 from implementation by a node of the project's own guidelines, `specs/_guidelines/project.json`. That node has a link of
@@ -236,8 +239,8 @@ that the plugin keeps on the machine, in the directory that your git configurati
 node "$(git config --global --get specsheriff.claudePluginData)/dist/cli.js" <command>
 ```
 
-An alias makes it `sheriff <command>`. `sheriff show <sid>` prints a node with its links,
-`sheriff binding` what the code and the tests lack, `sheriff guide` the guidelines that the project follows, and
+An alias can shorten that command to `sheriff <command>`. `sheriff show <sid>` prints a node with its links,
+`sheriff binding` prints what the code and the tests lack, `sheriff guide` prints the guidelines that the project follows, and
 `sheriff approve <sid>` records an owner's approval.
 
 Where the project has chosen the Views or the Domains extension, `sheriff view` starts the viewer of
@@ -249,10 +252,10 @@ it: it runs as long as an agent's session that uses it, or the terminal in which
 
 ## Updates
 
-A project's settings turn automatic updates on. Claude Code then takes a new release in the
+A project's settings turn automatic updates on. Claude Code then installs a new release in the
 background, within ten minutes of the first message of an interactive session; the running session
 keeps the version it loaded, and the next session runs the new one, the git hooks included. `claude plugin update
-specsheriff@specsheriff-marketplace` takes it at once.
+specsheriff@specsheriff-marketplace` installs it immediately.
 
 As of 0.9.0, the `approval` of a node also holds the key `updatedAt`: the time at which `sheriff approve` last changed
 the approval. That is the time of the withdrawal if the approval was withdrawn, and the time of the approval otherwise. An approval
@@ -279,14 +282,14 @@ The run names each file that it changes, for you to commit.
 
 As of 0.8.0, before the agent runs a `sheriff approve` command that approves a node, Claude Code asks you to confirm
 the command, since a node is approved only by one of its owners, or by the agent on an owner's behalf in the cases
-that the guidelines list. The hook does not ask you about a withdrawal, `sheriff approve --withdraw`, since anyone may
-withdraw an approval. Claude Code's own permission settings still apply to that command.
+that the guidelines list. Claude Code does not ask you to confirm a withdrawal, `sheriff approve --withdraw`, since
+anyone may withdraw an approval. Claude Code's own permission settings still apply to that command.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
 rewrites, for you to commit. It makes these changes:
-- the kind of node `rule` becomes `TextRule`, `record` and `recordType` become `RecordType`, and
+- the node kind `rule` becomes `TextRule`, `record` and `recordType` become `RecordType`, and
   `domain` becomes `header`;
-- the key `rationale` becomes `reason`;
+- the `rationale` key becomes `reason`;
 - a RecordType's fields become its `schema`, written in JSON Schema;
 - `declaredIn`, which says where a list is declared, becomes `jsonSchema` or `valueList`;
 - the rule in `project.json` that set the specification's approval status becomes an entry in
@@ -339,20 +342,21 @@ from `sheriff json` must from then on read `owners`, a list.
 
 ## The plugin for pytest
 
-A Python project's tests declare their SpecTag by `@pytest.mark.spec("@spec s-…")`, which the plugin for
-pytest registers, opening the name a run reports with it. It is installed in the project's test environment from the same releases:
+A Python project's tests declare their SpecTags with `@pytest.mark.spec("@spec s-…")`, which the plugin for
+pytest registers. The plugin also puts the SpecTag at the start of each test name that a run reports. It is installed in
+the project's test environment from the same releases as the plugin for Claude Code:
 
 ```sh
 pip install "pytest-specsheriff @ git+https://github.com/non4me/SpecSheriff@release#subdirectory=skills/pytest-specsheriff"
 ```
 
-The same command with `--upgrade` takes a later release.
+The same command with `--upgrade` installs a later release.
 
 ## Running the checks in CI
 
-The git hooks hold every machine where the plugin is installed. A team that needs the same gate to
-hold for a branch whatever machine it came from runs the same hooks in CI, reading the whole branch as
-the commit being made:
+The git hooks are in force on every machine where the plugin is installed. A team that needs the same
+checks to apply to a branch, whatever machine it came from, runs the same hooks in CI, reading the whole
+branch as the commit being made:
 
 ```sh
 git clone --depth 1 --branch v0.9.0 https://github.com/non4me/SpecSheriff "$RUNNER_TEMP/specsheriff"
@@ -365,6 +369,6 @@ sh "$hooks/commit-msg" "$RUNNER_TEMP/message"
 sh -c "$(node -p "require('./sheriff.config.json').testCommand")"
 ```
 
-The job's clone holds the history of the branch and of `main`, and the branch's commit messages
-together stand as the message of that one commit. The reviewer runs Claude Code, so the job needs it
-installed and signed in. The release is pinned by its tag, moved when the project updates.
+The job's checkout of the project contains the history of the branch and of `main`, and the branch's commit messages
+are joined into the message of that one commit. The reviewer runs Claude Code, so the job needs it
+installed and signed in. The release is pinned by its tag, which you change when the project moves to a newer release.

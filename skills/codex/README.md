@@ -1,17 +1,17 @@
 # SpecSheriff for Codex CLI
 
 The plugin `specsheriff` carries the method into a project worked on with Codex CLI: the skills an
-agent takes up, the SpecSheriff guidelines, and the SpecSheriff tools with their command `sheriff`.
-The agent's hooks that check every edit stand in the project, where `spec-init` writes them; the git
+agent uses, the SpecSheriff guidelines, and the SpecSheriff tools with their command `sheriff`.
+The agent's hooks that check every edit live in the project, where `spec-init` writes them; the git
 hooks it sets up check every commit, whether the agent or a person makes it. What the method is and
-why: [the method on one page](../../docs/README.md). The skills, the checks and what they refuse are
-those of the plugin for Claude Code, whose [guide](../claude-code/README.md) describes them; this one
-says what differs with Codex.
+why it exists: [the method on one page](../../docs/README.md). The skills, the checks and what they
+refuse are those of the plugin for Claude Code, whose [guide](../claude-code/README.md) describes them;
+this one says what differs for Codex.
 
 ## What it needs
 
 - Codex CLI 0.166 or later.
-- git, with your email in `git config user.email`: the tools name the specification's owner by it.
+- git, with your email in `git config user.email`: the tools identify the specification's owner by it.
 - Node.js 24 or later on the `PATH`, and `sh`, which Git for Windows provides. On an older
   version of Node.js, the git hooks run none of SpecSheriff's checks, and say so when you commit and
   when you push. Where Node.js cannot run `sheriff guard` at all, every edit that the agent makes with
@@ -24,13 +24,13 @@ codex plugin marketplace add non4me/SpecSheriff@release
 codex plugin add specsheriff@specsheriff-marketplace
 ```
 
-The branch `release` holds only releases, so a machine never reads the work in progress on `main`.
-Codex installs a plugin for the user who adds it, never one a project declares, so each person
+The `release` branch holds only releases, so a machine never reads the work in progress on `main`.
+Codex installs a plugin for the user who adds it, never one that a project declares, so each person
 working on a project installs it on their machine.
 
 ## Setting a project up: the skill `spec-init`
 
-**When.** Once, when a repository takes up the method, before anything is written into its
+**When.** Once, when a repository adopts the method, before anything is written into its
 specification. Ask the agent to set the repository up for SpecSheriff.
 
 **What it changes.** `sheriff init --agent codex` writes the git hooks into `.githooks/` and turns
@@ -43,7 +43,7 @@ it. The specification itself is a draft until an owner approves it with `sheriff
 
 `sheriff init --agent codex` replaces each git hook and each entry of `.codex/hooks.json` that an
 earlier release of SpecSheriff wrote, and names each one. It leaves unchanged any other file that differs
-from what it would write, and names that file. Commit what `sheriff init` wrote, or ask the agent to do so. Codex's sandbox lets nothing write into `.codex/` or git's index, so the agent asks you
+from what it would write, and names that file. Commit what `sheriff init` wrote, or ask the agent to do so. Codex's sandbox prevents any write to `.codex/` or to git's index, so the agent asks you
 to allow `sheriff init`, and any commit that the agent makes, to run outside the sandbox.
 
 **The agent's hooks.** One runs when a session starts, one before an edit made with `apply_patch`,
@@ -59,30 +59,31 @@ and trusts the project and its hooks. The first session turns the git hooks on.
 A project set up for one agent is set up for the other by running `spec-init` in it: the git hooks
 are the same, and each agent's own declarations are added beside the other's. Where a machine has
 both plugins, the git hooks run the tools of the newer release. The reviewer at each commit is run by
-the agent whose plugin the git hooks take, unless `review.runner` in `sheriff.config.json` names one
+the agent whose plugin's tools the git hooks run, unless `review.runner` in `sheriff.config.json` names one
 for everyone.
 
 ## The reviewer
 
 At each commit that changes code, the commit-msg hook asks an independent reviewer whether the code
-does only what its rules say. With this plugin it runs `codex exec` in an empty folder, with a Codex
-home of its own made for the run that holds a copy of your sign-in credentials and nothing else: no settings,
-instructions, skills or hooks of yours reach it, its tools are turned off, and it cannot write anything.
+does only what its rules say. With this plugin it runs `codex exec` in an empty folder, with its own
+Codex home made for the run. That home contains only a copy of your sign-in credentials. No settings,
+instructions, skills or hooks of yours reach the reviewer, its tools are turned off, and it cannot write anything.
 If Codex refreshes that copy during the run, `sheriff review` overwrites your own credentials with it, so that
-your Codex stays signed in. If your credentials have changed in the meantime, it leaves them as they are.
+you stay signed in to Codex. If your credentials have changed in the meantime, it leaves them as they are.
 
-The skills work in your session, at the model and the effort you choose there. The reviewer runs
-outside it, at your cost, at the settings in your global git configuration:
+The skills work in your session, with the model and the reasoning effort you choose there. The
+reviewer runs outside it, at your expense, with the settings in your global git configuration:
 
 | Setting | Default |
 |---|---|
 | `specsheriff.review.codexModel` | empty: the model Codex chooses for your account |
 | `specsheriff.review.codexEffort` | `high` |
 
-Codex asks nothing of a plugin it installs, so the first session in a project taking the method
-asks you once, through the agent, and writes what you answer; `spec-init` asks where that session has
-not. A setting you have not confirmed runs at its default, and every review held so says which and
-how to confirm it, as `git config --global specsheriff.review.codexEffort high`.
+Codex asks you nothing about a plugin when it installs one, so the first session in a project that
+adopts the method asks you once, through the agent, and records your answers. `spec-init` asks only
+where that session did not. A setting you have not confirmed falls back to its default, and every review
+that runs with such a setting names the setting and says how to confirm it, for example with
+`git config --global specsheriff.review.codexEffort high`.
 
 ## Taking SpecSheriff out: the skill `spec-remove`
 
@@ -93,9 +94,9 @@ how to confirm it, as `git config --global specsheriff.review.codexEffort high`.
 codex plugin remove specsheriff@specsheriff-marketplace
 ```
 
-Removing the plugin alone leaves no hook failing: the agent's hooks do nothing without it, and a git
-hook that finds the tools of no plugin still runs the project's own tools, lets the commit through
-unless one of them fails, and says that no check of SpecSheriff ran; the hooks stay on.
+Removing the plugin alone does not cause any hook to fail: the agent's hooks do nothing without it, and
+a git hook that finds no SpecSheriff tools still runs the project's own tools, lets the commit through
+unless one of them fails, and says that no SpecSheriff check ran; the hooks stay on.
 
 ## `sheriff` in a terminal
 
@@ -108,8 +109,8 @@ node ~/.codex/plugins/cache/specsheriff-marketplace/specsheriff/<version>/tools/
 
 ## Updates
 
-`codex plugin marketplace upgrade specsheriff-marketplace` takes a new release; Codex keeps only the
-version installed last.
+`codex plugin marketplace upgrade specsheriff-marketplace` installs the latest release; Codex keeps only the
+most recently installed version.
 
 As of 0.9.0, the `approval` of a node also holds the key `updatedAt`: the time at which `sheriff approve` last changed
 the approval. That is the time of the withdrawal if the approval was withdrawn, and the time of the approval otherwise. An approval
@@ -135,16 +136,16 @@ holds `specs/_approvals.jsonl`, the run does the following:
 The run names each file that it changes, for you to commit.
 
 As of 0.8.0, the agent's hooks for Codex include a hook that runs before a shell command. Codex CLI cannot ask you to
-confirm a command, so the hook refuses each command of the agent that approves a node with `sheriff approve`, and
+confirm a command, so the hook refuses each `sheriff approve` command that the agent runs to approve a node, and
 you run the command yourself. A withdrawal, `sheriff approve --withdraw`, is not refused, since anyone may withdraw
 an approval. Ask the agent to set the repository up again, through `spec-init`, so that `sheriff init --agent codex`
 adds that hook to `.codex/hooks.json`.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
 rewrites, for you to commit. It makes these changes:
-- the kind of node `rule` becomes `TextRule`, `record` and `recordType` become `RecordType`, and
+- the node kind `rule` becomes `TextRule`, `record` and `recordType` become `RecordType`, and
   `domain` becomes `header`;
-- the key `rationale` becomes `reason`;
+- the `rationale` key becomes `reason`;
 - a RecordType's fields become its `schema`, written in JSON Schema;
 - `declaredIn`, which says where a list is declared, becomes `jsonSchema` or `valueList`;
 - the rule in `project.json` that set the specification's approval status becomes an entry in
