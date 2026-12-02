@@ -79,3 +79,54 @@ export function levels({ rules, paths, major }) {
 export function nextVersions(previous, raised) {
   return Object.fromEntries(Object.entries(previous).map(([part, version]) => [part, bump(version, raised[part])]));
 }
+
+/** A first line of a commit without the sids in it, together with the section sign or the parentheses around them. */
+export function withoutSids(line) {
+  const sid = String.raw`§?s-[2-9a-hjkmnp-z]{15}`;
+  return line
+    .replace(new RegExp(String.raw`\s*\((?:\s*${sid}\s*,?)+\)`, "g"), "")
+    .replace(new RegExp(String.raw`\s*${sid}`, "g"), "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+/**
+ * The changelog's entry for a release, in the format of Keep a Changelog 1.1.0. Rules are named by their titles: the
+ * base's and the extensions' under Guidelines, the appendix's under Tools. Each commit that changed no rule is listed
+ * once, under Fixed of the first part it touched, or under Other files where it touched no part.
+ */
+export function entry({ versions, levels, rules, commits, date }) {
+  const kept = commits.filter((c) => !c.subject.startsWith("Release:") && !c.changedRule);
+  const home = (c) => PARTS.find((p) => c.parts.includes(p)) ?? null;
+  const fixed = (part) => kept.filter((c) => home(c) === part).map((c) => withoutSids(c.subject));
+  const list = (heading, items) => (items.length ? ["", `#### ${heading}`, ...items.map((i) => `- ${i}`)] : []);
+  const ruleLists = (appendix) =>
+    [["Added", rules.added], ["Changed", rules.changed], ["Removed", rules.removed]].flatMap(([heading, rs]) => list(heading, rs.filter((r) => r.appendix === appendix).map((r) => r.title)));
+  const section = (part, name, carries, ruleLines) =>
+    levels[part] ? ["", `### ${name} ${versions[part]}`, ...(carries ? ["", carries] : []), ...ruleLines, ...list("Fixed", fixed(part))] : [];
+
+  const baseRules = ruleLists(false);
+  const appendixRules = ruleLists(true);
+  const others = kept.filter((c) => home(c) === null).map((c) => `- ${withoutSids(c.subject)}`);
+  return [
+    `## [${versions.project}] - ${date}`,
+    "",
+    `Guidelines ${versions.guidelines} · Tools ${versions.tools} · Plugin ${versions.plugin}`,
+    ...section("guidelines", "Guidelines", null, baseRules.length || !appendixRules.length ? baseRules : ["", "Rules of the appendix of the tools changed; they are listed under Tools."]),
+    ...section("tools", "Tools", levels.guidelines ? `Carries Guidelines ${versions.guidelines}.` : null, appendixRules),
+    ...section("plugin", "Plugin", levels.tools ? `Carries Tools ${versions.tools}.` : null, []),
+    ...(others.length ? ["", "### Other files", "", ...others] : []),
+  ].join("\n") + "\n";
+}
+
+const CHANGELOG_HEAD =
+  "# Changelog\n\nThe versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).\n\n";
+const CHANGELOG_TAIL = "The releases before 1.0.0 are the tags v0.1.0 to v0.9.0 and have no entries in this file.\n";
+
+/** The whole of CHANGELOG.md with a new entry above the newest one; with no changelog yet, the file is started. */
+export function withEntry(changelog, newEntry) {
+  if (!changelog) return `${CHANGELOG_HEAD}${newEntry}\n${CHANGELOG_TAIL}`;
+  const newest = changelog.search(/^## \[/m);
+  const at = newest >= 0 ? newest : changelog.indexOf(CHANGELOG_TAIL);
+  return `${changelog.slice(0, at)}${newEntry}\n${changelog.slice(at)}`;
+}

@@ -1,8 +1,8 @@
 // Unit tests of scripts/versions.mjs. They check which part a path belongs to and which rules changed between two
-// releases. They also check how the version of each part and of the project rises.
+// releases. They also check how the version of each part and of the project rises, and what the changelog says.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bump, drafts, levels, nextVersions, partOf, ruleChanges } from "./versions.mjs";
+import { bump, drafts, entry, levels, nextVersions, partOf, ruleChanges, withEntry, withoutSids } from "./versions.mjs";
 
 /** A sid built from one character of the sid alphabet, so that this file contains no literal sid. */
 const sid = (c) => `s-${c.repeat(15)}`;
@@ -97,4 +97,114 @@ test("nextVersions raises each version by its own level", () => {
   const all = (v) => ({ project: v, guidelines: v, tools: v, plugin: v });
   assert.deepEqual(nextVersions(all("0.9.0"), { project: "major", guidelines: "major", tools: "major", plugin: "major" }), all("1.0.0"));
   assert.deepEqual(nextVersions(all("1.2.3"), { project: "patch", guidelines: null, tools: null, plugin: "patch" }), { project: "1.2.4", guidelines: "1.2.3", tools: "1.2.3", plugin: "1.2.4" });
+});
+
+const all = (v) => ({ project: v, guidelines: v, tools: v, plugin: v });
+const MINOR = { project: "minor", guidelines: "minor", tools: "minor", plugin: "minor" };
+const commit = (subject, parts, changedRule = false) => ({ subject, parts, changedRule });
+const SID_FORM = /s-[2-9a-hjkmnp-z]{15}/;
+
+test("withoutSids cuts a sid in parentheses from a first line", () => {
+  assert.equal(withoutSids(`Guard: a path is read (${sid("2")})`), "Guard: a path is read");
+});
+
+test("withoutSids cuts a sid after a section sign and a bare sid", () => {
+  assert.equal(withoutSids(`Docs: cite §${sid("2")} and ${sid("3")} now`), "Docs: cite and now");
+});
+
+test("withoutSids cuts parentheses that contain only sids", () => {
+  assert.equal(withoutSids(`Rules (${sid("2")}, ${sid("3")}) moved`), "Rules moved");
+});
+
+test("entry writes the design's example entry", () => {
+  const rules = {
+    added: [{ sid: sid("2"), title: "The archive", appendix: false }],
+    changed: [
+      { sid: sid("3"), title: "How a project uses the SpecSheriff guidelines and their extensions", appendix: false },
+      { sid: sid("4"), title: "A git hook runs the SpecSheriff tools that a plugin keeps on the machine", appendix: true },
+    ],
+    removed: [],
+  };
+  const commits = [
+    commit("SpecSheriff guidelines: the archive", ["guidelines"], true),
+    commit(`Guard: a path in the file system's letter case is read on Windows and macOS (${sid("5")})`, ["tools"]),
+    commit("Guides: phrases in the plugin guides that read two ways are rewritten", ["plugin"]),
+    commit("README: the Status section names no release number", []),
+    commit("Release: 1.0.0", ["tools", "plugin"]),
+  ];
+  assert.equal(entry({ versions: all("1.1.0"), levels: MINOR, rules, commits, date: "2026-12-20" }), `## [1.1.0] - 2026-12-20
+
+Guidelines 1.1.0 · Tools 1.1.0 · Plugin 1.1.0
+
+### Guidelines 1.1.0
+
+#### Added
+- The archive
+
+#### Changed
+- How a project uses the SpecSheriff guidelines and their extensions
+
+### Tools 1.1.0
+
+Carries Guidelines 1.1.0.
+
+#### Changed
+- A git hook runs the SpecSheriff tools that a plugin keeps on the machine
+
+#### Fixed
+- Guard: a path in the file system's letter case is read on Windows and macOS
+
+### Plugin 1.1.0
+
+Carries Tools 1.1.0.
+
+#### Fixed
+- Guides: phrases in the plugin guides that read two ways are rewritten
+
+### Other files
+
+- README: the Status section names no release number
+`);
+});
+
+test("entry says under Guidelines that only rules of the appendix changed", () => {
+  const rules = { added: [], changed: [{ sid: sid("4"), title: "An appendix rule", appendix: true }], removed: [] };
+  const text = entry({ versions: all("1.1.0"), levels: MINOR, rules, commits: [], date: "2026-12-20" });
+  assert.ok(text.includes("### Guidelines 1.1.0\n\nRules of the appendix of the tools changed; they are listed under Tools.\n"));
+});
+
+test("entry leaves out a part that did not rise", () => {
+  const versions = { project: "1.0.1", guidelines: "1.0.0", tools: "1.0.0", plugin: "1.0.1" };
+  const text = entry({ versions, levels: { project: "patch", guidelines: null, tools: null, plugin: "patch" }, rules: NONE, commits: [commit("Guides: a fix", ["plugin"])], date: "2026-12-20" });
+  assert.ok(!text.includes("### Guidelines") && !text.includes("### Tools") && !text.includes("Carries"));
+  assert.ok(text.includes("### Plugin 1.0.1\n\n#### Fixed\n- Guides: a fix\n"));
+});
+
+test("entry lists a commit once, under the first part it touched", () => {
+  const text = entry({ versions: all("1.0.1"), levels: { project: "patch", guidelines: null, tools: "patch", plugin: "patch" }, rules: NONE, commits: [commit("Tools and guides: one change", ["tools", "plugin"])], date: "2026-12-20" });
+  assert.equal(text.split("Tools and guides: one change").length - 1, 1);
+  assert.ok(text.includes("### Tools 1.0.1\n\n#### Fixed\n- Tools and guides: one change\n"));
+});
+
+test("withEntry starts the changelog and puts a newer entry above an older one", () => {
+  const first = withEntry(null, "## [1.0.0] - 2026-12-10\n\nFirst.\n");
+  assert.equal(first, `# Changelog
+
+The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
+
+## [1.0.0] - 2026-12-10
+
+First.
+
+The releases before 1.0.0 are the tags v0.1.0 to v0.9.0 and have no entries in this file.
+`);
+  const second = withEntry(first, "## [1.0.1] - 2026-12-11\n\nSecond.\n");
+  assert.ok(second.indexOf("## [1.0.1]") < second.indexOf("## [1.0.0]"));
+  assert.ok(second.endsWith("have no entries in this file.\n"));
+});
+
+test("no entry contains a sid", () => {
+  const rules = { added: [{ sid: sid("2"), title: "Added", appendix: false }], changed: [], removed: [{ sid: sid("3"), title: "Removed", appendix: true }] };
+  const commits = [commit(`Guard: fixed (${sid("4")})`, ["tools"]), commit(`Docs: §${sid("5")} cited`, [])];
+  assert.doesNotMatch(entry({ versions: all("1.1.0"), levels: MINOR, rules, commits, date: "2026-12-20" }), SID_FORM);
 });
