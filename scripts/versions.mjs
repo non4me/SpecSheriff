@@ -8,10 +8,13 @@ import { nodesOf } from "../skills/tools/src/spec-files.ts";
 
 export const PARTS = ["guidelines", "tools", "plugin"];
 
-/** The files of each part, as path prefixes. A path that matches none of them belongs only to the project. */
+/**
+ * The files of each part, as path prefixes. A path that matches none of them belongs only to the project. The root
+ * package-lock.json belongs to the tools: it pins the versions of the packages that the build copies into the plugins.
+ */
 const PART_PATHS = {
   guidelines: ["specs/_guidelines/spec.json", "specs/_guidelines/tools.json", "specs/_guidelines/extensions/", "specs/_schema/"],
-  tools: ["skills/tools/", "skills/pytest-specsheriff/"],
+  tools: ["skills/tools/", "skills/pytest-specsheriff/", "package-lock.json"],
   plugin: ["skills/claude-code/", "skills/codex/", ".claude-plugin/", ".agents/plugins/"],
 };
 const APPENDIX = "specs/_guidelines/tools.json";
@@ -174,7 +177,8 @@ const isEmpty = (c) => c.added.length + c.changed.length + c.removed.length === 
  * in the tag's name.
  */
 export function since(root) {
-  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
+  // A path with non-ASCII characters is read as it is, not quoted.
+  const git = (...args) => execFileSync("git", ["-c", "core.quotePath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
   const tags = git("tag", "--list", "v*").split("\n").filter((t) => RELEASE_TAG.test(t)).sort(byVersion);
   if (!tags.length) throw new Error("the repository has no release tag v<major>.<minor>.<patch>");
   const tag = tags.at(-1);
@@ -185,7 +189,8 @@ export function since(root) {
   };
   const guidelinesAt = (rev) =>
     git("ls-tree", "-r", "--name-only", rev, "--", "specs/_guidelines").split("\n").filter((p) => holdsRules(p)).map((path) => ({ path, data: json(rev, path) }));
-  const changedPaths = (from, to) => git("diff", "--name-only", from, to).split("\n").filter(Boolean);
+  // A moved file counts as a change at its old path and at its new one, so that a part that lost a file is raised.
+  const changedPaths = (from, to) => git("diff", "--name-only", "--no-renames", from, to).split("\n").filter(Boolean);
 
   const tagged = tag.slice(1);
   const project = json(base, "package.json") ?? {};
@@ -196,7 +201,8 @@ export function since(root) {
     plugin: json(base, "skills/claude-code/.claude-plugin/plugin.json")?.version ?? tagged,
   };
   const head = guidelinesAt("HEAD");
-  const commits = git("log", "--reverse", "--format=%H%x09%s", `${base}..HEAD`).split("\n").filter(Boolean).map((line) => {
+  // A merge commit is left out, and the commits that it brings in are listed.
+  const commits = git("log", "--reverse", "--no-merges", "--format=%H%x09%s", `${base}..HEAD`).split("\n").filter(Boolean).map((line) => {
     const [sha, ...subject] = line.split("\t");
     const files = changedPaths(`${sha}^`, sha);
     const changedRule = files.some(holdsRules) && !isEmpty(ruleChanges(guidelinesAt(`${sha}^`), guidelinesAt(sha)));

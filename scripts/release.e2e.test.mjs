@@ -198,3 +198,44 @@ test("a release that raises the tools' version writes it into their package, the
   assert.equal(JSON.parse(read(dir, "package-lock.json")).packages["skills/tools"].version, "0.10.0");
   assert.match(read(dir, "skills/pytest-specsheriff/pyproject.toml"), /^version = "0\.10\.0"$/m);
 });
+
+test("a file moved from the plugins to a folder under no part gives the plugins a patch", (t) => {
+  const dir = repository(t);
+  mkdirSync(join(dir, "internal"));
+  git(dir, "mv", "skills/codex/README.md", "internal/README.md");
+  commitAll(dir, "Guides: the Codex guide moved");
+  const r = run(dir, "--dry-run");
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.split("\n")[0], "project 0.9.1, guidelines 0.9.0, tools 0.9.0, plugin 0.9.1");
+});
+
+test("a file of the plugins whose name has non-ASCII characters gives the plugins a patch", (t) => {
+  const dir = repository(t);
+  write(dir, "skills/codex/Руководство.md", "Руководство.\n");
+  commitAll(dir, "Guides: a guide in Russian");
+  const r = run(dir, "--dry-run");
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.split("\n")[0], "project 0.9.1, guidelines 0.9.0, tools 0.9.0, plugin 0.9.1");
+});
+
+test("the root package-lock.json belongs to the tools, since it pins the versions of the packages that the plugins ship", (t) => {
+  const dir = repository(t);
+  write(dir, "package-lock.json", { name: "SpecSheriff", lockfileVersion: 3, packages: { "node_modules/ajv": { version: "8.17.2" } } });
+  commitAll(dir, "Build: ajv updated");
+  const r = run(dir, "--dry-run");
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.split("\n")[0], "project 0.9.1, guidelines 0.9.0, tools 0.9.1, plugin 0.9.1");
+});
+
+test("a merge commit is left out of the changelog, and the commits it merges are listed", (t) => {
+  const dir = repository(t);
+  git(dir, "checkout", "-q", "-b", "side");
+  write(dir, "docs/README.md", "The docs, longer.\n");
+  commitAll(dir, "Docs: a paragraph added");
+  git(dir, "checkout", "-q", "main");
+  git(dir, "merge", "-q", "--no-ff", "-m", "Merge branch 'side'", "side");
+  const r = run(dir, "--dry-run");
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.stdout.includes("- Docs: a paragraph added"));
+  assert.ok(!r.stdout.includes("Merge branch"));
+});

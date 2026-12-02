@@ -94,14 +94,15 @@ project and of each of its parts from what has changed since the previous releas
 | Part | Its files | Where its version is written |
 |---|---|---|
 | The guidelines | `specs/_guidelines/spec.json`, `specs/_guidelines/tools.json`, `specs/_guidelines/extensions/`, `specs/_schema/` | the field `guidelinesVersion` of the root `package.json` |
-| The tools | `skills/tools/`, `skills/pytest-specsheriff/` | `skills/tools/package.json`, `package-lock.json` and `skills/pytest-specsheriff/pyproject.toml` |
+| The tools | `skills/tools/`, `skills/pytest-specsheriff/`, the root `package-lock.json` | `skills/tools/package.json`, `package-lock.json` and `skills/pytest-specsheriff/pyproject.toml` |
 | The plugins | `skills/claude-code/`, `skills/codex/`, `.claude-plugin/`, `.agents/plugins/` | `skills/claude-code/.claude-plugin/plugin.json` and `skills/codex/.codex-plugin/plugin.json` |
 | The project | every file | the field `version` of the root `package.json`, and `package-lock.json` |
 
 The tools and the plugin for pytest share one version, since they are released together. The plugins for Claude Code
 and for Codex CLI share one version, since they are built from one source. A file that belongs to no part, such as
-`docs/` or `README.md`, affects only the project's version. The build outputs that git ignores on `main` are never
-compared.
+`docs/` or `README.md`, affects only the project's version. The root `package-lock.json` belongs to the tools, since it
+pins the versions of the packages that the build copies into the plugins. A moved file counts as a change at its old
+path and at its new one. The build outputs that git ignores on `main` are never compared.
 
 ### How each version is raised
 
@@ -181,9 +182,10 @@ version was bumped gets a section of its own, unless the section would have noth
   code and tests in the guidelines' files.
 
 A commit that changed only files that belong to no part is listed under "Other files". The commits `Release: <version>`
-are left out. The sids are removed from the first line of each commit, so that no entry contains a sid.
-`sheriff citations` refuses a sid outside `specs/` that names no node (s-m8nmfsxkcfu7cjp). Otherwise, the sid of a rule
-that is later removed or archived would make `sheriff citations` refuse every later commit.
+and the merge commits are left out, and the commits that a merge brings in are listed. The sids are removed from the
+first line of each commit, so that no entry contains a sid. `sheriff citations` refuses a sid outside `specs/` that
+names no node (s-m8nmfsxkcfu7cjp). Otherwise, the sid of a rule that is later removed or archived would make
+`sheriff citations` refuse every later commit.
 
 ### A major version
 

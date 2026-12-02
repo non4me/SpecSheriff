@@ -22,7 +22,7 @@ const titles = (rules) => rules.map((r) => [r.title, r.appendix]);
 
 test("partOf names the part a path belongs to, or null for a path under no part", () => {
   for (const p of ["specs/_guidelines/spec.json", "specs/_guidelines/tools.json", "specs/_guidelines/extensions/views.json", "specs/_schema/node.schema.json"]) assert.equal(partOf(p), "guidelines", p);
-  for (const p of ["skills/tools/src/cli.ts", "skills/pytest-specsheriff/pyproject.toml"]) assert.equal(partOf(p), "tools", p);
+  for (const p of ["skills/tools/src/cli.ts", "skills/pytest-specsheriff/pyproject.toml", "package-lock.json"]) assert.equal(partOf(p), "tools", p);
   for (const p of ["skills/codex/README.md", "skills/claude-code/hooks/guard.sh", ".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"]) assert.equal(partOf(p), "plugin", p);
   for (const p of ["specs/_guidelines/project.json", "specs/_archive/x.json", "docs/README.md", "README.md", "scripts/release.mjs"]) assert.equal(partOf(p), null, p);
 });
