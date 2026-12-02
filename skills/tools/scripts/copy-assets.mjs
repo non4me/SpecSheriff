@@ -76,8 +76,12 @@ for (const [name, text] of Object.entries(carried)) {
 const pkg = fileURLToPath(new URL("..", import.meta.url));
 const claude = fileURLToPath(new URL("../../claude-code/", import.meta.url));
 const codex = fileURLToPath(new URL("../../codex/", import.meta.url));
-const { version } = JSON.parse(readFileSync(join(pkg, "package.json"), "utf8"));
-const built = `${version} built ${new Date().toISOString()}\n`;
+const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+const { version } = json(join(pkg, "package.json"));
+const project = json(join(pkg, "../../package.json"));
+const plugin = json(join(claude, ".claude-plugin/plugin.json")).version;
+// The hooks read the tools' version from the first line; the second names the version of the project and of each part.
+const built = `${version} built ${new Date().toISOString()}\nproject ${project.version}, guidelines ${project.guidelinesVersion}, tools ${version}, plugin ${plugin}\n`;
 
 /** Lays the built tools out in a plugin's `tools/`, naming beside the release the agent whose runner they take. */
 function layOut(plugin, agent) {

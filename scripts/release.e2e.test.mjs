@@ -137,3 +137,15 @@ test("a major version without notes writes the generated entry as a draft and ch
   assert.equal(git(dir, "status", "--porcelain"), "");
   assert.deepEqual(git(dir, "tag", "--list"), "v0.9.0");
 });
+
+test("the built release file of each plugin names the version of the project and of each part", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const json = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
+  const project = json("package.json");
+  const named = `project ${project.version}, guidelines ${project.guidelinesVersion}, tools ${json("skills/tools/package.json").version}, plugin ${json("skills/claude-code/.claude-plugin/plugin.json").version}`;
+  for (const plugin of ["claude-code", "codex"]) {
+    const [first, second] = readFileSync(join(root, "skills", plugin, "tools", "release"), "utf8").split("\n");
+    assert.match(first, /^\d+\.\d+\.\d+ built \S+$/, plugin);
+    assert.equal(second, named, plugin);
+  }
+});
