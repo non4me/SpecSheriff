@@ -21,7 +21,7 @@ changed wording is a draft again until one of them approves it (§s-5ah25f6gy99p
 change states nothing new, or where the agent wrote a node of the technical appendix while implementing
 an approved rule (§s-t5uw8zfxzhfdg86). It reports each such approval to that owner.
 
-Every change runs one way: the rule first, then its test, then the code (§s-4gk82vt7zhzp4jt,
+Every change goes in one direction: the rule first, then its test, then the code (§s-4gk82vt7zhzp4jt,
 §s-rah8b37kytb682y). Every test carries the SpecTag `@spec <sid>` of the rule it is written from, and every symbol
 of the code carries the SpecTag of the rule it implements (§s-rah8b37kytb682y, §s-kgbzk2ph9e6jfb4), so that what a
 change touches is traced exactly, and an agent is given the rules that bear on its task rather than
@@ -112,4 +112,4 @@ How to use them, and which to take when, is the practitioner's guide, kept with 
 - The skills and the tools: [`skills/`](../skills/) — the plugin for Claude Code carrying the
   skills, the SpecSheriff guidelines and the SpecSheriff tools, and the tools' plugin for pytest.
 - The worked example, a saloon in a frontier town: [its repository](https://github.com/non4me/specsheriff-saloon).
-- The pictures that explain the method, and the articles: [the site of SpecSheriff](https://specsheriff.com/).
+- The pictures that explain the method, and the articles: [the SpecSheriff website](https://specsheriff.com/).
