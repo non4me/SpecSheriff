@@ -1,5 +1,7 @@
 {
   "name": "SpecSheriff",
+  "version": "0.9.0",
+  "guidelinesVersion": "0.9.0",
   "private": true,
   "workspaces": [
     "skills/tools"

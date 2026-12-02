@@ -1,6 +1,7 @@
 // Computes a release's versions, as internal/release.md describes. The project and each of its parts (the guidelines,
 // the tools and the plugin) get a version of their own. A part whose approved rules changed since the previous release
 // gets a minor version. A part whose files changed while none of its rules did gets a patch version.
+import { execFileSync } from "node:child_process";
 import { fingerprint, isContainer, statusNow } from "../skills/tools/src/model.ts";
 import { nodesOf } from "../skills/tools/src/spec-files.ts";
 
@@ -129,4 +130,49 @@ export function withEntry(changelog, newEntry) {
   const newest = changelog.search(/^## \[/m);
   const at = newest >= 0 ? newest : changelog.indexOf(CHANGELOG_TAIL);
   return `${changelog.slice(0, at)}${newEntry}\n${changelog.slice(at)}`;
+}
+
+const RELEASE_TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
+const byVersion = (a, b) => {
+  const [x, y] = [a, b].map((t) => t.match(RELEASE_TAG).slice(1).map(Number));
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+};
+const isEmpty = (c) => c.added.length + c.changed.length + c.removed.length === 0;
+
+/**
+ * What changed since the previous release, read from the git repository at `root`. The previous release is the tag
+ * `v<major>.<minor>.<patch>` with the highest version, and the base compared with HEAD is that tag's first parent, the
+ * commit `Release: <version>` on main. The versions at the base are those the previous release wrote; a field the base
+ * does not have is read as the tag's version.
+ */
+export function since(root) {
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
+  const tags = git("tag", "--list", "v*").split("\n").filter((t) => RELEASE_TAG.test(t)).sort(byVersion);
+  if (!tags.length) throw new Error("the repository has no release tag v<major>.<minor>.<patch>");
+  const tag = tags.at(-1);
+  const base = git("rev-parse", `${tag}^1`);
+  const json = (rev, path) => {
+    const listed = git("ls-tree", "--name-only", rev, "--", path);
+    return listed ? JSON.parse(git("show", `${rev}:${path}`)) : null;
+  };
+  const guidelinesAt = (rev) =>
+    git("ls-tree", "-r", "--name-only", rev, "--", "specs/_guidelines").split("\n").filter((p) => holdsRules(p)).map((path) => ({ path, data: json(rev, path) }));
+  const changedPaths = (from, to) => git("diff", "--name-only", from, to).split("\n").filter(Boolean);
+
+  const tagged = tag.slice(1);
+  const project = json(base, "package.json") ?? {};
+  const previous = {
+    project: project.version ?? tagged,
+    guidelines: project.guidelinesVersion ?? tagged,
+    tools: json(base, "skills/tools/package.json")?.version ?? tagged,
+    plugin: json(base, "skills/claude-code/.claude-plugin/plugin.json")?.version ?? tagged,
+  };
+  const head = guidelinesAt("HEAD");
+  const commits = git("log", "--reverse", "--format=%H%x09%s", `${base}..HEAD`).split("\n").filter(Boolean).map((line) => {
+    const [sha, ...subject] = line.split("\t");
+    const files = changedPaths(`${sha}^`, sha);
+    const changedRule = files.some(holdsRules) && !isEmpty(ruleChanges(guidelinesAt(`${sha}^`), guidelinesAt(sha)));
+    return { subject: subject.join("\t"), parts: PARTS.filter((part) => files.some((f) => partOf(f) === part)), changedRule };
+  });
+  return { tag, base, previous, rules: ruleChanges(guidelinesAt(base), head), paths: changedPaths(base, "HEAD"), commits, drafts: drafts(head) };
 }

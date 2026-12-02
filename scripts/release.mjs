@@ -1,22 +1,55 @@
-// Makes a release of SpecSheriff, as internal/release.md describes: the version written where each
-// part names it and committed on main, then a commit on the branch release adding the built tools to
-// the plugin for Claude Code and the built skills, hooks and tools to the plugin for Codex CLI, tagged,
-// and pushed with main in one atomic push.
+// Makes a release of SpecSheriff, as internal/release.md describes. It computes the versions of the project and of its
+// parts from what changed since the previous release. It writes each version where its part names it, writes the
+// changelog's entry, and commits both on main. A commit on the branch release then adds the built tools to the plugin
+// for Claude Code. It also adds the built skills, hooks and tools to the plugin for Codex CLI. That commit is tagged
+// with the project's version and pushed with main in one atomic push.
 import { execFileSync, execSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { entry, levels, nextVersions, since, withEntry } from "./versions.mjs";
 
-const version = process.argv[2] ?? "";
-if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("name the version: npm run release -- <major>.<minor>.<patch>");
+const USAGE = "npm run release -- [--major] [--notes <file>] [--dry-run]";
+let major = false;
+let dryRun = false;
+let notes = null;
+for (let i = 2; i < process.argv.length; i++) {
+  const arg = process.argv[i];
+  if (arg === "--major") major = true;
+  else if (arg === "--dry-run") dryRun = true;
+  else if (arg === "--notes" && process.argv[i + 1]) notes = process.argv[++i];
+  else throw new Error(`a release computes its versions and takes only the options --major, --notes <file> and --dry-run: ${USAGE}`);
+}
 const run = (command, args, env = process.env) => execFileSync(command, args, { encoding: "utf8", env, stdio: ["ignore", "pipe", "inherit"] }).trim();
 const git = (...args) => run("git", args);
-// npm is a script on Windows, so it runs through the shell; the version it is handed is checked above.
+// npm is a script on Windows, so it runs through the shell; the versions it is handed are computed, never typed.
 const npm = (command) => execSync(`npm ${command}`, { stdio: ["ignore", "ignore", "inherit"] });
 
 if (git("rev-parse", "--abbrev-ref", "HEAD") !== "main") throw new Error("a release is made from main");
 if (git("status", "--porcelain")) throw new Error("the working tree is not clean");
-if (git("tag", "--list", `v${version}`)) throw new Error(`v${version} is already released`);
+
+// The versions and the changelog's entry, computed from what changed since the previous release.
+const changed = since(process.cwd());
+if (changed.drafts.length) throw new Error(`a release ships no rule that is a draft, and these rules are drafts: ${changed.drafts.join(", ")}`);
+const raised = levels({ rules: changed.rules, paths: changed.paths, major });
+if (!raised.project) throw new Error(`nothing changed since ${changed.tag}`);
+const versions = nextVersions(changed.previous, raised);
+const generated = entry({ versions, levels: raised, rules: changed.rules, commits: changed.commits, date: new Date().toISOString().slice(0, 10) });
+const changelogEntry = notes ? readFileSync(notes, "utf8") : generated;
+const named = `project ${versions.project}, guidelines ${versions.guidelines}, tools ${versions.tools}, plugin ${versions.plugin}`;
+if (dryRun) {
+  console.log(`${named}\n\n${changelogEntry}`);
+  process.exit(0);
+}
+// The owner agrees to the changelog's text for a major version: the release stops with the generated entry as a draft.
+if (raised.project === "major" && !notes) {
+  const draft = join(resolve(git("rev-parse", "--git-dir")), "specsheriff", `release-notes-${versions.project}.md`);
+  mkdirSync(dirname(draft), { recursive: true });
+  writeFileSync(draft, generated);
+  console.log(`${named}\nThe changelog's entry for a major version is agreed with the owner first. The generated entry is in ${draft}; once the owner agrees to its text, run the release again with --notes <file>.`);
+  process.exit(0);
+}
+if (git("tag", "--list", `v${versions.project}`)) throw new Error(`v${versions.project} is already released`);
 
 // A release carries out every rule it states: the check of implementation (s-6fw72j65jkqrfpf) reports nothing.
 npm("run build -w specsheriff-tools");
@@ -25,26 +58,38 @@ if (checked.status !== 0) throw new Error(`sheriff binding refuses:\n${checked.s
 const unimplemented = checked.stdout.split("\n").filter((l) => l.includes("reported: not implemented"));
 if (unimplemented.length) throw new Error(`a release carries out every rule it states, and these are not implemented:\n${unimplemented.join("\n")}`);
 
-// The skills of both plugins are tested before the version is written, so that a failure does not use up a version
+// The skills of both plugins are tested before the versions are written, so that a failure does not use up a version
 // number. The scores of the live run of tier 3 go into the release commit's message.
 const { testSkillsHere } = await import("../internal/skill-evals/test-skills.mjs");
 const { summary: skillTests } = await testSkillsHere(process.cwd());
 
-// The version, where the tools, each plugin and the plugin for pytest name it, and the tag the guide's
-// recipe for CI clones the tools at.
-npm(`version ${version} -w specsheriff-tools --no-git-tag-version`);
+// Each part's version is written where the part names it. The project's version and the guidelines' are written into
+// the root package.json and the lock. The tag is written where the guide's recipe for CI clones the tools. Last, the
+// changelog's entry is written.
+npm(`version ${versions.tools} -w specsheriff-tools --no-git-tag-version`);
 for (const [path, pattern, written] of [
-  ["skills/claude-code/.claude-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${version}"`],
-  ["skills/codex/.codex-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${version}"`],
-  ["skills/pytest-specsheriff/pyproject.toml", /^version = "[^"]*"/m, `version = "${version}"`],
-  ["skills/claude-code/README.md", /--branch v\d+\.\d+\.\d+ /, `--branch v${version} `],
+  ["skills/claude-code/.claude-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
+  ["skills/codex/.codex-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
+  ["skills/pytest-specsheriff/pyproject.toml", /^version = "[^"]*"/m, `version = "${versions.tools}"`],
+  ["skills/claude-code/README.md", /--branch v\d+\.\d+\.\d+ /, `--branch v${versions.project} `],
 ]) {
   const text = readFileSync(path, "utf8");
   if (!pattern.test(text)) throw new Error(`${path} names no version where the release writes it`);
   writeFileSync(path, text.replace(pattern, () => written));
 }
+const writeJson = (path, change) => {
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  change(data);
+  writeFileSync(path, `${JSON.stringify(data, null, 2)}\n`);
+};
+writeJson("package.json", (p) => Object.assign(p, { version: versions.project, guidelinesVersion: versions.guidelines }));
+writeJson("package-lock.json", (l) => {
+  l.version = versions.project;
+  l.packages[""].version = versions.project;
+});
+writeFileSync("CHANGELOG.md", withEntry(existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : null, changelogEntry));
 git("add", "-A");
-git("commit", "-qm", `Release: ${version}`);
+git("commit", "-qm", `Release: ${versions.project}`, "-m", `Guidelines ${versions.guidelines}, tools ${versions.tools}, plugin ${versions.plugin}.`);
 
 // The release commit: main's tree with what the build lays out in the two plugins added, on top of main
 // and of the release before.
@@ -55,7 +100,7 @@ run("git", ["add", "-f", "skills/claude-code/tools", "skills/codex/skills", "ski
 const tree = run("git", ["write-tree"], env);
 const previous = git("ls-remote", "origin", "refs/heads/release").split(/\s/)[0];
 if (previous) git("fetch", "-q", "origin", "release");
-const commit = git("commit-tree", tree, "-p", "HEAD", ...(previous ? ["-p", previous] : []), "-m", `Release ${version}: the plugins for Claude Code and Codex CLI with what the build lays out in them`, "-m", skillTests);
-git("tag", `v${version}`, commit);
+const commit = git("commit-tree", tree, "-p", "HEAD", ...(previous ? ["-p", previous] : []), "-m", `Release ${versions.project}: the plugins for Claude Code and Codex CLI with what the build lays out in them`, "-m", skillTests);
+git("tag", `v${versions.project}`, commit);
 git("branch", "-f", "release", commit);
-execFileSync("git", ["push", "--atomic", "origin", "main", "release", `v${version}`], { stdio: "inherit" });
+execFileSync("git", ["push", "--atomic", "origin", "main", "release", `v${versions.project}`], { stdio: "inherit" });
