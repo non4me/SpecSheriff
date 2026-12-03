@@ -363,10 +363,10 @@ commit changes to Claude, through Claude Code and under your account.
   SpecSheriff tools with Node.js. They run when a session starts, before an edit made with `Edit`, `MultiEdit` or
   `Write`, after such an edit or a shell command, and before a shell command. [What the checks
   refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs before a shell command lets a command
-  that approves a node run only once you confirm it.
-- **The git hooks.** In a repository set up with `spec-init`, git runs the hooks that `sheriff init` writes into
-  `.githooks/` on every commit and every push. Each hook runs the project's own tools from `.githooks/<hook>.d/`.
-  `pre-commit` and `commit-msg` also run the checks, and `commit-msg` runs the reviewer. `pre-push` also runs the
+  that approves a node run only after you confirm it.
+- **The git hooks.** In a repository set up with `spec-init`, on every commit and every push, git runs the hooks
+  that `sheriff init` writes into `.githooks/`. Each hook runs the project's own tools from `.githooks/<hook>.d/`.
+  `pre-commit` and `commit-msg` also run the checks of SpecSheriff, and `commit-msg` runs the reviewer. `pre-push` also runs the
   project's tests, with the command that you gave `spec-init`, if the project's own guidelines say that the tests
   run before a push.
 - **The viewer of the specification.** It is a web server that listens only on `127.0.0.1`, so only your own
@@ -386,27 +386,30 @@ Besides what `spec-init` writes into the repository, the plugin writes only the 
 
 On each commit that gives the reviewer something to judge, as [What the checks refuse](#what-the-checks-refuse)
 describes, `sheriff review` runs your `claude` command, the CLI of Claude Code. It runs Claude Code with no tools,
-no settings, no MCP servers and no saved session, and gives it only the following:
+no MCP servers, none of your settings files and no saved session, and gives it only the following:
 - the commit message;
 - the wording of each rule that the message or the changed code names;
 - the code and the comments that the commit adds or changes;
 - the commit's whole change, except the files generated from the specification.
 
-Claude Code sends all of this to Anthropic, under your account and at your expense. Where your Claude Code uses
-another provider of the model, such as Amazon Bedrock or Google Vertex AI, it sends this to that provider instead.
+Claude Code sends all of this to Anthropic, under your account and at your expense. Where Claude Code is set up
+to use a provider of the model other than Anthropic, such as Amazon Bedrock or Google Vertex AI, it sends this to
+that provider instead.
 It sends this the way it sends any prompt you type. The plugin sends nothing else, and it has no server of its own.
 
 ### What it fetches
 
-The SpecSheriff tools fetch nothing from the network. Claude Code fetches the plugin and its updates from the
-`release` branch of `non4me/SpecSheriff` on GitHub. It does so because the project's settings declare the
-marketplace `specsheriff-marketplace` with automatic updates on, as [Updates](#updates) says.
+The SpecSheriff tools fetch nothing from the network. Claude Code fetches the plugin from the `release`
+branch of `non4me/SpecSheriff` on GitHub. It also fetches each update from there automatically, because the
+project's settings declare the marketplace `specsheriff-marketplace` with automatic updates on, as
+[Updates](#updates) says.
 
 ### Privacy
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a
 commit only so that Claude can judge it. Claude Code saves no session of the review on your machine. Anthropic,
-or the other provider of the model, keeps what Claude Code sends for as long as the terms of your account say.
+or the provider of the model if it is not Anthropic, keeps what Claude Code sends for as long as the terms that
+apply to your account say.
 
 ## The plugin for pytest
 
