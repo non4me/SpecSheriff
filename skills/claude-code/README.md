@@ -27,7 +27,7 @@ mirror, git must already be able to read the repository with a credential that g
 updates read the repository with that credential too, and not with a token set in an environment variable.
 
 Claude Code identifies a plugin by its name and the marketplace it was installed from. If you installed SpecSheriff
-from another marketplace, `claude plugin list` shows the id that Claude Code gives it. Use that id in place of
+from a marketplace other than `specsheriff-marketplace`, `claude plugin list` shows the id that Claude Code gives it. Use that id in place of
 `specsheriff@specsheriff-marketplace` in the commands of this guide.
 
 ## Example prompts
@@ -447,3 +447,12 @@ sh -c "$(node -p "require('./sheriff.config.json').testCommand")"
 The job's checkout of the project contains the history of the branch and of `main`, and the branch's commit messages
 are joined into the message of that one commit. The reviewer runs Claude Code, so the job needs it
 installed and signed in. The release is pinned by its tag, which you change when the project moves to a newer release.
+
+## Support
+
+Ask a question, or report a problem that is not a vulnerability, in [the issues of the SpecSheriff
+repository](https://github.com/non4me/SpecSheriff/issues) on GitHub.
+
+Report a vulnerability privately, through [GitHub's private vulnerability
+reporting](https://github.com/non4me/SpecSheriff/security/advisories/new). Only the maintainers can read such a report.
+[The security policy](../../SECURITY.md) says what a useful report includes.
