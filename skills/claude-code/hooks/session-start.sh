@@ -3,9 +3,9 @@
 # directory, where the git hooks find them, and writes the reviewer's settings the user gave as its options
 # where the git hooks read them; the plugin for Codex CLI keeps no copy, its tools standing in Codex's
 # cache. A repository taking the method has its git hooks turned on, each hook that git skips or that an
-# earlier release of sheriff init wrote named, and the reviewer's settings the user has not confirmed asked
-# for once on each machine. The plugin is the directory Claude Code names, or for Codex the one above this
-# script.
+# earlier release of sheriff init wrote named, the reviewer's settings the user has not confirmed asked for
+# once on each machine, and those that differ from their defaults named once on each machine. The plugin is
+# the directory Claude Code names, or for Codex the one above this script.
 plugin="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 tools="$plugin/tools"
 data="${CLAUDE_PLUGIN_DATA:-}"
@@ -88,14 +88,15 @@ if [ -z "$runner" ]; then
   runner=$(cat "${found:-$tools}/agent" 2>/dev/null)
 fi
 [ "$runner" = codex ] || runner=claude
-# The settings of that runner the user's git configuration lacks, each with the default sheriff review takes
-# for it, asked for once on each machine; the hook writes none of them itself.
+# The default sheriff review takes for each setting of that runner.
+if [ "$runner" = codex ]; then
+  defaults="codexModel=|codexEffort=high"
+else
+  defaults="claudeModel=opus|claudeFallbackModel=sonnet|claudeEffort=high"
+fi
+# The settings of that runner the user's git configuration lacks, each with its default, asked for once on
+# each machine; the hook writes none of them itself.
 if [ "$(git config --get "specsheriff.review.${runner}Asked")" != true ]; then
-  if [ "$runner" = codex ]; then
-    defaults="codexModel=|codexEffort=high"
-  else
-    defaults="claudeModel=opus|claudeFallbackModel=sonnet|claudeEffort=high"
-  fi
   lacking=$(printf '%s\n' "$defaults" | tr '|' '\n' | while IFS='=' read -r key value; do
     git config --get "specsheriff.review.$key" >/dev/null && continue
     if [ -z "$value" ]; then echo "  specsheriff.review.$key: default empty, the model Codex chooses for the signed-in account"
@@ -107,6 +108,29 @@ if [ "$(git config --get "specsheriff.review.${runner}Asked")" != true ]; then
     echo "Offer the user each default to confirm or replace, and write each value they answer, the default included, with git config --global specsheriff.review.<setting> <value>. Write nothing they have not answered; until they do, each review runs at the default and says so. This is asked once on this machine."
     git config --global "specsheriff.review.${runner}Asked" true
   fi
+fi
+# The settings of that runner whose value in the user's git configuration differs from its default, each named
+# with its default and the git command that resets it, once on each machine. The hook resets none of them itself.
+# The next session start writes an option of the plugin for Claude Code over the git configuration, so such a
+# setting is reset in the plugin's options. A hook in Codex cannot see those options, so for the runner claude
+# the agent is given both ways.
+if [ "$(git config --get "specsheriff.review.${runner}ComparedWithDefaults")" != true ]; then
+  differing=$(printf '%s\n' "$defaults" | tr '|' '\n' | while IFS='=' read -r key default; do
+    value=$(git config --get "specsheriff.review.$key") || continue
+    [ "$value" = "$default" ] && continue
+    if [ -z "$default" ]; then echo "  specsheriff.review.$key is $value, and its default is empty, the model Codex chooses for the signed-in account: git config --global specsheriff.review.$key \"\""
+    else echo "  specsheriff.review.$key is $value, and its default is $default: git config --global specsheriff.review.$key $default"; fi
+  done)
+  if [ -n "$differing" ]; then
+    echo "SpecSheriff: on this machine, these settings of the independent reviewer's runner $runner differ from their defaults:"
+    printf '%s\n' "$differing"
+    if [ "$runner" = claude ]; then
+      echo "Tell the user how to reset each of them to its default. Where the user gave a setting as an option of the plugin for Claude Code, the user selects its default in the plugin's options, which /plugin configure opens for the plugin's id, such as specsheriff@specsheriff-marketplace. The selection takes effect when the next session starts. Otherwise, the git config command above resets the setting. This is said once on this machine."
+    else
+      echo "Tell the user how to reset each of them to its default with the git config command above. This is said once on this machine."
+    fi
+  fi
+  git config --global "specsheriff.review.${runner}ComparedWithDefaults" true
 fi
 # The viewer of the specification: started where the settings turn that on, and told about this session (s-8hp4kz9xthqc6u8).
 node "$tools/dist/viewer-session.js" start "$root" 2>/dev/null

@@ -84,11 +84,14 @@ reviewer runs outside it, at your expense, with the settings in your global git 
 | `specsheriff.review.codexModel` | empty: the model Codex chooses for your account |
 | `specsheriff.review.codexEffort` | `high` |
 
-Codex asks you nothing about a plugin when it installs one, so the first session in a project that
+Codex does not ask you for any settings when it installs a plugin, so the first session in a project that
 adopts the method asks you once, through the agent, and records your answers. `spec-init` asks only
-where that session did not. A setting you have not confirmed falls back to its default, and every review
-that runs with such a setting names the setting and says how to confirm it, for example with
-`git config --global specsheriff.review.codexEffort high`.
+about the settings that the first session did not ask about. A setting you have not confirmed falls back to its
+default, and every review that runs with such a setting names the setting and says how to confirm it, for
+example with `git config --global specsheriff.review.codexEffort high`. Once on each machine, in the first
+session in a project that adopts the method, the plugin's hook also names each of these settings whose value
+differs from its default. The agent then tells you the `git config --global` command that resets each of them
+to its default.
 
 ## Taking SpecSheriff out: the skill `spec-remove`
 

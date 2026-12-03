@@ -77,14 +77,22 @@ fails, and says that no SpecSheriff check ran; the hooks stay on.
 
 The skills work in your session, with the model and the reasoning effort you choose there; the plugin sets
 neither. Only the independent reviewer runs outside your session, at every commit that changes code,
-and you pay for it. Claude Code asks you for its settings once, when it enables the plugin, as
-the plugin's options. Each option names its default, but none is filled in for you:
+and you pay for it. When you enable the plugin, Claude Code asks you once for the reviewer's settings, through
+the plugin's options. Each option is a list of values that begins with its default, so the dialog opens with
+the defaults selected:
 
 | Option | Default | Kept in your git configuration as |
 |---|---|---|
 | Reviewer's model | `opus` | `specsheriff.review.claudeModel` |
 | Reviewer's fallback model | `sonnet` | `specsheriff.review.claudeFallbackModel` |
 | Reviewer's reasoning effort | `high` | `specsheriff.review.claudeEffort` |
+
+The list of values of each of the two options for a model contains the aliases `opus`, `sonnet`, `haiku` and `fable`, each of
+which names the newest model of its family. It also contains the full name of the newest model of each family as of
+the plugin's release. To use a model that is not in the list, write its name in `~/.claude/settings.json`
+under `pluginConfigs` → `<plugin id>` (for example `specsheriff@specsheriff-marketplace`) → `options` →
+`claudeModel` or `claudeFallbackModel`. If you save the options in the dialog again, the model selected in the list
+replaces the model whose name you wrote.
 
 `claude plugin install` in a terminal asks for none of these options. Give them in the command, for example:
 
@@ -98,6 +106,11 @@ An option that you change in `/config` is written to that configuration when the
 project that adopts the method asks you for them once, through the agent.
 A setting you have not confirmed falls back to its default, and every review that runs with such a setting
 names the setting and says how to confirm it.
+
+Once on each machine, in the first session in a project that adopts the method, the plugin's hook names each of
+these settings whose value differs from its default. The agent then tells you how to reset each of them to its
+default. You reset a setting that you set through the plugin's options by selecting its default there. The
+selection takes effect when the next session starts. You reset any other setting with `git config --global`.
 
 ## Moving between Claude Code and Codex CLI
 

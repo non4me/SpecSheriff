@@ -15,20 +15,22 @@
     "claudeModel": {
       "type": "string",
       "title": "Reviewer's model",
-      "description": "The model the independent reviewer runs at, at your cost, at every commit that changes code. Default: opus. Any model name or alias Claude Code takes.",
+      "description": "The model the independent reviewer runs at, at your cost, at every commit that changes code. Default: opus. To use a model that is not in this list, write its name in ~/.claude/settings.json under pluginConfigs → <plugin id> (for example specsheriff@specsheriff-marketplace) → options → claudeModel. If you save these options again, the model selected here replaces the model whose name you wrote.",
+      "options": ["opus", "sonnet", "haiku", "fable", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
       "required": true
     },
     "claudeFallbackModel": {
       "type": "string",
       "title": "Reviewer's fallback model",
-      "description": "The model the reviewer falls back to where the first is overloaded or not offered. Default: sonnet.",
+      "description": "The model the reviewer falls back to where the first is overloaded or not offered. Default: sonnet. To use a model that is not in this list, write its name in ~/.claude/settings.json under pluginConfigs → <plugin id> (for example specsheriff@specsheriff-marketplace) → options → claudeFallbackModel. If you save these options again, the model selected here replaces the model whose name you wrote.",
+      "options": ["sonnet", "opus", "haiku", "fable", "claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
       "required": true
     },
     "claudeEffort": {
       "type": "string",
       "title": "Reviewer's reasoning effort",
       "description": "The reasoning effort the reviewer runs at. Default: high, the lowest at which its verdicts were seen to agree from run to run.",
-      "options": ["low", "medium", "high", "xhigh", "max"],
+      "options": ["high", "low", "medium", "xhigh", "max"],
       "required": true
     }
   }

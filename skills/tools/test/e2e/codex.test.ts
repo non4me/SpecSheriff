@@ -379,6 +379,24 @@ test("@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex n
   assert.doesNotMatch(second.stdout, /specsheriff\.review/);
 });
 
+test("@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex names each setting of the codex runner that differs from its default, with its default and the git command that writes it, once on each machine", () => {
+  const root = setUpForCodex();
+  const codex = codexHome();
+  const file = gitConfig();
+  codex.env.GIT_CONFIG_GLOBAL = file;
+  for (const [key, value] of [["codexModel", "some-model"], ["codexEffort", "low"], ["codexAsked", "true"]]) spawnSync("git", ["config", "--file", file, `specsheriff.review.${key}`, value]);
+  const setting = (key: string) => spawnSync("git", ["config", "--file", file, "--get", `specsheriff.review.${key}`], { encoding: "utf8" }).stdout.trim();
+  const first = codexHook("SessionStart", codex, root, "{}");
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /specsheriff\.review\.codexModel is some-model, and its default is empty, the model Codex chooses for the signed-in account: git config --global specsheriff\.review\.codexModel ""/);
+  assert.match(first.stdout, /specsheriff\.review\.codexEffort is low, and its default is high: git config --global specsheriff\.review\.codexEffort high/);
+  assert.doesNotMatch(first.stdout, /\/plugin configure/);
+  assert.equal(setting("codexComparedWithDefaults"), "true");
+  assert.equal(setting("codexEffort"), "low", "the hook resets no setting itself");
+  const second = codexHook("SessionStart", codex, root, "{}");
+  assert.doesNotMatch(second.stdout, /specsheriff\.review/);
+});
+
 test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the codex runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about", () => {
   const init = read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`);
   for (const key of ["codexModel", "codexEffort", "codexAsked"]) assert.match(init, new RegExp(`specsheriff\\.review\\.${key}`), key);

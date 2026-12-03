@@ -331,18 +331,26 @@ function userMachine(settings: Record<string, string> = {}): ReturnType<typeof p
   return { ...p, setting };
 }
 
-test("@spec s-zh2vcr3xjumppg5 the plugin declares each setting of the runner claude as an option naming its default and taking no default value", () => {
+test("@spec s-zh2vcr3xjumppg5 the plugin declares each setting of the runner claude as a required option whose list of values begins with its default and which declares no default", () => {
   const { userConfig } = json(`${PLUGIN}/.claude-plugin/plugin.json`);
   assert.deepEqual(Object.keys(userConfig).sort(), ["claudeEffort", "claudeFallbackModel", "claudeModel"]);
-  for (const [key, named] of [["claudeModel", "opus"], ["claudeFallbackModel", "sonnet"], ["claudeEffort", "high"]] as const) {
+  for (const [key, first] of [["claudeModel", "opus"], ["claudeFallbackModel", "sonnet"], ["claudeEffort", "high"]] as const) {
     const option = userConfig[key];
     assert.equal(option.type, "string", key);
     assert.ok(option.title, key);
-    assert.match(option.description, new RegExp(`\\b${named}\\b`), key);
-    assert.ok(!("default" in option), `${key} takes no default value`);
     assert.equal(option.required, true, key);
+    assert.ok(!("default" in option), `${key} takes no default value`);
+    // Claude Code's dialog opens a list with its first value selected, so a user who saves the options unchanged chooses the default.
+    assert.equal(option.options[0], first, key);
   }
-  assert.deepEqual(userConfig.claudeEffort.options, ["low", "medium", "high", "xhigh", "max"]);
+  assert.deepEqual([...userConfig.claudeEffort.options].sort(), ["high", "low", "max", "medium", "xhigh"]);
+  // The aliases that name a family of Claude models, and the full name of the newest model of each family.
+  const models = ["fable", "haiku", "opus", "sonnet", "claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-5", "claude-sonnet-5-5"].sort();
+  for (const key of ["claudeModel", "claudeFallbackModel"]) {
+    assert.deepEqual([...userConfig[key].options].sort(), models, key);
+    assert.match(userConfig[key].description, new RegExp(`~/\\.claude/settings\\.json.*pluginConfigs.*specsheriff@specsheriff-marketplace.*options.*${key}`), key);
+    assert.match(userConfig[key].description, /replaces/, key);
+  }
 });
 
 test("@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code writes each setting the user set as an option, in any repository, whenever the configuration lacks it or holds a different value", () => {
@@ -371,6 +379,41 @@ test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session 
   assert.equal(m.setting("claudeFallbackModel"), null, "the hook writes no setting itself");
   const second = pluginHook("session-start.sh", m, root);
   assert.doesNotMatch(second.stdout, /specsheriff\.review/);
+});
+
+test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session start names each setting of the runner claude that differs from its default, with its default and both ways to reset it, once on each machine", () => {
+  const root = gitRepo(true);
+  const m = userMachine({ claudeModel: "opus", claudeFallbackModel: "haiku" });
+  m.env.CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT = "low";
+  const first = pluginHook("session-start.sh", m, root);
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /specsheriff\.review\.claudeEffort is low, and its default is high: git config --global specsheriff\.review\.claudeEffort high/);
+  assert.match(first.stdout, /specsheriff\.review\.claudeFallbackModel is haiku, and its default is sonnet: git config --global specsheriff\.review\.claudeFallbackModel sonnet/);
+  assert.doesNotMatch(first.stdout, /specsheriff\.review\.claudeModel is/);
+  assert.match(first.stdout, /option of the plugin for Claude Code.*\/plugin configure.*next session starts/);
+  assert.equal(m.setting("claudeComparedWithDefaults"), "true");
+  assert.equal(m.setting("claudeEffort"), "low", "the hook resets no setting itself");
+  const second = pluginHook("session-start.sh", m, root);
+  assert.doesNotMatch(second.stdout, /specsheriff\.review/);
+});
+
+test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook has the agent tell the user which settings of each runner differ from their defaults, and how to reset them", () => {
+  const m = userMachine({ claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "low" });
+  const start = pluginHook("session-start.sh", m, gitRepo(true));
+  assert.equal(start.status, 0, start.stderr);
+  assert.match(start.stdout, /specsheriff\.review\.claudeEffort is low, and its default is high/);
+  assert.match(start.stdout, /Tell the user how to reset each of them to its default/);
+});
+
+test("@spec s-p29yawkkkgk7kxb the session start compares the settings of the runner with their defaults only in a repository that uses the method, and names no setting whose value is its default", () => {
+  const m = userMachine({ claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" });
+  const outside = pluginHook("session-start.sh", m, gitRepo(false));
+  assert.equal(outside.stdout, "");
+  assert.equal(m.setting("claudeComparedWithDefaults"), null);
+  const inside = pluginHook("session-start.sh", m, gitRepo(true));
+  assert.equal(inside.status, 0, inside.stderr);
+  assert.doesNotMatch(inside.stdout, /specsheriff\.review/);
+  assert.equal(m.setting("claudeComparedWithDefaults"), "true");
 });
 
 test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about", () => {
