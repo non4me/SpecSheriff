@@ -9,7 +9,7 @@ vulnerability only in this way, never in a public issue.
 
 A useful report includes:
 - the release of SpecSheriff that you use, and whether you use the plugin for Claude Code or the plugin for Codex CLI;
-- what an attacker can do, and the steps that show it;
+- what an attacker can do, and the steps to reproduce the vulnerability;
 - your operating system, the version of Node.js, and the version of Claude Code or Codex CLI, whichever you use.
 
 ## What this policy covers
@@ -21,10 +21,10 @@ A useful report includes:
 
 ## Supported releases
 
-A security fix is published only in a new release. The security advisory published for the vulnerability names
-that release.
+A security fix is published only in a new release. The security advisory published for the vulnerability that the
+fix addresses names that release.
 
-- In a project set up for SpecSheriff, Claude Code installs a new release of the plugin automatically.
+- In a project set up for SpecSheriff, Claude Code automatically updates the plugin for Claude Code to each new release.
 - The plugin for Codex CLI is upgraded with `codex plugin marketplace upgrade specsheriff-marketplace`.
-- The plugin for pytest is upgraded with the command that [the guide to the plugin for Claude
-  Code](skills/claude-code/README.md#the-plugin-for-pytest) gives.
+- The plugin for pytest is upgraded with the command given in [the guide to the plugin for Claude
+  Code](skills/claude-code/README.md#the-plugin-for-pytest).

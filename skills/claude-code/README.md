@@ -28,7 +28,7 @@ updates read the repository with that credential too, and not with a token set i
 
 Claude Code identifies a plugin by its name and the marketplace it was installed from. If you installed SpecSheriff
 from a marketplace other than `specsheriff-marketplace`, `claude plugin list` shows the id that Claude Code gives it. Use that id in place of
-`specsheriff@specsheriff-marketplace` in the commands of this guide.
+`specsheriff@specsheriff-marketplace` in the commands in this guide.
 
 ## Example prompts
 
@@ -450,7 +450,7 @@ installed and signed in. The release is pinned by its tag, which you change when
 
 ## Support
 
-Ask a question, or report a problem that is not a vulnerability, in [the issues of the SpecSheriff
+Ask a question, or report a problem that is not a vulnerability, by opening [an issue in the SpecSheriff
 repository](https://github.com/non4me/SpecSheriff/issues) on GitHub.
 
 Report a vulnerability privately, through [GitHub's private vulnerability
