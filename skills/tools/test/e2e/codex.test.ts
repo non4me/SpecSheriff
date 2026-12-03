@@ -217,10 +217,18 @@ test("@spec s-qd9fprmeg8pe6n6 spec-adopt lists every file in the documentation d
 test("@spec s-xr5xxa9cxf2mq5u the build writes beside each plugin's release the agent whose runner its tools take", () => {
   assert.equal(read(`${PLUGIN}/tools/agent`), "claude\n");
   assert.equal(read(`${CODEX_PLUGIN}/tools/agent`), "codex\n");
-  const agent = (tools: string) =>
-    spawnSync(process.execPath, ["--input-type=module", "-e", `const m = await import(${JSON.stringify(`file:///${tools}/dist/config.js`)}); console.log(m.AGENT)`], { encoding: "utf8" }).stdout.trim();
-  assert.equal(agent(`${PLUGIN}/tools`), "claude");
-  assert.equal(agent(`${CODEX_PLUGIN}/tools`), "codex");
+  // A commit message stating that a rule's implementation needs no change requires a review. With only git on the PATH,
+  // the review cannot find its runner's program, and names that program.
+  const root = setUpForCodex();
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "SpecSheriff set up");
+  const sid = /"sid": "(s-[2-9a-hjkmnp-z]{15})"/.exec(read(join(root, "specs", "_guidelines", "project.json")))![1];
+  writeFileSync(join(root, "message.txt"), `A commit\n\nImplementation-Needs-No-Change: ${sid}\n`);
+  const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== "PATH"));
+  env.PATH = git(root, "--exec-path").stdout.trim();
+  const review = (tools: string) => spawnSync(process.execPath, [`${tools}/dist/cli.js`, "review", "message.txt"], { cwd: root, encoding: "utf8", env }).stdout;
+  assert.match(review(`${PLUGIN}/tools`), /, claude, is not installed/);
+  assert.match(review(`${CODEX_PLUGIN}/tools`), /, codex, is not installed/);
 });
 
 test("@spec s-n76wt2bkqdmh78x each of the agent's hooks for Codex holds only the lookup of the plugin in Codex's cache and a call to its script, and does nothing where it finds no plugin", () => {

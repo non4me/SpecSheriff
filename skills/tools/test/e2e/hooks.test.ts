@@ -4,7 +4,6 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { file, loc, node, OWNER, repo, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
@@ -473,7 +472,9 @@ test("@spec s-zefk589ykh37b8u the SpecSheriff tools that a hook runs in its copy
   } catch {
     return; // a machine that does not let a test create a symbolic link
   }
-  const recognised = `node -e "import(process.argv[1]).then((m) => console.log(m.writesGuidelines(process.cwd())))" "${pathToFileURL(join(PLUGIN, "tools", "dist", "spec-files.js")).href}"`;
+  // The plugin's tools are bundled, so `writesGuidelines` cannot be imported from the plugin. The node that the test
+  // starts imports it from its source file.
+  const recognised = `node -e "import(process.argv[1]).then((m) => console.log(m.writesGuidelines(process.cwd())))" "${new URL("../../src/spec-files.ts", import.meta.url).href}"`;
   const run = spawnSync("sh", ["-c", `. "${PLUGIN}/tools/hooks/staged.sh" && cd "$GIT_WORK_TREE" && ${recognised}`], {
     cwd: root, encoding: "utf8", env: { ...process.env, TMPDIR: linked, SPECSHERIFF_GUIDELINES_REPO: root },
   });

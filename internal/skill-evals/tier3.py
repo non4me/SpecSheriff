@@ -13,8 +13,6 @@ generated SKILL.md and loads no hooks. The driver therefore calls SkillEvaluator
 that this function leaves undone:
 - in the evals folder of the wrapper skill that SkillEvaluator generates, it adds the neutral project, a Dockerfile
   for an image with Node.js and git, and a config file that sets the agent's working directory;
-- it gives the with-plugin arm the npm packages of the plugin's tools, because SkillEvaluator never copies a
-  node_modules folder; the plugin's session start then records where the plugin keeps its tools, so the git hooks find them;
 - it runs the agent with the Claude subscription token, which SkillEvaluator does not support, and keeps the judge's
   API key out of the agent's container;
 - in the with-plugin arm, it puts claude-wrapper.sh in place of claude, so that SpecSheriff's commit reviewer, which a
@@ -52,7 +50,6 @@ try:
     from skillevaluator.tier3.harbor.local_runtime import PINNED_RUNTIME_VERSIONS
     from skillevaluator.tier3.harbor.progress import PlainProgressReporter
     from skillevaluator.tier3.plugin_execution import active_runtime, evaluate_prepared_plugin
-    from skillevaluator.tier3.plugin_native import ClaudeCodeAdapter
     from skillevaluator.tier3.plugin_prepare import prepare_runtime_package
 except ImportError as error:
     sys.exit(f"tier3.py: run it with the Python of SkillEvaluator's uv tool environment ({error})")
@@ -164,7 +161,7 @@ def tools(root: Path) -> Path:
     return root / "skills" / "claude-code" / "tools"
 
 
-def evaluate_with(root: Path, environment: Path, config: Path):
+def evaluate_with(environment: Path, config: Path):
     """Return a function that first adds files to the generated wrapper and to the tasks of the with-plugin arm, and
     then calls SkillEvaluator's engine."""
 
@@ -178,7 +175,7 @@ def evaluate_with(root: Path, environment: Path, config: Path):
         def stage(agent, task_dirs):
             stage_with_arm(agent, task_dirs)
             for task in task_dirs:
-                complete_with_arm(task / "environment", tools(root))
+                complete_with_arm(task / "environment")
 
         hooks.stage_with_arm = stage
         return EvaluationService().evaluate(options, progress_reporter=PlainProgressReporter())
@@ -186,24 +183,19 @@ def evaluate_with(root: Path, environment: Path, config: Path):
     return evaluate
 
 
-def complete_with_arm(env_dir: Path, tools_dir: Path) -> None:
+def complete_with_arm(env_dir: Path) -> None:
     """Prepare the with-plugin arm's image:
     - convert SkillEvaluator's generated scripts to LF line endings;
-    - add the npm packages of the plugin's tools to the copy of the tools that SkillEvaluator stages;
     - write the reviewer's settings into the global git configuration;
     - put claude-wrapper.sh in place of claude, so that the reviewer that a git hook starts uses the Claude
-      subscription token that the agent runs on.
+      subscription token that the agent uses.
     """
     for script in (env_dir / "skilleval").rglob("*.sh"):
         script.write_bytes(script.read_bytes().replace(b"\r\n", b"\n"))
-    shutil.copytree(tools_dir / "node_modules", env_dir / "specsheriff-node-modules")
     wrapper = (Path(__file__).parent / "claude-wrapper.sh").read_bytes().replace(b"\r\n", b"\n")
     (env_dir / "claude-wrapper.sh").write_bytes(wrapper)
-    plugin_tools = f"{ClaudeCodeAdapter.plugin_dir}/tools"
     lines = [
         "",
-        "# tier3.py: the npm packages of the plugin's tools",
-        f"COPY specsheriff-node-modules/ {plugin_tools}/node_modules/",
         "# tier3.py: the reviewer's settings, so that the session start does not ask the agent for them",
         "RUN " + " && ".join(f"git config --global specsheriff.review.{k} {v}" for k, v in REVIEWER.items()),
         "# tier3.py: claude-wrapper.sh in place of claude, so that the reviewer has the agent's token",
@@ -273,7 +265,7 @@ def main() -> None:
             work_dir=temp,
             load="native",
             evals_source=source,
-            evaluate=evaluate_with(root, environment, config),
+            evaluate=evaluate_with(environment, config),
         )
     if reason := EvaluationService.failure_reason(outcome.result):
         fail(f"SkillEvaluator's run failed: {reason}")

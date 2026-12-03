@@ -5,9 +5,10 @@
 // them from it, each skill with what Codex needs of its own.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants } from "node:zlib";
+import { buildSync } from "esbuild";
 
 const require = createRequire(import.meta.url);
 const guidelines = new URL("../guidelines/", import.meta.url);
@@ -90,28 +91,57 @@ const plugin = json(join(claude, ".claude-plugin/plugin.json")).version;
 // project and of each of its parts.
 const built = `${version} built ${new Date().toISOString()}\nproject ${project.version}, guidelines ${project.guidelinesVersion}, tools ${version}, plugin ${plugin}\n`;
 
+/** The modules that a plugin's hooks and skills run: each becomes a bundle of its own in the plugin's `tools/dist/`. */
+const ENTRY_POINTS = ["cli.js", "viewer-session.js", "before-command.js", "own-tools.js", "push-mode.js"];
+
+/** The licences of the packages that a bundle includes: each such licence requires its text to be shipped with the bundle. */
+function licences(metafile) {
+  // Each input path in esbuild's metafile is relative to the build's working directory. In the path of a file inside a
+  // package, the segment right after the last node_modules/ names the package's folder. For a scoped package, the
+  // two segments after the last node_modules/ name the folder: the scope and the name.
+  const dirs = new Set();
+  for (const input of Object.keys(metafile.inputs)) {
+    const dir = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input.replaceAll("\\", "/"))?.[1];
+    if (dir) dirs.add(resolve(dir));
+  }
+  return [...dirs]
+    .map((dir) => ({ dir, pkg: json(join(dir, "package.json")) }))
+    .sort((a, b) => a.pkg.name.localeCompare(b.pkg.name))
+    .map(({ dir, pkg }) => {
+      const file = readdirSync(dir).find((n) => /^licen[cs]e/i.test(n));
+      if (!file) throw new Error(`${pkg.name}: no licence file to ship with the bundle`);
+      return `${pkg.name} ${pkg.version}\n\n${readFileSync(join(dir, file), "utf8").trimEnd()}\n`;
+    })
+    .join("\n----------------------------------------\n\n");
+}
+
 /** Lays the built tools out in a plugin's `tools/`, naming beside the release the agent whose runner they take. */
 function layOut(plugin, agent) {
   const tools = join(plugin, "tools");
   rmSync(tools, { recursive: true, force: true });
-  for (const part of ["package.json", "dist", "grammars", "languages", "guidelines", "assets", "hooks", "map"]) cpSync(join(pkg, part), join(tools, part), { recursive: true });
+  for (const part of ["package.json", "grammars", "languages", "guidelines", "assets", "hooks", "map"]) cpSync(join(pkg, part), join(tools, part), { recursive: true });
 
-  // ponytail: the dependencies are laid flat, one version of each; nest them if two ever need different versions.
-  const copied = new Set();
-  const copyDependencies = (dir) => {
-    for (const name of Object.keys(JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).dependencies ?? {})) {
-      if (copied.has(name)) continue;
-      copied.add(name);
-      let at = dir;
-      while (!existsSync(join(at, "node_modules", name, "package.json"))) {
-        if (dirname(at) === at) throw new Error(`${name}: not installed; run npm install`);
-        at = dirname(at);
-      }
-      cpSync(join(at, "node_modules", name), join(tools, "node_modules", name), { recursive: true });
-      copyDependencies(join(at, "node_modules", name));
-    }
-  };
-  copyDependencies(pkg);
+  // The tools are bundled together with the packages they need at runtime. Without bundling, a plugin would contain
+  // hundreds of files from those packages, and the official plugin directory run by Anthropic flags such a plugin for
+  // review. Each bundle is written to the plugin's tools/dist/, where the compiled modules used to be. So every path
+  // that the tools resolve relative to their own location is unchanged.
+  const dist = join(tools, "dist");
+  const { metafile } = buildSync({
+    entryPoints: ENTRY_POINTS.map((name) => join(pkg, "dist", name)),
+    outdir: dist,
+    bundle: true,
+    splitting: true,
+    format: "esm",
+    platform: "node",
+    target: "node24",
+    metafile: true,
+    logLevel: "warning",
+    // A package written as CommonJS loads Node's built-in modules with `require`, which an ES module lacks.
+    banner: { js: 'import { createRequire as __createRequire } from "node:module"; const require = __createRequire(import.meta.url);' },
+  });
+  // web-tree-sitter loads web-tree-sitter.wasm from the directory of the script that contains its code.
+  cpSync(join(installedAt("web-tree-sitter"), "web-tree-sitter.wasm"), join(dist, "web-tree-sitter.wasm"));
+  writeFileSync(join(dist, "LICENSES.txt"), licences(metafile));
 
   // The release the session start and the git hooks compare, and the agent whose runner the tools take.
   writeFileSync(join(tools, "release"), built);
