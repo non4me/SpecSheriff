@@ -23,9 +23,21 @@ claude plugin install specsheriff@specsheriff-marketplace
 
 The `release` branch holds only releases, so a machine never reads the work in progress on `main`.
 In a session, `/plugin` installs the plugin in the same way. When the plugin is installed from a private fork or
-mirror, git must already be able to
-read the repository with a credential it stores, which the background updates use too; a
-`GITHUB_TOKEN` alone does nothing for them.
+mirror, git must already be able to read the repository with a credential that git itself stores. The background
+updates read the repository with that credential too, and not with a token set in an environment variable.
+
+## Example prompts
+
+Ask the agent in your own words. For example:
+
+- "Set this repository up for SpecSheriff." The agent sets the repository up with the skill `spec-init`,
+  described below.
+- "Turn the requirements in `docs/requirements.md` into rules of the specification." The agent turns that document into
+  draft rules with the skill `spec-adopt`, then goes over them with you.
+- "Add a rule: an account is locked for ten minutes after three wrong passwords in a row." The agent drafts the
+  rule with the skill `spec-review` and asks you to approve it.
+- "Implement the rule on locking an account." Once you have approved the rule, the agent writes its tests first
+  and then the code that makes them pass. It binds both to the rule with the SpecTag `@spec <sid>`.
 
 ## Setting a project up: the skill `spec-init`
 
@@ -339,6 +351,62 @@ As of 0.6.0, a node's approval status is `draft` or `approved`, a section or a d
 earlier release wrote — `""` and `checked`, `owner`, `specs/_confirmations.jsonl` — and keeps every
 approval; it names each file it writes, for you to commit. A project's own check that reads `owner`
 from `sheriff json` must from then on read `owners`, a list.
+
+## What the plugin runs, sends and fetches
+
+Everything the plugin does happens on your machine, with one exception. The independent reviewer sends what a
+commit changes to Claude, through Claude Code and under your account.
+
+### What it runs
+
+- **The agent's hooks.** The plugin registers four hooks with Claude Code. Each is a shell script that runs the
+  SpecSheriff tools with Node.js. They run when a session starts, before an edit made with `Edit`, `MultiEdit` or
+  `Write`, after such an edit or a shell command, and before a shell command. [What the checks
+  refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs before a shell command lets a command
+  that approves a node run only once you confirm it.
+- **The git hooks.** In a repository set up with `spec-init`, git runs the hooks that `sheriff init` writes into
+  `.githooks/` on every commit and every push. Each hook runs the project's own tools from `.githooks/<hook>.d/`.
+  `pre-commit` and `commit-msg` also run the checks, and `commit-msg` runs the reviewer. `pre-push` also runs the
+  project's tests, with the command that you gave `spec-init`, if the project's own guidelines say that the tests
+  run before a push.
+- **The viewer of the specification.** It is a web server that listens only on `127.0.0.1`, so only your own
+  machine can reach it. It runs only when you or the agent start it, or in every session where
+  `sheriff.config.json` sets `"viewerAutostart": true`.
+- **The skills.** They have the agent run `sheriff` and `git` in your session. Claude Code asks your permission
+  for each such command unless your settings allow it.
+
+Besides what `spec-init` writes into the repository, the plugin writes only the following:
+- a copy of its SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
+  find them;
+- keys under `specsheriff.` in your global git configuration, which hold the path to that copy and the reviewer's
+  settings after you give them, and which record that you have been asked for those settings;
+- `core.hooksPath` in the repository's own git configuration, set to `.githooks` to turn the git hooks on.
+
+### What it sends
+
+On each commit that gives the reviewer something to judge, as [What the checks refuse](#what-the-checks-refuse)
+describes, `sheriff review` runs your `claude` command, the CLI of Claude Code. It runs Claude Code with no tools,
+no settings, no MCP servers and no saved session, and gives it only the following:
+- the commit message;
+- the wording of each rule that the message or the changed code names;
+- the code and the comments that the commit adds or changes;
+- the commit's whole change, except the files generated from the specification.
+
+Claude Code sends all of this to Anthropic, under your account and at your expense. Where your Claude Code uses
+another provider of the model, such as Amazon Bedrock or Google Vertex AI, it sends this to that provider instead.
+It sends this the way it sends any prompt you type. The plugin sends nothing else, and it has no server of its own.
+
+### What it fetches
+
+The SpecSheriff tools fetch nothing from the network. Claude Code fetches the plugin and its updates from the
+`release` branch of `non4me/SpecSheriff` on GitHub. It does so because the project's settings declare the
+marketplace `specsheriff-marketplace` with automatic updates on, as [Updates](#updates) says.
+
+### Privacy
+
+SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a
+commit only so that Claude can judge it. Claude Code saves no session of the review on your machine. Anthropic,
+or the other provider of the model, keeps what Claude Code sends for as long as the terms of your account say.
 
 ## The plugin for pytest
 
