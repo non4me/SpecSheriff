@@ -175,7 +175,11 @@ const OVERLAYS = [
     to: "",
   },
   { skills: ["spec-remove"], from: "its git hooks, the plugin declared for every clone", to: "its git hooks, the agent's hooks for Codex" },
-  { skills: ["spec-remove"], from: "`claude plugin uninstall specsheriff@specsheriff-marketplace`", to: "`codex plugin remove specsheriff@specsheriff-marketplace`" },
+  {
+    skills: ["spec-remove"],
+    from: "with `claude plugin uninstall <id>`, and run\n   that command only if the user agrees. `<id>` is the id that `claude plugin list` shows for the plugin\n   `specsheriff`. That id is `specsheriff@specsheriff-marketplace`, unless the plugin was installed from\n   another marketplace, such as Anthropic's plugin directory.",
+    to: "with\n   `codex plugin remove specsheriff@specsheriff-marketplace`, and run that command only if the\n   user agrees.",
+  },
 ];
 
 rmSync(join(codex, "skills"), { recursive: true, force: true });

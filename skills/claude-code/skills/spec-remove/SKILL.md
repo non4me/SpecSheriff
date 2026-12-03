@@ -12,7 +12,9 @@ description: Taking SpecSheriff out of a repository, the reverse of spec-init â€
    each declaration of the plugin removed, each one left as it was because it differs from what `sheriff init`
    writes, and `specs/` and `sheriff.bindings.json`, which stay because they belong to the project.
    Running it again changes nothing.
-2. Offer to remove the plugin from this machine as well, with
-   `claude plugin uninstall specsheriff@specsheriff-marketplace`, and run that command only when the
-   owner agrees. The plugin is installed for the user, not only for this project, so every other
-   project on this machine that uses the method loses it too.
+2. Offer to remove the plugin from this machine as well, with `claude plugin uninstall <id>`, and run
+   that command only if the user agrees. `<id>` is the id that `claude plugin list` shows for the plugin
+   `specsheriff`. That id is `specsheriff@specsheriff-marketplace`, unless the plugin was installed from
+   another marketplace, such as Anthropic's plugin directory. The plugin is installed for the user, not
+   only for this project, so uninstalling it also takes it away from every other project that uses
+   SpecSheriff on this machine.

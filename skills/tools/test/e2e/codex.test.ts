@@ -93,7 +93,10 @@ test("@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, for Codex with --agen
 test("@spec s-jn3rauw6a8zeefn spec-remove runs sheriff remove and then offers to remove its own plugin from the machine", () => {
   const claude = read(`${PLUGIN}/skills/spec-remove/SKILL.md`);
   assert.match(claude, /Run `sheriff remove`/);
-  assert.match(claude, /claude plugin uninstall specsheriff@specsheriff-marketplace/);
+  // The plugin for Claude Code may come from a marketplace other than its own, such as Anthropic's plugin directory.
+  // So the skill takes the plugin's id from the list of plugins that Claude Code shows.
+  assert.match(claude, /claude plugin uninstall <id>/);
+  assert.match(claude, /the id that `claude plugin list` shows for the plugin\s+`specsheriff`/);
   const codex = read(`${CODEX_PLUGIN}/skills/spec-remove/SKILL.md`);
   assert.match(codex, /Run `sheriff remove`/);
   assert.match(codex, /codex plugin remove specsheriff@specsheriff-marketplace/);
