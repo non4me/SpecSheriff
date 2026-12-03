@@ -573,7 +573,8 @@ export async function review(root: string, text: string, { run, notice }: { run?
   const { runner, minutes } = config.review;
   const { values, defaulted } = runnerSettings(root, runner);
   const result = (run ?? RUN[runner])(input, { minutes, values });
-  if (defaulted.length) notice?.(defaultsNotice(runner, defaulted));
+  // If the runner's program is missing, the review did not run and used no default settings, so no notice about them is given.
+  if (defaulted.length && result.status !== "missing") notice?.(defaultsNotice(runner, defaulted));
   if (result.status !== "ok") {
     const why = { missing: "no reviewer to run", timeout: "the review did not end within", failed: "the reviewer failed:" }[result.status];
     return [{ where, message: `${why} ${result.detail}` }];

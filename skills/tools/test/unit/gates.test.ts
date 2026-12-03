@@ -433,6 +433,16 @@ test("@spec s-tnz9zgqx8c629a7 runs the reviewer with the settings it has read, a
   assert.deepEqual(notices, []);
 });
 
+test("@spec s-tnz9zgqx8c629a7 names no setting whose default it would have used where the runner's program is missing, since no review ran", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  const notices: string[] = [];
+  const run: Runner = () => ({ status: "missing", detail: "the Claude Code CLI, claude, is not installed" });
+  const findings = await withUserConfig({}, () => review(root, `Accounts (${sid("open")})\n`, { run, notice: (m) => notices.push(m) }));
+  assert.match(findings[0]!.message, /no reviewer to run/);
+  assert.deepEqual(notices, []);
+});
+
 /** A node of the technical appendix that implements `implemented`, added to a file of its own and approved, uncommitted. */
 function withAppendix(root: string, name = "opening", implemented = sid("open")): void {
   put(root, `specs/tech/${name}.json`, JSON.stringify(file("tech", name, node(`${name} section`, { kind: "section", text: "How it is built.", children: [

@@ -9298,6 +9298,7 @@
               ],
               "meta": {
                 "tests": [
+                  "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 names no setting whose default it would have used where the runner's program is missing, since no review ran",
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 passes no flag for an empty setting, leaving its value to the runner's CLI",
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 reads each runner's settings from the user's git configuration, counting an empty setting as confirmed, and uses the default of each setting that the configuration lacks",
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 runs the reviewer with the settings it has read, and in every review that ran with a default names each setting whose default it used and how the user confirms that setting"
