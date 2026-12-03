@@ -26,6 +26,10 @@ In a session, `/plugin` installs the plugin in the same way. When the plugin is 
 mirror, git must already be able to read the repository with a credential that git itself stores. The background
 updates read the repository with that credential too, and not with a token set in an environment variable.
 
+Claude Code identifies a plugin by its name and the marketplace it was installed from. If you installed SpecSheriff
+from another marketplace, `claude plugin list` shows the id that Claude Code gives it. Use that id in place of
+`specsheriff@specsheriff-marketplace` in the commands of this guide.
+
 ## Example prompts
 
 Ask the agent in your own words. For example:
