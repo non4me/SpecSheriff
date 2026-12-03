@@ -71,6 +71,11 @@ instructions, skills or hooks of yours reach the reviewer, its tools are turned 
 If Codex refreshes that copy during the run, `sheriff review` overwrites your own credentials with it, so that
 you stay signed in to Codex. If your credentials have changed in the meantime, it leaves them as they are.
 
+The reviewer is given what the guide to the plugin for Claude Code lists under [What it
+sends](../claude-code/README.md#what-it-sends). Codex sends all of this to OpenAI, under the account that you
+are signed in to with those credentials and at your expense. The reviewer's Codex home holds none of your
+settings, so a model provider that you have set up in them is not used for the review.
+
 The skills work in your session, with the model and the reasoning effort you choose there. The
 reviewer runs outside it, at your expense, with the settings in your global git configuration:
 

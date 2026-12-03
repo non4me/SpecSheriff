@@ -93,8 +93,8 @@ claude plugin install specsheriff@specsheriff-marketplace --config claudeModel=o
 ```
 
 or later in a session with `/plugin configure specsheriff@specsheriff-marketplace`. When a session
-starts, the plugin writes what you gave into your global git configuration, where the git hooks read it,
-and writes it again when you change an option in `/config`. Where you gave none, the first session in a
+starts, the plugin writes what you gave into your global git configuration, where the git hooks read it.
+An option that you change in `/config` is written to that configuration when the next session starts. Where you gave none, the first session in a
 project that adopts the method asks you once, through the agent.
 A setting you have not confirmed falls back to its default, and every review that runs with such a setting
 names the setting and says how to confirm it.
@@ -371,15 +371,23 @@ commit changes to Claude, through Claude Code and under your account.
 - **The git hooks.** In a repository set up with `spec-init`, on every commit and every push, git runs the hooks
   that `sheriff init` writes into `.githooks/`. Each hook runs the project's own tools from `.githooks/<hook>.d/`.
   `pre-commit` and `commit-msg` also run the checks of SpecSheriff, and `commit-msg` runs the reviewer. `pre-push` also runs the
-  project's tests, with the command that you gave `spec-init`, if the project's own guidelines say that the tests
-  run before a push.
+  project's tests, with the command that you gave `spec-init`. It runs them only after an owner has approved both the
+  specification and the rule "When the tests run" of the project's own guidelines.
 - **The viewer of the specification.** It is a web server that listens only on `127.0.0.1`, so only your own
   machine can reach it. It runs only when you or the agent start it, or in every session where
   `sheriff.config.json` sets `"viewerAutostart": true`.
 - **The skills.** They have the agent run `sheriff` and `git` in your session. Claude Code asks your permission
   for each such command unless your settings allow it.
 
-Besides what `spec-init` writes into the repository, the plugin writes only the following:
+Besides what `spec-init` writes into the repository, the plugin writes the following:
+- the files of the specification and the files generated from it. After each edit or shell command in a
+  repository set up with `spec-init`, the agent's hooks run `sheriff reindex`, which rewrites the files of the
+  specification into their canonical form. They also run `sheriff types` and, where the project has chosen the Views
+  extension, `sheriff markdown` and `sheriff map`. Each of these three commands rewrites the files that it
+  generates.
+- files in the repository's git directory. The agent's hooks record, in `.git/sheriff-noted.json` and
+  `.git/sheriff-snapshot.json`, the state of the files that they last checked. The viewer keeps its records in
+  `.git/specsheriff/viewer/`.
 - a copy of its SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
   find them;
 - keys under `specsheriff.` in your global git configuration, which hold the path to that copy and the reviewer's
@@ -391,10 +399,17 @@ Besides what `spec-init` writes into the repository, the plugin writes only the 
 On each commit that gives the reviewer something to judge, as [What the checks refuse](#what-the-checks-refuse)
 describes, `sheriff review` runs your `claude` command, the CLI of Claude Code. It runs Claude Code with no tools,
 no MCP servers, none of your settings files and no saved session, and gives it only the following:
+- the reviewer's instructions, which are the same for every commit;
 - the commit message;
 - the wording of each rule that the message or the changed code names;
-- the code and the comments that the commit adds or changes;
-- the commit's whole change, except the files generated from the specification.
+- the code and the comments that the commit adds or changes, with the code that each such comment describes;
+- for each rule whose implementation, as the commit message states, needs no change: the rule's wording before
+  and after the commit, and the code and the tests bound to the rule. That code may include code that the commit
+  does not change;
+- for each node of the technical appendix that the commit approves: its wording, and the rules of the base
+  specification that bear on it;
+- the commit's full diff, without the files generated from the specification, together with the names of the
+  generated files that the commit changes.
 
 Claude Code sends all of this to Anthropic, under your account and at your expense. Where Claude Code is set up
 to use a provider of the model other than Anthropic, such as Amazon Bedrock or Google Vertex AI, it sends this to
