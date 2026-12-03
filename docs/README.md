@@ -53,6 +53,7 @@ Each principle is stated in full in [the principles document](principles.md):
 
 - [What SpecSheriff is for](principles.md#what-specsheriff-is-for): whatever a principle requires, a
   script checks or a skill carries out, so that nobody has to remember it.
+- [The specification is the single source of truth](principles.md#the-specification-is-the-single-source-of-truth).
 - [Three documents, changing at three rates](principles.md#three-documents-changing-at-three-rates):
   the guidelines, the base specification and the technical appendix.
 - [The specification first, in one direction](principles.md#the-specification-first-in-one-direction):

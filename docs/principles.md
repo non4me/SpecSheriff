@@ -10,6 +10,11 @@ SpecSheriff offers the skills and the scripts that guarantee that work follows t
 spec-anchored development. They also make working this way as easy as it can be: whatever a principle
 below requires, a script checks or a skill carries out, so that nobody has to remember it.
 
+## The specification is the single source of truth
+
+Only the specification determines what the system must do. The code, the tests and the documentation of the
+project follow it. Where they differ from the specification, the error lies in them, not in the specification.
+
 ## Three documents, changing at three rates
 
 The specification of a project that uses SpecSheriff consists of three documents. The guidelines say how

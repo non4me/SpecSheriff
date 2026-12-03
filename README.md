@@ -24,7 +24,7 @@ An independent reviewer refuses a commit whose code does something that the rule
 
 ## The principles
 
-- The specification is the single source of truth.
+- [The specification is the single source of truth](docs/principles.md#the-specification-is-the-single-source-of-truth).
 - [Three main documents, each changing at its own rate](docs/principles.md#three-documents-changing-at-three-rates):
   - The guidelines are instructions for the agent. They describe the SpecSheriff method and change only occasionally, when
     updates to SpecSheriff are released.
