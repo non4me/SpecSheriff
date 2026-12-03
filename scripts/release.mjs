@@ -56,13 +56,13 @@ if (dryRun) {
   console.log(`${named}\n\n${changelogEntry}`);
   process.exit(0);
 }
-// A major version needs the owner's agreement to the text of its changelog entry, so the release stops and leaves the
-// generated entry as a draft.
+// The generated entry lists the first line of each commit. A major version's entry has to say what changed and what it
+// means for a project. So the release stops and leaves the generated entry as a draft for the agent to rewrite.
 if (raised.project === "major" && !notes) {
   const draft = join(resolve(git("rev-parse", "--git-dir")), "specsheriff", `release-notes-${versions.project}.md`);
   mkdirSync(dirname(draft), { recursive: true });
   writeFileSync(draft, generated);
-  console.log(`${named}\nThe changelog's entry for a major version is agreed with the owner first. The generated entry is in ${draft}; once the owner agrees to its text, run the release again with --notes <file>.`);
+  console.log(`${named}\nThe changelog's entry for a major version is rewritten before the release. The generated entry is in ${draft}. Rewrite it, then run the release again with --notes <file>.`);
   process.exit(0);
 }
 if (git("tag", "--list", `v${versions.project}`)) throw new Error(`v${versions.project} is already released`);

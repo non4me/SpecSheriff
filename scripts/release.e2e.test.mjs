@@ -341,7 +341,7 @@ test("notes with the version's heading are the entry, ending with one newline", 
   const dir = repository(t);
   write(dir, "docs/README.md", "The docs, longer.\n");
   commitAll(dir, "Docs: a paragraph added");
-  const r = run(dir, "--dry-run", "--major", "--notes", notesFile(t, "## [1.0.0] - 2026-12-02\n\nThe entry agreed with the owner."));
+  const r = run(dir, "--dry-run", "--major", "--notes", notesFile(t, "## [1.0.0] - 2026-12-02\n\nThe rewritten entry."));
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(r.stdout.endsWith("## [1.0.0] - 2026-12-02\n\nThe entry agreed with the owner.\n\n"));
+  assert.ok(r.stdout.endsWith("## [1.0.0] - 2026-12-02\n\nThe rewritten entry.\n\n"));
 });
