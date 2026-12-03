@@ -7,6 +7,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { brotliCompressSync, constants } from "node:zlib";
 
 const require = createRequire(import.meta.url);
 const guidelines = new URL("../guidelines/", import.meta.url);
@@ -24,8 +25,13 @@ for (const name of ["node.schema.json", "section-file.schema.json", "archive-fil
 rmSync(new URL("_schema/extensions/", guidelines), { recursive: true, force: true });
 cpSync(new URL("../../../specs/_schema/extensions/", import.meta.url), new URL("_schema/extensions/", guidelines), { recursive: true });
 
+// Each grammar is stored compressed with Brotli, because the official plugin directory run by Anthropic rejects a plugin that holds a file of 5 MiB or more.
+// The SQL grammar is 12.75 MiB uncompressed and 0.49 MiB compressed.
 const grammars = new URL("../grammars/", import.meta.url);
+rmSync(grammars, { recursive: true, force: true });
 mkdirSync(grammars, { recursive: true });
+const compress = (from, name) =>
+  writeFileSync(new URL(`${name}.br`, grammars), brotliCompressSync(readFileSync(from), { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }));
 for (const wasm of [
   "tree-sitter-typescript/tree-sitter-typescript.wasm",
   "tree-sitter-typescript/tree-sitter-tsx.wasm",
@@ -33,11 +39,11 @@ for (const wasm of [
   "tree-sitter-python/tree-sitter-python.wasm",
   "tree-sitter-json/tree-sitter-json.wasm",
 ]) {
-  cpSync(require.resolve(wasm), new URL(basename(wasm), grammars));
+  compress(require.resolve(wasm), basename(wasm));
 }
 // The grammars whose npm packages cannot be installed alongside the others are kept in the repository (vendor/grammars/README.md).
 const vendored = new URL("../vendor/grammars/", import.meta.url);
-for (const wasm of readdirSync(vendored).filter((n) => n.endsWith(".wasm"))) cpSync(new URL(wasm, vendored), new URL(wasm, grammars));
+for (const wasm of readdirSync(vendored).filter((n) => n.endsWith(".wasm"))) compress(new URL(wasm, vendored), wasm);
 
 /** The directory a package is installed in, found as Node finds it, since a package's exports may hide its own files. */
 function installedAt(name) {

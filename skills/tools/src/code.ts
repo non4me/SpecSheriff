@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { extname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { brotliDecompressSync } from "node:zlib";
 import { Language, Parser, type Node } from "web-tree-sitter";
 
 /** A description of a language: what counts as a symbol, an import and a test in it. */
@@ -126,7 +126,8 @@ let ready: Promise<void> | null = null;
 const languages = new Map<string, Promise<Language>>();
 
 function language(grammar: string): Promise<Language> {
-  if (!languages.has(grammar)) languages.set(grammar, Language.load(fileURLToPath(new URL(`../grammars/${grammar}`, import.meta.url))));
+  // The build stores each grammar compressed with Brotli (scripts/copy-assets.mjs).
+  if (!languages.has(grammar)) languages.set(grammar, Language.load(brotliDecompressSync(readFileSync(new URL(`../grammars/${grammar}.br`, import.meta.url)))));
   return languages.get(grammar)!;
 }
 
