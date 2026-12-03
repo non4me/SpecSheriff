@@ -1,5 +1,5 @@
-// The limits that the official plugin directory run by Anthropic sets on the files in a plugin. The tests check the
-// plugin for Claude Code against them, as the build (`npm run build -w specsheriff-tools`) lays out the plugin.
+// This file tests the limits that the official plugin directory run by Anthropic sets on the files in a plugin. It
+// checks the plugin for Claude Code in the form in which the build (`npm run build -w specsheriff-tools`) lays it out.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, statSync } from "node:fs";

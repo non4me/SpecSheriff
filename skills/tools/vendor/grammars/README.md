@@ -2,8 +2,8 @@
 
 The SpecSheriff tools compare the syntax trees of two versions of a file that is bound as a whole (§s-u6mj5yv8ngnz79v).
 They parse a file in YAML, CSS, SQL or Bash with a grammar kept here as a WebAssembly file. `scripts/copy-assets.mjs`
-compresses these files with Brotli and writes them to `grammars/`, alongside the grammars that npm installs, and it
-compresses those in the same way.
+compresses these files with Brotli and writes them to the package's `grammars/`. It compresses the grammars that npm
+installs in the same way and writes them there too.
 
 These grammars are kept here because npm cannot install them alongside the other grammars. Their npm packages compile native code
 when they are installed. The npm package of the YAML grammar also declares a version of `tree-sitter` that conflicts

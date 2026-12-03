@@ -13,7 +13,7 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   adds the text it replaces there first, as `<kind>-<the release that first wrote it>`: `githook-…`,
   `claude-<key>-…` for a declaration, `codex-<event>-…` for an entry of `.codex/hooks.json`.
   `npm run build -w specsheriff-tools` compiles them into `dist/`, copies the SpecSheriff guidelines and
-  their schema into `guidelines/` and the grammars, compressed with Brotli, into `grammars/`, then lays all of it out in each
+  their schema into `guidelines/`, compresses the grammars with Brotli into `grammars/`, then lays all of it out in each
   plugin as `tools/`, with the packages the tools need at runtime, `release`, the version and the time
   of the build, and `agent`, naming the plugin's agent. `npm install` at the root runs the build.
 - `skills/claude-code/` — the plugin for Claude Code: its manifest, the skills, `hooks/hooks.json` and
