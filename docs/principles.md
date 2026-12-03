@@ -13,7 +13,7 @@ below requires, a script checks or a skill carries out, so that nobody has to re
 ## The specification is the single source of truth
 
 Only the specification determines what the system must do. The code, the tests and the documentation of the
-project follow it. Where they differ from the specification, the error lies in them, not in the specification.
+project conform to the specification. Where they differ from it, the error lies in them, not in the specification.
 
 ## Three documents, changing at three rates
 
