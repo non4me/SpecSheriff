@@ -17,6 +17,9 @@ that this function leaves undone:
   API key out of the agent's container;
 - in the with-plugin arm, it puts claude-wrapper.sh in place of claude, so that SpecSheriff's commit reviewer, which a
   git hook starts, gets the agent's token, which Claude Code keeps out of the shells it starts;
+- it gives the judge each of the agent's file writes in full, as long as all the evidence given to the judge fits in
+  its total character limit. SkillEvaluator truncates each file write to 1,800 characters, and does not count a command
+  that uses Node.js to write a file as a file write at all;
 - it works around three bugs in SkillEvaluator on Windows: its refusal to copy a hard-linked file, the CRLF line
   endings of the shell scripts that SkillEvaluator generates, and its failure to delete git's read-only object files.
 
@@ -58,6 +61,18 @@ AGENT = "claude-code"
 AGENT_MODEL = "claude-opus-5-5"
 JUDGE_MODEL = "claude-opus-5-5"
 BEHAVIOR_BUDGET = 80000
+# The changes to the part of SkillEvaluator 1.0.1's code that builds the evidence given to the judge. Each pair below
+# consists of a line of that code and the new line that SkillEvaluator's verifier gets instead:
+# - SkillEvaluator truncates each of the agent's file writes to 1,800 characters. With the new line, a file write is
+#   limited only by BEHAVIOR_BUDGET, the total character limit for the evidence given to the judge.
+# - With the new line, a shell command that uses Node.js to write a file counts as a file write.
+EVIDENCE_CHANGES = (
+    ("body_limit = 10**9 if full else 1800", f"body_limit = 10**9 if full else {BEHAVIOR_BUDGET}"),
+    (
+        '_BEHAVIOR_WRITE_COMMAND_MARKERS = ("tee ", "apply_patch")',
+        '_BEHAVIOR_WRITE_COMMAND_MARKERS = ("tee ", "apply_patch", "writefilesync(", "writefile(")',
+    ),
+)
 WORKDIR = "/project"
 # Every process in the container inherits the container's environment, and Claude Code prefers an API key to the
 # subscription token. The variables listed below are therefore kept out of that environment. Harbor passes the token
@@ -109,7 +124,10 @@ def check_environment() -> None:
 
 
 def patch_skillevaluator(temp: Path) -> None:
-    """Run the agent on the subscription token, and stage the hook census script from a copy that is not a hard link."""
+    """Patch SkillEvaluator for this run:
+    - run the agent with the subscription token;
+    - give the judge each of the agent's file writes in full;
+    - give SkillEvaluator a copy of its hook census script that is not a hard link."""
     agent_credentials = runner._agent_credentials
     env_block = adapter._runtime_env_toml_block
 
@@ -121,6 +139,24 @@ def patch_skillevaluator(temp: Path) -> None:
 
     runner._agent_credentials = credentials
     adapter._runtime_env_toml_block = lambda env: env_block({k: v for k, v in (env or {}).items() if k not in NOT_IN_CONTAINER})
+    # SkillEvaluator does not recognise a command that uses Node.js to write a file as a file write. It shows the judge
+    # such a command only as a tool call truncated to 200 characters. It truncates each file write that it does
+    # recognise to 1,800 characters, regardless of BEHAVIOR_BUDGET. In the test cases, the agent often uses one long
+    # `node -e` command to write the rules that it adds to the specification. Without the changes in EVIDENCE_CHANGES,
+    # the judge sees only the start of that command. As a result, the judge leaves the assertions about the rules'
+    # wording unchecked, and an unchecked assertion counts as unmet. The judge runs in SkillEvaluator's verifier, so
+    # the verifier gets a copy of the code that builds the evidence given to the judge, with those changes made. The
+    # files of SkillEvaluator itself stay as they are.
+    helpers = next(path for path in adapter._VERIFIER_FILES if path.name == "atif_helpers.py")
+    source = helpers.read_text(encoding="utf-8")
+    for line, changed in EVIDENCE_CHANGES:
+        if source.count(line) != 1:
+            fail(f"{helpers} no longer contains the line: {line}")
+        source = source.replace(line, changed)
+    copy = temp / "verifier" / helpers.name
+    copy.parent.mkdir()
+    copy.write_text(source, encoding="utf-8")
+    adapter._VERIFIER_FILES = tuple(copy if path == helpers else path for path in adapter._VERIFIER_FILES)
     # uv installs packages as hard links to its cache, and SkillEvaluator refuses to copy a hard-linked file.
     census = temp / "hook_census.sh"
     shutil.copyfile(native_staging.HOOK_CENSUS_TEMPLATE, census)
