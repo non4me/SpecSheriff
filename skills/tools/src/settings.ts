@@ -63,7 +63,7 @@ export function settingsText(root: string): string {
 }
 
 /** Appends an entry to the end of its list in `sheriff.config.json` (s-d3nkw9b6mn98vuw). */
-function append(root: string, key: "approvalStatus" | "strict" | "extensions", entry: Record<string, unknown>): void {
+export function append(root: string, key: "approvalStatus" | "strict" | "extensions", entry: Record<string, unknown>): void {
   const path = join(root, FILE);
   const settings = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
   settings[key] = [...(Array.isArray(settings[key]) ? (settings[key] as unknown[]) : []), entry];

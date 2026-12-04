@@ -1,10 +1,12 @@
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { isUnionLine } from "./approvals.ts";
+import { loadConfig } from "./config.ts";
 import { git } from "./diff.ts";
-import { testsRunRule } from "./model.ts";
+import { specificationOwners, testsRunRule } from "./model.ts";
 import { newSid } from "./reindex.ts";
-import { canonical } from "./spec-files.ts";
+import { append } from "./settings.ts";
+import { canonical, loadSpecification } from "./spec-files.ts";
 
 /** The agents a repository is set up for: Claude Code and Codex CLI. */
 export const AGENTS = ["claude", "codex"] as const;
@@ -182,7 +184,28 @@ export function init(root: string, agent: string = "claude"): InitReport {
       write("specs/_guidelines/project.json", canonical(project));
     }
   }
+  chooseViews(root, report);
   return report;
+}
+
+/**
+ * Records the choice of the Views extension, the only extension chosen by default, on behalf of the person whose email
+ * address is set in git's configuration (s-7unxytshhc4md54). It does so only where all of the following are true:
+ * - the SpecSheriff tools accept `sheriff.config.json` as valid;
+ * - `sheriff.config.json` contains no entry for that extension yet;
+ * - `project.json` lists that email address among the owners of the specification.
+ */
+function chooseViews(root: string, report: InitReport): void {
+  const me = git(root, "config", "user.email").out.trim();
+  if (!me) return;
+  try {
+    if (loadConfig(root).extensions.some((e) => e.name === "views")) return;
+    if (!specificationOwners(loadSpecification(root)).includes(me)) return;
+  } catch {
+    return;
+  }
+  append(root, "extensions", { name: "views", chosen: true, by: me });
+  report.notes.push(`the Views extension has been chosen on behalf of ${me}: run sheriff view to see the specification in the viewer, or sheriff settings extension views off to withdraw the choice`);
 }
 
 /** The marketplace and the plugin added to `.claude/settings.json` beside every other key; one an earlier release declared is replaced. */

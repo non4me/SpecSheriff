@@ -14,9 +14,17 @@ import { current, PLUGIN, pluginHook, plugins } from "../plugin.ts";
 const machine = plugins();
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", env: current(machine.env) });
 
-/** A project set up by sheriff init, on a machine where a session of Claude Code has started. */
+/**
+ * A project that sheriff init has set up, on a machine where a Claude Code session has started. The project is marked as the
+ * repository where the SpecSheriff guidelines are written, and its copy of the guidelines contains no Views extension. The
+ * checks refuse a chosen extension that the guidelines lack. So, before sheriff init runs, the project's settings get an entry
+ * stating that the Views extension is not chosen, and sheriff init does not choose it.
+ */
 function hooked(): string {
   const root = codeProject();
+  const settings = join(root, "sheriff.config.json");
+  const withdrawn = { ...JSON.parse(readFileSync(settings, "utf8")), extensions: [{ name: "views", chosen: false, by: OWNER }] };
+  writeFileSync(settings, JSON.stringify(withdrawn, null, 2) + "\n");
   spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, "init"], { cwd: root, encoding: "utf8" });
   pluginHook("session-start.sh", machine, root);
   writeFileSync(join(root, ".gitignore"), "md-version/\nspecs/_map/\n");
@@ -94,7 +102,7 @@ test("@spec s-npnmwyt6s3gypwe a commit changing no code passes the hooks, and th
   put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: 1, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
   const path = join(root, "sheriff.config.json");
   const settings = JSON.parse(readFileSync(path, "utf8"));
-  settings.extensions = [{ name: "views", chosen: true, by: "owner@example.org" }];
+  settings.extensions = [...settings.extensions, { name: "views", chosen: true, by: "owner@example.org" }];
   writeFileSync(path, JSON.stringify(settings, null, 2) + "\n");
   put(root, "README.md", `Reworded again; see §${sid("open")}.\n`);
   git(root, "add", "-A");
@@ -129,7 +137,7 @@ test("@spec s-npnmwyt6s3gypwe a commit proceeds where the Views extension is cho
   put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: 1, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
   const path = join(root, "sheriff.config.json");
   const settings = JSON.parse(readFileSync(path, "utf8"));
-  settings.extensions = [{ name: "views", chosen: true, by: "owner@example.org" }];
+  settings.extensions = [...settings.extensions, { name: "views", chosen: true, by: "owner@example.org" }];
   writeFileSync(path, JSON.stringify(settings, null, 2) + "\n");
   git(root, "add", "-A");
   commit(root, "Hooks in");
@@ -486,7 +494,7 @@ test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit reports a failure o
   put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: 1, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
   const path = join(root, "sheriff.config.json");
   const settings = JSON.parse(readFileSync(path, "utf8"));
-  settings.extensions = [{ name: "views", chosen: true, by: "owner@example.org" }];
+  settings.extensions = [...settings.extensions, { name: "views", chosen: true, by: "owner@example.org" }];
   writeFileSync(path, JSON.stringify(settings, null, 2) + "\n");
   git(root, "add", "-A");
   commit(root, "Views chosen");

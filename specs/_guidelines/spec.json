@@ -1893,10 +1893,11 @@
                   "title": "Configuring extensions",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "4cd6dadbaa90872945d67a37c08dca323693c88c897a0f8b1cd7e62da0d6961b",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "cc03f48c7c39120df9b0354a7a8f1e152d1453ffc70d10f5371f52112e4c4c70",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "updatedAt": "2026-12-04T18:47:35Z"
                   },
-                  "text": "An owner of the specification chooses which extensions of the guidelines (§s-mbmnsnxenmavu3z) the project uses. The owner does so personally, using a utility from the SpecSheriff plugin, or through an agent working for that owner. The choice is recorded in the repository's configuration. An agent changes the choice only when that owner asks it to.",
+                  "text": "An owner of the specification chooses which extensions of the guidelines (§s-mbmnsnxenmavu3z) the project uses. The owner does so personally, using a utility from the SpecSheriff plugin, or through an agent working for that owner. The choice is recorded in the repository's configuration. An agent changes the choice only when that owner asks it to.\n\nWhere an owner of the specification sets a repository up (§s-57g82ucqz3g834p), the procedure that sets it up records, on behalf of that owner, the choice of each extension that the appendix of the tools (§s-a4rbry4hsu34hy8) names as chosen by default. It records the choice of an extension only where the entry recording that choice would be the first entry in the repository's configuration that names that extension. It tells that owner how to withdraw each choice that it records.",
                   "refs": [
                     {
                       "type": "cites",
@@ -1905,6 +1906,14 @@
                     {
                       "type": "cites",
                       "to": "s-qzthyh7yqvfhsa2"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-57g82ucqz3g834p"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-a4rbry4hsu34hy8"
                     },
                     {
                       "type": "cites",
@@ -2003,6 +2012,10 @@
                       "from": "s-n4ny597qdv9c9bu"
                     },
                     {
+                      "type": "implements",
+                      "from": "s-7unxytshhc4md54"
+                    },
+                    {
                       "type": "cites",
                       "from": "s-rpv4fkdqqguptqd"
                     },
@@ -2049,8 +2062,19 @@
                   ],
                   "reason": "Choosing an extension changes the rules that bind everyone working on the project. Therefore the choice is made by those accountable for the specification, just as approving the specification is (§s-qzthyh7yqvfhsa2). Because the choice is recorded in the repository, it is the same in every clone.",
                   "examples": [
-                    "An owner opens the utility, sees every extension that the installed plugin delivers, and marks one of them as chosen. Later the owner asks the agent in the chat to enable another one, and the agent does so on the owner's behalf. The most likely mistake is an agent that enables an extension that it takes to be needed for the work at hand, although the owner did not ask for it."
-                  ]
+                    "An owner opens the utility, sees every extension that the installed plugin delivers, and marks one of them as chosen. Later the owner asks the agent in the chat to choose another one, and the agent does so on the owner's behalf. The most likely mistake is for an agent to choose an extension that it takes to be needed for the work at hand, although the owner did not ask for it.",
+                    "An owner asks the agent to set a repository up, and the procedure that sets it up records, on that owner's behalf, the choices made by default. The owner withdraws one of them and later asks the agent to set the repository up again. The most likely mistake is for the procedure to record that choice again, undoing the owner's withdrawal."
+                  ],
+                  "meta": {
+                    "decisions": [
+                      {
+                        "date": "2026-12-04",
+                        "problem": "A new project could not start with an extension of the guidelines already chosen. An owner who had just set a repository up first had to learn that an extension existed, and then to choose it.",
+                        "ruling": "The owner ruled that the procedure that sets a repository up records, on behalf of the owner who sets the repository up, the choice of each extension that the appendix of the tools names as chosen by default, and tells that owner how to withdraw each choice.",
+                        "type": "textual"
+                      }
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.7.6",
@@ -2164,6 +2188,10 @@
                 {
                   "type": "cites",
                   "from": "s-rj7yxrktxywvxzj"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-9ttvcwpqkehm58g"
                 },
                 {
                   "type": "cites",
@@ -8630,6 +8658,10 @@
                 {
                   "type": "cites",
                   "to": "s-hheus6f395ynqvc"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-9ttvcwpqkehm58g"
                 },
                 {
                   "type": "implements",

@@ -11,6 +11,9 @@ const CLI = fileURLToPath(new URL("../../src/cli.ts", import.meta.url));
 const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: "utf8" });
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
 const settingsOf = (root: string) => JSON.parse(readFileSync(join(root, ".claude", "settings.json"), "utf8"));
+const configOf = (root: string) => JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+/** The entry that sheriff init writes to record the choice of the Views extension on behalf of the owner whose email address fresh() sets in git's configuration. */
+const VIEWS = { name: "views", chosen: true, by: "owner@example.org" };
 
 const MARKETPLACE = { source: { source: "github", repo: "non4me/SpecSheriff", ref: "release" }, autoUpdate: true };
 
@@ -37,11 +40,74 @@ test("@spec s-7unxytshhc4md54 sheriff init writes the git hooks and turns them o
     extraKnownMarketplaces: { "specsheriff-marketplace": MARKETPLACE },
     enabledPlugins: { "specsheriff@specsheriff-marketplace": true },
   });
+  assert.deepEqual(configOf(root), { code: [], tests: [], extensions: [VIEWS] });
   const validate = sheriff(root, "validate");
   assert.equal(validate.status, 0, validate.stdout);
 });
 
-const modes = (root: string) => git(root, "ls-files", "-s", "--", ".githooks").stdout.trim().split("\n").map((l) => `${l.split(/\s+/)[0]} ${l.split("\t")[1]}`);
+test("@spec s-7unxytshhc4md54 sheriff init, where it records the choice of the Views extension, says so and names sheriff view and the command that withdraws the choice", () => {
+  const run = sheriff(fresh(), "init");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /the Views extension has been chosen on behalf of owner@example\.org/);
+  assert.match(run.stdout, /run sheriff view to see the specification in the viewer/);
+  assert.match(run.stdout, /sheriff settings extension views off to withdraw the choice/);
+});
+
+test("@spec s-7unxytshhc4md54 sheriff init records the choice of the Views extension at the end of the list of extensions in a sheriff.config.json that the SpecSheriff tools accept and that names no Views extension, keeping every other key", () => {
+  const root = fresh();
+  const held = { code: ["src/**"], tests: [], testCommand: "npm test", extensions: [{ name: "domains", chosen: false, by: "owner@example.org" }] };
+  writeFileSync(join(root, "sheriff.config.json"), JSON.stringify(held) + "\n");
+  const run = sheriff(root, "init");
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(configOf(root), { ...held, extensions: [...held.extensions, VIEWS] });
+  assert.match(run.stdout, /sheriff settings extension views off/);
+});
+
+test("@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extension where sheriff.config.json already names that extension, a withdrawal included", () => {
+  const root = fresh();
+  const held = JSON.stringify({ code: [], tests: [], extensions: [{ name: "views", chosen: false, by: "owner@example.org" }] }, null, 2) + "\n";
+  writeFileSync(join(root, "sheriff.config.json"), held);
+  const run = sheriff(root, "init");
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(readFileSync(join(root, "sheriff.config.json"), "utf8"), held);
+  assert.doesNotMatch(run.stdout, /Views extension/);
+});
+
+test("@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extension in a sheriff.config.json that the SpecSheriff tools reject", () => {
+  for (const held of ['{ "code": [], "tests": [], "colour": 1 }\n', '{ "code": [],\n']) {
+    const root = fresh();
+    writeFileSync(join(root, "sheriff.config.json"), held);
+    const run = sheriff(root, "init");
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(readFileSync(join(root, "sheriff.config.json"), "utf8"), held);
+    assert.doesNotMatch(run.stdout, /Views extension/);
+  }
+});
+
+test("@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extension where project.json names another owner, or where git's configuration sets no email address", () => {
+  const other = fresh();
+  git(other, "config", "user.email", "someone@example.org");
+  sheriff(other, "init");
+  writeFileSync(join(other, "sheriff.config.json"), '{ "code": [], "tests": [] }\n');
+  git(other, "config", "user.email", "owner@example.org");
+  const again = sheriff(other, "init");
+  assert.equal(again.status, 0, again.stderr);
+  assert.deepEqual(configOf(other), { code: [], tests: [] });
+  assert.doesNotMatch(again.stdout, /Views extension/);
+
+  const home = mkdtempSync(join(tmpdir(), "sheriff-init-home-"));
+  writeFileSync(join(home, "gitconfig"), "");
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: join(home, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1" };
+  const nameless = mkdtempSync(join(tmpdir(), "sheriff-init-"));
+  spawnSync("git", ["init", "-q"], { cwd: nameless, env });
+  const run = spawnSync(process.execPath, [CLI, "init"], { cwd: nameless, env, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /git names no email/);
+  assert.deepEqual(configOf(nameless), { code: [], tests: [] });
+  assert.doesNotMatch(run.stdout, /Views extension/);
+});
+
+const modes =(root: string) => git(root, "ls-files", "-s", "--", ".githooks").stdout.trim().split("\n").map((l) => `${l.split(/\s+/)[0]} ${l.split("\t")[1]}`);
 
 test("@spec s-7unxytshhc4md54 sheriff init stages each hook it holds with the executable mode, naming each, where files keep no such bit, and stages nothing else", () => {
   const root = fresh();
@@ -107,6 +173,7 @@ test("@spec s-7unxytshhc4md54 sheriff init --agent codex writes the agent's hook
     assert.ok(existsSync(join(root, path)), path);
   }
   assert.ok(!existsSync(join(root, ".claude")));
+  assert.deepEqual(configOf(root).extensions, [VIEWS]);
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
 });
 
