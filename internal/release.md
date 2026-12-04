@@ -87,8 +87,8 @@ run release -- --dry-run`:
 - `--dry-run` prints the versions and the changelog entry that the release would write, and changes nothing.
 - `--major` gives every version a major version bump. It is used only when the owner decides that a change to the
   guidelines is incompatible with the previous release.
-- `--notes <file>` names a file that contains the changelog entry for a major version, as the agent rewrote it from the
-  generated entry. It is accepted only together with `--major`.
+- `--notes <file>` names a file that contains the changelog entry for a major version, as rewritten by the agent from
+  the generated entry. It is accepted only together with `--major`.
 
 ### The parts and their versions
 
@@ -200,10 +200,10 @@ make `sheriff citations` refuse every later commit.
 ### A major version
 
 A major version is released only with a changelog entry that the agent has rewritten. The generated entry lists the
-first line of each commit. A reader of a major version's entry needs to learn what changed and what it means for their
-project. `npm run release -- --major` without `--notes` writes the generated entry to
-`.git/specsheriff/release-notes-<version>.md`, prints that path and stops before it changes anything. The agent rewrites
-the entry, then runs `npm run release -- --major --notes <file>`, and the file's text becomes the entry. The file opens with the entry's heading, `## [<version>] - <date>`, and `npm run release` stops if the heading
+first line of each commit's message. A major version's entry must tell its reader what changed and what it means for the
+reader's project. `npm run release -- --major` without `--notes` writes the generated entry to
+`.git/specsheriff/release-notes-<version>.md`, prints that path and stops before it changes any file in the working tree or makes any commit. The agent rewrites
+the entry, then runs `npm run release -- --major --notes <file>`, and the file's text becomes the release's changelog entry. The file opens with the entry's heading, `## [<version>] - <date>`, and `npm run release` stops if the heading
 names a version other than the one that it computed.
 
 ### An interrupted release

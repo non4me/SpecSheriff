@@ -56,8 +56,9 @@ if (dryRun) {
   console.log(`${named}\n\n${changelogEntry}`);
   process.exit(0);
 }
-// The generated entry lists the first line of each commit. A major version's entry has to say what changed and what it
-// means for a project. So the release stops and leaves the generated entry as a draft for the agent to rewrite.
+// The generated entry lists the first line of each commit's message. A major version's entry has to say what changed and
+// what it means for a project that uses SpecSheriff. So `npm run release` writes the generated entry to a draft file and
+// stops, and the agent rewrites the entry.
 if (raised.project === "major" && !notes) {
   const draft = join(resolve(git("rev-parse", "--git-dir")), "specsheriff", `release-notes-${versions.project}.md`);
   mkdirSync(dirname(draft), { recursive: true });
