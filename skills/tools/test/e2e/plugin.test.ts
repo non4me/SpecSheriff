@@ -449,7 +449,7 @@ test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner
 function specInitCommand(data: string | null, options: Record<string, string>): string {
   const block = /```sh\n([^`]*--plugin-only[^`]*)```/.exec(read(`${PLUGIN}/skills/spec-init/SKILL.md`));
   assert.ok(block, "spec-init holds the command that does the work of the plugin's session start");
-  let command = block[1].replaceAll("${CLAUDE_PLUGIN_ROOT}", PLUGIN);
+  let command = block[1]!.replaceAll("${CLAUDE_PLUGIN_ROOT}", PLUGIN);
   if (data !== null) command = command.replaceAll("${CLAUDE_PLUGIN_DATA}", data);
   return command.replace(/\$\{user_config\.(\w+)\}/g, (literal, key: string) => options[key] ?? literal);
 }

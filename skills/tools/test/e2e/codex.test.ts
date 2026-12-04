@@ -384,7 +384,7 @@ test("@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex n
   const codex = codexHome();
   const file = gitConfig();
   codex.env.GIT_CONFIG_GLOBAL = file;
-  for (const [key, value] of [["codexModel", "some-model"], ["codexEffort", "low"], ["codexAsked", "true"]]) spawnSync("git", ["config", "--file", file, `specsheriff.review.${key}`, value]);
+  for (const [key, value] of [["codexModel", "some-model"], ["codexEffort", "low"], ["codexAsked", "true"]] as const) spawnSync("git", ["config", "--file", file, `specsheriff.review.${key}`, value]);
   const setting = (key: string) => spawnSync("git", ["config", "--file", file, "--get", `specsheriff.review.${key}`], { encoding: "utf8" }).stdout.trim();
   const first = codexHook("SessionStart", codex, root, "{}");
   assert.equal(first.status, 0, first.stderr);
