@@ -7,17 +7,18 @@ import { fileURLToPath } from "node:url";
 import { reindex } from "../../src/reindex.ts";
 import { buildId } from "../../src/view-server.ts";
 import { readServer, recordsDir } from "../../src/viewer-life.ts";
-import { file, node, OWNER, repo } from "../fixture.ts";
+import { file, freePorts, node, OWNER, repo } from "../fixture.ts";
 
 const CLI = fileURLToPath(new URL("../../src/cli.ts", import.meta.url));
 const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: "utf8", timeout: 30000 });
 
 /**
- * Each test gets a port of its own, set by `--port`, far from the viewer's default range, so that no test collides with a viewer that is
- * already running on the machine. The ports of the tests stay below 49152, where the range of ports that Windows reserves by default begins.
+ * Each test gets a port of its own and passes it to `sheriff view` with `--port`. The port is far from the range of ports that the
+ * viewer uses by default. That way, no test's port collides with the port of a `sheriff view` process that is already running on the
+ * machine. Before a test uses its port, the port is probed, since another program may be using it or Windows may have reserved it.
  */
 let next = 46000 + (process.pid % 300) * 10;
-const port = () => ++next;
+const port = async () => (next = await freePorts(next + 1, 1));
 
 function project(extensions = ["views"], settings: Record<string, unknown> = {}): string {
   const root = repo({
@@ -49,8 +50,8 @@ function end(root: string): void {
   }
 }
 
-test("@spec s-282zba8mtxvxnm5 sheriff view refuses to run where the project has chosen neither the Views nor the Domains extension, naming both extensions and sheriff settings", () => {
-  const run = sheriff(project(["recordtype"]), "view", "--port", String(port()));
+test("@spec s-282zba8mtxvxnm5 sheriff view refuses to run where the project has chosen neither the Views nor the Domains extension, naming both extensions and sheriff settings", async () => {
+  const run = sheriff(project(["recordtype"]), "view", "--port", String(await port()));
   assert.equal(run.status, 1);
   assert.match(run.stderr, /Views/);
   assert.match(run.stderr, /Domains/);
@@ -59,7 +60,7 @@ test("@spec s-282zba8mtxvxnm5 sheriff view refuses to run where the project has 
 
 test("@spec s-282zba8mtxvxnm5 sheriff view starts the sheriff view process in the background, prints its address and the notice, and a second sheriff view starts no second process", async () => {
   const root = project();
-  const p = port();
+  const p = await port();
   try {
     const first = sheriff(root, "view", "--port", String(p));
     assert.equal(first.status, 0, first.stderr);
@@ -77,9 +78,9 @@ test("@spec s-282zba8mtxvxnm5 sheriff view starts the sheriff view process in th
   }
 });
 
-test("@spec s-282zba8mtxvxnm5 sheriff view prints no notice where viewerAutostart is true", () => {
+test("@spec s-282zba8mtxvxnm5 sheriff view prints no notice where viewerAutostart is true", async () => {
   const root = project(["views"], { viewerAutostart: true });
-  const p = port();
+  const p = await port();
   try {
     const run = sheriff(root, "view", "--port", String(p));
     assert.equal(run.status, 0, run.stderr);
@@ -91,7 +92,7 @@ test("@spec s-282zba8mtxvxnm5 sheriff view prints no notice where viewerAutostar
 
 test("@spec s-282zba8mtxvxnm5 sheriff view refuses to start the process where the port that --port sets is in use, naming the port", async () => {
   const root = project();
-  const p = port();
+  const p = await port();
   const taken = createServer().listen(p, "127.0.0.1");
   await new Promise((done) => taken.once("listening", done));
   try {

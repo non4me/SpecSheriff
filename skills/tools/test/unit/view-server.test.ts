@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { request } from "node:http";
@@ -9,17 +9,19 @@ import { join, resolve } from "node:path";
 import { reindex } from "../../src/reindex.ts";
 import { buildId, serve } from "../../src/view-server.ts";
 import { processTable, readServer, record, recordsDir } from "../../src/viewer-life.ts";
-import { file, node, OWNER, repo, sid } from "../fixture.ts";
+import { file, freePorts, node, OWNER, repo, sid } from "../fixture.ts";
 
 /**
- * Each test gets ports of its own, far from the viewer's default range, so that no test collides with a viewer that is already running
- * on the machine. The ports of the tests stay below 49152, where the range of ports that Windows reserves by default begins.
+ * Each test gets ten ports of its own, far from the range of ports that the viewer uses by default. That way, no test's ports collide
+ * with those of a `sheriff view` process that is already running on the machine. Before a test uses its ports, they are probed, since
+ * another program may be using them or Windows may have reserved them.
  */
 let next = 41000 + (process.pid % 500) * 10;
-const ports = () => {
-  next += 10;
-  return { first: next, last: next + 9 };
-};
+async function ports(): Promise<{ first: number; last: number }> {
+  const first = await freePorts(next + 1, 10);
+  next = first + 9;
+  return { first, last: first + 9 };
+}
 
 function project(): string {
   const root = repo({
@@ -58,9 +60,19 @@ async function nextModelEvent(url: string, act: () => void): Promise<{ built: st
   throw new Error("no model event");
 }
 
+/**
+ * The processes that sleeper() starts. The `after` hook kills each of them once the file's tests have run, including a process whose
+ * test failed before the test could kill it. Otherwise the test run would wait indefinitely for such a process.
+ */
+const sleepers: ChildProcess[] = [];
+after(() => {
+  for (const child of sleepers) child.kill();
+});
+
 /** A process that runs until it is killed, recorded as one on whose behalf the viewer runs, with its start time. */
 function sleeper(dir: string, cli = "cli.js"): ChildProcess {
   const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1e6)"], { stdio: "ignore" });
+  sleepers.push(child);
   const started = processTable().get(child.pid!)?.started ?? "";
   record(dir, { pid: child.pid!, started }, cli);
   return child;
@@ -71,7 +83,7 @@ const within = (closed: Promise<void>, ms: number) => Promise.race([closed.then(
 
 test("@spec s-282zba8mtxvxnm5 answers a health-check request with the project's root and the identifier of the build of the SpecSheriff tools", async () => {
   const root = project();
-  const viewer = await serve(root, ports());
+  const viewer = await serve(root, await ports());
   try {
     assert.match(viewer.url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
     const health = await (await fetch(`${viewer.url}health`)).json();
@@ -85,7 +97,7 @@ test("@spec s-282zba8mtxvxnm5 answers a health-check request with the project's 
 
 test("@spec s-282zba8mtxvxnm5 reads the specification again after a file of the specification changes, and tells each open web page to redraw", async () => {
   const root = project();
-  const viewer = await serve(root, ports());
+  const viewer = await serve(root, await ports());
   try {
     const event = await nextModelEvent(viewer.url, () => {
       writeFileSync(join(root, "specs", "_guidelines", "spec.json"), JSON.stringify(file("_guidelines", "spec", node("base", { kind: "section", text: "The base.", children: [node("base rule", { title: "a new title" })] })), null, 2) + "\n");
@@ -100,7 +112,7 @@ test("@spec s-282zba8mtxvxnm5 reads the specification again after a file of the 
 
 test("@spec s-282zba8mtxvxnm5 reports that it cannot read the specification, and keeps what it last read successfully", async () => {
   const root = project();
-  const viewer = await serve(root, ports());
+  const viewer = await serve(root, await ports());
   try {
     const event = await nextModelEvent(viewer.url, () => writeFileSync(join(root, "specs", "_guidelines", "spec.json"), "{ not json"));
     assert.match(event.error ?? "", /spec\.json/);
@@ -115,7 +127,7 @@ test("@spec s-282zba8mtxvxnm5 reports that it cannot read the specification, and
 
 test("@spec s-282zba8mtxvxnm5 reports that the settings, read again, show that the project has chosen neither the Views nor the Domains extension", async () => {
   const root = project();
-  const viewer = await serve(root, ports());
+  const viewer = await serve(root, await ports());
   try {
     const event = await nextModelEvent(viewer.url, () => writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ code: [], tests: [], extensions: [{ name: "views", chosen: false, by: OWNER }] })));
     assert.match(event.error ?? "", /Views/);
@@ -126,7 +138,7 @@ test("@spec s-282zba8mtxvxnm5 reports that the settings, read again, show that t
 
 test("@spec s-282zba8mtxvxnm5 takes the first free port in its range, and refuses to run on the port that `--port` sets where that port is in use", async () => {
   const root = project();
-  const range = ports();
+  const range = await ports();
   const taken = createServer().listen(range.first, "127.0.0.1");
   await new Promise((done) => taken.once("listening", done));
   try {
@@ -144,7 +156,7 @@ test("@spec s-282zba8mtxvxnm5 takes the first free port in its range, and refuse
 
 test("@spec s-282zba8mtxvxnm5 refuses to run where no port in its range is free, naming the range", async () => {
   const root = project();
-  const range = ports();
+  const range = await ports();
   const held = [];
   for (let p = range.first; p <= range.first + 1; p++) {
     const s = createServer().listen(p, "127.0.0.1");
@@ -172,7 +184,7 @@ function statusOf(url: string, path: string, method: string, headers: Record<str
 
 test("@spec s-282zba8mtxvxnm5 answers only requests addressed to the machine on which it runs", async () => {
   const root = project();
-  const viewer = await serve(root, ports());
+  const viewer = await serve(root, await ports());
   try {
     const own = `127.0.0.1:${viewer.port}`;
     assert.equal(await statusOf(viewer.url, "/model.json", "GET", { Host: own }), 200);
@@ -187,7 +199,7 @@ test("@spec s-282zba8mtxvxnm5 answers only requests addressed to the machine on 
 
 test("@spec s-282zba8mtxvxnm5 only reads files: the working tree is unchanged after the web page has been served", async () => {
   const root = project();
-  const viewer = await serve(root, ports());
+  const viewer = await serve(root, await ports());
   try {
     await fetch(viewer.url);
     await fetch(`${viewer.url}model.json`);
@@ -201,7 +213,7 @@ test("@spec s-wyy7j3cmte47wag writes its port, its process ID and its start time
   const root = project();
   const dir = recordsDir(root);
   const child = sleeper(dir);
-  const viewer = await serve(root, { ...ports(), records: dir, interval: 100 });
+  const viewer = await serve(root, { ...(await ports()), records: dir, interval: 100 });
   try {
     const named = readServer(dir);
     assert.equal(named?.port, viewer.port);
@@ -222,7 +234,7 @@ test("@spec s-wyy7j3cmte47wag keeps running while at least one recorded process 
   const dir = recordsDir(root);
   const ended = sleeper(dir);
   const runs = sleeper(dir);
-  const viewer = await serve(root, { ...ports(), records: dir, interval: 100 });
+  const viewer = await serve(root, { ...(await ports()), records: dir, interval: 100 });
   try {
     ended.kill();
     const deadline = Date.now() + 10000;
@@ -244,7 +256,7 @@ test("@spec s-wyy7j3cmte47wag treats a file whose process ID belongs to a proces
   const root = project();
   const dir = recordsDir(root);
   record(dir, { pid: process.pid, started: "a different time" }, "cli.js");
-  const viewer = await serve(root, { ...ports(), records: dir, interval: 100 });
+  const viewer = await serve(root, { ...(await ports()), records: dir, interval: 100 });
   try {
     assert.equal(await within(viewer.closed, 10000), true);
   } finally {
@@ -260,7 +272,7 @@ test("@spec s-wyy7j3cmte47wag hands over to the sheriff view process of a later 
   const later = join(scratch, "cli.js");
   writeFileSync(later, `require("node:fs").writeFileSync(${JSON.stringify(mark)}, JSON.stringify({ argv: process.argv.slice(2), port: process.env.SPECSHERIFF_VIEW_SERVE, pid: process.pid }));\n`);
   const child = sleeper(dir);
-  const viewer = await serve(root, { ...ports(), records: dir, interval: 100 });
+  const viewer = await serve(root, { ...(await ports()), records: dir, interval: 100 });
   try {
     writeFileSync(join(dir, String(child.pid)), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, String(child.pid)), "utf8")), release: "999.0.0", cli: later }));
     assert.equal(await within(viewer.closed, 10000), true, "it stops serving");
@@ -281,7 +293,7 @@ test("@spec s-wyy7j3cmte47wag does not hand over to a release whose dist/cli.js 
   const dir = recordsDir(root);
   const child = sleeper(dir, join(tmpdir(), "no-such-release", "cli.js"));
   writeFileSync(join(dir, String(child.pid)), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, String(child.pid)), "utf8")), release: "999.0.0" }));
-  const viewer = await serve(root, { ...ports(), records: dir, interval: 100 });
+  const viewer = await serve(root, { ...(await ports()), records: dir, interval: 100 });
   try {
     assert.equal(await within(viewer.closed, 1500), false);
     child.kill();

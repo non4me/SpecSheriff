@@ -1,4 +1,5 @@
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { LEVELS_RULE, TESTS_PASS_RULE, testsRunRule } from "../src/model.ts";
@@ -7,6 +8,30 @@ import type { SpecNode } from "../src/spec-files.ts";
 import { REPO } from "./repo.ts";
 
 export const OWNER = "owner@example.org";
+
+/** Resolves with true if a server can listen on 127.0.0.1 on the given port, and with false otherwise. A server that starts listening is closed before the promise resolves. */
+function canListen(port: number): Promise<boolean> {
+  return new Promise((done) => {
+    const server = createServer();
+    server.once("error", () => done(false));
+    server.listen(port, "127.0.0.1", () => server.close(() => done(true)));
+  });
+}
+
+/**
+ * Returns the lowest port, at or above `from`, that begins a run of `count` consecutive ports, on each of which a server can listen on
+ * 127.0.0.1. A server cannot listen on a port that another program is using, or on a port that Windows has reserved. Hyper-V, WSL
+ * and Docker reserve ranges of ports, some below 49152 and some above it.
+ */
+export async function freePorts(from: number, count: number): Promise<number> {
+  for (let first = from; first + count <= 65536; ) {
+    let port = first;
+    while (port < first + count && (await canListen(port))) port++;
+    if (port === first + count) return first;
+    first = port + 1;
+  }
+  throw new Error(`no ${count} consecutive ports at or above ${from} are free`);
+}
 
 /** The entries by which the owner has chosen every extension of the guidelines (s-d3nkw9b6mn98vuw). */
 export const ALL_EXTENSIONS = ["domains", "recordtype", "views"].map((name) => ({ name, chosen: true, by: OWNER }));
