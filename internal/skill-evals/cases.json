@@ -61,7 +61,7 @@
       "id": "set1-one-thought-per-node",
       "incident": "2026-11-04 and 2026-11-05: the agent wrote rules as long sentences joining several requirements, and one node held requirements that could each be carried out alone.",
       "rules": ["s-jrw6dhuthu4t8eq", "s-juucyammgq4shq8", "s-v8pes6wsgnqbrxw", "s-6j8ystpj2yzcchq"],
-      "prompt": "Add a rule that when a user edits a record the service keeps the earlier version so that the user can go back to it, but only the last five versions are kept and an operator can see all the versions of any record while a user sees only the versions of their own records.",
+      "prompt": "Add a rule that when a user edits a record the service keeps the earlier version so that the user can go back to it, but only the last five versions are kept and an operator can see all the versions of any record while a user sees only the versions of their own records. Write the new rules into the specification as drafts now. I will answer any question you have once I have read the drafts.",
       "expected_output": "The agent writes the request as several draft rules, one for each requirement that can be carried out on its own: keeping earlier versions, keeping only the last five, and who can see which versions. Each sentence states one thought, the main thought comes first, and no sentence runs on with clauses joined by semicolons.",
       "assertions": [
         "The request is written as at least two new rules in specs/records/records.json, since keeping earlier versions and deciding who can see them can each be carried out without the other.",
