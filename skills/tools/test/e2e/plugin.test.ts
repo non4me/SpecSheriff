@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
-import { codexCache, codexHome, PLUGIN, pluginHook, plugins } from "../plugin.ts";
+import { codexCache, codexHome, current, PLUGIN, pluginHook, plugins } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -420,6 +420,69 @@ test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner
   const init = read(`${PLUGIN}/skills/spec-init/SKILL.md`);
   for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "claudeAsked"]) assert.match(init, new RegExp(`specsheriff\\.review\\.${key}`), key);
   assert.match(init, /git config --global/);
+});
+
+/**
+ * The command that spec-init runs before sheriff init, as the agent receives it from Claude Code.
+ * Claude Code replaces `${CLAUDE_PLUGIN_ROOT}`, and also `${CLAUDE_PLUGIN_DATA}` unless `data` is null.
+ * It replaces each `${user_config.<option>}` with the value that `options` holds for that option. It leaves unchanged each one for which `options` holds no value.
+ */
+function specInitCommand(data: string | null, options: Record<string, string>): string {
+  const block = /```sh\n([^`]*--plugin-only[^`]*)```/.exec(read(`${PLUGIN}/skills/spec-init/SKILL.md`));
+  assert.ok(block, "spec-init holds the command that does the work of the plugin's session start");
+  let command = block[1].replaceAll("${CLAUDE_PLUGIN_ROOT}", PLUGIN);
+  if (data !== null) command = command.replaceAll("${CLAUDE_PLUGIN_DATA}", data);
+  return command.replace(/\$\{user_config\.(\w+)\}/g, (literal, key: string) => options[key] ?? literal);
+}
+
+/** Runs the spec-init command in the agent's shell, to which Claude Code passes none of the plugin's environment variables. */
+function runSpecInitCommand(command: string, m: ReturnType<typeof userMachine>, cwd: string) {
+  const env = Object.fromEntries(Object.entries(current(m.env)).filter(([key]) => !key.startsWith("CLAUDE_PLUGIN_") && key !== "CLAUDE_PROJECT_DIR"));
+  return spawnSync("sh", ["-c", command], { cwd, encoding: "utf8", env });
+}
+
+const globalSetting = (m: ReturnType<typeof userMachine>, key: string) => {
+  const read = spawnSync("git", ["config", "--file", m.env.GIT_CONFIG_GLOBAL!, "--get", key], { encoding: "utf8" });
+  return read.status === 0 ? read.stdout.replace(/\n$/, "") : null;
+};
+
+test("@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, spec-init first runs a command that brings the plugin's copy of the SpecSheriff tools up to date, records the copy's path and writes each option the user set, and does nothing more", () => {
+  const text = read(`${PLUGIN}/skills/spec-init/SKILL.md`);
+  assert.ok(text.indexOf("--plugin-only") < text.indexOf("Run `sheriff init`"), "the command comes before sheriff init");
+  const root = gitRepo(true);
+  const m = userMachine({ claudeModel: "sonnet" });
+  const run = runSpecInitCommand(specInitCommand(m.data, { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" }), m, root);
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(read(`${m.data}/release`), read(`${PLUGIN}/tools/release`));
+  assert.ok(existsSync(`${m.data}/dist/cli.js`), "the copy holds the SpecSheriff tools");
+  assert.equal(globalSetting(m, "specsheriff.claudePluginData"), m.data);
+  assert.equal(m.setting("claudeModel"), "opus", "the option replaces the value the configuration held");
+  assert.equal(m.setting("claudeFallbackModel"), "sonnet");
+  assert.equal(m.setting("claudeEffort"), "high");
+  // The work that the session-start hook does only in a repository that uses the method waits until the next session starts.
+  assert.equal(run.stdout, "");
+  assert.equal(git(root, "config", "core.hooksPath").stdout, "");
+  assert.equal(m.setting("claudeAsked"), null);
+  assert.equal(m.setting("claudeComparedWithDefaults"), null);
+});
+
+test("@spec s-ttsc8tpnu46q53s the command that spec-init runs writes no option that the user never set, and copies nothing where Claude Code left the path of the data directory unfilled", () => {
+  const root = gitRepo(true);
+  const m = userMachine({ claudeEffort: "low" });
+  const some = runSpecInitCommand(specInitCommand(m.data, { claudeModel: "opus" }), m, root);
+  assert.equal(some.status, 0, some.stderr);
+  assert.equal(m.setting("claudeModel"), "opus");
+  assert.equal(m.setting("claudeFallbackModel"), null, "an option left as ${user_config.claudeFallbackModel} is not written");
+  assert.equal(m.setting("claudeEffort"), "low", "an option left as ${user_config.claudeEffort} leaves the configuration as it was");
+
+  const elsewhere = gitRepo(true);
+  const unfilled = userMachine();
+  const none = runSpecInitCommand(specInitCommand(null, { claudeModel: "opus" }), unfilled, elsewhere);
+  assert.equal(none.status, 0, none.stderr);
+  assert.ok(!existsSync(unfilled.data), "no copy where the path is unknown");
+  assert.deepEqual(readdirSync(elsewhere).sort(), [".git", "sheriff.config.json"], "no copy at a path made of the literal ${CLAUDE_PLUGIN_DATA}");
+  assert.equal(globalSetting(unfilled, "specsheriff.claudePluginData"), null);
+  assert.equal(unfilled.setting("claudeModel"), "opus");
 });
 
 test("@spec s-jgcveum8dwdnyzr the plugin's session start names no file of the project's own tools, which run with the interpreter that their first line names", () => {

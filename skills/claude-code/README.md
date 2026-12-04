@@ -49,12 +49,18 @@ Ask the agent in your own words. For example:
 specification. Ask the agent to set the repository up for SpecSheriff.
 
 **What it asks.** Where the system's code lives, where its tests live, and which command runs the
-tests. It also asks for the reviewer's settings, unless you have already been asked for them on this
-machine. The code and the tests are named by glob patterns, such as `src/**/*.ts` and `test/**/*.test.ts`: a
+tests. It also asks for the reviewer's settings, unless you have given them as the plugin's options or have
+already been asked for them on this machine. The code and the tests are named by glob patterns, such as `src/**/*.ts` and `test/**/*.test.ts`: a
 folder's name alone matches no file inside it. A file that neither pattern names needs no SpecTag,
 which is how the repository's own scripts and configuration stay exempt from SpecTags.
 
-**What it changes.** `sheriff init` writes the git hooks into `.githooks/` and turns them on;
+**What it changes.** Before it runs `sheriff init`, `spec-init` does two things that the plugin also does when a
+session starts. `spec-init` copies the SpecSheriff tools to where the git hooks find them. `spec-init` also copies the
+reviewer's settings from the plugin's options into your git configuration. So after you install the plugin during a
+session, you can set a project up in the same session. The git hooks then check the commit of the files that
+`sheriff init` writes.
+
+`sheriff init` writes the git hooks into `.githooks/` and turns them on;
 declares the marketplace and the plugin in `.claude/settings.json`, with automatic updates on; writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, the project's own
 guidelines, naming you as the specification's owner. `project.json` contains one draft rule, "When the
 tests run", which says that the tests run before every push. The git hook `pre-push` applies that rule
@@ -102,6 +108,7 @@ claude plugin install specsheriff@specsheriff-marketplace --config claudeModel=o
 
 or later in a session with `/plugin configure specsheriff@specsheriff-marketplace`. When a session
 starts, the plugin writes the values you gave into your global git configuration, where the git hooks read them.
+`spec-init` also writes them before it sets a project up.
 An option that you change in `/config` is written to that configuration when the next session starts. If you have given none of these options, the first session in a
 project that adopts the method asks you for them once, through the agent.
 A setting you have not confirmed falls back to its default, and every review that runs with such a setting

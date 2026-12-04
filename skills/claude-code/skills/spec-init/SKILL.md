@@ -8,6 +8,21 @@ description: Setting a repository up for SpecSheriff — its git hooks, the plug
 `sheriff` here is the command of the SpecSheriff tools this plugin carries:
 `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
+Before step 1, run the following command with the Bash tool, exactly as it is written here. The command
+does the work that the plugin's hook does in every repository when a session starts. If the plugin was
+installed during this session, that hook has not run in this session. The command brings the plugin's
+copy of the SpecSheriff tools up to date and records the path to that copy in the user's git
+configuration. It also copies the reviewer's settings from the plugin's options into that configuration.
+Step 3 then asks only for the settings that the git configuration still lacks. Claude Code puts the path
+to the plugin's data directory and the values of the plugin's options into the command before you read
+it. Where an option's value is
+still `${user_config.<option>}`, the user has not set that option. The command does not write such a
+value to the git configuration.
+
+```sh
+CLAUDE_PLUGIN_DATA='${CLAUDE_PLUGIN_DATA}' CLAUDE_PLUGIN_OPTION_CLAUDEMODEL='${user_config.claudeModel}' CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL='${user_config.claudeFallbackModel}' CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT='${user_config.claudeEffort}' sh "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh" --plugin-only
+```
+
 1. Run `sheriff init` at the root of the repository and report what it prints: each file written,
    each one replaced because an earlier release of SpecSheriff wrote it, each file left as it was
    because it differs from what `sheriff init` would write, and what is left to do. Running it again

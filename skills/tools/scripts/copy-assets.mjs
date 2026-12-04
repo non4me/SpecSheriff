@@ -151,9 +151,9 @@ layOut(claude, "claude");
 layOut(codex, "codex");
 
 /**
- * What a skill of the plugin for Codex CLI holds in place of the plugin for Claude Code's: each text found
- * exactly once in the skills it names, so that a change to a skill that leaves an overlay behind stops the
- * build rather than slipping through.
+ * What a skill of the plugin for Codex CLI holds in place of what the same skill of the plugin for Claude Code holds.
+ * The text or pattern that each overlay replaces must occur exactly once in each skill that the overlay names. So a change to a skill
+ * that leaves an overlay out of date stops the build rather than slipping through unnoticed.
  */
 const SHERIFF = '`node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`';
 const OVERLAYS = [
@@ -163,6 +163,12 @@ const OVERLAYS = [
     to: '`node "<plugin>/tools/dist/cli.js"`, `<plugin>` being the directory\nof this plugin, which holds this skill as `<plugin>/skills/<skill>/SKILL.md`',
   },
   { skills: ["spec-init"], from: "its git hooks, the plugin declared for every clone,", to: "its git hooks, the agent's hooks for Codex," },
+  {
+    // The plugin for Codex CLI keeps no copy of the SpecSheriff tools and has no options.
+    skills: ["spec-init"],
+    from: /\nBefore step 1, run the following command with the Bash tool[\s\S]*?--plugin-only\n```\n/,
+    to: "",
+  },
   { skills: ["spec-init"], from: "Run `sheriff init` at the root", to: "Run `sheriff init --agent codex` at the root" },
   {
     skills: ["spec-init"],

@@ -5,10 +5,13 @@
 # cache. A repository taking the method has its git hooks turned on, each hook that git skips or that an
 # earlier release of sheriff init wrote named, the reviewer's settings the user has not confirmed asked for
 # once on each machine, and those that differ from their defaults named once on each machine. The plugin is
-# the directory Claude Code names, or for Codex the one above this script.
+# the directory Claude Code names, or for Codex the one above this script. With --plugin-only, as the skill
+# spec-init runs it, only the plugin's own work is done: the copy of the tools and the options. A value that
+# begins with ${ is one Claude Code left unfilled in the skill's text, and counts as not given.
 plugin="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 tools="$plugin/tools"
 data="${CLAUDE_PLUGIN_DATA:-}"
+case $data in '${'*) data= ;; esac
 if [ -n "$data" ] && ! cmp -s "$tools/release" "$data/release"; then
   mkdir -p "$(dirname "$data")" && rm -rf "$data.new.$$" && cp -R "$tools" "$data.new.$$" && rm -rf "$data" && mv "$data.new.$$" "$data" || exit 1
 fi
@@ -20,9 +23,10 @@ fi
 # wherever the user's git configuration lacks one or holds another value.
 for key in claudeModel claudeFallbackModel claudeEffort; do
   eval "value=\${CLAUDE_PLUGIN_OPTION_$(printf %s "$key" | tr '[:lower:]' '[:upper:]'):-}"
-  [ -n "$value" ] || continue
+  case $value in '' | '${'*) continue ;; esac
   [ "$(git config --global --get "specsheriff.review.$key")" = "$value" ] || git config --global "specsheriff.review.$key" "$value"
 done
+[ "${1:-}" = --plugin-only ] && exit 0
 root=$(git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$root/sheriff.config.json" ] || exit 0
 path=$(git -C "$root" config core.hooksPath)

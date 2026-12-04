@@ -9822,6 +9822,10 @@
             },
             {
               "type": "cites",
+              "from": "s-ttsc8tpnu46q53s"
+            },
+            {
+              "type": "cites",
               "from": "s-n76wt2bkqdmh78x"
             }
           ],
@@ -10022,6 +10026,10 @@
             {
               "type": "cites",
               "from": "s-kq6wmdud9c7j2k9"
+            },
+            {
+              "type": "cites",
+              "from": "s-ttsc8tpnu46q53s"
             }
           ],
           "reason": "An agent can use a skill only where the skill is installed. Claude Code installs, updates and enables a plugin that a project declares. So the plugin brings the skills, the SpecSheriff guidelines with their extensions and the SpecSheriff tools, all from the same release, to the agent in every clone. The project itself keeps only the declaration of the plugin and the calls to the plugin's tools.",
@@ -10572,10 +10580,11 @@
           "title": "The skill `spec-init`",
           "status": "approved",
           "approval": {
-            "fingerprint": "a3c5933fb0995862c335f4e276af65a7e7ee6d1357c4b1b1fe0a1fe3bcf38b40",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "bb10b1dfc971f08a75279534ef68d4ff270b19191c9c03475c40e4f7fdb28e07",
+            "by": "vladimir.troyanenko@gmail.com",
+            "updatedAt": "2026-12-04T11:21:13Z"
           },
-          "text": "`spec-init` runs `sheriff init` (§s-7unxytshhc4md54), adding the option `--agent codex` where it runs from the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\n`spec-init` then asks the user for each of the following that `sheriff.config.json` lacks (§s-7unxytshhc4md54), and writes each answer there:\n- the glob patterns that match the files holding the system's code (§s-hheus6f395ynqvc);\n- the glob patterns that match the files holding its tests;\n- the command that runs the tests (§s-b6qdtghnyha3fhk).\n\n`spec-init` then moves on to the settings of the runner that `sheriff review` would run (§s-xr5xxa9cxf2mq5u). Unless the user's git configuration records that the user has been asked about that runner's settings (§s-p29yawkkkgk7kxb), `spec-init` does the following for each of those settings that the user's git configuration lacks:\n- offers the user the setting's default, to confirm or replace;\n- writes the user's answer with `git config --global`.\n\n`spec-init` then records that the user has been asked about that runner's settings, as the hook that runs when a session starts does (§s-p29yawkkkgk7kxb).",
+          "text": "`spec-init` runs `sheriff init` (§s-7unxytshhc4md54), adding the option `--agent codex` where it runs from the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nIn the plugin for Claude Code (§s-zh2vcr3xjumppg5), `spec-init` does the following before it runs `sheriff init`, as the plugin's hook does in any repository when a session starts:\n- brings the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- records the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- writes into the user's git configuration the settings that the user has set in the plugin's options (§s-p29yawkkkgk7kxb).\n\nClaude Code replaces the following in the content of the `SKILL.md` of `spec-init` before it gives that content to the agent:\n- `${CLAUDE_PLUGIN_DATA}` with the path to the plugin's data directory;\n- each `${user_config.<option>}` with the value of that option, if the user has set it.\n\n`spec-init` takes the path and those values from that content.\n\nAfter `sheriff init`, `spec-init` asks the user for each of the following that `sheriff.config.json` lacks (§s-7unxytshhc4md54), and writes each answer there:\n- the glob patterns that match the files holding the system's code (§s-hheus6f395ynqvc);\n- the glob patterns that match the files holding its tests;\n- the command that runs the tests (§s-b6qdtghnyha3fhk).\n\n`spec-init` then moves on to the settings of the runner that `sheriff review` would run (§s-xr5xxa9cxf2mq5u). Unless the user's git configuration records that the user has been asked about that runner's settings (§s-p29yawkkkgk7kxb), `spec-init` does the following for each of those settings that the user's git configuration lacks:\n- offers the user the setting's default, to confirm or replace;\n- writes the user's answer with `git config --global`.\n\n`spec-init` then records that the user has been asked about that runner's settings, as the hook that runs when a session starts does (§s-p29yawkkkgk7kxb).",
           "refs": [
             {
               "type": "implements",
@@ -10611,6 +10620,14 @@
             },
             {
               "type": "cites",
+              "to": "s-zh2vcr3xjumppg5"
+            },
+            {
+              "type": "cites",
+              "to": "s-4mej6ccn7xu3d3p"
+            },
+            {
+              "type": "cites",
               "from": "s-kq6wmdud9c7j2k9"
             },
             {
@@ -10618,15 +10635,27 @@
               "from": "s-qd9fprmeg8pe6n6"
             }
           ],
-          "reason": "The user decides where the project keeps its code and its tests, which command runs the tests and which settings the reviewer runs with. The session in which `spec-init` sets a project up started before the project had `sheriff.config.json`, so the hook that runs when a session starts did not ask for any of the settings of the reviewer's runner in that session (§s-p29yawkkkgk7kxb). The user pays for the reviewer's first run, so `spec-init` asks before that run.",
+          "reason": "The user decides where the project keeps its code and its tests, which command runs the tests and which settings the reviewer runs with. The user pays for the reviewer's first run, so `spec-init` asks the user before that run.\n\nIn the session in which `spec-init` sets a project up, the hook that runs when a session starts has not done all of its work, so `spec-init` does that work itself. That session started before the project had `sheriff.config.json`, so the hook did not ask for the settings of the reviewer's runner (§s-p29yawkkkgk7kxb). If the user installed the plugin during that session, the hook has not run in that session at all. Without that work, the user would then be asked a second time for the settings that the user has set in the plugin's options. The git hooks would also find no copy of the SpecSheriff tools, so no SpecSheriff check would run on the commit that sets the project up (§s-4mej6ccn7xu3d3p).",
           "examples": [
-            "The user answers that the code is in `src/`, the tests are in `test/`, and `npm test` runs them. `spec-init` writes `src/**` and `test/**` as the glob patterns and `npm test` as the command. The most likely mistake is to write `src` and `test`, which match no file inside those folders."
+            "The user answers that the code is in `src/`, the tests are in `test/`, and `npm test` runs them. `spec-init` writes `src/**` and `test/**` as the glob patterns and `npm test` as the command. The most likely mistake is to write `src` and `test`, which match no file inside those folders.",
+            "The user installs the plugin with `/plugin`, saves the options in Claude Code's dialog unchanged and, in the same session, asks the agent to set the repository up. `spec-init` copies the SpecSheriff tools into the plugin's data directory. It writes `opus`, `sonnet` and `high` into the user's git configuration as the reviewer's model, fallback model and reasoning effort. Since the git configuration now holds these settings, `spec-init` asks for none of them. The git hooks check the commit that sets the project up. If the user had never set the option for the reviewer's model, Claude Code would leave `${user_config.claudeModel}` in the content of `SKILL.md` without replacing it. The most likely mistake in `spec-init` is to write `${user_config.claudeModel}` into the git configuration as the reviewer's model."
           ],
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no SpecSheriff tools and writes no option of a plugin before it runs sheriff init",
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init offers each setting of the codex runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about",
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, for Codex with --agent codex, and asks only for what sheriff.config.json lacks",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about"
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, spec-init first runs a command that brings the plugin's copy of the SpecSheriff tools up to date, records the copy's path and writes each option the user set, and does nothing more",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s the command that spec-init runs writes no option that the user never set, and copies nothing where Claude Code left the path of the data directory unfilled"
+            ],
+            "decisions": [
+              {
+                "date": "2026-12-04",
+                "problem": "A user installed the plugin with `/plugin` during a session and, in the same session, asked the agent to set a repository up. `spec-init` asked the user for the reviewer's settings a second time, although the user had just set them in Claude Code's dialog. No SpecSheriff check ran on the commit that set the project up. In the session in which the user installs a plugin, Claude Code never runs the hook that the plugin declares for the start of a session. `/reload-plugins` does not run that hook either.",
+                "ruling": "In the plugin for Claude Code, `spec-init` first does what the plugin's hook does in any repository when a session starts. It takes the path to the plugin's data directory and the values of the plugin's options from the content of its `SKILL.md`. Claude Code puts them into that content even in the session in which the user installed the plugin. The user does not have to start a new session. Asking the user to start a new session would interrupt the user's work. A note in the guide, with no change to `spec-init`, would not help a user who has not read the guide.",
+                "type": "textual"
+              }
             ]
           }
         },
