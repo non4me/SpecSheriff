@@ -1,7 +1,8 @@
 #!/bin/sh
 # When a session starts: the plugin for Claude Code keeps the SpecSheriff tools it carries in its data
 # directory, where the git hooks find them, and writes the reviewer's settings the user gave as its options
-# where the git hooks read them; the plugin for Codex CLI keeps no copy, its tools standing in Codex's
+# where the git hooks read them, recording that the user has been asked about them where the user gave every
+# one of them; the plugin for Codex CLI keeps no copy, its tools standing in Codex's
 # cache. A repository taking the method has its git hooks turned on, each hook that git skips or that an
 # earlier release of sheriff init wrote named, the reviewer's settings the user has not confirmed asked for
 # once on each machine, and those that differ from their defaults named once on each machine. The plugin is
@@ -21,11 +22,18 @@ if [ -n "$data" ] && [ "$(git config --global --get specsheriff.claudePluginData
 fi
 # The settings of the runner claude the user gave Claude Code as the plugin's options, in any repository,
 # wherever the user's git configuration lacks one or holds another value.
+given=0
 for key in claudeModel claudeFallbackModel claudeEffort; do
   eval "value=\${CLAUDE_PLUGIN_OPTION_$(printf %s "$key" | tr '[:lower:]' '[:upper:]'):-}"
   case $value in '' | '${'*) continue ;; esac
+  given=$((given + 1))
   [ "$(git config --global --get "specsheriff.review.$key")" = "$value" ] || git config --global "specsheriff.review.$key" "$value"
 done
+# Claude Code's dialog has asked the user about every setting the user gave there, so where the user gave all
+# three, the agent is not to ask about them again.
+if [ "$given" = 3 ] && [ "$(git config --global --get specsheriff.review.claudeAsked)" != true ]; then
+  git config --global specsheriff.review.claudeAsked true
+fi
 [ "${1:-}" = --plugin-only ] && exit 0
 root=$(git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$root/sheriff.config.json" ] || exit 0

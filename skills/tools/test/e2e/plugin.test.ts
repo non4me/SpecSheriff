@@ -89,9 +89,10 @@ test("@spec s-st6td4mua9uqt9z the hook that runs before an edit refuses the edit
   assert.match(hookSpecificOutput.permissionDecisionReason, /the tools are broken/);
 });
 
-test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json the plugin's hooks do nothing but keep the plugin's copy of the tools up to date and record where that copy is", () => {
+test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json the plugin's hooks do nothing but keep the plugin's copy of the tools up to date, record where that copy is, write the options the user gave and record that the user has been asked about them", () => {
   const root = gitRepo(false);
-  const p = plugins();
+  const p = userMachine();
+  Object.assign(p.env, { CLAUDE_PLUGIN_OPTION_CLAUDEMODEL: "opus", CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL: "sonnet", CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT: "high" });
   const edit = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "a.ts"), content: "export const a = 1;\n" } });
   assert.equal(pluginHook("guard.sh", p, root, edit).status, 0);
   const before = pluginHook("before-command.sh", p, root, shellCommand("npx sheriff approve s-1"));
@@ -104,6 +105,9 @@ test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json th
   assert.equal(start.stdout, "");
   assert.ok(existsSync(`${p.data}/hooks/pre-commit`));
   assert.equal(userSetting(p, "specsheriff.claudePluginData"), p.data);
+  assert.deepEqual(["claudeModel", "claudeFallbackModel", "claudeEffort"].map(p.setting), ["opus", "sonnet", "high"]);
+  assert.equal(p.setting("claudeAsked"), "true");
+  assert.equal(p.setting("claudeComparedWithDefaults"), null);
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "");
   assert.deepEqual(readdirSync(root), [".git"]);
 });
@@ -366,6 +370,21 @@ test("@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code wr
   assert.equal(start.stdout, "");
 });
 
+test("@spec s-p29yawkkkgk7kxb the session start records that the user has been asked about the settings of the runner claude, in any repository, only where the user gave every one of them as an option", () => {
+  const some = userMachine();
+  some.env.CLAUDE_PLUGIN_OPTION_CLAUDEMODEL = "opus";
+  some.env.CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT = "high";
+  assert.equal(pluginHook("session-start.sh", some, gitRepo(false)).status, 0);
+  assert.equal(some.setting("claudeAsked"), null, "one setting was not given");
+
+  const every = userMachine();
+  Object.assign(every.env, { CLAUDE_PLUGIN_OPTION_CLAUDEMODEL: "opus", CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL: "sonnet", CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT: "high" });
+  const outside = pluginHook("session-start.sh", every, gitRepo(false));
+  assert.equal(outside.status, 0, outside.stderr);
+  assert.equal(every.setting("claudeAsked"), "true");
+  assert.equal(outside.stdout, "");
+});
+
 test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session start names each setting that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine", () => {
   const root = gitRepo(true);
   const m = userMachine({ claudeModel: "opus" });
@@ -446,7 +465,7 @@ const globalSetting = (m: ReturnType<typeof userMachine>, key: string) => {
   return read.status === 0 ? read.stdout.replace(/\n$/, "") : null;
 };
 
-test("@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, spec-init first runs a command that brings the plugin's copy of the SpecSheriff tools up to date, records the copy's path and writes each option the user set, and does nothing more", () => {
+test("@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, before sheriff init, spec-init runs a command that does only this: it brings the plugin's copy of the SpecSheriff tools up to date, records the copy's path in the user's git configuration, writes there each option the user set and, where the user set all of them, records there that the user has been asked about the reviewer's settings", () => {
   const text = read(`${PLUGIN}/skills/spec-init/SKILL.md`);
   assert.ok(text.indexOf("--plugin-only") < text.indexOf("Run `sheriff init`"), "the command comes before sheriff init");
   const root = gitRepo(true);
@@ -459,10 +478,10 @@ test("@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, spec-init first run
   assert.equal(m.setting("claudeModel"), "opus", "the option replaces the value the configuration held");
   assert.equal(m.setting("claudeFallbackModel"), "sonnet");
   assert.equal(m.setting("claudeEffort"), "high");
+  assert.equal(m.setting("claudeAsked"), "true", "Claude Code's dialog asked the user about every setting");
   // The work that the session-start hook does only in a repository that uses the method waits until the next session starts.
   assert.equal(run.stdout, "");
   assert.equal(git(root, "config", "core.hooksPath").stdout, "");
-  assert.equal(m.setting("claudeAsked"), null);
   assert.equal(m.setting("claudeComparedWithDefaults"), null);
 });
 
@@ -474,6 +493,7 @@ test("@spec s-ttsc8tpnu46q53s the command that spec-init runs writes no option t
   assert.equal(m.setting("claudeModel"), "opus");
   assert.equal(m.setting("claudeFallbackModel"), null, "an option left as ${user_config.claudeFallbackModel} is not written");
   assert.equal(m.setting("claudeEffort"), "low", "an option left as ${user_config.claudeEffort} leaves the configuration as it was");
+  assert.equal(m.setting("claudeAsked"), null, "the user has not set every option");
 
   const elsewhere = gitRepo(true);
   const unfilled = userMachine();

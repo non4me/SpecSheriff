@@ -50,8 +50,8 @@ specification. Ask the agent to set the repository up for SpecSheriff.
 
 **What it asks.** Where the system's code lives, where its tests live, and which command runs the
 tests. It also asks for the reviewer's settings, unless you have given them as the plugin's options or have
-already been asked for them on this machine. The code and the tests are named by glob patterns, such as `src/**/*.ts` and `test/**/*.test.ts`: a
-folder's name alone matches no file inside it. A file that neither pattern names needs no SpecTag,
+already been asked about them on this machine. The code and the tests are given as glob patterns, such as `src/**/*.ts` and `test/**/*.test.ts`: a
+folder's name alone matches no file inside it. A file that neither pattern matches needs no SpecTag,
 which is how the repository's own scripts and configuration stay exempt from SpecTags.
 
 **What it changes.** Before it runs `sheriff init`, `spec-init` does two things that the plugin also does when a
@@ -109,8 +109,10 @@ claude plugin install specsheriff@specsheriff-marketplace --config claudeModel=o
 or later in a session with `/plugin configure specsheriff@specsheriff-marketplace`. When a session
 starts, the plugin writes the values you gave into your global git configuration, where the git hooks read them.
 `spec-init` also writes them before it sets a project up.
-An option that you change in `/config` is written to that configuration when the next session starts. If you have given none of these options, the first session in a
-project that adopts the method asks you for them once, through the agent.
+An option that you change in `/config` is written to that configuration when the next session starts. If you have given
+all three options, the plugin also records there that you have been asked about these settings. The agent then does not
+ask you about them again. Otherwise, the agent asks you once on each machine about each setting that you have not given.
+It does so in the first session that you start on that machine in a project that has adopted the method.
 A setting you have not confirmed falls back to its default, and every review that runs with such a setting
 names the setting and says how to confirm it.
 
@@ -412,7 +414,7 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
 - a copy of its SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
   find them;
 - keys under `specsheriff.` in your global git configuration, which hold the path to that copy and the reviewer's
-  settings after you give them, and which record that you have been asked for those settings;
+  settings after you give them, and which record that you have been asked about those settings;
 - `core.hooksPath` in the repository's own git configuration, set to `.githooks` to turn the git hooks on.
 
 ### What it sends

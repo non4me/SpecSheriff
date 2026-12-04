@@ -13,9 +13,12 @@ does the work that the plugin's hook does in every repository when a session sta
 installed during this session, that hook has not run in this session. The command brings the plugin's
 copy of the SpecSheriff tools up to date and records the path to that copy in the user's git
 configuration. It also copies the reviewer's settings from the plugin's options into that configuration.
-Step 3 then asks only for the settings that the git configuration still lacks. Claude Code puts the path
-to the plugin's data directory and the values of the plugin's options into the command before you read
-it. Where an option's value is
+Where the user has set all three of the plugin's options, the command also records in that configuration
+that the user has been asked about the reviewer's settings. Step 3 then does not ask the user about any
+of them. Otherwise, unless the user has already been asked about the reviewer's settings, step 3 asks
+about each of these settings that the user's git configuration still lacks. Claude Code
+inserts the path to the plugin's data directory and the values of the plugin's options into the command
+before you read it. Where an option's value is
 still `${user_config.<option>}`, the user has not set that option. The command does not write such a
 value to the git configuration.
 
