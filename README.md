@@ -4,7 +4,7 @@
 
 # SpecSheriff
 
-**No code ships without a rule that warrants it.**
+**No code without a rule**
 
 SpecSheriff is a method of spec-anchored development, together with the skills and the SpecSheriff tools that make
 coding agents follow it. Each project maintains its specification for the life of its system. Code is written only to implement rules,
