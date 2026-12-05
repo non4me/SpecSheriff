@@ -2193,8 +2193,8 @@
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init names which of the globs for the code, the globs for the tests and the testCommand an existing sheriff.config.json lacks",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extension in a sheriff.config.json that the SpecSheriff tools reject",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extension where project.json names another owner, or where git's configuration sets no email address",
-              "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extension where sheriff.config.json already names that extension, a withdrawal included",
-              "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init records the choice of the Views extension at the end of the list of extensions in a sheriff.config.json that the SpecSheriff tools accept and that names no Views extension, keeping every other key",
+              "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extension where sheriff.config.json already names that extension, including where its entry records a withdrawal",
+              "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init records the choice of the Views extension at the end of the list of extensions in a sheriff.config.json that the SpecSheriff tools accept and that does not name the Views extension, keeping every other key",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init refuses an unknown agent, naming the agents it accepts",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init replaces a hook an earlier release of it wrote, line endings aside, naming each",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init replaces no file that differs from what it would write, and names it",
@@ -2216,6 +2216,13 @@
                 "problem": "In a repository that `sheriff init` had just set up, neither the Views nor the Domains extension was chosen, so `sheriff view` refused to run until an owner had chosen one of them with `sheriff settings`. A user who had just set a project up could not see its specification without first learning that these extensions existed.",
                 "ruling": "The owner ruled that the Views extension is chosen by default when a repository is set up (§s-9ttvcwpqkehm58g).",
                 "type": "textual"
+              }
+            ],
+            "todos": [
+              {
+                "date": "2026-12-05",
+                "by": "the agent, from EngStickler's thorough check of the push of 1.0.0",
+                "text": "At the next change to this node's wording, replace \"an entry in `sheriff.config.json` that names the person who sets the repository up by the email address set in git's configuration\" with \"an entry in `sheriff.config.json` that names, by the email address set in git's configuration, the person who sets the repository up\", so that \"by the email address\" is not read as the way in which the person sets the repository up."
               }
             ]
           }
@@ -3497,7 +3504,7 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session start names each setting that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session start compares the settings of the runner with their defaults only in a repository that uses the method, and names no setting whose value is its default",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code writes each setting the user set as an option, in any repository, whenever the configuration lacks it or holds a different value",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session start records that the user has been asked about the settings of the runner claude, in any repository, only where the user gave every one of them as an option"
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options"
             ],
             "decisions": [
               {
@@ -3508,9 +3515,16 @@
               },
               {
                 "date": "2026-12-04",
-                "problem": "In the rehearsal of release 1.0.0, the user had given every setting of the runner `claude` as an option of the plugin, and the git configuration held all of them. `specsheriff.review.claudeAsked` was unset, because the hook set that key only after the agent, at the hook's request, had asked the user about a setting that the configuration lacked. In each of five runs, the agent running `spec-init` asked the user to confirm the settings, although `spec-init` offers only the settings that the git configuration lacks. Making the text of `spec-init` clearer did not change this.",
-                "ruling": "The hook sets `specsheriff.review.claudeAsked` whenever the user has given every setting of the runner `claude` as an option of the plugin, since Claude Code's dialog has already asked the user about them. In three runs with that key set, `spec-init` asked nothing about the settings.",
+                "problem": "In the rehearsal of release 1.0.0, the user had set every setting of the runner `claude` in the plugin's options, and the git configuration held all of them. `specsheriff.review.claudeAsked` was unset, because the hook set that key only after the agent, at the hook's request, had asked the user about a setting that the configuration lacked. In each of five runs, the agent running `spec-init` asked the user to confirm the settings, although `spec-init` asks the user only about the settings that the git configuration lacks. Making the text of `spec-init` clearer did not change this.",
+                "ruling": "The hook sets `specsheriff.review.claudeAsked` whenever the user has set every setting of the runner `claude` in the plugin's options, since Claude Code's dialog has already asked the user about them. In three runs with that key set, `spec-init` asked nothing about the settings.",
                 "type": "textual"
+              }
+            ],
+            "todos": [
+              {
+                "date": "2026-12-05",
+                "by": "the agent, from EngStickler's thorough check of the push of 1.0.0",
+                "text": "At the next change to this node's wording, write \"set ... in the plugin's options\" wherever it says \"given ... as an option of the plugin\", since an option is set, not given. In its text, write \"compares, with its default, each setting of the runner that `sheriff review` would run there\", so that \"with\" is not read as part of \"run there\". In the node's second example, write \"the agent does not ask the user about any of these settings\" and \"with the result that the user's git configuration never records\", since \"so that\" reads as a purpose."
               }
             ]
           }
@@ -10094,7 +10108,7 @@
           ],
           "meta": {
             "tests": [
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json the plugin's hooks do nothing but keep the plugin's copy of the tools up to date, record where that copy is, write the options the user gave and record that the user has been asked about them",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json the plugin's hooks do nothing but keep the plugin's copy of the tools up to date, record where that copy is, write the options the user set and record that the user has been asked about them",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the marketplace lists the plugin by the relative path of its directory",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin carries the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, and the SpecSheriff tools",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin declares each setting of the runner claude as a required option whose list of values begins with its default and which declares no default",
@@ -10107,6 +10121,13 @@
                 "problem": "Claude Code's dialog shows a list of values with its first value selected and stores that value when the user saves the options unchanged. So the reviewer's reasoning effort was stored as `low`, although the option's description named `high` as its default. A text field opens empty, even when the option declares a `default`, and leaves the user to type each model's name.",
                 "ruling": "Each option offers a list that begins with its setting's default, so that the dialog opens with the defaults selected. A user who saves the options unchanged has chosen the defaults. This ruling replaces the wording under which an option named its default only in its description. Each release of the plugin has its own lists. The user writes the name of a model that is in none of the lists into Claude Code's settings file, at the place that the description of each option for a model names.",
                 "type": "textual"
+              }
+            ],
+            "todos": [
+              {
+                "date": "2026-12-05",
+                "by": "the agent, from EngStickler's thorough check of the push of 1.0.0",
+                "text": "At the next change to this node's wording, write \"the settings that the user set in the plugin's options\" and \"where the user set every setting of the runner `claude` in the plugin's options\" in place of \"gave ... as the plugin's options\" and \"gave ... as an option of the plugin\", since an option is set, not given."
               }
             ]
           }
@@ -10697,12 +10718,12 @@
           ],
           "meta": {
             "tests": [
-              "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no SpecSheriff tools and writes no option of a plugin before it runs sheriff init",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no SpecSheriff tools and writes no plugin options before it runs sheriff init",
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init offers each setting of the codex runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about",
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, for Codex with --agent codex, and asks only for what sheriff.config.json lacks",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, before sheriff init, spec-init runs a command that does only this: it brings the plugin's copy of the SpecSheriff tools up to date, records the copy's path in the user's git configuration, writes there each option the user set and, where the user set all of them, records there that the user has been asked about the reviewer's settings",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s the command that spec-init runs writes no option that the user never set, and copies nothing where Claude Code left the path of the data directory unfilled"
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s the command that spec-init runs writes no option that the user has not set, and copies nothing where Claude Code did not replace the placeholder for the path to the data directory"
             ],
             "decisions": [
               {
@@ -10710,6 +10731,13 @@
                 "problem": "A user installed the plugin with `/plugin` during a session and, in the same session, asked the agent to set a repository up. `spec-init` asked the user for the reviewer's settings a second time, although the user had just set them in Claude Code's dialog. No SpecSheriff check ran on the commit that set the project up. In the session in which the user installs a plugin, Claude Code never runs the hook that the plugin declares for the start of a session. `/reload-plugins` does not run that hook either.",
                 "ruling": "In the plugin for Claude Code, `spec-init` first does what the plugin's hook does in any repository when a session starts. It takes the path to the plugin's data directory and the values of the plugin's options from the content of its `SKILL.md`. Claude Code puts them into that content even in the session in which the user installed the plugin. The user does not have to start a new session. Asking the user to start a new session would interrupt the user's work. A note in the guide, with no change to `spec-init`, would not help a user who has not read the guide.",
                 "type": "textual"
+              }
+            ],
+            "todos": [
+              {
+                "date": "2026-12-05",
+                "by": "the agent, from EngStickler's thorough check of the push of 1.0.0",
+                "text": "At the next change to this node's wording, write \"before it runs `sheriff init`, just as the plugin's hook does in any repository when a session starts\", since \"as\" alone after the comma also reads as \"because\". In its reason, write \"If `spec-init` did not do that work, the user would be asked a second time\", so that the sentence names who does not do the work."
               }
             ]
           }

@@ -14,29 +14,31 @@ change anything.
 ### Guidelines 1.0.0
 
 #### Changed
-- Under the rule "Configuring extensions", the procedure that sets a repository up now records, on behalf of the
+- The rule "Configuring extensions" now requires the procedure that sets a repository up to record, on behalf of the
   owner who sets the repository up, the choice of each extension that the appendix of the tools names as chosen by
-  default. It records such a choice only where the repository's configuration contains no entry for that extension
-  yet. It tells the owner how to withdraw each choice that it records.
+  default. The procedure records such a choice only where the repository's configuration contains no entry for that
+  extension yet. It tells the owner how to withdraw each choice that it records.
 - The rule "Setting a repository up and taking SpecSheriff out of it" names the Views extension as the only
   extension chosen by default. `sheriff init` records the choice of that extension on behalf of whoever sets the
   repository up, provided that `project.json` names that person as an owner of the specification and that
   `sheriff.config.json` contains no entry for that extension yet. Where it records that choice, `sheriff init` says
-  so and shows the user `sheriff view` and the command that withdraws the choice.
+  so and names `sheriff view` and the command that withdraws the choice.
 - The rule "The plugin for Claude Code" now requires each option for a setting of the reviewer to offer a list of
   values that begins with the setting's default. Previously, only the option's description named its default.
 - The rule "The settings of each runner when a session starts" now requires the hook that runs when a session
   starts to name each setting of the reviewer whose value differs from its default, once for each runner on each
-  machine. The hook has the agent tell the user how to reset each such setting to its default. In any repository
-  where the user has set every setting of the reviewer's runner `claude` in the plugin's options, the hook also
-  records in the user's git configuration that the user has been asked about these settings.
+  machine. The hook has the agent tell the user how to reset each such setting to its default. The hook also
+  records in the user's git configuration that the user has been asked about these settings. It does so in any
+  repository, provided that the user has set every setting of the reviewer's runner `claude` in the plugin's
+  options.
 - The rule "The hooks" now lists, among the steps of the hook that runs when a session starts, the step in which
-  the hook names these settings.
+  the hook names each setting of the reviewer whose value differs from its default.
 - The rule "The skill `spec-init`" now requires `spec-init` in the plugin for Claude Code to do, before it runs
-  `sheriff init`, what the plugin's hook does when a session starts. Under that rule, `spec-init` brings up to date
+  `sheriff init`, what the plugin's hook does when a session starts. `spec-init` therefore now updates
   the copy of the SpecSheriff tools that the plugin keeps on the machine, and records the path to that copy. It also
   writes into the user's git configuration the reviewer's settings that the user has set in the plugin's options.
-  Where the user has set all of them, it records there that the user has been asked about them.
+  Where the user has set all three of the reviewer's settings, it also records in that configuration that the user
+  has been asked about them.
 
 #### Removed
 - The 1,124 decisions recorded in the nodes of the guidelines. They remain in the git history. Removing them
@@ -50,8 +52,8 @@ Carries Guidelines 1.0.0.
 #### Changed
 - `sheriff init` now chooses the Views extension, under the conditions that the rule "Setting a repository up and
   taking SpecSheriff out of it" states, so that `sheriff view` can show the specification as soon as a repository
-  is set up. It also does so in a repository that was set up with an earlier release. `sheriff settings extension
-  views off` withdraws the choice.
+  is set up. It also does so when it runs again in a repository that was set up with an earlier release. Once
+  `sheriff init` has chosen the extension, `sheriff settings extension views off` withdraws the choice.
 - The grammars that the tools parse code with are now shipped compressed with Brotli. The largest of them, the SQL
   grammar, now takes up 0.49 MiB instead of 12.75 MiB.
 - In each plugin, esbuild now bundles the tools into 10 files, which replace 559 files from npm packages. Neither
@@ -63,8 +65,8 @@ Carries Guidelines 1.0.0.
   tools and the plugins. The two plugins share one version.
 
 #### Fixed
-- `sheriff review` reported that the reviewer had run with a default setting even when the reviewer's CLI was not
-  found and no review had run. It now reports a default setting only when the CLI is found.
+- `sheriff review` reported that the reviewer had run with a setting at its default value even when the reviewer's CLI was not
+  found and no review had run. It now reports this only when the CLI is found.
 
 ### Plugin 1.0.0
 
@@ -76,7 +78,7 @@ Carries Tools 1.0.0.
   host.
 - The guide to the plugin for Claude Code gives example prompts and describes what the plugin runs, sends and
   fetches.
-- The same guide says where to get support. It also names the plugin id that the guide's commands take when the
+- The guide to the plugin for Claude Code also says where to get support. It names the plugin id to use in the guide's commands when the
   plugin has been installed from a marketplace other than SpecSheriff's own, such as Anthropic's plugin directory.
 - `SECURITY.md` says how to report a vulnerability privately, through GitHub.
 - The hook that runs when a session starts now names each setting of the reviewer whose value differs from its
@@ -84,7 +86,7 @@ Carries Tools 1.0.0.
   reviewer's runners. The agent then tells the user how to reset each such setting to its default.
 
 #### Changed
-- `spec-remove` offers to uninstall the plugin for Claude Code by the id that `claude plugin list` shows for it. The
+- `spec-remove` offers to uninstall the plugin for Claude Code using the id that `claude plugin list` shows for it. The
   command it offers therefore also works for a plugin installed from a marketplace other than SpecSheriff's own.
   `spec-remove` warns that uninstalling the plugin removes it from every other project that uses SpecSheriff on the
   same machine, and runs the command only if the user agrees.

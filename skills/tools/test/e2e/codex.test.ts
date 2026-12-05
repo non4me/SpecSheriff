@@ -404,7 +404,7 @@ test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the codex runner 
   assert.match(init, /git config --global/);
 });
 
-test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no SpecSheriff tools and writes no option of a plugin before it runs sheriff init", () => {
+test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no SpecSheriff tools and writes no plugin options before it runs sheriff init", () => {
   const init = read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`);
   assert.doesNotMatch(init, /session-start\.sh|--plugin-only|user_config|CLAUDE_PLUGIN_DATA/);
   assert.match(init, /^1\. Run `sheriff init --agent codex`/m);

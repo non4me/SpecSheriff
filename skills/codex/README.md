@@ -43,7 +43,7 @@ it. The specification itself is a draft until an owner approves it with `sheriff
 
 `sheriff init --agent codex` also chooses the Views extension on your behalf, so that `sheriff view` can show you the
 specification immediately. It does so only where all of the following are true:
-- `sheriff.config.json` is missing or is valid according to the SpecSheriff tools;
+- `sheriff.config.json` is missing or is a file that the SpecSheriff tools accept;
 - `sheriff.config.json` contains no entry for the Views extension yet;
 - `project.json` names you as an owner of the specification.
 
@@ -129,9 +129,10 @@ node ~/.codex/plugins/cache/specsheriff-marketplace/specsheriff/<version>/tools/
 `codex plugin marketplace upgrade specsheriff-marketplace` installs the latest release; Codex keeps only the
 most recently installed version.
 
-As of 1.0.0, `sheriff init` chooses the Views extension under the conditions listed in "Setting a project up". It also
-does so in a project that was set up with an earlier release. So `sheriff init` can choose that extension in your project
-if you run `spec-init` again after upgrading to 1.0.0. `sheriff settings extension views off` withdraws the choice.
+As of 1.0.0, `sheriff init` chooses the Views extension under the conditions listed in "Setting a project up: the skill `spec-init`".
+It also does so when it runs again in a project that was set up with an earlier release. So `sheriff init` chooses that
+extension in your project if you run `spec-init` again after upgrading to 1.0.0. Once `sheriff init` has chosen the extension,
+`sheriff settings extension views off` withdraws the choice.
 
 As of 0.9.0, the `approval` of a node also holds the key `updatedAt`: the time at which `sheriff approve` last changed
 the approval. That is the time of the withdrawal if the approval was withdrawn, and the time of the approval otherwise. An approval

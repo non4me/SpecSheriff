@@ -13,7 +13,7 @@ const CLI = fileURLToPath(new URL("../../src/cli.ts", import.meta.url));
 const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: "utf8", timeout: 30000 });
 
 /**
- * Each test gets a port of its own and passes it to `sheriff view` with `--port`. The port is far from the range of ports that the
+ * Each test gets a port of its own and passes it to `sheriff view` with `--port`. The port lies well outside the range of ports that the
  * viewer uses by default. That way, no test's port collides with the port of a `sheriff view` process that is already running on the
  * machine. Before a test uses its port, the port is probed, since another program may be using it or Windows may have reserved it.
  */

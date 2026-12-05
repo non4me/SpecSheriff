@@ -191,7 +191,7 @@ export function init(root: string, agent: string = "claude"): InitReport {
 /**
  * Records the choice of the Views extension, the only extension chosen by default, on behalf of the person whose email
  * address is set in git's configuration (s-7unxytshhc4md54). It does so only where all of the following are true:
- * - the SpecSheriff tools accept `sheriff.config.json` as valid;
+ * - the SpecSheriff tools accept `sheriff.config.json`, which sheriff init has written by this point if it was missing;
  * - `sheriff.config.json` contains no entry for that extension yet;
  * - `project.json` lists that email address among the owners of the specification.
  */

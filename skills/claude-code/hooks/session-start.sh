@@ -20,7 +20,7 @@ fi
 if [ -n "$data" ] && [ "$(git config --global --get specsheriff.claudePluginData)" != "$data" ]; then
   git config --global specsheriff.claudePluginData "$data"
 fi
-# The settings of the runner claude the user gave Claude Code as the plugin's options, in any repository,
+# The settings of the runner claude that the user set in the plugin's options in Claude Code, in any repository,
 # wherever the user's git configuration lacks one or holds another value.
 given=0
 for key in claudeModel claudeFallbackModel claudeEffort; do
@@ -137,7 +137,7 @@ if [ "$(git config --get "specsheriff.review.${runner}ComparedWithDefaults")" !=
     echo "SpecSheriff: on this machine, these settings of the independent reviewer's runner $runner differ from their defaults:"
     printf '%s\n' "$differing"
     if [ "$runner" = claude ]; then
-      echo "Tell the user how to reset each of them to its default. Where the user gave a setting as an option of the plugin for Claude Code, the user selects its default in the plugin's options, which /plugin configure opens for the plugin's id, such as specsheriff@specsheriff-marketplace. The selection takes effect when the next session starts. Otherwise, the git config command above resets the setting. This is said once on this machine."
+      echo "Tell the user how to reset each of them to its default. Where the user set a setting in the options of the plugin for Claude Code, the user selects its default in the plugin's options, which /plugin configure opens for the plugin's id, such as specsheriff@specsheriff-marketplace. The selection takes effect when the next session starts. Otherwise, the git config command above resets the setting. This is said once on this machine."
     else
       echo "Tell the user how to reset each of them to its default with the git config command above. This is said once on this machine."
     fi

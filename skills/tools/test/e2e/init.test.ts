@@ -53,7 +53,7 @@ test("@spec s-7unxytshhc4md54 sheriff init, where it records the choice of the V
   assert.match(run.stdout, /sheriff settings extension views off to withdraw the choice/);
 });
 
-test("@spec s-7unxytshhc4md54 sheriff init records the choice of the Views extension at the end of the list of extensions in a sheriff.config.json that the SpecSheriff tools accept and that names no Views extension, keeping every other key", () => {
+test("@spec s-7unxytshhc4md54 sheriff init records the choice of the Views extension at the end of the list of extensions in a sheriff.config.json that the SpecSheriff tools accept and that does not name the Views extension, keeping every other key", () => {
   const root = fresh();
   const held = { code: ["src/**"], tests: [], testCommand: "npm test", extensions: [{ name: "domains", chosen: false, by: "owner@example.org" }] };
   writeFileSync(join(root, "sheriff.config.json"), JSON.stringify(held) + "\n");
@@ -63,7 +63,7 @@ test("@spec s-7unxytshhc4md54 sheriff init records the choice of the Views exten
   assert.match(run.stdout, /sheriff settings extension views off/);
 });
 
-test("@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extension where sheriff.config.json already names that extension, a withdrawal included", () => {
+test("@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extension where sheriff.config.json already names that extension, including where its entry records a withdrawal", () => {
   const root = fresh();
   const held = JSON.stringify({ code: [], tests: [], extensions: [{ name: "views", chosen: false, by: "owner@example.org" }] }, null, 2) + "\n";
   writeFileSync(join(root, "sheriff.config.json"), held);

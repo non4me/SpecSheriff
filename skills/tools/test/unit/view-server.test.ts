@@ -12,7 +12,7 @@ import { processTable, readServer, record, recordsDir } from "../../src/viewer-l
 import { file, freePorts, node, OWNER, repo, sid } from "../fixture.ts";
 
 /**
- * Each test gets ten ports of its own, far from the range of ports that the viewer uses by default. That way, no test's ports collide
+ * Each test gets ten ports of its own, well outside the range of ports that the viewer uses by default. That way, no test's ports collide
  * with those of a `sheriff view` process that is already running on the machine. Before a test uses its ports, they are probed, since
  * another program may be using them or Windows may have reserved them.
  */

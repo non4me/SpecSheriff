@@ -87,8 +87,8 @@ git("add", "-A");
 const partVersions = `Guidelines ${versions.guidelines}, tools ${versions.tools}, plugin ${versions.plugin}.`;
 git("commit", "-qm", `Release: ${versions.project}`, "-m", partVersions);
 
-// The release commit: main's tree with what the build lays out in the two plugins added, on top of main
-// and of the release before.
+// The release commit: main's tree plus the files that the build writes into the two plugins, with main and the
+// previous release as its parents.
 npm("run build -w specsheriff-tools");
 const env = { ...process.env, GIT_INDEX_FILE: join(mkdtempSync(join(tmpdir(), "release-")), "index") };
 run("git", ["read-tree", "HEAD"], env);
@@ -96,7 +96,7 @@ run("git", ["add", "-f", "skills/claude-code/tools", "skills/codex/skills", "ski
 const tree = run("git", ["write-tree"], env);
 const previous = git("ls-remote", "origin", "refs/heads/release").split(/\s/)[0];
 if (previous) git("fetch", "-q", "origin", "release");
-const commit = git("commit-tree", tree, "-p", "HEAD", ...(previous ? ["-p", previous] : []), "-m", `Release ${versions.project}: the plugins for Claude Code and Codex CLI with what the build lays out in them`, "-m", partVersions, "-m", skillTests);
+const commit = git("commit-tree", tree, "-p", "HEAD", ...(previous ? ["-p", previous] : []), "-m", `Release ${versions.project}: the plugins for Claude Code and Codex CLI with the files that the build writes into them`, "-m", partVersions, "-m", skillTests);
 git("tag", `v${versions.project}`, commit);
 git("branch", "-f", "release", commit);
 execFileSync("git", ["push", "--atomic", "origin", "main", "release", `v${versions.project}`], { stdio: "inherit" });

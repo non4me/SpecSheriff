@@ -49,7 +49,7 @@ Ask the agent in your own words. For example:
 specification. Ask the agent to set the repository up for SpecSheriff.
 
 **What it asks.** Where the system's code lives, where its tests live, and which command runs the
-tests. It also asks for the reviewer's settings, unless you have given them as the plugin's options or have
+tests. It also asks for the reviewer's settings, unless you have set them in the plugin's options or have
 already been asked about them on this machine. The code and the tests are given as glob patterns, such as `src/**/*.ts` and `test/**/*.test.ts`: a
 folder's name alone matches no file inside it. A file that neither pattern matches needs no SpecTag,
 which is how the repository's own scripts and configuration stay exempt from SpecTags.
@@ -70,7 +70,7 @@ problems that the checks find.
 
 `sheriff init` also chooses the Views extension on your behalf, so that `sheriff view` can show you the
 specification immediately (see "`sheriff` in a terminal" below). It does so only where all of the following are true:
-- `sheriff.config.json` is missing or is valid according to the SpecSheriff tools;
+- `sheriff.config.json` is missing or is a file that the SpecSheriff tools accept;
 - `sheriff.config.json` contains no entry for the Views extension yet;
 - `project.json` names you as an owner of the specification.
 
@@ -109,20 +109,20 @@ under `pluginConfigs` → `<plugin id>` (for example `specsheriff@specsheriff-ma
 `claudeModel` or `claudeFallbackModel`. If you save the options in the dialog again, the model selected in the list
 replaces the model whose name you wrote.
 
-`claude plugin install` in a terminal asks for none of these options. Give them in the command, for example:
+`claude plugin install` in a terminal does not ask for any of these options. Pass them in the command, for example:
 
 ```sh
 claude plugin install specsheriff@specsheriff-marketplace --config claudeModel=opus --config claudeFallbackModel=sonnet --config claudeEffort=high
 ```
 
 or later in a session with `/plugin configure specsheriff@specsheriff-marketplace`. When a session
-starts, the plugin writes the values you gave into your global git configuration, where the git hooks read them.
+starts, the plugin writes the values that you have set into your global git configuration, where the git hooks read them.
 `spec-init` also writes them before it sets a project up.
-An option that you change in `/config` is written to that configuration when the next session starts. If you have given
+An option that you change in `/config` is written to your global git configuration when the next session starts. If you have set
 all three options, the plugin also records there that you have been asked about these settings. The agent then does not
-ask you about them again. Otherwise, the agent asks you once on each machine about each setting that you have not given.
+ask you about them again. Otherwise, the agent asks you once on each machine about each setting that you have not set.
 It does so in the first session that you start on that machine in a project that has adopted the method.
-A setting you have not confirmed falls back to its default, and every review that runs with such a setting
+A setting that you have neither set in the plugin's options nor confirmed when the agent asked falls back to its default, and every review that runs with such a setting
 names the setting and says how to confirm it.
 
 Once on each machine, in the first session in a project that adopts the method, the plugin's hook names each of
@@ -304,9 +304,10 @@ background, within ten minutes of the first message of an interactive session; t
 keeps the version it loaded, and the next session runs the new one, the git hooks included. `claude plugin update
 specsheriff@specsheriff-marketplace` installs it immediately.
 
-As of 1.0.0, `sheriff init` chooses the Views extension under the conditions listed in "Setting a project up". It also
-does so in a project that was set up with an earlier release. So `sheriff init` can choose that extension in your project
-if you run `spec-init` again after upgrading to 1.0.0. `sheriff settings extension views off` withdraws the choice.
+As of 1.0.0, `sheriff init` chooses the Views extension under the conditions listed in "Setting a project up: the skill `spec-init`".
+It also does so when it runs again in a project that was set up with an earlier release. So `sheriff init` chooses that
+extension in your project if you run `spec-init` again after upgrading to 1.0.0. Once `sheriff init` has chosen the extension,
+`sheriff settings extension views off` withdraws the choice.
 
 As of 0.9.0, the `approval` of a node also holds the key `updatedAt`: the time at which `sheriff approve` last changed
 the approval. That is the time of the withdrawal if the approval was withdrawn, and the time of the approval otherwise. An approval
@@ -426,8 +427,8 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
   use it.
 - a copy of its SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
   find them;
-- keys under `specsheriff.` in your global git configuration, which hold the path to that copy and the reviewer's
-  settings after you give them, and which record that you have been asked about those settings;
+- keys under `specsheriff.` in your global git configuration, which hold the path to the plugin's copy of the SpecSheriff tools and, once you have set
+  them, the reviewer's settings, and which record that you have been asked about those settings;
 - `core.hooksPath` in the repository's own git configuration, set to `.githooks` to turn the git hooks on.
 
 ### What it sends

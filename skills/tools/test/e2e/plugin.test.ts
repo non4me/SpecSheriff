@@ -89,7 +89,7 @@ test("@spec s-st6td4mua9uqt9z the hook that runs before an edit refuses the edit
   assert.match(hookSpecificOutput.permissionDecisionReason, /the tools are broken/);
 });
 
-test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json the plugin's hooks do nothing but keep the plugin's copy of the tools up to date, record where that copy is, write the options the user gave and record that the user has been asked about them", () => {
+test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json the plugin's hooks do nothing but keep the plugin's copy of the tools up to date, record where that copy is, write the options the user set and record that the user has been asked about them", () => {
   const root = gitRepo(false);
   const p = userMachine();
   Object.assign(p.env, { CLAUDE_PLUGIN_OPTION_CLAUDEMODEL: "opus", CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL: "sonnet", CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT: "high" });
@@ -370,7 +370,7 @@ test("@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code wr
   assert.equal(start.stdout, "");
 });
 
-test("@spec s-p29yawkkkgk7kxb the session start records that the user has been asked about the settings of the runner claude, in any repository, only where the user gave every one of them as an option", () => {
+test("@spec s-p29yawkkkgk7kxb the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options", () => {
   const some = userMachine();
   some.env.CLAUDE_PLUGIN_OPTION_CLAUDEMODEL = "opus";
   some.env.CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT = "high";
@@ -409,7 +409,7 @@ test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session 
   assert.match(first.stdout, /specsheriff\.review\.claudeEffort is low, and its default is high: git config --global specsheriff\.review\.claudeEffort high/);
   assert.match(first.stdout, /specsheriff\.review\.claudeFallbackModel is haiku, and its default is sonnet: git config --global specsheriff\.review\.claudeFallbackModel sonnet/);
   assert.doesNotMatch(first.stdout, /specsheriff\.review\.claudeModel is/);
-  assert.match(first.stdout, /option of the plugin for Claude Code.*\/plugin configure.*next session starts/);
+  assert.match(first.stdout, /options of the plugin for Claude Code.*\/plugin configure.*next session starts/);
   assert.equal(m.setting("claudeComparedWithDefaults"), "true");
   assert.equal(m.setting("claudeEffort"), "low", "the hook resets no setting itself");
   const second = pluginHook("session-start.sh", m, root);
@@ -443,8 +443,8 @@ test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner
 
 /**
  * The command that spec-init runs before sheriff init, as the agent receives it from Claude Code.
- * Claude Code replaces `${CLAUDE_PLUGIN_ROOT}`, and also `${CLAUDE_PLUGIN_DATA}` unless `data` is null.
- * It replaces each `${user_config.<option>}` with the value that `options` holds for that option. It leaves unchanged each one for which `options` holds no value.
+ * Claude Code replaces `${CLAUDE_PLUGIN_ROOT}` with the path to the plugin, and `${CLAUDE_PLUGIN_DATA}` with `data` unless `data` is null.
+ * It replaces each `${user_config.<option>}` with the value that `options` holds for that option. It leaves unchanged each placeholder for which `options` holds no value.
  */
 function specInitCommand(data: string | null, options: Record<string, string>): string {
   const block = /```sh\n([^`]*--plugin-only[^`]*)```/.exec(read(`${PLUGIN}/skills/spec-init/SKILL.md`));
@@ -485,7 +485,7 @@ test("@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, before sheriff init
   assert.equal(m.setting("claudeComparedWithDefaults"), null);
 });
 
-test("@spec s-ttsc8tpnu46q53s the command that spec-init runs writes no option that the user never set, and copies nothing where Claude Code left the path of the data directory unfilled", () => {
+test("@spec s-ttsc8tpnu46q53s the command that spec-init runs writes no option that the user has not set, and copies nothing where Claude Code did not replace the placeholder for the path to the data directory", () => {
   const root = gitRepo(true);
   const m = userMachine({ claudeEffort: "low" });
   const some = runSpecInitCommand(specInitCommand(m.data, { claudeModel: "opus" }), m, root);

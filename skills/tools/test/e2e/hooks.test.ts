@@ -17,8 +17,8 @@ const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: r
 /**
  * A project that sheriff init has set up, on a machine where a Claude Code session has started. The project is marked as the
  * repository where the SpecSheriff guidelines are written, and its copy of the guidelines contains no Views extension. The
- * checks refuse a chosen extension that the guidelines lack. So, before sheriff init runs, the project's settings get an entry
- * stating that the Views extension is not chosen, and sheriff init does not choose it.
+ * checks reject the choice of an extension that the guidelines lack. So, before sheriff init runs, the test adds to the project's settings an
+ * entry stating that the Views extension is not chosen, so sheriff init does not choose it.
  */
 function hooked(): string {
   const root = codeProject();
