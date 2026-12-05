@@ -705,6 +705,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-9g7jj8z4yf9kq93"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-fpq35tf3pehgk64"
                     },
                     {
@@ -770,6 +774,14 @@
                       "to": "s-t5uw8zfxzhfdg86"
                     },
                     {
+                      "type": "cites",
+                      "to": "s-utvqbypzhmgndug"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-pctqj9wqaq8762t"
+                    },
+                    {
                       "type": "refines",
                       "from": "s-yccuyqbypzzx2gu"
                     },
@@ -786,7 +798,16 @@
                       "from": "s-v4qus7raqnwzneb"
                     }
                   ],
-                  "reason": "The status `approved` claims that an owner, or an agent on an owner's behalf as the rule on such approvals allows (§s-t5uw8zfxzhfdg86), has agreed to what the status covers. So the status holds only while that agreement holds. A section states no requirement of its own, so an owner has nothing in it to agree to beyond its rules."
+                  "reason": "The status `approved` claims that an owner, or an agent on an owner's behalf as the rule on such approvals allows (§s-t5uw8zfxzhfdg86), has agreed to what the status covers. So the status holds only while that agreement holds. A section states no requirement of its own, so an owner has nothing in it to agree to beyond its rules.",
+                  "meta": {
+                    "todos": [
+                      {
+                        "date": "2026-12-05",
+                        "by": "the agent, based on a trial run in which agents read the rules",
+                        "text": "This rule says that a section is approved while \"every rule in it\" is approved, and §s-utvqbypzhmgndug uses the phrase \"all the rules inside it\". Both phrases can be read as not covering terms. §s-pctqj9wqaq8762t counts a term as a rule of a section only for the requirement that a section contains at least one rule. The SpecSheriff tools follow §s-9kfdycuq34beqvs: they derive a section's approval status from every node at any depth under the section, except the nodes that are themselves sections. The next time this rule or §s-utvqbypzhmgndug is changed, make the changed rule cover the nodes that §s-9kfdycuq34beqvs names. Before that change, ask an owner which word should name every node that is not a section."
+                      }
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.3.4",
@@ -4335,6 +4356,10 @@
               },
               "text": "Each of these nodes is considered a rule of a section, for the purposes of the requirement that the section contains at least one rule:\n\n- a term the section contains;\n- a node of a project's own kind that the section contains;\n- a rule of a section nested in that section.",
               "refs": [
+                {
+                  "type": "cites",
+                  "from": "s-9g7jj8z4yf9kq93"
+                },
                 {
                   "type": "checks",
                   "from": "s-exxuckgakfxkycp"
