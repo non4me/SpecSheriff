@@ -21,7 +21,7 @@ if (approvesNode(command)) {
       : {
           permissionDecision: "ask",
           permissionDecisionReason:
-            "This command records the approval of a node with sheriff approve. Confirm it only where an owner of the node gave that approval, or where the SpecSheriff guidelines let the agent give it on an owner's behalf.",
+            "This command records the approval of a node with sheriff approve.",
         };
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", ...decision } }));
 }
