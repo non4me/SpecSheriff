@@ -238,3 +238,17 @@ test("@spec s-chsfpkgpmfk4fft sheriff settings prints the settings when no termi
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /sheriff settings/);
 });
+
+test("@spec s-tq39ewyqr8u2wnt sheriff request-approval prints, for each node that it names, whether the node is now approved and, for a node that is not, each reason why", () => {
+  const root = project();
+  sheriff(root, "reindex");
+  assert.equal(sheriff(root, "approve", sid("ours")).status, 0);
+  const run = sheriff(root, "request-approval", sid("ours"), sid("term"), "--replacement");
+  assert.match(run.stdout, new RegExp(`^${sid("ours")}: an owner's own approval of its current wording is already in force$`, "m"), run.stderr);
+  assert.match(run.stdout, new RegExp(`^${sid("term")}: not approved: it has never been approved$`, "m"), run.stderr);
+});
+
+test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff request-approval with its options", () => {
+  const usage = sheriff(project());
+  assert.match(usage.stdout, /^ {2}request-approval <sid>\.\.\. --decision <file> \| --implements <sid> \| --replacement$/m);
+});

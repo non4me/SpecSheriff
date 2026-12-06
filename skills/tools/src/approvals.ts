@@ -62,10 +62,10 @@ export function inForce(node: SpecNode, print: string): boolean {
 }
 
 /** The time of a run of `sheriff approve`, as an approval records it: an RFC 3339 timestamp in UTC, precise to the second (s-v4qus7raqnwzneb). */
-const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+export const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 
 /** Writes the approval into the node, right after its status, where the schema places the field. */
-function setApproval(node: SpecNode, approval: Approval): void {
+export function setApproval(node: SpecNode, approval: Approval): void {
   const entries = Object.entries(node).filter(([k]) => k !== "approval");
   const after = entries.findIndex(([k]) => k === "status") + 1;
   entries.splice(after || entries.length, 0, ["approval", approval]);
@@ -152,7 +152,7 @@ export function approve(root: string, sids: string[], { me, withdraw = false }: 
       at.node.status = "draft";
     } else {
       const print = fingerprint(at.node, at.cell);
-      // An owner's own approval replaces one that the independent reviewer gave, even of the same wording (s-upkur92ry6332y5).
+      // An owner's own approval replaces one that the independent reviewer gave, even where the reviewer approved the current wording (s-upkur92ry6332y5).
       if (!inForce(at.node, print) || approval?.byReviewer) setApproval(at.node, { fingerprint: print, by: me, updatedAt });
       at.node.status = "approved";
     }

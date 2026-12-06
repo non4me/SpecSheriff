@@ -21,7 +21,12 @@ export interface RunSettings {
   minutes: number;
   values: Record<string, string>;
 }
-export type Runner = (input: string, settings: RunSettings) => RunResult;
+/** What a runner is asked to do: the system prompt that it is started with, and the JSON Schema that its CLI is given for the answer. */
+export interface RunnerTask {
+  prompt: string;
+  schema: string;
+}
+export type Runner = (input: string, settings: RunSettings, task?: RunnerTask) => RunResult;
 
 /** Each runner's settings in the user's git configuration, under `specsheriff.review`, with the default taken where one is lacking. */
 export const RUNNER_DEFAULTS: Record<ReviewSettings["runner"], Record<string, string>> = {
@@ -42,13 +47,13 @@ export function runnerSettings(root: string, runner: ReviewSettings["runner"]): 
 }
 
 /** What is said with a review held at a default: each setting taken so, and how the user confirms it. */
-function defaultsNotice(runner: ReviewSettings["runner"], defaulted: string[]): string {
+export function defaultsNotice(runner: ReviewSettings["runner"], defaulted: string[], command = "sheriff review"): string {
   const commands = defaulted.map((key) => {
     const value = RUNNER_DEFAULTS[runner][key]!;
     return `  git config --global specsheriff.review.${key} ${value === "" ? '""' : value}${value === "" ? "   (the model Codex chooses for your account)" : ""}`;
   });
   const where = runner === "claude" ? "as the plugin's options in /config of Claude Code, or " : "";
-  return `sheriff review: the reviewer ran, at your cost, at settings you have not confirmed on this machine: ${defaulted.map((k) => `specsheriff.review.${k}`).join(", ")}. Confirm them, or name others, ${where}by:\n${commands.join("\n")}\n`;
+  return `${command}: the reviewer ran, at your cost, at settings you have not confirmed on this machine: ${defaulted.map((k) => `specsheriff.review.${k}`).join(", ")}. Confirm them, or name others, ${where}by:\n${commands.join("\n")}\n`;
 }
 
 const SIDS = /\bs-[2-9a-hjkmnp-z]{15}\b/g;
@@ -135,7 +140,7 @@ const APART = new Set([...NOT_WORDING, "kind", "title", "text", "reason", "examp
  * headings of its column and of its group and the text cells of its row. The reviewer's input places all of these before the
  * node's text.
  */
-function wordingOf(spec: Specification, node: SpecNode, level = "##"): string {
+export function wordingOf(spec: Specification, node: SpecNode, level = "##"): string {
   const place = cellPlace(spec, node.sid);
   const parts = [`${level} ${node.location}${place ? "" : ` ${node.title}`} (${node.sid})`, "", ...(place ? [place, ""] : []), node.text ?? ""];
   if (node.reason) parts.push("", `Why: ${node.reason}`);
@@ -223,7 +228,7 @@ function topSection(spec: Specification, sid: string): string {
  * The rules of the base specification that bear on a node of the technical appendix (s-nyh9yk22ba6g77q): each rule that the node
  * implements, each with a link to or from such a rule, and each in the same top-level section as such a rule.
  */
-function bearingRules(spec: Specification, sid: string): string[] {
+export function bearingRules(spec: Specification, sid: string): string[] {
   const implemented = spec.nodes.get(sid)!.node.refs.flatMap((r) => (r.type === "implements" && r.to && isBaseRule(spec, r.to) ? [r.to] : []));
   const keep = new Set<string>();
   for (const rule of implemented) {
@@ -318,7 +323,7 @@ export async function reviewInput(root: string, text: string): Promise<string> {
   return (await prepare(root, text)).input;
 }
 
-export function claudeArgs(values: Record<string, string>, promptFile: string): string[] {
+export function claudeArgs(values: Record<string, string>, promptFile: string, schema = VERDICT_SCHEMA): string[] {
   return [
     "-p",
     // An empty setting passes no flag, leaving its value to the CLI (s-tnz9zgqx8c629a7).
@@ -331,7 +336,7 @@ export function claudeArgs(values: Record<string, string>, promptFile: string): 
     "--disable-slash-commands",
     "--no-session-persistence",
     "--output-format", "json",
-    "--json-schema", VERDICT_SCHEMA,
+    "--json-schema", schema,
     "--system-prompt-file", promptFile,
   ];
 }
@@ -420,13 +425,13 @@ export function runCli(command: string, args: string[], name: string, input: str
 }
 
 /** The Claude Code CLI in print mode, started in an empty directory with no tools, settings, memory or session of its own. */
-export const claudeRunner: Runner = (input, settings) => {
+export const claudeRunner: Runner = (input, settings, task = REVIEW_TASK) => {
   const promptDir = mkdtempSync(join(tmpdir(), "sheriff-prompt-"));
   const workDir = mkdtempSync(join(tmpdir(), "sheriff-review-"));
   try {
     const promptFile = join(promptDir, "reviewer.md");
-    writeFileSync(promptFile, SYSTEM_PROMPT);
-    return runCli("claude", claudeArgs(settings.values, promptFile), "Claude Code CLI", input, settings, workDir);
+    writeFileSync(promptFile, task.prompt);
+    return runCli("claude", claudeArgs(settings.values, promptFile, task.schema), "Claude Code CLI", input, settings, workDir);
   } finally {
     rmSync(promptDir, { recursive: true, force: true });
     rmSync(workDir, { recursive: true, force: true });
@@ -465,6 +470,9 @@ export const VERDICT_SCHEMA = JSON.stringify({
   additionalProperties: false,
 });
 
+/** The task of the reviewer of a commit: the system prompt and the schema of the verdict. */
+export const REVIEW_TASK: RunnerTask = { prompt: SYSTEM_PROMPT, schema: VERDICT_SCHEMA };
+
 /** The features of the Codex CLI that give its model a tool, each turned off for the reviewer. */
 const CODEX_FEATURES_OFF = [
   "shell_tool", "unified_exec", "unified_exec_tty", "write_stdin_approval", "shell_snapshot", "code_mode_host", "code_mode_interrupt",
@@ -496,7 +504,7 @@ export function codexArgs(values: Record<string, string>, files: { prompt: strin
  * The Codex CLI in `codex exec`, started in an empty directory with a Codex home of its own, made for the
  * run and deleted after it, holding a copy of the user's sign-in and nothing else.
  */
-export const codexRunner: Runner = (input, settings) => {
+export const codexRunner: Runner = (input, settings, task = REVIEW_TASK) => {
   const runDir = mkdtempSync(join(tmpdir(), "sheriff-codex-run-"));
   try {
     const home = join(runDir, "home");
@@ -507,8 +515,8 @@ export const codexRunner: Runner = (input, settings) => {
     const copied = existsSync(auth) ? readFileSync(auth) : null;
     if (copied) writeFileSync(join(home, "auth.json"), copied);
     const files = { prompt: join(runDir, "reviewer.md"), schema: join(runDir, "verdict.schema.json"), out: join(runDir, "verdict.json") };
-    writeFileSync(files.prompt, SYSTEM_PROMPT);
-    writeFileSync(files.schema, VERDICT_SCHEMA);
+    writeFileSync(files.prompt, task.prompt);
+    writeFileSync(files.schema, task.schema);
     try {
       const run = runCli("codex", codexArgs(settings.values, files), "Codex CLI", input, settings, workDir, { CODEX_HOME: home });
       if (run.status !== "ok") return run;
@@ -529,15 +537,16 @@ export const codexRunner: Runner = (input, settings) => {
   }
 };
 
-const RUN: Record<ReviewSettings["runner"], Runner> = { claude: claudeRunner, codex: codexRunner };
+/** The runner for each name that can be set in the settings (s-xr5xxa9cxf2mq5u). */
+export const RUNNER_BY_NAME: Record<ReviewSettings["runner"], Runner> = { claude: claudeRunner, codex: codexRunner };
 
 interface Verdict {
   verdict: "pass" | "refuse";
   findings: Array<{ nodes: string[]; problem: string; judgement: (typeof JUDGEMENTS)[number]; file: string | null; line: number | null }>;
 }
 
-/** The verdict in a runner's answer: the object itself, or the text of a CLI's JSON envelope holding it. */
-function readVerdict(out: string): Verdict | null {
+/** The answer in a runner's output: the object itself, or the text of a CLI's JSON envelope holding it. It returns null where neither can be read. */
+export function answerOf(out: string): unknown {
   const parse = (s: string): unknown => {
     try {
       return JSON.parse(s.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
@@ -549,7 +558,12 @@ function readVerdict(out: string): Verdict | null {
   // The Claude Code CLI, given a schema, puts the answer that conforms to the schema in `structured_output`. `result` may then hold free text.
   if (value && value.structured_output && typeof value.structured_output === "object") value = value.structured_output as { result?: unknown };
   else if (value && typeof value.result === "string") value = parse(value.result) as { result?: unknown } | null;
-  const v = value as Verdict | null;
+  return value;
+}
+
+/** The verdict in a runner's answer. */
+function readVerdict(out: string): Verdict | null {
+  const v = answerOf(out) as Verdict | null;
   if (!v || (v.verdict !== "pass" && v.verdict !== "refuse") || !Array.isArray(v.findings)) return null;
   const sound = v.findings.every((f) =>
     Array.isArray(f.nodes) && f.nodes.every((n) => typeof n === "string") && typeof f.problem === "string" && JUDGEMENTS.includes(f.judgement) &&
@@ -572,7 +586,7 @@ export async function review(root: string, text: string, { run, notice }: { run?
   const config = loadConfig(root);
   const { runner, minutes } = config.review;
   const { values, defaulted } = runnerSettings(root, runner);
-  const result = (run ?? RUN[runner])(input, { minutes, values });
+  const result = (run ?? RUNNER_BY_NAME[runner])(input, { minutes, values });
   // If the runner's program is missing, the review did not run and used no default settings, so no notice about them is given.
   if (defaulted.length && result.status !== "missing") notice?.(defaultsNotice(runner, defaulted));
   if (result.status !== "ok") {

@@ -543,7 +543,7 @@
           "sid": "s-qk8ezwujq95er7x",
           "kind": "section",
           "title": "The commands",
-          "status": "draft",
+          "status": "approved",
           "text": "What each command of the SpecSheriff tools does, and which node describes it.",
           "refs": [],
           "children": [
@@ -552,10 +552,11 @@
               "sid": "s-f5rz6b7dhxejjts",
               "kind": "TextRule",
               "title": "The commands that `sheriff` accepts",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "dedf3007930fadb803a2a5bbc40f621edd53f9ed2c32276ece7848d27484dd92",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "f339672cb7528e6f35e9089185363828477ed03c209eecd21f00e276d7fb9384",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-06T16:54:15Z"
               },
               "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff guard`: checks an agent's edit before it is made, and refuses an edit that the SpecSheriff guidelines forbid (§s-4kd2pave7vm4hmd);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3), for example the types and RuntimeChecks (§s-e877bnfa559tvk9) for the RecordTypes (§s-7vm323mhry2enx3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh).\n\n`sheriff` with no command prints the list of the commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of the commands;\n- exits with code 2.",
               "refs": [
@@ -705,6 +706,7 @@
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff todos prints every item of the todos with its node",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff types writes the types where the technical appendix lists them, and refuses what cannot be generated",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff validate passes what holds together and refuses what does not, naming where",
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff request-approval with its options",
                   "skills/tools/test/unit/json-text.test.ts::@spec s-f5rz6b7dhxejjts keeps text it does not merge exactly as JSON.parse reads it",
                   "skills/tools/test/unit/json-text.test.ts::@spec s-f5rz6b7dhxejjts merges two lists into one holding the first's members, then the second's the first lacks",
                   "skills/tools/test/unit/json-text.test.ts::@spec s-f5rz6b7dhxejjts merges two objects key by key, each key where it was first written",
@@ -9925,8 +9927,9 @@
               ],
               "meta": {
                 "tests": [
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt reads the sids and exactly one of --decision, --implements and --replacement, the file of --decision holding the quoted message",
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt refuses a sid that sheriff approve refuses for a reason that does not concern the node's owners, and approves a node in a cell of a TableRule only where the request names it",
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-tq39ewyqr8u2wnt sheriff request-approval prints, for each node that it names, whether the node is now approved and, for a node that is not, each reason why",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt reads the sids of the nodes and exactly one of --decision, --implements and --replacement, the file given to --decision holding the quoted message",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt refuses a sid that sheriff approve refuses for a reason that does not concern the node's owners, and passes a node in a cell of a TableRule to the reviewer only where the request names that node itself",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt refuses to run where git's configuration sets no email address",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt takes the time of an approval that holds no updatedAt from the committer date of the latest commit that recorded it, and refuses the node where no commit did"
                 ]
@@ -9996,7 +9999,12 @@
               "sid": "s-xh3pb9bhmkugvys",
               "kind": "TextRule",
               "title": "The reviewer's verdict on a request",
-              "status": "draft",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "3709f7ae91d7da3317313296cbebe709034f3be5e4470ef4d46eeca6d797fddd",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-06T16:54:15Z"
+              },
               "text": "`sheriff request-approval` (§s-tq39ewyqr8u2wnt) runs the independent reviewer (§s-m4h279nbaqkpa3t) for each node that its checks have not refused, except a node for which an owner's own approval of its current wording (§s-v4qus7raqnwzneb) is already in force. It uses the runner (§s-xr5xxa9cxf2mq5u), the settings of that runner (§s-tnz9zgqx8c629a7) and the time limit (§s-wgedv32rdaqca9k) that `sheriff review` uses. In its output, it names each setting whose default it took, as `sheriff review` does. It starts the runner as `sheriff review` does (§s-avvnasjhsfkgajh), with a system prompt that `sheriff request-approval` writes.\n\n`sheriff request-approval` gives the reviewer the items listed for such a request in the rule on what the reviewer is given (§s-nyh9yk22ba6g77q). In the case of an owner's decision, it identifies the messages listed in that rule, in the transcript in which it found the owner's message (§s-kjb577kk334zqaa), as follows:\n- the person's messages, as the rule on finding the owner's message defines them;\n- the messages that the agent wrote to the owner, which are the parts of type `text` of the lines whose `type` is `assistant`, and the input of each call that the agent made to a tool of a channel's server, such as a reply that the agent sent through the channel;\n- each message that reached the session through a channel, which is a line whose `origin.kind` is `channel`, with the sender that the `user` and `user_id` attributes name in the `<channel>` tag at the start of the line's `message.content`.\n\nA channel's server is the Model Context Protocol (MCP) server that the `origin.server` field of the channel's messages names. The name that Claude Code gives a tool of that server is `mcp__`, followed by the server's name with each `:` replaced by `_`, then `__`, then the tool's own name. For example, the tool `reply` of the server `plugin:telegram:telegram` is named `mcp__plugin_telegram_telegram__reply`.\n\nA node's wording at its last approval is the wording of the latest version of the node, in the working tree or in the history of its file in git, whose fingerprint (§s-f5brvuuu6xmkj6t) is the one that the node's `approval` holds. Where no version has that fingerprint, `sheriff request-approval` tells the reviewer so.\n\n`sheriff request-approval` passes the schema of the verdict to the runner's CLI. The verdict lists each node that the reviewer was given. For each node, it says whether the node falls under the case that the request names. For a node that does not, it gives the reasons. `sheriff request-approval` records approvals only from a verdict that conforms to that schema, lists exactly once each node that the reviewer was given, and lists no other node.\n\nFor each node that the verdict finds to fall under the case, `sheriff request-approval` writes the following into the node's `approval` (§s-v4qus7raqnwzneb):\n- the fingerprint of the wording that the reviewer was given;\n- the email address of the person that the agent is working with, as `by`;\n- `true`, as `byReviewer`;\n- the time at which it writes the approval, as `updatedAt`.\n\nWhere the node's wording has changed since the reviewer was given it, `sheriff request-approval` records no approval of that node and says so. It sets the status of each node that it approves to `approved`, and then runs `sheriff reindex` (§s-ztseyetus7np6br).",
               "refs": [
                 {
@@ -10051,7 +10059,18 @@
               "reason": "An approval on an owner's behalf rests on the reviewer's verdict alone, so `sheriff request-approval` records an approval only where a verdict that conforms to its schema and names every node finds that the node falls under the case.",
               "examples": [
                 "An agent runs `sheriff request-approval` for two rules and, while the reviewer runs, edits one of them. The verdict finds that both rules fall under the case. The command approves the unchanged rule and reports that the other changed after the reviewer was given it. The most likely mistake is to write the fingerprint of the wording as it is when the verdict arrives, which approves a wording that the reviewer never saw."
-              ]
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-xh3pb9bhmkugvys records no approval from a verdict that does not conform to its schema, leaves out a node that the reviewer was given, lists a node twice or lists a node that the reviewer was not given",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-xh3pb9bhmkugvys records no approval of a node whose wording changed after the reviewer was given it, and says so",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-xh3pb9bhmkugvys runs the reviewer for each node that passes the checks, except one whose owner's own approval of its current wording is in force, and records an approval of each node that the verdict finds to fall under the case that the request names",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-xh3pb9bhmkugvys starts each runner as sheriff review does, with the system prompt and the schema of the verdict that sheriff request-approval writes",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-xh3pb9bhmkugvys tells the reviewer where no version of a node has the fingerprint that the node's last approval records",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-xh3pb9bhmkugvys the schema of the verdict requires, for each node, its sid, whether the node falls under the case that the request names, and the reasons for the verdict on the node",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-xh3pb9bhmkugvys uses the runner, the settings of that runner and the time limit that sheriff review uses, and names each setting for which it used the default value"
+                ]
+              }
             }
           ]
         },

@@ -17,7 +17,7 @@
           "sid": "s-5z5setyh8putqph",
           "kind": "section",
           "title": "The foundations",
-          "status": "draft",
+          "status": "approved",
           "text": "The principles that every other rule of the guidelines refines, in the order in which a change passes through them: the node, the rule, its approval, its test and its code, with the checks holding the whole path together.",
           "refs": [],
           "children": [
@@ -625,7 +625,7 @@
               "sid": "s-sgaqwfqczdqwut9",
               "kind": "section",
               "title": "Approval status",
-              "status": "draft",
+              "status": "approved",
               "text": "What the approval status is and who changes it.",
               "refs": [],
               "children": [
@@ -1051,10 +1051,11 @@
                   "sid": "s-t5uw8zfxzhfdg86",
                   "kind": "TextRule",
                   "title": "What the independent reviewer approves on an owner's behalf",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "f3f08c6734975c52a0cfc09351f0ea431efef13df8af6de7d224b004fcc25826",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "0a758dedfb53e18131083f5c56b028c63e191556ae65962bd80501afe0084b25",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "updatedAt": "2026-12-06T15:50:02Z"
                   },
                   "text": "The independent reviewer (§s-m4h279nbaqkpa3t) approves a node on behalf of one of its owners, at the request (§s-m76xuqwahcmak4r) of an agent that this owner is working with, but only in the following cases:\n- the agent wrote or changed the node to carry out a decision of this owner, and all of the following hold:\n  - the owner made the decision in a message to an agent in one of the project's sessions, such as the owner's answer to a proposed wording;\n  - the message contains no question;\n  - the owner's later messages in that session leave the decision in force;\n  - what the agent wrote or changed in the node's wording states only what the decision settles;\n- the node belongs to the technical appendix (§s-qmmzf9nksfsa3qp), and all of the following hold:\n  - the agent wrote or changed the node while implementing a rule of the base specification;\n  - the node has an `implements` link (§s-sn6au3vcr9uy5pm) to that rule;\n  - that rule is approved;\n  - the node refines the rules of the base specification that it implements;\n  - the node contradicts no rule of the base specification;\n- the node's wording has changed since its last approval only through replacements that do not change its meaning, such as the renaming of a term or a path.\n\nThe reviewer approves a node on an owner's behalf only while both of the following hold:\n- the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is off;\n- nobody has withdrawn the node's last approval (§s-fpq35tf3pehgk64).\n\nThe agent that asked for an approval on an owner's behalf reports the approval to that owner.",
                   "refs": [
@@ -1124,6 +1125,9 @@
                         "ruling": "The owner ruled that, while the `strict` flag is off, the independent reviewer also approves any node that an agent wrote or changed to carry out a decision that the owner made while working with an agent. A wording that the owner agreed to counts as such a decision. The reviewer is an additional check on the approval of a node, the method's most critical operation, so that the trust that an owner places in an agent cannot be abused.",
                         "type": "textual"
                       }
+                    ],
+                    "tests": [
+                      "skills/tools/test/unit/request-approval.test.ts::@spec s-t5uw8zfxzhfdg86 states to the reviewer the conditions of each case in which a node is approved on an owner's behalf"
                     ]
                   }
                 },
@@ -1529,7 +1533,7 @@
               "sid": "s-wsyeghgzyht2474",
               "kind": "section",
               "title": "The checks",
-              "status": "draft",
+              "status": "approved",
               "text": "What holds together the whole path from a node to the code.",
               "refs": [],
               "children": [
@@ -1565,10 +1569,11 @@
                   "sid": "s-m4h279nbaqkpa3t",
                   "kind": "TextRule",
                   "title": "What the independent reviewer judges",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "3de140e0acb7a1fe294bc9e041778955d035c8b997d90e90c9875f57d88f0338",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "0db69c7c709e6c1f79620ef85712175efd7876a79411f09b7c70900185b2b4c6",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "updatedAt": "2026-12-06T15:50:02Z"
                   },
                   "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it (§s-nyh9yk22ba6g77q):\n- for every commit that changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3): whether that code does what the rules named in the commit say and does nothing that they do not say;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether each node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.",
                   "refs": [
@@ -1733,7 +1738,12 @@
                       "from": "s-ttsc8tpnu46q53s"
                     }
                   ],
-                  "reason": "Each judgement that this rule lists turns on what code, a comment or the wording of a node means, which no script can determine. So an independent reviewer makes these judgements. Code generated from the specification only restates the specification, so the reviewer has nothing to judge there."
+                  "reason": "Each judgement that this rule lists turns on what code, a comment or the wording of a node means, which no script can determine. So an independent reviewer makes these judgements. Code generated from the specification only restates the specification, so the reviewer has nothing to judge there.",
+                  "meta": {
+                    "tests": [
+                      "skills/tools/test/unit/request-approval.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer to judge, for each node that a request names, whether the node falls under the case that the request names"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.6.3",
@@ -7943,10 +7953,11 @@
               "sid": "s-nyh9yk22ba6g77q",
               "kind": "TextRule",
               "title": "What the reviewer is given",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "04548af8f7a01f77942b38cd08b45ceb2d346a0c70f54ac4d7f6f447f59b4d8c",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "ddc48905c3ff7421d75f1aaad40f05b6cd3d6074f92415e0650fcfb328f8803d",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-06T16:54:15Z"
               },
               "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds to code or a test that the commit adds or changes, or that is described by a comment that the commit adds or changes;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording as it was before the commit and as it is after it, and the tests and the code bound to the rule, directly or through a chain of `implements` links (§s-sn6au3vcr9uy5pm), as they are after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nFor an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r), the SpecSheriff tools give the reviewer the request and the wording of each node that the request names. Depending on the case that the request names, they also give the reviewer:\n- where the request names the case of an owner's decision:\n  - the owner's message that the request quotes, as it appears in the transcript of the session in which the owner typed it;\n  - the messages that the agent in that session wrote to the owner between the owner's preceding message and the quoted one;\n  - what the owner and the agent in that session wrote to each other after the quoted message;\n  - each message that reached that session through a channel, such as a Telegram chat, after the owner typed the quoted message, with the sender that the channel names;\n  - for each node that was approved before the request, its wording as it was at its last approval;\n- where the request names the case that applies to a node of the technical appendix: the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule;\n- where the request names the case that applies to a replacement that keeps the node's meaning: the node's wording as it was at its last approval.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe only content of the project's sessions that the SpecSheriff tools give the reviewer is what this rule lists for a request that names the case of an owner's decision. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
               "refs": [
@@ -8042,6 +8053,10 @@
                     "ruling": "The owner decided that the reviewer is given every message that reached the session through a channel after the quoted message, with the sender that the channel names. The owner accepted that the reviewer then also reads the messages of the channel's other members and cannot verify who wrote a message.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specification that bear on a node of the technical appendix, and a node's wording at its last approval for a replacement",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner since the owner's preceding message, what the owner and the agent wrote after it, the messages that reached the session through a channel after it, with their senders, and each approved node's wording at its last approval"
                 ]
               }
             },

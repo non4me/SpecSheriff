@@ -7,6 +7,7 @@ import { exportMarkdown, guide, render } from "./generated.ts";
 import { guard } from "./guard.ts";
 import { init, remove } from "./init.ts";
 import { message } from "./message.ts";
+import { parseRequest, requestApproval } from "./request-approval.ts";
 import { review } from "./review.ts";
 import { reindex, rewriteTests, writeLists } from "./reindex.ts";
 import { changeSetting, parseChange, settingsText, type Change } from "./settings.ts";
@@ -30,6 +31,11 @@ Commands:
                               and its tests from the SpecTags
   validate                    check the specification on its own
   approve [--withdraw] <sid>  record an owner's approval of a node's wording, or withdraw it
+  request-approval <sid>... --decision <file> | --implements <sid> | --replacement
+                              ask the independent reviewer to approve nodes on an owner's behalf, in the case
+                              of the owner's decision that the file quotes, of a node of the technical appendix
+                              that implements the rule, or of a replacement that keeps a node's meaning, and
+                              record each approval that the reviewer gives
   show <sid|location>         print a node with its links
   todos                       print the work put off on the nodes, the newest first, each with its node
   json                        print the model of the specification as JSON, which a project's own check or generator reads
@@ -155,6 +161,16 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       // A status changed is a change to the specification, after which the status of each section and header is built anew.
       reindex(root);
       return 0;
+    }
+    case "request-approval": {
+      const { sids, request } = parseRequest(args);
+      const me = git("config", "user.email").stdout.trim();
+      const outcomes = requestApproval(root, sids, request, { me, notice: (m) => process.stderr.write(m) });
+      for (const o of outcomes) {
+        const said = o.already ? "an owner's own approval of its current wording is already in force" : o.approved ? `approved by the independent reviewer on behalf of ${me}` : `not approved: ${o.reasons.join("; ")}`;
+        process.stdout.write(`${o.sid}: ${said}\n`);
+      }
+      return outcomes.every((o) => o.approved) ? 0 : 1;
     }
     case "markdown":
       for (const path of exportMarkdown(root)) process.stdout.write(`written: ${path}\n`);
