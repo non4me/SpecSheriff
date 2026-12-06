@@ -5,7 +5,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { claudeConfigDir, findQuoted, projectFolderName } from "../../src/transcripts.ts";
 
-/** A line of a transcript as Claude Code records a message that the person typed in the folder `cwd`. */
+/** A line of a transcript as Claude Code records a message that the user typed into a session started in the folder `cwd`. */
 const typed = (cwd: string, text: unknown, fields: Record<string, unknown> = {}) => ({
   type: "user",
   message: { role: "user", content: text },
@@ -46,7 +46,7 @@ test("@spec s-kjb577kk334zqaa finds the quoted message among the messages typed 
   transcript(config, root, "a", [typed(root, "Yes, remove the section.")]);
   const found = findQuoted(root, "Yes, remove the section.", { configDir: config, env: {} });
   assert.deepEqual([found?.text, found?.timestamp, found?.session], ["Yes, remove the section.", "2026-12-01T10:00:00.000Z", "a"]);
-  // A session started in a folder inside the project is kept in a folder named after that inner folder.
+  // The transcript of a session started in a folder inside the project is kept in a folder named after that inner folder.
   const inner = join(root, "docs");
   transcript(config, inner, "b", [typed(inner, "Agreed.")]);
   assert.equal(findQuoted(root, "Agreed.", { configDir: config, env: {} })?.session, "b");
@@ -84,7 +84,7 @@ test("@spec s-kjb577kk334zqaa reads the text of a message from its content or fr
   assert.equal(findQuoted(root, "First line. Second line.", { configDir: config, env: {} }), null);
 });
 
-test("@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID CLAUDE_CODE_SESSION_ID holds, if there is one, and otherwise the latest of all the matching messages", () => {
+test("@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID is in CLAUDE_CODE_SESSION_ID, if there is one, and otherwise the latest of all the matching messages", () => {
   const { root, config } = setUp();
   transcript(config, root, "earlier", [typed(root, "ok", { timestamp: "2026-12-01T09:00:00.000Z" }), typed(root, "ok", { timestamp: "2026-12-01T09:30:00.000Z" })]);
   transcript(config, root, "later", [typed(root, "ok", { timestamp: "2026-12-02T09:00:00.000Z" })]);

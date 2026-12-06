@@ -4496,7 +4496,7 @@
                   ],
                   "meta": {
                     "tests": [
-                      "skills/tools/test/unit/validate.test.ts::@spec s-75ue25v6r23jkk8 judges an approval that the reviewer gave as it judges an owner's own, and counts none as added where only the mark of the reviewer changes",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-75ue25v6r23jkk8 judges an approval that the reviewer gave as it judges one that an owner gave, and counts no approval as added where only byReviewer changes",
                       "skills/tools/test/unit/validate.test.ts::@spec s-75ue25v6r23jkk8 judges only an approval that the commit adds: one that differs from the parent's in its fingerprint or its by, or that is not withdrawn where the parent's is",
                       "skills/tools/test/unit/validate.test.ts::@spec s-75ue25v6r23jkk8 reads the parent's nodes with the approvals that sheriff reindex would move into them, so the commit that moves them adds none",
                       "skills/tools/test/unit/validate.test.ts::@spec s-75ue25v6r23jkk8 refuses an approval that the commit adds and that names someone who is not one of the node's owners as the commit lists them"
@@ -9548,7 +9548,7 @@
                   "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb counts an approval as in force where the node's approval holds the fingerprint of its current wording and no withdrawnBy",
                   "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb keeps byReviewer in an approval that the reviewer gave when that approval is withdrawn, between by and withdrawnBy",
                   "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb records the approval in the node's approval field: the fingerprint of the approved wording, the email address of whoever approved it, then the time at which the approval was recorded",
-                  "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb the schema of a node accepts byReviewer only as true, and counts an approval that the reviewer gave as in force",
+                  "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb the schema of a node accepts byReviewer only as true, and an approval that the reviewer gave is in force",
                   "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb the schema of a node accepts updatedAt only as an RFC 3339 timestamp in UTC, precise to the second and ending with Z"
                 ]
               }
@@ -9970,7 +9970,7 @@
                 "decisions": [
                   {
                     "date": "2026-12-06",
-                    "problem": "The transcripts that `sheriff request-approval` reads are files that the agent can change, so an agent could forge the owner's message. Claude Code can forbid the agent's tools to write to given files in every permission mode, but that does not stop a program started by a shell command. Claude Code's sandbox, which would stop such a program, does not run on Windows outside WSL2.",
+                    "problem": "The transcripts that `sheriff request-approval` reads are files that the agent can change, so an agent could forge the owner's message. Claude Code can forbid the agent's tools from writing to specified files in every permission mode, but that does not stop a program started by a shell command. Claude Code's sandbox, which would stop such a program, does not run on Windows outside WSL2.",
                     "ruling": "The owner ruled that the SpecSheriff tools add no protection for the transcripts. While the `strict` flag is off, the owners of the specification knowingly accept this risk for the sake of convenience. Owners who do not accept it turn the `strict` flag on, and the independent reviewer then approves no node on an owner's behalf.",
                     "type": "procedural"
                   }
@@ -9987,7 +9987,7 @@
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa finds the quoted message among the messages typed into the project's sessions, in every folder whose name begins with the name of the project's folder",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa names the folder of a project's transcripts by its absolute path with each character other than an ASCII letter or digit replaced by -",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa reads the text of a message from its content or from the text parts of its content joined with a line break, and matches it once line breaks are LF and the ends are trimmed",
-                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID CLAUDE_CODE_SESSION_ID holds, if there is one, and otherwise the latest of all the matching messages"
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID is in CLAUDE_CODE_SESSION_ID, if there is one, and otherwise the latest of all the matching messages"
                 ]
               }
             },

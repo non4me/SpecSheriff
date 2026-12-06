@@ -80,7 +80,7 @@ test("@spec s-v4qus7raqnwzneb keeps byReviewer in an approval that the reviewer 
   assert.equal(approval.by, OWNER);
 });
 
-test("@spec s-v4qus7raqnwzneb the schema of a node accepts byReviewer only as true, and counts an approval that the reviewer gave as in force", () => {
+test("@spec s-v4qus7raqnwzneb the schema of a node accepts byReviewer only as true, and an approval that the reviewer gave is in force", () => {
   const was = process.env.SPECSHERIFF_GUIDELINES_REPO;
   writing(REPO);
   const schema = loadSchema(REPO);

@@ -274,7 +274,7 @@ test(`@spec s-95w92rnjuv3sst8 counts an approval that the independent reviewer g
   assert.deepEqual(messages(root), []);
 });
 
-test(`@spec s-75ue25v6r23jkk8 judges an approval that the reviewer gave as it judges an owner's own, and counts none as added where only the mark of the reviewer changes`, () => {
+test(`@spec s-75ue25v6r23jkk8 judges an approval that the reviewer gave as it judges one that an owner gave, and counts no approval as added where only byReviewer changes`, () => {
   const before = good();
   approveClose(before, { fingerprint: closePrint(before), by: "stranger@example.org", byReviewer: true });
   reindex(before);
