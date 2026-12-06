@@ -6,8 +6,8 @@
 
 **No code without a rule**
 
-SpecSheriff is a method of spec-anchored development, together with the skills and the SpecSheriff tools that make
-coding agents follow it. Each project maintains its specification for the life of its system. Code is written only to implement rules,
+SpecSheriff is a method of spec-anchored development, together with the skills and the tools that make
+coding agents follow it. Each project maintains its specification for the life of its system. Code is written only to implement related rules,
 each approved by one of its owners. Every edit an agent makes and every commit are checked against those rules.
 
 ## The problem it solves
