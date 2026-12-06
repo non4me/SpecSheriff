@@ -79,7 +79,8 @@ ask the independent reviewer to approve the node. Name the case that the nodes o
 by passing exactly one of these options:
 - `--decision <file>`, for the nodes that you wrote or changed to carry out an owner's decision without
   showing the owner the final wording of those nodes. The file contains the owner's message that states the
-  decision, quoted word for word.
+  decision, quoted word for word. `sheriff request-approval` finds such a message only in the transcripts that
+  Claude Code keeps. Use this option only for a decision that the owner made in a session of Claude Code.
 - `--implements <sid>`, for the nodes of the technical appendix that you wrote or changed while implementing
   the approved rule of the base specification that the sid names.
 - `--replacement`, for the nodes whose wording changed only by a replacement that leaves their meaning

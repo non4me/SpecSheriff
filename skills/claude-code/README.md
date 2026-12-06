@@ -39,9 +39,9 @@ Ask the agent in your own words. For example:
 - "Turn the requirements in `docs/requirements.md` into rules of the specification." The agent turns that document into
   draft rules with the skill `spec-adopt`, then goes over them with you.
 - "Add a rule: an account is locked for ten minutes after three wrong passwords in a row." The agent drafts the
-  rule with the skill `spec-review`. Where the rule states only what you asked for, the agent asks the independent
-  reviewer to approve it on your behalf. Where the rule states more than you asked for, the agent asks you to approve
-  it.
+  rule with the skill `spec-review`. It then asks you to approve the rule, or asks the independent reviewer to
+  approve it on your behalf. The section on [`spec-review`](#spec-review--working-on-the-specification-with-its-owners)
+  says in which case the agent asks each of them.
 - "Implement the rule on locking an account." Once the rule is approved, the agent writes its tests first
   and then the code that makes them pass. It binds both to the rule with the SpecTag `@spec <sid>`.
 
@@ -347,8 +347,8 @@ holds `specs/_approvals.jsonl`, the run does the following:
 
 The run names each file that it changes, for you to commit.
 
-As of 0.8.0, before the agent runs a `sheriff approve` command that approves a node, Claude Code asks you to confirm
-the command, since an owner's own approval of a node may be recorded only by that owner. Claude Code does not ask you to confirm a withdrawal, `sheriff approve --withdraw`, since
+As of 0.8.0, before the agent runs a command whose text contains a call to `sheriff approve` that approves a node,
+Claude Code asks you to confirm the command, since an owner's own approval of a node may be recorded only by that owner. Claude Code does not ask you to confirm a withdrawal, `sheriff approve --withdraw`, since
 anyone may withdraw an approval. Claude Code's own permission settings still apply to `sheriff approve`.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
@@ -420,8 +420,10 @@ It sends them through Claude Code and under your account.
 - **The agent's hooks.** The plugin registers four hooks with Claude Code. Each is a shell script that runs the
   SpecSheriff tools with Node.js. They run when a session starts, before an edit made with `Edit`, `MultiEdit` or
   `Write`, after such an edit or a shell command, and before a shell command. [What the checks
-  refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs before a shell command allows a
-  `sheriff approve` command that approves a node to run only after you confirm the command.
+  refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs before a shell command lets a
+  command whose text contains a call to `sheriff approve` that approves a node run only after you confirm the
+  command. The hook does not see a call to `sheriff approve` that a script makes when the command runs the script.
+  The skill `spec-review` therefore tells the agent to write the call in the text of the command itself.
 - **The git hooks.** In a repository set up with `spec-init`, on every commit and every push, git runs the hooks
   that `sheriff init` writes into `.githooks/`. Each hook runs the project's own tools from `.githooks/<hook>.d/`.
   `pre-commit` and `commit-msg` also run the checks of SpecSheriff, and `commit-msg` runs the reviewer. `pre-push` also runs the
@@ -446,7 +448,8 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
 - a copy of its SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
   find them;
 - keys under `specsheriff.` in your global git configuration, which hold the path to the plugin's copy of the SpecSheriff tools and, once you have set
-  them, the reviewer's settings, and which record that you have been asked about those settings;
+  them, the reviewer's settings, and which record that you have been asked about those settings and that you have
+  been told which of them differ from their defaults;
 - `core.hooksPath` in the repository's own git configuration, set to `.githooks` to turn the git hooks on.
 
 ### What it sends
@@ -484,10 +487,11 @@ command in the same way, and gives it only the following:
 `sheriff request-approval` reads the messages listed above in the transcripts that Claude Code keeps of the project's sessions,
 under `projects` in its configuration directory.
 
-Claude Code sends all of this to Anthropic, under your account and at your expense. Where Claude Code is set up
-to use a provider of the model other than Anthropic, such as Amazon Bedrock or Google Vertex AI, it sends this to
-that provider instead.
-It sends this the way it sends any prompt you type. The plugin sends nothing else, and it has no server of its own.
+Claude Code sends all of this to Anthropic, under your account and at your expense. The environment in which you
+commit may choose another provider of the model, such as Amazon Bedrock or Google Vertex AI, through Claude Code's
+environment variables. Claude Code then sends all of this to that provider instead. The reviewer reads none of your
+settings files, so a provider that you chose only in a settings file is not used for the review. The plugin sends
+nothing else, and it has no server of its own.
 
 ### What it fetches
 

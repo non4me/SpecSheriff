@@ -82,8 +82,10 @@ you stay signed in to Codex. If your credentials have changed in the meantime, i
 
 The agent can also ask the reviewer to approve nodes on your behalf, with `sheriff request-approval`, in the cases
 that the SpecSheriff guidelines list. That command runs `codex exec` and handles your credentials as `sheriff review`
-does. `sheriff request-approval` looks for a decision of yours only in the transcripts of Claude Code's sessions. It therefore refuses
-a request that rests on a decision you made in a Codex session, and you approve such a node yourself with
+does. `sheriff request-approval` looks for a decision of yours only in the transcripts of Claude Code's sessions, so it
+cannot find a decision that you made in a Codex session. The skill `spec-review` therefore tells the agent to rest a
+request on your decision only where you made the decision in a session of Claude Code. Where the agent wrote or
+changed a node to carry out a decision that you made in a Codex session, you approve the node yourself, with
 `sheriff approve`.
 
 The reviewer is given what the guide to the plugin for Claude Code lists under the heading [What it
@@ -169,8 +171,10 @@ holds `specs/_approvals.jsonl`, the run does the following:
 The run names each file that it changes, for you to commit.
 
 As of 0.8.0, the agent's hooks for Codex include a hook that runs before a shell command. Codex CLI cannot ask you to
-confirm a command, so the hook refuses each `sheriff approve` command that the agent runs to approve a node, and
-you run the command yourself. A withdrawal, `sheriff approve --withdraw`, is not refused, since anyone may withdraw
+confirm a command, so the hook refuses each command of the agent whose text contains a call to `sheriff approve` that
+approves a node, and you run the command yourself. The hook does not see a call to `sheriff approve` that a script
+makes when the command runs the script. The skill `spec-review` therefore tells the agent to write the call in the
+text of the command itself. A withdrawal, `sheriff approve --withdraw`, is not refused, since anyone may withdraw
 an approval. Ask the agent to set the repository up again, through `spec-init`, so that `sheriff init --agent codex`
 adds that hook to `.codex/hooks.json`.
 
