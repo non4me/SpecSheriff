@@ -60,8 +60,8 @@ An independent reviewer makes the judgements that are not deterministic:
 - for a commit in which a node of the technical appendix is approved, if the node implements a rule of the base
   specification: whether the node refines the rules of the base specification that it implements and contradicts
   no rule of the base specification;
-- for every request by an agent to have a node approved on behalf of one of the node's owners: whether the node
-  falls under one of the cases listed in the principle "Nothing unapproved is implemented".
+- for every request by an agent to have nodes approved on behalf of one of their owners: whether each node that the
+  request names falls under one of the cases listed in the principle "Nothing unapproved is implemented".
 
 A finding that the reviewer makes about a comment that a commit adds or changes is only a warning: the reviewer
 does not refuse a commit because of such a finding.
@@ -78,15 +78,20 @@ Anyone may change or add a rule. A rule is implemented only after one of its own
 having understood it and judged it legitimate. A change to a rule's wording makes the rule a draft again
 until one of its owners approves the new wording.
 
-An owner who approves a node records that approval themselves. The independent reviewer may also approve a node
+An owner who approves a node records that approval by a means that no agent can influence: a command that the owner
+runs, or a confirmation that an agent's harness asks the owner for. The independent reviewer may also approve a node
 on behalf of one of its owners, at the request of an agent that this owner is working with, but only in the
 following cases:
 
+- the agent wrote or changed the node to carry out a decision that this owner made while working with an agent on
+  the project, and what the agent wrote or changed in the node's wording states only what that decision settles;
 - the node belongs to the technical appendix, implements an approved rule of the base specification, and was
   written or changed by the requesting agent while the agent was implementing that rule;
 - the node's wording has changed since its last approval, and the changes leave the node's meaning unchanged.
 
-The reviewer approves a node on an owner's behalf only while the specification's strict flag is off. That flag
+The reviewer reads the owner's decision in the owner's own words, as an agent's harness recorded them. An approval
+that the reviewer gives is marked as given by the reviewer. The reviewer approves a node on an owner's behalf only
+while the specification's strict flag is off. That flag
 is a setting that an owner of the specification uses to make the project's checks stricter. The agent that
 requested such an approval reports it to the owner on whose behalf the node was approved.
 
