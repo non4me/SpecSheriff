@@ -34,3 +34,11 @@ test("@spec s-bv6sfnm7q65pwk2 counts no other command as approving a node", () =
     "npx sheriff reindex & echo approve s-1",
   ]) assert.ok(!approvesNode(command), command);
 });
+
+test("@spec s-bv6sfnm7q65pwk2 counts as approving a node neither a call to sheriff request-approval nor a command that only starts a program", () => {
+  for (const command of [
+    "npx sheriff request-approval s-1 --replacement",
+    "npx sheriff request-approval s-1 --decision approve.txt",
+    "node approve-all.mjs s-1 s-2",
+  ]) assert.ok(!approvesNode(command), command);
+});

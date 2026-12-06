@@ -969,6 +969,19 @@ test("@spec s-4bwa4zepd4nwcv8 gives the reviewer each node of the technical appe
   assert.equal(sectionOf(await reviewInput(root, "Notes\n"), "The nodes of the technical appendix that the commit approves"), undefined);
 });
 
+test("@spec s-4bwa4zepd4nwcv8 gives the reviewer a node of the technical appendix whose approval the independent reviewer gave", async () => {
+  const root = codeProject();
+  withAppendix(root);
+  const path = join(root, "specs", "tech", "opening.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  const opening = data.nodes[0].children[0];
+  opening.approval = { fingerprint: opening.approval.fingerprint, by: OWNER, byReviewer: true, updatedAt: opening.approval.updatedAt };
+  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+  reindex(root);
+  const section = sectionOf(await reviewInput(root, "Opening\n"), "The nodes of the technical appendix that the commit approves");
+  assert.ok(section?.includes("How opening is built."), section);
+});
+
 test("@spec s-4bwa4zepd4nwcv8 gives, for a rule of the base specification in no section, the other rules of its folder that are in no section either", async () => {
   const root = codeProject();
   put(root, "specs/contracts/d.json", JSON.stringify(file("contracts", "d", node("lone"), node("lone too")), null, 2) + "\n");
