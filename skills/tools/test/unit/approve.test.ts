@@ -61,7 +61,7 @@ test("@spec s-v4qus7raqnwzneb records the approval in the node's approval field:
   recordedSince(at.approval!.updatedAt, since);
 });
 
-/** Makes the node "levels" approved by the independent reviewer on OWNER's behalf, as `sheriff request-approval` records such an approval. */
+/** Records the node "levels" as approved by the independent reviewer on OWNER's behalf, as `sheriff request-approval` records such an approval. */
 function approvedByReviewer(root: string): void {
   const data = JSON.parse(readFileSync(PROJECT(root), "utf8"));
   const levels = data.nodes[0].children[0];
@@ -70,7 +70,7 @@ function approvedByReviewer(root: string): void {
   writeFileSync(PROJECT(root), JSON.stringify(data, null, 2) + "\n");
 }
 
-test("@spec s-v4qus7raqnwzneb keeps byReviewer in an approval that the reviewer gave when that approval is withdrawn, between by and withdrawnBy", () => {
+test("@spec s-v4qus7raqnwzneb keeps byReviewer, between by and withdrawnBy, when an approval that the reviewer gave is withdrawn", () => {
   const root = project();
   approvedByReviewer(root);
   approve(root, [sid("levels")], { me: OTHER, withdraw: true });
@@ -97,7 +97,7 @@ test("@spec s-v4qus7raqnwzneb the schema of a node accepts byReviewer only as tr
   assert.equal(inForce({ ...n, approval: { fingerprint: fingerprint(n), by: OWNER, byReviewer: true } }, fingerprint(n)), true);
 });
 
-test("@spec s-upkur92ry6332y5 replaces an approval that the reviewer gave with the owner's own approval, even where it is of the current wording", () => {
+test("@spec s-upkur92ry6332y5 replaces an approval that the reviewer gave with the owner's own approval, even where the reviewer's approval is of the current wording", () => {
   const root = project();
   approvedByReviewer(root);
   const since = Date.now();

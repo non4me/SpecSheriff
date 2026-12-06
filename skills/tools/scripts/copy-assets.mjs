@@ -180,6 +180,11 @@ const OVERLAYS = [
     from: " A setting that the user set as an option of this plugin must be changed\n   in `/config`, since at the start of each session the plugin overwrites that setting in the git\n   configuration with the option's value.",
     to: "",
   },
+  {
+    skills: ["spec-review"],
+    from: "Claude Code asks the user to confirm the shell command before it runs.",
+    to: "The hook that runs before a shell command refuses such a command, and you ask the user to run it.",
+  },
   { skills: ["spec-remove"], from: "its git hooks, the plugin declared for every clone", to: "its git hooks, the agent's hooks for Codex" },
   {
     skills: ["spec-remove"],

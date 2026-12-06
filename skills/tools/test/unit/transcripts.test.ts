@@ -31,17 +31,17 @@ function transcript(config: string, cwd: string, session: string, lines: object[
   writeFileSync(join(dir, `${session}.jsonl`), lines.map((l) => JSON.stringify({ sessionId: session, ...l })).join("\n") + "\n");
 }
 
-test("@spec s-kjb577kk334zqaa names the folder of a project's transcripts by its absolute path with each character other than an ASCII letter or digit replaced by -", () => {
+test("@spec s-kjb577kk334zqaa derives the name of the folder of a project's transcripts from the project's absolute path with each character other than an ASCII letter or digit replaced by -", () => {
   assert.equal(projectFolderName("D:\\SpecSheriff"), "D--SpecSheriff");
   assert.equal(projectFolderName("/home/me/my_project.v2"), "-home-me-my-project-v2");
 });
 
-test("@spec s-4mej6ccn7xu3d3p takes Claude Code's configuration directory from CLAUDE_CONFIG_DIR, and ~/.claude where that variable is not set", () => {
+test("@spec s-4mej6ccn7xu3d3p takes Claude Code's configuration directory from CLAUDE_CONFIG_DIR, and uses ~/.claude where that variable is not set", () => {
   assert.equal(claudeConfigDir({ CLAUDE_CONFIG_DIR: "/somewhere/claude" }), "/somewhere/claude");
   assert.equal(claudeConfigDir({}), join(homedir(), ".claude"));
 });
 
-test("@spec s-kjb577kk334zqaa finds the quoted message among the messages typed into the project's sessions, in every folder whose name begins with the name of the project's folder", () => {
+test("@spec s-kjb577kk334zqaa finds the quoted message among the messages typed into the project's sessions, in every folder whose name begins with the name that Claude Code gives the project's folder", () => {
   const { base, root, config } = setUp();
   transcript(config, root, "a", [typed(root, "Yes, remove the section.")]);
   const found = findQuoted(root, "Yes, remove the section.", { configDir: config, env: {} });
@@ -55,7 +55,7 @@ test("@spec s-kjb577kk334zqaa finds the quoted message among the messages typed 
   assert.equal(findQuoted(root, "Elsewhere.", { configDir: config, env: {} }), null, "a session of another project");
 });
 
-test("@spec s-kjb577kk334zqaa counts only a line of type user whose origin is human, whose promptSource is typed or queued, and whose cwd is the project's folder or a folder inside it", () => {
+test("@spec s-kjb577kk334zqaa counts as a typed message only a line of type user whose origin is human, whose promptSource is typed or queued, and whose cwd is the project's folder or a folder inside it", () => {
   const { root, config } = setUp();
   transcript(config, root, "a", [
     typed(root, "from a channel", { origin: { kind: "channel", server: "plugin:telegram:telegram" } }),
@@ -77,7 +77,7 @@ test("@spec s-kjb577kk334zqaa counts only a line of type user whose origin is hu
   assert.equal(findQuoted(root, "typed in a folder inside whose name begins with two dots", { configDir: config, env: {} })?.text, "typed in a folder inside whose name begins with two dots");
 });
 
-test("@spec s-kjb577kk334zqaa reads the text of a message from its content or from the text parts of its content joined with a line break, and matches it once line breaks are LF and the ends are trimmed", () => {
+test("@spec s-kjb577kk334zqaa reads the text of a message from its content or from the text parts of its content joined with a line break, and matches it after line breaks are converted to LF and the whitespace at both ends of each text is trimmed", () => {
   const { root, config } = setUp();
   transcript(config, root, "a", [typed(root, [{ type: "text", text: "First line." }, { type: "image", source: {} }, { type: "text", text: "Second line." }])]);
   assert.equal(findQuoted(root, "  First line.\r\nSecond line.\n", { configDir: config, env: {} })?.text, "First line.\nSecond line.");

@@ -51,7 +51,7 @@ test("@spec s-477gtdrkw34dzxw before a shell command that approves a node, the a
   assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "ask");
 });
 
-test("@spec s-477gtdrkw34dzxw the agent's hook before a shell command leaves the user no decision to make on a shell command whose text contains no call to sheriff approve", () => {
+test("@spec s-477gtdrkw34dzxw the agent's hook that runs before a shell command gives no permission decision on a shell command whose text contains no call to sheriff approve", () => {
   const root = gitRepo(true);
   const p = plugins();
   for (const command of ["npx sheriff request-approval s-1 --replacement", "node approve-all.mjs s-1"]) {

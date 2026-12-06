@@ -189,10 +189,10 @@ test("@spec s-4e6arzc3gk582z9 spec-review records an owner's own approval with a
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const body = skill(plugin, "spec-review").body.replace(/\s+/g, " ");
     assert.match(body, /record the owner's approval with `sheriff approve <sid>\.\.\.`/, plugin);
-    assert.match(body, /name in that text every sid that the shell command passes to `sheriff approve`/, plugin);
+    assert.match(body, /Name in that text every sid that the shell command passes to `sheriff approve`/, plugin);
     assert.match(body, /Never approve a node on an owner's behalf yourself/, plugin);
     assert.match(body, /`sheriff request-approval` \(s-tq39ewyqr8u2wnt\)/, plugin);
-    assert.match(body, /One request names all the nodes that fall under one case on the same basis/, plugin);
+    assert.match(body, /Name in one request all the nodes that fall under one case on the same basis/, plugin);
     assert.match(body, /a table of the nodes that the reviewer approved, with the case that each node falls under and what its approval is based on/, plugin);
     assert.match(body, /correct the request and request the approval again/, plugin);
     assert.match(body, /remove the statement and request the approval again/, plugin);

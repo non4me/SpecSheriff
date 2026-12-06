@@ -545,7 +545,7 @@ interface Verdict {
   findings: Array<{ nodes: string[]; problem: string; judgement: (typeof JUDGEMENTS)[number]; file: string | null; line: number | null }>;
 }
 
-/** The answer in a runner's output: the object itself, or the text of a CLI's JSON envelope holding it. It returns null where neither can be read. */
+/** The answer in a runner's output: the object itself, or the text of a CLI's JSON envelope holding it, or null where neither can be read. */
 export function answerOf(out: string): unknown {
   const parse = (s: string): unknown => {
     try {

@@ -74,7 +74,7 @@ function project({ strict = false } = {}): { root: string; config: string } {
   return { root, config: join(root, "..", `claude-${Math.random().toString(36).slice(2)}`) };
 }
 
-/** Writes a transcript of a session started in the project's root folder, in which the user typed the message at the given time. */
+/** Writes a transcript of a session started in the project's root folder, in which the user typed the given message at the given time. */
 function typed(root: string, config: string, text: string, timestamp: string): void {
   const dir = join(config, "projects", projectFolderName(root));
   mkdirSync(dir, { recursive: true });
@@ -128,7 +128,7 @@ test("@spec s-m76xuqwahcmak4r refuses every node while the specification's stric
   assert.match(reasons(checked, "drafted rule"), /strict flag is on/);
 });
 
-test("@spec s-m76xuqwahcmak4r refuses a node of which the person that the agent is working with is not an owner, and one whose last approval someone has withdrawn", () => {
+test("@spec s-m76xuqwahcmak4r refuses a node whose owners do not include the person that the agent is working with, and one whose last approval someone has withdrawn", () => {
   const { root, config } = project();
   const checked = check(root, config, [sid("their rule"), sid("withdrawn")], { kind: "replacement" });
   assert.deepEqual(checked.due, []);
@@ -136,7 +136,7 @@ test("@spec s-m76xuqwahcmak4r refuses a node of which the person that the agent 
   assert.match(reasons(checked, "withdrawn"), new RegExp(`${OWNER} withdrew its last approval`));
 });
 
-test("@spec s-m76xuqwahcmak4r in the case of an owner's decision, refuses every node where the quoted message is not one that the person typed, and a node whose last approval was recorded after the person typed it", () => {
+test("@spec s-m76xuqwahcmak4r in the case of an owner's decision, refuses every node for which the quoted message is not one that the person that the agent is working with typed, and a node whose last approval was recorded after that person typed the message", () => {
   const { root, config } = project();
   const absent = check(root, config, [sid("drafted rule"), sid("renamed")], decision("The owner chose wording B."));
   assert.deepEqual(absent.due, []);
@@ -150,7 +150,7 @@ test("@spec s-m76xuqwahcmak4r in the case of an owner's decision, refuses every 
   assert.deepEqual(check(root, config, [sid("drafted rule"), sid("renamed")], decision("C")).due, [sid("drafted rule"), sid("renamed")]);
 });
 
-test("@spec s-tq39ewyqr8u2wnt takes the time of an approval that holds no updatedAt from the committer date of the latest commit that recorded it, and refuses the node where no commit did", () => {
+test("@spec s-tq39ewyqr8u2wnt for an approval that holds no updatedAt, takes its time from the committer date of the latest commit that recorded that approval, and refuses to approve the node where no commit did", () => {
   const { root, config } = project();
   const legacy = () => editBase(root, (nodes) => {
     const n = named(nodes[0].children, "drafted rule");
@@ -185,7 +185,7 @@ test("@spec s-m76xuqwahcmak4r in the case of a replacement that keeps a node's m
   assert.match(reasons(checked, "never approved"), /has never been approved/);
 });
 
-/** A runner that records the input and the settings it was given, and answers with the verdict that `nodes` makes from the sids that the runner is given. */
+/** A runner that records the input and the settings it was given, and answers with the verdict that `nodes` builds from the sids that the runner is given. */
 function reviewer(nodes: (given: string[]) => object[]): Runner & { input: string; settings: unknown; task: unknown } {
   const run = ((input: string, settings: unknown, task: unknown) => {
     Object.assign(run, { input, settings, task });
@@ -199,7 +199,7 @@ const request = (root: string, config: string, sids: string[], req: RequestCase,
   requestApproval(root, sids, req, { me: OWNER, run, configDir: config, env: {}, ...(notice ? { notice } : {}) });
 const approvalOf = (root: string, name: string) => loadSpecification(root).nodes.get(sid(name))!.node;
 
-/** Runs `body` with `GIT_CONFIG_GLOBAL` naming a new file that holds `settings` of the reviewer's runner, as the user's global git configuration. */
+/** Runs `body` with `GIT_CONFIG_GLOBAL` set to the path of a new file that serves as the user's global git configuration and holds the `settings` of the reviewer's runner. */
 function withUserConfig<T>(settings: Record<string, string>, body: () => T): T {
   const config = gitConfig();
   for (const [key, value] of Object.entries(settings)) spawnSync("git", ["config", "--file", config, `specsheriff.review.${key}`, value]);
@@ -212,7 +212,7 @@ function withUserConfig<T>(settings: Record<string, string>, body: () => T): T {
   }
 }
 
-test("@spec s-xh3pb9bhmkugvys runs the reviewer for each node that passes the checks, except one whose owner's own approval of its current wording is in force, and records an approval of each node that the verdict finds to fall under the case that the request names", () => {
+test("@spec s-xh3pb9bhmkugvys runs the reviewer on the nodes that pass the checks, other than one whose owner's own approval of its current wording is in force, and records an approval of each node that the verdict finds to fall under the case that the request names", () => {
   const { root, config } = project();
   typed(root, config, "Agreed.", LATER());
   const run = reviewer(falls("drafted rule"));
@@ -229,7 +229,7 @@ test("@spec s-xh3pb9bhmkugvys runs the reviewer for each node that passes the ch
   assert.deepEqual([never.status, never.approval], ["draft", undefined]);
 });
 
-test("@spec s-xh3pb9bhmkugvys records no approval from a verdict that does not conform to its schema, leaves out a node that the reviewer was given, lists a node twice or lists a node that the reviewer was not given", () => {
+test("@spec s-xh3pb9bhmkugvys records no approval from a verdict that does not conform to its schema, that leaves out a node that the reviewer was given, that lists a node twice or that lists a node that the reviewer was not given", () => {
   const { root, config } = project();
   typed(root, config, "Agreed.", LATER());
   const answers: Array<(given: string[]) => object[]> = [
@@ -308,14 +308,14 @@ test("@spec s-xh3pb9bhmkugvys starts each runner as sheriff review does, with th
   }
 });
 
-test("@spec s-xh3pb9bhmkugvys the schema of the verdict requires, for each node, its sid, whether the node falls under the case that the request names, and the reasons for the verdict on the node", () => {
+test("@spec s-xh3pb9bhmkugvys the schema of the verdict requires, for each node, its sid, a flag that says whether the node falls under the case that the request names, and the reasons for the verdict on the node", () => {
   const schema = JSON.parse(REQUEST_SCHEMA);
   assert.deepEqual(schema.required, ["nodes"]);
   assert.deepEqual(schema.properties.nodes.items.required, ["sid", "falls", "reasons"]);
   assert.equal(schema.properties.nodes.items.properties.falls.type, "boolean");
 });
 
-/** Writes the lines of the transcript of a session `s2` started in the project's root folder, at times a minute apart, starting a minute from now. */
+/** Writes the lines of the transcript of the session `s2`, started in the project's root folder, with timestamps a minute apart, the first a minute from now. */
 function conversation(root: string, config: string, lines: object[]): void {
   const dir = join(config, "projects", projectFolderName(root));
   mkdirSync(dir, { recursive: true });
@@ -331,7 +331,7 @@ const channel = (user: string, id: string, text: string) => ({
   message: { role: "user", content: `<channel source="plugin:telegram:telegram" chat_id="1" message_id="5" user="${user}" user_id="${id}" ts="2026-12-06T10:00:00.000Z">\n${text}\n</channel>` },
 });
 
-test("@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner since the owner's preceding message, what the owner and the agent wrote after it, the messages that reached the session through a channel after it, with their senders, and each approved node's wording at its last approval", () => {
+test("@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner between the owner's preceding message and the quoted message, what the owner and the agent wrote after the quoted message, the messages that reached the session through a channel after the quoted message, with their senders, and each approved node's wording at its last approval", () => {
   const { root, config } = project();
   conversation(root, config, [
     human("An earlier answer."),
@@ -365,7 +365,7 @@ test("@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specifica
   assert.ok(replaced.input.includes("What renamed requires.") && replaced.input.includes("What renamed requires, with the term renamed."));
 });
 
-test("@spec s-xh3pb9bhmkugvys tells the reviewer where no version of a node has the fingerprint that the node's last approval records", () => {
+test("@spec s-xh3pb9bhmkugvys tells the reviewer that the wording at a node's last approval is not found where no version of the node has the fingerprint that the approval records", () => {
   const { root, config } = project();
   editBase(root, (nodes) => (named(nodes[0].children, "renamed").approval.fingerprint = "0".repeat(64)));
   const lost = reviewer(falls());
@@ -377,7 +377,7 @@ test("@spec s-m4h279nbaqkpa3t asks the reviewer to judge, for each node that a r
   assert.match(REQUEST_PROMPT, /for each node, judge whether the node falls under the case that the request names/i);
 });
 
-test("@spec s-t5uw8zfxzhfdg86 states to the reviewer the conditions of each case in which a node is approved on an owner's behalf", () => {
+test("@spec s-t5uw8zfxzhfdg86 tells the reviewer the conditions of each case in which a node is approved on an owner's behalf", () => {
   for (const condition of [/contains no question/, /later messages .* leave the decision in force/, /only what the decision settles/, /refines the rules of the base specification that it implements/, /contradicts no rule of the base specification/, /replacements that do not change its meaning/]) {
     assert.match(REQUEST_PROMPT, condition);
   }

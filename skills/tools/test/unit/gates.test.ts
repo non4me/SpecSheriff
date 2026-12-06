@@ -485,7 +485,7 @@ test("@spec s-vp24dqydygztqbt gives the reviewer the change and the wording of t
   assert.ok(!nodes.includes("Drafting is described here."), nodes);
 });
 
-test("@spec s-vp24dqydygztqbt gives the reviewer a node's wording without the node's approval, which is not part of the wording", async () => {
+test("@spec s-vp24dqydygztqbt gives the reviewer a node's wording without the node's `approval` field, which is not part of the wording", async () => {
   const root = codeProject();
   approve(root, [sid("open")], { me: OWNER });
   put(root, "src/open.ts", CHANGED_OPEN);

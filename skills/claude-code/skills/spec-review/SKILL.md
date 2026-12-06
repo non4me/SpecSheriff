@@ -68,24 +68,25 @@ be kept as the entity's name.
 ## Recording an approval (s-4e6arzc3gk582z9)
 
 Once an owner has read a node in full and agreed to the wording that the owner read, record the owner's
-approval with `sheriff approve <sid>...`. Call `sheriff approve` directly in the text of the shell command,
-and name in that text every sid that the shell command passes to `sheriff approve`. In Claude Code, the user
-confirms the shell command before it runs. In Codex CLI, the hook refuses the shell command, and you ask the user to
-run it (s-bv6sfnm7q65pwk2). Either way, the user knows what is approved only from the text of the shell command.
+approval with `sheriff approve <sid>...`. Write the call to `sheriff approve` in the text of the shell command
+itself, not in a script that the command runs. Name in that text every sid that the shell command passes to
+`sheriff approve`. Claude Code asks the user to confirm the shell command before it runs. The user knows
+what is being approved only from the text of the shell command (s-bv6sfnm7q65pwk2).
 
-Never approve a node on an owner's behalf yourself. Ask the independent reviewer to approve it with
-`sheriff request-approval` (s-tq39ewyqr8u2wnt), where the rule on approvals on an owner's behalf
-(s-t5uw8zfxzhfdg86) allows it. Name the case with exactly one of these options:
+Never approve a node on an owner's behalf yourself. In the cases in which the rule on approvals on an owner's
+behalf (s-t5uw8zfxzhfdg86) allows such an approval, run `sheriff request-approval` (s-tq39ewyqr8u2wnt) to
+ask the independent reviewer to approve the node. Name the case that the nodes of your request fall under
+by passing exactly one of these options:
 - `--decision <file>`, for the nodes that you wrote or changed to carry out an owner's decision without
-  showing the owner their final wording. The file holds the owner's message that states the decision, quoted
-  word for word.
+  showing the owner the final wording of those nodes. The file contains the owner's message that states the
+  decision, quoted word for word.
 - `--implements <sid>`, for the nodes of the technical appendix that you wrote or changed while implementing
   the approved rule of the base specification that the sid names.
 - `--replacement`, for the nodes whose wording changed only by a replacement that leaves their meaning
   unchanged, such as a renamed term or path.
 
-One request names all the nodes that fall under one case on the same basis, such as all the nodes that carry
-out one decision of the owner.
+Name in one request all the nodes that fall under one case on the same basis, such as all the nodes that
+carry out one decision of the owner.
 
 Show the owner a table of the nodes that the reviewer approved, with the case that each node falls under and
 what its approval is based on. Where `sheriff request-approval` refuses a node that the request names, or the

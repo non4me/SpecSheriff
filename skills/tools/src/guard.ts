@@ -122,10 +122,11 @@ const named = (node: SpecNode) => (node.sid ? `${node.sid} (${node.location})` :
 const sameApproval = (a?: Approval, b?: Approval) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /**
- * The refusals for the nodes whose approval an edit changes (s-st6td4mua9uqt9z), since only `sheriff approve` and
- * `sheriff request-approval` record an approval, and only `sheriff approve` records its withdrawal. Each node that the edit leaves in the files that the repository keeps is compared with the same node as the working
- * tree held it before the edit or, where the working tree did not hold it, as the last commit holds it. An entry of the archive that the edit
- * adds or changes is compared with the node that the entry archives, that is, the node with the entry's location, kind and wording (s-j4webte36gkraju).
+ * The refusals concerning the nodes whose approval an edit changes (s-st6td4mua9uqt9z). Only `sheriff approve` and `sheriff request-approval`
+ * record an approval, and only `sheriff approve` records its withdrawal. Each node that the edit leaves in the files that the repository
+ * keeps is compared with that node as the working tree held it before the edit or, where the working tree did not hold it, as the last
+ * commit holds it. An entry of the archive that the edit adds or changes is compared with the node that the entry archives, that is, the
+ * node with the entry's location, kind and wording (s-j4webte36gkraju).
  */
 function approvalEdits(root: string, spec: Specification, edited: Map<string, unknown>, written: SpecFile[]): string[] {
   let last: Specification | null | undefined;

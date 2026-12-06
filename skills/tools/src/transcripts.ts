@@ -111,7 +111,7 @@ function attribute(tag: string, name: string): string {
  * - `before`: what the agent wrote to the user between the user's message that precedes the quoted one and the quoted one;
  * - `after`: what the user and the agent wrote after the quoted message;
  * - `channel`: each message that reached the session through a channel after the quoted message, with its sender.
- * What the agent wrote is the text of its messages, and the input of each call that it made to a tool of a channel's server.
+ * What the agent wrote is the text of its messages and the input of each call that it made to a tool of a channel's server.
  */
 export function aroundQuoted(root: string, message: TypedMessage): { before: SessionMessage[]; after: SessionMessage[]; channel: SessionMessage[] } {
   const lines = readFileSync(message.file, "utf8").split("\n").map((raw) => {

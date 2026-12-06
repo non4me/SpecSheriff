@@ -1053,9 +1053,10 @@
                   "title": "What the independent reviewer approves on an owner's behalf",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "0a758dedfb53e18131083f5c56b028c63e191556ae65962bd80501afe0084b25",
+                    "fingerprint": "d67b119a708e611633d15444dbde9d4c1965f44df22f2b027eb558119afe54fb",
                     "by": "vladimir.troyanenko@gmail.com",
-                    "updatedAt": "2026-12-06T15:50:02Z"
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-06T19:42:39Z"
                   },
                   "text": "The independent reviewer (§s-m4h279nbaqkpa3t) approves a node on behalf of one of its owners, at the request (§s-m76xuqwahcmak4r) of an agent that this owner is working with, but only in the following cases:\n- the agent wrote or changed the node to carry out a decision of this owner, and all of the following hold:\n  - the owner made the decision in a message to an agent in one of the project's sessions, such as the owner's answer to a proposed wording;\n  - the message contains no question;\n  - the owner's later messages in that session leave the decision in force;\n  - what the agent wrote or changed in the node's wording states only what the decision settles;\n- the node belongs to the technical appendix (§s-qmmzf9nksfsa3qp), and all of the following hold:\n  - the agent wrote or changed the node while implementing a rule of the base specification;\n  - the node has an `implements` link (§s-sn6au3vcr9uy5pm) to that rule;\n  - that rule is approved;\n  - the node refines the rules of the base specification that it implements;\n  - the node contradicts no rule of the base specification;\n- the node's wording has changed since its last approval only through replacements that do not change its meaning, such as the renaming of a term or a path.\n\nThe reviewer approves a node on an owner's behalf only while both of the following hold:\n- the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is off;\n- nobody has withdrawn the node's last approval (§s-fpq35tf3pehgk64).\n\nThe agent that asked for an approval on an owner's behalf reports the approval to that owner.",
                   "refs": [
@@ -1114,20 +1115,20 @@
                   ],
                   "reason": "Waiting for an owner's approval delays work. One decision of an owner often requires changes to many nodes. Reading each of those nodes in order to approve it costs the owner time and adds nothing to what the decision has settled. The wait is justified only where the wording of a node states something that the owner has neither decided nor approved and that nothing else checks. An approval on an owner's behalf lets work continue where the independent reviewer can check what the wording states against what the owner has already decided or approved. Such an approval is an exception to the principle that an owner approves every rule. Therefore the agent that wrote or changed the wording never decides whether the exception applies. The owners have the final say on whether a node is approved. A withdrawal of a node's approval (§s-fpq35tf3pehgk64) shows that someone doubts the node. Only the node's owners can settle that doubt. The `strict` flag lets the owners reserve every approval for themselves.",
                   "examples": [
-                    "An owner decides that a section's approval status depends on every node under it, not only on its rules. The agent rewrites the rules that describe a section's approval status. The agent then asks the independent reviewer to approve them on the owner's behalf, quoting the owner's message. The reviewer finds that each of these rules states the decision and nothing beyond it, and approves them. The agent reports the approvals to the owner. The most likely mistake is to add to one of these rules a condition that the owner did not decide on, such as an exception for the nodes that define terms. The reviewer refuses to approve that rule and approves the others.",
+                    "An owner decides that a section's approval status depends on every node under it, not only on its rules. The agent rewrites the rules that describe a section's approval status. The agent then asks the independent reviewer to approve them on the owner's behalf, quoting the owner's message. The reviewer finds that each of these rules states the decision and nothing beyond it, and approves them. The agent reports the approvals to the owner. The most likely mistake is to add to one of these rules a condition that the owner did not decide on, such as an exception for the nodes that define terms. In that case, the reviewer refuses to approve that rule and approves the others.",
                     "While implementing an approved rule stating that an idle session expires, an agent adds a node of the technical appendix that sets the idle timeout to 30 minutes. The node has an `implements` link to that rule. The agent asks the independent reviewer to approve the node on an owner's behalf. The reviewer finds that the node refines that rule and contradicts no rule of the base specification. The reviewer then approves the node. The agent reports the approval to the owner on whose behalf the node was approved. The most likely mistake is to ask the reviewer to approve a node that implements no rule, such as a node that the agent adds to the technical appendix's section on the technology stack while implementing an approved rule. The procedure for requesting such an approval (§s-m76xuqwahcmak4r) refuses the request, because the node has no `implements` link to the rule that the request names."
                   ],
                   "meta": {
                     "decisions": [
                       {
                         "date": "2026-12-06",
-                        "problem": "Approving each node that had been changed to carry out one decision of an owner cost the owner time, since the owner had to read again what the decision had already settled. This rule let the independent reviewer approve only two kinds of node: a node of the technical appendix that implements an approved rule, and a node whose wording was changed by a replacement that leaves its meaning unchanged.",
+                        "problem": "Approving each node that had been changed to carry out one decision of an owner cost the owner time, since the owner had to read again what the decision had already settled. This rule allowed the independent reviewer to approve only two kinds of node: a node of the technical appendix that implements an approved rule, and a node whose wording was changed by a replacement that leaves its meaning unchanged.",
                         "ruling": "The owner ruled that, while the `strict` flag is off, the independent reviewer also approves any node that an agent wrote or changed to carry out a decision that the owner made while working with an agent. A wording that the owner agreed to counts as such a decision. The reviewer is an additional check on the approval of a node, the method's most critical operation, so that the trust that an owner places in an agent cannot be abused.",
                         "type": "textual"
                       }
                     ],
                     "tests": [
-                      "skills/tools/test/unit/request-approval.test.ts::@spec s-t5uw8zfxzhfdg86 states to the reviewer the conditions of each case in which a node is approved on an owner's behalf"
+                      "skills/tools/test/unit/request-approval.test.ts::@spec s-t5uw8zfxzhfdg86 tells the reviewer the conditions of each case in which a node is approved on an owner's behalf"
                     ]
                   }
                 },
@@ -8046,7 +8047,7 @@
                   {
                     "date": "2026-12-06",
                     "problem": "Shown only an owner's reply, such as \"ok\" or a single letter, the reviewer could not tell what the owner had decided, or whether a later message revoked the decision.",
-                    "ruling": "The owner agreed that, for a request in the case of an owner's decision, the reviewer is given the owner's message, what the agent wrote to the owner before it, and what the owner and the agent wrote to each other after it in that session.",
+                    "ruling": "The owner agreed that, for a request that names the case of an owner's decision, the reviewer is given the owner's message, what the agent wrote to the owner before it, and what the owner and the agent wrote to each other after it in that session.",
                     "type": "textual"
                   },
                   {
@@ -8058,7 +8059,7 @@
                 ],
                 "tests": [
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specification that bear on a node of the technical appendix, and a node's wording at its last approval for a replacement",
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner since the owner's preceding message, what the owner and the agent wrote after it, the messages that reached the session through a channel after it, with their senders, and each approved node's wording at its last approval"
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner between the owner's preceding message and the quoted message, what the owner and the agent wrote after the quoted message, the messages that reached the session through a channel after the quoted message, with their senders, and each approved node's wording at its last approval"
                 ]
               }
             },
@@ -8280,10 +8281,10 @@
               "title": "The specification's strict flag",
               "status": "approved",
               "approval": {
-                "fingerprint": "18a442413e3791e959e7e1325ad96e414e211740a4f4e269fbfc45ba4ed8c803",
+                "fingerprint": "885f1123516aa31aca80a008523f3244b0db6db21ae8da538b75b163800d6c51",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-06T19:18:42Z"
+                "updatedAt": "2026-12-06T19:42:39Z"
               },
               "text": "The specification has a `strict` flag. A rule of the SpecSheriff guidelines, of an extension of the guidelines (§s-mbmnsnxenmavu3z) or of a project's own guidelines (§s-u7tw6m8npxmv5tu) may make a check (§s-jau82aq9juv9zzh) stricter while the flag is on.\n\nOnly an owner of the specification turns the `strict` flag on or off. That owner records each such act in a separate entry, which names that owner. Only the latest such entry determines the `strict` flag.\n\nThe following procedures refuse to run while a check that the `strict` flag makes stricter would refuse a commit or a push that changes nothing, if the specification were approved and the flag were on:\n- the procedure that turns the `strict` flag on;\n- the procedure that approves the specification, while the `strict` flag is on (§s-qzthyh7yqvfhsa2).\n\nEach refusal names the command of the SpecSheriff tools that lists what that check finds.",
               "refs": [
@@ -8388,7 +8389,7 @@
                   "from": "s-j9r8z4xdrfkfs47"
                 }
               ],
-              "reason": "The rules of the guidelines require only the minimum that every project needs. Some projects need stricter checks: for example, a project all of whose code is bound to its rules and has to stay that way. The `strict` flag lets the owners make the checks stricter themselves, without stopping all work when they do.",
+              "reason": "The rules of the guidelines require only the minimum that every project needs. Some projects need stricter checks: for example, a project all of whose code is bound to its rules and has to stay that way. The `strict` flag lets the owners themselves make the checks stricter, without stopping all work when they do.",
               "examples": [
                 "The specification is approved, and its strict flag is on. Under the rule on code that no SpecTag binds (§s-kkbqcb9xrpaepwn), code that a commit does not change and that no SpecTag binds makes the checks refuse the commit. An earlier commit, made with the git hooks bypassed, added a file whose symbols carry no SpecTags. The next commit, which changes another file whose symbols all carry SpecTags, is refused, and the refusal names the command that lists the symbols of the added file. But not: that commit passes with a warning, as it would with the flag off.",
                 "A project's own guidelines may refine one of the project's own checks (§s-2fau85dfyyeq66m) so that, while the flag is on, it refuses a commit in a case where it would otherwise only report."
@@ -9061,13 +9062,13 @@
                 "decisions": [
                   {
                     "date": "2026-12-06",
-                    "problem": "Under this rule, the SpecSheriff tools refused an agent's command that records an approval, on the assumption that the agent's harness does not show the person the request to confirm the command. The owner confirmed that the harness shows this request.",
+                    "problem": "Under this rule as it then stood, the SpecSheriff tools refused an agent's command that records an approval, on the assumption that the agent's harness does not show the person the request to confirm the command. The owner pointed out that the harness does show this request.",
                     "ruling": "The owner ruled that an owner may give their own approval by any means that the agent cannot influence, such as a confirmation that the agent's harness asks for, and not only by a command run in a terminal.",
                     "type": "textual"
                   },
                   {
                     "date": "2026-12-06",
-                    "problem": "A program that an agent's shell command starts can record an owner's own approval of a node, and the SpecSheriff tools cannot see this in the text of the shell command. In the repository where the SpecSheriff guidelines are written, agents wrote 2,750 scripts by 2026-12-06. Two of them ran the approval command, both before the SpecSheriff tools began to ask the person for confirmation.",
+                    "problem": "A program that an agent's shell command starts can record an owner's own approval of a node, and the SpecSheriff tools cannot see this in the text of the shell command. In the repository where the SpecSheriff guidelines are written, agents had written 2,750 scripts by 2026-12-06. Two of them ran the approval command, both before the SpecSheriff tools began to ask the person for confirmation.",
                     "ruling": "The owner agreed that this rule applies only to a shell command whose text contains a call to the approval command. The skill that records an owner's approval has the agent put a call to the approval command in the text of its shell command and name every sid there. No mechanism that inspects the programs started by a shell command was added.",
                     "type": "textual"
                   }
@@ -9154,15 +9155,15 @@
                   {
                     "date": "2026-12-06",
                     "problem": "An agent could cite a decision that the owner never made, or retell a decision so that it covered more than the owner had settled.",
-                    "ruling": "The owner agreed that a request in the case of an owner's decision quotes the owner's message, and that the procedure finds that message word for word among the messages that the person typed, in the transcript that the agent's harness keeps. One request covers every node that carries out one decision.",
+                    "ruling": "The owner agreed that a request that names the case of an owner's decision quotes the owner's message, and that the procedure finds that message word for word among the messages that the person that the agent is working with typed, in the transcript that the agent's harness keeps. One request covers every node that carries out one decision.",
                     "type": "textual"
                   }
                 ],
                 "tests": [
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of a node of the technical appendix, refuses a node outside the appendix, a rule that is not an approved rule of the base specification, and a node with no implements link to the rule",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of a replacement that keeps a node's meaning, refuses a node that has never been approved",
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of an owner's decision, refuses every node where the quoted message is not one that the person typed, and a node whose last approval was recorded after the person typed it",
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r refuses a node of which the person that the agent is working with is not an owner, and one whose last approval someone has withdrawn",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of an owner's decision, refuses every node for which the quoted message is not one that the person that the agent is working with typed, and a node whose last approval was recorded after that person typed the message",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r refuses a node whose owners do not include the person that the agent is working with, and one whose last approval someone has withdrawn",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r refuses every node while the specification's strict flag is on"
                 ]
               }

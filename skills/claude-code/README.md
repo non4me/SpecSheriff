@@ -186,15 +186,15 @@ Before it shows you a node, another agent that did not write the node looks for 
 Each doubt that the checking agent has about what the node states is put to you as a separate question, with
 the reason for that doubt.
 
-**What it changes.** The node, written as a draft; on your approval, `sheriff approve` records it
+**What it changes.** The node, written as a draft. When you approve it, `sheriff approve` records your approval
 under your git email, with the time of the approval, and marks the node approved. A node is implemented only once approved.
-The agent never approves a node itself. Some nodes need no reading from you: for example, a node that the agent
+The agent never approves a node itself. Some nodes you do not need to read: for example, a node that the agent
 changed only to state what you have already decided. For such a node, the agent asks the independent reviewer to
 approve it on your behalf with `sheriff request-approval`. The guidelines list the cases in which the reviewer may do
 so. The agent then shows you a table of the nodes that the reviewer approved. Where the reviewer refuses a node and
 only you can remove the cause, the agent shows you the node with the reasons for the refusal.
-Nobody approves a section or a domain's header: its status is derived from the nodes under it, and it is
-approved once all of those nodes are. A decision is recorded in the node it settled, and work put off is recorded in
+Nobody approves a section or a domain's header: the status of each is derived from the nodes under it, and each is
+approved once all of those nodes are. A decision is recorded in the node it concerns, and deferred work is recorded in
 that node's todos.
 
 ### `spec-adopt` — bringing existing documents in
@@ -292,7 +292,7 @@ node "$(git config --global --get specsheriff.claudePluginData)/dist/cli.js" <co
 ```
 
 An alias can shorten that command to `sheriff <command>`. `sheriff show <sid>` prints a node with its links,
-`sheriff binding` prints what the code and the tests lack, `sheriff guide` prints the guidelines that the project follows, and
+`sheriff binding` prints what the code and the tests lack, `sheriff guide` prints the guidelines that the project follows,
 `sheriff approve <sid>` records an owner's approval, and `sheriff request-approval <sid>...` asks the independent
 reviewer to approve nodes on an owner's behalf.
 
@@ -339,8 +339,8 @@ holds `specs/_approvals.jsonl`, the run does the following:
 The run names each file that it changes, for you to commit.
 
 As of 0.8.0, before the agent runs a `sheriff approve` command that approves a node, Claude Code asks you to confirm
-the command, since only an owner of a node records the owner's own approval of it. Claude Code does not ask you to confirm a withdrawal, `sheriff approve --withdraw`, since
-anyone may withdraw an approval. Claude Code's own permission settings still apply to that command.
+the command, since an owner's own approval of a node may be recorded only by that owner. Claude Code does not ask you to confirm a withdrawal, `sheriff approve --withdraw`, since
+anyone may withdraw an approval. Claude Code's own permission settings still apply to `sheriff approve`.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
 rewrites, for you to commit. It makes these changes:
@@ -367,7 +367,7 @@ A rule keeps its approval. Every term and every RecordType becomes a draft. The 
 approval now covers a node's kind, while an approval that an earlier release recorded does not. The
 wording of a RecordType changes as well, since its fields are rewritten as its `schema`.
 
-The meaning of these terms and RecordTypes has not changed, so the agent may ask the independent reviewer
+The meaning of the terms and RecordTypes that become drafts has not changed, so the agent may ask the independent reviewer
 to approve them again on your behalf. The agent tells you about each node that the reviewer approves.
 
 A commit that approves a RecordType again is refused where no test is bound to that RecordType, as

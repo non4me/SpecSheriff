@@ -12,7 +12,7 @@ import { aroundQuoted, findQuoted, type SessionMessage, type TypedMessage } from
 /** The case that a request names (s-t5uw8zfxzhfdg86), with what the approval is based on. */
 export type RequestCase = { kind: "decision"; quote: string } | { kind: "implements"; rule: string } | { kind: "replacement" };
 
-/** What the checks made before the reviewer is run find in a request (s-m76xuqwahcmak4r). */
+/** What the checks that run before the reviewer find in a request (s-m76xuqwahcmak4r). */
 export interface CheckedRequest {
   /** The nodes that the checks refuse, each with every reason that the checks found. */
   refused: Array<{ sid: string; reasons: string[] }>;
@@ -24,7 +24,7 @@ export interface CheckedRequest {
 
 /**
  * Reads the arguments of `sheriff request-approval` (s-tq39ewyqr8u2wnt): the sids, and exactly one of `--decision <file>`,
- * `--implements <sid>` and `--replacement`. The quoted message is read from the file given to `--decision`.
+ * `--implements <sid>` or `--replacement`. The quoted message is read from the file given to `--decision`.
  */
 export function parseRequest(args: string[], read: (file: string) => string = (f) => readFileSync(f, "utf8")): { sids: string[]; request: RequestCase } {
   const sids: string[] = [];
@@ -164,7 +164,7 @@ export interface RequestOutcome {
   approved: boolean;
   /** Why the node was not approved: the reasons that the checks or the reviewer gave. */
   reasons: string[];
-  /** True where an owner's own approval of the node's current wording was already in force. The reviewer was then not run for the node. */
+  /** True where an owner's own approval of the node's current wording was already in force. In that case, the reviewer was not run for the node. */
   already?: true;
 }
 
@@ -226,7 +226,7 @@ function requestInput(root: string, spec: Specification, given: string[], reques
 }
 
 /**
- * The reviewer's verdict on each node that the reviewer was given. It is null unless the answer conforms to the schema, lists each of
+ * The reviewer's verdict on each node that the reviewer was given. It is null unless the reviewer's answer conforms to the schema, lists each of
  * those nodes exactly once and lists no other node.
  */
 function requestVerdict(out: string, given: string[]): Map<string, { falls: boolean; reasons: string[] }> | null {
@@ -268,7 +268,7 @@ export function requestApproval(
   return named.map((sid) => outcomes.get(sid)!);
 
   function judge(): void {
-    // The fingerprint of each wording that the reviewer is given. An approval of the node records this fingerprint.
+    // The fingerprint of the wording of each node that the reviewer is given, which an approval of that node records.
     const prints = new Map(given.map((sid) => [sid, fingerprint(spec.nodes.get(sid)!.node, spec.nodes.get(sid)!.cell)]));
     const input = requestInput(root, spec, given, request, checked.message);
     const { runner, minutes } = loadConfig(root).review;
@@ -303,7 +303,7 @@ export function requestApproval(
       }
     }
     for (const f of after.files) if (changed.has(f.path)) writeSpecFile(root, f);
-    // A status changed is a change to the specification, after which the status of each section and header is built anew.
+    // A changed status is a change to the specification, after which the status of each section and header is derived again.
     if (changed.size) reindex(root);
   }
 }

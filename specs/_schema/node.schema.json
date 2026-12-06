@@ -286,7 +286,7 @@
       ]
     },
     "approval": {
-      "$comment": "The approval of the node's wording (s-v4qus7raqnwzneb). fingerprint is the fingerprint of the approved wording. by is the email address of the owner who approved it, or of the owner on whose behalf the independent reviewer approved it. byReviewer marks an approval that the reviewer gave. After a withdrawal, withdrawnBy is the email address of whoever withdrew the approval. updatedAt is the time at which the approval was last changed. The approval is written by sheriff approve and sheriff request-approval. sheriff reindex also writes the approval when it moves into the nodes the approvals that releases earlier than 0.8.0 kept in a separate file.",
+      "$comment": "The approval of the node's wording (s-v4qus7raqnwzneb). fingerprint is the fingerprint of the approved wording. by is the email address of the owner who approved it, or of the owner on whose behalf the independent reviewer approved it. byReviewer marks an approval that the reviewer gave. After a withdrawal, withdrawnBy is the email address of whoever withdrew the approval. updatedAt is the time at which the approval was last changed. The approval is written by sheriff approve and sheriff request-approval. sheriff reindex also writes the approval when it moves the approvals that releases earlier than 0.8.0 kept in a separate file into the nodes.",
       "type": "object",
       "properties": {
         "fingerprint": {
