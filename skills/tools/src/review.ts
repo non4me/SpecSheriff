@@ -207,7 +207,7 @@ function boundPieces(root: string, spec: Specification, commit: Commit, generate
 /** The parts that hold no rule of the base specification: the guidelines, the technical appendix and the archive. */
 const NOT_BASE = ["_guidelines", "tech", "_archive"];
 /** Whether a node is a rule of the base specification: a node other than a section or a domain's header, in a part of the base specification. */
-function isBaseRule(spec: Specification, sid: string): boolean {
+export function isBaseRule(spec: Specification, sid: string): boolean {
   const at = spec.nodes.get(sid);
   return !!at && !NOT_BASE.includes(partOf(at.file.path).part) && at.node.kind !== "section" && at.node.kind !== "header";
 }

@@ -9861,7 +9861,12 @@
               "sid": "s-tq39ewyqr8u2wnt",
               "kind": "TextRule",
               "title": "Asking the independent reviewer for an approval",
-              "status": "draft",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "a74f45a62d2525dc9981453667da8daad271063c2f464cc2765bf9ada45f306c",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-06T16:54:15Z"
+              },
               "text": "`sheriff request-approval <sid>...` carries out an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r) for each node that it names. Exactly one of the following options names the case (§s-t5uw8zfxzhfdg86), and the value of either of the first two names what the approval is based on:\n- `--decision <file>`, for the case of an owner's decision. The file holds the owner's message, quoted word for word.\n- `--implements <sid>`, for the case that applies to a node of the technical appendix. The sid names the rule of the base specification that the agent was implementing.\n- `--replacement`, for the case that applies to a replacement that keeps a node's meaning.\n\n`sheriff request-approval` refuses to run where it is given none of these options, or more than one.\n\n`sheriff request-approval` identifies the person that the agent is working with by the email address set in git's configuration, as `sheriff approve` does (§s-upkur92ry6332y5). Where git's configuration sets no email address, `sheriff request-approval` refuses to run.\n\nBefore it runs the reviewer, `sheriff request-approval` makes the checks that the rule on an agent's request for such an approval lists (§s-m76xuqwahcmak4r). It also refuses each sid that `sheriff approve` refuses for a reason that does not concern the node's owners. A node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6) is approved only where the command names it.\n\nWhere a node's `approval` holds no `updatedAt` (§s-v4qus7raqnwzneb), `sheriff request-approval` takes as the time of that approval the committer date of the latest commit in which the node's `approval` changed to what it holds now. Where no commit made that change, `sheriff request-approval` refuses to approve the node.\n\n`sheriff request-approval` prints, for each node that it names, whether the node is now approved and, for a node that is not, each reason why it is not.",
               "refs": [
                 {
@@ -9916,7 +9921,15 @@
               "reason": "An agent acts through commands, so a command carries out the request and makes all the checks on it (§s-m76xuqwahcmak4r), even where an earlier release recorded a node's last approval without a time.",
               "examples": [
                 "An owner decides, in answer to the agent's question, that an idle session expires after 30 minutes rather than 60. The agent changes the rule that states the limit and two rules whose wording depends on it. It writes the owner's answer into a file and runs `sheriff request-approval --decision <file>` with the sids of the three rules. Two rules are approved. For the third, the command prints the reviewer's reason: the agent also changed when the limit is reset, which the owner did not decide. The most likely mistake is to run one request for each rule, which costs a run of the reviewer for each."
-              ]
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt reads the sids and exactly one of --decision, --implements and --replacement, the file of --decision holding the quoted message",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt refuses a sid that sheriff approve refuses for a reason that does not concern the node's owners, and approves a node in a cell of a TableRule only where the request names it",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt refuses to run where git's configuration sets no email address",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt takes the time of an approval that holds no updatedAt from the committer date of the latest commit that recorded it, and refuses the node where no commit did"
+                ]
+              }
             },
             {
               "location": "_guidelines/tools/27.7",

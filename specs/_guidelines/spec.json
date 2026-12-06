@@ -9059,7 +9059,12 @@
               "sid": "s-m76xuqwahcmak4r",
               "kind": "TextRule",
               "title": "An agent's request for an approval on an owner's behalf",
-              "status": "draft",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "a46505d5f3f93f252833ed7db1e81040aef0c8d56facdc0022750b2b22a8841e",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-06T15:50:02Z"
+              },
               "text": "An agent uses a procedure that the SpecSheriff tools provide to ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve one or more nodes on an owner's behalf. The request names the nodes and the case in which the rule on such approvals (§s-t5uw8zfxzhfdg86) allows them to be approved. In the following cases, the request also names what the approval is based on:\n- in the case of an owner's decision: the owner's message in which the owner made the decision, quoted word for word;\n- in the case that applies to a node of the technical appendix (§s-qmmzf9nksfsa3qp): the rule of the base specification that the agent was implementing.\n\nBefore the reviewer judges a request, the procedure refuses to approve a node that the request names if any of the following holds:\n- the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is on;\n- the person that the agent is working with is not among the node's owners;\n- someone has withdrawn the node's last approval (§s-fpq35tf3pehgk64);\n- the request names the case of an owner's decision, and any of the following holds:\n  - the message that the request quotes is not, word for word, a message that the person that the agent is working with typed into one of the project's sessions, as it appears in the transcript that the agent's harness keeps of that session;\n  - the node's last approval was recorded after that person typed that message;\n- the request names the case that applies to a node of the technical appendix, and any of the following holds:\n  - the node belongs to a part of the specification other than the technical appendix;\n  - the rule that the request names is not a rule of the base specification, or is a draft;\n  - the node has no `implements` link (§s-sn6au3vcr9uy5pm) to that rule;\n- the request names the case that applies to a replacement that keeps the node's meaning, and the node has never been approved.\n\nEach refusal states its reason.\n\nThe procedure records the approval of each node that the reviewer judges to fall under the case that the request names. Every other node stays a draft. For each node that the reviewer refuses to approve, the procedure gives the agent the reviewer's reasons for the refusal.",
               "refs": [
                 {
@@ -9132,6 +9137,13 @@
                     "ruling": "The owner agreed that a request in the case of an owner's decision quotes the owner's message, and that the procedure finds that message word for word among the messages that the person typed, in the transcript that the agent's harness keeps. One request covers every node that carries out one decision.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of a node of the technical appendix, refuses a node outside the appendix, a rule that is not an approved rule of the base specification, and a node with no implements link to the rule",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of a replacement that keeps a node's meaning, refuses a node that has never been approved",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of an owner's decision, refuses every node where the quoted message is not one that the person typed, and a node whose last approval was recorded after the person typed it",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r refuses a node of which the person that the agent is working with is not an owner, and one whose last approval someone has withdrawn",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r refuses every node while the specification's strict flag is on"
                 ]
               }
             }
