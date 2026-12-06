@@ -85,8 +85,8 @@ by passing exactly one of these options:
 - `--replacement`, for the nodes whose wording changed only by a replacement that leaves their meaning
   unchanged, such as a renamed term or path.
 
-Name in one request all the nodes that fall under one case on the same basis, such as all the nodes that
-carry out one decision of the owner.
+Name in one request all the nodes that fall under the same case on the same basis, such as all the nodes
+that carry out a single decision by the owner.
 
 Show the owner a table of the nodes that the reviewer approved, with the case that each node falls under and
 what its approval is based on. Where `sheriff request-approval` refuses a node that the request names, or the

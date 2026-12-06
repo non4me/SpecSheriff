@@ -37,7 +37,7 @@ Commands:
                               that implements the rule, or of a replacement that keeps a node's meaning, and
                               record each approval that the reviewer gives
   show <sid|location>         print a node with its links
-  todos                       print the work put off on the nodes, the newest first, each with its node
+  todos                       print the deferred work on the nodes, the newest first, each with its node
   json                        print the model of the specification as JSON, which a project's own check or generator reads
   markdown                    write the readable export in markdown to md-version/, where the Views extension is chosen
   map                         write the map to specs/_map/, where the Views extension is chosen
@@ -158,7 +158,7 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       if (!me) throw new Error("git names no email for whoever approves: set it with git config user.email");
       if (!sids.length) throw new Error("name the sid of every node to approve");
       approve(root, sids, { me, withdraw });
-      // A status changed is a change to the specification, after which the status of each section and header is built anew.
+      // A changed status is a change to the specification, after which the status of each section and header is derived again.
       reindex(root);
       return 0;
     }
