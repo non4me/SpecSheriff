@@ -9923,7 +9923,12 @@
               "sid": "s-kjb577kk334zqaa",
               "kind": "TextRule",
               "title": "Finding the owner's message",
-              "status": "draft",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "b31b07ba8ec804a303f31fd9bfa89433037450d2ee61c3e15e1cffc9984dd37c",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-06T16:54:15Z"
+              },
               "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) looks for the quoted message among the messages typed into the project's sessions by the person that the agent is working with (§s-m76xuqwahcmak4r). It reads the transcripts that Claude Code keeps of those sessions. Claude Code keeps them as `*.jsonl` files under `projects` in its configuration directory (§s-4mej6ccn7xu3d3p). The project's transcripts are those in each folder there whose name begins with the project's absolute path, in which each character other than an ASCII letter or digit is replaced by `-`.\n\nA message that the person typed is a line for which all of the following hold:\n- its `type` is `user`, and its `origin.kind` is `human`;\n- its `promptSource` is `typed` or `queued`;\n- its `cwd` is the project's root folder or a folder inside it.\n\nThe text of such a message is its `message.content` where that is a string. Otherwise, it is the `text` of the parts of `message.content` whose `type` is `text`, joined in order with a line break between them. The time at which the person typed the message is the `timestamp` of its line.\n\nA message matches the quote where the two texts are equal once every line break in both is converted to LF and the whitespace at the start and at the end of each text is removed. Where several messages match, `sheriff request-approval` takes:\n- the latest one typed into the session in which it runs, where Claude Code names that session in `CLAUDE_CODE_SESSION_ID` and the person typed a matching message there;\n- otherwise, the latest of all the matching messages.",
               "refs": [
                 {
@@ -9962,6 +9967,13 @@
                     "by": "the agent, while writing this rule",
                     "text": "Describe how `sheriff request-approval` reads the transcripts of Codex CLI. Releases 0.78 to 0.108 of Codex CLI record a typed message as an `event_msg` line whose `payload.type` is `user_message`. Release 0.166.0 recorded a prompt given to `codex exec` as an `event_msg` line whose `payload.type` is `item_completed`, with an `item` of type `UserMessage`. The transcript of an interactive session of the current release of Codex CLI has to be examined first. Until then, a request in the case of an owner's decision finds no message in a session of Codex CLI and is refused."
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa counts only a line of type user whose origin is human, whose promptSource is typed or queued, and whose cwd is the project's folder or a folder inside it",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa finds the quoted message among the messages typed into the project's sessions, in every folder whose name begins with the name of the project's folder",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa names the folder of a project's transcripts by its absolute path with each character other than an ASCII letter or digit replaced by -",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa reads the text of a message from its content or from the text parts of its content joined with a line break, and matches it once line breaks are LF and the ends are trimmed",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID CLAUDE_CODE_SESSION_ID holds, if there is one, and otherwise the latest of all the matching messages"
                 ]
               }
             },
@@ -10123,7 +10135,8 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p at each session start the plugin records the path to its data directory in the user's git configuration, whenever the configuration lacks the key or holds a different path",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p each git hook that sheriff init writes contains the code that finds the tools of both plugins, a call to the script for that hook, and a call that runs the project's own tools where the SpecSheriff tools cannot run",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p the session start names each git hook an earlier release of sheriff init wrote, saying that sheriff init replaces it",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p when a session starts, the plugin copies its tools into its data directory where the copy there is of another release or missing"
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p when a session starts, the plugin copies its tools into its data directory where the copy there is of another release or missing",
+              "skills/tools/test/unit/transcripts.test.ts::@spec s-4mej6ccn7xu3d3p takes Claude Code's configuration directory from CLAUDE_CONFIG_DIR, and ~/.claude where that variable is not set"
             ],
             "todos": [
               {

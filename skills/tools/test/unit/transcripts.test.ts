@@ -1,0 +1,97 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join } from "node:path";
+import { claudeConfigDir, findQuoted, projectFolderName } from "../../src/transcripts.ts";
+
+/** A line of a transcript as Claude Code records a message that the person typed in the folder `cwd`. */
+const typed = (cwd: string, text: unknown, fields: Record<string, unknown> = {}) => ({
+  type: "user",
+  message: { role: "user", content: text },
+  timestamp: "2026-12-01T10:00:00.000Z",
+  origin: { kind: "human" },
+  promptSource: "typed",
+  cwd,
+  ...fields,
+});
+
+/** A project's folder and the path of a configuration directory of Claude Code, both in a new temporary folder; `transcript` creates that directory. */
+function setUp() {
+  const base = mkdtempSync(join(tmpdir(), "sheriff-transcripts-"));
+  const root = join(base, "my project");
+  mkdirSync(root);
+  return { base, root, config: join(base, "claude") };
+}
+
+/** Writes a transcript of the session `session`, with the given lines, into the folder that Claude Code keeps for the working folder `cwd`. */
+function transcript(config: string, cwd: string, session: string, lines: object[]): void {
+  const dir = join(config, "projects", projectFolderName(cwd));
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${session}.jsonl`), lines.map((l) => JSON.stringify({ sessionId: session, ...l })).join("\n") + "\n");
+}
+
+test("@spec s-kjb577kk334zqaa names the folder of a project's transcripts by its absolute path with each character other than an ASCII letter or digit replaced by -", () => {
+  assert.equal(projectFolderName("D:\\SpecSheriff"), "D--SpecSheriff");
+  assert.equal(projectFolderName("/home/me/my_project.v2"), "-home-me-my-project-v2");
+});
+
+test("@spec s-4mej6ccn7xu3d3p takes Claude Code's configuration directory from CLAUDE_CONFIG_DIR, and ~/.claude where that variable is not set", () => {
+  assert.equal(claudeConfigDir({ CLAUDE_CONFIG_DIR: "/somewhere/claude" }), "/somewhere/claude");
+  assert.equal(claudeConfigDir({}), join(homedir(), ".claude"));
+});
+
+test("@spec s-kjb577kk334zqaa finds the quoted message among the messages typed into the project's sessions, in every folder whose name begins with the name of the project's folder", () => {
+  const { base, root, config } = setUp();
+  transcript(config, root, "a", [typed(root, "Yes, remove the section.")]);
+  const found = findQuoted(root, "Yes, remove the section.", { configDir: config, env: {} });
+  assert.deepEqual([found?.text, found?.timestamp, found?.session], ["Yes, remove the section.", "2026-12-01T10:00:00.000Z", "a"]);
+  // A session started in a folder inside the project is kept in a folder named after that inner folder.
+  const inner = join(root, "docs");
+  transcript(config, inner, "b", [typed(inner, "Agreed.")]);
+  assert.equal(findQuoted(root, "Agreed.", { configDir: config, env: {} })?.session, "b");
+  const other = join(base, "other");
+  transcript(config, other, "c", [typed(other, "Elsewhere.")]);
+  assert.equal(findQuoted(root, "Elsewhere.", { configDir: config, env: {} }), null, "a session of another project");
+});
+
+test("@spec s-kjb577kk334zqaa counts only a line of type user whose origin is human, whose promptSource is typed or queued, and whose cwd is the project's folder or a folder inside it", () => {
+  const { root, config } = setUp();
+  transcript(config, root, "a", [
+    typed(root, "from a channel", { origin: { kind: "channel", server: "plugin:telegram:telegram" } }),
+    typed(root, "a task's notice", { origin: { kind: "task-notification" } }),
+    typed(root, "no origin", { origin: undefined }),
+    typed(root, "given by a program", { promptSource: "sdk" }),
+    typed(root, "said by the agent", { type: "assistant" }),
+    typed(root, "typed elsewhere", { cwd: join(root, "..", "elsewhere") }),
+    typed(root, "typed in a folder whose name only begins with the project's", { cwd: root + " 2" }),
+    typed(root, "queued", { promptSource: "queued" }),
+    typed(join(root, "docs"), "typed in a folder inside"),
+    typed(join(root, "..notes"), "typed in a folder inside whose name begins with two dots"),
+  ]);
+  for (const text of ["from a channel", "a task's notice", "no origin", "given by a program", "said by the agent", "typed elsewhere", "typed in a folder whose name only begins with the project's"]) {
+    assert.equal(findQuoted(root, text, { configDir: config, env: {} }), null, text);
+  }
+  assert.equal(findQuoted(root, "queued", { configDir: config, env: {} })?.text, "queued");
+  assert.equal(findQuoted(root, "typed in a folder inside", { configDir: config, env: {} })?.text, "typed in a folder inside");
+  assert.equal(findQuoted(root, "typed in a folder inside whose name begins with two dots", { configDir: config, env: {} })?.text, "typed in a folder inside whose name begins with two dots");
+});
+
+test("@spec s-kjb577kk334zqaa reads the text of a message from its content or from the text parts of its content joined with a line break, and matches it once line breaks are LF and the ends are trimmed", () => {
+  const { root, config } = setUp();
+  transcript(config, root, "a", [typed(root, [{ type: "text", text: "First line." }, { type: "image", source: {} }, { type: "text", text: "Second line." }])]);
+  assert.equal(findQuoted(root, "  First line.\r\nSecond line.\n", { configDir: config, env: {} })?.text, "First line.\nSecond line.");
+  assert.equal(findQuoted(root, "First line. Second line.", { configDir: config, env: {} }), null);
+});
+
+test("@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID CLAUDE_CODE_SESSION_ID holds, if there is one, and otherwise the latest of all the matching messages", () => {
+  const { root, config } = setUp();
+  transcript(config, root, "earlier", [typed(root, "ok", { timestamp: "2026-12-01T09:00:00.000Z" }), typed(root, "ok", { timestamp: "2026-12-01T09:30:00.000Z" })]);
+  transcript(config, root, "later", [typed(root, "ok", { timestamp: "2026-12-02T09:00:00.000Z" })]);
+  const here = findQuoted(root, "ok", { configDir: config, env: { CLAUDE_CODE_SESSION_ID: "earlier" } });
+  assert.deepEqual([here?.session, here?.timestamp], ["earlier", "2026-12-01T09:30:00.000Z"]);
+  const any = findQuoted(root, "ok", { configDir: config, env: {} });
+  assert.deepEqual([any?.session, any?.timestamp], ["later", "2026-12-02T09:00:00.000Z"]);
+  const none = findQuoted(root, "ok", { configDir: config, env: { CLAUDE_CODE_SESSION_ID: "a session with no such message" } });
+  assert.equal(none?.session, "later");
+});
