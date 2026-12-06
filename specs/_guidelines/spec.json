@@ -8,7 +8,7 @@
       "sid": "s-fca9eumq4jabf6n",
       "kind": "section",
       "title": "Working with the specification",
-      "status": "draft",
+      "status": "approved",
       "text": "How the specification is kept and implemented.",
       "refs": [],
       "children": [
@@ -5665,7 +5665,7 @@
           "sid": "s-m4dxqgfgew9afer",
           "kind": "section",
           "title": "The checks and the procedures",
-          "status": "draft",
+          "status": "approved",
           "text": "How a change to the specification or the code is checked, and how the procedures that SpecSheriff provides behave.",
           "refs": [],
           "children": [
@@ -6683,10 +6683,11 @@
                             "location": "_guidelines/spec/10.1.26",
                             "sid": "s-4p9amamvp2bry7b",
                             "kind": "TextRule",
-                            "status": "draft",
+                            "status": "approved",
                             "approval": {
-                              "fingerprint": "2777693bd0a4704835435beca5091f56518a7276d3b6809804e4b720ad6f9bd4",
-                              "by": "vladimir.troyanenko@gmail.com"
+                              "fingerprint": "b2c65c81539f46e8621777f654380a1ca432c48521ed68ff9c74f4b1b5bc2f92",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "updatedAt": "2026-12-06T13:42:34Z"
                             },
                             "text": "A node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in a commit and has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification refines the rules of the base specification that it implements. Such a node contradicts no rule of the base specification",
                             "refs": [
