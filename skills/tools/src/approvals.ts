@@ -146,11 +146,14 @@ export function approve(root: string, sids: string[], { me, withdraw = false }: 
     const was = JSON.stringify(at.node);
     const approval = at.node.approval;
     if (withdraw) {
-      if (approval && !approval.withdrawnBy) setApproval(at.node, { fingerprint: approval.fingerprint, by: approval.by, withdrawnBy: me, updatedAt });
+      if (approval && !approval.withdrawnBy) {
+        setApproval(at.node, { fingerprint: approval.fingerprint, by: approval.by, ...(approval.byReviewer ? { byReviewer: true as const } : {}), withdrawnBy: me, updatedAt });
+      }
       at.node.status = "draft";
     } else {
       const print = fingerprint(at.node, at.cell);
-      if (!inForce(at.node, print)) setApproval(at.node, { fingerprint: print, by: me, updatedAt });
+      // An owner's own approval replaces one that the independent reviewer gave, even of the same wording (s-upkur92ry6332y5).
+      if (!inForce(at.node, print) || approval?.byReviewer) setApproval(at.node, { fingerprint: print, by: me, updatedAt });
       at.node.status = "approved";
     }
     if (JSON.stringify(at.node) !== was) changed.add(at.file.path);

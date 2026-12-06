@@ -849,10 +849,11 @@
                   "sid": "s-67vekyup7y8smap",
                   "kind": "TextRule",
                   "title": "Who approves a node",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "b64fc5525f07153c41c24805115d009163addfd232e82134a87a51d417837e5a",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "3917990780e932c8af7a3d26260394a0e7c6f705a1353043b974771ce9cd448c",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "updatedAt": "2026-12-06T15:50:02Z"
                   },
                   "text": "A node is approved only by one or more of its owners, or by the independent reviewer (§s-m4h279nbaqkpa3t) on an owner's behalf. The rule on such approvals (§s-t5uw8zfxzhfdg86) says when the reviewer does so. An approval names the owner who gave it, or the owner on whose behalf it was given. An approval that the independent reviewer gives on an owner's behalf is also marked as given by the reviewer.\n\nAn owner of a `TableRule` may approve the whole table at once. Doing so approves every node in its cells that is a draft, and each of those approvals names that owner.",
                   "refs": [

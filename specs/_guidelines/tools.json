@@ -3737,7 +3737,7 @@
               "sid": "s-6uqu6vn5fnp7fwb",
               "kind": "section",
               "title": "Checks run by `sheriff validate`",
-              "status": "draft",
+              "status": "approved",
               "text": "How `sheriff validate` checks the specification itself.",
               "refs": [
                 {
@@ -4359,10 +4359,11 @@
                   "sid": "s-95w92rnjuv3sst8",
                   "kind": "TextRule",
                   "title": "An approved node with no approval in force",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "34fa7d050abf9032129a118daf4d992a04b57de3a5c9bea84a360480c5c88d2b",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "ec85f7f77c5e03bd64f88c390b889e61c4c91f6e7a9a251154e6bb0d69c529a6",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "updatedAt": "2026-12-06T16:54:15Z"
                   },
                   "text": "`sheriff validate` refuses each approved node for which no approval of its current wording is in force (§s-v4qus7raqnwzneb, §s-cey3k9xxjvkpyqz). The refusal names the node by its file, its sid and its location (§s-kag2m9tzdnduxdx).\n\n`sheriff validate` checks each node of the specification in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). It leaves out the following nodes, whose approval status `sheriff reindex` derives from other nodes (§s-ztseyetus7np6br):\n- each section;\n- the header of each domain, where the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm, §s-yccuyqbypzzx2gu).",
                   "refs": [
@@ -4409,6 +4410,7 @@
                   ],
                   "meta": {
                     "tests": [
+                      "skills/tools/test/unit/validate.test.ts::@spec s-95w92rnjuv3sst8 counts an approval that the independent reviewer gave on an owner's behalf as in force",
                       "skills/tools/test/unit/validate.test.ts::@spec s-95w92rnjuv3sst8 leaves the approvals of the SpecSheriff guidelines that a project takes to the repository where those guidelines are written",
                       "skills/tools/test/unit/validate.test.ts::@spec s-95w92rnjuv3sst8 refuses an approved node for whose wording no approval is in force"
                     ]
@@ -4419,10 +4421,11 @@
                   "sid": "s-75ue25v6r23jkk8",
                   "kind": "TextRule",
                   "title": "Who an added approval names",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "6597b78c861bcc045b0cdf67e691faa8b7d8081bfc24c36cf69c65ddfa208fc0",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "5ce12aee4d147e2ad0552602bcff240d52768e4ae2b70de8ebaca4c448a31f6f",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "updatedAt": "2026-12-06T16:54:15Z"
                   },
                   "text": "Where a commit adds an approval (§s-v4qus7raqnwzneb), `sheriff validate` accepts the approval only where the approval names an owner of its node (§s-6sk8uet75dmq5qz) as of that commit (§s-acacahc8c9estmr).\n\n`sheriff validate` refuses any other approval that the commit adds. The refusal names the node's sid and the email address that the approval holds. The refusal also names the node's file, its location (§s-kag2m9tzdnduxdx) and its owners.\n\nA commit adds an approval where, after the commit, a node has an `approval` that differs in its `fingerprint` or its `by` from the node's `approval` in the commit's parent, or that has no `withdrawnBy` while the parent's has one. A node that the commit's parent does not hold, or that has no `approval` there, counts as having no `approval` in the parent. A commit adds no approval to a node of the archive (§s-f2b5zvc565s242f). For a merge commit, the parent is its first parent. `sheriff validate` reads the parent's nodes in the form into which `sheriff reindex` would rewrite them (§s-gb8s9657a65hqmv).\n\n`sheriff validate` takes a node's owners from the model of the specification (§s-w6gybeqn2ttydqx). It leaves a withdrawal unchecked.",
                   "refs": [
@@ -4493,6 +4496,7 @@
                   ],
                   "meta": {
                     "tests": [
+                      "skills/tools/test/unit/validate.test.ts::@spec s-75ue25v6r23jkk8 judges an approval that the reviewer gave as it judges an owner's own, and counts none as added where only the mark of the reviewer changes",
                       "skills/tools/test/unit/validate.test.ts::@spec s-75ue25v6r23jkk8 judges only an approval that the commit adds: one that differs from the parent's in its fingerprint or its by, or that is not withdrawn where the parent's is",
                       "skills/tools/test/unit/validate.test.ts::@spec s-75ue25v6r23jkk8 reads the parent's nodes with the approvals that sheriff reindex would move into them, so the commit that moves them adds none",
                       "skills/tools/test/unit/validate.test.ts::@spec s-75ue25v6r23jkk8 refuses an approval that the commit adds and that names someone who is not one of the node's owners as the commit lists them"
@@ -9423,10 +9427,11 @@
               "sid": "s-v4qus7raqnwzneb",
               "kind": "TextRule",
               "title": "How an approval is recorded",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "f0cc53553c5ea7d94bce49f6d104d70993e7ee2ff59d38acb671bb76fc3b4928",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "b71b0450c1c1f3410a78511ea8053101c6b4bf63ad7c7661dbb16c594fef448a",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-06T16:54:15Z"
               },
               "text": "`sheriff approve` (§s-upkur92ry6332y5) records an owner's own approval (§s-67vekyup7y8smap) of a node's wording (§s-5ah25f6gy99panq) in the node itself, in its `approval` field. `sheriff request-approval` (§s-tq39ewyqr8u2wnt) records in the same field an approval that the independent reviewer (§s-m4h279nbaqkpa3t) gives on an owner's behalf. `sheriff approve --withdraw` (§s-xybjqp2rxh8gszf) records the withdrawal of an approval (§s-fpq35tf3pehgk64) there too. The SpecSheriff tools write the field as an object with the following keys, in this order:\n- `fingerprint`, the fingerprint of the wording that was approved (§s-f5brvuuu6xmkj6t);\n- `by`, the email address set in the git configuration of the owner who approved that wording, or of the owner on whose behalf the reviewer approved it;\n- `byReviewer`, which holds `true` and marks an approval that the reviewer gave;\n- `withdrawnBy`, the email address set in the git configuration of whoever withdrew the approval;\n- `updatedAt`, the time at which the object was last changed: the time of the withdrawal where the object holds `withdrawnBy`, and the time of the approval otherwise.\n\nThe `approval` object has `byReviewer` only where the reviewer gave the approval. An approval that holds no `byReviewer` is an owner's own approval. The `approval` object has `withdrawnBy` only after a withdrawal. It has `updatedAt` only where release 0.9.0 of the SpecSheriff tools, or a later release, last changed the object through `sheriff approve`, `sheriff approve --withdraw` or `sheriff request-approval`. The `updatedAt` key of the `approval` object holds an RFC 3339 timestamp in UTC, precise to the second and ending with the letter `Z`, such as `2026-11-30T15:42:07Z`.\n\nAn approval of a node's current wording is in force where the node's `approval` holds that wording's fingerprint and holds no `withdrawnBy`. A node's last approval is the approval that its `approval` records, whether or not that approval is in force.\n\nA node that has never been approved has no `approval`. A node of the archive (§s-f2b5zvc565s242f) keeps the `approval` that it held when it was archived.",
               "refs": [
@@ -9540,7 +9545,9 @@
                 "tests": [
                   "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb an approval that an earlier release recorded holds no updatedAt until sheriff approve --withdraw changes it",
                   "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb counts an approval as in force where the node's approval holds the fingerprint of its current wording and no withdrawnBy",
+                  "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb keeps byReviewer in an approval that the reviewer gave when that approval is withdrawn, between by and withdrawnBy",
                   "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb records the approval in the node's approval field: the fingerprint of the approved wording, the email address of whoever approved it, then the time at which the approval was recorded",
+                  "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb the schema of a node accepts byReviewer only as true, and counts an approval that the reviewer gave as in force",
                   "skills/tools/test/unit/approve.test.ts::@spec s-v4qus7raqnwzneb the schema of a node accepts updatedAt only as an RFC 3339 timestamp in UTC, precise to the second and ending with Z"
                 ]
               }
@@ -9635,10 +9642,11 @@
               "sid": "s-upkur92ry6332y5",
               "kind": "TextRule",
               "title": "Approving a node",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "77efe8baa3882610e56ec1804a3dfe939dc5306c8c452b9a5c3b8b1f3f125c40",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "5c98f1cb7bc18ca81db6e64afaffd3ae19872b2d6a810bbec1d53d556e0f3751",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-06T16:54:15Z"
               },
               "text": "`sheriff approve <sid>...` approves each node that it names (§s-67vekyup7y8smap). For each such node, it writes into the node's `approval` (§s-v4qus7raqnwzneb) the fingerprint of the node's current wording (§s-5ah25f6gy99panq), the email address of whoever runs the command and the time at which the command runs, in place of whatever the field held.\n\n`sheriff approve` then sets the status of each node that it names to `approved`. Where an owner's own approval (§s-v4qus7raqnwzneb) of a node's current wording is already in force, `sheriff approve` leaves the node's `approval` as it is and only sets the node's status.\n\nWhere a node that `sheriff approve` names is a `TableRule` (§s-5fewsp22mmdz7y6), the command also approves each node in the table's cells, in the same way as it approves a node that it names.\n\n`sheriff approve` refuses each of the following:\n- a sid that names no node in the files that the repository keeps, such as the sid of a node of the SpecSheriff guidelines or of a chosen extension (§s-9ttvcwpqkehm58g) in a project other than SpecSheriff itself, since such a project takes those nodes from the plugin (§s-bsya3febm6u64ab);\n- a section or, where the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm), the header of a domain (§s-yccuyqbypzzx2gu), since `sheriff reindex` derives the approval status of either from other nodes (§s-ztseyetus7np6br);\n- a node whose owners do not include whoever runs the command (§s-6sk8uet75dmq5qz).\n\nEach refusal names the sid concerned. The refusal of a node whose owners do not include whoever runs the command also names the node's owners.\n\nWhere `sheriff approve` refuses any sid named in the run, it records none of the run's approvals and changes no node's status. Where git's configuration sets no email address, `sheriff approve` refuses to run.\n\nAfter it records the approvals, `sheriff approve` runs `sheriff reindex` (§s-ztseyetus7np6br).",
               "refs": [
@@ -9720,6 +9728,7 @@
                   "skills/tools/test/unit/approve.test.ts::@spec s-upkur92ry6332y5 refuses a node of the SpecSheriff guidelines or of a chosen extension outside the repository where they are written, and writes nothing",
                   "skills/tools/test/unit/approve.test.ts::@spec s-upkur92ry6332y5 refuses a sid no node holds, and a node no owner is named for",
                   "skills/tools/test/unit/approve.test.ts::@spec s-upkur92ry6332y5 refuses to approve a section and a domain's header, whose approval status is derived",
+                  "skills/tools/test/unit/approve.test.ts::@spec s-upkur92ry6332y5 replaces an approval that the reviewer gave with the owner's own approval, even where it is of the current wording",
                   "skills/tools/test/unit/approve.test.ts::@spec s-upkur92ry6332y5 writes the fingerprint of the current wording, the email address of whoever approves it and the time at which the command runs, in place of whatever the approval held"
                 ]
               }

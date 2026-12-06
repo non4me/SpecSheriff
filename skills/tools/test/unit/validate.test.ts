@@ -267,6 +267,23 @@ test(`@spec s-75ue25v6r23jkk8 refuses an approval that the commit adds and that 
   assert.ok(!messages(root).some((m) => /stranger/.test(m)), messages(root).join("\n"));
 });
 
+test(`@spec s-95w92rnjuv3sst8 counts an approval that the independent reviewer gave on an owner's behalf as in force`, () => {
+  const root = good();
+  approveClose(root, { fingerprint: closePrint(root), by: OWNER, byReviewer: true, updatedAt: "2026-12-01T10:00:00Z" });
+  reindex(root);
+  assert.deepEqual(messages(root), []);
+});
+
+test(`@spec s-75ue25v6r23jkk8 judges an approval that the reviewer gave as it judges an owner's own, and counts none as added where only the mark of the reviewer changes`, () => {
+  const before = good();
+  approveClose(before, { fingerprint: closePrint(before), by: "stranger@example.org", byReviewer: true });
+  reindex(before);
+  expectOne(before, new RegExp(`${sid("close")}.*approved by stranger@example\\.org, who is none of its owners`));
+  const root = copyOf(before);
+  approveClose(root, { fingerprint: closePrint(root), by: "stranger@example.org" });
+  assert.ok(!messages(root, before).some((m) => /stranger/.test(m)), "the owner's own approval in place of the reviewer's, naming the same person");
+});
+
 test(`@spec s-agc6fb3vx46pc23 refuses a section or a domain's header whose status is not the one the nodes under it produce`, () => {
   const root = good();
   edit(root, "specs/bank/a.json", (d) => (d.nodes[0].status = "approved"));

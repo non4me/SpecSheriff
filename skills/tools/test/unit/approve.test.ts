@@ -61,6 +61,55 @@ test("@spec s-v4qus7raqnwzneb records the approval in the node's approval field:
   recordedSince(at.approval!.updatedAt, since);
 });
 
+/** Makes the node "levels" approved by the independent reviewer on OWNER's behalf, as `sheriff request-approval` records such an approval. */
+function approvedByReviewer(root: string): void {
+  const data = JSON.parse(readFileSync(PROJECT(root), "utf8"));
+  const levels = data.nodes[0].children[0];
+  levels.status = "approved";
+  levels.approval = { fingerprint: fingerprint(nodeOf(root, "levels")), by: OWNER, byReviewer: true, updatedAt: "2026-12-01T10:00:00Z" };
+  writeFileSync(PROJECT(root), JSON.stringify(data, null, 2) + "\n");
+}
+
+test("@spec s-v4qus7raqnwzneb keeps byReviewer in an approval that the reviewer gave when that approval is withdrawn, between by and withdrawnBy", () => {
+  const root = project();
+  approvedByReviewer(root);
+  approve(root, [sid("levels")], { me: OTHER, withdraw: true });
+  const approval = nodeOf(root, "levels").approval!;
+  assert.deepEqual(Object.keys(approval), ["fingerprint", "by", "byReviewer", "withdrawnBy", "updatedAt"]);
+  assert.equal(approval.byReviewer, true);
+  assert.equal(approval.by, OWNER);
+});
+
+test("@spec s-v4qus7raqnwzneb the schema of a node accepts byReviewer only as true, and counts an approval that the reviewer gave as in force", () => {
+  const was = process.env.SPECSHERIFF_GUIDELINES_REPO;
+  writing(REPO);
+  const schema = loadSchema(REPO);
+  writing(was ?? null);
+  const rule = (byReviewer: unknown) => ({
+    schemaVersion: 1,
+    scope: "x",
+    section: "x",
+    nodes: [{ location: "x/1", sid: sid("ok"), kind: "TextRule", title: "t", status: "approved", approval: { fingerprint: "0".repeat(64), by: OWNER, byReviewer, updatedAt: "2026-12-01T10:00:00Z" }, text: "", refs: [] }],
+  });
+  assert.deepEqual(schema.check(rule(true)), []);
+  for (const wrong of [false, "true", 1]) assert.notDeepEqual(schema.check(rule(wrong)), [], String(wrong));
+  const n = node("rule");
+  assert.equal(inForce({ ...n, approval: { fingerprint: fingerprint(n), by: OWNER, byReviewer: true } }, fingerprint(n)), true);
+});
+
+test("@spec s-upkur92ry6332y5 replaces an approval that the reviewer gave with the owner's own approval, even where it is of the current wording", () => {
+  const root = project();
+  approvedByReviewer(root);
+  const since = Date.now();
+  approve(root, [sid("levels")], { me: OTHER });
+  const at = nodeOf(root, "levels");
+  assert.deepEqual(Object.keys(at.approval!), ["fingerprint", "by", "updatedAt"]);
+  assert.equal(at.approval!.fingerprint, fingerprint(at));
+  assert.equal(at.approval!.by, OTHER);
+  recordedSince(at.approval!.updatedAt, since);
+  assert.equal(at.status, "approved");
+});
+
 test("@spec s-v4qus7raqnwzneb an approval that an earlier release recorded holds no updatedAt until sheriff approve --withdraw changes it", () => {
   const root = project();
   approve(root, [sid("levels")], { me: OWNER });
