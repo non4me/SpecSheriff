@@ -7933,6 +7933,7 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp lets an edit change a node's owners, an approved node keeping its approval, and leaves a section's status to the reindex",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp lets an edit through where a test carries the sid of every rule whose code it changes, and an edit to a test",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses an edit before it is made, where the edit would leave a node approved with a wording that no approval records",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses an edit to code in a folder of the repository whose name begins with two dots, as it refuses one to any other code",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses before it is made an edit changing the code of a rule no test carries the sid of"
                 ]
               }

@@ -50,6 +50,9 @@ function afterEdit(tool: string, input: NonNullable<HookInput["tool_input"]>, cu
   return null;
 }
 
+/** Whether a path, relative to the repository's root and written with forward slashes, names a file outside the repository. A folder inside the repository may have a name that begins with two dots. */
+const outside = (path: string) => path === ".." || path.startsWith("../");
+
 /**
  * Judges an edit an agent is about to make, made with the file tools or as a patch in Codex's format:
  * the reason it is refused, or null where it may be made. It refuses an edit that would leave a node approved with a wording
@@ -71,7 +74,7 @@ export async function guard(root: string, input: HookInput): Promise<string | nu
   } else {
     if (!given?.file_path || !["Write", "Edit", "MultiEdit"].includes(tool)) return null;
     const path = relative(root, isAbsolute(given.file_path) ? given.file_path : join(root, given.file_path)).split(sep).join("/");
-    if (path.startsWith("..")) return null;
+    if (outside(path)) return null;
     const current = existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
     // Claude Code's Edit and MultiEdit read a file's CRLF line endings as LF when they look for the text to replace. The file they write keeps CRLF.
     const crlf = tool !== "Write" && current.includes("\r\n");
@@ -79,7 +82,7 @@ export async function guard(root: string, input: HookInput): Promise<string | nu
     if (next === null) return null;
     files = [{ path, before: current, after: crlf ? next.replace(/\r?\n/g, "\r\n") : next }];
   }
-  return judge(root, files.filter((f) => !f.path.startsWith("..")).map((f) => ({ ...f, path: spelled(root, f.path) })));
+  return judge(root, files.filter((f) => !outside(f.path)).map((f) => ({ ...f, path: spelled(root, f.path) })));
 }
 
 /** Whether the file system treats two names that differ only in letter case as naming the same file, as it does on Windows and macOS. */

@@ -305,6 +305,17 @@ test("@spec s-83ev4wwesbwnhnp judges no tool that makes no edit, and no file out
 
 const patch = (...lines: string[]) => ({ tool_name: "apply_patch", tool_input: { command: ["*** Begin Patch", ...lines, "*** End Patch"].join("\n") } });
 
+test("@spec s-83ev4wwesbwnhnp refuses an edit to code in a folder of the repository whose name begins with two dots, as it refuses one to any other code", async () => {
+  const root = codeProject();
+  const settings = JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+  put(root, "sheriff.config.json", JSON.stringify({ ...settings, code: ["src/**", "..lib/**"] }, null, 2) + "\n");
+  const content = `/** @spec ${sid("draft")} */\nexport function drafted() {\n  return 1;\n}\n`;
+  const refused = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "..lib", "draft.ts"), content } });
+  assert.match(refused ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
+  const patched = await guard(root, patch("*** Add File: ..lib/drafted.ts", ...content.trimEnd().split("\n").map((l) => `+${l}`)));
+  assert.match(patched ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
+});
+
 test("@spec s-st6td4mua9uqt9z refuses an edit to the approvals file or the confirmations file of a release before 0.8.0, naming the file and sheriff approve", async () => {
   const root = codeProject();
   const forged = `{"sid":"${sid("draft")}","fingerprint":"${"0".repeat(64)}","by":"${OWNER}"}\n`;
