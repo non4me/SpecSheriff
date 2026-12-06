@@ -8,7 +8,7 @@
       "sid": "s-fca9eumq4jabf6n",
       "kind": "section",
       "title": "Working with the specification",
-      "status": "approved",
+      "status": "draft",
       "text": "How the specification is kept and implemented.",
       "refs": [],
       "children": [
@@ -17,7 +17,7 @@
           "sid": "s-5z5setyh8putqph",
           "kind": "section",
           "title": "The foundations",
-          "status": "approved",
+          "status": "draft",
           "text": "The principles that every other rule of the guidelines refines, in the order in which a change passes through them: the node, the rule, its approval, its test and its code, with the checks holding the whole path together.",
           "refs": [],
           "children": [
@@ -107,6 +107,10 @@
                     {
                       "type": "cites",
                       "from": "s-nyh9yk22ba6g77q"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-m76xuqwahcmak4r"
                     },
                     {
                       "type": "cites",
@@ -621,7 +625,7 @@
               "sid": "s-sgaqwfqczdqwut9",
               "kind": "section",
               "title": "Approval status",
-              "status": "approved",
+              "status": "draft",
               "text": "What the approval status is and who changes it.",
               "refs": [],
               "children": [
@@ -630,13 +634,17 @@
                   "sid": "s-tgrnpagrb58tya7",
                   "kind": "TextRule",
                   "title": "The approval status",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "6424b7f139a8297875ada6fdff60b97a97e70b1c7eca87b75c2ff76bd37dda43",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "The approval status can be `draft` or `approved`.\n\nThe specification as a whole, a section and a rule each have one.",
+                  "text": "The approval status can be `draft` or `approved`.\n\nThe specification as a whole has an approval status, and so does every node.",
                   "refs": [
+                    {
+                      "type": "cites",
+                      "to": "s-9kfdycuq34beqvs"
+                    },
                     {
                       "type": "refines",
                       "from": "s-yccuyqbypzzx2gu"
@@ -681,6 +689,16 @@
                       "file": "specs/_schema/node.schema.json",
                       "pointer": "#/$defs/status"
                     }
+                  },
+                  "meta": {
+                    "decisions": [
+                      {
+                        "date": "2026-12-06",
+                        "problem": "This rule said that the specification as a whole, a section and a rule each have an approval status. It could be read as giving no approval status to a node of another kind, such as a term. The SpecSheriff tools, however, give every node an approval status, and derive a section's approval status from every node under it other than a section (§s-9kfdycuq34beqvs).",
+                        "ruling": "The owner ruled that a section's approval status depends on the approval status of every node under it other than a section, at any depth, and not only on its rules.",
+                        "type": "textual"
+                      }
+                    ]
                   }
                 },
                 {
@@ -688,20 +706,20 @@
                   "sid": "s-utvqbypzhmgndug",
                   "kind": "TextRule",
                   "title": "What a draft means",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "a093e18dc0b241fd31088a948b1a73bb3a7ff3c8dce98c4317db069d7b706368",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "The specification, a section or a rule that is not approved at present is a draft:\n- While the specification as a whole is a draft, no test has to pass before a change reaches the project's shared branch (§s-m4h279nbaqkpa3t), and the checks give no warning about code that is outside the commit and that no SpecTag binds (§s-kkbqcb9xrpaepwn).\n- For a section, the status sums up the state of all the rules inside it. If at least one rule is a draft, the section is a draft too.\n- A draft rule is not implemented: no code or test is written or changed for it.",
+                  "text": "The specification, a section or any other node is a draft while it is not approved. A draft rule is not implemented: no code or test is written or changed for it.",
                   "refs": [
                     {
                       "type": "cites",
-                      "to": "s-m4h279nbaqkpa3t"
+                      "to": "s-9g7jj8z4yf9kq93"
                     },
                     {
                       "type": "cites",
-                      "to": "s-kkbqcb9xrpaepwn"
+                      "to": "s-9kfdycuq34beqvs"
                     },
                     {
                       "type": "cites",
@@ -720,10 +738,6 @@
                       "from": "s-wpadgy2budcxa3v"
                     },
                     {
-                      "type": "checks",
-                      "from": "s-aufnqn6t7y2me7a"
-                    },
-                    {
                       "type": "cites",
                       "from": "s-km4x4s26kv7pjze"
                     },
@@ -740,26 +754,36 @@
                       "from": "s-w93jfnqynfa47pf"
                     }
                   ],
-                  "reason": "While the specification is a draft, the work is above all on the specification, with the code and the tests secondary.\n\nWhile the specification or a rule has not yet been approved, it may be incomplete or wrong, so implementing it would either lock its gaps into the code or build the code on guesses.\n\nThe status of a section shows at a glance which parts of the specification are in progress and need the rules inside them approved.\n\nGiving sections and nodes a status of their own lets an already largely approved specification be developed and refined without withdrawing its approval.",
+                  "reason": "A draft may still be incomplete or wrong, so code or tests written from it would either inherit its gaps or rest on guesses. Because the specification has an approval status of its own, and so does each of its nodes, an approved specification can be developed further without its approval being withdrawn.",
                   "examples": [
                     "A rule that has code and tests is reworded and becomes a draft. Its code and tests stay as they are, and the checks accept them. A commit that changes them is refused until an owner approves the new wording. But not: the rule's code and tests have to be removed because the rule has become a draft."
-                  ]
+                  ],
+                  "meta": {
+                    "decisions": [
+                      {
+                        "date": "2026-12-06",
+                        "problem": "This rule said that a section's approval status sums up the state of all the rules inside it. The rule on when the status is approved (§s-9g7jj8z4yf9kq93) said that a section is approved while every rule in it is approved. Both could be read as leaving out nodes of the kind `term`. The SpecSheriff tools, however, derive a section's approval status from every node under it other than a section (§s-9kfdycuq34beqvs).",
+                        "ruling": "The owner ruled that a section's approval status depends on the approval status of every node under it other than a section, at any depth, and not only on its rules.",
+                        "type": "textual"
+                      }
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.3.3",
                   "sid": "s-9g7jj8z4yf9kq93",
                   "kind": "TextRule",
                   "title": "When the status is approved",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "23659da58b1930a955c5ebee9e0d77c1fd473bd177908bae653ec55d67986b8e",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "The specification, a section and a rule have different conditions for being approved:\n- The specification as a whole is approved if an owner has carried out the approval procedure by hand (§s-qzthyh7yqvfhsa2).\n- A section is approved while every rule in it is approved (§s-9kfdycuq34beqvs). Nobody approves the section itself.\n- A rule is approved while an approval of its current wording is in force (§s-5ah25f6gy99panq).",
+                  "text": "The specification, a section and any other node are approved under different conditions:\n- The specification as a whole is approved if an owner has carried out the approval procedure by hand (§s-qzthyh7yqvfhsa2).\n- A section is approved while every node under it other than a section, at any depth, is approved (§s-9kfdycuq34beqvs). Nobody approves the section itself.\n- Any other node is approved while an approval of its current wording is in force (§s-5ah25f6gy99panq), unless its approval status is derived from other nodes.",
                   "refs": [
                     {
                       "type": "cites",
-                      "to": "s-qzthyh7yqvfhsa2"
+                      "to": "s-5ah25f6gy99panq"
                     },
                     {
                       "type": "cites",
@@ -767,7 +791,11 @@
                     },
                     {
                       "type": "cites",
-                      "to": "s-5ah25f6gy99panq"
+                      "to": "s-m4h279nbaqkpa3t"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-qzthyh7yqvfhsa2"
                     },
                     {
                       "type": "cites",
@@ -778,12 +806,12 @@
                       "to": "s-utvqbypzhmgndug"
                     },
                     {
-                      "type": "cites",
-                      "to": "s-pctqj9wqaq8762t"
-                    },
-                    {
                       "type": "refines",
                       "from": "s-yccuyqbypzzx2gu"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-utvqbypzhmgndug"
                     },
                     {
                       "type": "checks",
@@ -798,32 +826,40 @@
                       "from": "s-v4qus7raqnwzneb"
                     }
                   ],
-                  "reason": "The status `approved` claims that an owner, or an agent on an owner's behalf as the rule on such approvals allows (§s-t5uw8zfxzhfdg86), has agreed to what the status covers. So the status holds only while that agreement holds. A section states no requirement of its own, so an owner has nothing in it to agree to beyond its rules.",
+                  "reason": "The status `approved` means that an owner has approved what the status covers. The owner approves it either directly or through the independent reviewer (§s-m4h279nbaqkpa3t), who acts on the owner's behalf as the rule on such approvals allows (§s-t5uw8zfxzhfdg86). So the status holds only while that approval is in force. A section states no requirement of its own, so an owner has nothing in it to approve beyond the nodes under it.",
                   "meta": {
-                    "todos": [
+                    "decisions": [
                       {
-                        "date": "2026-12-05",
-                        "by": "the agent, based on a trial run in which agents read the rules",
-                        "text": "This rule says that a section is approved while \"every rule in it\" is approved, and §s-utvqbypzhmgndug uses the phrase \"all the rules inside it\". Both phrases can be read as not covering terms. §s-pctqj9wqaq8762t counts a term as a rule of a section only for the purposes of the requirement that the section contains at least one rule. The SpecSheriff tools follow §s-9kfdycuq34beqvs: they derive a section's approval status from every node at any depth under the section, except the nodes that are themselves sections. The next time this rule or §s-utvqbypzhmgndug is changed, make both rules cover the nodes that §s-9kfdycuq34beqvs describes. Before rewording the two rules, ask an owner to choose a single word for all the nodes that are not sections."
+                        "date": "2026-12-06",
+                        "problem": "This rule said that a section is approved while every rule in it is approved. The rule on what a draft is (§s-utvqbypzhmgndug) said that a section's approval status sums up the state of all the rules inside it. Both could be read as leaving out nodes of the kind `term`. The SpecSheriff tools, however, derive a section's approval status from every node under it other than a section (§s-9kfdycuq34beqvs).",
+                        "ruling": "The owner ruled that a section's approval status depends on the approval status of every node under it other than a section, at any depth, and not only on its rules.",
+                        "type": "textual"
                       }
                     ]
-                  }
+                  },
+                  "examples": [
+                    "A section holds an approved rule and a term that is a draft. The section is a draft. The most likely mistake is to take only the section's rules into account and treat the section as approved."
+                  ]
                 },
                 {
                   "location": "_guidelines/spec/1.3.4",
                   "sid": "s-67vekyup7y8smap",
                   "kind": "TextRule",
-                  "title": "Only a node's owners approve it",
-                  "status": "approved",
+                  "title": "Who approves a node",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "b64fc5525f07153c41c24805115d009163addfd232e82134a87a51d417837e5a",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "A node is approved by at least one of its owners, or on an owner's behalf as §s-t5uw8zfxzhfdg86 allows, and by nobody else. An approval names whoever gave it.\n\nAn owner of a `TableRule` may approve the whole table at once. Doing so approves every node in its cells that is a draft, and each of those approvals names that owner.",
+                  "text": "A node is approved only by one or more of its owners, or by the independent reviewer (§s-m4h279nbaqkpa3t) on an owner's behalf. The rule on such approvals (§s-t5uw8zfxzhfdg86) says when the reviewer does so. An approval names the owner who gave it, or the owner on whose behalf it was given.\n\nAn owner of a `TableRule` may approve the whole table at once. Doing so approves every node in its cells that is a draft, and each of those approvals names that owner.",
                   "refs": [
                     {
                       "type": "refines",
                       "to": "s-5ah25f6gy99panq"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-m4h279nbaqkpa3t"
                     },
                     {
                       "type": "cites",
@@ -890,7 +926,7 @@
                       "from": "s-4e6arzc3gk582z9"
                     }
                   ],
-                  "reason": "An approval means that someone accountable for a rule has agreed to what it states or, in the cases that §s-t5uw8zfxzhfdg86 lists, that an agent has approved the rule on that person's behalf and reported it to them. So it is theirs to give. A named approver is checked against the node's owners. A named approver can also be asked about the approval later. The requirements in a table are read and agreed to together, so approving them one by one would only repeat a single agreement.",
+                  "reason": "An approval is a claim that someone accountable for a rule has agreed to what the rule states. The checks rely on that claim from then on, so each approval must be traceable to an accountable person. An owner agrees to a table as a whole, so one act of approval is enough for every node in its cells.",
                   "examples": [
                     "A project's own guidelines may require a node to be approved by two of its owners, which is what a team in a regulated industry needs."
                   ],
@@ -1006,14 +1042,30 @@
                   "location": "_guidelines/spec/1.3.6",
                   "sid": "s-t5uw8zfxzhfdg86",
                   "kind": "TextRule",
-                  "title": "What an agent approves on an owner's behalf",
-                  "status": "approved",
+                  "title": "What the independent reviewer approves on an owner's behalf",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "f3f08c6734975c52a0cfc09351f0ea431efef13df8af6de7d224b004fcc25826",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "An agent working for one of a node's owners approves the node on that owner's behalf in each of the following cases, and only in those:\n\n- the node's wording changes only to state what one of its owners approved in another node;\n- the node's wording changes only through a replacement that does not change its meaning, such as a renamed term or path;\n- the node belongs to the technical appendix (§s-qmmzf9nksfsa3qp), and all of the following hold:\n  - the agent wrote the node while implementing a rule of the base specification;\n  - the node has an `implements` link (§s-sn6au3vcr9uy5pm) to that rule;\n  - that rule is approved.\n\nThe agent reports each of these approvals to the owner on whose behalf it was made.",
+                  "text": "The independent reviewer (§s-m4h279nbaqkpa3t) approves a node on behalf of one of its owners, at the request (§s-m76xuqwahcmak4r) of an agent that this owner is working with, but only in the following cases:\n- the node belongs to the technical appendix (§s-qmmzf9nksfsa3qp), and all of the following hold:\n  - the agent wrote or changed the node while implementing a rule of the base specification;\n  - the node has an `implements` link (§s-sn6au3vcr9uy5pm) to that rule;\n  - that rule is approved;\n  - the node refines the rules of the base specification that it implements;\n  - the node contradicts no rule of the base specification;\n- the node's wording has changed since its last approval only through replacements that do not change its meaning, such as a renamed term or path.\n\nThe reviewer approves a node on an owner's behalf only while both of the following hold:\n- the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is off;\n- nobody has withdrawn the node's last approval (§s-fpq35tf3pehgk64).\n\nThe agent that asked for an approval on an owner's behalf reports the approval to that owner.",
                   "refs": [
+                    {
+                      "type": "cites",
+                      "to": "s-fpq35tf3pehgk64"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-m4h279nbaqkpa3t"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-m76xuqwahcmak4r"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-q3pfzyaxvpr2zj2"
+                    },
                     {
                       "type": "cites",
                       "to": "s-qmmzf9nksfsa3qp"
@@ -1024,19 +1076,15 @@
                     },
                     {
                       "type": "cites",
-                      "to": "s-nyh9yk22ba6g77q"
-                    },
-                    {
-                      "type": "cites",
-                      "to": "s-fpq35tf3pehgk64"
-                    },
-                    {
-                      "type": "cites",
                       "from": "s-9g7jj8z4yf9kq93"
                     },
                     {
                       "type": "cites",
                       "from": "s-67vekyup7y8smap"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-m4h279nbaqkpa3t"
                     },
                     {
                       "type": "checks",
@@ -1045,6 +1093,10 @@
                     {
                       "type": "cites",
                       "from": "s-ctkr3q6j9fpf4sw"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-m76xuqwahcmak4r"
                     },
                     {
                       "type": "cites",
@@ -1059,9 +1111,9 @@
                       "from": "s-4e6arzc3gk582z9"
                     }
                   ],
-                  "reason": "An owner's approval is worth waiting for only where a wording states something new that nothing else checks. A wording that restates an approved one, or does not change the meaning, states nothing new. What a node of the technical appendix adds to the rule it implements is checked by the independent reviewer in the commit in which the node is approved (§s-nyh9yk22ba6g77q). The agent's report informs the owner of each such approval, so that the owner can withdraw an approval they disagree with (§s-fpq35tf3pehgk64).",
+                  "reason": "Waiting for an owner's approval delays work. The wait is justified only where the wording of a node states something new that nothing else checks. An approval on an owner's behalf lets work continue where the independent reviewer can check what the wording states against what the owner has already approved. Such an approval is an exception to the principle that an owner approves every rule. Therefore the agent that wrote or changed the wording never decides whether the exception applies. The owners have the final say on whether a node is approved. A withdrawal of a node's approval (§s-fpq35tf3pehgk64) shows that someone doubts the node. Only its owners can settle that doubt. The `strict` flag lets the owners reserve every approval for themselves.",
                   "examples": [
-                    "While implementing an approved rule stating that an idle session expires, the agent adds a node of the technical appendix that sets the idle limit at 30 minutes and has an `implements` link to that rule. The agent approves the node on the owner's behalf and reports it. But not: a node that the agent adds to the section on the stack, which implements no rule, is approved by the agent in the same way."
+                    "While implementing an approved rule stating that an idle session expires, an agent adds a node of the technical appendix that sets the idle timeout to 30 minutes. The node has an `implements` link to that rule. The agent asks the independent reviewer to approve the node on an owner's behalf. The reviewer finds that the node refines that rule and contradicts no rule of the base specification. The reviewer then approves the node. The agent reports the approval to the owner on whose behalf the node was approved. The most likely mistake is to ask the reviewer to approve a node that implements no rule, such as a node that the agent adds to the appendix's section on the technology stack. The procedure for requesting such an approval (§s-m76xuqwahcmak4r) refuses the request, because the node has no `implements` link to the rule that the request names."
                   ]
                 },
                 {
@@ -1091,6 +1143,10 @@
                     {
                       "type": "cites",
                       "from": "s-t5uw8zfxzhfdg86"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-m76xuqwahcmak4r"
                     },
                     {
                       "type": "cites",
@@ -1134,6 +1190,14 @@
                     {
                       "type": "cites",
                       "from": "s-rj7yxrktxywvxzj"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-tgrnpagrb58tya7"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-utvqbypzhmgndug"
                     },
                     {
                       "type": "cites",
@@ -1458,7 +1522,7 @@
               "sid": "s-wsyeghgzyht2474",
               "kind": "section",
               "title": "The checks",
-              "status": "approved",
+              "status": "draft",
               "text": "What holds together the whole path from a node to the code.",
               "refs": [],
               "children": [
@@ -1494,25 +1558,13 @@
                   "sid": "s-m4h279nbaqkpa3t",
                   "kind": "TextRule",
                   "title": "What the independent reviewer judges",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "3de140e0acb7a1fe294bc9e041778955d035c8b997d90e90c9875f57d88f0338",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "In the review of a commit, an independent reviewer judges the following (§s-nyh9yk22ba6g77q):\n- for every commit that changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3): whether that code does what the rules named in the commit say and does nothing that they do not say;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification.",
+                  "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it (§s-nyh9yk22ba6g77q):\n- for every commit that changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3): whether that code does what the rules named in the commit say and does nothing that they do not say;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether the node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.",
                   "refs": [
-                    {
-                      "type": "cites",
-                      "to": "s-nyh9yk22ba6g77q"
-                    },
-                    {
-                      "type": "cites",
-                      "to": "s-qmmzf9nksfsa3qp"
-                    },
-                    {
-                      "type": "cites",
-                      "to": "s-sn6au3vcr9uy5pm"
-                    },
                     {
                       "type": "cites",
                       "to": "s-5x737t9nee4zgaa"
@@ -1523,7 +1575,27 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-m76xuqwahcmak4r"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-nyh9yk22ba6g77q"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-qmmzf9nksfsa3qp"
+                    },
+                    {
+                      "type": "cites",
                       "to": "s-qyjw8xez6t6adc3"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-sn6au3vcr9uy5pm"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-t5uw8zfxzhfdg86"
                     },
                     {
                       "type": "cites",
@@ -1531,7 +1603,15 @@
                     },
                     {
                       "type": "cites",
-                      "from": "s-utvqbypzhmgndug"
+                      "from": "s-9g7jj8z4yf9kq93"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-67vekyup7y8smap"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-t5uw8zfxzhfdg86"
                     },
                     {
                       "type": "cites",
@@ -1554,10 +1634,6 @@
                       "from": "s-td4e3rdga6azav9"
                     },
                     {
-                      "type": "checks",
-                      "from": "s-aufnqn6t7y2me7a"
-                    },
-                    {
                       "type": "cites",
                       "from": "s-epaw9sgyaajzn8g"
                     },
@@ -1576,6 +1652,14 @@
                     {
                       "type": "cites",
                       "from": "s-qzthyh7yqvfhsa2"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-ctkr3q6j9fpf4sw"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-m76xuqwahcmak4r"
                     },
                     {
                       "type": "cites",
@@ -1638,7 +1722,7 @@
                       "from": "s-ttsc8tpnu46q53s"
                     }
                   ],
-                  "reason": "No script can decide whether code does only what its rules say, whether a comment agrees with the code and its rules, whether a rule's implementation really needs no change, or whether a node of the technical appendix agrees with the base specification. So these judgements are made by an independent reviewer. Code generated from the specification only restates the specification, so the reviewer has nothing to judge there."
+                  "reason": "Each judgement that this rule lists turns on what code, a comment or the wording of a node means, which no script can determine. So an independent reviewer makes these judgements. Code generated from the specification only restates the specification, so the reviewer has nothing to judge there."
                 },
                 {
                   "location": "_guidelines/spec/1.6.3",
@@ -1667,6 +1751,10 @@
                     {
                       "type": "cites",
                       "to": "s-u7tw6m8npxmv5tu"
+                    },
+                    {
+                      "type": "checks",
+                      "from": "s-aufnqn6t7y2me7a"
                     },
                     {
                       "type": "implements",
@@ -3287,6 +3375,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "cites",
                   "from": "s-t9j29hppag2nren"
                 },
                 {
@@ -4357,10 +4449,6 @@
               "text": "Each of these nodes is considered a rule of a section, for the purposes of the requirement that the section contains at least one rule:\n\n- a term the section contains;\n- a node of a project's own kind that the section contains;\n- a rule of a section nested in that section.",
               "refs": [
                 {
-                  "type": "cites",
-                  "from": "s-9g7jj8z4yf9kq93"
-                },
-                {
                   "type": "checks",
                   "from": "s-exxuckgakfxkycp"
                 },
@@ -5385,10 +5473,6 @@
                   "to": "s-q3pfzyaxvpr2zj2"
                 },
                 {
-                  "type": "cites",
-                  "from": "s-utvqbypzhmgndug"
-                },
-                {
                   "type": "implements",
                   "from": "s-jau82aq9juv9zzh"
                 },
@@ -5552,7 +5636,7 @@
           "sid": "s-m4dxqgfgew9afer",
           "kind": "section",
           "title": "The checks and the procedures",
-          "status": "approved",
+          "status": "draft",
           "text": "How a change to the specification or the code is checked, and how the procedures that SpecSheriff provides behave.",
           "refs": [],
           "children": [
@@ -6570,7 +6654,7 @@
                             "location": "_guidelines/spec/10.1.26",
                             "sid": "s-4p9amamvp2bry7b",
                             "kind": "TextRule",
-                            "status": "approved",
+                            "status": "draft",
                             "approval": {
                               "fingerprint": "2777693bd0a4704835435beca5091f56518a7276d3b6809804e4b720ad6f9bd4",
                               "by": "vladimir.troyanenko@gmail.com"
@@ -6602,7 +6686,7 @@
                                 "from": "s-4bwa4zepd4nwcv8"
                               }
                             ],
-                            "reason": "An agent may approve such a node on an owner's behalf (§s-t5uw8zfxzhfdg86), and code is then written from the node. Without this check, no one but the node's author would compare it with the base specification before code written from it is committed."
+                            "reason": "Code is written from a node of the technical appendix once the node is approved. An owner might approve the node without comparing it with every rule of the base specification. Without this check, a contradiction between the node and the base specification could reach the code."
                           }
                         },
                         "cost": {
@@ -7637,15 +7721,11 @@
                             "refs": [
                               {
                                 "type": "checks",
-                                "to": "s-utvqbypzhmgndug"
-                              },
-                              {
-                                "type": "checks",
-                                "to": "s-m4h279nbaqkpa3t"
-                              },
-                              {
-                                "type": "checks",
                                 "to": "s-sfjka4zc4rhfu67"
+                              },
+                              {
+                                "type": "checks",
+                                "to": "s-x8uzc8z44pwtd3h"
                               },
                               {
                                 "type": "implements",
@@ -7683,16 +7763,24 @@
               "sid": "s-epaw9sgyaajzn8g",
               "kind": "TextRule",
               "title": "When the checks run",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "1637f3ebc3653ec6abf52255539d79c2ac198f3bf96d6420499b81602f09ae22",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a command that records the approval of a node: the check that requires the user who works with the agent to confirm that command (§s-ctkr3q6j9fpf4sw);\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension;\n- on a commit: every check in those tables except the tests and the review;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
+              "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a command that records the approval of a node: the check that refuses that command (§s-ctkr3q6j9fpf4sw);\n- when an agent requests an approval on an owner's behalf (§s-m76xuqwahcmak4r): the checks that can refuse the request before the reviewer judges it;\n- once an agent's request for an approval on an owner's behalf has passed the checks that can refuse it: the review of the request, in which an independent reviewer makes the judgement that the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names for such a request;\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension;\n- on a commit: every check in those tables except the tests and the review;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
               "refs": [
                 {
                   "type": "cites",
+                  "to": "s-2fau85dfyyeq66m"
+                },
+                {
+                  "type": "cites",
                   "to": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-ctkr3q6j9fpf4sw"
                 },
                 {
                   "type": "cites",
@@ -7704,7 +7792,7 @@
                 },
                 {
                   "type": "cites",
-                  "to": "s-u7tw6m8npxmv5tu"
+                  "to": "s-m76xuqwahcmak4r"
                 },
                 {
                   "type": "cites",
@@ -7712,15 +7800,11 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-u7tw6m8npxmv5tu"
+                },
+                {
+                  "type": "cites",
                   "to": "s-yn5tdx2bp4f5rq7"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-2fau85dfyyeq66m"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-ctkr3q6j9fpf4sw"
                 },
                 {
                   "type": "implements",
@@ -7839,12 +7923,12 @@
               "sid": "s-nyh9yk22ba6g77q",
               "kind": "TextRule",
               "title": "What the reviewer is given",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "04548af8f7a01f77942b38cd08b45ceb2d346a0c70f54ac4d7f6f447f59b4d8c",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds to code or a test that the commit adds or changes, or that is described by a comment that the commit adds or changes;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording as it was before the commit and as it is after it, and the tests and the code bound to the rule, directly or through a chain of `implements` links (§s-sn6au3vcr9uy5pm), as they are after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe SpecSheriff tools give the reviewer nothing from the session in which the change was made. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
+              "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds to code or a test that the commit adds or changes, or that is described by a comment that the commit adds or changes;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording as it was before the commit and as it is after it, and the tests and the code bound to the rule, directly or through a chain of `implements` links (§s-sn6au3vcr9uy5pm), as they are after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nFor an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r), the SpecSheriff tools give the reviewer the request and the wording of the node that the request names. Depending on the case that the request names, they also give the reviewer:\n- where the request names the case that applies to a node of the technical appendix: the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule;\n- where the request names the case that applies to a replacement that keeps the node's meaning: the node's wording as it was at its last approval.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe SpecSheriff tools give the reviewer nothing from the session in which the change was made. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
               "refs": [
                 {
                   "type": "refines",
@@ -7852,23 +7936,7 @@
                 },
                 {
                   "type": "cites",
-                  "to": "s-m4h279nbaqkpa3t"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-khqsmy6mhejkrhg"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-8xw4mgvpexyvw5q"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-sn6au3vcr9uy5pm"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-qmmzf9nksfsa3qp"
+                  "to": "s-5ah25f6gy99panq"
                 },
                 {
                   "type": "cites",
@@ -7876,11 +7944,27 @@
                 },
                 {
                   "type": "cites",
-                  "to": "s-5ah25f6gy99panq"
+                  "to": "s-8xw4mgvpexyvw5q"
                 },
                 {
                   "type": "cites",
-                  "from": "s-t5uw8zfxzhfdg86"
+                  "to": "s-khqsmy6mhejkrhg"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-qmmzf9nksfsa3qp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sn6au3vcr9uy5pm"
                 },
                 {
                   "type": "cites",
@@ -7919,7 +8003,7 @@
                   "from": "s-avvnasjhsfkgajh"
                 }
               ],
-              "reason": "The reviewer makes the judgements that no deterministic check can make: whether code does only what its rules say, whether a comment agrees with the code and its rules, whether a rule's implementation really needs no change, and whether an approved node of the technical appendix agrees with the base specification. It can judge only from what it is shown. Shown what each judgement needs, and nothing about what the author of the change meant, it judges by the rules alone."
+              "reason": "The reviewer makes the judgements that no deterministic check can make (§s-m4h279nbaqkpa3t). It can judge only from what it is shown. Shown what each judgement needs, and nothing about what the author of the change meant, it judges by the rules alone."
             },
             {
               "location": "_guidelines/spec/10.5",
@@ -7936,6 +8020,10 @@
                 {
                   "type": "cites",
                   "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-m76xuqwahcmak4r"
                 },
                 {
                   "type": "implements",
@@ -8165,6 +8253,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-t5uw8zfxzhfdg86"
+                },
+                {
+                  "type": "cites",
                   "from": "s-kkbqcb9xrpaepwn"
                 },
                 {
@@ -8182,6 +8274,10 @@
                 {
                   "type": "cites",
                   "from": "s-57g82ucqz3g834p"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-m76xuqwahcmak4r"
                 },
                 {
                   "type": "implements",
@@ -8879,17 +8975,25 @@
               "sid": "s-ctkr3q6j9fpf4sw",
               "kind": "TextRule",
               "title": "An agent's command that records the approval of a node",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "6551f6d74abc0bdc32e411ca29b0e73416b4f5437bfae8618ccdb6c1fad209d3",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "Before an agent runs a command that records the approval of a node (§s-67vekyup7y8smap), the user who works with the agent confirms the command. Where the agent's harness cannot ask the user to confirm the command, the harness or the SpecSheriff tools refuse it, so that the user runs it themselves.",
-              "reason": "An agent records either an approval that an owner gave or one that the rule on approvals made on an owner's behalf allows (§s-t5uw8zfxzhfdg86). A check that runs at a commit takes the recorded approvals as given, so only the user's confirmation before the command keeps an agent from recording an approval that no owner gave.",
+              "text": "When an agent is about to run a command that records the approval of a node (§s-67vekyup7y8smap), the SpecSheriff tools refuse that command. An agent can get a node approved only through a request for an approval on an owner's behalf (§s-m76xuqwahcmak4r). An owner who gives an approval records it themselves, by running the command that records the approval of a node.",
+              "reason": "A check that runs on a commit trusts the recorded approvals, so only an approval from someone entitled to give it may be recorded. An agent that approved a node that it had written or changed would be judging its own work. An approval on an owner's behalf is therefore given by the independent reviewer (§s-m4h279nbaqkpa3t), at the agent's request (§s-t5uw8zfxzhfdg86).",
               "refs": [
                 {
                   "type": "cites",
                   "to": "s-67vekyup7y8smap"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m76xuqwahcmak4r"
                 },
                 {
                   "type": "cites",
@@ -8903,6 +9007,68 @@
                   "type": "implements",
                   "from": "s-bv6sfnm7q65pwk2"
                 }
+              ]
+            },
+            {
+              "location": "_guidelines/spec/10.20",
+              "sid": "s-m76xuqwahcmak4r",
+              "kind": "TextRule",
+              "title": "An agent's request for an approval on an owner's behalf",
+              "status": "draft",
+              "text": "An agent uses a procedure of the SpecSheriff tools to ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve a node on an owner's behalf. The request names the node and the case under which the rule on such approvals (§s-t5uw8zfxzhfdg86) allows the node to be approved. Where the request names the case that applies to a node of the technical appendix (§s-qmmzf9nksfsa3qp), it also names the rule of the base specification that the agent was implementing.\n\nBefore the reviewer judges a request, the procedure refuses it if any of the following holds:\n- the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is on;\n- the person that the agent is working with is not among the node's owners;\n- someone has withdrawn the node's last approval (§s-fpq35tf3pehgk64);\n- the request names the case that applies to a node of the technical appendix, and any of the following holds:\n  - the node belongs to a part of the specification other than the technical appendix;\n  - the rule that the request names is not a rule of the base specification, or is a draft;\n  - the node has no `implements` link (§s-sn6au3vcr9uy5pm) to that rule;\n- the request names the case that applies to a replacement that keeps the node's meaning, and the node has never been approved.\n\nEach refusal states its reason.\n\nThe procedure records the approval only if the reviewer judges that the node falls under the case that the request names. Otherwise the node stays a draft. The procedure gives the agent the reasons why the reviewer refused to approve the node.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-8f6gw8c265cnj2n"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-fpq35tf3pehgk64"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-q3pfzyaxvpr2zj2"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-qmmzf9nksfsa3qp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sn6au3vcr9uy5pm"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-t5uw8zfxzhfdg86"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-t5uw8zfxzhfdg86"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-epaw9sgyaajzn8g"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-nyh9yk22ba6g77q"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ctkr3q6j9fpf4sw"
+                }
+              ],
+              "reason": "The request lets an agent have a node approved on an owner's behalf. The independent reviewer, not the agent, gives the approval. The procedure's checks leave the reviewer to judge only what no script can settle: whether the node falls under the case that the request names. This keeps the cost of the review down, since the person who runs the reviewer pays for each run (§s-8f6gw8c265cnj2n).",
+              "examples": [
+                "An agent renames the term `account` to `user account` in an approved rule. The agent then asks for the rule to be approved on an owner's behalf. The request names the case that applies to a replacement that keeps the rule's meaning. The reviewer finds that the renamed term is the only change. The procedure then records the approval. The most likely mistake is to name that case for a rule to which the agent has also added a condition. The reviewer then finds a change of meaning. The rule stays a draft."
               ]
             }
           ]
