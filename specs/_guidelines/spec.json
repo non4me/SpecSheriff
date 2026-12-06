@@ -634,10 +634,11 @@
                   "sid": "s-tgrnpagrb58tya7",
                   "kind": "TextRule",
                   "title": "The approval status",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "6424b7f139a8297875ada6fdff60b97a97e70b1c7eca87b75c2ff76bd37dda43",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "39be203a362b9a241aa6d142f0eb957e25be1a6057cceb93815c2b8b99e8421e",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "updatedAt": "2026-12-06T13:42:34Z"
                   },
                   "text": "The approval status can be `draft` or `approved`.\n\nThe specification as a whole has an approval status, and so does every node.",
                   "refs": [
@@ -706,10 +707,11 @@
                   "sid": "s-utvqbypzhmgndug",
                   "kind": "TextRule",
                   "title": "What a draft means",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "a093e18dc0b241fd31088a948b1a73bb3a7ff3c8dce98c4317db069d7b706368",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "074c049a8f04cf9475197ccaada6c3c22c7f638d6f4d5f5573e529324faccb30",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "updatedAt": "2026-12-06T13:42:34Z"
                   },
                   "text": "The specification, a section or any other node is a draft while it is not approved. A draft rule is not implemented: no code or test is written or changed for it.",
                   "refs": [
@@ -774,10 +776,11 @@
                   "sid": "s-9g7jj8z4yf9kq93",
                   "kind": "TextRule",
                   "title": "When the status is approved",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "23659da58b1930a955c5ebee9e0d77c1fd473bd177908bae653ec55d67986b8e",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "6de2b40d47f7794a9a1950620ec46a3571a87f1d84d8d6a38fb0c0b34f0290e0",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "updatedAt": "2026-12-06T13:42:34Z"
                   },
                   "text": "The specification, a section and any other node are approved under different conditions:\n- The specification as a whole is approved if an owner has carried out the approval procedure by hand (§s-qzthyh7yqvfhsa2).\n- A section is approved while every node under it other than a section, at any depth, is approved (§s-9kfdycuq34beqvs). Nobody approves the section itself.\n- Any other node is approved while an approval of its current wording is in force (§s-5ah25f6gy99panq), unless its approval status is derived from other nodes.",
                   "refs": [
