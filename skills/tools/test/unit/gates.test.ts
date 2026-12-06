@@ -485,6 +485,15 @@ test("@spec s-vp24dqydygztqbt gives the reviewer the change and the wording of t
   assert.ok(!nodes.includes("Drafting is described here."), nodes);
 });
 
+test("@spec s-vp24dqydygztqbt gives the reviewer a node's wording without the node's approval, which is not part of the wording", async () => {
+  const root = codeProject();
+  approve(root, [sid("open")], { me: OWNER });
+  put(root, "src/open.ts", CHANGED_OPEN);
+  const nodes = sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), "The nodes that the message and the SpecTags name")!;
+  assert.ok(nodes.includes("What open requires."), nodes);
+  assert.ok(!nodes.includes('"approval"') && !nodes.includes(OWNER), nodes);
+});
+
 test("@spec s-vp24dqydygztqbt gives the reviewer the wording of a node in a cell with the headings of its column and its group and the text cells of its row, and with no title", async () => {
   const root = codeProject();
   const { title: _, ...rowCheck } = node("row check");

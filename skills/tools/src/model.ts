@@ -365,7 +365,8 @@ export function domainDiagram(spec: Specification, levels: string[]): DomainDiag
 /** The name earlier releases wrote for each kind they wrote otherwise, which a fingerprint keeps (s-v4qus7raqnwzneb). */
 const EARLIER_KINDS: Record<string, string> = { TextRule: "rule", RecordType: "recordType", header: "domain" };
 
-const NOT_WORDING = new Set(["location", "sid", "status", "approval", "refs", "meta", "children", "owner", "owners", "sections", "archived"]);
+/** The keys of a node that are not part of its wording. A node's wording is what an approval covers (s-5ah25f6gy99panq). */
+export const NOT_WORDING = new Set(["location", "sid", "status", "approval", "refs", "meta", "children", "owner", "owners", "sections", "archived"]);
 
 /** Puts a list's `jsonSchema` or `valueList`, where the list holds only one of the two, under `declaredIn`, the key under which earlier releases wrote them. */
 function earlierList(list: unknown): unknown {

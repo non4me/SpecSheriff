@@ -7903,6 +7903,7 @@
                     "tests": [
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt asks for a verdict on a commit whose message states that a rule's implementation needs no change, and on one that approves a node of the technical appendix implementing a rule of the base specification",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt disregards a finding on a statement that a rule's implementation needs no change while the commit leaves the specification a draft",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt gives the reviewer a node's wording without the node's approval, which is not part of the wording",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt gives the reviewer the change and the wording of the nodes that its message and its SpecTags name, and nothing else",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt gives the reviewer the whole change that the commit makes, including its changes to the specification, the documents and the settings",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt gives the reviewer the wording of a node in a cell with the headings of its column and its group and the text cells of its row, and with no title",

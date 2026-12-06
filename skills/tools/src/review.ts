@@ -9,7 +9,7 @@ import { loadConfig, ownerSettings, strictDefault, type Config, type ReviewSetti
 import { base, changes, git } from "./diff.ts";
 import { runGenerators } from "./generators.ts";
 import { messageText, noChangeTrailers } from "./message.ts";
-import { partOf } from "./model.ts";
+import { NOT_WORDING, partOf } from "./model.ts";
 import { cellPlace } from "./show.ts";
 import { loadSpecification, type SpecNode, type Specification } from "./spec-files.ts";
 import { typeFiles } from "./types.ts";
@@ -127,7 +127,7 @@ function shown(piece: Piece, level = "##"): string {
 }
 
 /** The keys of a node that are shown in its wording apart from the fields of its kind, and the keys that are not part of its wording. */
-const APART = new Set(["location", "sid", "status", "refs", "meta", "children", "owner", "owners", "sections", "archived", "kind", "title", "text", "reason", "examples"]);
+const APART = new Set([...NOT_WORDING, "kind", "title", "text", "reason", "examples"]);
 
 /**
  * A node's wording, which is what an approval covers (s-nyh9yk22ba6g77q): its title, its text, its reason, its examples and
