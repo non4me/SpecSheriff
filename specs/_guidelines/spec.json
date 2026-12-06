@@ -9045,8 +9045,8 @@
                   },
                   {
                     "date": "2026-12-06",
-                    "problem": "A program that an agent's shell command starts can record an owner's own approval of a node, and the SpecSheriff tools cannot tell this from the text of the shell command. In the repository where the SpecSheriff guidelines are written, agents wrote 2,750 scripts by 2026-12-06. Two of them ran the approval command, both before the SpecSheriff tools began to ask the person for confirmation.",
-                    "ruling": "The owner agreed that this rule covers only a shell command whose text contains a call to the approval command. The skill that records an owner's approval has the agent call the approval command in the text of its shell command and name every sid there. No mechanism that inspects the programs started by a shell command was added.",
+                    "problem": "A program that an agent's shell command starts can record an owner's own approval of a node, and the SpecSheriff tools cannot see this in the text of the shell command. In the repository where the SpecSheriff guidelines are written, agents wrote 2,750 scripts by 2026-12-06. Two of them ran the approval command, both before the SpecSheriff tools began to ask the person for confirmation.",
+                    "ruling": "The owner agreed that this rule applies only to a shell command whose text contains a call to the approval command. The skill that records an owner's approval has the agent put a call to the approval command in the text of its shell command and name every sid there. No mechanism that inspects the programs started by a shell command was added.",
                     "type": "textual"
                   }
                 ]

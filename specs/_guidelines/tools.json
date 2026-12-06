@@ -9939,6 +9939,14 @@
                 "The owner has replied \"yes\" to many questions in the project's sessions. An agent quotes \"yes\" in a request made in the session in which the owner has just answered the agent's question about the idle limit. `sheriff request-approval` takes the latest \"yes\" of that session, and the reviewer reads the agent's question that precedes it. The most likely mistake is to take the first \"yes\" found in any session. The reviewer then reads the answer to another question and refuses the request."
               ],
               "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-06",
+                    "problem": "The transcripts that `sheriff request-approval` reads are files that the agent can change, so an agent could forge the owner's message. Claude Code can forbid the agent's tools to write to given files in every permission mode, but that does not stop a program started by a shell command. Claude Code's sandbox, which would stop such a program, does not run on Windows outside WSL2.",
+                    "ruling": "The owner ruled that the SpecSheriff tools add no protection for the transcripts. While the `strict` flag is off, the owners of the specification knowingly accept this risk for the sake of convenience. Owners who do not accept it turn the `strict` flag on, and the independent reviewer then approves no node on an owner's behalf.",
+                    "type": "procedural"
+                  }
+                ],
                 "todos": [
                   {
                     "date": "2026-12-06",
