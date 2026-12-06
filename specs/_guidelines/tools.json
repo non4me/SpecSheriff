@@ -8,7 +8,7 @@
       "sid": "s-qtq7t32yfqj2yzw",
       "kind": "section",
       "title": "The tools",
-      "status": "approved",
+      "status": "draft",
       "text": "How the SpecSheriff tools carry out the SpecSheriff guidelines, the extensions of the guidelines (§s-mbmnsnxenmavu3z), and the checks and code generators that a project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze).",
       "refs": [
         {
@@ -543,7 +543,7 @@
           "sid": "s-qk8ezwujq95er7x",
           "kind": "section",
           "title": "The commands",
-          "status": "approved",
+          "status": "draft",
           "text": "What each command of the SpecSheriff tools does, and which node describes it.",
           "refs": [],
           "children": [
@@ -552,12 +552,12 @@
               "sid": "s-f5rz6b7dhxejjts",
               "kind": "TextRule",
               "title": "The commands that `sheriff` accepts",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "dedf3007930fadb803a2a5bbc40f621edd53f9ed2c32276ece7848d27484dd92",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff guard`: checks an agent's edit before it is made, and refuses an edit that the SpecSheriff guidelines forbid (§s-4kd2pave7vm4hmd);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff approve`: records an owner's approval of a node, or the withdrawal of that approval (§s-v4qus7raqnwzneb);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3), for example the types and RuntimeChecks (§s-e877bnfa559tvk9) for the RecordTypes (§s-7vm323mhry2enx3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh).\n\n`sheriff` with no command prints the list of the commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of the commands;\n- exits with code 2.",
+              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff guard`: checks an agent's edit before it is made, and refuses an edit that the SpecSheriff guidelines forbid (§s-4kd2pave7vm4hmd);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3), for example the types and RuntimeChecks (§s-e877bnfa559tvk9) for the RecordTypes (§s-7vm323mhry2enx3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh).\n\n`sheriff` with no command prints the list of the commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of the commands;\n- exits with code 2.",
               "refs": [
                 {
                   "type": "implements",
@@ -686,6 +686,10 @@
                 {
                   "type": "cites",
                   "to": "s-wyy7j3cmte47wag"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tq39ewyqr8u2wnt"
                 }
               ],
               "reason": "A reader who knows what has to be done, or the name of a command, finds here the command for the task and the nodes that describe everything the command does.",
@@ -858,6 +862,10 @@
                 {
                   "type": "cites",
                   "from": "s-xybjqp2rxh8gszf"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xh3pb9bhmkugvys"
                 },
                 {
                   "type": "cites",
@@ -3070,13 +3078,13 @@
           "sid": "s-477gtdrkw34dzxw",
           "kind": "TextRule",
           "title": "The hooks",
-          "status": "approved",
+          "status": "draft",
           "approval": {
             "fingerprint": "210b46ca00e03a369c0d2835db6ff1b6a24d1d18f7414a96369ba8c5044451a6",
             "by": "vladimir.troyanenko@gmail.com",
             "updatedAt": "2026-12-03T19:19:15Z"
           },
-          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs). It runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) and which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - names each hook that holds what an earlier release of `sheriff init` wrote (§s-4mej6ccn7xu3d3p);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-p29yawkkkgk7kxb);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools, a hook that runs `sheriff guard` (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - writes what is generated from the nodes;\n    - runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command, a hook that has the user decide whether a command that approves a node runs (§s-bv6sfnm7q65pwk2).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history.\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so.",
+          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs). It runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) and which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - names each hook that holds what an earlier release of `sheriff init` wrote (§s-4mej6ccn7xu3d3p);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-p29yawkkkgk7kxb);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools, a hook that runs `sheriff guard` (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - writes what is generated from the nodes;\n    - runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command, a hook that has the user decide whether a command that records an owner's own approval of a node runs (§s-bv6sfnm7q65pwk2).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history.\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so.",
           "refs": [
             {
               "type": "implements",
@@ -3699,7 +3707,7 @@
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
-          "status": "approved",
+          "status": "draft",
           "text": "How each check of the main table of checks (§s-jau82aq9juv9zzh) and of the table of checks of each extension of the guidelines (§s-gpzs5fcxvp6jkrp) is carried out, and which command carries it out.",
           "refs": [
             {
@@ -3729,7 +3737,7 @@
               "sid": "s-6uqu6vn5fnp7fwb",
               "kind": "section",
               "title": "Checks run by `sheriff validate`",
-              "status": "approved",
+              "status": "draft",
               "text": "How `sheriff validate` checks the specification itself.",
               "refs": [
                 {
@@ -4351,7 +4359,7 @@
                   "sid": "s-95w92rnjuv3sst8",
                   "kind": "TextRule",
                   "title": "An approved node with no approval in force",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "34fa7d050abf9032129a118daf4d992a04b57de3a5c9bea84a360480c5c88d2b",
                     "by": "vladimir.troyanenko@gmail.com"
@@ -4389,9 +4397,13 @@
                     {
                       "type": "cites",
                       "to": "s-upkur92ry6332y5"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-tq39ewyqr8u2wnt"
                     }
                   ],
-                  "reason": "A node's approval status is written in its file, where anyone can set it to `approved` by hand. The approval itself is recorded in the node's `approval` by `sheriff approve`, which checks that whoever approves is an owner of the node (§s-v4qus7raqnwzneb, §s-upkur92ry6332y5). Comparing the two reveals an approval status typed by hand and one left `approved` after the wording changed.",
+                  "reason": "A node's approval status is written in its file, where anyone can set it to `approved` by hand. The approval itself is recorded in the node's `approval` field by `sheriff approve` or `sheriff request-approval`, each of which checks that the approval names an owner of the node (§s-v4qus7raqnwzneb, §s-upkur92ry6332y5, §s-tq39ewyqr8u2wnt). Comparing the status with the approval reveals an approval status typed by hand and one left `approved` after the wording changed.",
                   "examples": [
                     "A person edits the text of an approved rule by hand and commits the change without running `sheriff reindex`. `sheriff validate` refuses the rule, since no approval of its new wording is in force. Had `sheriff reindex` run, it would have made the rule a draft, and the check would have passed."
                   ],
@@ -4407,7 +4419,7 @@
                   "sid": "s-75ue25v6r23jkk8",
                   "kind": "TextRule",
                   "title": "Who an added approval names",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "6597b78c861bcc045b0cdf67e691faa8b7d8081bfc24c36cf69c65ddfa208fc0",
                     "by": "vladimir.troyanenko@gmail.com"
@@ -4475,7 +4487,7 @@
                       "from": "s-b6qdtghnyha3fhk"
                     }
                   ],
-                  "reason": "Only a node's owners may approve it, while anyone may withdraw an approval (§s-67vekyup7y8smap, §s-fpq35tf3pehgk64). A node's owners may change from one commit to the next, so each approval is judged against the owners as of the commit that adds it. A later change of owners then leaves the approvals given before it in force.",
+                  "reason": "A node is approved only by its owners or on an owner's behalf, while anyone may withdraw an approval (§s-67vekyup7y8smap, §s-fpq35tf3pehgk64). A node's owners may change from one commit to the next, so each approval is judged against the owners as of the commit that adds it. A later change of owners then leaves the approvals given before it in force.",
                   "examples": [
                     "The nearest section above a rule names `a@example.com` as its owner. A commit adds an approval of the rule by `b@example.com`, and `sheriff validate` refuses it, naming both addresses. A commit that adds the same approval and also makes `b@example.com` an owner of that section is accepted. The most likely mistake is to judge the approval against the owners named in the commit's parent, which would refuse that second commit."
                   ],
@@ -7415,7 +7427,7 @@
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
-              "status": "approved",
+              "status": "draft",
               "text": "How `sheriff citations`, `sheriff guard`, `sheriff commit-message`, `sheriff review` and the project's test command run their checks.",
               "refs": [
                 {
@@ -7516,12 +7528,12 @@
                   "sid": "s-st6td4mua9uqt9z",
                   "kind": "TextRule",
                   "title": "An edit judged before it is made",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "104532b8beae5524b576ed2f8ba05b2ac779f52413d489c2e973f2b2e6a4ac72",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "`sheriff guard` refuses each of the following edits by an agent (§s-83ev4wwesbwnhnp), regardless of whether the specification is approved or a draft:\n- an edit after which a node that it adds, or a node whose wording (§s-5ah25f6gy99panq) or approval status (§s-tgrnpagrb58tya7) it changes, has the status `approved` while no approval of that node's wording is in force (§s-v4qus7raqnwzneb);\n- an edit that adds or changes code bound to a rule (§s-kgbzk2ph9e6jfb4, §s-5z5gnu7pahr82xp), other than tests, while no test of the system's code (§s-hheus6f395ynqvc) declares that rule's SpecTag (§s-zrsc6asgmhv8tnc);\n- an edit that changes the `approval` of a node (§s-v4qus7raqnwzneb);\n- an edit that creates, changes or removes `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, the files from which `sheriff reindex` moves approvals into the nodes (§s-gb8s9657a65hqmv);\n- an edit that adds, changes or removes an entry in one of the lists `approvalStatus`, `strict` and `extensions` of `sheriff.config.json` (§s-d3nkw9b6mn98vuw).\n\nThe refusal names each such node by its file, its sid and its location (§s-kag2m9tzdnduxdx), and each such rule by its sid and its location. Where a test names such a rule only by a bare sid (§s-gb8s9657a65hqmv), the refusal also names `sheriff reindex`, which writes the test's SpecTag.\n\nFor an edit to a node's `approval`, the refusal names the node and `sheriff approve`, which records approvals and their withdrawals (§s-upkur92ry6332y5, §s-xybjqp2rxh8gszf). For an edit to `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, it names that file and `sheriff approve`. For an edit to an entry of `approvalStatus`, `strict` or `extensions`, it names that list and `sheriff settings` (§s-chsfpkgpmfk4fft).\n\nWhile the installed SpecSheriff plugin lacks an extension of the guidelines that the project has chosen, `sheriff guard` refuses every edit, and names each missing extension and the version of the SpecSheriff tools in the plugin (§s-mhsb6fjsq5xn6c9).\n\n`sheriff guard` judges an edit made with Claude Code's `Write`, `Edit` or `MultiEdit`, and a patch that Codex's `apply_patch` applies (§s-n76wt2bkqdmh78x). It reads the edit, as the agent's harness describes it, from its standard input. It builds in memory each file as the edit would leave it. Where an edit made with `Edit` or `MultiEdit` would not apply, for example where it names text that the file does not contain, `sheriff guard` lets the tool refuse it.\n\n`sheriff guard` judges the nodes in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). It leaves out each node whose approval status is derived from other nodes, such as a section (§s-9kfdycuq34beqvs). A file of the specification that would be invalid JSON after the edit is left to the checks that run after the edit (§s-hcmpjmwtgfwzncu). Where an edit writes a file that `sheriff guard` cannot read as it is before the edit, such as a file of the specification that is not valid JSON or a `sheriff.config.json` that the SpecSheriff tools refuse (§s-tjsv2wv4j2cuapa), `sheriff guard` judges the edit as if the edit did not write that file. For such a `sheriff.config.json`, it still compares the lists `approvalStatus`, `strict` and `extensions` before and after the edit, as described below. Where `sheriff guard` cannot read a file that it needs to judge the edit and that the edit does not write, it refuses the edit and names that file.\n\nFor each node that the edit leaves in the files that the repository keeps, `sheriff guard` compares the node's `approval` with the `approval` of the matching node before the edit. The matching node has the same sid or, for an entry of the archive, is the node that the entry archives (§s-j4webte36gkraju). `sheriff guard` reads the matching node as the working tree held it before the edit or, where the working tree did not hold it, as the last commit holds it. Therefore, an edit that moves an approved node, or archives it, changes no node's `approval`.\n\n`sheriff guard` finds the code that an edit adds or changes in the same way as the SpecSheriff tools find what a commit adds or changes (§s-2x58az67bm6cxq2), comparing each file as it is with the file as the edit would leave it. Among the tests of the working tree as the edit would leave it, it looks for a test that declares the SpecTag of the rule to which that code is bound.\n\n`sheriff guard` reads the lists `approvalStatus`, `strict` and `extensions` from `sheriff.config.json` as it is now and as the edit would leave it. Where `sheriff.config.json` is missing or is not valid JSON, `sheriff guard` treats each of those lists as empty.\n\nWhere the hook that runs before an edit (§s-477gtdrkw34dzxw) runs but `sheriff guard` cannot start, or stops with an error, the hook refuses the edit in the same way as it refuses an edit that `sheriff guard` refuses, giving the error as the reason.\n\nWhere it refuses an edit, `sheriff guard` writes the refusal to its standard error and exits with code 2.",
+                  "text": "`sheriff guard` refuses each of the following edits by an agent (§s-83ev4wwesbwnhnp), regardless of whether the specification is approved or a draft:\n- an edit after which a node that it adds, or a node whose wording (§s-5ah25f6gy99panq) or approval status (§s-tgrnpagrb58tya7) it changes, has the status `approved` while no approval of that node's wording is in force (§s-v4qus7raqnwzneb);\n- an edit that adds or changes code bound to a rule (§s-kgbzk2ph9e6jfb4, §s-5z5gnu7pahr82xp), other than tests, while no test of the system's code (§s-hheus6f395ynqvc) declares that rule's SpecTag (§s-zrsc6asgmhv8tnc);\n- an edit that changes the `approval` of a node (§s-v4qus7raqnwzneb);\n- an edit that creates, changes or removes `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, the files from which `sheriff reindex` moves approvals into the nodes (§s-gb8s9657a65hqmv);\n- an edit that adds, changes or removes an entry in one of the lists `approvalStatus`, `strict` and `extensions` of `sheriff.config.json` (§s-d3nkw9b6mn98vuw).\n\nThe refusal names each such node by its file, its sid and its location (§s-kag2m9tzdnduxdx), and each such rule by its sid and its location. Where a test names such a rule only by a bare sid (§s-gb8s9657a65hqmv), the refusal also names `sheriff reindex`, which writes the test's SpecTag.\n\nFor an edit to a node's `approval`, the refusal names the node and the commands that record approvals. These are `sheriff approve`, which records an owner's own approval and the withdrawal of any approval (§s-upkur92ry6332y5, §s-xybjqp2rxh8gszf), and `sheriff request-approval`, which records an approval that the independent reviewer gives (§s-tq39ewyqr8u2wnt). For an edit to `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, it names that file and `sheriff approve`. For an edit to an entry of `approvalStatus`, `strict` or `extensions`, it names that list and `sheriff settings` (§s-chsfpkgpmfk4fft).\n\nWhile the installed SpecSheriff plugin lacks an extension of the guidelines that the project has chosen, `sheriff guard` refuses every edit, and names each missing extension and the version of the SpecSheriff tools in the plugin (§s-mhsb6fjsq5xn6c9).\n\n`sheriff guard` judges an edit made with Claude Code's `Write`, `Edit` or `MultiEdit`, and a patch that Codex's `apply_patch` applies (§s-n76wt2bkqdmh78x). It reads the edit, as the agent's harness describes it, from its standard input. It builds in memory each file as the edit would leave it. Where an edit made with `Edit` or `MultiEdit` would not apply, for example where it names text that the file does not contain, `sheriff guard` lets the tool refuse it.\n\n`sheriff guard` judges the nodes in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). It leaves out each node whose approval status is derived from other nodes, such as a section (§s-9kfdycuq34beqvs). A file of the specification that would be invalid JSON after the edit is left to the checks that run after the edit (§s-hcmpjmwtgfwzncu). Where an edit writes a file that `sheriff guard` cannot read as it is before the edit, such as a file of the specification that is not valid JSON or a `sheriff.config.json` that the SpecSheriff tools refuse (§s-tjsv2wv4j2cuapa), `sheriff guard` judges the edit as if the edit did not write that file. For such a `sheriff.config.json`, it still compares the lists `approvalStatus`, `strict` and `extensions` before and after the edit, as described below. Where `sheriff guard` cannot read a file that it needs to judge the edit and that the edit does not write, it refuses the edit and names that file.\n\nFor each node that the edit leaves in the files that the repository keeps, `sheriff guard` compares the node's `approval` with the `approval` of the matching node before the edit. The matching node has the same sid or, for an entry of the archive, is the node that the entry archives (§s-j4webte36gkraju). `sheriff guard` reads the matching node as the working tree held it before the edit or, where the working tree did not hold it, as the last commit holds it. Therefore, an edit that moves an approved node, or archives it, changes no node's `approval`.\n\n`sheriff guard` finds the code that an edit adds or changes in the same way as the SpecSheriff tools find what a commit adds or changes (§s-2x58az67bm6cxq2), comparing each file as it is with the file as the edit would leave it. Among the tests of the working tree as the edit would leave it, it looks for a test that declares the SpecTag of the rule to which that code is bound.\n\n`sheriff guard` reads the lists `approvalStatus`, `strict` and `extensions` from `sheriff.config.json` as it is now and as the edit would leave it. Where `sheriff.config.json` is missing or is not valid JSON, `sheriff guard` treats each of those lists as empty.\n\nWhere the hook that runs before an edit (§s-477gtdrkw34dzxw) runs but `sheriff guard` cannot start, or stops with an error, the hook refuses the edit in the same way as it refuses an edit that `sheriff guard` refuses, giving the error as the reason.\n\nWhere it refuses an edit, `sheriff guard` writes the refusal to its standard error and exits with code 2.",
                   "refs": [
                     {
                       "type": "implements",
@@ -7614,6 +7626,10 @@
                     {
                       "type": "cites",
                       "to": "s-tjsv2wv4j2cuapa"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-tq39ewyqr8u2wnt"
                     },
                     {
                       "type": "cites",
@@ -8036,7 +8052,7 @@
                   "sid": "s-4bwa4zepd4nwcv8",
                   "kind": "TextRule",
                   "title": "The judgement on a node of the technical appendix that a commit approves",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "df5fd41573067293a9bb17f16e9edd6d0462589eec72daa72598e1ce179d0e42",
                     "by": "vladimir.troyanenko@gmail.com"
@@ -8065,10 +8081,6 @@
                     },
                     {
                       "type": "cites",
-                      "to": "s-v4qus7raqnwzneb"
-                    },
-                    {
-                      "type": "cites",
                       "to": "s-sn6au3vcr9uy5pm"
                     },
                     {
@@ -8085,10 +8097,6 @@
                     },
                     {
                       "type": "cites",
-                      "to": "s-t5uw8zfxzhfdg86"
-                    },
-                    {
-                      "type": "cites",
                       "to": "s-75ue25v6r23jkk8"
                     },
                     {
@@ -8096,9 +8104,9 @@
                       "from": "s-vp24dqydygztqbt"
                     }
                   ],
-                  "reason": "An approval names whoever gave it only by the email address that git was configured with (§s-v4qus7raqnwzneb). An approval that an agent gives on an owner's behalf (§s-t5uw8zfxzhfdg86) therefore looks the same as the owner's own approval. So the reviewer judges every node of the technical appendix that implements a rule of the base specification, whoever approved it.",
+                  "reason": "An owner can approve a node of the technical appendix without reading every rule of the base specification that bears on it. The checks of a commit are the last that can refuse such an approval before tests and code are written from the node. So the reviewer judges every such node that a commit approves, whoever approved it.",
                   "examples": [
-                    "An agent that is implementing an approved rule saying that an idle session expires adds a node of the technical appendix that sets the idle limit to 30 minutes. The node has an `implements` link to that rule, and the agent approves it on the owner's behalf. Another rule of the same top-level section keeps a session open while a file is being uploaded, which the node's limit breaks during a long upload. `sheriff review` refuses the commit, naming the node and that rule. The most likely mistake is to give the reviewer only the rule that the node implements, so that the contradiction with the rule on uploads goes unnoticed."
+                    "An agent that is implementing an approved rule saying that an idle session expires adds a node of the technical appendix that sets the idle limit to 30 minutes. The node has an `implements` link to that rule, and the owner approves the node. Another rule of the same top-level section keeps a session open while a file is being uploaded, which the node's limit breaks during a long upload. `sheriff review` refuses the commit, naming the node and that rule. The most likely mistake is to give the reviewer only the rule that the node implements, which leaves the contradiction with the rule on uploads unnoticed."
                   ],
                   "meta": {
                     "tests": [
@@ -8936,6 +8944,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-xh3pb9bhmkugvys"
+                },
+                {
+                  "type": "cites",
                   "from": "s-ttsc8tpnu46q53s"
                 },
                 {
@@ -9096,6 +9108,10 @@
                 {
                   "type": "cites",
                   "from": "s-xr5xxa9cxf2mq5u"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xh3pb9bhmkugvys"
                 }
               ],
               "reason": "Anything that reaches the runner from the session that made the change, such as the user's memory or the repository through git's variables, lets it judge by more than the rules (§s-nyh9yk22ba6g77q). A shell between `sheriff review` and the runner would read the runner's arguments, such as the schema of the verdict, according to its own syntax and could change them.",
@@ -9192,6 +9208,10 @@
                 {
                   "type": "cites",
                   "from": "s-xr5xxa9cxf2mq5u"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xh3pb9bhmkugvys"
                 }
               ],
               "reason": "A run of the reviewer that hangs, together with the processes it has started, keeps running at the expense of the user who commits until it is ended. The default time limit is long, so that `sheriff review` ends a run that hangs rather than one that is reading a large change.",
@@ -9358,6 +9378,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-xh3pb9bhmkugvys"
+                },
+                {
+                  "type": "cites",
                   "from": "s-zh2vcr3xjumppg5"
                 }
               ],
@@ -9381,8 +9405,8 @@
           "sid": "s-e75g25ajrm2kqj5",
           "kind": "section",
           "title": "The approvals of nodes",
-          "status": "approved",
-          "text": "How the SpecSheriff tools record the approval of a node (§s-67vekyup7y8smap) and the withdrawal of that approval (§s-fpq35tf3pehgk64), how they tell whether an approval is in force, and how they keep an agent from recording an approval that no owner gave.",
+          "status": "draft",
+          "text": "How the SpecSheriff tools record the approval of a node, whether an owner or the independent reviewer gives it, and the withdrawal of that approval, so that the checks can rely on what is recorded (§s-67vekyup7y8smap, §s-fpq35tf3pehgk64).",
           "refs": [
             {
               "type": "cites",
@@ -9399,12 +9423,12 @@
               "sid": "s-v4qus7raqnwzneb",
               "kind": "TextRule",
               "title": "How an approval is recorded",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "f0cc53553c5ea7d94bce49f6d104d70993e7ee2ff59d38acb671bb76fc3b4928",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "`sheriff approve` (§s-upkur92ry6332y5) records the approval (§s-67vekyup7y8smap) of a node's wording (§s-5ah25f6gy99panq) in the node itself, in its `approval` field. `sheriff approve --withdraw` (§s-xybjqp2rxh8gszf) records the withdrawal of that approval (§s-fpq35tf3pehgk64) in the same field. The SpecSheriff tools write the field as an object with the following keys, in this order:\n- `fingerprint`, the fingerprint of the wording that was approved (§s-f5brvuuu6xmkj6t);\n- `by`, the email address set in the git configuration of whoever approved that wording;\n- `withdrawnBy`, the email address set in the git configuration of whoever withdrew the approval;\n- `updatedAt`, the time at which the object was last changed: the time of the withdrawal where the object holds `withdrawnBy`, and the time of the approval otherwise.\n\nThe `approval` object has `withdrawnBy` only after a withdrawal. It has `updatedAt` only where `sheriff approve` or `sheriff approve --withdraw` of release 0.9.0 of the SpecSheriff tools, or of a later release, last changed the object. The `updatedAt` key of the `approval` object holds an RFC 3339 timestamp in UTC, precise to the second and ending with the letter `Z`, such as `2026-11-30T15:42:07Z`.\n\nAn approval of a node's current wording is in force where the node's `approval` holds that wording's fingerprint and holds no `withdrawnBy`. A node's last approval is the approval that its `approval` records, whether or not that approval is in force.\n\nA node that has never been approved has no `approval`. A node of the archive (§s-f2b5zvc565s242f) keeps the `approval` that it held when it was archived.",
+              "text": "`sheriff approve` (§s-upkur92ry6332y5) records an owner's own approval (§s-67vekyup7y8smap) of a node's wording (§s-5ah25f6gy99panq) in the node itself, in its `approval` field. `sheriff request-approval` (§s-tq39ewyqr8u2wnt) records in the same field an approval that the independent reviewer (§s-m4h279nbaqkpa3t) gives on an owner's behalf. `sheriff approve --withdraw` (§s-xybjqp2rxh8gszf) records the withdrawal of an approval (§s-fpq35tf3pehgk64) there too. The SpecSheriff tools write the field as an object with the following keys, in this order:\n- `fingerprint`, the fingerprint of the wording that was approved (§s-f5brvuuu6xmkj6t);\n- `by`, the email address set in the git configuration of the owner who approved that wording, or of the owner on whose behalf the reviewer approved it;\n- `byReviewer`, which holds `true` and marks an approval that the reviewer gave;\n- `withdrawnBy`, the email address set in the git configuration of whoever withdrew the approval;\n- `updatedAt`, the time at which the object was last changed: the time of the withdrawal where the object holds `withdrawnBy`, and the time of the approval otherwise.\n\nThe `approval` object has `byReviewer` only where the reviewer gave the approval. An approval that holds no `byReviewer` is an owner's own approval. The `approval` object has `withdrawnBy` only after a withdrawal. It has `updatedAt` only where release 0.9.0 of the SpecSheriff tools, or a later release, last changed the object through `sheriff approve`, `sheriff approve --withdraw` or `sheriff request-approval`. The `updatedAt` key of the `approval` object holds an RFC 3339 timestamp in UTC, precise to the second and ending with the letter `Z`, such as `2026-11-30T15:42:07Z`.\n\nAn approval of a node's current wording is in force where the node's `approval` holds that wording's fingerprint and holds no `withdrawnBy`. A node's last approval is the approval that its `approval` records, whether or not that approval is in force.\n\nA node that has never been approved has no `approval`. A node of the archive (§s-f2b5zvc565s242f) keeps the `approval` that it held when it was archived.",
               "refs": [
                 {
                   "type": "implements",
@@ -9437,6 +9461,14 @@
                 {
                   "type": "cites",
                   "to": "s-f2b5zvc565s242f"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tq39ewyqr8u2wnt"
                 },
                 {
                   "type": "cites",
@@ -9480,10 +9512,6 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-4bwa4zepd4nwcv8"
-                },
-                {
-                  "type": "cites",
                   "from": "s-f5brvuuu6xmkj6t"
                 },
                 {
@@ -9496,12 +9524,17 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-4e6arzc3gk582z9"
+                  "from": "s-tq39ewyqr8u2wnt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xh3pb9bhmkugvys"
                 }
               ],
               "reason": "Everything that bears on a node is kept in the node, its approval included, so a reader sees in one place whether the node is approved, who approved it and when its approval last changed. The history of the node's file in git keeps each earlier approval and each earlier withdrawal.",
               "examples": [
-                "Rule R was approved by the owner with the email address `a@example.com`, then reworded and approved again by the same owner, so its `approval` holds the fingerprint of its current wording, `a@example.com` as `by` and the time of the second approval as `updatedAt`. A developer then withdrew R's approval, which added `withdrawnBy` with the developer's address and set `updatedAt` to the time of the withdrawal. R is a draft, and its last approval is the one that its `approval` records. The most likely mistake is to treat R as approved because its `approval` holds the fingerprint of its current wording, although the field also holds `withdrawnBy`."
+                "Rule R was approved by the owner with the email address `a@example.com`, then reworded and approved again by the same owner, so its `approval` holds the fingerprint of its current wording, `a@example.com` as `by` and the time of the second approval as `updatedAt`. A developer then withdrew R's approval, which added `withdrawnBy` with the developer's address and set `updatedAt` to the time of the withdrawal. R is a draft, and its last approval is the one that its `approval` records. The most likely mistake is to treat R as approved because its `approval` holds the fingerprint of its current wording, although the field also holds `withdrawnBy`.",
+                "An agent asks the reviewer to approve rule R on behalf of the owner whose git configuration sets the email address `a@example.com`. The reviewer approves R. R's `approval` then holds the fingerprint of R's current wording, `a@example.com` as `by`, `true` as `byReviewer` and the time of the approval as `updatedAt`. The most likely mistake is to record the reviewer's approval with `by` alone. Nobody can then tell it from the owner's own approval."
               ],
               "meta": {
                 "tests": [
@@ -9571,6 +9604,10 @@
                 {
                   "type": "cites",
                   "from": "s-v4qus7raqnwzneb"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xh3pb9bhmkugvys"
                 }
               ],
               "reason": "An approval records a wording by its fingerprint, so that a change to that wording leaves the node without an approval in force, and no other change to the node does (§s-5ah25f6gy99panq). A string built the same way everywhere gives every machine and every release the same fingerprint for the same wording.",
@@ -9598,12 +9635,12 @@
               "sid": "s-upkur92ry6332y5",
               "kind": "TextRule",
               "title": "Approving a node",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "77efe8baa3882610e56ec1804a3dfe939dc5306c8c452b9a5c3b8b1f3f125c40",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "`sheriff approve <sid>...` approves each node that it names (§s-67vekyup7y8smap). For each such node, it writes into the node's `approval` (§s-v4qus7raqnwzneb) the fingerprint of the node's current wording (§s-5ah25f6gy99panq), the email address of whoever runs the command and the time at which the command runs, in place of whatever the field held.\n\n`sheriff approve` then sets the status of each node that it names to `approved`. Where an approval of a node's current wording is already in force, `sheriff approve` leaves the node's `approval` as it is and only sets the node's status.\n\nWhere a node that `sheriff approve` names is a `TableRule` (§s-5fewsp22mmdz7y6), the command also approves each node in the table's cells, in the same way as it approves a node that it names.\n\n`sheriff approve` refuses each of the following:\n- a sid that names no node in the files that the repository keeps, such as the sid of a node of the SpecSheriff guidelines or of a chosen extension (§s-9ttvcwpqkehm58g) in a project other than SpecSheriff itself, since such a project takes those nodes from the plugin (§s-bsya3febm6u64ab);\n- a section or, where the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm), the header of a domain (§s-yccuyqbypzzx2gu), since `sheriff reindex` derives the approval status of either from other nodes (§s-ztseyetus7np6br);\n- a node whose owners do not include whoever runs the command (§s-6sk8uet75dmq5qz).\n\nEach refusal names the sid concerned. The refusal of a node whose owners do not include whoever runs the command also names the node's owners.\n\nWhere `sheriff approve` refuses any sid named in the run, it records none of the run's approvals and changes no node's status. Where git's configuration sets no email address, `sheriff approve` refuses to run.\n\nAfter it records the approvals, `sheriff approve` runs `sheriff reindex` (§s-ztseyetus7np6br).",
+              "text": "`sheriff approve <sid>...` approves each node that it names (§s-67vekyup7y8smap). For each such node, it writes into the node's `approval` (§s-v4qus7raqnwzneb) the fingerprint of the node's current wording (§s-5ah25f6gy99panq), the email address of whoever runs the command and the time at which the command runs, in place of whatever the field held.\n\n`sheriff approve` then sets the status of each node that it names to `approved`. Where an owner's own approval (§s-v4qus7raqnwzneb) of a node's current wording is already in force, `sheriff approve` leaves the node's `approval` as it is and only sets the node's status.\n\nWhere a node that `sheriff approve` names is a `TableRule` (§s-5fewsp22mmdz7y6), the command also approves each node in the table's cells, in the same way as it approves a node that it names.\n\n`sheriff approve` refuses each of the following:\n- a sid that names no node in the files that the repository keeps, such as the sid of a node of the SpecSheriff guidelines or of a chosen extension (§s-9ttvcwpqkehm58g) in a project other than SpecSheriff itself, since such a project takes those nodes from the plugin (§s-bsya3febm6u64ab);\n- a section or, where the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm), the header of a domain (§s-yccuyqbypzzx2gu), since `sheriff reindex` derives the approval status of either from other nodes (§s-ztseyetus7np6br);\n- a node whose owners do not include whoever runs the command (§s-6sk8uet75dmq5qz).\n\nEach refusal names the sid concerned. The refusal of a node whose owners do not include whoever runs the command also names the node's owners.\n\nWhere `sheriff approve` refuses any sid named in the run, it records none of the run's approvals and changes no node's status. Where git's configuration sets no email address, `sheriff approve` refuses to run.\n\nAfter it records the approvals, `sheriff approve` runs `sheriff reindex` (§s-ztseyetus7np6br).",
               "refs": [
                 {
                   "type": "implements",
@@ -9663,12 +9700,17 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-tq39ewyqr8u2wnt"
+                },
+                {
+                  "type": "cites",
                   "from": "s-4e6arzc3gk582z9"
                 }
               ],
-              "reason": "Recording every approval through one command lets the SpecSheriff tools check, before an approval is recorded, that whoever gives it is an owner of the node (§s-67vekyup7y8smap).",
+              "reason": "Recording every owner's own approval through one command lets the SpecSheriff tools check, before an approval is recorded, that whoever gives it is an owner of the node (§s-67vekyup7y8smap). An owner who has checked a node that the reviewer approved records that check by approving the node themselves.",
               "examples": [
-                "A rule of a project's base specification is a `TableRule`, each row of which holds one state of a request as a node. An owner adds two rows, whose nodes are drafts, and runs `sheriff approve` with the table's sid. `sheriff approve` writes an approval of the table's new wording into the table, and an approval into the node of each new row. The most likely mistake is to approve only the table, so that the nodes of the new rows stay drafts."
+                "A rule of a project's base specification is a `TableRule`, each row of which holds one state of a request as a node. An owner adds two rows, whose nodes are drafts, and runs `sheriff approve` with the table's sid. `sheriff approve` writes an approval of the table's new wording into the table, and an approval into the node of each new row. The most likely mistake is to approve only the table, so that the nodes of the new rows stay drafts.",
+                "The reviewer has approved rule R on an owner's behalf. The owner reads R and runs `sheriff approve` with R's sid. `sheriff approve` records the owner's own approval in place of the reviewer's, so R's `approval` no longer holds `byReviewer`. The most likely mistake is to leave the reviewer's approval in place because it is in force. The owner then cannot make the approval their own."
               ],
               "meta": {
                 "tests": [
@@ -9758,27 +9800,19 @@
               "location": "_guidelines/tools/27.5",
               "sid": "s-bv6sfnm7q65pwk2",
               "kind": "TextRule",
-              "title": "An agent's command that approves a node",
-              "status": "approved",
+              "title": "An agent's command that records an owner's own approval",
+              "status": "draft",
               "approval": {
                 "fingerprint": "49562835e519e881b83b853a8a8462168da2d5182a4bcb4cac0734e96e182f45",
                 "by": "vladimir.troyanenko@gmail.com"
               },
               "text": "Before an agent runs a shell command that approves a node with `sheriff approve` (§s-upkur92ry6332y5), the agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) has the user decide whether the command runs:\n- in Claude Code, the hook answers with the permission decision `ask`, so that Claude Code runs the command only after the user confirms it;\n- in Codex CLI, the hook answers with the permission decision `deny` and a reason that asks the user to run the command themselves.\n\nA command is considered to approve a node where one of its parts contains `sheriff`, `sheriff.cmd`, `sheriff.ps1`, `specsheriff-tools` or `cli.js`, followed, after any quotation marks and whitespace, by the word `approve`, unless the word after `approve` is `--withdraw`. The parts of a command are the pieces of its text separated by `;`, `&`, `|` or a line break.\n\nFor any other command, the hook gives no permission decision.",
-              "reason": "Only a node's owners approve it, and an agent approves a node on an owner's behalf only in the cases that the rule on such approvals lists (§s-67vekyup7y8smap, §s-t5uw8zfxzhfdg86). A skill can do no more than tell the agent this, whereas the user's decision stops an approval that the agent makes by mistake before the approval is recorded. Codex CLI runs a command unless a hook denies it, whatever else the hook answers, so in Codex CLI the hook denies the command and the user runs it themselves.",
+              "reason": "A skill can only tell the agent which approvals the agent may record, whereas the user's decision stops the agent from recording an approval by mistake (§s-ctkr3q6j9fpf4sw). Codex CLI runs a command unless a hook denies it, whatever else the hook answers, so in Codex CLI the hook denies the command and the user runs it themselves.",
               "examples": [
                 "Asked to write the test and the code for a new rule, an agent runs `sheriff approve` for that rule. In Claude Code, the user is asked to confirm the command, refuses it, and the rule stays a draft. The most likely mistake is to have the hook deny the command in Claude Code too, which leaves the agent unable to record an approval that the owner gave in the conversation.",
                 "An agent runs `sort -u sids.txt | xargs sheriff approve`. The last part of the command ends with `approve`, since `xargs` adds the sids only when the command runs. The command is considered to approve a node. The most likely mistake is to require a word after `approve`, which lets such a command record approvals without the user's confirmation."
               ],
               "refs": [
-                {
-                  "type": "cites",
-                  "to": "s-67vekyup7y8smap"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-t5uw8zfxzhfdg86"
-                },
                 {
                   "type": "cites",
                   "to": "s-477gtdrkw34dzxw"
@@ -9808,6 +9842,169 @@
                   "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 counts no other command as approving a node"
                 ]
               }
+            },
+            {
+              "location": "_guidelines/tools/27.6",
+              "sid": "s-tq39ewyqr8u2wnt",
+              "kind": "TextRule",
+              "title": "Asking the independent reviewer for an approval",
+              "status": "draft",
+              "text": "`sheriff request-approval <sid>...` carries out an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r) for each node that it names. Exactly one of the following options names the case (§s-t5uw8zfxzhfdg86), and the value of either of the first two names what the approval is based on:\n- `--decision <file>`, for the case of an owner's decision. The file holds the owner's message, quoted word for word.\n- `--implements <sid>`, for the case that applies to a node of the technical appendix. The sid names the rule of the base specification that the agent was implementing.\n- `--replacement`, for the case that applies to a replacement that keeps a node's meaning.\n\n`sheriff request-approval` refuses to run where it is given none of these options, or more than one.\n\n`sheriff request-approval` identifies the person that the agent is working with by the email address set in git's configuration, as `sheriff approve` does (§s-upkur92ry6332y5). Where git's configuration sets no email address, `sheriff request-approval` refuses to run.\n\nBefore it runs the reviewer, `sheriff request-approval` makes the checks that the rule on an agent's request for such an approval lists (§s-m76xuqwahcmak4r). It also refuses each sid that `sheriff approve` refuses for a reason that does not concern the node's owners. A node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6) is approved only where the command names it.\n\nWhere a node's `approval` holds no `updatedAt` (§s-v4qus7raqnwzneb), `sheriff request-approval` takes as the time of that approval the committer date of the latest commit in which the node's `approval` changed to what it holds now. Where no commit made that change, `sheriff request-approval` refuses to approve the node.\n\n`sheriff request-approval` prints, for each node that it names, whether the node is now approved and, for a node that is not, each reason why it is not.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-t5uw8zfxzhfdg86"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-upkur92ry6332y5"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5fewsp22mmdz7y6"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-v4qus7raqnwzneb"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-95w92rnjuv3sst8"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-st6td4mua9uqt9z"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-v4qus7raqnwzneb"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kjb577kk334zqaa"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xh3pb9bhmkugvys"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-4e6arzc3gk582z9"
+                }
+              ],
+              "reason": "An agent acts through commands, so a command carries out the request and makes all the checks on it (§s-m76xuqwahcmak4r), even where an earlier release recorded a node's last approval without a time.",
+              "examples": [
+                "An owner decides, in answer to the agent's question, that an idle session expires after 30 minutes rather than 60. The agent changes the rule that states the limit and two rules whose wording depends on it. It writes the owner's answer into a file and runs `sheriff request-approval --decision <file>` with the sids of the three rules. Two rules are approved. For the third, the command prints the reviewer's reason: the agent also changed when the limit is reset, which the owner did not decide. The most likely mistake is to run one request for each rule, which costs a run of the reviewer for each."
+              ]
+            },
+            {
+              "location": "_guidelines/tools/27.7",
+              "sid": "s-kjb577kk334zqaa",
+              "kind": "TextRule",
+              "title": "Finding the owner's message",
+              "status": "draft",
+              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) looks for the quoted message among the messages typed into the project's sessions by the person that the agent is working with (§s-m76xuqwahcmak4r). It reads the transcripts that Claude Code keeps of those sessions. Claude Code keeps them as `*.jsonl` files under `projects` in its configuration directory (§s-4mej6ccn7xu3d3p). The project's transcripts are those in each folder there whose name begins with the project's absolute path, in which each character other than an ASCII letter or digit is replaced by `-`.\n\nA message that the person typed is a line for which all of the following hold:\n- its `type` is `user`, and its `origin.kind` is `human`;\n- its `promptSource` is `typed` or `queued`;\n- its `cwd` is the project's root folder or a folder inside it.\n\nThe text of such a message is its `message.content` where that is a string. Otherwise, it is the `text` of the parts of `message.content` whose `type` is `text`, joined in order with a line break between them. The time at which the person typed the message is the `timestamp` of its line.\n\nA message matches the quote where the two texts are equal once every line break in both is converted to LF and the whitespace at the start and at the end of each text is removed. Where several messages match, `sheriff request-approval` takes:\n- the latest one typed into the session in which it runs, where Claude Code names that session in `CLAUDE_CODE_SESSION_ID` and the person typed a matching message there;\n- otherwise, the latest of all the matching messages.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tq39ewyqr8u2wnt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-4mej6ccn7xu3d3p"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xh3pb9bhmkugvys"
+                }
+              ],
+              "reason": "Only the transcript that the agent's harness keeps distinguishes what the person typed from what reached the session in other ways, such as the results of tool calls. Taking the owner's message from that transcript lets the reviewer read the decision in the owner's own words (§s-m76xuqwahcmak4r).",
+              "examples": [
+                "The owner has replied \"yes\" to many questions in the project's sessions. An agent quotes \"yes\" in a request made in the session in which the owner has just answered the agent's question about the idle limit. `sheriff request-approval` takes the latest \"yes\" of that session, and the reviewer reads the agent's question that precedes it. The most likely mistake is to take the first \"yes\" found in any session. The reviewer then reads the answer to another question and refuses the request."
+              ],
+              "meta": {
+                "todos": [
+                  {
+                    "date": "2026-12-06",
+                    "by": "the agent, while writing this rule",
+                    "text": "Describe how `sheriff request-approval` reads the transcripts of Codex CLI. Releases 0.78 to 0.108 of Codex CLI record a typed message as an `event_msg` line whose `payload.type` is `user_message`. Release 0.166.0 recorded a prompt given to `codex exec` as an `event_msg` line whose `payload.type` is `item_completed`, with an `item` of type `UserMessage`. The transcript of an interactive session of the current release of Codex CLI has to be examined first. Until then, a request in the case of an owner's decision finds no message in a session of Codex CLI and is refused."
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/27.8",
+              "sid": "s-xh3pb9bhmkugvys",
+              "kind": "TextRule",
+              "title": "The reviewer's verdict on a request",
+              "status": "draft",
+              "text": "`sheriff request-approval` (§s-tq39ewyqr8u2wnt) runs the independent reviewer (§s-m4h279nbaqkpa3t) for each node that its checks have not refused, except a node for which an owner's own approval of its current wording (§s-v4qus7raqnwzneb) is already in force. It uses the runner (§s-xr5xxa9cxf2mq5u), the settings of that runner (§s-tnz9zgqx8c629a7) and the time limit (§s-wgedv32rdaqca9k) that `sheriff review` uses. In its output, it names each setting whose default it took, as `sheriff review` does. It starts the runner as `sheriff review` does (§s-avvnasjhsfkgajh), with a system prompt that `sheriff request-approval` writes.\n\n`sheriff request-approval` gives the reviewer the items listed for such a request in the rule on what the reviewer is given (§s-nyh9yk22ba6g77q). In the case of an owner's decision, it identifies the messages listed in that rule, in the transcript in which it found the owner's message (§s-kjb577kk334zqaa), as follows:\n- the person's messages, as the rule on finding the owner's message defines them;\n- the messages that the agent wrote to the owner, which are the parts of type `text` of the lines whose `type` is `assistant`, and the input of each call that the agent made to a tool of a channel's server, such as a reply that the agent sent through the channel;\n- each message that reached the session through a channel, which is a line whose `origin.kind` is `channel`, with the sender that the `user` and `user_id` attributes name in the `<channel>` tag at the start of the line's `message.content`.\n\nA channel's server is the Model Context Protocol (MCP) server that the `origin.server` field of the channel's messages names. The name that Claude Code gives a tool of that server is `mcp__`, followed by the server's name with each `:` replaced by `_`, then `__`, then the tool's own name. For example, the tool `reply` of the server `plugin:telegram:telegram` is named `mcp__plugin_telegram_telegram__reply`.\n\nA node's wording at its last approval is the wording of the latest version of the node, in the working tree or in the history of its file in git, whose fingerprint (§s-f5brvuuu6xmkj6t) is the one that the node's `approval` holds. Where no version has that fingerprint, `sheriff request-approval` tells the reviewer so.\n\n`sheriff request-approval` passes the schema of the verdict to the runner's CLI. The verdict lists each node that the reviewer was given. For each node, it says whether the node falls under the case that the request names. For a node that does not, it gives the reasons. `sheriff request-approval` records approvals only from a verdict that conforms to that schema, lists exactly once each node that the reviewer was given, and lists no other node.\n\nFor each node that the verdict finds to fall under the case, `sheriff request-approval` writes the following into the node's `approval` (§s-v4qus7raqnwzneb):\n- the fingerprint of the wording that the reviewer was given;\n- the email address of the person that the agent is working with, as `by`;\n- `true`, as `byReviewer`;\n- the time at which it writes the approval, as `updatedAt`.\n\nWhere the node's wording has changed since the reviewer was given it, `sheriff request-approval` records no approval of that node and says so. It sets the status of each node that it approves to `approved`, and then runs `sheriff reindex` (§s-ztseyetus7np6br).",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-nyh9yk22ba6g77q"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tq39ewyqr8u2wnt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-kjb577kk334zqaa"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-xr5xxa9cxf2mq5u"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tnz9zgqx8c629a7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-wgedv32rdaqca9k"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-avvnasjhsfkgajh"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-f5brvuuu6xmkj6t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-v4qus7raqnwzneb"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-ztseyetus7np6br"
+                }
+              ],
+              "reason": "An approval on an owner's behalf rests on the reviewer's verdict alone, so `sheriff request-approval` records an approval only where a verdict that conforms to its schema and names every node finds that the node falls under the case.",
+              "examples": [
+                "An agent runs `sheriff request-approval` for two rules and, while the reviewer runs, edits one of them. The verdict finds that both rules fall under the case. The command approves the unchanged rule and reports that the other changed after the reviewer was given it. The most likely mistake is to write the fingerprint of the wording as it is when the verdict arrives, which approves a wording that the reviewer never saw."
+              ]
             }
           ]
         },
@@ -9866,6 +10063,10 @@
             {
               "type": "cites",
               "from": "s-p29yawkkkgk7kxb"
+            },
+            {
+              "type": "cites",
+              "from": "s-kjb577kk334zqaa"
             },
             {
               "type": "cites",
@@ -10484,12 +10685,12 @@
               "sid": "s-4e6arzc3gk582z9",
               "kind": "TextRule",
               "title": "Recording an approval",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "00f3041f8143b8f2008fd090c92e3e652df31524368ccb11c2b8b45a8e1ec132",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "Once an owner has approved a node, `spec-review` has the agent record the approval with `sheriff approve` (§s-upkur92ry6332y5). When the agent approves a node on an owner's behalf in one of the cases that the rule on such approvals lists (§s-t5uw8zfxzhfdg86), it reports the approval to that owner in a table, naming that case and what the approval is based on: another node that the owner approved, or a replacement that leaves the node's meaning unchanged.",
+              "text": "Once an owner has read a node in full and agreed to the wording that the owner read, `spec-review` has the agent record the owner's approval with `sheriff approve` (§s-upkur92ry6332y5).\n\nFor the nodes that the agent wrote or changed to carry out an owner's decision without showing the owner their final wording, `spec-review` has the agent use `sheriff request-approval` (§s-tq39ewyqr8u2wnt) to ask the independent reviewer to approve them, where the rule on approvals on an owner's behalf allows it (§s-t5uw8zfxzhfdg86). `spec-review` does the same for the nodes that fall under that rule's other cases. One request names all the nodes that fall under one case on one basis, such as all the nodes that carry out one decision of the owner.\n\nThe agent reports each node that the reviewer approved to the owner in a table, with the case and what the approval is based on. Where `sheriff request-approval` or the reviewer refuses to approve a node, the agent looks at the cause of the refusal:\n- where the cause lies in the request, the agent corrects the request and requests the approval again;\n- where the cause is a statement in the node about something that the owner has not decided, and the node remains complete without that statement, the agent removes the statement and requests the approval again;\n- otherwise, the agent shows the node to the owner with the reasons for the refusal.",
               "refs": [
                 {
                   "type": "implements",
@@ -10505,14 +10706,10 @@
                 },
                 {
                   "type": "cites",
-                  "to": "s-v4qus7raqnwzneb"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-fpq35tf3pehgk64"
+                  "to": "s-tq39ewyqr8u2wnt"
                 }
               ],
-              "reason": "This rule makes every approval that the agent records visible both to the checks, which read it in its node (§s-v4qus7raqnwzneb), and, for an approval given on an owner's behalf, to that owner, who may withdraw it (§s-fpq35tf3pehgk64).",
+              "reason": "The owners decide whether a node is approved (§s-t5uw8zfxzhfdg86), so they learn of every approval obtained on their behalf and of every refusal that only they can resolve.",
               "meta": {
                 "tests": [
                   "skills/tools/test/e2e/codex.test.ts::@spec s-4e6arzc3gk582z9 spec-review records an approval with sheriff approve and reports in a table each approval given on an owner's behalf, naming the case and what the approval is based on"
@@ -10520,7 +10717,7 @@
               }
             }
           ],
-          "status": "approved"
+          "status": "draft"
         },
         {
           "location": "_guidelines/tools/35",
