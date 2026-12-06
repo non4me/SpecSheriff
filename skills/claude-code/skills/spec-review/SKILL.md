@@ -88,8 +88,8 @@ One request names all the nodes that fall under one case on the same basis, such
 out one decision of the owner.
 
 Show the owner a table of the nodes that the reviewer approved, with the case that each node falls under and
-what its approval is based on. Where `sheriff request-approval` or the reviewer refuses to approve a node, find
-the cause of the refusal:
+what its approval is based on. Where `sheriff request-approval` refuses a node that the request names, or the
+reviewer refuses to approve a node, find the cause of the refusal:
 - where the cause lies in the request, correct the request and request the approval again;
 - where the cause is a statement in the node about something that the owner has not decided, and the node
   remains complete without that statement, remove the statement and request the approval again;

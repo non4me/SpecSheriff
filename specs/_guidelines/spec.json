@@ -8280,8 +8280,10 @@
               "title": "The specification's strict flag",
               "status": "approved",
               "approval": {
-                "fingerprint": "93e2a369960d851989406c6b0025d4e5f62f38a273d2cca2126b74e8d10e2c5e",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "18a442413e3791e959e7e1325ad96e414e211740a4f4e269fbfc45ba4ed8c803",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-06T19:18:42Z"
               },
               "text": "The specification has a `strict` flag. A rule of the SpecSheriff guidelines, of an extension of the guidelines (§s-mbmnsnxenmavu3z) or of a project's own guidelines (§s-u7tw6m8npxmv5tu) may make a check (§s-jau82aq9juv9zzh) stricter while the flag is on.\n\nOnly an owner of the specification turns the `strict` flag on or off. That owner records each such act in a separate entry, which names that owner. Only the latest such entry determines the `strict` flag.\n\nThe following procedures refuse to run while a check that the `strict` flag makes stricter would refuse a commit or a push that changes nothing, if the specification were approved and the flag were on:\n- the procedure that turns the `strict` flag on;\n- the procedure that approves the specification, while the `strict` flag is on (§s-qzthyh7yqvfhsa2).\n\nEach refusal names the command of the SpecSheriff tools that lists what that check finds.",
               "refs": [
@@ -8386,7 +8388,7 @@
                   "from": "s-j9r8z4xdrfkfs47"
                 }
               ],
-              "reason": "The rules of the guidelines require only the minimum that every project needs. Some projects need stricter checks: for example, a project all of whose code is bound to its rules and has to stay that way. The `strict` flag lets the owners make the checks stricter by an act of their own, without stopping all work when they do.",
+              "reason": "The rules of the guidelines require only the minimum that every project needs. Some projects need stricter checks: for example, a project all of whose code is bound to its rules and has to stay that way. The `strict` flag lets the owners make the checks stricter themselves, without stopping all work when they do.",
               "examples": [
                 "The specification is approved, and its strict flag is on. Under the rule on code that no SpecTag binds (§s-kkbqcb9xrpaepwn), code that a commit does not change and that no SpecTag binds makes the checks refuse the commit. An earlier commit, made with the git hooks bypassed, added a file whose symbols carry no SpecTags. The next commit, which changes another file whose symbols all carry SpecTags, is refused, and the refusal names the command that lists the symbols of the added file. But not: that commit passes with a warning, as it would with the flag off.",
                 "A project's own guidelines may refine one of the project's own checks (§s-2fau85dfyyeq66m) so that, while the flag is on, it refuses a commit in a case where it would otherwise only report."
