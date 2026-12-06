@@ -39,8 +39,10 @@ Ask the agent in your own words. For example:
 - "Turn the requirements in `docs/requirements.md` into rules of the specification." The agent turns that document into
   draft rules with the skill `spec-adopt`, then goes over them with you.
 - "Add a rule: an account is locked for ten minutes after three wrong passwords in a row." The agent drafts the
-  rule with the skill `spec-review` and asks you to approve it.
-- "Implement the rule on locking an account." Once you have approved the rule, the agent writes its tests first
+  rule with the skill `spec-review`. Where the rule states only what you asked for, the agent asks the independent
+  reviewer to approve it on your behalf. Where the rule states more than you asked for, the agent asks you to approve
+  it.
+- "Implement the rule on locking an account." Once the rule is approved, the agent writes its tests first
   and then the code that makes them pass. It binds both to the rule with the SpecTag `@spec <sid>`.
 
 ## Setting a project up: the skill `spec-init`
@@ -190,7 +192,7 @@ the reason for that doubt.
 **What it changes.** The node, written as a draft. When you approve it, `sheriff approve` records your approval
 under your git email, with the time of the approval, and marks the node approved. A node is implemented only once approved.
 The agent never approves a node itself. Some nodes you do not need to read: for example, a node that the agent
-changed only to state what you have already decided. For such a node, the agent asks the independent reviewer to
+wrote or changed to carry out your decision, provided that the node's wording states only what you decided. For such a node, the agent asks the independent reviewer to
 approve it on your behalf with `sheriff request-approval`. The guidelines list the cases in which the reviewer may do
 so. The agent then shows you a table of the nodes that the reviewer approved. Where the reviewer refuses a node and
 only you can remove the cause, the agent shows you the node with the reasons for the refusal.

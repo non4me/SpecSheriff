@@ -45,6 +45,7 @@ CLAUDE_PLUGIN_DATA='${CLAUDE_PLUGIN_DATA}' CLAUDE_PLUGIN_OPTION_CLAUDEMODEL='${u
    is missing and the flag is not `true`, show the user the default of each missing setting and ask
    them to confirm it or name another. Write each value they give, including a default that they confirm, with
    `git config --global specsheriff.review.<setting> <value>`, and write nothing they have not given.
+   Where the user confirms a default that is empty, write that default as an empty string, `""`.
    Then set the flag to `true` with `git config --global`. Until a setting is written, each review
    uses its default and says so. A setting that the user set as an option of this plugin must be changed
    in `/config`, since at the start of each session the plugin overwrites that setting in the git
