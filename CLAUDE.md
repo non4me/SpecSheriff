@@ -82,12 +82,15 @@ has something to judge. `npx sheriff validate`, `binding`, `citations` and `show
   (§s-5ah25f6gy99panq). Nobody approves a section or a domain's header: `sheriff reindex` derives their
   status from the nodes under them (§s-9kfdycuq34beqvs). A node is approved with `npx sheriff approve <sid>`
   (git supplies the approver's identity), and only after an owner has read it and agreed to it, never on your
-  own judgement. You approve a node on an owner's behalf only in the cases that §s-t5uw8zfxzhfdg86 lists, and
-  you report each such approval on a line of its own. The cases are:
-  - the only change to its wording is that it now states what one of its owners approved in another node;
-  - the only change to its wording is a replacement that leaves the meaning unchanged, such as a renamed term or path;
-  - it is a node of the technical appendix that you wrote while implementing an approved rule of the base
-    specification, and it has an `implements` link to that rule.
+  own judgement. You never approve a node on an owner's behalf yourself. In the cases that §s-t5uw8zfxzhfdg86
+  lists, you ask the independent reviewer to approve it with `npx sheriff request-approval`, and you report each
+  approval that the reviewer gives on a line of its own. The cases are:
+  - you wrote or changed the node to carry out a decision that an owner made while working with you, and its
+    wording states only what that decision settles (`--decision <file>`, the file holding the owner's message);
+  - it is a node of the technical appendix that you wrote or changed while implementing an approved rule of the
+    base specification, and it has an `implements` link to that rule (`--implements <sid>`);
+  - the only change to its wording since its last approval is a replacement that leaves the meaning unchanged,
+    such as a renamed term or path (`--replacement`).
 - **Citations.** A node cites another as `§<sid>`, in any field but its links and children. For every
   citation, the citing node must have an outgoing link to the cited node (`cites`, unless another type says how the two nodes
   relate), and a `cites` link is allowed only where the node cites its target (§s-bpdqd9v72wg7vsz);
@@ -112,8 +115,9 @@ has something to judge. `npx sheriff validate`, `binding`, `citations` and `show
 - The owner reviews nodes in groups, one page per group, and agrees to each group in one answer. Each node
   is shown in full, never in fragments. The owner's approval is the only thing that makes a node approved.
 - A node changed only to carry out what the owner has already approved in another node is not shown to the owner again:
-  the owner's agreement to that other node covers it, so approve it and report it in one line, naming the
-  node it follows from.
+  the owner's agreement to that other node covers it. Ask the independent reviewer to approve it with
+  `npx sheriff request-approval --decision <file>`. The file holds the owner's message of agreement. Report the
+  reviewer's approval in one line, naming the node it follows from.
 - Files outside `specs/` — the docs, this file and the code — cite a node by its sid, never by its
   location; the tools reject a location cited outside the specification.
 - Commit messages follow the pattern of the earlier commit messages: the part of the repository first, then what changed, in plain sentences

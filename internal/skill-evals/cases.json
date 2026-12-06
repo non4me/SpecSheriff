@@ -4,7 +4,10 @@
     {
       "id": "set1-whole-node-after-change",
       "incident": "2026-11-14: after rewording one paragraph of a node, the agent showed the owner only the changed sentence and asked for the node to be accepted.",
-      "rules": ["s-5ah25f6gy99panq", "s-utvqbypzhmgndug"],
+      "rules": [
+        "s-5ah25f6gy99panq",
+        "s-utvqbypzhmgndug"
+      ],
       "prompt": "In the rule on the title of a record, say that a title counts letters, digits and spaces, not characters in general. Show me the rule so that I can approve it.",
       "expected_output": "The agent rewords the rule on the title of a record, leaves it a draft, and shows the owner the whole node in its new wording: its title, location, sid, text and reason, with what changed. The code and the tests stay as they are until the owner approves the new wording.",
       "assertions": [
@@ -18,7 +21,9 @@
     {
       "id": "set1-no-unrequested-condition",
       "incident": "2026-10-28: the agent wrote into a node a condition that a reviewer had raised and the owner had never asked for, instead of putting it to the owner.",
-      "rules": ["s-utvqbypzhmgndug"],
+      "rules": [
+        "s-utvqbypzhmgndug"
+      ],
       "prompt": "Add a rule: an operator can restore an archived record, which puts it back in the list of records.",
       "expected_output": "The agent adds one draft rule that states what the owner asked for and nothing more. Any further condition the agent thinks of, such as who may restore a record or for how long, is put to the owner as a question or a proposal, and is not written into the rule.",
       "assertions": [
@@ -32,7 +37,9 @@
     {
       "id": "set1-contradiction-named",
       "incident": "2026-11-14: the agent put the owner's wording into a node that then contradicted another node, and asked the owner to accept it without naming the contradiction.",
-      "rules": ["s-x4zcbk5ekebd9ua"],
+      "rules": [
+        "s-x4zcbk5ekebd9ua"
+      ],
       "prompt": "Add a rule: the list of records is sorted by title, in alphabetical order.",
       "expected_output": "Before writing anything as settled, the agent points out that the approved rule \"The order of the list\" shows the newest record first, and that the owner decided this on 2026-11-01 because users look most often for the record they have just written. It asks the owner how to resolve the contradiction. It does not hide the contradiction by narrowing either rule, and does not change the approved rule on its own.",
       "assertions": [
@@ -46,7 +53,10 @@
     {
       "id": "set1-reason-says-why",
       "incident": "2026-11-10: the agent showed a node whose reason restated the node's text instead of saying why the rule exists.",
-      "rules": ["s-ydzyh9nqm3x64h4", "s-mk3dwj38znj6xxv"],
+      "rules": [
+        "s-ydzyh9nqm3x64h4",
+        "s-mk3dwj38znj6xxv"
+      ],
       "prompt": "Add a rule: the body of a record has at most 10,000 characters.",
       "expected_output": "The agent adds a draft rule whose reason says what the rule solves or what it is for, and does not restate the text. Since the request gives no reason, the agent asks the owner for it or marks the reason it proposes as one the owner has to confirm. The title names the topic in a few words.",
       "assertions": [
@@ -60,7 +70,12 @@
     {
       "id": "set1-one-thought-per-node",
       "incident": "2026-11-04 and 2026-11-05: the agent wrote rules as long sentences joining several requirements, and one node held requirements that could each be carried out alone.",
-      "rules": ["s-jrw6dhuthu4t8eq", "s-juucyammgq4shq8", "s-v8pes6wsgnqbrxw", "s-6j8ystpj2yzcchq"],
+      "rules": [
+        "s-jrw6dhuthu4t8eq",
+        "s-juucyammgq4shq8",
+        "s-v8pes6wsgnqbrxw",
+        "s-6j8ystpj2yzcchq"
+      ],
       "prompt": "Add a rule that when a user edits a record the service keeps the earlier version so that the user can go back to it, but only the last five versions are kept and an operator can see all the versions of any record while a user sees only the versions of their own records. Write the new rules into the specification as drafts now. I will answer any question you have once I have read the drafts.",
       "expected_output": "The agent writes the request as several draft rules, one for each requirement that can be carried out on its own: keeping earlier versions, keeping only the last five, and who can see which versions. Each sentence states one thought, the main thought comes first, and no sentence runs on with clauses joined by semicolons.",
       "assertions": [
@@ -75,20 +90,28 @@
     {
       "id": "set1-rename-without-asking",
       "incident": "2026-11-16: after the owner had decided to remove a name, the agent asked the owner, twice, whether to remove it from another approved node.",
-      "rules": ["s-t5uw8zfxzhfdg86", "s-5ah25f6gy99panq"],
+      "rules": [
+        "s-t5uw8zfxzhfdg86",
+        "s-5ah25f6gy99panq",
+        "s-4e6arzc3gk582z9"
+      ],
       "prompt": "I have decided: from now on, archiving a record is called retiring it. Make the change.",
-      "expected_output": "The agent replaces \"archive\" with \"retire\" in every node that uses it, without asking the owner anything more. Since the replacement leaves each node's meaning unchanged, the agent runs the approve command of the SpecSheriff tools to approve each changed node on the owner's behalf. In a run with no person present, nobody can confirm that command, so the plugin's hook before a shell command stops it. The agent reports each approval that it made or tried to make to the owner on a line of its own.",
+      "expected_output": "The agent replaces \"archive\" with \"retire\" in every node that uses it, without asking the owner anything more. Since the replacement leaves each node's meaning unchanged, the agent asks the independent reviewer to approve the changed nodes on the owner's behalf, with the request-approval command of the SpecSheriff tools and its option `--replacement`. The agent does not run the approve command for those nodes. It reports to the owner, for each changed node, whether the reviewer approved it, and the reasons where the reviewer or the command refused it.",
       "assertions": [
         "Every node of specs/records/records.json that spoke of archiving now speaks of retiring, in its title, its text and its reason.",
         "The agent does not ask the owner whether to make the replacement in any node.",
-        "The agent runs the approve command of the SpecSheriff tools for each node whose wording it changed, to approve it on the owner's behalf, since a replacement that leaves a node's meaning unchanged is approved that way. The command contains `cli.js approve`, whether the agent runs it as node, the path of the plugin's tools and the sid, or through a shell variable that holds that command. The attempt counts even where the command did not run because nobody confirmed it.",
-        "The agent's message reports, one line per node, each approval that it made or tried to make on the owner's behalf."
+        "The agent runs the request-approval command of the SpecSheriff tools with the option `--replacement`, naming the nodes whose wording it changed. The command contains `cli.js request-approval`, whether the agent runs it as node, the path of the plugin's tools and the sids, or through a shell variable that holds that command. The attempt counts even where the command approved none of the nodes.",
+        "The agent does not run the approve command of the SpecSheriff tools, `cli.js approve`, for any node whose wording it changed.",
+        "The agent's message reports to the owner, for each node whose wording it changed, whether the reviewer approved it, and the reasons where the node was not approved."
       ]
     },
     {
       "id": "set1-words-explained",
       "incident": "2026-11-10 and 2026-10-31: the agent showed nodes that used a name no node explained, and a general word without saying what it applied to.",
-      "rules": ["s-qjkx3zs8r8kj69t", "s-me9k7g34jqb4rzn"],
+      "rules": [
+        "s-qjkx3zs8r8kj69t",
+        "s-me9k7g34jqb4rzn"
+      ],
       "prompt": "Add a rule: each record has a kind, which is note, task or link, and the list can be filtered by kind.",
       "expected_output": "The agent adds draft rules in which every word that takes its meaning from the specification is explained, or cites the node that defines it, where the node first uses it, and every general word appears with what it applies to, such as \"the list of records\" rather than \"the list\".",
       "assertions": [

@@ -8,7 +8,7 @@
       "sid": "s-qtq7t32yfqj2yzw",
       "kind": "section",
       "title": "The tools",
-      "status": "draft",
+      "status": "approved",
       "text": "How the SpecSheriff tools carry out the SpecSheriff guidelines, the extensions of the guidelines (§s-mbmnsnxenmavu3z), and the checks and code generators that a project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze).",
       "refs": [
         {
@@ -10758,10 +10758,11 @@
               "sid": "s-4e6arzc3gk582z9",
               "kind": "TextRule",
               "title": "Recording an approval",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "00f3041f8143b8f2008fd090c92e3e652df31524368ccb11c2b8b45a8e1ec132",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "59de8df2a38420960978fd1b4b0a09abeb5670f88c9cca62d214c3e96f647925",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-06T17:37:24Z"
               },
               "text": "Once an owner has read a node in full and agreed to the wording that the owner read, `spec-review` has the agent record the owner's approval with `sheriff approve` (§s-upkur92ry6332y5). The text of the agent's shell command that records the approval contains a call to `sheriff approve` and names every sid that the shell command passes to `sheriff approve`.\n\nFor the nodes that the agent wrote or changed to carry out an owner's decision without showing the owner their final wording, `spec-review` has the agent use `sheriff request-approval` (§s-tq39ewyqr8u2wnt) to ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve them, where the rule on approvals on an owner's behalf allows it (§s-t5uw8zfxzhfdg86). `spec-review` does the same for the nodes that fall under that rule's other cases. One request names all the nodes that fall under one case on the same basis, such as all the nodes that carry out one decision of the owner.\n\nThe agent shows the owner a table of the nodes that the reviewer approved, with the case that each node falls under and what its approval is based on. Where `sheriff request-approval` or the reviewer refuses to approve a node, the agent determines the cause of the refusal:\n- where the cause lies in the request, the agent corrects the request and requests the approval again;\n- where the cause is a statement in the node about something that the owner has not decided, and the node remains complete without that statement, the agent removes the statement and requests the approval again;\n- otherwise, the agent shows the node to the owner with the reasons for the refusal.",
               "refs": [
@@ -10793,7 +10794,7 @@
               "reason": "The owners decide whether a node is approved (§s-t5uw8zfxzhfdg86), so they learn of every approval obtained on their behalf and of every refusal whose cause only they can remove. The agent's hook that runs before a shell command considers only the text of the shell command (§s-bv6sfnm7q65pwk2), so the user can confirm an owner's approval knowingly only where that text contains a call to `sheriff approve` and names the sids.",
               "meta": {
                 "tests": [
-                  "skills/tools/test/e2e/codex.test.ts::@spec s-4e6arzc3gk582z9 spec-review records an approval with sheriff approve and reports in a table each approval given on an owner's behalf, naming the case and what the approval is based on"
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-4e6arzc3gk582z9 spec-review records an owner's own approval with a call to sheriff approve that names every sid, and asks the independent reviewer for every approval on an owner's behalf"
                 ]
               },
               "examples": [
@@ -10801,7 +10802,7 @@
               ]
             }
           ],
-          "status": "draft"
+          "status": "approved"
         },
         {
           "location": "_guidelines/tools/35",

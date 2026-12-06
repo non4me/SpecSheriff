@@ -185,13 +185,18 @@ test("@spec s-x23exz5n43avevw spec-review shows one node at a time in full with 
   }
 });
 
-test("@spec s-4e6arzc3gk582z9 spec-review records an approval with sheriff approve and reports in a table each approval given on an owner's behalf, naming the case and what the approval is based on", () => {
+test("@spec s-4e6arzc3gk582z9 spec-review records an owner's own approval with a call to sheriff approve that names every sid, and asks the independent reviewer for every approval on an owner's behalf", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
-    const { body } = skill(plugin, "spec-review");
-    assert.match(body, /record the approval with `sheriff approve <sid>`/, plugin);
-    assert.match(body, /on an owner's behalf, in one of the cases that the rule on such approvals lists\s+\(s-t5uw8zfxzhfdg86\)/, plugin);
-    assert.match(body, /in a table/, plugin);
-    assert.match(body, /Name the case that applies/, plugin);
+    const body = skill(plugin, "spec-review").body.replace(/\s+/g, " ");
+    assert.match(body, /record the owner's approval with `sheriff approve <sid>\.\.\.`/, plugin);
+    assert.match(body, /name in that text every sid that the shell command passes to `sheriff approve`/, plugin);
+    assert.match(body, /Never approve a node on an owner's behalf yourself/, plugin);
+    assert.match(body, /`sheriff request-approval` \(s-tq39ewyqr8u2wnt\)/, plugin);
+    assert.match(body, /One request names all the nodes that fall under one case on the same basis/, plugin);
+    assert.match(body, /a table of the nodes that the reviewer approved, with the case that each node falls under and what its approval is based on/, plugin);
+    assert.match(body, /correct the request and request the approval again/, plugin);
+    assert.match(body, /remove the statement and request the approval again/, plugin);
+    assert.match(body, /show the node to the owner with the reasons for the refusal/, plugin);
   }
 });
 
