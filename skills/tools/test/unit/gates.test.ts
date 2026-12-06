@@ -258,13 +258,13 @@ function withoutOpen(root: string): { text: string; open: any } {
   return { text: JSON.stringify(data, null, 2) + "\n", open };
 }
 
-test("@spec s-st6td4mua9uqt9z refuses an edit that changes the approval of a node, naming the node and sheriff approve", async () => {
+test("@spec s-st6td4mua9uqt9z refuses an edit that changes the approval of a node, naming the node, sheriff approve and sheriff request-approval", async () => {
   const root = codeProject();
   const path = join(root, "specs", "contracts", "c.json");
   const refused = await guard(root, edit(path, `"by": "${OWNER}"`, `"by": "other@example.com"`));
-  assert.match(refused ?? "", new RegExp(`specs/contracts/c\\.json: ${sid("open")} \\(contracts/1\\.1\\): .*approval.*sheriff approve`));
+  assert.match(refused ?? "", new RegExp(`specs/contracts/c\\.json: ${sid("open")} \\(contracts/1\\.1\\): .*approval.*sheriff approve.*sheriff request-approval`));
   const forged = readFileSync(path, "utf8").replace(/("title": "draft",\n(\s+)"status": "draft",)/, `$1\n$2"approval": { "fingerprint": "${"0".repeat(64)}", "by": "${OWNER}" },`);
-  assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: forged } })) ?? "", new RegExp(`${sid("draft")}.*sheriff approve`));
+  assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: forged } })) ?? "", new RegExp(`${sid("draft")}.*sheriff approve.*sheriff request-approval`));
 });
 
 test("@spec s-st6td4mua9uqt9z judges every node that an edit leaves in a file, a node without a sid and a node with another node's sid included", async () => {

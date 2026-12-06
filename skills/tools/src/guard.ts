@@ -122,8 +122,8 @@ const named = (node: SpecNode) => (node.sid ? `${node.sid} (${node.location})` :
 const sameApproval = (a?: Approval, b?: Approval) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /**
- * The refusals for the nodes whose approval an edit changes (s-st6td4mua9uqt9z), since only `sheriff approve` records an approval and
- * its withdrawal. Each node that the edit leaves in the files that the repository keeps is compared with the same node as the working
+ * The refusals for the nodes whose approval an edit changes (s-st6td4mua9uqt9z), since only `sheriff approve` and
+ * `sheriff request-approval` record an approval, and only `sheriff approve` records its withdrawal. Each node that the edit leaves in the files that the repository keeps is compared with the same node as the working
  * tree held it before the edit or, where the working tree did not hold it, as the last commit holds it. An entry of the archive that the edit
  * adds or changes is compared with the node that the entry archives, that is, the node with the entry's location, kind and wording (s-j4webte36gkraju).
  */
@@ -131,7 +131,9 @@ function approvalEdits(root: string, spec: Specification, edited: Map<string, un
   let last: Specification | null | undefined;
   const committed = () => (last === undefined ? (last = parentSpecification(root)) : last);
   const reasons: string[] = [];
-  const refusal = "the edit changes its approval, which only sheriff approve records, together with each withdrawal of an approval";
+  const refusal =
+    "the edit changes its approval. Only sheriff approve records an owner's own approval and each withdrawal of an approval, " +
+    "and only sheriff request-approval records an approval that the independent reviewer gives";
   for (const { node, file } of written.filter((f) => !isArchive(f.path)).flatMap(nodesOf)) {
     // A node without a sid matches no node before the edit.
     const before = node.sid ? (spec.nodes.get(node.sid) ?? committed()?.nodes.get(node.sid)) : undefined;
