@@ -115,7 +115,7 @@ if [ "$(git config --get "specsheriff.review.${runner}Asked")" != true ]; then
     else echo "  specsheriff.review.$key: default $value"; fi
   done)
   if [ -n "$lacking" ]; then
-    echo "SpecSheriff: the independent reviewer runs at every commit that changes code, at this user's cost, and these settings of its runner $runner are not confirmed on this machine:"
+    echo "SpecSheriff: the independent reviewer runs at this user's cost, at every commit that changes code and at every request for an approval on this user's behalf. These settings of its runner $runner are not confirmed on this machine:"
     printf '%s\n' "$lacking"
     echo "Offer the user each default to confirm or replace, and write each value they answer, the default included, with git config --global specsheriff.review.<setting> <value>. Write nothing they have not answered; until they do, each review runs at the default and says so. This is asked once on this machine."
     git config --global "specsheriff.review.${runner}Asked" true

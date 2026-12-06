@@ -15,7 +15,7 @@
     "claudeModel": {
       "type": "string",
       "title": "Reviewer's model",
-      "description": "The model the independent reviewer runs at, at your cost, at every commit that changes code. Default: opus. To use a model that is not in this list, write its name in ~/.claude/settings.json under pluginConfigs → <plugin id> (for example specsheriff@specsheriff-marketplace) → options → claudeModel. If you save these options again, the model selected here replaces the model whose name you wrote.",
+      "description": "The model the independent reviewer runs at, at your cost, at every commit that changes code and at every request by the agent for an approval on your behalf. Default: opus. To use a model that is not in this list, write its name in ~/.claude/settings.json under pluginConfigs → <plugin id> (for example specsheriff@specsheriff-marketplace) → options → claudeModel. If you save these options again, the model selected here replaces the model whose name you wrote.",
       "options": ["opus", "sonnet", "haiku", "fable", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
       "required": true
     },

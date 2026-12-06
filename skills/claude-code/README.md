@@ -91,8 +91,9 @@ fails, and says that no SpecSheriff check ran; the hooks stay on.
 ## The reviewer's model and effort
 
 The skills work in your session, with the model and the reasoning effort you choose there; the plugin sets
-neither. Only the independent reviewer runs outside your session, at every commit that changes code,
-and you pay for it. When you enable the plugin, Claude Code asks you once for the reviewer's settings, through
+neither. Only the independent reviewer runs outside your session, and you pay for it. It runs on every commit
+that changes code, and whenever the agent asks it, with `sheriff request-approval`, to approve nodes on your
+behalf. When you enable the plugin, Claude Code asks you once for the reviewer's settings, through
 the plugin's options. Each option is a list of values that begins with its default, so the dialog opens with
 the defaults selected:
 
@@ -255,7 +256,7 @@ shown what they refuse and fixes it.
 | a rule whose code changes has no test | Write the test first; it carries the rule's SpecTag. |
 | the message names no node | Name in the commit message the sid of every approved rule the changed code serves. |
 | the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that has behaviour is refused here. |
-| an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn; it needs approval from one of its owners again. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
+| an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn. It needs to be approved again: by one of its owners, or by the independent reviewer on an owner's behalf in the cases that the guidelines list. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
 | the `by` field of an entry in `approvalStatus`, `strict` or `extensions` names someone who is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
 
 A refusal that concerns a file names the file, and in most cases the line. A refusal that concerns a
@@ -309,6 +310,11 @@ A project's settings turn automatic updates on. Claude Code then installs a new 
 background, within ten minutes of the first message of an interactive session; the running session
 keeps the version it loaded, and the next session runs the new one, the git hooks included. `claude plugin update
 specsheriff@specsheriff-marketplace` installs it immediately.
+
+As of 1.1.0, when the independent reviewer approves a node on an owner's behalf, the node's `approval` contains the
+key `byReviewer`, set to `true`. Everyone who commits to the repository needs release 1.1.0 or later of the plugin
+before the first such approval reaches them. The tools of earlier releases refuse an `approval` that contains
+`byReviewer`.
 
 As of 1.0.0, `sheriff init` chooses the Views extension under the conditions listed in "Setting a project up: the skill `spec-init`".
 It also does so when it runs again in a project that was set up with an earlier release. So `sheriff init` chooses that
@@ -399,8 +405,9 @@ from `sheriff json` must from then on read `owners`, a list.
 
 ## What the plugin runs, sends and fetches
 
-Everything the plugin does happens on your machine, with one exception. The independent reviewer sends what a
-commit changes to Claude, through Claude Code and under your account.
+Everything the plugin does happens on your machine, with one exception. The independent reviewer sends Claude
+the changes that a commit makes, and what Claude needs to judge the agent's request for an approval on your behalf.
+It sends them through Claude Code and under your account.
 
 ### What it runs
 
@@ -453,6 +460,24 @@ no MCP servers, none of your settings files and no saved session, and gives it o
 - the commit's diff, in which each file that the commit changes and that is generated from the specification is
   listed by name only.
 
+When the agent asks the reviewer to approve nodes on your behalf, `sheriff request-approval` runs your `claude`
+command in the same way, and gives it only the following:
+- the reviewer's instructions for such a request;
+- the request, with the wording of each node that it names;
+- where the request rests on a decision of yours:
+  - your message that the request quotes;
+  - the agent's messages to you between the quoted message and your message before it;
+  - what you and the agent wrote to each other after the quoted message;
+  - each message that reached the session through a channel, such as a Telegram chat, after the quoted message,
+    with its sender;
+- where the request concerns a node of the technical appendix: the rules of the base specification that bear on the
+  node;
+- where the request rests on a decision of yours or on a replacement in a node's wording that leaves its meaning unchanged: the wording of
+  each node at its last approval.
+
+`sheriff request-approval` reads the messages listed above in the transcripts that Claude Code keeps of the project's sessions,
+under `projects` in its configuration directory.
+
 Claude Code sends all of this to Anthropic, under your account and at your expense. Where Claude Code is set up
 to use a provider of the model other than Anthropic, such as Amazon Bedrock or Google Vertex AI, it sends this to
 that provider instead.
@@ -468,7 +493,7 @@ project's settings declare the marketplace `specsheriff-marketplace` with automa
 ### Privacy
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a
-commit only so that Claude can judge it. Claude Code saves no session of the review on your machine. Anthropic,
+commit or a request only so that Claude can judge it. Claude Code does not save the review as a session on your machine. Anthropic,
 or the provider of the model if it is not Anthropic, keeps what Claude Code sends for as long as the terms that
 apply to your account say.
 

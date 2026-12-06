@@ -80,6 +80,12 @@ instructions, skills or hooks of yours reach the reviewer, its tools are turned 
 If Codex refreshes that copy during the run, `sheriff review` overwrites your own credentials with it, so that
 you stay signed in to Codex. If your credentials have changed in the meantime, it leaves them as they are.
 
+The agent can also ask the reviewer to approve nodes on your behalf, with `sheriff request-approval`, in the cases
+that the SpecSheriff guidelines list. That command runs `codex exec` and handles your credentials as `sheriff review`
+does. `sheriff request-approval` looks for a decision of yours only in the transcripts of Claude Code's sessions. It therefore refuses
+a request that rests on a decision you made in a Codex session, and you approve such a node yourself with
+`sheriff approve`.
+
 The reviewer is given what the guide to the plugin for Claude Code lists under the heading [What it
 sends](../claude-code/README.md#what-it-sends). Codex sends all of this to OpenAI, under the account that you
 are signed in to with those credentials and at your expense. The reviewer's Codex home holds none of your
@@ -128,6 +134,11 @@ node ~/.codex/plugins/cache/specsheriff-marketplace/specsheriff/<version>/tools/
 
 `codex plugin marketplace upgrade specsheriff-marketplace` installs the latest release; Codex keeps only the
 most recently installed version.
+
+As of 1.1.0, when the independent reviewer approves a node on an owner's behalf, the node's `approval` contains the
+key `byReviewer`, set to `true`. Everyone who commits to the repository needs release 1.1.0 or later of the plugin
+before the first such approval reaches them. The tools of earlier releases refuse an `approval` that contains
+`byReviewer`.
 
 As of 1.0.0, `sheriff init` chooses the Views extension under the conditions listed in "Setting a project up: the skill `spec-init`".
 It also does so when it runs again in a project that was set up with an earlier release. So `sheriff init` chooses that
@@ -188,8 +199,8 @@ A rule keeps its approval. Every term and every RecordType becomes a draft. The 
 approval now covers a node's kind, while an approval that an earlier release recorded does not. The
 wording of a RecordType changes as well, since its fields are rewritten as its `schema`.
 
-The meaning of these terms and RecordTypes has not changed, so the agent may approve them again on
-your behalf. The agent tells you about each node it approves.
+The meaning of these terms and RecordTypes has not changed, so the agent may ask the independent reviewer to
+approve them again on your behalf. The agent tells you about each node that the reviewer approves.
 
 A commit that approves a RecordType again is refused where no test is bound to that RecordType. The
 section "An approved rule is implemented" of the [guide for Claude Code](../claude-code/README.md)
