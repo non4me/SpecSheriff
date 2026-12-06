@@ -256,7 +256,7 @@ shown what they refuse and fixes it.
 | a rule whose code changes has no test | Write the test first; it carries the rule's SpecTag. |
 | the message names no node | Name in the commit message the sid of every approved rule the changed code serves. |
 | the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that has behaviour is refused here. |
-| an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn. It needs to be approved again: by one of its owners, or by the independent reviewer on an owner's behalf in the cases that the guidelines list. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
+| an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn. One of its owners approves it again. Where its approval was not withdrawn, the independent reviewer may approve it on an owner's behalf instead, in the cases that the guidelines list. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
 | the `by` field of an entry in `approvalStatus`, `strict` or `extensions` names someone who is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
 
 A refusal that concerns a file names the file, and in most cases the line. A refusal that concerns a
@@ -294,8 +294,9 @@ node "$(git config --global --get specsheriff.claudePluginData)/dist/cli.js" <co
 
 An alias can shorten that command to `sheriff <command>`. `sheriff show <sid>` prints a node with its links,
 `sheriff binding` prints what the code and the tests lack, `sheriff guide` prints the guidelines that the project follows,
-`sheriff approve <sid>` records an owner's approval, and `sheriff request-approval <sid>...` asks the independent
-reviewer to approve nodes on an owner's behalf.
+`sheriff approve <sid>` records an owner's approval, and
+`sheriff request-approval <sid>... --decision <file> | --implements <sid> | --replacement` asks the independent
+reviewer to approve nodes on an owner's behalf, in the case that its option names.
 
 Where the project has chosen the Views or the Domains extension, `sheriff view` starts the viewer of
 the specification in the background and prints its address. The viewer is a web page that is redrawn
@@ -373,8 +374,11 @@ A rule keeps its approval. Every term and every RecordType becomes a draft. The 
 approval now covers a node's kind, while an approval that an earlier release recorded does not. The
 wording of a RecordType changes as well, since its fields are rewritten as its `schema`.
 
-The meaning of the terms and RecordTypes that become drafts has not changed, so the agent may ask the independent reviewer
-to approve them again on your behalf. The agent tells you about each node that the reviewer approves.
+The meaning of the terms and RecordTypes that become drafts has not changed, but one of their owners must approve
+them again. You approve them with `sheriff approve`, or ask the agent to run it, and Claude Code asks
+you to confirm the command. The independent reviewer cannot approve them on your behalf. Each of their approvals was
+recorded before an approval covered a node's kind, so the fingerprint recorded in it matches no wording that the
+node has ever had.
 
 A commit that approves a RecordType again is refused where no test is bound to that RecordType, as
 the section "An approved rule is implemented" says. An earlier release reported that such a
@@ -414,8 +418,8 @@ It sends them through Claude Code and under your account.
 - **The agent's hooks.** The plugin registers four hooks with Claude Code. Each is a shell script that runs the
   SpecSheriff tools with Node.js. They run when a session starts, before an edit made with `Edit`, `MultiEdit` or
   `Write`, after such an edit or a shell command, and before a shell command. [What the checks
-  refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs before a shell command lets a command
-  that approves a node run only after you confirm it.
+  refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs before a shell command allows a
+  `sheriff approve` command that approves a node to run only after you confirm the command.
 - **The git hooks.** In a repository set up with `spec-init`, on every commit and every push, git runs the hooks
   that `sheriff init` writes into `.githooks/`. Each hook runs the project's own tools from `.githooks/<hook>.d/`.
   `pre-commit` and `commit-msg` also run the checks of SpecSheriff, and `commit-msg` runs the reviewer. `pre-push` also runs the

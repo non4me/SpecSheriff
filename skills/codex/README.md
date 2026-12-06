@@ -199,8 +199,10 @@ A rule keeps its approval. Every term and every RecordType becomes a draft. The 
 approval now covers a node's kind, while an approval that an earlier release recorded does not. The
 wording of a RecordType changes as well, since its fields are rewritten as its `schema`.
 
-The meaning of these terms and RecordTypes has not changed, so the agent may ask the independent reviewer to
-approve them again on your behalf. The agent tells you about each node that the reviewer approves.
+The meaning of these terms and RecordTypes has not changed, but one of their owners must approve them
+again. You run `sheriff approve` yourself, since the hook stops the agent from running it. The independent
+reviewer cannot approve them on your behalf. Each of their approvals was recorded before an approval covered a
+node's kind, so the fingerprint recorded in it matches no wording that the node has ever had.
 
 A commit that approves a RecordType again is refused where no test is bound to that RecordType. The
 section "An approved rule is implemented" of the [guide for Claude Code](../claude-code/README.md)
