@@ -130,7 +130,7 @@ The case of a replacement, "replacement". A node falls under it only where its w
 
 Where you are told that no version of a node has the fingerprint that its last approval records, the node's wording at its last approval is unknown. Such a node does not fall under the case of a replacement. In the case of an owner's decision, judge the node's whole current wording against the decision.
 
-Your answer conforms to the schema you are given. List each node that you were given exactly once, by its sid, with "falls" true where the node falls under the case and false otherwise. For a node that does not fall under the case, give in "reasons" each reason, quoting the words of the node or of the messages that the reason rests on. For a node that falls under the case, "reasons" is empty.`;
+Your answer conforms to the schema you are given. List the nodes that you were given, each exactly once and by its sid, with "falls" true where the node falls under the case and false otherwise. For a node that does not fall under the case, give in "reasons" each reason, quoting the words of the node or of the messages that the reason rests on. For a node that falls under the case, "reasons" is empty.`;
 
 /** The schema of the reviewer's verdict on a request for an approval on an owner's behalf (s-xh3pb9bhmkugvys). */
 export const REQUEST_SCHEMA = JSON.stringify({
