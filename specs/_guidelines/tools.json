@@ -695,6 +695,14 @@
               ],
               "reason": "A reader who knows what has to be done, or the name of a command, finds here the command for the task and the nodes that describe everything the command does.",
               "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-06",
+                    "problem": "`sheriff --help` reported `--help` as an unknown command before it printed the list of the commands. The question was whether `sheriff` should treat `--help` differently from other words, and whether it should stop reporting unknown words.",
+                    "ruling": "The owner decided that `sheriff` should keep doing what this rule states. With no command, it prints the list of the commands. Given a word that is not one of its commands, such as `--help`, it reports that word as unknown and prints the list of the commands.",
+                    "type": "procedural"
+                  }
+                ],
                 "tests": [
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts an unknown command is refused, naming it",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff --version prints the version of the SpecSheriff tools",
