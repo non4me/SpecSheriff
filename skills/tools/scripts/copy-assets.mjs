@@ -181,6 +181,12 @@ const OVERLAYS = [
     to: "",
   },
   {
+    // `sheriff request-approval` reads only Claude Code's transcripts, which contain no message typed in Codex CLI (s-kjb577kk334zqaa).
+    skills: ["spec-review"],
+    from: "`sheriff request-approval` finds such a message only in the transcripts that\n  Claude Code keeps. Use this option only for a decision that the owner made in a Claude Code session.",
+    to: "`sheriff request-approval` cannot find a message that the owner typed in\n  Codex CLI. Never use this option for a decision that the owner made in a Codex CLI session.",
+  },
+  {
     skills: ["spec-review"],
     from: "Claude Code asks the user to confirm the shell command before it runs.",
     to: "The hook that runs before a shell command refuses such a command, and you ask the user to run it.",

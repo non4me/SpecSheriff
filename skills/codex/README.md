@@ -171,8 +171,8 @@ holds `specs/_approvals.jsonl`, the run does the following:
 The run names each file that it changes, for you to commit.
 
 As of 0.8.0, the agent's hooks for Codex include a hook that runs before a shell command. Codex CLI cannot ask you to
-confirm a command, so the hook refuses each command of the agent whose text contains a call to `sheriff approve` that
-approves a node, and you run the command yourself. The hook does not see a call to `sheriff approve` that a script
+confirm a command, so the hook refuses any command that the agent runs if the command's text contains a call to
+`sheriff approve` that approves a node, and you run the command yourself. The hook does not see a call to `sheriff approve` that a script
 makes when the command runs the script. The skill `spec-review` therefore tells the agent to write the call in the
 text of the command itself. A withdrawal, `sheriff approve --withdraw`, is not refused, since anyone may withdraw
 an approval. Ask the agent to set the repository up again, through `spec-init`, so that `sheriff init --agent codex`

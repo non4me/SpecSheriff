@@ -41,7 +41,7 @@ Ask the agent in your own words. For example:
 - "Add a rule: an account is locked for ten minutes after three wrong passwords in a row." The agent drafts the
   rule with the skill `spec-review`. It then asks you to approve the rule, or asks the independent reviewer to
   approve it on your behalf. The section on [`spec-review`](#spec-review--working-on-the-specification-with-its-owners)
-  says in which case the agent asks each of them.
+  says when the agent asks you and when it asks the reviewer.
 - "Implement the rule on locking an account." Once the rule is approved, the agent writes its tests first
   and then the code that makes them pass. It binds both to the rule with the SpecTag `@spec <sid>`.
 
@@ -447,9 +447,11 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
   use it.
 - a copy of its SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
   find them;
-- keys under `specsheriff.` in your global git configuration, which hold the path to the plugin's copy of the SpecSheriff tools and, once you have set
-  them, the reviewer's settings, and which record that you have been asked about those settings and that you have
-  been told which of them differ from their defaults;
+- keys under `specsheriff.` in your global git configuration, which contain:
+  - the path to the plugin's copy of the SpecSheriff tools;
+  - the reviewer's settings, once you have set them;
+  - a record of the fact that you have been asked about the reviewer's settings and told which of them differ from
+    their defaults;
 - `core.hooksPath` in the repository's own git configuration, set to `.githooks` to turn the git hooks on.
 
 ### What it sends
@@ -487,10 +489,10 @@ command in the same way, and gives it only the following:
 `sheriff request-approval` reads the messages listed above in the transcripts that Claude Code keeps of the project's sessions,
 under `projects` in its configuration directory.
 
-Claude Code sends all of this to Anthropic, under your account and at your expense. The environment in which you
-commit may choose another provider of the model, such as Amazon Bedrock or Google Vertex AI, through Claude Code's
-environment variables. Claude Code then sends all of this to that provider instead. The reviewer reads none of your
-settings files, so a provider that you chose only in a settings file is not used for the review. The plugin sends
+Claude Code sends all of this to Anthropic, under your account and at your expense. You may select another provider of
+the model, such as Amazon Bedrock or Google Vertex AI, by setting Claude Code's environment variables in the
+environment in which you commit. Claude Code then sends all of this to that provider instead. The reviewer reads none of your
+settings files, so a provider that you set only in a settings file is not used for the review. The plugin sends
 nothing else, and it has no server of its own.
 
 ### What it fetches
