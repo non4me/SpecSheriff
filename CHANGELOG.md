@@ -2,6 +2,33 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0] - 2026-12-07
+
+Guidelines 1.2.0 · Tools 1.2.0 · Plugin 1.2.0
+
+### Guidelines 1.2.0
+
+Rules of the appendix of the tools changed; they are listed under Tools.
+
+### Tools 1.2.0
+
+Carries Guidelines 1.2.0.
+
+#### Changed
+- The plugin for Claude Code
+
+### Plugin 1.2.0
+
+Carries Tools 1.2.0.
+
+#### Fixed
+- SpecSheriff plugins: two statements in both guides corrected after a check by an outside agent before release 1.2.0
+
+### Other files
+
+- Release guide: Claude Code shows the plugin's options when the plugin is installed in a session
+- Release guide: three phrases about the plugin's options in step 3 are reworded
+
 ## [1.1.0] - 2026-12-07
 
 Guidelines 1.1.0 · Tools 1.1.0 · Plugin 1.1.0
