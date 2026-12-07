@@ -22,7 +22,12 @@ export function plugins(): { dir: string; data: string; env: NodeJS.ProcessEnv }
   const dir = slashed(mkdtempSync(join(tmpdir(), "sheriff-plugins-")));
   // A Codex home of its own, empty, so that no plugin for Codex CLI installed on the machine is found.
   const codex = slashed(mkdtempSync(join(tmpdir(), "sheriff-no-codex-")));
-  return { dir, data: `${dir}/data/specsheriff-specsheriff-marketplace`, env: { ...process.env, CLAUDE_CODE_PLUGIN_CACHE_DIR: dir, CODEX_HOME: codex, GIT_CONFIG_GLOBAL: gitConfig() } };
+  // An empty folder for Claude Code's settings, separate from the user's own, so that the hooks read no option that the user set on this machine.
+  const config = slashed(mkdtempSync(join(tmpdir(), "sheriff-claude-config-")));
+  return {
+    dir, data: `${dir}/data/specsheriff-specsheriff-marketplace`,
+    env: { ...process.env, CLAUDE_CODE_PLUGIN_CACHE_DIR: dir, CLAUDE_CONFIG_DIR: config, CODEX_HOME: codex, GIT_CONFIG_GLOBAL: gitConfig() },
+  };
 }
 
 /** The environment with SPECSHERIFF_GUIDELINES_REPO as the tests have last set it, or without it where they have unset it. */

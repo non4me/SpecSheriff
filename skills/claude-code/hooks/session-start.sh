@@ -22,9 +22,20 @@ if [ -n "$data" ] && [ "$(git config --global --get specsheriff.claudePluginData
 fi
 # The settings of the runner claude that the user set in the plugin's options in Claude Code, in any repository,
 # wherever the user's git configuration lacks one or holds another value.
+# Claude Code passes no value that is outside the option's list, such as the name of a model that the user wrote in
+# Claude Code's settings file. That value is read from pluginConfigs in the file, under the plugin's id, whose
+# marketplace the name of the data directory gives, as specsheriff-<marketplace> (s-zh2vcr3xjumppg5).
+written() {
+  [ -n "$data" ] || return 0
+  base=${data##*/}
+  base=${base##*\\}
+  node -e 'try { const v = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).pluginConfigs?.[process.argv[2]]?.options?.[process.argv[3]]; if (typeof v === "string") process.stdout.write(v) } catch {}' \
+    "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" "specsheriff@${base#specsheriff-}" "$1" 2>/dev/null
+}
 given=0
 for key in claudeModel claudeFallbackModel claudeEffort; do
   eval "value=\${CLAUDE_PLUGIN_OPTION_$(printf %s "$key" | tr '[:lower:]' '[:upper:]'):-}"
+  case $value in '' | '${'*) value=$(written "$key") ;; esac
   case $value in '' | '${'*) continue ;; esac
   given=$((given + 1))
   [ "$(git config --global --get "specsheriff.review.$key")" = "$value" ] || git config --global "specsheriff.review.$key" "$value"

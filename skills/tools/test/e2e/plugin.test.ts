@@ -397,6 +397,24 @@ test("@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code wr
   assert.equal(start.stdout, "");
 });
 
+test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, so that Claude Code passes the hook no value", () => {
+  const m = userMachine({ claudeModel: "opus" });
+  writeFileSync(join(m.env.CLAUDE_CONFIG_DIR!, "settings.json"), JSON.stringify({
+    pluginConfigs: {
+      "specsheriff@specsheriff-marketplace": { options: { claudeModel: "claude-opus-4-1", claudeFallbackModel: "sonnet" } },
+      "specsheriff@another-marketplace": { options: { claudeEffort: "low" } },
+    },
+  }));
+  // Claude Code passes the hook a value that is in the option's list of values, and passes nothing for a value outside that list.
+  m.env.CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL = "haiku";
+  const start = pluginHook("session-start.sh", m, gitRepo(false));
+  assert.equal(start.status, 0, start.stderr);
+  assert.equal(m.setting("claudeModel"), "claude-opus-4-1");
+  assert.equal(m.setting("claudeFallbackModel"), "haiku", "a value that Claude Code passes is the one written");
+  assert.equal(m.setting("claudeEffort"), null, "the options of the plugin from another marketplace are not read");
+  assert.equal(start.stdout, "");
+});
+
 test("@spec s-p29yawkkkgk7kxb the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options", () => {
   const some = userMachine();
   some.env.CLAUDE_PLUGIN_OPTION_CLAUDEMODEL = "opus";
