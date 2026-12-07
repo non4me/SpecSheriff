@@ -8892,8 +8892,9 @@
               "title": "Which runner runs the reviewer",
               "status": "approved",
               "approval": {
-                "fingerprint": "f1a80c9d44af38e3a0e1b9de909ca7293270eb8a66c8060396bfebb473801611",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "5b3ca8cc9d14416427785ddceb876ea11d022a0985c9ffa7693b04febcf4d2ac",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-07T00:50:32Z"
               },
               "text": "`sheriff review` hands everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given (§s-nyh9yk22ba6g77q) to a runner. A runner is an agent's CLI that `sheriff review` starts for each review (§s-avvnasjhsfkgajh). A runner is either `claude` (§s-3wh8uhgn9jr2k74) or `codex` (§s-u2n5hwwqkb6zk4z).\n\n`sheriff review` runs the runner that `review.runner` in `sheriff.config.json` names (§s-zefk589ykh37b8u). The default of `review.runner` is the runner of the SpecSheriff plugin whose tools run `sheriff review`. The build of each SpecSheriff plugin writes the file `agent` into the folder of the plugin's SpecSheriff tools. That file names the plugin's runner:\n- `claude` for the plugin for Claude Code (§s-zh2vcr3xjumppg5);\n- `codex` for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nSpecSheriff tools that have no file `agent` use `claude`.\n\nThe project-wide settings of the reviewer in `sheriff.config.json` are `review.runner` and `review.minutes`. `review.minutes` sets the time limit of a run of the reviewer (§s-wgedv32rdaqca9k).",
               "refs": [
@@ -8979,55 +8980,6 @@
                 }
               ],
               "reason": "A user with one agent has no other agent to run, so the default runner is that of the plugin that the user has installed. A project that wants one runner for everyone names it in `review.runner`.",
-              "list": {
-                "of": "the variables a runner's environment holds, each matched whatever its case, a name ending in `*` standing for every name that begins with what comes before it",
-                "members": [
-                  "PATH",
-                  "PATHEXT",
-                  "SYSTEMROOT",
-                  "SYSTEMDRIVE",
-                  "WINDIR",
-                  "COMSPEC",
-                  "PROGRAMDATA",
-                  "PROGRAMFILES",
-                  "PROGRAMFILES(X86)",
-                  "PROGRAMW6432",
-                  "HOME",
-                  "USERPROFILE",
-                  "HOMEDRIVE",
-                  "HOMEPATH",
-                  "APPDATA",
-                  "LOCALAPPDATA",
-                  "TMP",
-                  "TEMP",
-                  "TMPDIR",
-                  "USER",
-                  "USERNAME",
-                  "LOGNAME",
-                  "LANG",
-                  "LC_*",
-                  "HTTP_PROXY",
-                  "HTTPS_PROXY",
-                  "NO_PROXY",
-                  "NODE_EXTRA_CA_CERTS",
-                  "SSL_CERT_FILE",
-                  "SSL_CERT_DIR",
-                  "CLAUDE_CONFIG_DIR",
-                  "CLAUDE_CODE_OAUTH_TOKEN",
-                  "CLAUDE_CODE_USE_BEDROCK",
-                  "CLAUDE_CODE_USE_VERTEX",
-                  "CLAUDE_CODE_GIT_BASH_PATH",
-                  "ANTHROPIC_*",
-                  "AWS_*",
-                  "CLOUD_ML_REGION",
-                  "GOOGLE_APPLICATION_CREDENTIALS",
-                  "OPENAI_*"
-                ],
-                "valueList": {
-                  "file": "skills/tools/src/review.ts",
-                  "symbol": "ALLOWED"
-                }
-              },
               "meta": {
                 "todos": [
                   {
@@ -9111,8 +9063,9 @@
               "title": "How a runner is started",
               "status": "approved",
               "approval": {
-                "fingerprint": "ee19fadcbbfcb17256bc73feb6960d4d0072c47e9ed34993a77ea1bb2187d5a4",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "2ca89031d6ba67306b8d6116166950aba113f18f70c0c51ac32f7d15425c1333",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-07T00:50:32Z"
               },
               "text": "`sheriff review` starts a runner (§s-xr5xxa9cxf2mq5u) separately from the session that made the change, so that the runner is given nothing from that session (§s-nyh9yk22ba6g77q). It starts the runner:\n- with only the credentials from what its CLI keeps for the user;\n- with a system prompt that `sheriff review` writes for it;\n- in an empty working directory;\n- with its tools turned off, as far as its command-line options allow;\n- as a program, never through a shell.\n\nA CLI that npm installs on Windows as a command script is started directly as the program that the script starts, with the arguments that the script gives it.\n\nThe runner's environment holds only the variables that the list of this node allows and, for the runner `codex`, the variable that names its own Codex home (§s-u2n5hwwqkb6zk4z). The variables of the list hold:\n- the search path for programs, the folders of the operating system and of the user, and the user's name;\n- the locale;\n- a proxy, the hosts to reach without it, and the certificates to trust;\n- where the runner's CLI keeps its credentials, the credentials themselves, and the provider serving the model.",
               "refs": [
@@ -9180,12 +9133,21 @@
                   "SSL_CERT_DIR",
                   "CLAUDE_CONFIG_DIR",
                   "CLAUDE_CODE_OAUTH_TOKEN",
-                  "CLAUDE_CODE_USE_BEDROCK",
-                  "CLAUDE_CODE_USE_VERTEX",
+                  "CLAUDE_CODE_USE_*",
+                  "CLAUDE_CODE_SKIP_BEDROCK_AUTH",
+                  "CLAUDE_CODE_SKIP_VERTEX_AUTH",
+                  "CLAUDE_CODE_SKIP_FOUNDRY_AUTH",
+                  "CLAUDE_CODE_SKIP_MANTLE_AUTH",
+                  "CLAUDE_CODE_SKIP_ANTHROPIC_AWS_AUTH",
+                  "CLAUDE_CODE_SKIP_ANTHROPIC_GOOGLE_CLOUD_AUTH",
+                  "CLAUDE_CODE_CLIENT_CERT",
+                  "CLAUDE_CODE_CLIENT_KEY",
+                  "CLAUDE_CODE_CLIENT_KEY_PASSPHRASE",
                   "CLAUDE_CODE_GIT_BASH_PATH",
                   "ANTHROPIC_*",
                   "AWS_*",
                   "CLOUD_ML_REGION",
+                  "VERTEX_REGION_*",
                   "GOOGLE_APPLICATION_CREDENTIALS",
                   "OPENAI_*"
                 ]

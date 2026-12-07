@@ -877,6 +877,10 @@ test("@spec s-avvnasjhsfkgajh passes a runner only the environment variables tha
   const env = runnerEnv({ PATH: "/bin", HOME: "/home/u", LANG: "C.UTF-8", HTTPS_PROXY: "http://p", ANTHROPIC_API_KEY: "k", CLAUDE_CONFIG_DIR: "/c",
     CLAUDECODE: "1", CLAUDE_EFFORT: "low", CLAUDE_CODE_SESSION_ID: "s", GIT_DIR: "/r/.git", GIT_WORK_TREE: "/tmp/x", OPENAI_API_KEY: "o", SECRET_TOKEN: "x" });
   assert.deepEqual(Object.keys(env).sort(), ["ANTHROPIC_API_KEY", "CLAUDE_CONFIG_DIR", "HOME", "HTTPS_PROXY", "LANG", "OPENAI_API_KEY", "PATH"]);
+  // The variables by which Claude Code chooses and reaches each provider of the model reach the runner too.
+  const provider = { CLAUDE_CODE_USE_FOUNDRY: "1", CLAUDE_CODE_USE_ANTHROPIC_AWS: "1", CLAUDE_CODE_SKIP_BEDROCK_AUTH: "1", CLAUDE_CODE_SKIP_FOUNDRY_AUTH: "1",
+    VERTEX_REGION_CLAUDE_5_5_OPUS: "europe-west1", CLAUDE_CODE_CLIENT_CERT: "/c.pem", CLAUDE_CODE_CLIENT_KEY: "/k.pem", CLAUDE_CODE_CLIENT_KEY_PASSPHRASE: "p" };
+  assert.deepEqual(Object.keys(runnerEnv({ ...provider, CLAUDE_CODE_ENTRYPOINT: "cli" })).sort(), Object.keys(provider).sort());
 });
 
 test("@spec s-avvnasjhsfkgajh starts the program that an npm command script starts, with the arguments that the script passes, rather than starting the script through a shell", () => {
