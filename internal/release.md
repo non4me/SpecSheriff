@@ -1,4 +1,4 @@
-# Releasing SpecSheriff, and running its plugin from this repository
+# How SpecSheriff is released, and which plugin this repository runs
 
 What only this repository does: it is where the SpecSheriff guidelines are written and the plugin for
 Claude Code is built, so it builds the plugin from its working tree and releases it. Nothing here is a
@@ -29,40 +29,31 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   Claude Code and for Codex CLI, each listing its plugin by its relative path.
 - `skills/pytest-specsheriff/` — the plugin for pytest, installed by pip from the branch `release`.
 
-## This repository runs its own working tree
+## This repository runs the released plugin
 
-`.claude/settings.json` holds what `sheriff init` writes, as in any project: the marketplace read
-from the branch `release`. To run the working tree instead, a machine declares the marketplace in
-`.claude/settings.local.json`, which git does not keep and which Claude Code reads first:
+`.claude/settings.json` holds what `sheriff init` writes, as in any project: the declaration of the
+marketplace that Claude Code reads from the branch `release`. So the agent's hooks and the git hooks
+check this repository with the tools of the latest release. A change to `skills/tools/src/` is checked
+by `npm test` and by the check before a release. The change reaches those hooks with the release that
+contains it. For a check made by hand, `npx sheriff` runs the latest build of the working tree.
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "specsheriff-marketplace": { "source": { "source": "directory", "path": "D:/SpecSheriff" } }
-  }
-}
-```
+On every machine, Claude Code reads the marketplace `specsheriff-marketplace` from the branch
+`release`, and no working tree is declared as the marketplace's source. Claude Code keeps only one marketplace of any given
+name per user, and the git hooks of every repository on a machine run the copy of the tools in the
+plugin's data directory. The unreleased tools of a working tree declared as the source would therefore
+run in every project on the machine.
 
-with the path of the clone. Claude Code then loads the plugin in place: the skills and the agent's
-hooks are read from the working tree at every session start, and the agent's hooks run the last build.
-When a session starts, the plugin copies that build into its data directory, where the git hooks run
-it, because every build writes a new `release`. So a change to `skills/tools/src/` reaches the
-agent's hooks once `npm run build -w specsheriff-tools` has run, and the git hooks at the next session
-start, or at once by running the session start by hand:
+A release that changes how nodes are stored needs a plan, made before work on the release starts, for
+how the hooks of this repository will check the work. The previous release's `sheriff reindex`, which the
+agent's hooks run after every edit, rewrites a specification whose format it does not know. When the
+tools of release 0.7.0 were run on this repository's specification as it stood at release 0.8.0, they changed
+the status of 358 approved nodes to draft, because they could not read the approvals that release 0.8.0
+stores in the nodes.
 
-```sh
-CLAUDE_PLUGIN_ROOT="$PWD/skills/claude-code" \
-CLAUDE_PLUGIN_DATA="$HOME/.claude/plugins/data/specsheriff-specsheriff-marketplace" \
-CLAUDE_PROJECT_DIR="$PWD" sh skills/claude-code/hooks/session-start.sh
-```
-
-The SpecSheriff tools treat the clone as the repository where the SpecSheriff guidelines are written only while the
+The SpecSheriff tools treat a clone of this repository as the repository where the SpecSheriff guidelines are written only while the
 environment variable `SPECSHERIFF_GUIDELINES_REPO` is set to the path of the clone's root (§s-zefk589ykh37b8u). Otherwise,
-the checks of the SpecSheriff tools refuse the guidelines and their schema as copies of the files that the plugin delivers.
-On this machine, the variable is set in the Windows user environment variables and in `.claude/settings.local.json`.
-
-Claude Code keeps one marketplace of a name for each user, so on that machine every project reads
-this working tree.
+`sheriff validate` treats the guidelines and their schema as copies of the files that the plugin delivers, and rejects each of those files.
+On this machine, the variable is set among the user's Windows environment variables and in `.claude/settings.local.json`.
 
 Codex CLI installs a plugin from a marketplace on disk as it would from GitHub, copying it into its
 cache, so the working tree is tried in Codex after a build by a Codex home of its own holding a copy
