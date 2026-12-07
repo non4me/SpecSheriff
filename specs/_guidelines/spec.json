@@ -2642,6 +2642,10 @@
                 {
                   "type": "implements",
                   "from": "s-napfbkb4dv28vg7"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-ja2ktbsdvk7svbx"
                 }
               ],
               "reason": "Because they come in full with the plugin, the SpecSheriff guidelines and their extensions read the same in every project on the same release. For the same reason, they stand approved there as they were approved where they are written. A copy changed in one project would be a second version that none of their authors reads.",
@@ -3218,6 +3222,10 @@
                 {
                   "type": "cites",
                   "from": "s-pvzms7d8kxb8dk2"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ja2ktbsdvk7svbx"
                 }
               ],
               "reason": "A structure stated in prose can be broken without anyone noticing. Stated as a schema that every file is checked against, it cannot. Naming the property tells the file's author what to correct.",
@@ -5005,6 +5013,10 @@
                 {
                   "type": "cites",
                   "from": "s-tq39ewyqr8u2wnt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ja2ktbsdvk7svbx"
                 }
               ],
               "reason": "A table shows at a glance what many requirements share and where they differ. A requirement that is a node in a cell can be approved, cited and bound to code on its own.",
@@ -5595,6 +5607,10 @@
                 {
                   "type": "cites",
                   "from": "s-t383grkn3q68dpf"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ja2ktbsdvk7svbx"
                 }
               ],
               "reason": "A node's lists show the code that implements the node, and the tests written for it, to a reader who has the node open. Built from the SpecTags, they cannot fall out of step with the code the way a list kept by hand does.",

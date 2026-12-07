@@ -76,3 +76,19 @@ export function codexHook(event: string, codex: ReturnType<typeof codexHome>, cw
   if (ours.length !== 1) throw new Error(`${event}: ${ours.length} hooks of SpecSheriff`);
   return spawnSync("sh", ["-c", ours[0]], { cwd, input, encoding: "utf8", env: codex.env });
 }
+
+/** Lists each node in the parsed data of a file of the specification, including a node in a cell of a TableRule, and records whether the node is in such a cell. */
+export function nodesIn(data: unknown, inCell = false): Array<{ node: Record<string, unknown>; inCell: boolean }> {
+  if (Array.isArray(data)) return data.flatMap((value) => nodesIn(value, inCell));
+  if (!data || typeof data !== "object") return [];
+  const object = data as Record<string, unknown>;
+  const own = typeof object.sid === "string" ? [{ node: object, inCell }] : [];
+  return [...own, ...Object.entries(object).flatMap(([key, value]) => nodesIn(value, inCell || key === "cells"))];
+}
+
+/** Returns the text of a file of the specification as it is kept in a SpecSheriff plugin: each node without its `meta`, in the format of the files under specs/. */
+export function withoutMeta(text: string): string {
+  const data = JSON.parse(text);
+  for (const { node } of nodesIn(data)) delete node.meta;
+  return JSON.stringify(data, null, 2) + "\n";
+}

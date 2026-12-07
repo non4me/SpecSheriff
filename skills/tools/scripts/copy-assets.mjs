@@ -13,10 +13,23 @@ import { buildSync } from "esbuild";
 const require = createRequire(import.meta.url);
 const guidelines = new URL("../guidelines/", import.meta.url);
 mkdirSync(guidelines, { recursive: true });
-for (const name of ["spec.json", "tools.json"]) cpSync(new URL(`../../../specs/_guidelines/${name}`, import.meta.url), new URL(name, guidelines));
+// Each node of these files of the specification, including a node in a cell of a TableRule, is copied without its `meta` (s-ja2ktbsdvk7svbx).
+function withoutMeta(value) {
+  if (Array.isArray(value)) value.forEach(withoutMeta);
+  else if (value && typeof value === "object") {
+    if (typeof value.sid === "string") delete value.meta;
+    Object.values(value).forEach(withoutMeta);
+  }
+  return value;
+}
+const copyNodes = (from, to) => writeFileSync(to, JSON.stringify(withoutMeta(JSON.parse(readFileSync(from, "utf8"))), null, 2) + "\n");
+for (const name of ["spec.json", "tools.json"]) copyNodes(new URL(`../../../specs/_guidelines/${name}`, import.meta.url), new URL(name, guidelines));
 // The extensions of the guidelines, each in a file of its own under extensions/.
 rmSync(new URL("extensions/", guidelines), { recursive: true, force: true });
-cpSync(new URL("../../../specs/_guidelines/extensions/", import.meta.url), new URL("extensions/", guidelines), { recursive: true });
+mkdirSync(new URL("extensions/", guidelines));
+for (const name of readdirSync(new URL("../../../specs/_guidelines/extensions/", import.meta.url))) {
+  copyNodes(new URL(`../../../specs/_guidelines/extensions/${name}`, import.meta.url), new URL(`extensions/${name}`, guidelines));
+}
 // The schema's own files only, so that this repository's extension of it, were it to keep one, reaches no project.
 mkdirSync(new URL("_schema/", guidelines), { recursive: true });
 for (const name of ["node.schema.json", "section-file.schema.json", "archive-file.schema.json", "extension.schema.json", "config.schema.json"]) {

@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
-import { CODEX_PLUGIN, codexHome, codexHook, PLUGIN } from "../plugin.ts";
+import { CODEX_PLUGIN, codexHome, codexHook, PLUGIN, withoutMeta } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -38,9 +38,9 @@ test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the S
   // The scripts the agent's hooks for Codex call, each as the plugin for Claude Code holds it.
   assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "changed.mjs", "guard.sh", "session-start.sh"]);
   for (const script of readdirSync(`${CODEX_PLUGIN}/hooks`)) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
-  for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/${name}`), read(join(REPO, "specs", "_guidelines", name)), name);
+  for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", name))), name);
   for (const name of readdirSync(join(REPO, "specs", "_guidelines", "extensions"))) {
-    assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/extensions/${name}`), read(join(REPO, "specs", "_guidelines", "extensions", name)), name);
+    assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/extensions/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", "extensions", name))), name);
   }
   const schemaFiles = readdirSync(join(REPO, "specs", "_schema"), { recursive: true, encoding: "utf8" }).filter((n) => statSync(join(REPO, "specs", "_schema", n)).isFile());
   for (const name of schemaFiles) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/_schema/${name}`), read(join(REPO, "specs", "_schema", name)), name);

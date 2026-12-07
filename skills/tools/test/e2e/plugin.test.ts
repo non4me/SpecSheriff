@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
-import { codexCache, codexHome, current, PLUGIN, pluginHook, plugins } from "../plugin.ts";
+import { CODEX_PLUGIN, codexCache, codexHome, current, nodesIn, PLUGIN, pluginHook, plugins, withoutMeta } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -21,14 +21,31 @@ function gitRepo(config: boolean): string {
 
 test("@spec s-zh2vcr3xjumppg5 the plugin carries the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, and the SpecSheriff tools", () => {
   assert.equal(json(`${PLUGIN}/.claude-plugin/plugin.json`).name, "specsheriff");
-  for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${PLUGIN}/tools/guidelines/${name}`), read(join(REPO, "specs", "_guidelines", name)), name);
+  for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${PLUGIN}/tools/guidelines/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", name))), name);
   for (const name of readdirSync(join(REPO, "specs", "_guidelines", "extensions"))) {
-    assert.equal(read(`${PLUGIN}/tools/guidelines/extensions/${name}`), read(join(REPO, "specs", "_guidelines", "extensions", name)), name);
+    assert.equal(read(`${PLUGIN}/tools/guidelines/extensions/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", "extensions", name))), name);
   }
   const schemaFiles = readdirSync(join(REPO, "specs", "_schema"), { recursive: true, encoding: "utf8" }).filter((n) => statSync(join(REPO, "specs", "_schema", n)).isFile());
   for (const name of schemaFiles) assert.equal(read(`${PLUGIN}/tools/guidelines/_schema/${name}`), read(join(REPO, "specs", "_schema", name)), name);
   const version = spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, "--version"], { encoding: "utf8" });
   assert.equal(version.stdout.trim(), json(join(REPO, "skills", "tools", "package.json")).version, version.stderr);
+});
+
+test("@spec s-ja2ktbsdvk7svbx in each plugin, each node of the specification, including a node in a cell of a TableRule, has no `meta` and otherwise holds every property that it holds in this repository's specs/", () => {
+  const names = ["spec.json", "tools.json", ...readdirSync(join(REPO, "specs", "_guidelines", "extensions")).map((name) => `extensions/${name}`)];
+  const kept = names.flatMap((name) => nodesIn(json(join(REPO, "specs", "_guidelines", name))));
+  // Under specs/, nodes keep their `meta`, including nodes in the cells of a TableRule, so the loop below has `meta` properties to remove from the expected data.
+  assert.ok(kept.some(({ node, inCell }) => node.meta && !inCell));
+  assert.ok(kept.some(({ node, inCell }) => node.meta && inCell));
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    for (const name of names) {
+      const text = read(`${plugin}/tools/guidelines/${name}`);
+      assert.ok(nodesIn(JSON.parse(text)).every(({ node }) => !("meta" in node)), `${plugin} ${name}`);
+      const expected = JSON.parse(read(join(REPO, "specs", "_guidelines", name)));
+      for (const { node } of nodesIn(expected)) delete node.meta;
+      assert.equal(text, JSON.stringify(expected, null, 2) + "\n", `${plugin} ${name}`);
+    }
+  }
 });
 
 test("@spec s-zh2vcr3xjumppg5 the plugin declares the agent's hooks and the one run when a session starts", () => {

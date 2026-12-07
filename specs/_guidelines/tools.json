@@ -11541,6 +11541,47 @@
               "skills/tools/test/unit/types.test.ts::@spec s-4npdup7mjkva69y names each TypedDict of its own after the RecordType that holds it and each step down to it, and writes it once, after every type of that RecordType"
             ]
           }
+        },
+        {
+          "location": "_guidelines/tools/45",
+          "sid": "s-ja2ktbsdvk7svbx",
+          "kind": "TextRule",
+          "title": "The nodes in the files of a SpecSheriff plugin",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "88469957436c713976739129af2a0f05b3d309cd31715ef9e5d926776e912a02",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-07T02:32:57Z"
+          },
+          "text": "In a SpecSheriff plugin, each node of the specification in a JSON file holds every property that it holds in the repository where the SpecSheriff guidelines are written, except its `meta` (§s-eferktypcj7njt5). The same holds for each node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6).",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-bsya3febm6u64ab"
+            },
+            {
+              "type": "cites",
+              "to": "s-eferktypcj7njt5"
+            },
+            {
+              "type": "cites",
+              "to": "s-5fewsp22mmdz7y6"
+            },
+            {
+              "type": "cites",
+              "to": "s-rwqzepmrt77rv35"
+            }
+          ],
+          "reason": "A node's `meta`, such as its lists of the code and the tests bound to it (§s-rwqzepmrt77rv35), is of use only in the repository where the SpecSheriff guidelines are written. In a project, it would only take up space in the context window of an agent that reads the node.",
+          "examples": [
+            "In a project, `sheriff show` prints a node of the appendix of the tools without its `meta`, because the node has no `meta` in the plugin's `tools.json`."
+          ],
+          "meta": {
+            "tests": [
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-ja2ktbsdvk7svbx in each plugin, each node of the specification, including a node in a cell of a TableRule, has no `meta` and otherwise holds every property that it holds in this repository's specs/"
+            ]
+          }
         }
       ]
     }
