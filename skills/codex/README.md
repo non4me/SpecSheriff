@@ -24,9 +24,9 @@ codex plugin marketplace add non4me/SpecSheriff@release
 codex plugin add specsheriff@specsheriff-marketplace
 ```
 
-The `release` branch holds only releases, so a machine never reads the work in progress on `main`.
-Codex installs a plugin for the user who adds it, never one that a project declares, so each person
-working on a project installs it on their machine.
+The `release` branch holds only releases, so a plugin installed from it never contains work in progress on `main`.
+`sheriff init` declares no plugin in a project's configuration for Codex, so each person working on a project
+installs the plugin on their machine.
 
 ## Setting a project up: the skill `spec-init`
 
@@ -56,10 +56,13 @@ earlier release of SpecSheriff wrote, and names each one. It leaves unchanged an
 from what it would write, and names that file. Commit what `sheriff init` wrote, or ask the agent to do so. Codex's sandbox prevents any write to `.codex/` or to git's index, so the agent asks you
 to allow `sheriff init`, and any commit that the agent makes, to run outside the sandbox.
 
-**The agent's hooks.** One runs when a session starts, one before an edit made with `apply_patch`,
-one after such an edit or a shell command, and one before a shell command. Each hook only looks for this plugin in
-Codex's cache and calls its script, so Codex asks you once to trust the project and each hook, and again only when a
-release changes that lookup or adds a hook, as release 0.8.0 does. Where the plugin is not installed, the hooks do nothing.
+**The agent's hooks.** One runs when a session starts, one before an edit made with `apply_patch`, one after such an
+edit or a shell command, and one before a shell command. Each hook does nothing but look for this plugin in Codex's
+cache and call the plugin's script. Codex asks you once to trust the project. Codex runs a hook only after you have
+trusted that hook in `/hooks`, and skips it until then; at startup, Codex prints a warning that tells you to open
+`/hooks`. You trust each hook once. You need to trust a hook again only if a later release's `sheriff init` has changed
+it in `.codex/hooks.json`. A hook that `sheriff init` adds must be trusted too, as was the hook that release 0.8.0 added
+to run before a shell command. Where the plugin is not installed, the hooks do nothing.
 
 **For everyone else.** A teammate who clones the repository installs the plugin, opens Codex in it
 and trusts the project and its hooks. The first session turns the git hooks on.

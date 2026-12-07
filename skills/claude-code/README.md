@@ -21,10 +21,13 @@ claude plugin marketplace add non4me/SpecSheriff#release
 claude plugin install specsheriff@specsheriff-marketplace
 ```
 
-The `release` branch holds only releases, so a machine never reads the work in progress on `main`.
-In a session, `/plugin` installs the plugin in the same way. When the plugin is installed from a private fork or
-mirror, git must already be able to read the repository with a credential that git itself stores. The background
-updates read the repository with that credential too, and not with a token set in an environment variable.
+The `release` branch holds only releases, so a plugin installed from it never contains work in progress on `main`. In a
+session, `/plugin` installs the plugin in the same way. When the plugin is installed from a private fork or mirror, git
+must already be able to read the repository without asking you for anything: over SSH, with a key that `ssh-agent` holds
+and with the repository's host already listed in `known_hosts`, or over HTTPS with a credential that git's credential
+helper already stores. Background updates read the repository with the same key or credential. A token supplied in an
+environment variable is used only where a credential helper reads it. The `gh` CLI's credential helper, for example,
+reads `GH_TOKEN`.
 
 Claude Code identifies a plugin by its name and the marketplace it was installed from. If you installed SpecSheriff
 from a marketplace other than `specsheriff-marketplace`, `claude plugin list` shows the id that Claude Code gives it. Use that id in place of
@@ -84,13 +87,9 @@ wrote, and names each one. It leaves unchanged any other file that differs from 
 names that file. Commit what `sheriff init` wrote, or ask the agent to do so. When a session starts, the
 plugin names each git hook an earlier release wrote, so that you know to run `spec-init` again.
 
-**For everyone else.** A teammate who clones the repository and opens Claude Code in it has the
-marketplace added once they trust the folder. Claude Code does not install the plugin by itself, so each
-teammate installs it in each clone with this command:
-
-```
-claude plugin install specsheriff@specsheriff-marketplace --scope project
-```
+**For everyone else.** When a teammate who clones the repository opens Claude Code in it and trusts the
+folder, Claude Code adds the marketplace. Claude Code does not install the plugin automatically, so each
+teammate installs it once on their machine, with the commands in "Installing it" above.
 
 The first session after the plugin is installed copies the SpecSheriff tools to where the git hooks find
 them and turns the hooks on. A git hook that finds no SpecSheriff
