@@ -18,9 +18,10 @@ the path to this repository's root (§s-zefk589ykh37b8u). Because the tools trea
 SpecSheriff guidelines are approved by the
 owners named in `specs/_guidelines/project.json`. Each node's approval is recorded in the node itself (§s-v4qus7raqnwzneb). `.githooks/` and `.claude/settings.json`
 contain what `sheriff init` writes, as in any project, and a test fails if they differ from it. `internal/release.md`
-describes how a release is made and which release of the plugin this repository runs: the latest, like any project. A change
-to `skills/tools/src/` is checked by `npm test`, and again by the checks run before a release is published. The change
-reaches this repository's agent hooks and git hooks only once the release that contains it is published. Never report that a check has run when it has not.
+describes how a release is made and which release of the plugin this repository runs: the latest, as in any other project. A
+change to `skills/tools/src/` is checked by `npm test`, and again by the checks that are run before a release is published.
+The change reaches the agent's hooks and the git hooks in this repository only after the release that contains it has been
+published. Never report that a check has run when it has not.
 
 The principles the method rests on, as the owner states them, are below. Weigh every decision and
 proposal against them first; one that contradicts a principle is raised with the owner, never carried
