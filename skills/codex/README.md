@@ -51,10 +51,11 @@ specification immediately. It does so only where all of the following are true:
 To withdraw the choice, run `sheriff settings extension views off`, or ask the agent to do so. Withdrawing it adds an
 entry for the Views extension to `sheriff.config.json`, so the choice stays withdrawn when `sheriff init` runs again.
 
-`sheriff init --agent codex` replaces each git hook and each entry of `.codex/hooks.json` that an
-earlier release of SpecSheriff wrote, and names each one. It leaves unchanged any other file that differs
-from what it would write, and names that file. Commit what `sheriff init` wrote, or ask the agent to do so. Codex's sandbox prevents any write to `.codex/` or to git's index, so the agent asks you
-to allow `sheriff init`, and any commit that the agent makes, to run outside the sandbox.
+`sheriff init --agent codex` replaces each git hook and each entry in `.codex/hooks.json` that an
+earlier release of SpecSheriff wrote, and names each one. It leaves unchanged, and names, any other git hook
+or entry in `.codex/hooks.json` that differs from what it would write. It also leaves unchanged, and names, a
+`.codex/hooks.json` that is not valid JSON. Commit what `sheriff init` wrote, or ask the agent to do so. Codex's sandbox prevents any write to `.codex/` or to git's index, so the agent asks your
+permission to work outside the sandbox when it runs `sheriff init` and when it makes a commit.
 
 **The agent's hooks.** One runs when a session starts, one before an edit made with `apply_patch`, one after such an
 edit or a shell command, and one before a shell command. Each hook does nothing but look for this plugin in Codex's
@@ -154,11 +155,11 @@ It also does so when it runs again in a project that was set up with an earlier 
 extension in your project if you run `spec-init` again after upgrading to 1.0.0. Once `sheriff init` has chosen the extension,
 `sheriff settings extension views off` withdraws the choice.
 
-As of 0.9.0, the `approval` of a node also holds the key `updatedAt`: the time at which `sheriff approve` last changed
-the approval. That is the time of the withdrawal if the approval was withdrawn, and the time of the approval otherwise. An approval
-that an earlier release recorded holds no time until it is next changed. Everyone who commits to the repository needs
-release 0.9.0 or later of the plugin before the first approval that this release records reaches them, since the tools of earlier
-releases refuse an `approval` that holds `updatedAt`.
+As of 0.9.0, the `approval` of a node also contains the key `updatedAt`: the time at which the approval was last changed, by
+`sheriff approve` or, as of 1.1.0, by `sheriff request-approval`. That is the time of the withdrawal if the approval was withdrawn, and the time of the approval otherwise. An approval
+that an earlier release recorded has no `updatedAt` until it is next changed. Everyone who commits to the repository needs
+release 0.9.0 or later of the plugin before the first approval that such a release records reaches them, since the tools of earlier
+releases refuse an `approval` that contains `updatedAt`.
 
 As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
 longer in `specs/_approvals.jsonl`. Everyone who commits to the repository needs release 0.8.0 of the plugin before

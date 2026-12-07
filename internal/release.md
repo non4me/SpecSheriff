@@ -10,8 +10,8 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   the git hooks' scripts in `hooks/`, the template of the hook `sheriff init` writes in `assets/`, and
   in `assets/earlier/` each text an earlier release of `sheriff init` wrote, which it replaces and
   `sheriff remove` takes out. A release that changes the git hook or an agent's hooks or declarations
-  adds the text it replaces there first, as `<kind>-<the release that first wrote it>`: `githook-…`,
-  `claude-<key>-…` for a declaration, `codex-<event>-…` for an entry of `.codex/hooks.json`.
+  first adds the text that it replaces to that folder, under the name `<kind>-<the release that first wrote it>`: `githook-…`,
+  `claude-<key>-…` for a declaration, `codex-<event>-…` for an entry in `.codex/hooks.json`.
   `npm run build -w specsheriff-tools` compiles them into `dist/`, copies the SpecSheriff guidelines and
   their schema into `guidelines/`, compresses the grammars with Brotli into `grammars/`, then lays all of it out in each
   plugin as `tools/`. In `tools/`, `dist/` contains the tools bundled by esbuild with the packages they need at runtime, and

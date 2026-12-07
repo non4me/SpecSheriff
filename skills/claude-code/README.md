@@ -83,9 +83,9 @@ To withdraw the choice, run `sheriff settings extension views off`, or ask the a
 entry for the Views extension to `sheriff.config.json`, so the choice stays withdrawn when `sheriff init` runs again.
 
 `sheriff init` replaces each git hook and each declaration that an earlier release of SpecSheriff
-wrote, and names each one. It leaves unchanged any other file that differs from what it would write, and
-names that file. Commit what `sheriff init` wrote, or ask the agent to do so. When a session starts, the
-plugin names each git hook an earlier release wrote, so that you know to run `spec-init` again.
+wrote, and names each one. It leaves unchanged, and names, any other git hook or
+declaration that differs from what it would write. It also leaves unchanged, and names, a `.claude/settings.json` that is not valid JSON. Commit what `sheriff init` wrote, or ask the agent to do so. When a session starts, the
+plugin names each git hook that an earlier release wrote, so that you know to run `spec-init` again.
 
 **For everyone else.** When a teammate who clones the repository opens Claude Code in it and trusts the
 folder, Claude Code adds the marketplace. Claude Code does not install the plugin automatically, so each
@@ -342,11 +342,11 @@ It also does so when it runs again in a project that was set up with an earlier 
 extension in your project if you run `spec-init` again after upgrading to 1.0.0. Once `sheriff init` has chosen the extension,
 `sheriff settings extension views off` withdraws the choice.
 
-As of 0.9.0, the `approval` of a node also holds the key `updatedAt`: the time at which `sheriff approve` last changed
-the approval. That is the time of the withdrawal if the approval was withdrawn, and the time of the approval otherwise. An approval
-that an earlier release recorded holds no time until it is next changed. Everyone who commits to the repository needs
-release 0.9.0 or later of the plugin before the first approval that this release records reaches them, since the tools of earlier
-releases refuse an `approval` that holds `updatedAt`.
+As of 0.9.0, the `approval` of a node also contains the key `updatedAt`: the time at which the approval was last changed, by
+`sheriff approve` or, as of 1.1.0, by `sheriff request-approval`. That is the time of the withdrawal if the approval was withdrawn, and the time of the approval otherwise. An approval
+that an earlier release recorded has no `updatedAt` until it is next changed. Everyone who commits to the repository needs
+release 0.9.0 or later of the plugin before the first approval that such a release records reaches them, since the tools of earlier
+releases refuse an `approval` that contains `updatedAt`.
 
 As of 0.8.0, each approval is kept in the node that it approves, in the node's `approval` field, and no
 longer in `specs/_approvals.jsonl`. Everyone who commits to the repository needs release 0.8.0 of the plugin before
