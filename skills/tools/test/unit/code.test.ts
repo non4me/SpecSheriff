@@ -66,6 +66,13 @@ test("@spec s-jgejd5rpd9d43pd reads a TypeScript test its framework is told to s
   assert.deepEqual(file!.tests.map((t) => [t.name.slice(`@spec ${A} `.length), t.skipped]), [["runs", false], ["skipped", true], ["to do", true], ["skipped by option", true], ["not skipped", false]]);
 });
 
+test("@spec s-jgejd5rpd9d43pd reads a TypeScript or JavaScript test marked with test.fails or test.failing, which its framework expects to fail, as skipped", async () => {
+  for (const path of ["test/a.test.ts", "test/a.test.js", "test/a.test.tsx"]) {
+    const file = await readCode(path, `test("@spec ${A} runs", () => {});\ntest.fails("@spec ${A} fails", () => {});\nit.failing("@spec ${A} failing", () => {});\n`);
+    assert.deepEqual(file!.tests.map((t) => [t.name.slice(`@spec ${A} `.length), t.skipped]), [["runs", false], ["fails", true], ["failing", true]], path);
+  }
+});
+
 test("@spec s-jgejd5rpd9d43pd reads a Python test marked to be skipped or expected to fail as skipped", async () => {
   const file = await readCode("tests/test_a.py", `import pytest\n\n@pytest.mark.spec("@spec ${A}")\ndef test_runs():\n    pass\n\n@pytest.mark.skip(reason="later")\n@pytest.mark.spec("@spec ${A}")\ndef test_skipped():\n    pass\n\n@pytest.mark.xfail\n@pytest.mark.spec("@spec ${A}")\ndef test_failing():\n    pass\n`);
   assert.deepEqual(file!.tests.map((t) => [t.name, t.skipped]), [["test_runs", false], ["test_skipped", true], ["test_failing", true]]);

@@ -7434,6 +7434,7 @@
                       "skills/tools/test/unit/binding.test.ts::@spec s-jgejd5rpd9d43pd refuses a rule that loses the implements link through which code and a test were bound to it, and one whose exemption ends",
                       "skills/tools/test/unit/binding.test.ts::@spec s-jgejd5rpd9d43pd refuses, while the specification is approved, a rule whose approval the commit adds and that lacks code, a test that runs, or both, and checks nothing while it is a draft",
                       "skills/tools/test/unit/code.test.ts::@spec s-jgejd5rpd9d43pd reads a Python test marked to be skipped or expected to fail as skipped",
+                      "skills/tools/test/unit/code.test.ts::@spec s-jgejd5rpd9d43pd reads a TypeScript or JavaScript test marked with test.fails or test.failing, which its framework expects to fail, as skipped",
                       "skills/tools/test/unit/code.test.ts::@spec s-jgejd5rpd9d43pd reads a TypeScript test its framework is told to skip, by its call or by its options, as skipped"
                     ]
                   }
