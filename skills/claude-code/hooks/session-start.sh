@@ -23,14 +23,23 @@ fi
 # The settings of the runner claude that the user set in the plugin's options in Claude Code, in any repository,
 # wherever the user's git configuration lacks one or holds another value.
 # Claude Code passes no value that is outside the option's list, such as the name of a model that the user wrote in
-# Claude Code's settings file. That value is read from pluginConfigs in the file, under the plugin's id, whose
-# marketplace the name of the data directory gives, as specsheriff-<marketplace> (s-zh2vcr3xjumppg5).
+# Claude Code's settings file. That value is read from pluginConfigs in the file, under the plugin's id (s-zh2vcr3xjumppg5).
+# The name of the data directory gives the id's marketplace, as specsheriff-<marketplace>, with each character other
+# than a letter, a digit, _ or - replaced by -. So an id that names the marketplace exactly is taken first, and
+# otherwise an id whose marketplace reads the same once those characters are replaced.
 written() {
   [ -n "$data" ] || return 0
   base=${data##*/}
   base=${base##*\\}
-  node -e 'try { const v = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).pluginConfigs?.[process.argv[2]]?.options?.[process.argv[3]]; if (typeof v === "string") process.stdout.write(v) } catch {}' \
-    "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" "specsheriff@${base#specsheriff-}" "$1" 2>/dev/null
+  node -e '
+    const [file, market, key] = process.argv.slice(1);
+    try {
+      const configs = JSON.parse(require("fs").readFileSync(file, "utf8")).pluginConfigs ?? {};
+      const ids = Object.keys(configs).filter((id) => id.startsWith("specsheriff@"));
+      const id = ids.find((id) => id === "specsheriff@" + market) ?? ids.find((id) => id.slice(12).replace(/[^A-Za-z0-9_-]/g, "-") === market);
+      const value = configs[id]?.options?.[key];
+      if (typeof value === "string") process.stdout.write(value);
+    } catch {}' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" "${base#specsheriff-}" "$1" 2>/dev/null
 }
 given=0
 for key in claudeModel claudeFallbackModel claudeEffort; do

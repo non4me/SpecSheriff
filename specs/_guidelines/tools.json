@@ -3519,6 +3519,7 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session start names each setting that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session start compares the settings of the runner with their defaults only in a repository that uses the method, and names no setting whose value is its default",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code writes each setting the user set as an option, in any repository, whenever the configuration lacks it or holds a different value",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code finds the reviewer's model in Claude Code's settings file under the plugin's id even if the name of the plugin's marketplace contains a character that Claude Code replaces with a hyphen when it builds the name of the plugin's data directory",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, so that Claude Code passes the hook no value",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options"
             ],
@@ -10990,6 +10991,13 @@
                 "problem": "A user installed the plugin with `/plugin` during a session and, in the same session, asked the agent to set a repository up. `spec-init` asked the user for the reviewer's settings a second time, although the user had just set them in Claude Code's dialog. No SpecSheriff check ran on the commit that set the project up. In the session in which the user installs a plugin, Claude Code never runs the hook that the plugin declares for the start of a session. `/reload-plugins` does not run that hook either.",
                 "ruling": "In the plugin for Claude Code, `spec-init` first does what the plugin's hook does in any repository when a session starts. It takes the path to the plugin's data directory and the values of the plugin's options from the content of its `SKILL.md`. Claude Code puts them into that content even in the session in which the user installed the plugin. The user does not have to start a new session. Asking the user to start a new session would interrupt the user's work. A note in the guide, with no change to `spec-init`, would not help a user who has not read the guide.",
                 "type": "textual"
+              }
+            ],
+            "todos": [
+              {
+                "date": "2026-12-07",
+                "by": "the agent, from the seventh check of the guides before release 1.1.0",
+                "text": "The rule says that Claude Code replaces each `${user_config.<option>}` with the value of that option if the user has set it. Where the value that the user has written into Claude Code's settings file is not in the option's list of values, Claude Code treats the option as unset and leaves the placeholder `${user_config.<option>}` in place. The hook that `spec-init` runs then reads that value from the settings file (s-p29yawkkkgk7kxb), so the rule's requirement is still met. The sentence that says what Claude Code replaces could mention that case. That change awaits an owner's approval."
               }
             ]
           }

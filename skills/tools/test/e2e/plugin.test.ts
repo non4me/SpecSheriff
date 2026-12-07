@@ -415,6 +415,21 @@ test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Co
   assert.equal(start.stdout, "");
 });
 
+test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code finds the reviewer's model in Claude Code's settings file under the plugin's id even if the name of the plugin's marketplace contains a character that Claude Code replaces with a hyphen when it builds the name of the plugin's data directory", () => {
+  const m = { ...userMachine(), data: "" };
+  m.data = `${m.dir}/data/specsheriff-my-fork`;
+  writeFileSync(join(m.env.CLAUDE_CONFIG_DIR!, "settings.json"), JSON.stringify({
+    pluginConfigs: {
+      "specsheriff@my.fork": { options: { claudeModel: "claude-opus-4-1" } },
+      "specsheriff@my.other": { options: { claudeEffort: "low" } },
+    },
+  }));
+  const start = pluginHook("session-start.sh", m, gitRepo(false));
+  assert.equal(start.status, 0, start.stderr);
+  assert.equal(m.setting("claudeModel"), "claude-opus-4-1");
+  assert.equal(m.setting("claudeEffort"), null, "the options of the plugin from another marketplace are not read");
+});
+
 test("@spec s-p29yawkkkgk7kxb the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options", () => {
   const some = userMachine();
   some.env.CLAUDE_PLUGIN_OPTION_CLAUDEMODEL = "opus";
