@@ -64,11 +64,11 @@ session, you can set a project up in the same session. The git hooks then check 
 
 `sheriff init` writes the git hooks into `.githooks/` and turns them on;
 declares the marketplace and the plugin in `.claude/settings.json`, with automatic updates on; writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, the project's own
-guidelines, naming you as the specification's owner. `project.json` contains one draft rule, "When the
+guidelines, which name you as the specification's owner. `project.json` contains one draft rule, "When the
 tests run", which says that the tests run before every push. The git hook `pre-push` applies that rule
 only once an owner has approved it. The specification itself is a draft until an owner approves it with
-`sheriff settings` or the skill `spec-settings`. Before the approval is recorded, the owner is shown the
-problems that the checks find.
+`sheriff settings` or the skill `spec-settings`. The owner is shown the problems that the checks find. Where they
+find any, the approval is recorded only once the owner confirms it.
 
 `sheriff init` also chooses the Views extension on your behalf, so that `sheriff view` can show you the
 specification immediately (see "`sheriff` in a terminal" below). It does so only where all of the following are true:
@@ -135,12 +135,13 @@ selection takes effect when the next session starts. You reset any other setting
 
 ## Moving between Claude Code and Codex CLI
 
-The method has a plugin for each agent, installed and updated by each on its own; the plugin for
+The method has a plugin for each agent, each installed and updated by its own agent; the plugin for
 Codex CLI has [its own guide](../codex/README.md). A project set up for one agent is set up for the
 other by running `spec-init` there: the git hooks are the same, and each agent's declarations are
 added beside the other's. Where a machine has both plugins, the git hooks run the tools of the newer
-release. The reviewer is run by the agent whose plugin runs the git hooks, unless `review.runner` in
-`sheriff.config.json` names one for everyone.
+release. The reviewer at each commit is run by the agent whose plugin runs the git hooks. The reviewer that judges a
+request for approval is run by the agent in the session that sends the request. `review.runner` in
+`sheriff.config.json` can name one agent for both reviewers.
 
 ## Taking SpecSheriff out: the skill `spec-remove`
 
@@ -219,12 +220,20 @@ approved, binds its code and tests to its rules: a SpecTag on every symbol and o
 
 ## What the checks refuse
 
-**At every edit the agent makes.** Before an edit made with `Edit`, `MultiEdit` or `Write`, `sheriff guard` judges it: it refuses an edit that adds
-code whose rule has no test yet, since the test is written first, and an edit that would leave a node
-approved with a wording that no approval records. After an edit that changes a file, the specification is reindexed and the
+**At every edit the agent makes.** Before an edit made with `Edit`, `MultiEdit` or `Write`, `sheriff guard` judges it. It refuses:
+
+- an edit that adds code whose rule has no test yet, since the test is written first;
+- an edit that would leave a node approved with a wording that no approval records;
+- an edit to a node's `approval`, or to the files `specs/_approvals.jsonl` and `specs/_confirmations.jsonl`
+  which were used by releases before 0.8.0;
+- an edit to an entry of the lists `approvalStatus`, `strict` and `extensions` in `sheriff.config.json`, which only
+  an owner changes, with `sheriff settings`;
+- every edit, while the project has chosen an extension of the guidelines that the installed plugin lacks.
+
+After an edit that changes a file, the specification is reindexed and the
 generated types are written. Where the project has chosen the Views extension, the readable export and
 the map are written too. Then `sheriff validate`, `binding` and `citations` run, and the agent is
-shown what they refuse and fixes it.
+shown what they refuse, and then fixes it.
 
 **At every commit, whoever makes it.**
 
@@ -233,8 +242,8 @@ shown what they refuse and fixes it.
   next. Then `sheriff validate` checks the specification on its own. Once the specification passes the check of its keys and the
   validation against its schema, `sheriff binding` checks the specification against the code, and `sheriff citations` the citations
   outside it.
-- `commit-msg` checks that a commit changing code names every approved rule that the SpecTags on its
-  changed symbols name (`sheriff commit-message`). Then an independent reviewer makes the judgements
+- `commit-msg` checks that the message of a commit that changes code names every rule to which a SpecTag binds the code that the commit
+  adds or changes (`sheriff commit-message`). Then an independent reviewer makes the judgements
   that no check can make (`sheriff review`). The reviewer is Claude Code, run with no tools and no
   settings and given only the change and the rules that bear on it; with the plugin for Codex CLI, it is
   Codex, run the same way. It judges whether the code does what its rules say and nothing that they do
@@ -245,7 +254,10 @@ shown what they refuse and fixes it.
   push as the moment at which the tests run, it also runs the tests with the command that
   `sheriff.config.json` names. Before that, it refuses the push if the working tree differs from the
   commits being tested.
-  For a ref whose commit leaves the specification a draft, it runs no test, and says why.
+  Where `pre-push` runs no tests, it says why for each ref that the push creates or updates. In the commit that the ref
+  points to, one or both of these hold:
+  - the specification is a draft;
+  - the project's own guidelines do not name a push as the moment at which the tests run.
 
 **What the most common refusals mean:**
 
@@ -256,7 +268,7 @@ shown what they refuse and fixes it.
 | a test carries the bare sid | This is the form that release 0.4.0 used: `sheriff reindex` adds the SpecTag to every such test. |
 | a SpecTag names a draft node | Nothing unapproved is implemented: have the rule approved first. |
 | a rule whose code changes has no test | Write the test first; it carries the rule's SpecTag. |
-| the message names no node | Name in the commit message the sid of every approved rule the changed code serves. |
+| the message names no node | In the commit message, name the sid of every rule to which a SpecTag binds the changed code. |
 | the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that has behaviour is refused here. |
 | an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn. One of its owners approves it again. Where its approval was not withdrawn, the independent reviewer may approve it on an owner's behalf instead, in the cases that the guidelines list. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
 | the `by` field of an entry in `approvalStatus`, `strict` or `extensions` names someone who is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |

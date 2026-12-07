@@ -35,11 +35,12 @@ specification. Ask the agent to set the repository up for SpecSheriff.
 
 **What it changes.** `sheriff init --agent codex` writes the git hooks into `.githooks/` and turns
 them on; writes the agent's hooks for Codex into `.codex/hooks.json`, beside any hook already there;
-writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, naming you as the
+writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, which names you as the
 specification's owner. `project.json` contains one draft rule, "When the tests run", which says that the
 tests run before every push. The git hook `pre-push` applies that rule only once an owner has approved
 it. The specification itself is a draft until an owner approves it with `sheriff settings` or the skill
-`spec-settings`. Before the approval is recorded, the owner is shown the problems that the checks find.
+`spec-settings`. The owner is shown the problems that the checks find. Where they find any, the approval is
+recorded only once the owner confirms it.
 
 `sheriff init --agent codex` also chooses the Views extension on your behalf, so that `sheriff view` can show you the
 specification immediately. It does so only where all of the following are true:
@@ -68,8 +69,8 @@ and trusts the project and its hooks. The first session turns the git hooks on.
 A project set up for one agent is set up for the other by running `spec-init` in it: the git hooks
 are the same, and each agent's own declarations are added beside the other's. Where a machine has
 both plugins, the git hooks run the tools of the newer release. The reviewer at each commit is run by
-the agent whose plugin's tools the git hooks run, unless `review.runner` in `sheriff.config.json` names one
-for everyone.
+the agent whose plugin supplies the tools that the git hooks run. The reviewer that judges a request for approval is run by the agent in the
+session that sends the request. `review.runner` in `sheriff.config.json` can name one agent for both reviewers.
 
 ## The reviewer
 
@@ -94,7 +95,7 @@ are signed in to with those credentials and at your expense. The reviewer's Code
 settings, so a model provider that you have configured in them is not used for the review.
 
 The skills work in your session, with the model and the reasoning effort you choose there. The
-reviewer runs outside it, at your expense, with the settings in your global git configuration:
+reviewer runs outside it, at your expense, with the settings in your git configuration:
 
 | Setting | Default |
 |---|---|
