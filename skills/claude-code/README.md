@@ -84,9 +84,16 @@ wrote, and names each one. It leaves unchanged any other file that differs from 
 names that file. Commit what `sheriff init` wrote, or ask the agent to do so. When a session starts, the
 plugin names each git hook an earlier release wrote, so that you know to run `spec-init` again.
 
-**For everyone else.** A teammate who clones the repository and opens Claude Code in it is offered
-the marketplace and the plugin once they trust the folder. The first session on a machine copies the
-tools to where the git hooks find them and turns the hooks on. A git hook that finds no SpecSheriff
+**For everyone else.** A teammate who clones the repository and opens Claude Code in it has the
+marketplace added once they trust the folder. Claude Code does not install the plugin by itself, so each
+teammate installs it in each clone with this command:
+
+```
+claude plugin install specsheriff@specsheriff-marketplace --scope project
+```
+
+The first session after the plugin is installed copies the SpecSheriff tools to where the git hooks find
+them and turns the hooks on. A git hook that finds no SpecSheriff
 tools on the machine still runs the project's own tools, lets the commit through unless one of them
 fails, and says that no SpecSheriff check ran; the hooks stay on.
 
