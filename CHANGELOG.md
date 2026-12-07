@@ -2,6 +2,109 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - 2026-12-07
+
+Guidelines 1.1.0 · Tools 1.1.0 · Plugin 1.1.0
+
+### Guidelines 1.1.0
+
+#### Added
+- An agent's request for an approval on an owner's behalf
+
+#### Changed
+- The approval status
+- What a draft means
+- When the status is approved
+- Who approves a node
+- What the independent reviewer approves on an owner's behalf
+- What the independent reviewer judges
+- The main table of checks: A node of the technical appendix that is approved in a commit and has an `implements` link to a rule of the base specification refines the rules of the base specification that it implements.
+- When the checks run
+- What the reviewer is given
+- The specification's approval status
+- The specification's strict flag
+- An agent's command that records an owner's own approval
+
+#### Fixed
+- SpecSheriff guidelines: a todo on the words the rules use for a section's approval status
+- SpecSheriff guidelines: the todo on the rule "When the status is approved" is reworded
+- SpecSheriff guidelines: the todo on the rule "When the status is approved" names the two rules to be reworded
+- SpecSheriff guidelines: the owner approves three of the rules about the approval status
+- SpecSheriff guidelines: the owner's ruling that the transcripts are not protected is recorded in rule 27.7
+- SpecSheriff guidelines: the owner's approval of the check that a node of the technical appendix refines the base specification
+- SpecSheriff guidelines: the owner's ruling that `sheriff` keeps its behaviour when given no command or an unknown word
+
+### Tools 1.1.0
+
+Carries Guidelines 1.1.0.
+
+#### Added
+- Asking the independent reviewer for an approval
+- Finding the owner's message
+- The reviewer's verdict on a request
+- The nodes in the files of a SpecSheriff plugin
+
+#### Changed
+- The commands that `sheriff` accepts
+- Turning the `strict` flag on
+- Setting a repository up and taking SpecSheriff out of it
+- The hooks
+- The settings of each runner when a session starts
+- An approved node with no approval in force
+- Who an added approval names
+- An edit judged before it is made
+- The judgement on a node of the technical appendix that a commit approves
+- Which runner runs the reviewer
+- How a runner is started
+- The settings of each runner
+- How an approval is recorded
+- Approving a node
+- An agent's command that records an owner's own approval
+- The plugin for Claude Code
+- Recording an approval
+- The skill `spec-init`
+
+#### Fixed
+- SpecSheriff guidelines and tools: the English that EngStickler flagged before the push of release 1.0.0 is corrected
+- SpecSheriff tools: an approval that the independent reviewer gave is marked with `byReviewer`
+- SpecSheriff tools: a new module finds, in Claude Code's transcripts, the owner's message that a request for an approval quotes
+- SpecSheriff tools: `sheriff guard` judges an edit to a file in a folder whose name begins with two dots
+- SpecSheriff tools: the checks that `sheriff request-approval` makes before it runs the independent reviewer
+- SpecSheriff tools: the independent reviewer is no longer given a node's approval as part of the node's wording
+- SpecSheriff tools: the English in comments, test names and a decision recorded on rule 27.7 corrected
+- SpecSheriff tools: `sheriff request-approval` runs the independent reviewer and records each approval that the reviewer gives
+- SpecSheriff tools: the refusal of an edit to a node's approval by `sheriff guard` names `sheriff request-approval`
+- SpecSheriff tools: tests showing that only `sheriff approve` makes the hook before a shell command ask the user, and that the commit's reviewer judges an approval given by the independent reviewer
+- SpecSheriff tools: Claude Code's confirmation prompt before `sheriff approve` no longer says that an agent may approve a node on an owner's behalf
+- SpecSheriff plugins: the skill `spec-review` has the agent ask the independent reviewer for every approval on an owner's behalf
+- SpecSheriff tools: `sheriff request-approval` tells the reviewer to list each node exactly once
+- SpecSheriff plugins: the Codex copy of `spec-review` no longer names another agent, and four phrases in the guides are clearer
+- SpecSheriff tools: `sheriff settings status approved --confirm` shows what the checks before an approval find
+- SpecSheriff tools: a JavaScript or TypeScript test marked with `fails` or `failing` counts as expected to fail
+- SpecSheriff plugins: the session-start hook writes the reviewer's model even where it is not in the option's list of values
+- SpecSheriff plugins: the session-start hook finds the reviewer's model where the marketplace's name contains a dot
+- SpecSheriff plugins and tools: texts reworded after EngStickler's readers found them ambiguous
+
+### Plugin 1.1.0
+
+Carries Tools 1.1.0.
+
+#### Fixed
+- SpecSheriff plugins: the guides say what `sheriff request-approval` sends and what it cannot find in Codex CLI
+- SpecSheriff plugins: four statements in the guides corrected after the second outside check
+- SpecSheriff plugins: the guide says who approves a rule that the user requests, and `spec-init` writes an empty default
+- SpecSheriff plugins: five statements in the guides corrected after the third check by an agent from outside the release
+- SpecSheriff plugins: six statements in the guides corrected after the fourth check by an agent that took no part in making the release
+- SpecSheriff plugins: the guide for Claude Code tells each teammate to install the plugin in each clone
+- SpecSheriff plugins: four false statements in the guides corrected after two independent checks
+
+### Other files
+
+- README: the project's slogan is "No code without a rule"
+- Principles: an approval on an owner's behalf is given only by the independent reviewer, at an agent's request
+- README: the opening speaks of "the tools" and of "related rules"
+- Principles: the independent reviewer also approves a change that carries out an owner's decision
+
 ## [1.0.0] - 2026-12-04
 
 Guidelines 1.0.0 · Tools 1.0.0 · Plugin 1.0.0
