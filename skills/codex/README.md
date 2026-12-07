@@ -59,10 +59,11 @@ to allow `sheriff init`, and any commit that the agent makes, to run outside the
 **The agent's hooks.** One runs when a session starts, one before an edit made with `apply_patch`, one after such an
 edit or a shell command, and one before a shell command. Each hook does nothing but look for this plugin in Codex's
 cache and call the plugin's script. Codex asks you once to trust the project. Codex runs a hook only after you have
-trusted that hook in `/hooks`, and skips it until then; at startup, Codex prints a warning that tells you to open
-`/hooks`. You trust each hook once. You need to trust a hook again only if a later release's `sheriff init` has changed
-it in `.codex/hooks.json`. A hook that `sheriff init` adds must be trusted too, as was the hook that release 0.8.0 added
-to run before a shell command. Where the plugin is not installed, the hooks do nothing.
+trusted that hook in `/hooks`. Until then, Codex skips the hook, and each time Codex starts it prints a warning that
+tells you to open `/hooks`. You trust each hook once. You need to trust a hook again only if `sheriff init` from a later
+release has changed that hook in `.codex/hooks.json` since you trusted it. A hook that `sheriff init` adds must be
+trusted too, just as the hook that release 0.8.0 added had to be trusted. That hook runs before a shell command. Where
+the plugin is not installed, the hooks do nothing.
 
 **For everyone else.** A teammate who clones the repository installs the plugin, opens Codex in it
 and trusts the project and its hooks. The first session turns the git hooks on.

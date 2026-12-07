@@ -397,7 +397,7 @@ test("@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code wr
   assert.equal(start.stdout, "");
 });
 
-test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, so that Claude Code passes the hook no value", () => {
+test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, in which case Claude Code passes no value to the hook", () => {
   const m = userMachine({ claudeModel: "opus" });
   writeFileSync(join(m.env.CLAUDE_CONFIG_DIR!, "settings.json"), JSON.stringify({
     pluginConfigs: {

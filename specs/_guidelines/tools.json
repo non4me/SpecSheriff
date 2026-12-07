@@ -3520,7 +3520,7 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session start compares the settings of the runner with their defaults only in a repository that uses the method, and names no setting whose value is its default",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code writes each setting the user set as an option, in any repository, whenever the configuration lacks it or holds a different value",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code finds the reviewer's model in Claude Code's settings file under the plugin's id even if the name of the plugin's marketplace contains a character that Claude Code replaces with a hyphen when it builds the name of the plugin's data directory",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, so that Claude Code passes the hook no value",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, in which case Claude Code passes no value to the hook",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options"
             ],
             "decisions": [
@@ -10377,8 +10377,8 @@
             "todos": [
               {
                 "date": "2026-12-07",
-                "by": "the agent, from the sixth check of the guides before release 1.1.0",
-                "text": "The reason says that Claude Code installs a plugin that a project declares. Claude Code's documentation (\"Require plugins per repository\") says that Claude Code registers the marketplace and enables the plugin, but does not install the plugin: each user installs it. The sentence proposed in its place is \"Once a user has installed the plugin on a machine, Claude Code keeps it up to date there and turns it on in each project that declares it.\" The sentence awaits an owner's approval."
+                "by": "the agent, after the sixth check of the guides made before release 1.1.0",
+                "text": "The reason says that Claude Code installs a plugin that a project declares. Claude Code's documentation (\"Require plugins per repository\") says that Claude Code registers the marketplace and enables the plugin, but does not install the plugin: each user installs it. The sentence proposed to replace that statement is \"Once a user has installed the plugin on a machine, Claude Code keeps it up to date there and turns it on in each project that declares it.\" The sentence awaits an owner's approval."
               }
             ]
           }
@@ -10996,8 +10996,8 @@
             "todos": [
               {
                 "date": "2026-12-07",
-                "by": "the agent, from the seventh check of the guides before release 1.1.0",
-                "text": "The rule says that Claude Code replaces each `${user_config.<option>}` with the value of that option if the user has set it. Where the value that the user has written into Claude Code's settings file is not in the option's list of values, Claude Code treats the option as unset and leaves the placeholder `${user_config.<option>}` in place. The hook that `spec-init` runs then reads that value from the settings file (s-p29yawkkkgk7kxb), so the rule's requirement is still met. The sentence that says what Claude Code replaces could mention that case. That change awaits an owner's approval."
+                "by": "the agent, after the seventh check of the guides made before release 1.1.0",
+                "text": "The rule says that Claude Code replaces each `${user_config.<option>}` with the value of that option if the user has set it. Where the value that the user has written into Claude Code's settings file is not in the option's list of values, Claude Code treats the option as unset and leaves the placeholder `${user_config.<option>}` in place. The hook that `spec-init` runs then reads that value from the settings file (s-p29yawkkkgk7kxb), so the setting that the user wrote still reaches the user's git configuration, as the rule requires. The sentence that says what Claude Code replaces could mention that case. That change awaits an owner's approval."
               }
             ]
           }

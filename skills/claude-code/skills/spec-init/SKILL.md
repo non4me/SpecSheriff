@@ -17,10 +17,10 @@ Where the user has set all three of the plugin's options, the command also recor
 that the user has been asked about the reviewer's settings. Step 3 then does not ask the user about any
 of them. Otherwise, unless the user has already been asked about the reviewer's settings, step 3 asks
 about each of these settings that the user's git configuration still lacks. Claude Code
-inserts the path to the plugin's data directory and the values of the plugin's options into the command
-before you read it. Where an option's value is
-still `${user_config.<option>}`, the command does not write that text to the git configuration. Instead, it
-writes the value that the user set for that option in Claude Code's user settings file, if the user set one there.
+inserts the path to the plugin's data directory and the values of the plugin's options into the command before you read
+it. Where Claude Code has left `${user_config.<option>}` in the command in place of an option's value, the command does
+not write that text to the user's git configuration. Instead, it writes the value that the user set for that option in
+Claude Code's user settings file, if the user set one there.
 
 ```sh
 CLAUDE_PLUGIN_DATA='${CLAUDE_PLUGIN_DATA}' CLAUDE_PLUGIN_OPTION_CLAUDEMODEL='${user_config.claudeModel}' CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL='${user_config.claudeFallbackModel}' CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT='${user_config.claudeEffort}' sh "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh" --plugin-only
