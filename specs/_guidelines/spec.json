@@ -8272,7 +8272,12 @@
               "examples": [
                 "Every rule of the specification is approved, but none of its owners has approved the specification. The specification is a draft. But not: the specification is approved because all its rules are, as a section would be.",
                 "The specification's `strict` flag is off. Two symbols of old code have no SpecTag. An owner starts the approval procedure, sees the two symbols listed, confirms, and the specification is approved. But not: the procedure refuses to approve the specification until every symbol has a SpecTag."
-              ]
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-qzthyh7yqvfhsa2 sheriff settings status approved --confirm shows the owner what the checks before an approval find, and records the approval"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.8",

@@ -96,6 +96,8 @@ async function applySetting(change: Change, me: string, confirm: boolean): Promi
     if (!terminal()) for (const f of outcome.found) process.stdout.write(`${f}\n`);
     process.stdout.write("not recorded: the checks before an approval found the above, and the approval is recorded only once an owner confirms it, with sheriff settings status approved --confirm where no terminal is attached\n");
   }
+  // Where the owner has confirmed an approval in advance with --confirm, the owner is still shown what the checks found (s-qzthyh7yqvfhsa2).
+  if (outcome.recorded && confirm) for (const f of outcome.found) process.stdout.write(`${f}\n`);
   if (outcome.note) process.stdout.write(`${outcome.note}\n`);
   if (outcome.recorded) process.stdout.write(`recorded in sheriff.config.json, by ${me}\n`);
   return outcome.recorded || outcome.note ? 0 : 1;

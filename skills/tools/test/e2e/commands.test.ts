@@ -239,6 +239,19 @@ test("@spec s-chsfpkgpmfk4fft sheriff settings prints the settings when no termi
   assert.match(refused.stderr, /sheriff settings/);
 });
 
+test("@spec s-qzthyh7yqvfhsa2 sheriff settings status approved --confirm shows the owner what the checks before an approval find, and records the approval", () => {
+  const root = codeProject();
+  for (const name of ["domains", "recordtype", "views"]) put(root, `specs/_guidelines/extensions/${name}.json`, JSON.stringify(file("_guidelines/extensions", name), null, 2) + "\n");
+  editSpec(root, (d) => (d.nodes[0].children = d.nodes[0].children.filter((n: any) => n.sid !== sid("draft"))));
+  put(root, "src/pad.ts", "/** @spec none formatting only, no rule of the system */\nexport function pad(s: string) {\n  return s.padStart(4);\n}\n\nexport function raw(s: string) {\n  return s;\n}\n");
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "next");
+  const run = sheriff(root, "settings", "status", "approved", "--confirm");
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /src\/pad\.ts:6: raw carries no SpecTag that binds it/);
+  assert.match(run.stdout, /recorded in sheriff\.config\.json/);
+});
+
 test("@spec s-tq39ewyqr8u2wnt sheriff request-approval prints, for each node that it names, whether the node is now approved and, for a node that is not, each reason why", () => {
   const root = project();
   sheriff(root, "reindex");
