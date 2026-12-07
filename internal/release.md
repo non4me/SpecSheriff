@@ -310,11 +310,12 @@ fault costs no version number:
    containing code without a SpecTag is refused, and the commit reviewer runs through Codex. Once `codex plugin remove`
    has run, and no tools of the plugin for Claude Code are on the machine either, a commit goes through with a notice
    that no SpecSheriff check ran, while the hooks stay enabled. For each of the two agents, the user is asked for the
-   reviewer's settings once. Claude Code shows the plugin's options when the plugin is installed in a session with
-   `/plugin install`. `claude plugin install`, run in a terminal, does not show them and says that they are not yet set.
-   The hook that runs at the start of a session writes the values that the user set into the git configuration. In the
-   first Codex session in the project, the agent asks the user for those settings. A review that runs with an
-   unconfirmed setting says that the setting is unconfirmed.
+   reviewer's settings once. Claude Code shows the plugin's options, through which the user gives those settings, when
+   the plugin is installed with `/plugin install` in a session. `claude plugin install`, run in a terminal, does not
+   show the options and says that they are not yet set. The hook that runs at the start of a Claude Code session writes
+   into the user's global git configuration the values that the user set as the plugin's options. In the first Codex
+   session in the project, the agent asks the user for those settings. A review that runs with an unconfirmed setting
+   says that the setting is unconfirmed.
 4. A project is also set up on Windows, by the `sheriff init` of the release in the stand-in, as
    `spec-init` runs it, and its setup committed there; cloned on the clean machine, with the plugin
    installed, a session started and a commit of code without a SpecTag made, the commit must be refused —
