@@ -881,6 +881,12 @@ test("@spec s-avvnasjhsfkgajh passes a runner only the environment variables tha
   const provider = { CLAUDE_CODE_USE_FOUNDRY: "1", CLAUDE_CODE_USE_ANTHROPIC_AWS: "1", CLAUDE_CODE_SKIP_BEDROCK_AUTH: "1", CLAUDE_CODE_SKIP_FOUNDRY_AUTH: "1",
     VERTEX_REGION_CLAUDE_5_5_OPUS: "europe-west1", CLAUDE_CODE_CLIENT_CERT: "/c.pem", CLAUDE_CODE_CLIENT_KEY: "/k.pem", CLAUDE_CODE_CLIENT_KEY_PASSPHRASE: "p" };
   assert.deepEqual(Object.keys(runnerEnv({ ...provider, CLAUDE_CODE_ENTRYPOINT: "cli" })).sort(), Object.keys(provider).sort());
+  // The variables for signing in without stored credentials, or for signing in to Foundry through Microsoft Entra ID, reach the runner
+  // as well. So do the variables that name gcloud's configuration folder and the certificates to trust. The variables that name the
+  // folders where the user's own Codex keeps its state are not passed to the runner.
+  const signIn = { CODEX_API_KEY: "k", CODEX_ACCESS_TOKEN: "t", AZURE_CLIENT_ID: "i", AZURE_TENANT_ID: "t", AZURE_CLIENT_SECRET: "s",
+    CLOUDSDK_CONFIG: "/g", CLAUDE_CODE_CERT_STORE: "system", CODEX_CA_CERTIFICATE: "/ca.pem" };
+  assert.deepEqual(Object.keys(runnerEnv({ ...signIn, CODEX_HOME: "/h", CODEX_SQLITE_HOME: "/s" })).sort(), Object.keys(signIn).sort());
 });
 
 test("@spec s-avvnasjhsfkgajh starts the program that an npm command script starts, with the arguments that the script passes, rather than starting the script through a shell", () => {

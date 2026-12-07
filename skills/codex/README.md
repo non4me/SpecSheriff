@@ -76,10 +76,12 @@ session that sends the request. `review.runner` in `sheriff.config.json` can nam
 
 At each commit that changes code, the commit-msg hook asks an independent reviewer whether the code
 does only what its rules say. With this plugin it runs `codex exec` in an empty folder, with its own
-Codex home made for the run. That home contains only a copy of your sign-in credentials. No settings,
-instructions, skills or hooks of yours reach the reviewer, its tools are turned off, and it cannot write anything.
+Codex home made for the run. That home contains only a copy of your sign-in credentials. None of your settings,
+instructions, skills or hooks reach the reviewer. Its tools are turned off, and it cannot write to any file.
 If Codex refreshes that copy during the run, `sheriff review` overwrites your own credentials with it, so that
 you stay signed in to Codex. If your credentials have changed in the meantime, it leaves them as they are.
+The reviewer is also given the environment variables `CODEX_API_KEY` and `CODEX_ACCESS_TOKEN`, whichever of them you
+have set. With them, it can sign in with your API key or access token if Codex keeps no sign-in credentials for you.
 
 The agent can also ask the reviewer to approve nodes on your behalf, with `sheriff request-approval`, in the cases
 that the SpecSheriff guidelines list. That command runs `codex exec` and handles your credentials as `sheriff review`

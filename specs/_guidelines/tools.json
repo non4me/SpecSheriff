@@ -9063,9 +9063,9 @@
               "title": "How a runner is started",
               "status": "approved",
               "approval": {
-                "fingerprint": "2ca89031d6ba67306b8d6116166950aba113f18f70c0c51ac32f7d15425c1333",
+                "fingerprint": "4e7930aba1fc239c41eee3bf1cf2e1cf220392007f5c48e7402ad0ac2a62cfc5",
                 "by": "vladimir.troyanenko@gmail.com",
-                "updatedAt": "2026-12-07T00:50:32Z"
+                "updatedAt": "2026-12-07T01:52:12Z"
               },
               "text": "`sheriff review` starts a runner (§s-xr5xxa9cxf2mq5u) separately from the session that made the change, so that the runner is given nothing from that session (§s-nyh9yk22ba6g77q). It starts the runner:\n- with only the credentials from what its CLI keeps for the user;\n- with a system prompt that `sheriff review` writes for it;\n- in an empty working directory;\n- with its tools turned off, as far as its command-line options allow;\n- as a program, never through a shell.\n\nA CLI that npm installs on Windows as a command script is started directly as the program that the script starts, with the arguments that the script gives it.\n\nThe runner's environment holds only the variables that the list of this node allows and, for the runner `codex`, the variable that names its own Codex home (§s-u2n5hwwqkb6zk4z). The variables of the list hold:\n- the search path for programs, the folders of the operating system and of the user, and the user's name;\n- the locale;\n- a proxy, the hosts to reach without it, and the certificates to trust;\n- where the runner's CLI keeps its credentials, the credentials themselves, and the provider serving the model.",
               "refs": [
@@ -9131,6 +9131,8 @@
                   "NODE_EXTRA_CA_CERTS",
                   "SSL_CERT_FILE",
                   "SSL_CERT_DIR",
+                  "CLAUDE_CODE_CERT_STORE",
+                  "CODEX_CA_CERTIFICATE",
                   "CLAUDE_CONFIG_DIR",
                   "CLAUDE_CODE_OAUTH_TOKEN",
                   "CLAUDE_CODE_USE_*",
@@ -9146,9 +9148,13 @@
                   "CLAUDE_CODE_GIT_BASH_PATH",
                   "ANTHROPIC_*",
                   "AWS_*",
+                  "AZURE_*",
                   "CLOUD_ML_REGION",
                   "VERTEX_REGION_*",
                   "GOOGLE_APPLICATION_CREDENTIALS",
+                  "CLOUDSDK_CONFIG",
+                  "CODEX_API_KEY",
+                  "CODEX_ACCESS_TOKEN",
                   "OPENAI_*"
                 ]
               },
