@@ -221,13 +221,6 @@ How to recover from a release that stopped partway depends on the point at which
 If a changelog entry turns out to be wrong after the release is published, correct it with an ordinary commit to
 `CHANGELOG.md`.
 
-### Checking the first releases that `npm run release` makes
-
-After each release, the agent reads the versions and the changelog entry that the release wrote. It compares them with
-what has changed between the last two commits `Release: <version>` on `main`. If a version or the entry is wrong, the
-agent fixes `scripts/versions.mjs` or `scripts/release.mjs` on `main`, after first writing a test that fails without
-the fix. The agent removes this section once three releases in a row have needed no fix (the owner, 2026-12-02).
-
 ## Testing the skills
 
 The release script tests every skill of both plugins with NVIDIA's SkillEvaluator, exactly version
