@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "scope": "_guidelines/extensions",
+  "section": "views",
+  "nodes": [
+    {
+      "location": "_guidelines/extensions/views",
+      "sid": "s-qgg6sfawtmwvrbb",
+      "kind": "section",
+      "title": "Views of the specification",
+      "status": "approved",
+      "text": "An extension of the guidelines: additional documentation generated from the nodes, such as the readable export, the mind map and the diagrams. Its rules say what each view shows. How the SpecSheriff tools build a view is described in the appendix of the tools.",
+      "refs": [
+        {
+          "type": "cites",
+          "from": "s-zefk589ykh37b8u"
+        },
+        {
+          "type": "cites",
+          "from": "s-7unxytshhc4md54"
+        },
+        {
+          "type": "cites",
+          "from": "s-rpv4fkdqqguptqd"
+        },
+        {
+          "type": "cites",
+          "from": "s-282zba8mtxvxnm5"
+        },
+        {
+          "type": "cites",
+          "from": "s-exgg4vm4ds7t9jg"
+        },
+        {
+          "type": "cites",
+          "from": "s-4s3aru64yudz4kh"
+        },
+        {
+          "type": "cites",
+          "from": "s-e3495enbc5h75c3"
+        },
+        {
+          "type": "cites",
+          "from": "s-npnmwyt6s3gypwe"
+        },
+        {
+          "type": "cites",
+          "from": "s-hcmpjmwtgfwzncu"
+        }
+      ],
+      "children": [
+        {
+          "location": "_guidelines/extensions/views/1",
+          "sid": "s-ce24ynwabt5yx8h",
+          "kind": "TextRule",
+          "title": "The human-readable export",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "dbb166e136c3c20bb8c6e66ca0ab742cf151b1bd9433f1cb608a330471232158",
+            "by": "vladimir.troyanenko@gmail.com"
+          },
+          "text": "The human-readable export is the specification written for a person to read, for example in Markdown. It contains every node with every value that the node's file holds for that node. It shows each link with the node at the link's other end: that node's sid, location (§s-kag2m9tzdnduxdx) and title. Where that node has no title, such as a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6), the export shows only its sid and location.\n\nThe export keeps the order and the nesting of the nodes: each node is followed by its children, nested under it.",
+          "refs": [
+            {
+              "type": "cites",
+              "to": "s-kag2m9tzdnduxdx"
+            },
+            {
+              "type": "cites",
+              "to": "s-5fewsp22mmdz7y6"
+            },
+            {
+              "type": "cites",
+              "from": "s-rj7yxrktxywvxzj"
+            },
+            {
+              "type": "cites",
+              "from": "s-zefk589ykh37b8u"
+            },
+            {
+              "type": "implements",
+              "from": "s-k4nqjr96ux7a5m7"
+            },
+            {
+              "type": "implements",
+              "from": "s-e3495enbc5h75c3"
+            }
+          ],
+          "reason": "The files that a schema checks are hard for a person to read. The export lets a person read everything those files hold, and see where each link leads, without opening them.",
+          "examples": [
+            "A person outside the team reads a rule in the export and sees its reason, the decisions taken on it, and the title of every node it links to, without opening the specification's files."
+          ]
+        },
+        {
+          "location": "_guidelines/extensions/views/2",
+          "sid": "s-zu8ne3wq84zchc4",
+          "kind": "TextRule",
+          "title": "The map of the specification",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "97bc785580b45769618be0cd0822abfcccc6f997985f4f76f5e42e92e6363d4c",
+            "by": "vladimir.troyanenko@gmail.com"
+          },
+          "text": "The map is the specification seen from above. It is drawn from the nodes and holds no facts of its own.\n\nThe map shows only the title and the approval status (§s-tgrnpagrb58tya7) of each node, nested as the nodes are nested in the specification. It labels a node that has no title, such as a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6), with its location (§s-kag2m9tzdnduxdx). A branch of the map can be opened and closed, so that a reader goes to the part they came for while the rest of the map stays in view.\n\nThe top-level branches of the map appear in this order: the guidelines, the appendix of the tools, the base specification and the technical appendix (§s-qmmzf9nksfsa3qp).",
+          "refs": [
+            {
+              "type": "cites",
+              "to": "s-tgrnpagrb58tya7"
+            },
+            {
+              "type": "cites",
+              "to": "s-qmmzf9nksfsa3qp"
+            },
+            {
+              "type": "cites",
+              "to": "s-5fewsp22mmdz7y6"
+            },
+            {
+              "type": "cites",
+              "to": "s-kag2m9tzdnduxdx"
+            },
+            {
+              "type": "cites",
+              "from": "s-rj7yxrktxywvxzj"
+            },
+            {
+              "type": "cites",
+              "from": "s-zefk589ykh37b8u"
+            },
+            {
+              "type": "implements",
+              "from": "s-rpv4fkdqqguptqd"
+            }
+          ],
+          "reason": "A specification is read one rule at a time, yet it has to be understood as a whole. The full text is more than anyone can hold in mind at once, and a rule read on its own loses its place in the specification. Seen from above, the specification shows the shape of the whole and the detail of whatever is opened, together with the parts of it that still wait for their owners' approval.",
+          "examples": [
+            "Drawn as a mind map, the map opens with its top-level branches. A reader opens the branch of the base specification and one of its sections, and sees the titles of that section's rules, each with its approval status, while the other branches stay closed."
+          ]
+        },
+        {
+          "location": "_guidelines/extensions/views/3",
+          "sid": "s-rj7yxrktxywvxzj",
+          "kind": "TextRule",
+          "title": "The viewer of the specification",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "2adfbc59544c1df7624b4a53e875eee70410dadf361f303322a96929780e72f3",
+            "by": "vladimir.troyanenko@gmail.com"
+          },
+          "text": "The viewer is a web page that shows the specification. It is redrawn in place whenever the specification changes. It is drawn from the nodes and holds no facts of its own.\n\nThe viewer shows:\n- each file of the guidelines (§s-qmmzf9nksfsa3qp), the appendix of the tools (§s-a4rbry4hsu34hy8), the contracts section (§s-z6tq6a3btnvvwx7), every other section into which the base specification is divided (or, where the base specification is not divided, the rest of it as a whole) and the technical appendix (§s-tj38pvm38nepaf5);\n- for each of these, the number of its approved nodes and the number of all its nodes, both numbers counting only the nodes whose approval status is not derived (§s-9kfdycuq34beqvs);\n- the nodes of whichever of these the reader opens, nested as they are nested in the specification, each with its approval status (§s-tgrnpagrb58tya7) and with its title, where it has one;\n- each link between two nodes that the viewer shows, as a line that shows the link's type;\n- the node that the reader selects, as the human-readable export shows it (§s-ce24ynwabt5yx8h).\n\nUntil the reader asks to see the drafts, the viewer shows only the approved nodes and the nodes above them.",
+          "refs": [
+            {
+              "type": "cites",
+              "to": "s-qmmzf9nksfsa3qp"
+            },
+            {
+              "type": "cites",
+              "to": "s-a4rbry4hsu34hy8"
+            },
+            {
+              "type": "cites",
+              "to": "s-z6tq6a3btnvvwx7"
+            },
+            {
+              "type": "cites",
+              "to": "s-tj38pvm38nepaf5"
+            },
+            {
+              "type": "cites",
+              "to": "s-9kfdycuq34beqvs"
+            },
+            {
+              "type": "cites",
+              "to": "s-tgrnpagrb58tya7"
+            },
+            {
+              "type": "cites",
+              "to": "s-ce24ynwabt5yx8h"
+            },
+            {
+              "type": "cites",
+              "to": "s-zu8ne3wq84zchc4"
+            },
+            {
+              "type": "implements",
+              "from": "s-282zba8mtxvxnm5"
+            },
+            {
+              "type": "implements",
+              "from": "s-wyy7j3cmte47wag"
+            },
+            {
+              "type": "implements",
+              "from": "s-exgg4vm4ds7t9jg"
+            },
+            {
+              "type": "implements",
+              "from": "s-4s3aru64yudz4kh"
+            },
+            {
+              "type": "implements",
+              "from": "s-9e5cqpw3fpqs3qa"
+            },
+            {
+              "type": "implements",
+              "from": "s-8hp4kz9xthqc6u8"
+            }
+          ],
+          "reason": "The map (§s-zu8ne3wq84zchc4) shows the shape of the specification. The export shows its text. A person who works on the specification also needs to see each node together with the nodes it is linked to. Since the specification changes while that person reads it, what that person sees is useful only if it keeps up with each change.",
+          "examples": [
+            "An owner turns on the display of drafts, opens the appendix of the tools and selects a rule under review. The web page shows the rule's text, its reason, its decisions and each node it is linked to, and draws a line to each node of the appendix that the rule is linked to. When an agent changes the rule's title, the web page shows the new title at once. The most likely mistake is to show only the nodes' titles, as the map does, which leaves the reader to look up each link in the files."
+          ]
+        }
+      ]
+    }
+  ]
+}
