@@ -3,7 +3,7 @@
 // contains.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bump, drafts, entry, levels, nextVersions, partOf, ruleChanges, withEntry, withoutSids } from "./versions.mjs";
+import { bump, drafts, entry, levels, nextVersions, partOf, ruleChanges, structureOf, unraisedStructure, withEntry, withoutSids } from "./versions.mjs";
 
 /** A sid built by repeating one character of the sid alphabet, so that this file contains no literal sid. */
 const sid = (c) => `s-${c.repeat(15)}`;
@@ -248,4 +248,40 @@ test("a rule with no title outside a table is named by its first sentence, with 
   const untitled = (text) => ({ ...rule("3", "", text), title: undefined });
   const c = ruleChanges([spec(untitled(`A rule (§${sid("4")}) holds. It holds now.`))], [spec(untitled(`A rule (§${sid("4")}) holds. It holds always.`))]);
   assert.deepEqual(titles(c.changed), [["A rule holds.", false]]);
+});
+
+/** The schemas of a release: those of a file of the specification and of a file of the archive, each with a given `schemaVersion`, and the schema of a node. */
+const schemas = (version, node = { type: "object", required: ["sid"] }, archive = version) =>
+  new Map([
+    ["specs/_schema/section-file.schema.json", { $comment: "A file.", properties: { schemaVersion: { $comment: "The version.", const: version } } }],
+    ["specs/_schema/archive-file.schema.json", { properties: { schemaVersion: { const: archive } } }],
+    ["specs/_schema/node.schema.json", node],
+    ["specs/_schema/config.schema.json", { type: "object" }],
+  ]);
+
+test("unraisedStructure names a schema whose structure changed while the version of the structure stayed the same", () => {
+  const found = unraisedStructure(schemas(1), schemas(1, { type: "object", required: ["sid", "kind"] }));
+  assert.deepEqual(found, { changed: ["specs/_schema/node.schema.json"], version: 1 });
+});
+
+test("unraisedStructure finds nothing to raise where the version of the structure was raised with the change", () => {
+  assert.equal(unraisedStructure(schemas(1), schemas(2, { type: "object", required: ["sid", "kind"] })), null);
+});
+
+test("unraisedStructure leaves out a change to the annotations of a schema, to the order of its keys and to the schema of the settings", () => {
+  const now = schemas(1, { required: ["sid"], type: "object", description: "A node." });
+  now.set("specs/_schema/config.schema.json", { type: "object", required: ["code"] });
+  now.get("specs/_schema/section-file.schema.json").$comment = "A file of the specification.";
+  assert.equal(unraisedStructure(schemas(1), now), null);
+});
+
+test("unraisedStructure keeps a property that a schema names title or description", () => {
+  const was = schemas(1, { type: "object", properties: { title: { type: "string" } } });
+  const now = schemas(1, { type: "object", properties: { title: { type: "string" }, description: { type: "string" } } });
+  assert.deepEqual(unraisedStructure(was, now), { changed: ["specs/_schema/node.schema.json"], version: 1 });
+  assert.deepEqual(structureOf({ properties: { title: { type: "string", title: "A title." } } }), { properties: { title: { type: "string" } } });
+});
+
+test("unraisedStructure names the archive's schema where it states a version of the structure other than the one that the schema of a file of the specification states", () => {
+  assert.deepEqual(unraisedStructure(schemas(1), schemas(2, undefined, 1)), { changed: ["specs/_schema/archive-file.schema.json"], version: 2, archive: 1 });
 });

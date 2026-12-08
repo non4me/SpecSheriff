@@ -165,6 +165,50 @@ export function withEntry(changelog, newEntry) {
   return `${changelog.slice(0, at)}${newEntry}\n${changelog.slice(at)}`;
 }
 
+/** The files of the schema that define the structure of a file of the specification and of its archive. */
+const SECTION_FILE = "specs/_schema/section-file.schema.json";
+const ARCHIVE_FILE = "specs/_schema/archive-file.schema.json";
+const definesStructure = (path) => path.startsWith("specs/_schema/") && path.endsWith(".json") && !["specs/_schema/config.schema.json", "specs/_schema/extension.schema.json"].includes(path);
+
+/** Keywords that annotate a schema without constraining a file, and keywords whose value is a map from names to schemas or a literal value, not a schema. */
+const ANNOTATIONS = new Set(["$comment", "title", "description", "examples"]);
+const NAMED = new Set(["properties", "patternProperties", "$defs", "definitions", "dependentSchemas"]);
+const VALUES = new Set(["const", "enum", "default"]);
+
+/** A schema without its annotations, with the keys of every object sorted, so that two schemas compare equal where they define the same structure. */
+export function structureOf(schema) {
+  if (Array.isArray(schema)) return schema.map(structureOf);
+  if (!schema || typeof schema !== "object") return schema;
+  const out = {};
+  for (const key of Object.keys(schema).sort()) {
+    if (ANNOTATIONS.has(key)) continue;
+    const value = schema[key];
+    if (VALUES.has(key)) out[key] = value;
+    else if (NAMED.has(key) && value && typeof value === "object" && !Array.isArray(value)) out[key] = Object.fromEntries(Object.keys(value).sort().map((name) => [name, structureOf(value[name])]));
+    else out[key] = structureOf(value);
+  }
+  return out;
+}
+
+const versionOf = (files) => files.get(SECTION_FILE)?.properties?.schemaVersion?.const;
+
+/**
+ * Whether a release would change the structure of a file without raising its version (s-w4dgedsxjrq9fdh). `was` and
+ * `now` map each path under specs/_schema/ to the schema at the previous release and at HEAD, respectively. The result names the
+ * files whose structure changed while the version stayed the same, and is null where no version needs to be raised. The
+ * result also names the archive's schema where its version differs from that of a file of the specification.
+ */
+export function unraisedStructure(was, now) {
+  const paths = [...new Set([...was.keys(), ...now.keys()])].filter(definesStructure).sort();
+  const changed = paths.filter((p) => JSON.stringify(structureOf(was.get(p) ?? null)) !== JSON.stringify(structureOf(now.get(p) ?? null)));
+  const before = versionOf(was);
+  const after = versionOf(now);
+  const archive = now.get(ARCHIVE_FILE)?.properties?.schemaVersion?.const;
+  if (archive !== undefined && archive !== after) return { changed: [ARCHIVE_FILE], version: after, archive };
+  if (!changed.length || after > before) return null;
+  return { changed, version: after };
+}
+
 const RELEASE_TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
 const byVersion = (a, b) => {
   const [x, y] = [a, b].map((t) => t.match(RELEASE_TAG).slice(1).map(Number));
@@ -221,5 +265,7 @@ export function since(root) {
     const changedRule = files.some(holdsRules) && !isEmpty(ruleChanges(guidelinesAt(`${sha}^`), guidelinesAt(sha)));
     return { subject: subject.join("\t"), parts: PARTS.filter((part) => files.some((f) => partOf(f) === part)), changedRule };
   });
-  return { tag, base, previous, rules: ruleChanges(guidelinesAt(base), head), paths: changedPaths(base, "HEAD"), commits, drafts: drafts(head) };
+  const schemasAt = (rev) => new Map(git("ls-tree", "-r", "--name-only", rev, "--", "specs/_schema").split("\n").filter(definesStructure).map((path) => [path, json(rev, path)]));
+  const structure = unraisedStructure(schemasAt(base), schemasAt("HEAD"));
+  return { tag, base, previous, rules: ruleChanges(guidelinesAt(base), head), paths: changedPaths(base, "HEAD"), commits, drafts: drafts(head), structure };
 }

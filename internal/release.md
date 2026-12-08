@@ -43,12 +43,18 @@ name per user, and the git hooks of every repository on a machine run the copy o
 plugin's data directory. The unreleased tools of a working tree declared as the source would therefore
 run in every project on the machine.
 
-A release that changes how nodes are stored needs a plan, made before work on the release starts, for
-how the hooks of this repository will check the work. The previous release's `sheriff reindex`, which the
-agent's hooks run after every edit, rewrites a specification whose format it does not know. When the
-tools of release 0.7.0 were run on this repository's specification as it stood at release 0.8.0, they changed
-the status of 358 approved nodes to draft, because they could not read the approvals that release 0.8.0
-stores in the nodes.
+A release that changes the structure of a file of the specification raises the version of that structure
+(§s-w4dgedsxjrq9fdh). The `const` value of `schemaVersion` goes up by one in both `section-file.schema.json` and
+`archive-file.schema.json`, and `sheriff reindex` is changed so that it converts a file of any earlier version to the new one.
+`npm run release` stops if the structure that the schema defines changed since the previous release while that value
+stayed the same.
+
+A release that changes the structure of a file needs a plan, made before work on the release starts, for how the hooks
+of this repository will check the work on it. Once this repository's files state the new version, the released plugin that this repository runs refuses
+to work on them. Its agent's hooks refuse every edit, and its git hooks refuse every commit, until the new release is
+installed. Up to and including release 1.2.0, the version of the structure was never raised, although the structure changed. The tools of release 0.7.0
+were once run on this repository's specification as it stood at release 0.8.0. They changed the status of 358 approved
+nodes to draft, because they could not read the approvals that release 0.8.0 had moved into the nodes.
 
 The SpecSheriff tools treat a clone of this repository as the repository where the SpecSheriff guidelines are written only while the
 environment variable `SPECSHERIFF_GUIDELINES_REPO` is set to the path of the clone's root (§s-zefk589ykh37b8u). Otherwise,
@@ -124,6 +130,11 @@ Versioning 2.0.0 requires.
 - One or more rules of the guidelines are drafts. `npm run release` names each such rule. A release ships the guidelines
   to every project, and a draft is a rule that none of its owners has approved.
 - Nothing has changed since the previous release.
+- The structure that the schema defines changed since the previous release, while the `const` value of `schemaVersion`
+  stayed the same. Only the schemas of a file of the specification, of a file of the archive, of a node and of an
+  extension of the guidelines are taken into account. A change to an annotation, such as `$comment`, `title` or `description`, does not count. `npm run release`
+  also stops if the schema of a file of the specification and the schema of a file of the archive declare different
+  versions of the structure.
 - The history of `main` does not contain the commit `Release: <version>` of the newest release. A release is made from
   `main`, so the tag of that release was created by mistake. The error message names the command that deletes the tag.
 - The last commit on `main` is a commit `Release: <version>` whose release was never tagged, or the newest release tag

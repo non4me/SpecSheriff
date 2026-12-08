@@ -39,6 +39,9 @@ if (git("remote").split("\n").includes("origin") && !git("ls-remote", "--tags", 
   throw new Error(`${changed.tag} is tagged here but not on origin, which means that the push of that release failed. Finish it with git push --atomic origin main release ${changed.tag}, or drop that release as internal/release.md says under "An interrupted release".`);
 }
 if (changed.drafts.length) throw new Error(`a release ships no rule that is a draft, and these rules are drafts: ${changed.drafts.join(", ")}`);
+// A release that changes the structure of a file must raise the version of the structure (s-w4dgedsxjrq9fdh).
+if (changed.structure?.archive !== undefined) throw new Error(`specs/_schema/archive-file.schema.json declares version ${changed.structure.archive} of the structure, and specs/_schema/section-file.schema.json declares version ${changed.structure.version}: make both declare the same version`);
+if (changed.structure) throw new Error(`the structure that the schema defines changed since ${changed.tag}, in ${changed.structure.changed.join(", ")}, while the version of the structure stayed ${changed.structure.version}: raise the const value of schemaVersion by one in specs/_schema/section-file.schema.json and specs/_schema/archive-file.schema.json, and make sheriff reindex convert a file of any earlier version`);
 const raised = levels({ rules: changed.rules, paths: changed.paths, major });
 if (!raised.project) throw new Error(`nothing changed since ${changed.tag}`);
 const versions = nextVersions(changed.previous, raised);
