@@ -131,6 +131,10 @@
                   "to": "s-yggv9myedprnaa7"
                 },
                 {
+                  "type": "refines",
+                  "from": "s-5et9jrtfdd4ps9x"
+                },
+                {
                   "type": "cites",
                   "from": "s-rp2nxe3cga2p26x"
                 },
@@ -404,6 +408,10 @@
               "text": "A node that relies on what another domain states has a link to the node of that domain that states it. The link may be of any type. It may go to a node in any section of that domain.\n\nWhere no node of the other domain states what a node relies on, the link's author adds the missing statement to the other domain before writing the link:\n- to an existing node that the statement fits;\n- otherwise, to a new rule.",
               "refs": [
                 {
+                  "type": "refines",
+                  "from": "s-5et9jrtfdd4ps9x"
+                },
+                {
                   "type": "cites",
                   "from": "s-vuujweu57sxsa58"
                 }
@@ -455,6 +463,61 @@
               "examples": [
                 "The domain of users defines the term \"account\", which only its own rules and the part of the technical appendix named after it cite. A rule of the domain of requests then needs the term. Whoever writes that rule moves the term to the contracts section before the rule cites it. The most likely mistake is to define the term again in the domain of requests."
               ]
+            },
+            {
+              "location": "_guidelines/extensions/domains/1.8",
+              "sid": "s-5et9jrtfdd4ps9x",
+              "kind": "TextRule",
+              "title": "Where an entity's lifecycle is described",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "20d813f7499b555a8e6db6bcf33349bc03095a8bca7279cbee842fb2b0771896",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-08T13:33:09Z"
+              },
+              "text": "The rules on how the system creates, changes and removes an entity of one of its subject areas are in the entity's domain: the domain under whose rules the entity is created. The exception is a rule on the entity's lifecycle that binds more than one domain: that rule is in the contracts section (§s-z6tq6a3btnvvwx7). Where another domain carries out part of creating, changing or removing the entity, that domain states only how it carries out its part. A rule of the entity's domain links to the node of the other domain that describes that part (§s-hr7j7scmfkkjnws). An entity created under the rules of several domains is described as parts, each of which is an entity created under the rules of one domain.",
+              "refs": [
+                {
+                  "type": "refines",
+                  "to": "s-h6h25ctd3yryudh"
+                },
+                {
+                  "type": "refines",
+                  "to": "s-hr7j7scmfkkjnws"
+                },
+                {
+                  "type": "refines",
+                  "to": "s-z6tq6a3btnvvwx7"
+                }
+              ],
+              "reason": "Creating, changing and removing an entity make up one lifecycle, whose rules depend on one another. When the rules of one lifecycle are split between domains, they have to be read in several places. They are often changed in only one of those places, so they drift apart.",
+              "examples": [
+                "A request is created under the rules of the domain of requests, so the rules on removing a request are in that domain as well. The domain of storage has a rule that states only how a removal is carried out in each store. The rule of the domain of requests on removing a request links to that rule. The most likely mistake is to state in the domain of storage the conditions under which a request is removed.",
+                "A user submits a request and pays for it. The request is created under the rules of the domain of requests, and the payment under the rules of the domain of billing. A paid request is therefore described as two entities: the request, whose lifecycle is described in the domain of requests, and the payment, whose lifecycle is described in the domain of billing. The rule that a request and its payment are created together or not at all binds both domains, so it is in the contracts section. The most likely mistake is to state in the domain of requests how a payment is refunded."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-08",
+                    "problem": "No rule of the guidelines said which domain the rules on an entity's lifecycle belong in, though the question arises in every project divided into domains.",
+                    "ruling": "The owner decided to add the rule on where an entity's lifecycle is described to the Domains extension, so that every project that chooses that extension has it.",
+                    "type": "textual"
+                  },
+                  {
+                    "date": "2026-12-08",
+                    "problem": "The rule, as one project first wrote it, put every rule on an entity's lifecycle in the entity's domain. The guidelines place every rule that binds more than one top-level section in the contracts section (§s-z6tq6a3btnvvwx7). For a lifecycle rule that binds more than one domain, the project's rule and that rule of the guidelines therefore contradicted each other.",
+                    "ruling": "The owner agreed to an exception to the rule of this node: a rule on an entity's lifecycle that binds more than one domain is in the contracts section.",
+                    "type": "textual"
+                  }
+                ],
+                "todos": [
+                  {
+                    "date": "2026-12-08",
+                    "by": "the agent, following EngStickler's reading of the approved wording",
+                    "text": "When this rule is next changed for another reason, propose to the owner the wording \"The rule on that part in the entity's domain links to the node of the other domain that describes the part\" instead of \"A rule of the entity's domain links to the node of the other domain that describes that part\". As it stands, the current sentence can be read as requiring only that some rule of the entity's domain link to that node. In the node's examples, the rule that links is the one on the part that the other domain carries out."
+                  }
+                ]
+              }
             }
           ]
         },
