@@ -8,7 +8,7 @@ import { loadConfig, ownerSettings, readsAs, strictDefault, type Config } from "
 import { base, before, changes, git, trackedFiles } from "./diff.ts";
 import { addedApprovals, journal, moveApprovals } from "./approvals.ts";
 import { APPROVAL_RULE, fixtureGlobs, isFixture, isProjectKind, locations, partOf, PROJECT, specificationOwners, statusNow } from "./model.ts";
-import { needsCode, ruleKinds, schemaRefusals } from "./schema.ts";
+import { needsCode, ruleKinds, schemaRefusals, versionRefusals } from "./schema.ts";
 import { clashes, runGenerators } from "./generators.ts";
 import { judgedHere } from "./reindex.ts";
 import { Ajv2020 } from "ajv/dist/2020.js";
@@ -141,6 +141,9 @@ export async function untagged(root: string): Promise<string[]> {
 }
 
 export async function binding(root: string): Promise<BindingFinding[]> {
+  // Nothing is checked while a file states a version of the structure other than the one that this release writes (s-w4dgedsxjrq9fdh).
+  const versions = versionRefusals(root);
+  if (versions.length) return versions;
   // Every file is validated before anything is checked, and a refusal stops the checks (s-xzcw3hv4hmxz7h7).
   const unread: BindingFinding[] = [];
   const read = specPaths(root).flatMap((path) => {

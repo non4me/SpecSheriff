@@ -2,8 +2,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
-import { extensionDelivered, schemaDir, toolsVersion } from "./spec-files.ts";
-import { isProjectKind } from "./model.ts";
+import { CARRIED, extensionDelivered, schemaDir, specPaths, toolsVersion, writesGuidelines } from "./spec-files.ts";
+import { isProjectKind, partOf } from "./model.ts";
 
 /** A refusal, with the file it is about. */
 export interface Refusal {
@@ -224,6 +224,46 @@ export function unchosenExtensions(root: string, files: Array<{ path: string; da
     if (files.some((f) => Array.isArray((f.data as Json)?.nodes) && (f.data as Json).nodes.some(holds))) {
       out.push(`the project has not chosen the extension "${name}", which adds a kind of node or a type of link that the specification contains`);
     }
+  }
+  return out;
+}
+
+/**
+ * The version of the structure that this release writes (s-w4dgedsxjrq9fdh). It is read from the schema that the release
+ * carries. In the repository where the guidelines are written, the working tree's schema may already declare a later version.
+ * The code of this release cannot write that version.
+ */
+export function writtenVersion(): number {
+  const schema = JSON.parse(readFileSync(join(CARRIED, "_schema", "section-file.schema.json"), "utf8")) as Json;
+  return schema.properties.schemaVersion.const as number;
+}
+
+/**
+ * One refusal for each file that states a version of the structure other than the one that this release writes
+ * (s-w4dgedsxjrq9fdh). The files of the specification and of its archive are read. A copy of a file that the plugin delivers
+ * is skipped, since `sheriff validate` refuses it as a copy (s-6bmnsbskg6en4nf). `sheriff reindex` sets `converting`, and in
+ * that case a file of an earlier version is not refused, since `sheriff reindex` converts it to the version that the release writes.
+ */
+export function versionRefusals(root: string, { converting = false } = {}): Refusal[] {
+  if (!existsSync(join(root, "specs"))) return [];
+  const writes = writtenVersion();
+  const own = writesGuidelines(root);
+  const out: Refusal[] = [];
+  for (const path of specPaths(root)) {
+    if (!own && partOf(path).specSheriffGuidelines) continue;
+    let version: unknown;
+    try {
+      version = (JSON.parse(readFileSync(join(root, path), "utf8")) as Json | null)?.schemaVersion;
+    } catch {
+      // A file that is not JSON is reported when the command itself reads it.
+      continue;
+    }
+    // A file that lacks schemaVersion, or whose schemaVersion is not an integer, states no version, and the schema refuses it (s-eferktypcj7njt5).
+    if (!Number.isInteger(version) || version === writes) continue;
+    const stated = `schemaVersion gives version ${version} of the structure`;
+    const release = `This release writes version ${writes}, and its SpecSheriff tools are version ${toolsVersion()}.`;
+    if ((version as number) > writes) out.push({ where: path, message: `${stated}: a later release of the SpecSheriff plugin wrote this file. ${release} Install the later release.` });
+    else if (!converting) out.push({ where: path, message: `${stated}: an earlier release wrote this file. ${release} Run sheriff reindex, which changes the file into version ${writes}.` });
   }
   return out;
 }

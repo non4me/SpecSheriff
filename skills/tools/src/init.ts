@@ -7,6 +7,7 @@ import { specificationOwners, testsRunRule } from "./model.ts";
 import { newSid } from "./reindex.ts";
 import { append } from "./settings.ts";
 import { canonical, loadSpecification } from "./spec-files.ts";
+import { writtenVersion } from "./schema.ts";
 
 /** The agents a repository is set up for: Claude Code and Codex CLI. */
 export const AGENTS = ["claude", "codex"] as const;
@@ -175,7 +176,7 @@ export function init(root: string, agent: string = "claude"): InitReport {
     const owner = git(root, "config", "user.email").out.trim();
     if (!owner) report.notes.push("git names no email: specs/_guidelines/project.json was not written; set git config user.email and run sheriff init again");
     else {
-      const project = { schemaVersion: 1, scope: "_guidelines", section: "project", nodes: [{
+      const project = { schemaVersion: writtenVersion(), scope: "_guidelines", section: "project", nodes: [{
         location: ["_guidelines", "project"].join("/"), sid: newSid(new Set()), kind: "section", title: "The project's own guidelines", status: "draft",
         text: "What only this project's specification needs beyond the SpecSheriff guidelines.", owners: [owner], refs: [],
         // Every project holds the rule on when the tests run, a draft until its owners approve it (s-7unxytshhc4md54).

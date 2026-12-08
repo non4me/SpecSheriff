@@ -9,7 +9,7 @@ import { addedApprovals, inForce, type Approval } from "./approvals.ts";
 import { keysTwice } from "./json-text.ts";
 import { builtStatuses, citations, fingerprint, isContainer, isProjectKind, locations, modelOf, incoming, isDomain, levelsOf, ownersOf, partOf, PROJECT } from "./model.ts";
 import { headerIndex, judgedHere, RENAMED_KINDS } from "./reindex.ts";
-import { EXTENSION, isArchive, loadSchema, missingExtensions, readExtension } from "./schema.ts";
+import { EXTENSION, isArchive, loadSchema, missingExtensions, readExtension, versionRefusals } from "./schema.ts";
 import { recordTypeChecks } from "./recordtypes.ts";
 import { cellNodes, specPaths, withTaken, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
@@ -52,6 +52,9 @@ export function validate(root: string, { before, strict = false }: ValidateOptio
     }
     if (findings.length) return findings;
   }
+  // No other check runs while a file states a version of the structure other than the one that this release writes (s-w4dgedsxjrq9fdh).
+  const versions = versionRefusals(root);
+  if (versions.length) return versions;
 
   // Files read as text and against the schema; a file that does not read stops the checks of the nodes.
   const read = readAgainstSchema(root, paths);

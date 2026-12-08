@@ -15,6 +15,7 @@ import { show, todos } from "./show.ts";
 import { loadConfig, modelFlags, ownerSettings, strictDefault } from "./config.ts";
 import { modelOf } from "./model.ts";
 import { loadSpecification, type Specification } from "./spec-files.ts";
+import { versionRefusals } from "./schema.ts";
 import { writeTypes } from "./types.ts";
 import { serve } from "./view-server.ts";
 import { viewModel } from "./view.ts";
@@ -122,7 +123,20 @@ async function chooseSettings(me: string): Promise<number> {
   }
 }
 
+/**
+ * The commands that read the specification and leave the check of the version of its structure to the start of `run`.
+ * `sheriff validate`, `sheriff binding`, `sheriff reindex` and `sheriff guard` make that check themselves (s-w4dgedsxjrq9fdh).
+ */
+const GATED = new Set(["approve", "request-approval", "markdown", "map", "json", "guide", "types", "commit-message", "review", "init", "settings", "untagged", "citations", "show", "todos", "view"]);
+
 async function run(command: string | undefined, args: string[]): Promise<number> {
+  if (command && GATED.has(command)) {
+    const versions = versionRefusals(root);
+    if (versions.length) {
+      process.stderr.write(`sheriff ${command}: a file states a version of the structure other than the one that this release writes, so the command does not run:\n${versions.map((m) => `${m.where}: ${m.message}`).join("\n")}\n`);
+      return 1;
+    }
+  }
   switch (command) {
     case undefined:
       process.stdout.write(USAGE);

@@ -115,7 +115,7 @@ test("@spec s-w4dgedsxjrq9fdh in the repository where the guidelines are written
   try {
     reindex(root);
   } catch {
-    // Whether the working tree's schema accepts the files is settled by the check against the schema, not by this rule.
+    // The working tree's schema refuses the files, so sheriff reindex may refuse to run. Rule s-w4dgedsxjrq9fdh requires only that each file keeps the version that the release writes.
   }
   for (const path of ["specs/_guidelines/spec.json", CONTRACTS]) {
     assert.equal(JSON.parse(readFileSync(join(root, path), "utf8")).schemaVersion, WRITES, path);

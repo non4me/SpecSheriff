@@ -7,7 +7,7 @@ import { trackedFiles } from "./diff.ts";
 import { APPROVALS, CONFIRMATIONS, inForce, isUnionLine, journal, moveApprovals } from "./approvals.ts";
 import { mergeKeys, type KeyTwice } from "./json-text.ts";
 import { APPROVAL_RULE, builtStatuses, fingerprint, incoming, isContainer, locations, partOf, PROJECT, SID, statusNow, TESTS_PASS_RULE, testsRunRule } from "./model.ts";
-import { EXTENSION, isArchive, missingExtensions, schemaRefusals, unchosenExtensions, type Extension } from "./schema.ts";
+import { EXTENSION, isArchive, missingExtensions, schemaRefusals, unchosenExtensions, versionRefusals, writtenVersion, type Extension } from "./schema.ts";
 import { fieldKey, gather, schemasWithin, sourcedFields } from "./values.ts";
 import { boundLists, readBound } from "./lists.ts";
 import { canonical, cellNodes, specificationOf, specPaths, withTaken, writesGuidelines, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
@@ -78,7 +78,7 @@ function replaceApprovingRule(root: string, files: SpecFile[], report: ReindexRe
   const archivePath = "specs/_archive/guidelines.json";
   const archive = () => {
     let f = files.find((x) => x.path === archivePath);
-    if (!f) files.push((f = { path: archivePath, data: { schemaVersion: 1, scope: "_guidelines", section: "guidelines", nodes: [] } }));
+    if (!f) files.push((f = { path: archivePath, data: { schemaVersion: writtenVersion(), scope: "_guidelines", section: "guidelines", nodes: [] } }));
     return f;
   };
   const date = new Date().toISOString().slice(0, 10);
@@ -432,6 +432,9 @@ export function reindex(root: string): ReindexReport {
   // Nothing is written while a chosen extension of the guidelines is missing from the plugin (s-mhsb6fjsq5xn6c9).
   const missing = missingExtensions(root);
   if (missing.length) throw new Error(`the installed plugin lacks a chosen extension, so the reindex writes no file:\n${missing.map((m) => `${m.where}: ${m.message}`).join("\n")}`);
+  // Nothing is written while a file states a later version of the structure than this release writes (s-w4dgedsxjrq9fdh).
+  const later = versionRefusals(root, { converting: true });
+  if (later.length) throw new Error(`a file states a later version of the structure than this release writes, so the reindex writes no file:\n${later.map((m) => `${m.where}: ${m.message}`).join("\n")}`);
   const writesSpecSheriffGuidelines = writesGuidelines(root);
   const report: ReindexReport = { merged: [], drafted: [], written: [], added: [], rewritten: [], removed: [], notRemoved: [], removedJournal: [] };
   const texts = new Map<string, string>();
@@ -448,6 +451,9 @@ export function reindex(root: string): ReindexReport {
   });
   const earlier = files.map((f) => JSON.stringify(f.data));
   const left = renameEarlier(files);
+  // A file of an earlier version of the structure is converted to the version that this release writes (s-w4dgedsxjrq9fdh).
+  const writes = writtenVersion();
+  for (const f of files) if (typeof f.data.schemaVersion === "number" && f.data.schemaVersion < writes) f.data.schemaVersion = writes;
   // The approvals that a release before 0.8.0 kept in a file of their own are moved into the nodes, before the rule of `project.json` on the
   // specification's approval status is replaced, since the entry that replaces it names the owner who last approved that rule (s-gb8s9657a65hqmv).
   const journalled = [APPROVALS, CONFIRMATIONS].some((path) => existsSync(join(root, path)));

@@ -9,7 +9,7 @@ import { compareFiles } from "./versions.ts";
 import { fingerprint, isContainer } from "./model.ts";
 import { patchedFiles, PatchError, type EditedFile } from "./patch.ts";
 import { judgedHere } from "./reindex.ts";
-import { isArchive, missingExtensions, ruleKinds } from "./schema.ts";
+import { isArchive, missingExtensions, ruleKinds, versionRefusals } from "./schema.ts";
 import { BINDINGS, parseBindings } from "./bindings.ts";
 
 /** The keys of `sheriff.config.json` whose lists record the settings that only an owner of the specification changes (s-d3nkw9b6mn98vuw). */
@@ -221,6 +221,9 @@ async function judgeAll(root: string, files: EditedFile[]): Promise<string | nul
   // Every edit is refused while a chosen extension of the guidelines is missing from the plugin (s-mhsb6fjsq5xn6c9).
   const missing = missingExtensions(root);
   if (missing.length) return missing.map((m) => `${m.where}: ${m.message}`).join("\n");
+  // Every edit is refused while a file states a version of the structure other than the one that this release writes (s-w4dgedsxjrq9fdh).
+  const versions = versionRefusals(root);
+  if (versions.length) return versions.map((m) => `${m.where}: ${m.message}`).join("\n");
   const reasons: string[] = [];
 
   // The specification as the edit leaves it: each edited file of it read, a deleted one gone, one that is not JSON left to the checks after the edit.

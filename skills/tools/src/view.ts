@@ -4,6 +4,7 @@ import { viewedFiles } from "./generated.ts";
 import { domainDiagram, isContainer, isDomain, levelsOf, partOf, statusNow, type DomainDiagram } from "./model.ts";
 import { nodeMarkdown } from "./show.ts";
 import { cellNodes, loadSpecification, type SpecFile, type SpecNode } from "./spec-files.ts";
+import { versionRefusals } from "./schema.ts";
 
 /**
  * A box at the top of the viewer's web page (s-exgg4vm4ds7t9jg). It represents one of these: a file of the guidelines, the
@@ -94,6 +95,9 @@ export function viewModel(root: string): ViewModel {
   if (!views && !domains) {
     throw new Error("sheriff view runs only where the project has chosen the Views or the Domains extension of the guidelines, which an owner chooses with sheriff settings extension views on or sheriff settings extension domains on");
   }
+  // A viewer that is already running reads the specification again after each change to its files (s-w4dgedsxjrq9fdh).
+  const versions = versionRefusals(root);
+  if (versions.length) throw new Error(versions.map((m) => `${m.where}: ${m.message}`).join("\n"));
   const spec = loadSpecification(root);
   const diagram = domains ? domainDiagram(spec, levelsOf(spec, approvedWordings(root, spec))) : null;
   const model: ViewModel = { built: new Date().toISOString(), views, domains, parts: [], diagram, nodes: {}, links: [] };
