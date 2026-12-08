@@ -1027,6 +1027,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-w4dgedsxjrq9fdh"
+                },
+                {
+                  "type": "cites",
                   "from": "s-a8fn72xa782wvbk"
                 },
                 {
@@ -1107,6 +1111,70 @@
             },
             {
               "location": "_guidelines/tools/4.4",
+              "sid": "s-w4dgedsxjrq9fdh",
+              "kind": "TextRule",
+              "title": "The version of the structure of a file",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "c464c0a7285016798f8de91dc20e563635414b16d9b1c17f8058c1128799becc",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-08T16:52:19Z"
+              },
+              "text": "Each file of the specification and of its archive (§s-f2b5zvc565s242f) states, in its key `schemaVersion`, the version of its structure. The schema of a release of the SpecSheriff tools (§s-eferktypcj7njt5) accepts only one version of the structure: the one that the release writes. Where the schemas of two releases define different structures, the later release writes the greater version.\n\nEach command of the SpecSheriff tools that reads the specification reads the version of each file of the specification and of its archive before it reads anything else in that file. It skips a copy of a file that the SpecSheriff plugin delivers, since the SpecSheriff tools read the plugin's own file in place of the copy, and `sheriff validate` refuses the copy (§s-6bmnsbskg6en4nf). The command then acts as follows:\n- where each file states either the version that the release writes or no version, the command runs;\n- where a file states an earlier version, `sheriff reindex` converts the file to the version that the release writes, in the same way as it converts whatever an earlier release wrote (§s-gb8s9657a65hqmv);\n- where a file states an earlier version, every other command refuses to run and names `sheriff reindex`;\n- where a file states a later version, every command refuses to run and says that a later release of the SpecSheriff plugin wrote the file.\n\nA file that lacks `schemaVersion`, or whose `schemaVersion` is not an integer, states no version. The schema refuses such a file (§s-eferktypcj7njt5).\n\nEach refusal names every such file, the key `schemaVersion`, the version that the file states, the version that the release writes and the version of the SpecSheriff tools. A command that refuses to run writes nothing.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-eferktypcj7njt5"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-emrfpzw2d5bgb6x"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-f2b5zvc565s242f"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-6bmnsbskg6en4nf"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-gb8s9657a65hqmv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-st6td4mua9uqt9z"
+                }
+              ],
+              "reason": "A release of the SpecSheriff tools can misread a file that is written in another version of the structure, and its `sheriff reindex` can then rewrite the file incorrectly without reporting anything. The version lets every command recognize such a file and tell whoever runs the command what to do.",
+              "examples": [
+                "A later release of the SpecSheriff plugin changes the structure of a node. A team member who has installed that release runs `sheriff reindex`, which writes every file in the new version of the structure. Another team member still has the earlier release. On the other team member's machine, a git hook runs `sheriff validate`, which refuses to run. The refusal names the files, the key `schemaVersion`, the version that the files state, the version that the earlier release writes and the version of its SpecSheriff tools, and says that a later release wrote the files. The commit is refused until that team member installs the later release. The most likely mistake is to check the version only where the files are validated: `sheriff markdown` and `sheriff map` would then still write views from files that they misread."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-08",
+                    "problem": "When a release moved each approval into its node, `schemaVersion` stayed the same, and no command read it. An earlier release's `sheriff reindex`, run on the files that the later release wrote, could not read the approvals. It turned the approved nodes into drafts without reporting anything.",
+                    "ruling": "The agent made the following decision while implementing the rule that the schema defines the structure of the specification (§s-eferktypcj7njt5). Every change to the structure that the schema defines for a file raises the version of that structure. Every command that reads the specification compares the version that each file states with the version that the installed release of the SpecSheriff tools writes, before the command reads anything else in the file. Where a file states an earlier version, `sheriff reindex` converts the file to the version that the release writes, and every other command that reads the specification refuses to run. Where a file states a later version, every command that reads the specification refuses to run, including a command that only reads, because a finding based on a structure that the release does not recognize can be false.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a command other than sheriff reindex refuses a file that states an earlier version of the structure and names sheriff reindex, which converts the file to the version that the release writes",
+                  "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh every command of the SpecSheriff tools that reads the specification refuses to run where a file states a later version of the structure, says that a later release wrote it, and writes nothing",
+                  "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh sheriff --version and sheriff remove run regardless of the version of the structure that a file states",
+                  "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a file that states an earlier version of the structure is refused by sheriff validate, naming sheriff reindex, and sheriff reindex converts it to the version that the release writes",
+                  "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a viewer that is already running refuses to read the specification again once a file states a later version of the structure",
+                  "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh in the repository where the guidelines are written, the version that a release writes is that of the schema the release carries, and sheriff reindex does not convert a file to the later version that the working tree's schema declares",
+                  "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh sheriff reindex refuses a file that states a later version of the structure and writes nothing",
+                  "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh sheriff validate, sheriff binding and sheriff guard refuse a file that states a later version of the structure, naming the file, the version it states, the version that the release writes and the version of the SpecSheriff tools, and saying that a later release wrote it",
+                  "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh the version check skips a copy of a file that the SpecSheriff plugin delivers, which sheriff validate refuses as a copy"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/4.5",
               "sid": "s-w5wg69pvvhedsws",
               "kind": "TextRule",
               "title": "Keys written more than once",
@@ -1158,7 +1226,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.5",
+              "location": "_guidelines/tools/4.6",
               "sid": "s-a8fn72xa782wvbk",
               "kind": "TextRule",
               "title": "What `sheriff types` generates",
@@ -1306,7 +1374,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.6",
+              "location": "_guidelines/tools/4.7",
               "sid": "s-y5yk7eu6h4zrjpr",
               "kind": "TextRule",
               "title": "How a project's own code generator is run",
@@ -1354,7 +1422,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.7",
+              "location": "_guidelines/tools/4.8",
               "sid": "s-w6gybeqn2ttydqx",
               "kind": "TextRule",
               "title": "The model of the specification",
@@ -1473,7 +1541,7 @@
               "reason": "Given the model instead of reading the files itself, a project's check or code generator finds nodes by their location, finds owners and follows links as the SpecSheriff tools do, in whatever programming language the project writes that check or generator. The approval status and the `strict` flag are in the model because they affect what a project's check requires."
             },
             {
-              "location": "_guidelines/tools/4.8",
+              "location": "_guidelines/tools/4.9",
               "sid": "s-fprt8xysafzjqv9",
               "kind": "TextRule",
               "title": "The list of todos",
@@ -1501,7 +1569,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.9",
+              "location": "_guidelines/tools/4.10",
               "sid": "s-jk8v3srrved7ram",
               "kind": "TextRule",
               "title": "The guidelines that a project follows, printed in one place",
@@ -1582,7 +1650,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.10",
+              "location": "_guidelines/tools/4.11",
               "sid": "s-chsfpkgpmfk4fft",
               "kind": "TextRule",
               "title": "The settings that only an owner of the specification changes",
@@ -1685,7 +1753,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.11",
+              "location": "_guidelines/tools/4.12",
               "sid": "s-d3nkw9b6mn98vuw",
               "kind": "TextRule",
               "title": "The entries of the settings that only an owner changes",
@@ -1768,7 +1836,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.12",
+              "location": "_guidelines/tools/4.13",
               "sid": "s-m59dqwkw2e96wne",
               "kind": "TextRule",
               "title": "Approving the specification",
@@ -1862,7 +1930,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.13",
+              "location": "_guidelines/tools/4.14",
               "sid": "s-nxgkp988mej79eg",
               "kind": "TextRule",
               "title": "Turning the `strict` flag on",
@@ -1936,7 +2004,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.14",
+              "location": "_guidelines/tools/4.15",
               "sid": "s-n4ny597qdv9c9bu",
               "kind": "TextRule",
               "title": "Withdrawing the choice of an extension",
@@ -2000,7 +2068,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.15",
+              "location": "_guidelines/tools/4.16",
               "sid": "s-weuyx98r7c923ab",
               "kind": "TextRule",
               "title": "The list of code that no SpecTag binds",
@@ -5985,6 +6053,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-w4dgedsxjrq9fdh"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-zh2vcr3xjumppg5"
                     }
                   ],
@@ -7551,11 +7623,12 @@
                   "title": "An edit judged before it is made",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "a160fb0a669b3c754e151b20d0692a79d6ba80e6b91b955d434111340f631ebf",
+                    "fingerprint": "df9a1d6a0bc662229eee15aa5ddd914f404b2441d5e67f91cd9cc7269e45f233",
                     "by": "vladimir.troyanenko@gmail.com",
-                    "updatedAt": "2026-12-06T16:54:15Z"
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-08T17:05:14Z"
                   },
-                  "text": "`sheriff guard` refuses each of the following edits by an agent (§s-83ev4wwesbwnhnp), regardless of whether the specification is approved or a draft:\n- an edit after which a node that it adds, or a node whose wording (§s-5ah25f6gy99panq) or approval status (§s-tgrnpagrb58tya7) it changes, has the status `approved` while no approval of that node's wording is in force (§s-v4qus7raqnwzneb);\n- an edit that adds or changes code bound to a rule (§s-kgbzk2ph9e6jfb4, §s-5z5gnu7pahr82xp), other than tests, while no test of the system's code (§s-hheus6f395ynqvc) declares that rule's SpecTag (§s-zrsc6asgmhv8tnc);\n- an edit that changes the `approval` of a node (§s-v4qus7raqnwzneb);\n- an edit that creates, changes or removes `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, the files from which `sheriff reindex` moves approvals into the nodes (§s-gb8s9657a65hqmv);\n- an edit that adds, changes or removes an entry in one of the lists `approvalStatus`, `strict` and `extensions` of `sheriff.config.json` (§s-d3nkw9b6mn98vuw).\n\nThe refusal names each such node by its file, its sid and its location (§s-kag2m9tzdnduxdx), and each such rule by its sid and its location. Where a test names such a rule only by a bare sid (§s-gb8s9657a65hqmv), the refusal also names `sheriff reindex`, which writes the test's SpecTag.\n\nFor an edit to a node's `approval`, the refusal names the node and the commands that record approvals. These are `sheriff approve`, which records an owner's own approval and the withdrawal of any approval (§s-upkur92ry6332y5, §s-xybjqp2rxh8gszf), and `sheriff request-approval`, which records an approval that the independent reviewer gives (§s-tq39ewyqr8u2wnt). For an edit to `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, it names that file and `sheriff approve`. For an edit to an entry of `approvalStatus`, `strict` or `extensions`, it names that list and `sheriff settings` (§s-chsfpkgpmfk4fft).\n\nWhile the installed SpecSheriff plugin lacks an extension of the guidelines that the project has chosen, `sheriff guard` refuses every edit, and names each missing extension and the version of the SpecSheriff tools in the plugin (§s-mhsb6fjsq5xn6c9).\n\n`sheriff guard` judges an edit made with Claude Code's `Write`, `Edit` or `MultiEdit`, and a patch that Codex's `apply_patch` applies (§s-n76wt2bkqdmh78x). It reads the edit, as the agent's harness describes it, from its standard input. It builds in memory each file as the edit would leave it. Where an edit made with `Edit` or `MultiEdit` would not apply, for example where it names text that the file does not contain, `sheriff guard` lets the tool refuse it.\n\n`sheriff guard` judges the nodes in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). It leaves out each node whose approval status is derived from other nodes, such as a section (§s-9kfdycuq34beqvs). A file of the specification that would be invalid JSON after the edit is left to the checks that run after the edit (§s-hcmpjmwtgfwzncu). Where an edit writes a file that `sheriff guard` cannot read as it is before the edit, such as a file of the specification that is not valid JSON or a `sheriff.config.json` that the SpecSheriff tools refuse (§s-tjsv2wv4j2cuapa), `sheriff guard` judges the edit as if the edit did not write that file. For such a `sheriff.config.json`, it still compares the lists `approvalStatus`, `strict` and `extensions` before and after the edit, as described below. Where `sheriff guard` cannot read a file that it needs to judge the edit and that the edit does not write, it refuses the edit and names that file.\n\nFor each node that the edit leaves in the files that the repository keeps, `sheriff guard` compares the node's `approval` with the `approval` of the matching node before the edit. The matching node has the same sid or, for an entry of the archive, is the node that the entry archives (§s-j4webte36gkraju). `sheriff guard` reads the matching node as the working tree held it before the edit or, where the working tree did not hold it, as the last commit holds it. Therefore, an edit that moves an approved node, or archives it, changes no node's `approval`.\n\n`sheriff guard` finds the code that an edit adds or changes in the same way as the SpecSheriff tools find what a commit adds or changes (§s-2x58az67bm6cxq2), comparing each file as it is with the file as the edit would leave it. Among the tests of the working tree as the edit would leave it, it looks for a test that declares the SpecTag of the rule to which that code is bound.\n\n`sheriff guard` reads the lists `approvalStatus`, `strict` and `extensions` from `sheriff.config.json` as it is now and as the edit would leave it. Where `sheriff.config.json` is missing or is not valid JSON, `sheriff guard` treats each of those lists as empty.\n\nWhere the hook that runs before an edit (§s-477gtdrkw34dzxw) runs but `sheriff guard` cannot start, or stops with an error, the hook refuses the edit in the same way as it refuses an edit that `sheriff guard` refuses, giving the error as the reason.\n\nWhere it refuses an edit, `sheriff guard` writes the refusal to its standard error and exits with code 2.",
+                  "text": "`sheriff guard` refuses each of the following edits by an agent (§s-83ev4wwesbwnhnp), regardless of whether the specification is approved or a draft:\n- an edit after which a node that it adds, or a node whose wording (§s-5ah25f6gy99panq) or approval status (§s-tgrnpagrb58tya7) it changes, has the status `approved` while no approval of that node's wording is in force (§s-v4qus7raqnwzneb);\n- an edit that adds or changes code bound to a rule (§s-kgbzk2ph9e6jfb4, §s-5z5gnu7pahr82xp), other than tests, while no test of the system's code (§s-hheus6f395ynqvc) declares that rule's SpecTag (§s-zrsc6asgmhv8tnc);\n- an edit that changes the `approval` of a node (§s-v4qus7raqnwzneb);\n- an edit that creates, changes or removes `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, the files from which `sheriff reindex` moves approvals into the nodes (§s-gb8s9657a65hqmv);\n- an edit that adds, changes or removes an entry in one of the lists `approvalStatus`, `strict` and `extensions` of `sheriff.config.json` (§s-d3nkw9b6mn98vuw).\n\nThe refusal names each such node by its file, its sid and its location (§s-kag2m9tzdnduxdx), and each such rule by its sid and its location. Where a test names such a rule only by a bare sid (§s-gb8s9657a65hqmv), the refusal also names `sheriff reindex`, which writes the test's SpecTag.\n\nFor an edit to a node's `approval`, the refusal names the node and the commands that record approvals. These are `sheriff approve`, which records an owner's own approval and the withdrawal of any approval (§s-upkur92ry6332y5, §s-xybjqp2rxh8gszf), and `sheriff request-approval`, which records an approval that the independent reviewer gives (§s-tq39ewyqr8u2wnt). For an edit to `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, it names that file and `sheriff approve`. For an edit to an entry of `approvalStatus`, `strict` or `extensions`, it names that list and `sheriff settings` (§s-chsfpkgpmfk4fft).\n\nWhile the installed SpecSheriff plugin lacks an extension of the guidelines that the project has chosen, `sheriff guard` refuses every edit, and names each missing extension and the version of the SpecSheriff tools in the plugin (§s-mhsb6fjsq5xn6c9).\n\nWhile a file of the specification or of its archive states a version of its structure other than the one that the installed release of the SpecSheriff plugin writes, `sheriff guard` refuses every edit (§s-w4dgedsxjrq9fdh).\n\n`sheriff guard` judges an edit made with Claude Code's `Write`, `Edit` or `MultiEdit`, and a patch that Codex's `apply_patch` applies (§s-n76wt2bkqdmh78x). It reads the edit, as the agent's harness describes it, from its standard input. It builds in memory each file as the edit would leave it. Where an edit made with `Edit` or `MultiEdit` would not apply, for example where it names text that the file does not contain, `sheriff guard` lets the tool refuse it.\n\n`sheriff guard` judges the nodes in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). It leaves out each node whose approval status is derived from other nodes, such as a section (§s-9kfdycuq34beqvs). A file of the specification that would be invalid JSON after the edit is left to the checks that run after the edit (§s-hcmpjmwtgfwzncu). Where an edit writes a file that `sheriff guard` cannot read as it is before the edit, such as a file of the specification that is not valid JSON or a `sheriff.config.json` that the SpecSheriff tools refuse (§s-tjsv2wv4j2cuapa), `sheriff guard` judges the edit as if the edit did not write that file. For such a `sheriff.config.json`, it still compares the lists `approvalStatus`, `strict` and `extensions` before and after the edit, as described below. Where `sheriff guard` cannot read a file that it needs to judge the edit and that the edit does not write, it refuses the edit and names that file.\n\nFor each node that the edit leaves in the files that the repository keeps, `sheriff guard` compares the node's `approval` with the `approval` of the matching node before the edit. The matching node has the same sid or, for an entry of the archive, is the node that the entry archives (§s-j4webte36gkraju). `sheriff guard` reads the matching node as the working tree held it before the edit or, where the working tree did not hold it, as the last commit holds it. Therefore, an edit that moves an approved node, or archives it, changes no node's `approval`.\n\n`sheriff guard` finds the code that an edit adds or changes in the same way as the SpecSheriff tools find what a commit adds or changes (§s-2x58az67bm6cxq2), comparing each file as it is with the file as the edit would leave it. Among the tests of the working tree as the edit would leave it, it looks for a test that declares the SpecTag of the rule to which that code is bound.\n\n`sheriff guard` reads the lists `approvalStatus`, `strict` and `extensions` from `sheriff.config.json` as it is now and as the edit would leave it. Where `sheriff.config.json` is missing or is not valid JSON, `sheriff guard` treats each of those lists as empty.\n\nWhere the hook that runs before an edit (§s-477gtdrkw34dzxw) runs but `sheriff guard` cannot start, or stops with an error, the hook refuses the edit in the same way as it refuses an edit that `sheriff guard` refuses, giving the error as the reason.\n\nWhere it refuses an edit, `sheriff guard` writes the refusal to its standard error and exits with code 2.",
                   "refs": [
                     {
                       "type": "implements",
@@ -7612,6 +7685,10 @@
                     {
                       "type": "cites",
                       "to": "s-mhsb6fjsq5xn6c9"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-w4dgedsxjrq9fdh"
                     },
                     {
                       "type": "cites",
@@ -7689,7 +7766,8 @@
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z refuses an edit that changes the approval of a node, naming the node, sheriff approve and sheriff request-approval",
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z refuses an edit to the approvals file or the confirmations file of a release before 0.8.0, naming the file and sheriff approve",
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z refuses an edit while a file of the specification that it needs cannot be read, naming the file, and judges an edit to that file as if the edit did not write it",
-                      "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z refuses an edit while the SpecSheriff tools refuse sheriff.config.json, naming the file, and judges an edit to that file only by the lists that an owner changes"
+                      "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z refuses an edit while the SpecSheriff tools refuse sheriff.config.json, naming the file, and judges an edit to that file only by the lists that an owner changes",
+                      "skills/tools/test/unit/schema-version.test.ts::@spec s-st6td4mua9uqt9z sheriff guard refuses every edit, to any file, while a file of the specification states a version of its structure other than the one that the installed release of the SpecSheriff plugin writes"
                     ]
                   }
                 },
