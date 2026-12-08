@@ -513,8 +513,8 @@
                 "todos": [
                   {
                     "date": "2026-12-08",
-                    "by": "the agent, following EngStickler's reading of the approved wording",
-                    "text": "When this rule is next changed for another reason, propose to the owner the wording \"The rule on that part in the entity's domain links to the node of the other domain that describes the part\" instead of \"A rule of the entity's domain links to the node of the other domain that describes that part\". As it stands, the current sentence can be read as requiring only that some rule of the entity's domain link to that node. In the node's examples, the rule that links is the one on the part that the other domain carries out."
+                    "by": "the agent, acting on EngStickler's reading of the approved wording",
+                    "text": "When this rule is next changed for another reason, propose to the owner the wording \"In the entity's domain, the rule on that part links to the node of the other domain that describes that part\" instead of \"A rule of the entity's domain links to the node of the other domain that describes that part\". As it stands, the sentence can be read as requiring only that some rule of the entity's domain link to the other domain's node. In this node's examples, the rule that links to the other domain's node is the one on the part that the other domain carries out."
                   }
                 ]
               }
