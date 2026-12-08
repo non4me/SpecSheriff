@@ -165,12 +165,12 @@ export function withEntry(changelog, newEntry) {
   return `${changelog.slice(0, at)}${newEntry}\n${changelog.slice(at)}`;
 }
 
-/** The files of the schema that define the structure of a file of the specification and of its archive. */
+/** The schema files that define the structure of a file of the specification and of a file of its archive. */
 const SECTION_FILE = "specs/_schema/section-file.schema.json";
 const ARCHIVE_FILE = "specs/_schema/archive-file.schema.json";
 const definesStructure = (path) => path.startsWith("specs/_schema/") && path.endsWith(".json") && !["specs/_schema/config.schema.json", "specs/_schema/extension.schema.json"].includes(path);
 
-/** Keywords that annotate a schema without constraining a file, and keywords whose value is a map from names to schemas or a literal value, not a schema. */
+/** Keywords that annotate a schema without constraining a file, and keywords whose value is not a schema but either a map from names to schemas or a literal value. */
 const ANNOTATIONS = new Set(["$comment", "title", "description", "examples"]);
 const NAMED = new Set(["properties", "patternProperties", "$defs", "definitions", "dependentSchemas"]);
 const VALUES = new Set(["const", "enum", "default"]);
@@ -193,10 +193,11 @@ export function structureOf(schema) {
 const versionOf = (files) => files.get(SECTION_FILE)?.properties?.schemaVersion?.const;
 
 /**
- * Whether a release would change the structure of a file without raising its version (s-w4dgedsxjrq9fdh). `was` and
- * `now` map each path under specs/_schema/ to the schema at the previous release and at HEAD, respectively. The result names the
- * files whose structure changed while the version stayed the same, and is null where no version needs to be raised. The
- * result also names the archive's schema where its version differs from that of a file of the specification.
+ * Whether a release would change the structure of a file without raising the version of that structure (s-w4dgedsxjrq9fdh).
+ * `was` and `now` map each path under specs/_schema/ to the schema at the previous release and at HEAD, respectively. The
+ * result names the schema files that define a structure that has changed while the version has stayed the same, and is null
+ * where no version needs to be raised. Where the version that the archive's schema declares differs from the version that the
+ * schema of a file of the specification declares, the result names the archive's schema alone.
  */
 export function unraisedStructure(was, now) {
   const paths = [...new Set([...was.keys(), ...now.keys()])].filter(definesStructure).sort();

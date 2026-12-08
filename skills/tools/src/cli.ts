@@ -124,8 +124,9 @@ async function chooseSettings(me: string): Promise<number> {
 }
 
 /**
- * The commands that read the specification and leave the check of the version of its structure to the start of `run`.
- * `sheriff validate`, `sheriff binding`, `sheriff reindex` and `sheriff guard` make that check themselves (s-w4dgedsxjrq9fdh).
+ * The commands that read the specification, other than the four named below, have the version of the structure of each file
+ * checked at the start of `run`. `sheriff validate`, `sheriff binding`, `sheriff reindex` and `sheriff guard` make that check
+ * themselves (s-w4dgedsxjrq9fdh).
  */
 const GATED = new Set(["approve", "request-approval", "markdown", "map", "json", "guide", "types", "commit-message", "review", "init", "settings", "untagged", "citations", "show", "todos", "view"]);
 

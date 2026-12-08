@@ -68,7 +68,7 @@ test("@spec s-w4dgedsxjrq9fdh every command of the SpecSheriff tools that reads 
   }
 });
 
-test("@spec s-w4dgedsxjrq9fdh a command other than sheriff reindex refuses a file that states an earlier version of the structure and names sheriff reindex, which converts the file to the version that the release writes", () => {
+test("@spec s-w4dgedsxjrq9fdh a command other than sheriff reindex refuses to run on a file that states an earlier version of the structure, and its refusal names sheriff reindex, which converts the file to the version that the release writes", () => {
   const root = project(WRITES - 1);
   const shown = sheriff(root, ["show", sid("term")]);
   assert.notEqual(shown.status, 0, shown.stdout);

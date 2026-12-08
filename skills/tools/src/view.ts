@@ -95,7 +95,7 @@ export function viewModel(root: string): ViewModel {
   if (!views && !domains) {
     throw new Error("sheriff view runs only where the project has chosen the Views or the Domains extension of the guidelines, which an owner chooses with sheriff settings extension views on or sheriff settings extension domains on");
   }
-  // A viewer that is already running reads the specification again after each change to its files (s-w4dgedsxjrq9fdh).
+  // A viewer that is already running reads the specification again after each change to the specification's files, so the version of the structure is checked here as well (s-w4dgedsxjrq9fdh).
   const versions = versionRefusals(root);
   if (versions.length) throw new Error(versions.map((m) => `${m.where}: ${m.message}`).join("\n"));
   const spec = loadSpecification(root);

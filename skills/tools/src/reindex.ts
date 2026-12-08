@@ -451,7 +451,7 @@ export function reindex(root: string): ReindexReport {
   });
   const earlier = files.map((f) => JSON.stringify(f.data));
   const left = renameEarlier(files);
-  // A file of an earlier version of the structure is converted to the version that this release writes (s-w4dgedsxjrq9fdh).
+  // A file written in an earlier version of the structure is converted to the version that this release writes (s-w4dgedsxjrq9fdh).
   const writes = writtenVersion();
   for (const f of files) if (typeof f.data.schemaVersion === "number" && f.data.schemaVersion < writes) f.data.schemaVersion = writes;
   // The approvals that a release before 0.8.0 kept in a file of their own are moved into the nodes, before the rule of `project.json` on the

@@ -26,7 +26,7 @@ function setVersion(root: string, path: string, version: number): void {
   writeFileSync(join(root, path), JSON.stringify(data, null, 2) + "\n");
 }
 
-/** Every file under the root with its content, to tell whether a command wrote anything. */
+/** Each file under the test project's root whose path does not start with ".git", paired with its content. A test compares two such lists to tell whether a command wrote anything. */
 function contents(root: string): Array<readonly [string, string]> {
   return readdirSync(root, { recursive: true })
     .map(String)
@@ -43,7 +43,7 @@ function names(text: string, path: string, version: number): boolean {
 const later = (text: string, path: string) => names(text, path, WRITES + 1) && /a later release of the SpecSheriff plugin wrote/.test(text);
 const earlier = (text: string, path: string) => names(text, path, WRITES - 1) && text.includes("sheriff reindex");
 
-test("@spec s-w4dgedsxjrq9fdh sheriff validate, sheriff binding and sheriff guard refuse a file that states a later version of the structure, naming the file, the version it states, the version that the release writes and the version of the SpecSheriff tools, and saying that a later release wrote it", async () => {
+test("@spec s-w4dgedsxjrq9fdh sheriff validate, sheriff binding and sheriff guard refuse to run on a file that states a later version of the structure, naming the file, the version it states, the version that the release writes and the version of the SpecSheriff tools, and saying that a later release wrote it", async () => {
   const root = project();
   setVersion(root, CONTRACTS, WRITES + 1);
   const found = validate(root);
@@ -79,7 +79,7 @@ test("@spec s-w4dgedsxjrq9fdh a viewer that is already running refuses to read t
   assert.throws(() => viewModel(root), (e: Error) => later(e.message, CONTRACTS));
 });
 
-test("@spec s-w4dgedsxjrq9fdh sheriff reindex refuses a file that states a later version of the structure and writes nothing", () => {
+test("@spec s-w4dgedsxjrq9fdh sheriff reindex refuses to run on a file that states a later version of the structure and writes nothing", () => {
   const root = project();
   setVersion(root, OWN, WRITES + 1);
   const before = contents(root);
@@ -87,7 +87,7 @@ test("@spec s-w4dgedsxjrq9fdh sheriff reindex refuses a file that states a later
   assert.deepEqual(contents(root), before);
 });
 
-test("@spec s-w4dgedsxjrq9fdh a file that states an earlier version of the structure is refused by sheriff validate, naming sheriff reindex, and sheriff reindex converts it to the version that the release writes", () => {
+test("@spec s-w4dgedsxjrq9fdh a file that states an earlier version of the structure is refused by sheriff validate, which names sheriff reindex, and sheriff reindex converts it to the version that the release writes", () => {
   const root = project();
   setVersion(root, CONTRACTS, WRITES - 1);
   const found = validate(root);
@@ -115,7 +115,7 @@ test("@spec s-w4dgedsxjrq9fdh in the repository where the guidelines are written
   try {
     reindex(root);
   } catch {
-    // The working tree's schema refuses the files, so sheriff reindex may refuse to run. Rule s-w4dgedsxjrq9fdh requires only that each file keeps the version that the release writes.
+    // The working tree's schema refuses the files, so sheriff reindex might refuse to run. Here, rule s-w4dgedsxjrq9fdh requires only that each file keep the version that the release writes.
   }
   for (const path of ["specs/_guidelines/spec.json", CONTRACTS]) {
     assert.equal(JSON.parse(readFileSync(join(root, path), "utf8")).schemaVersion, WRITES, path);

@@ -230,7 +230,7 @@ export function unchosenExtensions(root: string, files: Array<{ path: string; da
 
 /**
  * The version of the structure that this release writes (s-w4dgedsxjrq9fdh). It is read from the schema that the release
- * carries. In the repository where the guidelines are written, the working tree's schema may already declare a later version.
+ * carries. In the repository where the guidelines are written, the working tree's schema can already declare a later version.
  * The code of this release cannot write that version.
  */
 export function writtenVersion(): number {
@@ -242,7 +242,7 @@ export function writtenVersion(): number {
  * One refusal for each file that states a version of the structure other than the one that this release writes
  * (s-w4dgedsxjrq9fdh). The files of the specification and of its archive are read. A copy of a file that the plugin delivers
  * is skipped, since `sheriff validate` refuses it as a copy (s-6bmnsbskg6en4nf). `sheriff reindex` sets `converting`, and in
- * that case a file of an earlier version is not refused, since `sheriff reindex` converts it to the version that the release writes.
+ * that case a file written in an earlier version is not refused, since `sheriff reindex` converts it to the version that the release writes.
  */
 export function versionRefusals(root: string, { converting = false } = {}): Refusal[] {
   if (!existsSync(join(root, "specs"))) return [];
@@ -255,7 +255,7 @@ export function versionRefusals(root: string, { converting = false } = {}): Refu
     try {
       version = (JSON.parse(readFileSync(join(root, path), "utf8")) as Json | null)?.schemaVersion;
     } catch {
-      // A file that is not JSON is reported when the command itself reads it.
+      // The command that runs this check reports a file that is not valid JSON when the command itself reads that file.
       continue;
     }
     // A file that lacks schemaVersion, or whose schemaVersion is not an integer, states no version, and the schema refuses it (s-eferktypcj7njt5).
