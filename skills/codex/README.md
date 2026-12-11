@@ -164,14 +164,16 @@ the extension:
    RecordType extension, which the agent does with the skill `spec-settings`. The command asks whether your project
    keeps the kind of node `RecordType` as its own, and whether your project takes over the extension's generator. The
    default answer to both questions is yes, and the generator, written to `tools/specsheriff-recordtype.mjs`, then
-   writes the same files as before.
-2. The command converts the files to version 2 and reports what it changed. The report starts with the nodes that an
-   owner must approve before the git hooks accept a commit: the rules that the command adds to your project's own
-   guidelines to list the kinds of node and the generator that your project keeps.
+   writes the same files as before. The command refuses that answer and names the path when a file already exists
+   at that path, or when a pattern for your project's code or tests in `sheriff.config.json` matches the path.
+2. The command converts the files to version 2 and reports what it changed. The report starts with the rules that the
+   command adds to your project's own guidelines to list the kinds of node that your project keeps and the generator
+   that it takes over.
 3. An owner approves each node that the report names. An owner also re-approves each RecordType that was approved
    under an earlier release, since release 1.3.0 computes the fingerprint of a RecordType's wording differently, and
    those approvals no longer hold. The report does not name these RecordTypes. `sheriff types` names each of them, and
-   writes the generated files without them until they are approved again.
+   writes the generated files without them until they are approved again. The git hooks refuse the commit in step 4
+   until both the nodes that the report names and these RecordTypes are approved.
    You run `sheriff approve` yourself, since the plugin's hook stops the agent from running it.
 4. Run `sheriff types`, and commit what has changed.
 
