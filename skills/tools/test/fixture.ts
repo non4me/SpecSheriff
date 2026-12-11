@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -76,8 +76,11 @@ export function table(name: string, rows: Array<[string, string]>, fields: Recor
   });
 }
 
+/** The version that the schema of the SpecSheriff guidelines declares for the structure of a file of the specification. The files that a test writes state this version. */
+export const SCHEMA_VERSION = JSON.parse(readFileSync(join(REPO, "specs", "_schema", "section-file.schema.json"), "utf8")).properties.schemaVersion.const as number;
+
 export function file(scope: string, section: string, ...nodes: object[]) {
-  return { schemaVersion: 1, scope, section, nodes };
+  return { schemaVersion: SCHEMA_VERSION, scope, section, nodes };
 }
 
 /**

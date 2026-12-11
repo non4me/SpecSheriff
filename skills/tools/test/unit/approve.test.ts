@@ -6,7 +6,7 @@ import { approve, inForce } from "../../src/approvals.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
 import { fingerprint, FIXTURES_RULE, LEVELS_RULE } from "../../src/model.ts";
 import { loadSchema } from "../../src/schema.ts";
-import { file, node, NONE, OWNER, repo, sid, table, taking, writing } from "../fixture.ts";
+import { file, node, NONE, OWNER, repo, SCHEMA_VERSION, sid, table, taking, writing } from "../fixture.ts";
 import { REPO } from "../repo.ts";
 
 const OTHER = "other@example.org";
@@ -86,7 +86,7 @@ test("@spec s-v4qus7raqnwzneb the schema of a node accepts byReviewer only as tr
   const schema = loadSchema(REPO);
   writing(was ?? null);
   const rule = (byReviewer: unknown) => ({
-    schemaVersion: 1,
+    schemaVersion: SCHEMA_VERSION,
     scope: "x",
     section: "x",
     nodes: [{ location: "x/1", sid: sid("ok"), kind: "TextRule", title: "t", status: "approved", approval: { fingerprint: "0".repeat(64), by: OWNER, byReviewer, updatedAt: "2026-12-01T10:00:00Z" }, text: "", refs: [] }],
@@ -130,7 +130,7 @@ test("@spec s-v4qus7raqnwzneb the schema of a node accepts updatedAt only as an 
   const schema = loadSchema(REPO);
   writing(was ?? null);
   const rule = (updatedAt: string) => ({
-    schemaVersion: 1,
+    schemaVersion: SCHEMA_VERSION,
     scope: "x",
     section: "x",
     nodes: [{ location: "x/1", sid: sid("ok"), kind: "TextRule", title: "t", status: "approved", approval: { fingerprint: "0".repeat(64), by: OWNER, updatedAt }, text: "", refs: [] }],

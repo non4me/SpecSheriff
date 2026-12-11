@@ -2,12 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadSpecification } from "../../src/spec-files.ts";
 import { loadSchema } from "../../src/schema.ts";
-import { NONE, OWNER, repo, sid } from "../fixture.ts";
+import { NONE, OWNER, repo, SCHEMA_VERSION, sid } from "../fixture.ts";
 import { REPO } from "../repo.ts";
 
 const schema = loadSchema(REPO);
 const ok = { location: "x/1", sid: sid("ok"), kind: "TextRule", title: "t", status: "draft", text: "", refs: [] };
-const file = (...nodes: object[]) => ({ schemaVersion: 1, scope: "x", section: "x", nodes });
+const file = (...nodes: object[]) => ({ schemaVersion: SCHEMA_VERSION, scope: "x", section: "x", nodes });
 
 test("@spec s-eferktypcj7njt5 accepts every file of the specification as it stands", () => {
   for (const f of loadSpecification(REPO).files) assert.deepEqual(schema.check(f.data), [], f.path);

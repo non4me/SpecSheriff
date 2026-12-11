@@ -6,7 +6,7 @@
   "properties": {
     "schemaVersion": {
       "$comment": "The version of this structure the file was written in. Changing the structure is the same event as changing a contract: the files written in the old version have to be found and migrated, and the version is what finds them.",
-      "const": 1
+      "const": 2
     },
     "scope": {
       "$comment": "The part of the specification the file belongs to: a domain, contracts, _guidelines or tech.",

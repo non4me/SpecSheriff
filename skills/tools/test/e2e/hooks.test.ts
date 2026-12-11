@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { file, loc, node, OWNER, repo, sid, writing } from "../fixture.ts";
+import { file, loc, node, OWNER, repo, SCHEMA_VERSION, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
 import { FIXTURES_RULE, ORDER_RULE } from "../../src/model.ts";
@@ -106,7 +106,7 @@ test("@spec s-npnmwyt6s3gypwe a commit changing no code passes the hooks, and th
   const run = commit(root, "Docs: the readme reworded");
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.ok(!existsSync(join(root, "md-version")), "no export where the Views extension is not chosen");
-  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: 1, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
+  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
   const path = join(root, "sheriff.config.json");
   const settings = JSON.parse(readFileSync(path, "utf8"));
   settings.extensions = [...settings.extensions, { name: "views", chosen: true, by: "owner@example.org" }];
@@ -141,7 +141,7 @@ test("@spec s-477gtdrkw34dzxw the checks read what is staged, not what the worki
 
 test("@spec s-npnmwyt6s3gypwe a commit proceeds where the Views extension is chosen and the export and the map cannot be written from the working tree, and the hook reports this", () => {
   const root = hooked();
-  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: 1, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
+  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
   const path = join(root, "sheriff.config.json");
   const settings = JSON.parse(readFileSync(path, "utf8"));
   settings.extensions = [...settings.extensions, { name: "views", chosen: true, by: "owner@example.org" }];
@@ -498,7 +498,7 @@ test("@spec s-zefk589ykh37b8u the SpecSheriff tools that a hook runs in its copy
 
 test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit reports a failure of sheriff markdown and of sheriff map to the agent, and runs the checks after them", () => {
   const root = hooked();
-  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: 1, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
+  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
   const path = join(root, "sheriff.config.json");
   const settings = JSON.parse(readFileSync(path, "utf8"));
   settings.extensions = [...settings.extensions, { name: "views", chosen: true, by: "owner@example.org" }];
@@ -571,7 +571,7 @@ test("@spec s-hcmpjmwtgfwzncu after an agent's edit to the code of a project's o
   // The file that the generator writes is written, and bound to its node, before the hook first runs, so that the edit below is the only change the hook sees.
   sheriff(root, "types");
   sheriff(root, "reindex");
-  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: 1, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
+  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
   const settings = join(root, "sheriff.config.json");
   writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), extensions: [{ name: "views", chosen: true, by: "owner@example.org" }] }, null, 2) + "\n");
   pluginHook("after-edit.sh", machine, root);

@@ -7,7 +7,7 @@ import { loadConfig } from "../../src/config.ts";
 import { APPROVAL_RULE, FIXTURES_RULE, fingerprint } from "../../src/model.ts";
 import { approve } from "../../src/approvals.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
-import { BY_NUMBER, loc, node, NONE, OWNER, sid } from "../fixture.ts";
+import { BY_NUMBER, loc, node, NONE, OWNER, SCHEMA_VERSION, sid } from "../fixture.ts";
 import { approveSpecification, codeProject as project, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, titlesOf, withGenerator } from "../code-project.ts";
 
 test("@spec s-weuyx98r7c923ab lists by file and symbol the system's code and the tests that no SpecTag binds, whether or not the commit changes them", async () => {
@@ -264,7 +264,7 @@ test("@spec s-nh8b2hjvzasdxmd refuses a node's location in a file outside the sp
 
 test("@spec s-nh8b2hjvzasdxmd refuses a location of the new form in a file of the technical appendix, and leaves a location that a longer path or name continues", async () => {
   const root = project();
-  put(root, "specs/tech/stack.json", JSON.stringify({ schemaVersion: 1, scope: "tech", section: "stack", nodes: [node("stack", { kind: "section", text: "The stack.", children: [node("runtime"), node("store")] })] }, null, 2) + "\n");
+  put(root, "specs/tech/stack.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "tech", section: "stack", nodes: [node("stack", { kind: "section", text: "The stack.", children: [node("runtime"), node("store")] })] }, null, 2) + "\n");
   reindex(root);
   const stack = ["tech", "stack"].join("/");
   const contracts = loc("contracts", "1.1");
@@ -397,7 +397,7 @@ test("@spec s-6fw72j65jkqrfpf leaves out a rule a node of the project's own guid
   assert.deepEqual(await notImplemented(root), []);
   exempting(sid("accounts"));
   assert.deepEqual(await notImplemented(root), []);
-  put(root, "specs/tech/debt.json", JSON.stringify({ schemaVersion: 1, scope: "tech", section: "debt", nodes: [node("debt", { kind: "section", text: "Set aside.", children: [node("slow export", { text: "The export is slow." })] })] }, null, 2) + "\n");
+  put(root, "specs/tech/debt.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "tech", section: "debt", nodes: [node("debt", { kind: "section", text: "Set aside.", children: [node("slow export", { text: "The export is slow." })] })] }, null, 2) + "\n");
   reindex(root);
   approve(root, [sid("slow export")], { me: OWNER });
   reindex(root);
@@ -427,7 +427,7 @@ test("@spec s-m8nmfsxkcfu7cjp reads the tests and the documents of the tools for
 
 test("@spec s-m8nmfsxkcfu7cjp refuses a sid that names no node of the model, an archived node's included, and a number naming a node, in every file the repository keeps outside the specification", async () => {
   const root = project();
-  put(root, "specs/_archive/c.json", JSON.stringify({ schemaVersion: 1, scope: "archive", section: "c", nodes: [{ ...node("old rule"), archived: { date: "2026-11-01", reason: "Replaced.", replacedBy: sid("open") } }] }, null, 2) + "\n");
+  put(root, "specs/_archive/c.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "archive", section: "c", nodes: [{ ...node("old rule"), archived: { date: "2026-11-01", reason: "Replaced.", replacedBy: sid("open") } }] }, null, 2) + "\n");
   put(root, "docs/notes.md", `See §${NONE} and ${BY_NUMBER}.\n`);
   put(root, "notes/plan.txt", `Then ${sid("old rule")}.\n`);
   const found = (await citationsOutside(root)).map((f) => `${f.where}: ${f.message}`);

@@ -7,7 +7,7 @@
   "properties": {
     "schemaVersion": {
       "$comment": "The version of this structure that the file follows, as in a file of the specification.",
-      "const": 1
+      "const": 2
     },
     "scope": {
       "$comment": "The part of the specification the archived nodes were removed from.",

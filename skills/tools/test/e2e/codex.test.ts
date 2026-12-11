@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
 import { CODEX_PLUGIN, codexHome, codexHook, PLUGIN, withoutMeta } from "../plugin.ts";
+import { SCHEMA_VERSION } from "../fixture.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -299,7 +300,7 @@ test("@spec s-n76wt2bkqdmh78x before an edit made with apply_patch, the hook ref
   // A file of the specification whose rule contains an approval that no run of `sheriff approve` recorded. Its sids are made when the test
   // runs, so that no file of the tests cites a node that does not exist.
   const forged = {
-    schemaVersion: 1,
+    schemaVersion: SCHEMA_VERSION,
     scope: "contracts",
     section: "forged",
     nodes: [{ location: "contracts/1", sid: "s-" + "z".repeat(15), kind: "section", title: "Forged", status: "approved", text: "Forged.", refs: [], children: [

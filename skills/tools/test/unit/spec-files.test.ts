@@ -8,7 +8,7 @@ import { LEVELS_RULE } from "../../src/model.ts";
 import { reindex } from "../../src/reindex.ts";
 import { validate } from "../../src/validate.ts";
 import { REPO } from "../repo.ts";
-import { file, node, repo, sid, taking, writing } from "../fixture.ts";
+import { file, node, repo, SCHEMA_VERSION, sid, taking, writing } from "../fixture.ts";
 
 test("@spec s-zefk589ykh37b8u uses SPECSHERIFF_GUIDELINES_REPO alone, a variable that holds the path to a repository's root, to recognize the repository where the SpecSheriff guidelines are written", () => {
   const root = repo({});
@@ -41,7 +41,7 @@ function copyOfSpecs(): string {
 test("@spec s-zefk589ykh37b8u reads every file of the specification under specs/, and neither the schema nor the archive as a part", () => {
   const root = copyOfSpecs();
   mkdirSync(join(root, "specs", "_archive"), { recursive: true });
-  writeFileSync(join(root, "specs", "_archive", "x.json"), JSON.stringify({ schemaVersion: 1, scope: "x", section: "x", nodes: [] }));
+  writeFileSync(join(root, "specs", "_archive", "x.json"), JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "x", section: "x", nodes: [] }));
   const spec = loadSpecification(root);
   assert.deepEqual(spec.files.map((f) => f.path).sort(), [
     "specs/_guidelines/extensions/domains.json",
