@@ -8950,7 +8950,21 @@
               "reason": "A generated file often comes from many nodes, some of them drafts. The rule lets that file be regenerated as soon as each approval is given, yet implement only what the nodes' owners have approved (§s-utvqbypzhmgndug).",
               "examples": [
                 "The types of two data formats are generated into one file. An owner approves a change to the first format while the second is a draft under discussion. The types of the first format are regenerated from its new wording immediately, and the types of the second stay as its last approved wording describes them."
-              ]
+              ],
+              "meta": {
+                "todos": [
+                  {
+                    "date": "2026-12-11",
+                    "by": "the agent, from EngStickler's reading of the rule's English",
+                    "text": "In \"The generator reports that node by its sid\", \"by its sid\" can be read as how the generator reports the node rather than what it reports. Proposed: \"The generator reports the sid of that node\"."
+                  },
+                  {
+                    "date": "2026-12-11",
+                    "by": "the agent, from EngStickler's reading of the rule's English",
+                    "text": "In the reason, \"yet implement only what the nodes' owners have approved\" reads as a contrast where none is meant. Proposed: \"and still implement only what the nodes' owners have approved\"."
+                  }
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.18",

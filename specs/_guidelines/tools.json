@@ -1263,6 +1263,13 @@
                   "skills/tools/test/unit/types.test.ts::@spec s-a8fn72xa782wvbk hands a project's generator a draft node in its last approved wording, taken from the latest commit on the current branch whose files hold it",
                   "skills/tools/test/unit/types.test.ts::@spec s-a8fn72xa782wvbk names a node whose last approved wording is found neither in the files nor on the current branch, and hands a project's generator the latest wording that the node's approval covered in a commit of the current branch",
                   "skills/tools/test/unit/types.test.ts::@spec s-a8fn72xa782wvbk sheriff types writes only a file that is missing or whose content, line endings aside, differs from what a project's generator prints, and names each file it writes"
+                ],
+                "todos": [
+                  {
+                    "date": "2026-12-11",
+                    "by": "the agent, from EngStickler's reading of the rule's English",
+                    "text": "In \"Where neither holds that wording\", \"neither\" does not name its two members. Proposed: \"Where neither the files of the specification nor the current branch hold that wording\". The next sentence, \"It then takes the latest wording that the node's `approval` held in a commit of the current branch and that the files or the current branch hold\", is hard to follow and could be split."
+                  }
                 ]
               }
             },
@@ -1843,6 +1850,13 @@
                   "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne refuses to approve the specification while the strict flag is on and a check that the flag makes stricter would refuse, naming the command that lists what it finds",
                   "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne runs each of the project's own generators as sheriff types does, shows the owner, in a report, each line that a generator writes to its standard error, and writes no file",
                   "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne treats the approval of a draft node as unchanged by the commit that the checks assume, so the checks add no approval to a draft"
+                ],
+                "todos": [
+                  {
+                    "date": "2026-12-11",
+                    "by": "the agent, from EngStickler's reading of the rule's English",
+                    "text": "In \"the check for a node from which nothing is generated\", the check can be read as one about a single node. Proposed: \"the check that finds each node from which nothing is generated\"."
+                  }
                 ]
               }
             },
@@ -2051,11 +2065,12 @@
           "title": "Setting a repository up and taking SpecSheriff out of it",
           "status": "approved",
           "approval": {
-            "fingerprint": "6117b29465e485f52cb695abf85757132bfa987a5f4b98e32ee562f2a1e081b9",
+            "fingerprint": "4d26fc9a47b6a4d4090a256d090bbf1ff4d06b0498cda7d75d8889df39da8e30",
             "by": "vladimir.troyanenko@gmail.com",
-            "updatedAt": "2026-12-05T00:53:13Z"
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T03:17:17Z"
           },
-          "text": "`sheriff init` sets a repository up for the SpecSheriff tools. For the git hooks, it does the following:\n- it writes them into `.githooks/` (§s-4mej6ccn7xu3d3p);\n- it stages, with the executable mode 100755, each hook there that holds what it would write, unless git's index already holds that hook with that mode, and names each hook that it stages;\n- where it cannot stage a hook, it names the hook and says how to stage it as executable;\n- it turns the hooks on by setting git's `core.hooksPath` to `.githooks`, and says how to set `core.hooksPath` where it cannot set it.\n\n`sheriff init` stages only the git hooks.\n\n`sheriff init` writes the following for the agent that the option `--agent` names, `claude` or `codex`, or for `claude` where the option is not given:\n- for `claude`, it adds the marketplace and the plugin to `.claude/settings.json` as a project declares them (§s-zh2vcr3xjumppg5), keeping any other key there;\n- for `codex`, it writes the agent's hooks for Codex into `.codex/hooks.json` (§s-n76wt2bkqdmh78x), keeping any other hook there.\n\n`sheriff init` refuses any other agent name, naming the agents that it supports.\n\n`sheriff init` writes each of the following files where it is missing (§s-zefk589ykh37b8u):\n- a `sheriff.config.json` that holds only `code` and `tests`, each an empty list of glob patterns, and, where `sheriff init` records the choice of the Views extension (§s-qgg6sfawtmwvrbb), the entry that records it;\n- a `specs/_guidelines/project.json` whose top node is a section that names, as the specification's owner (§s-t9j29hppag2nren), the email address set in git's configuration.\n\nThe top node of `project.json` holds, as a draft, a rule with a `refines` link (§s-sn6au3vcr9uy5pm) to the rule on when the tests must pass (§s-x8uzc8z44pwtd3h). The rule's title is “When the tests run”. Its text is “The tests run before every push.” Its reason is “Running the tests before every push keeps a change whose tests fail from reaching the project's shared branch.”\n\nThe draft rule's `TextRule.list` (§s-eferktypcj7njt5) lists `push` (§s-b6qdtghnyha3fhk). The list's `of` is “the moments at which the tests run”.\n\nWhere git's configuration sets no email address, `sheriff init` writes no `project.json` and says how to set that address.\n\nOnly the Views extension is chosen by default when a repository is set up (§s-9ttvcwpqkehm58g). `sheriff init` records the choice of that extension as an entry in `sheriff.config.json` that names, by the email address set in git's configuration, the person who sets the repository up (§s-d3nkw9b6mn98vuw). It does so only where all of the following hold:\n- `sheriff.config.json` is missing or is a file that the SpecSheriff tools accept (§s-tjsv2wv4j2cuapa);\n- the entry would be the first entry in `sheriff.config.json` that names the Views extension;\n- `project.json`, as `sheriff init` leaves it, names that address as an owner of the specification (§s-t9j29hppag2nren).\n\nWhere it records that choice, `sheriff init` says so and names `sheriff view`, which serves the viewer of the specification (§s-282zba8mtxvxnm5), and `sheriff settings extension views off`, which withdraws the choice (§s-chsfpkgpmfk4fft).\n\nWhere `sheriff.config.json` holds an empty list of glob patterns for code or for tests, or holds no `testCommand`, `sheriff init` says how to set what the file lacks (§s-b6qdtghnyha3fhk).\n\n`sheriff init` replaces a hook, or a declaration that it writes into `.claude/settings.json` or `.codex/hooks.json`, where that hook or declaration holds what an earlier release of `sheriff init` wrote, and names each. It leaves as it is any other hook or declaration that differs from what it would write, and any `.claude/settings.json` or `.codex/hooks.json` that is not JSON, and names each. So `sheriff init`, when run again, changes nothing (§s-jsqxdx47wkkj7gp).\n\nA hook or a declaration holds what an earlier release wrote where, line endings aside, it equals one of the texts that the earlier releases wrote. The SpecSheriff tools store those texts.\n\nWhere the repository's hooks previously ran from elsewhere, that is, from `.git/hooks/` or from another folder that `core.hooksPath` pointed to, `sheriff init` names each hook found there, apart from git's sample hooks. It says that none of them runs until it is moved into `.githooks/<hook>.d/` (§s-n4m5zvh96yb299p).\n\n`sheriff remove` takes out of a repository what `sheriff init` writes outside `specs/`, for each agent that `sheriff init` supports:\n- each git hook, the marketplace and the plugin in `.claude/settings.json`, and the agent's hooks for Codex in `.codex/hooks.json`, where each holds what `sheriff init` writes now or wrote in an earlier release;\n- each line `specs/_approvals.jsonl merge=union` in the `.gitattributes` file at the repository's root, which `sheriff init` appended there in releases before 0.8.0, whitespace and line endings aside;\n- `core.hooksPath`, where it names `.githooks`;\n- a key of `.claude/settings.json` or of `.codex/hooks.json` that is left empty, and either file where it is left with no key;\n- `.gitattributes`, where it is left holding nothing but blank lines;\n- `.githooks/`, `.claude/` or `.codex/`, where it is left empty;\n- `sheriff.config.json`, whatever it holds, including the entries of the settings that only an owner of the specification changes (§s-d3nkw9b6mn98vuw).\n\n`sheriff remove` leaves each hook and declaration that differs from every text that `sheriff init` writes now or wrote in an earlier release, and names it. It leaves `specs/` and the bindings file (§s-trwczfskj5zmuft) as they are, and names each of them. It names each `.githooks/<hook>.d/` folder that it leaves in place, and says that the project's own tools in that folder (§s-n4m5zvh96yb299p) no longer run.\n\n`sheriff remove` stages nothing. Run again, it changes nothing.",
+          "text": "`sheriff init` sets a repository up for the SpecSheriff tools. For the git hooks, it does the following:\n- it writes them into `.githooks/` (§s-4mej6ccn7xu3d3p);\n- it stages, with the executable mode 100755, each hook there that holds what it would write, unless git's index already holds that hook with that mode, and names each hook that it stages;\n- where it cannot stage a hook, it names the hook and says how to stage it as executable;\n- it turns the hooks on by setting git's `core.hooksPath` to `.githooks`, and says how to set `core.hooksPath` where it cannot set it.\n\n`sheriff init` stages only the git hooks.\n\n`sheriff init` writes the following for the agent that the option `--agent` names, `claude` or `codex`, or for `claude` where the option is not given:\n- for `claude`, it adds the marketplace and the plugin to `.claude/settings.json` as a project declares them (§s-nu2cspnmzvkbfdd), keeping any other key there;\n- for `codex`, it writes the agent's hooks for Codex into `.codex/hooks.json` (§s-n76wt2bkqdmh78x), keeping any other hook there.\n\n`sheriff init` refuses any other agent name, naming the agents that it supports.\n\n`sheriff init` writes each of the following files where it is missing (§s-zefk589ykh37b8u):\n- a `sheriff.config.json` that holds only `code` and `tests`, each an empty list of glob patterns, and, where `sheriff init` records the choice of the Views extension (§s-qgg6sfawtmwvrbb), the entry that records it;\n- a `specs/_guidelines/project.json` whose top node is a section that names, as the specification's owner (§s-t9j29hppag2nren), the email address set in git's configuration.\n\nThe top node of `project.json` holds, as a draft, a rule with a `refines` link (§s-sn6au3vcr9uy5pm) to the rule on when the tests must pass (§s-x8uzc8z44pwtd3h). The rule's title is “When the tests run”. Its text is “The tests run before every push.” Its reason is “Running the tests before every push keeps a change whose tests fail from reaching the project's shared branch.”\n\nThe draft rule's `TextRule.list` (§s-eferktypcj7njt5) lists `push` (§s-b6qdtghnyha3fhk). The list's `of` is “the moments at which the tests run”.\n\nWhere git's configuration sets no email address, `sheriff init` writes no `project.json` and says how to set that address.\n\nOnly the Views extension is chosen by default when a repository is set up (§s-9ttvcwpqkehm58g). `sheriff init` records the choice of that extension as an entry in `sheriff.config.json` that names, by the email address set in git's configuration, the person who sets the repository up (§s-d3nkw9b6mn98vuw). It does so only where all of the following hold:\n- `sheriff.config.json` is missing or is a file that the SpecSheriff tools accept (§s-tjsv2wv4j2cuapa);\n- the entry would be the first entry in `sheriff.config.json` that names the Views extension;\n- `project.json`, as `sheriff init` leaves it, names that address as an owner of the specification (§s-t9j29hppag2nren).\n\nWhere it records that choice, `sheriff init` says so and names `sheriff view`, which serves the viewer of the specification (§s-282zba8mtxvxnm5), and `sheriff settings extension views off`, which withdraws the choice (§s-chsfpkgpmfk4fft).\n\nWhere `sheriff.config.json` holds an empty list of glob patterns for code or for tests, or holds no `testCommand`, `sheriff init` says how to set what the file lacks (§s-b6qdtghnyha3fhk).\n\n`sheriff init` replaces a hook, or a declaration that it writes into `.claude/settings.json` or `.codex/hooks.json`, where that hook or declaration holds what an earlier release of `sheriff init` wrote, and names each. It leaves as it is any other hook or declaration that differs from what it would write, and any `.claude/settings.json` or `.codex/hooks.json` that is not JSON, and names each. So `sheriff init`, when run again, changes nothing (§s-jsqxdx47wkkj7gp).\n\nA hook or a declaration holds what an earlier release wrote where, line endings aside, it equals one of the texts that the earlier releases wrote. The SpecSheriff tools store those texts.\n\nWhere the repository's hooks previously ran from elsewhere, that is, from `.git/hooks/` or from another folder that `core.hooksPath` pointed to, `sheriff init` names each hook found there, apart from git's sample hooks. It says that none of them runs until it is moved into `.githooks/<hook>.d/` (§s-n4m5zvh96yb299p).\n\n`sheriff remove` takes out of a repository what `sheriff init` writes outside `specs/`, for each agent that `sheriff init` supports:\n- each git hook, the marketplace and the plugin in `.claude/settings.json`, and the agent's hooks for Codex in `.codex/hooks.json`, where each holds what `sheriff init` writes now or wrote in an earlier release;\n- each line `specs/_approvals.jsonl merge=union` in the `.gitattributes` file at the repository's root, which `sheriff init` appended there in releases before 0.8.0, whitespace and line endings aside;\n- `core.hooksPath`, where it names `.githooks`;\n- a key of `.claude/settings.json` or of `.codex/hooks.json` that is left empty, and either file where it is left with no key;\n- `.gitattributes`, where it is left holding nothing but blank lines;\n- `.githooks/`, `.claude/` or `.codex/`, where it is left empty;\n- `sheriff.config.json`, whatever it holds, including the entries of the settings that only an owner of the specification changes (§s-d3nkw9b6mn98vuw).\n\n`sheriff remove` leaves each hook and declaration that differs from every text that `sheriff init` writes now or wrote in an earlier release, and names it. It leaves `specs/` and the bindings file (§s-trwczfskj5zmuft) as they are, and names each of them. It names each `.githooks/<hook>.d/` folder that it leaves in place, and says that the project's own tools in that folder (§s-n4m5zvh96yb299p) no longer run.\n\n`sheriff remove` stages nothing. Run again, it changes nothing.",
           "refs": [
             {
               "type": "implements",
@@ -2075,7 +2090,7 @@
             },
             {
               "type": "cites",
-              "to": "s-zh2vcr3xjumppg5"
+              "to": "s-nu2cspnmzvkbfdd"
             },
             {
               "type": "cites",
@@ -3313,6 +3328,23 @@
               "skills/tools/test/unit/ignored.test.ts::@spec s-6xq3kzr8wfm2n7p git lists as untracked none of the files that placeIgnored places in the directory to which what is staged is written out",
               "skills/tools/test/unit/ignored.test.ts::@spec s-6xq3kzr8wfm2n7p placeIgnored places each file and each directory outside specs/ that git ignores both in the working tree and in the directory to which what is staged is written out, at the same path as in the working tree",
               "skills/tools/test/unit/settings.test.ts::@spec s-6xq3kzr8wfm2n7p sheriff settings places the files that git ignores in the copy that it makes for the checks before an approval, so that a project's generator finds a library installed for the project"
+            ],
+            "todos": [
+              {
+                "date": "2026-12-11",
+                "by": "the agent, from EngStickler's reading of the rule's English",
+                "text": "\"the folder `specs/`\" names a directory: proposed \"the directory `specs/`\"."
+              },
+              {
+                "date": "2026-12-11",
+                "by": "the agent, from EngStickler's reading of the rule's English",
+                "text": "\"The directories in which the SpecSheriff tools do so\" leaves \"do so\" without a clear verb to stand for. Proposed: \"The directories in which the SpecSheriff tools place such files and directories\"."
+              },
+              {
+                "date": "2026-12-11",
+                "by": "the agent, from EngStickler's reading of the rule's English",
+                "text": "\"A file or directory inside a directory placed there is reached through that directory\" is unclear, and the title can be read as \"which files git ignores there\"."
+              }
             ]
           }
         },
@@ -3512,11 +3544,12 @@
           "title": "The settings of each runner when a session starts",
           "status": "approved",
           "approval": {
-            "fingerprint": "d184ab0e1688c6101f7313a5548f2849c86d72c99035ec0655aa7ce3cab5d89b",
+            "fingerprint": "5c8d2595566fb027925a6f5b0c050b27f07989eb7f28ff0ab8e5c5ec9c705b36",
             "by": "vladimir.troyanenko@gmail.com",
-            "updatedAt": "2026-12-05T00:53:13Z"
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T03:17:17Z"
           },
-          "text": "In Claude Code, the hook that runs when a session starts writes into the user's git configuration, with `git config --global`, each setting of the runner `claude` (§s-tnz9zgqx8c629a7) that the user has set in the options of the plugin for Claude Code (§s-zh2vcr3xjumppg5). It does so in any repository, whenever the configuration lacks the setting or holds a value different from the option's.\n\nWhere the user has set every setting of the runner `claude` in the options of the plugin for Claude Code, the hook that runs when a session starts also records that the user has been asked about those settings. It does so in any repository, by setting `specsheriff.review.claudeAsked` to `true` in the user's git configuration.\n\nThen, in a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw), in Claude Code or in Codex CLI, names each setting of the runner that `sheriff review` would run on a commit there (§s-xr5xxa9cxf2mq5u), where the user's git configuration lacks that setting.\n\nThat runner is the one that `review.runner` in `sheriff.config.json` names, or otherwise the runner of the SpecSheriff plugin whose tools the git hooks would use there (§s-4mej6ccn7xu3d3p). For each setting, the hook names the default that `sheriff review` uses for it. It asks the agent to do the following:\n- to offer the user each default to confirm or replace;\n- to write, with `git config --global`, the value that the user gives in reply, even where that value is the default.\n\nThe hook makes this request once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.claudeAsked` or `specsheriff.review.codexAsked`, to `true` in the user's git configuration. The hook stops making the request about a runner once that runner's key is `true`.\n\nIn a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts also checks each setting of the runner that `sheriff review` would run there: it compares the setting's value in the user's git configuration with the setting's default. For each setting whose value in the user's git configuration differs from its default, the hook names the setting and its default. It asks the agent to tell the user how to reset each such setting to its default:\n- where the user has set the setting in the options of the plugin for Claude Code, by selecting the default in the dialog in which Claude Code asks for the plugin's options (§s-zh2vcr3xjumppg5); the selection takes effect when the next session starts;\n- otherwise, by writing the default with `git config --global`.\n\nThe hook makes this comparison once for each runner on each machine. After making it, the hook sets the runner's key `specsheriff.review.claudeComparedWithDefaults` or `specsheriff.review.codexComparedWithDefaults` to `true` in the user's git configuration. The hook stops making the comparison for a runner once that runner's key is `true`.",
+          "text": "In Claude Code, the hook that runs when a session starts writes into the user's git configuration, with `git config --global`, each setting of the runner `claude` (§s-tnz9zgqx8c629a7) that the user has set in the options of the plugin for Claude Code (§s-zbetn7hsz4cp2xn). It does so in any repository, whenever the configuration lacks the setting or holds a value different from the option's.\n\nWhere the user has set every setting of the runner `claude` in the options of the plugin for Claude Code, the hook that runs when a session starts also records that the user has been asked about those settings. It does so in any repository, by setting `specsheriff.review.claudeAsked` to `true` in the user's git configuration.\n\nThen, in a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw), in Claude Code or in Codex CLI, names each setting of the runner that `sheriff review` would run on a commit there (§s-xr5xxa9cxf2mq5u), where the user's git configuration lacks that setting.\n\nThat runner is the one that `review.runner` in `sheriff.config.json` names, or otherwise the runner of the SpecSheriff plugin whose tools the git hooks would use there (§s-4mej6ccn7xu3d3p). For each setting, the hook names the default that `sheriff review` uses for it. It asks the agent to do the following:\n- to offer the user each default to confirm or replace;\n- to write, with `git config --global`, the value that the user gives in reply, even where that value is the default.\n\nThe hook makes this request once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.claudeAsked` or `specsheriff.review.codexAsked`, to `true` in the user's git configuration. The hook stops making the request about a runner once that runner's key is `true`.\n\nIn a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts also checks each setting of the runner that `sheriff review` would run there: it compares the setting's value in the user's git configuration with the setting's default. For each setting whose value in the user's git configuration differs from its default, the hook names the setting and its default. It asks the agent to tell the user how to reset each such setting to its default:\n- where the user has set the setting in the options of the plugin for Claude Code, by selecting the default in the dialog in which Claude Code asks for the plugin's options (§s-zbetn7hsz4cp2xn); the selection takes effect when the next session starts;\n- otherwise, by writing the default with `git config --global`.\n\nThe hook makes this comparison once for each runner on each machine. After making it, the hook sets the runner's key `specsheriff.review.claudeComparedWithDefaults` or `specsheriff.review.codexComparedWithDefaults` to `true` in the user's git configuration. The hook stops making the comparison for a runner once that runner's key is `true`.",
           "refs": [
             {
               "type": "implements",
@@ -3524,7 +3557,7 @@
             },
             {
               "type": "cites",
-              "to": "s-zh2vcr3xjumppg5"
+              "to": "s-zbetn7hsz4cp2xn"
             },
             {
               "type": "cites",
@@ -3770,6 +3803,13 @@
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu the agent's hook after an edit reports a failure of sheriff markdown and of sheriff map to the agent, and runs the checks after them",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu the agent's hook after an edit runs the checks only where something changed since they last ran",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu the agent's hook after an edit tells the agent about each node that the reindex made a draft"
+            ],
+            "todos": [
+              {
+                "date": "2026-12-11",
+                "by": "the agent, from EngStickler's reading of the rule's English",
+                "text": "In \"by exiting with code 2 and writing them to its standard error\", \"its\" can point to the generator named in the sentence before. Proposed: \"to the hook's standard error\"."
+              }
             ]
           }
         },
@@ -4130,6 +4170,13 @@
                       "skills/tools/test/unit/validate.test.ts::@spec s-vke5hakwf3uyrjs refuses a title that more than one node holds only where those nodes are term nodes, and not where they are nodes of a project's own kind, even one named RecordType",
                       "skills/tools/test/unit/validate.test.ts::@spec s-vke5hakwf3uyrjs refuses two term nodes naming the same term",
                       "skills/tools/test/unit/validate.test.ts::@spec s-vke5hakwf3uyrjs refuses two term nodes whose terms differ only in the case of their letters"
+                    ],
+                    "todos": [
+                      {
+                        "date": "2026-12-11",
+                        "by": "the agent, from EngStickler's reading of the rule's English",
+                        "text": "\"`sheriff validate` refuses each of the following\" introduces a list without naming what kind of thing the list holds."
+                      }
                     ]
                   }
                 },
@@ -7943,6 +7990,13 @@
                   "skills/tools/test/unit/code.test.ts::@spec s-33fw3ga4ctd94dq reads a run of Python comment lines as one first comment, after a shebang",
                   "skills/tools/test/unit/code.test.ts::@spec s-33fw3ga4ctd94dq reads the SpecTags of the code outside every symbol in the file's first comment, before any code and after a shebang, and the lines of that code, imports aside",
                   "skills/tools/test/unit/code.test.ts::@spec s-33fw3ga4ctd94dq refuses a SpecTag sharing its line with anything but the comment's delimiters"
+                ],
+                "todos": [
+                  {
+                    "date": "2026-12-11",
+                    "by": "the agent, from EngStickler's reading of the rule's English",
+                    "text": "\"the code outside every symbol\" reads as code that lies outside all symbols at once, which is the meaning, but a reader may stop on it. Proposed: \"the code outside any symbol\"."
+                  }
                 ]
               }
             },
@@ -9701,15 +9755,7 @@
             },
             {
               "type": "cites",
-              "from": "s-7unxytshhc4md54"
-            },
-            {
-              "type": "cites",
               "from": "s-477gtdrkw34dzxw"
-            },
-            {
-              "type": "cites",
-              "from": "s-p29yawkkkgk7kxb"
             },
             {
               "type": "cites",
@@ -9793,6 +9839,10 @@
             },
             {
               "type": "cites",
+              "from": "s-p29yawkkkgk7kxb"
+            },
+            {
+              "type": "cites",
               "from": "s-zh2vcr3xjumppg5"
             }
           ],
@@ -9807,6 +9857,13 @@
             ],
             "tests": [
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zbetn7hsz4cp2xn the plugin declares each setting of the runner claude as a required option whose list of values begins with the default of its setting and which has no key named default"
+            ],
+            "todos": [
+              {
+                "date": "2026-12-11",
+                "by": "the agent, from EngStickler's reading of the rule's English",
+                "text": "\"The list of each option for a model\" lacks the noun it is a list of. Proposed: \"The list of values of each option for a model\"."
+              }
             ]
           }
         },
@@ -9839,7 +9896,15 @@
             },
             {
               "type": "cites",
+              "from": "s-7unxytshhc4md54"
+            },
+            {
+              "type": "cites",
               "from": "s-zh2vcr3xjumppg5"
+            },
+            {
+              "type": "cites",
+              "from": "s-2pdy9gw2jrjvfb4"
             }
           ],
           "meta": {
@@ -9863,10 +9928,12 @@
           "title": "The plugin for Codex CLI",
           "status": "approved",
           "approval": {
-            "fingerprint": "78cb2920aa23ffb908c4682371b86af46be942119e139886f41b6a683b664159",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "6321c771f2fd67bc979d4bfb9e85d07cfb6bdb0f51d3ed69a9c2d73d1cf8db2d",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T03:17:17Z"
           },
-          "text": "The plugin for Codex CLI, `specsheriff`, holds the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9). It holds the SpecSheriff tools, with the files common to every project (§s-zefk589ykh37b8u), and the scripts of the agent's hooks (§s-477gtdrkw34dzxw), as the plugin for Claude Code does (§s-zh2vcr3xjumppg5).\n\nThe agent's hooks for Codex are in the project, not in the plugin (§s-n76wt2bkqdmh78x). They call the scripts that the plugin holds.\n\nThe marketplace `specsheriff-marketplace` lists the plugin by the relative path of its directory, in `.agents/plugins/marketplace.json` at the root of the repository where the SpecSheriff guidelines are written, which also holds the marketplace for Claude Code (§s-zh2vcr3xjumppg5).\n\nThe practitioner's guide, the plugin's `README.md`, gives the commands that install the plugin on a machine:\n- `codex plugin marketplace add non4me/SpecSheriff@release`;\n- `codex plugin add specsheriff@specsheriff-marketplace`.\n\nThe plugin's skills run `sheriff` from the SpecSheriff tools in the plugin, as `node <plugin>/tools/dist/cli.js`. A skill derives `<plugin>` from the path of its `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`.",
+          "text": "The plugin for Codex CLI, `specsheriff`, holds the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9). It holds the SpecSheriff tools, with the files common to every project (§s-zefk589ykh37b8u), and the scripts of the agent's hooks (§s-477gtdrkw34dzxw), as the plugin for Claude Code does (§s-zh2vcr3xjumppg5).\n\nThe agent's hooks for Codex are in the project, not in the plugin (§s-n76wt2bkqdmh78x). They call the scripts that the plugin holds.\n\nThe marketplace `specsheriff-marketplace` lists the plugin by the relative path of its directory, in `.agents/plugins/marketplace.json` at the root of the repository where the SpecSheriff guidelines are written, which also holds the marketplace for Claude Code (§s-nu2cspnmzvkbfdd).\n\nThe practitioner's guide, the plugin's `README.md`, gives the commands that install the plugin on a machine:\n- `codex plugin marketplace add non4me/SpecSheriff@release`;\n- `codex plugin add specsheriff@specsheriff-marketplace`.\n\nThe plugin's skills run `sheriff` from the SpecSheriff tools in the plugin, as `node <plugin>/tools/dist/cli.js`. A skill derives `<plugin>` from the path of its `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`.",
           "refs": [
             {
               "type": "implements",
@@ -9883,6 +9950,10 @@
             {
               "type": "cites",
               "to": "s-zh2vcr3xjumppg5"
+            },
+            {
+              "type": "cites",
+              "to": "s-nu2cspnmzvkbfdd"
             },
             {
               "type": "cites",
