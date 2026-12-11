@@ -14,13 +14,14 @@
     "assets",
     "hooks",
     "languages",
-    "map"
+    "map",
+    "removed"
   ],
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-removed.mjs && node scripts/copy-assets.mjs",
     "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:unit && npm run test:e2e",

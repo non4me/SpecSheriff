@@ -503,6 +503,16 @@ test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook has the ag
   assert.match(start.stdout, /Tell the user how to reset each of them to its default/);
 });
 
+test("@spec s-eajb9dhnynmz77u when a session starts, the agent's hook names each chosen extension that the plugin does not deliver, with the command that withdraws its choice where the SpecSheriff tools keep its removal manifest", () => {
+  const root = gitRepo(false);
+  const extensions = ["recordtype", "lost"].map((name) => ({ name, chosen: true, by: "owner@example.org" }));
+  writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ code: [], tests: [], extensions }, null, 2) + "\n");
+  const start = pluginHook("session-start.sh", userMachine(), root);
+  assert.equal(start.status, 0, start.stderr);
+  assert.match(start.stdout, /the chosen extension "recordtype" is not delivered .*sheriff settings extension recordtype off withdraws the choice of the extension/);
+  assert.match(start.stdout, /the chosen extension "lost" is not delivered .*a later release of the SpecSheriff plugin might deliver the extension/);
+});
+
 test("@spec s-p29yawkkkgk7kxb the session start compares the settings of the runner with their defaults only in a repository that uses the method, and names no setting whose value is its default", () => {
   const m = userMachine({ claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" });
   const outside = pluginHook("session-start.sh", m, gitRepo(false));

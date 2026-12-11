@@ -11,6 +11,7 @@ import { parseRequest, requestApproval } from "./request-approval.ts";
 import { review } from "./review.ts";
 import { reindex, rewriteTests, writeLists } from "./reindex.ts";
 import { changeSetting, parseChange, settingsText, type Change } from "./settings.ts";
+import { answerAtTerminal, exitPlan } from "./withdraw.ts";
 import { show, todos } from "./show.ts";
 import { loadConfig, modelFlags, ownerSettings, strictDefault } from "./config.ts";
 import { modelOf } from "./model.ts";
@@ -56,7 +57,8 @@ Commands:
   guard                       judge the edit an agent's harness describes on standard input
   settings [<change>]         show the settings that only an owner of the specification changes, or make one change:
                               status approved [--confirm], status draft, strict on, strict off,
-                              extension <name> on, extension <name> off
+                              extension <name> on, extension <name> off; with no terminal attached,
+                              extension <name> off takes --answer <question>=<answer> and --defaults
   init [--agent claude|codex] set the repository up: the git hooks, the agent's plugin or hooks, settings
   remove                      take out of the repository what init writes, leaving specs/ as it is
 
@@ -86,13 +88,32 @@ async function ask(question: string): Promise<string> {
 }
 
 /** Makes one change to the settings and reports it: the exit status is 0 where the change was recorded or nothing needed to change. */
-async function applySetting(change: Change, me: string, confirm: boolean): Promise<number> {
+async function applySetting(change: Change, me: string, confirm: boolean, given: Record<string, string> = {}, defaults = false): Promise<number> {
   const askToConfirm = async (found: string[]) => {
     for (const f of found) process.stdout.write(`${f}\n`);
     return /^y(es)?$/i.test(await ask("The checks before an approval found the above. Approve the specification all the same? [y/N] "));
   };
-  const outcome = await changeSetting(root, change, { me, confirm: confirm || (terminal() ? askToConfirm : false) });
+  // At a terminal, the questions that withdrawing the choice of an extension raises and that no command-line argument answers are asked
+  // one after another (s-uaxjwt95syhebmw).
+  let answers = given;
+  if ("extension" in change && !change.chosen && terminal() && !defaults) {
+    const plan = exitPlan(root, change.extension);
+    if (plan) answers = await answerAtTerminal(plan.questions, given, ask);
+  }
+  const outcome = await changeSetting(root, change, { me, confirm: confirm || (terminal() ? askToConfirm : false), answers, defaults });
   for (const r of outcome.refused) process.stdout.write(`refused: ${r}\n`);
+  if (outcome.unanswered) {
+    process.stdout.write("not recorded: no terminal is attached, and the arguments leave a question unanswered. Answer each question with --answer <question>=<answer>, or give --defaults for the default answers. The questions:\n");
+    for (const q of outcome.unanswered) process.stdout.write(`${q}\n`);
+  }
+  if (outcome.report) {
+    const { created, deleted, moved, rewritten, nodes } = outcome.report;
+    for (const n of nodes) process.stdout.write(`node: ${n}\n`);
+    for (const f of created) process.stdout.write(`created: ${f}\n`);
+    for (const f of deleted) process.stdout.write(`deleted: ${f}\n`);
+    for (const f of moved) process.stdout.write(`moved: ${f}\n`);
+    for (const f of rewritten) process.stdout.write(`rewritten: ${f}\n`);
+  }
   if (outcome.unconfirmed) {
     if (!terminal()) for (const f of outcome.found) process.stdout.write(`${f}\n`);
     process.stdout.write("not recorded: the checks before an approval found the above, and the approval is recorded only once an owner confirms it, with sheriff settings status approved --confirm where no terminal is attached\n");
@@ -130,9 +151,20 @@ async function chooseSettings(me: string): Promise<number> {
  */
 const GATED = new Set(["approve", "request-approval", "markdown", "map", "json", "guide", "types", "commit-message", "review", "init", "settings", "untagged", "citations", "show", "todos", "view"]);
 
+/** Whether the arguments of `sheriff settings` ask it to withdraw the choice of an extension. Withdrawing that choice converts each file that states an earlier version of the structure of a file (s-w4dgedsxjrq9fdh). */
+function withdrawing(command: string, args: string[]): boolean {
+  if (command !== "settings") return false;
+  try {
+    const { change } = parseChange(args);
+    return "extension" in change && !change.chosen;
+  } catch {
+    return false;
+  }
+}
+
 async function run(command: string | undefined, args: string[]): Promise<number> {
   if (command && GATED.has(command)) {
-    const versions = versionRefusals(root);
+    const versions = versionRefusals(root, { converting: withdrawing(command, args) });
     if (versions.length) {
       process.stderr.write(`sheriff ${command}: a file states a version of the structure other than the one that this release writes, so the command does not run:\n${versions.map((m) => `${m.where}: ${m.message}`).join("\n")}\n`);
       return 1;
@@ -262,7 +294,7 @@ async function run(command: string | undefined, args: string[]): Promise<number>
         process.stderr.write(`${(error as Error).message}\n`);
         return 2;
       }
-      return applySetting(parsed.change, me, parsed.confirm);
+      return applySetting(parsed.change, me, parsed.confirm, parsed.answers, parsed.defaults);
     }
     case "untagged":
       for (const line of await untagged(root)) process.stdout.write(`${line}\n`);

@@ -6,7 +6,9 @@ import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
 import { binding, parentSpecification } from "../../src/binding.ts";
 import { guard } from "../../src/guard.ts";
+import { message } from "../../src/message.ts";
 import { reindex } from "../../src/reindex.ts";
+import { missingExtensions } from "../../src/schema.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
 import { fingerprint, LEVELS_RULE } from "../../src/model.ts";
 import { validate } from "../../src/validate.ts";
@@ -925,6 +927,28 @@ test("@spec s-mhsb6fjsq5xn6c9 sheriff validate, sheriff binding, sheriff reindex
     const refused = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "notes.md"), content: "x\n" } });
     assert.ok(refused && missing(refused), `sheriff guard, ${where}`);
   }
+});
+
+test("@spec s-mhsb6fjsq5xn6c9 sheriff commit-message, which reads the kinds that the schemas of the chosen extensions declare, refuses to run where the plugin delivers no file for a chosen extension, naming the extension and the version of the SpecSheriff tools", async () => {
+  const version = JSON.parse(readFileSync(join(REPO, "skills", "tools", "package.json"), "utf8")).version as string;
+  for (const writes of [true, false]) {
+    const root = repo({ "sheriff.config.json": { code: [], tests: [], extensions: [...ALL_EXTENSIONS, { name: "audit", chosen: true, by: OWNER }] } }, { writes });
+    if (writes) rmSync(join(root, "specs", "_guidelines", "extensions", "audit.json"));
+    else rmSync(join(root, "specs", "_schema"), { recursive: true });
+    const findings = await message(root, "a change\n");
+    assert.ok(findings.some((f) => f.message.includes('"audit"') && f.message.includes(version)), `sheriff commit-message, ${writes ? "where the SpecSheriff guidelines are written" : "in a project"}: ${JSON.stringify(findings)}`);
+  }
+});
+
+test("@spec s-mhsb6fjsq5xn6c9 the refusal names sheriff settings extension <name> off for a missing extension whose removal manifest the SpecSheriff tools keep, and says of any other that a later release of the SpecSheriff plugin might deliver it", () => {
+  const removed = mkdtempSync(join(tmpdir(), "sheriff-removed-"));
+  writeFileSync(join(removed, "audit.json"), JSON.stringify({ name: "audit", file: file("_guidelines/extensions", "audit"), schema: {}, things: [], generated: [] }) + "\n");
+  const root = repo({ "sheriff.config.json": { code: [], tests: [], extensions: [...ALL_EXTENSIONS, { name: "audit", chosen: true, by: OWNER }, { name: "lost", chosen: true, by: OWNER }] } }, { writes: false });
+  rmSync(join(root, "specs", "_schema"), { recursive: true });
+  const refusals = missingExtensions(root, removed).map((r) => r.message);
+  assert.equal(refusals.length, 2, refusals.join("\n"));
+  assert.match(refusals.find((m) => m.includes('"audit"'))!, /sheriff settings extension audit off withdraws the choice of the extension/);
+  assert.match(refusals.find((m) => m.includes('"lost"'))!, /a later release of the SpecSheriff plugin might deliver the extension/);
 });
 
 test(`@spec s-68zhvb5vfprznmd refuses a link whose ratio holds a range whose lower bound is greater than its upper bound, naming the link's target and quoting the ratio, and compares the bounds as numbers`, () => {

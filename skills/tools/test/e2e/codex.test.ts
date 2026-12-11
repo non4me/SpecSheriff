@@ -113,6 +113,16 @@ test("@spec s-h343yq2mua648eg spec-settings shows the settings as sheriff settin
   }
 });
 
+test("@spec s-h343yq2mua648eg to withdraw the choice of an extension through questions in the chat, spec-settings runs the command with no answer, shows each question with the uses that it covers and its default answer, asks the user each question in turn, and runs the command again with an --answer for each question", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const text = read(`${plugin}/skills/spec-settings/SKILL.md`).replace(/\s+/g, " ");
+    assert.match(text, /`sheriff settings extension <name> off` with no `--answer` or `--defaults`/, plugin);
+    assert.match(text, /each question together with the uses of the extension that the question covers and the question's default answer/, plugin);
+    assert.match(text, /Ask the user each question in turn/, plugin);
+    assert.match(text, /again, with an `--answer <question>=<answer>` argument for each question/, plugin);
+  }
+});
+
 /** The front matter and the body of a skill's SKILL.md in a plugin. */
 const skill = (plugin: string, name: string) => {
   const [, description = "", ...body] = read(`${plugin}/skills/${name}/SKILL.md`).split("---");
@@ -365,6 +375,16 @@ test("@spec s-4mej6ccn7xu3d3p the session start of the agent's hooks for Codex n
   const run = codexHook("SessionStart", codexHome(), root, "{}");
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /\.githooks\/pre-push.*earlier release.*sheriff init replaces it/);
+});
+
+test("@spec s-477gtdrkw34dzxw the agent's hook for Codex that runs when a session starts names each extension of the guidelines that the project has chosen and that the plugin does not deliver", () => {
+  const root = setUpForCodex();
+  const config = json(join(root, "sheriff.config.json"));
+  config.extensions = [...(config.extensions ?? []), { name: "lost", chosen: true, by: "owner@example.org" }];
+  writeFileSync(join(root, "sheriff.config.json"), JSON.stringify(config, null, 2) + "\n");
+  const run = codexHook("SessionStart", codexHome(), root, "{}");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /the chosen extension "lost" is not delivered by the installed SpecSheriff plugin/);
 });
 
 test("@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex names each setting of the codex runner that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine", () => {

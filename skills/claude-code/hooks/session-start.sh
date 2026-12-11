@@ -164,6 +164,8 @@ if [ "$(git config --get "specsheriff.review.${runner}ComparedWithDefaults")" !=
   fi
   git config --global "specsheriff.review.${runner}ComparedWithDefaults" true
 fi
+# Each chosen extension of the guidelines that the installed SpecSheriff plugin does not deliver, with what can be done about it (s-eajb9dhnynmz77u).
+node "$tools/dist/missing-extensions.js" "$root" 2>/dev/null
 # The viewer of the specification: started where the settings turn that on, and told about this session (s-8hp4kz9xthqc6u8).
 node "$tools/dist/viewer-session.js" start "$root" 2>/dev/null
 exit 0

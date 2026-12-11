@@ -7,14 +7,16 @@ import { BINDINGS } from "./bindings.ts";
 import { loadConfig, ownerSettings, readsAs, strictDefault } from "./config.ts";
 import { git } from "./diff.ts";
 import { specificationOwners } from "./model.ts";
-import { isArchive, readExtension, type Extension } from "./schema.ts";
-import { CARRIED, cellNodes, loadSpecification, schemaDir, specPaths, writesGuidelines, type SpecNode, type Specification } from "./spec-files.ts";
+import { REMOVED, removalManifest } from "./removed.ts";
+import { isArchive } from "./schema.ts";
+import { CARRIED, cellNodes, loadSpecification, specPaths, withTaken, writesGuidelines, type SpecNode } from "./spec-files.ts";
 import { runGenerators } from "./generators.ts";
 import { placeIgnored } from "./ignored.ts";
 import { readAgainstSchema, strictOwnChecks, validate, type Finding } from "./validate.ts";
+import { readFiles, withdraw, type Report } from "./withdraw.ts";
 
 const FILE = "sheriff.config.json";
-const USAGE = "sheriff settings takes no arguments, or one change: status approved [--confirm], status draft, strict on, strict off, extension <name> on or extension <name> off";
+const USAGE = "sheriff settings takes no arguments, or one change: status approved [--confirm], status draft, strict on, strict off, extension <name> on or extension <name> off [--answer <question>=<answer> ...] [--defaults]";
 
 /** One change to a setting that only an owner of the specification changes (s-chsfpkgpmfk4fft). */
 export type Change = { status: "approved" | "draft" } | { strict: boolean } | { extension: string; chosen: boolean };
@@ -30,19 +32,40 @@ export interface Outcome {
   /** Whether the checks before an approval found something and the owner has not confirmed the approval. */
   unconfirmed: boolean;
   note?: string;
+  /** The text of every question, answered or not; present only where the withdrawal of the choice of an extension leaves a question unanswered (s-uaxjwt95syhebmw). */
+  unanswered?: string[];
+  /** What the withdrawal of the choice of an extension changed (s-n4ny597qdv9c9bu). */
+  report?: Report;
 }
 
-/** The change that the arguments of `sheriff settings` name, and whether `--confirm` is given. */
-export function parseChange(args: string[]): { change: Change; confirm: boolean } {
+/**
+ * The change that the arguments of `sheriff settings` name, and whether `--confirm` is given. `extension <name> off` also takes
+ * the answers to the questions that the withdrawal raises, each as `--answer <question>=<answer>`, and `--defaults` (s-uaxjwt95syhebmw).
+ */
+export function parseChange(args: string[]): { change: Change; confirm: boolean; answers?: Record<string, string>; defaults?: boolean } {
   const confirm = args.at(-1) === "--confirm";
-  const rest = confirm ? args.slice(0, -1) : args;
+  let rest = confirm ? args.slice(0, -1) : args;
+  const answers: Record<string, string> = {};
+  let defaults = false;
+  if (rest[0] === "extension" && rest[2] === "off") {
+    const options = rest.slice(3);
+    rest = rest.slice(0, 3);
+    for (let i = 0; i < options.length; i++) {
+      const option = options[i]!;
+      const answer = option === "--answer" ? options[++i] : undefined;
+      const at = answer?.indexOf("=") ?? -1;
+      if (option === "--defaults") defaults = true;
+      else if (answer && at > 0) answers[answer.slice(0, at)] = answer.slice(at + 1);
+      else throw new Error(USAGE);
+    }
+  }
   const [what, a, b] = rest;
   let change: Change | null = null;
   if (what === "status" && rest.length === 2 && (a === "approved" || a === "draft")) change = { status: a };
   else if (what === "strict" && rest.length === 2 && (a === "on" || a === "off")) change = { strict: a === "on" };
   else if (what === "extension" && rest.length === 3 && a && (b === "on" || b === "off")) change = { extension: a, chosen: b === "on" };
   if (!change || (confirm && !("status" in change && change.status === "approved"))) throw new Error(USAGE);
-  return { change, confirm };
+  return { change, confirm, ...(Object.keys(answers).length ? { answers } : {}), ...(defaults ? { defaults } : {}) };
 }
 
 /** The names of the extensions of the guidelines that the installed plugin delivers, or that this repository writes. */
@@ -51,13 +74,19 @@ export function deliveredExtensions(root: string): string[] {
   return existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".json")).map((n) => n.slice(0, -".json".length)).sort() : [];
 }
 
-/** The settings that only an owner changes, and every extension that the plugin delivers, one per line (s-chsfpkgpmfk4fft). */
-export function settingsText(root: string): string {
+/**
+ * The settings that only an owner changes, every extension that the plugin delivers, and each chosen extension whose removal
+ * manifest the SpecSheriff tools keep, one per line (s-chsfpkgpmfk4fft).
+ */
+export function settingsText(root: string, removed: string = REMOVED): string {
   const { approved, strict, extensions } = ownerSettings(loadConfig(root), strictDefault(root));
+  const delivered = deliveredExtensions(root);
+  const kept = [...extensions].filter((name) => !delivered.includes(name) && removalManifest(name, removed)).sort();
   return [
     `status: ${approved ? "approved" : "draft"}`,
     `strict: ${strict ? "on" : "off"}`,
-    ...deliveredExtensions(root).map((name) => `extension ${name}: ${extensions.has(name) ? "chosen" : "not chosen"}`),
+    ...delivered.map((name) => `extension ${name}: ${extensions.has(name) ? "chosen" : "not chosen"}`),
+    ...kept.map((name) => `extension ${name}: chosen`),
     "",
   ].join("\n");
 }
@@ -75,9 +104,15 @@ export function append(root: string, key: "approvalStatus" | "strict" | "extensi
  * (s-chsfpkgpmfk4fft). `confirm` is the owner's confirmation of an approval for which the checks that run before an approval have
  * found problems. It is either given in advance or requested after the findings are known.
  */
-export async function changeSetting(root: string, change: Change, { me, confirm = false }: { me: string; confirm?: boolean | ((found: string[]) => Promise<boolean>) }): Promise<Outcome> {
+export async function changeSetting(
+  root: string,
+  change: Change,
+  { me, confirm = false, answers, defaults, removed }: { me: string; confirm?: boolean | ((found: string[]) => Promise<boolean>); answers?: Record<string, string>; defaults?: boolean; removed?: string },
+): Promise<Outcome> {
   const out: Outcome = { recorded: false, refused: [], found: [], unconfirmed: false };
-  const spec = loadSpecification(root);
+  // The owners are read from the files converted as `sheriff reindex` would convert them, since withdrawing the choice of an extension
+  // may find a file that states an earlier version of the structure of a file (s-w4dgedsxjrq9fdh).
+  const spec = withTaken(root, readFiles(root));
   const owners = specificationOwners(spec);
   if (!owners.includes(me)) {
     return { ...out, refused: [`${me || "whoever has no email set in git"} is not an owner of the specification, whose owners are ${owners.join(", ") || "not named"}: only an owner changes these settings`] };
@@ -109,8 +144,10 @@ export async function changeSetting(root: string, change: Change, { me, confirm 
     if (now.extensions.has(name) === chosen) return { ...out, note: `the extension ${name} is already ${chosen ? "chosen" : "not chosen"}` };
     if (chosen && !deliveredExtensions(root).includes(name)) return { ...out, refused: [`the installed SpecSheriff plugin delivers no extension "${name}"`] };
     if (!chosen) {
-      const refused = dependents(root, spec, name);
-      if (refused.length) return { ...out, refused };
+      // The procedure that withdraws the choice of the extension records the entry in the settings itself, once it has ended each use of the
+      // extension (s-n4ny597qdv9c9bu).
+      const done = await withdraw(root, name, { me, answers, defaults, removed });
+      return { ...out, recorded: done.recorded, refused: done.refused, unanswered: done.unanswered, report: done.report };
     }
     append(root, "extensions", { name, chosen, by: me });
   }
@@ -226,65 +263,4 @@ function draftApprovals(nodes: SpecNode[]): SpecNode[] {
     return out;
   };
   return nodes.filter(holds).map(reduce);
-}
-
-/**
- * What depends on an extension of the guidelines (s-n4ny597qdv9c9bu). The function checks each node other than the extension's own
- * nodes, including the nodes in cells and the nodes of the archive. It also checks each reference and each kind in the project's
- * extension of the schema.
- */
-function dependents(root: string, spec: Specification, name: string): string[] {
-  const schemaPath = join(schemaDir(root), "extensions", `${name}.schema.json`);
-  const ext = (existsSync(schemaPath) ? JSON.parse(readFileSync(schemaPath, "utf8")) : {}) as Extension;
-  const own = `specs/_guidelines/extensions/${name}.json`;
-  const sids = new Set([...spec.nodes].filter(([, at]) => at.file.path === own).map(([sid]) => sid));
-  const kinds = new Set(Object.keys(ext.kinds ?? {}));
-  const linkTypes = new Set(ext.linkTypes ?? []);
-  const keysOf = (schema: unknown) => {
-    const s = (schema ?? {}) as { properties?: Record<string, unknown> };
-    return new Set(Object.keys(s.properties ?? s));
-  };
-  const linkKeys = keysOf(ext.link);
-  const why = (node: SpecNode, archived: boolean): string[] => {
-    const reasons: string[] = [];
-    if (kinds.has(node.kind)) reasons.push(`its kind ${node.kind} is one that the extension adds`);
-    const fields = keysOf(ext.fields?.[node.kind]);
-    for (const key of Object.keys(node)) if (fields.has(key)) reasons.push(`it holds ${key}, a property that the extension adds to its kind`);
-    for (const r of node.refs ?? []) {
-      if (r.from) continue;
-      if (linkTypes.has(r.type)) reasons.push(`it has a link of the type ${r.type}, which the extension adds`);
-      for (const key of Object.keys(r)) if (linkKeys.has(key) && !["type", "to", "from"].includes(key)) reasons.push(`its link to ${r.to} holds ${key}, a property that the extension adds to a link`);
-      if (!archived && r.to && sids.has(r.to)) reasons.push(`it links to ${r.to}, a node of the extension`);
-    }
-    return reasons;
-  };
-  const refused: string[] = [];
-  for (const [sid, { node, file }] of spec.nodes) {
-    if (file.taken || file.path === own) continue;
-    for (const reason of why(node, false)) refused.push(`${file.path}: ${sid} (${node.location}): depends on the extension ${name}: ${reason}`);
-  }
-  for (const file of spec.archive) {
-    const walk = (nodes: SpecNode[]) => nodes.forEach((node) => {
-      for (const reason of why(node, true)) refused.push(`${file.path}: ${node.location}: depends on the extension ${name}: ${reason}`);
-      walk(node.children ?? []);
-    });
-    walk(file.data.nodes);
-  }
-  // The project's extension of the schema also depends on the extension of the guidelines where it refers to a definition that this
-  // extension adds or gives fields to a kind that this extension adds.
-  const project = readExtension(root);
-  if (project) {
-    const defs = new Set(Object.keys(ext.$defs ?? {}));
-    const visit = (value: unknown, pointer: string) => {
-      if (!value || typeof value !== "object") return;
-      for (const [key, inner] of Object.entries(value)) {
-        const at = `${pointer}/${key.replaceAll("~", "~0").replaceAll("/", "~1")}`;
-        if (key === "$ref" && typeof inner === "string" && defs.has(inner.replace(/^.*#\/\$defs\//, ""))) refused.push(`specs/_schema/project.schema.json: ${at}: a reference to ${inner}, a definition that the extension ${name} adds`);
-        visit(inner, at);
-      }
-    };
-    visit(project, "");
-    for (const kind of Object.keys(project.fields ?? {})) if (kinds.has(kind)) refused.push(`specs/_schema/project.schema.json: /fields/${kind}: the fields of ${kind}, a kind that the extension ${name} adds`);
-  }
-  return refused;
 }

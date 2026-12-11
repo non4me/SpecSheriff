@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "scope": "contracts",
+  "section": "c",
+  "nodes": [
+    {
+      "location": "",
+      "sid": "{{sid:shared}}",
+      "kind": "section",
+      "title": "Shared",
+      "status": "approved",
+      "text": "Shared.",
+      "refs": [],
+      "children": [
+        {
+          "location": "",
+          "sid": "{{sid:customer}}",
+          "kind": "RecordType",
+          "title": "Customer",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "fcacee20fa8d6cd9d90d498ee6306adbf77790a04d46cac7e4789128e571579a",
+            "by": "owner@example.org",
+            "updatedAt": "2026-12-11T18:37:39Z"
+          },
+          "text": "A customer as the bank knows them.",
+          "refs": [],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "string",
+                "description": "The customer's number, which identifies them."
+              },
+              "email": {
+                "type": "string",
+                "format": "email"
+              }
+            },
+            "required": [
+              "number"
+            ],
+            "unevaluatedProperties": false
+          },
+          "identifiedBy": "number"
+        },
+        {
+          "location": "",
+          "sid": "{{sid:money}}",
+          "kind": "RecordType",
+          "title": "Money",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "3d44f91bf4da4a8105cec0fa47e1e13974930e2e7e4ccd74e4507bc045cbd203",
+            "by": "owner@example.org",
+            "updatedAt": "2026-12-11T18:37:39Z"
+          },
+          "text": "An amount of money in one currency.",
+          "refs": [],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The amount in cents."
+              },
+              "currency": {
+                "enum": [
+                  "EUR",
+                  "USD"
+                ]
+              }
+            },
+            "required": [
+              "amount",
+              "currency"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

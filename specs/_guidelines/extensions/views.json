@@ -13,6 +13,10 @@
       "refs": [
         {
           "type": "cites",
+          "from": "s-c63ufvy8z4ypkej"
+        },
+        {
+          "type": "cites",
           "from": "s-zefk589ykh37b8u"
         },
         {
@@ -75,6 +79,10 @@
             },
             {
               "type": "cites",
+              "from": "s-c63ufvy8z4ypkej"
+            },
+            {
+              "type": "cites",
               "from": "s-zefk589ykh37b8u"
             },
             {
@@ -122,6 +130,10 @@
             {
               "type": "cites",
               "from": "s-rj7yxrktxywvxzj"
+            },
+            {
+              "type": "cites",
+              "from": "s-c63ufvy8z4ypkej"
             },
             {
               "type": "cites",
@@ -219,6 +231,83 @@
             "tests": [
               "skills/tools/test/unit/view.test.ts::@spec s-rj7yxrktxywvxzj counts, for each box, the nodes whose approval status is not derived, and how many of them are approved",
               "skills/tools/test/unit/viewer-page.test.ts::@spec s-rj7yxrktxywvxzj shows only the approved nodes and the nodes above them, until the reader asks to see the drafts"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/extensions/views/4",
+          "sid": "s-c63ufvy8z4ypkej",
+          "kind": "TableRule",
+          "title": "How a project stops using the Views extension",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "2601b25d90a5f2cfdfa2668a3a1ab20cb0ec4978c33c233e176661b81cf52b20",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T18:21:41Z"
+          },
+          "text": "This table lists each thing that the Views extension (§s-qgg6sfawtmwvrbb) adds to a project, and how the procedure that withdraws the choice of the extension handles each use of each such thing (§s-6gy3zctp7ptkq3n).",
+          "refs": [
+            {
+              "type": "refines",
+              "to": "s-6gy3zctp7ptkq3n"
+            },
+            {
+              "type": "cites",
+              "to": "s-qgg6sfawtmwvrbb"
+            },
+            {
+              "type": "cites",
+              "to": "s-zu8ne3wq84zchc4"
+            },
+            {
+              "type": "cites",
+              "to": "s-ce24ynwabt5yx8h"
+            }
+          ],
+          "reason": "The Views extension adds to a project only what the SpecSheriff tools generate, so a project that stops using it loses nothing that a person wrote.",
+          "columns": [
+            {
+              "key": "what",
+              "heading": "What the project holds",
+              "holds": "text"
+            },
+            {
+              "key": "treatment",
+              "heading": "How the procedure handles it",
+              "holds": "text"
+            }
+          ],
+          "groups": [
+            {
+              "heading": null,
+              "rows": [
+                {
+                  "cells": {
+                    "what": {
+                      "text": "The map (§s-zu8ne3wq84zchc4)"
+                    },
+                    "treatment": {
+                      "text": "Deleted, because the SpecSheriff tools generate it."
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "what": {
+                      "text": "The human-readable export (§s-ce24ynwabt5yx8h)"
+                    },
+                    "treatment": {
+                      "text": "Deleted, because the SpecSheriff tools generate it."
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "tests": [
+              "skills/tools/test/unit/withdraw.test.ts::@spec s-c63ufvy8z4ypkej asks nothing and deletes the map and the human-readable export"
             ]
           }
         }

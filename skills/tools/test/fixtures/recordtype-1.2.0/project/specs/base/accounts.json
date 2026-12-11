@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "scope": "base",
+  "section": "accounts",
+  "nodes": [
+    {
+      "location": "",
+      "sid": "{{sid:accounts}}",
+      "kind": "section",
+      "title": "Accounts",
+      "status": "draft",
+      "text": "Accounts.",
+      "refs": [],
+      "children": [
+        {
+          "location": "",
+          "sid": "{{sid:accounts are opened}}",
+          "kind": "TextRule",
+          "title": "accounts are opened",
+          "status": "draft",
+          "text": "The bank opens an account for a customer.",
+          "refs": []
+        },
+        {
+          "location": "",
+          "sid": "{{sid:account}}",
+          "kind": "RecordType",
+          "title": "Account",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "39a17121cf465eda812cd192ed0f0e6f851178ae85d8664d3ce732730bb5f9ee",
+            "by": "owner@example.org",
+            "updatedAt": "2026-12-11T18:37:39Z"
+          },
+          "text": "An account as the bank keeps it.",
+          "refs": [
+            {
+              "type": "refines",
+              "from": "{{sid:savings account}}"
+            }
+          ],
+          "schema": {
+            "type": "object",
+            "$comment": "The bank never deletes an account.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The account's number, which identifies it."
+              },
+              "holder": {
+                "identifierOf": "{{sid:customer}}",
+                "description": "The customer who holds it."
+              },
+              "balance": {
+                "$ref": "#{{sid:money}}"
+              },
+              "part": {
+                "enumSource": {
+                  "from": "parts",
+                  "gathered": [
+                    {
+                      "value": "Accounts",
+                      "sid": "{{sid:accounts}}"
+                    },
+                    {
+                      "value": "Payments",
+                      "sid": "{{sid:payments}}"
+                    },
+                    {
+                      "value": "contracts",
+                      "sid": "{{sid:shared}}"
+                    }
+                  ]
+                },
+                "description": "The part of the bank that opened it."
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 5
+              },
+              "limits": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "address": {
+                "type": "object",
+                "properties": {
+                  "street": {
+                    "type": "string"
+                  },
+                  "zip code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "street"
+                ]
+              },
+              "flags": {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "frozen": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "rate": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "rate"
+                    ]
+                  }
+                ]
+              },
+              "state": {
+                "const": "open"
+              },
+              "extra": {},
+              "code": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "ratio": {
+                "enum": [
+                  0.5,
+                  1
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "holder",
+              "balance",
+              "part"
+            ],
+            "unevaluatedProperties": false
+          },
+          "identifiedBy": "id"
+        },
+        {
+          "location": "",
+          "sid": "{{sid:savings account}}",
+          "kind": "RecordType",
+          "title": "Savings account",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "7558d266265d4a9f6fbab8ea69295178f026c8c4b3be7172c46f6582c3bcb126",
+            "by": "owner@example.org",
+            "updatedAt": "2026-12-11T18:37:39Z"
+          },
+          "text": "An account that earns interest.",
+          "refs": [
+            {
+              "type": "refines",
+              "to": "{{sid:account}}"
+            }
+          ],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "interest": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "interest"
+            ]
+          }
+        },
+        {
+          "location": "",
+          "sid": "{{sid:transfer}}",
+          "kind": "RecordType",
+          "title": "Transfer",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "1b59e10b2067bda3b3b03e3e52f7d0be037185dc99a18f2f64218d12519d9ea6",
+            "by": "owner@example.org",
+            "updatedAt": "2026-12-11T18:37:39Z"
+          },
+          "text": "Money moved from one account to another.",
+          "refs": [],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "identifierOf": "{{sid:account}}",
+                "description": "The account the money leaves."
+              },
+              "to": {
+                "identifierOf": "{{sid:account}}",
+                "description": "The account the money reaches."
+              },
+              "amount": {
+                "$ref": "#{{sid:money}}"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "amount",
+              "at"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        {
+          "location": "",
+          "sid": "{{sid:ledger}}",
+          "kind": "RecordType",
+          "title": "Ledger",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "b549e0847524fd5fe8bdfc3a8a4ba64d51dafd78a2b1df6b77170fe6b27e0e4b",
+            "by": "owner@example.org",
+            "updatedAt": "2026-12-11T18:37:39Z"
+          },
+          "text": "The vouchers an account has paid with.",
+          "refs": [],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "vouchers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#{{sid:voucher}}"
+                }
+              }
+            },
+            "required": [
+              "vouchers"
+            ]
+          }
+        },
+        {
+          "location": "",
+          "sid": "{{sid:voucher}}",
+          "kind": "RecordType",
+          "title": "Voucher",
+          "status": "draft",
+          "text": "A voucher the bank accepts in payment.",
+          "refs": [],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

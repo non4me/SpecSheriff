@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { changeSetting, parseChange, settingsText } from "../../src/settings.ts";
 import { file, node, OWNER, sid } from "../fixture.ts";
@@ -152,7 +153,7 @@ test("@spec s-nxgkp988mej79eg refuses to turn the strict flag on while a file of
   assert.match(refused.refused.join("\n"), /sheriff validate\b/);
 });
 
-test("@spec s-n4ny597qdv9c9bu refuses to withdraw an extension while a node depends on it, naming the node by its file, sid and location, and withdraws it once nothing does", async () => {
+test("@spec s-n4ny597qdv9c9bu sheriff settings withdraws the choice of an extension through the procedure that ends each use of the extension, and records the entry with the files that the procedure rewrote", async () => {
   const root = project();
   setSettings(root, (s) => (s.extensions = [{ name: "views", chosen: true, by: OWNER }]));
   put(root, "specs/_guidelines/extensions/views.json", JSON.stringify(file("_guidelines/extensions", "views", node("views", { kind: "section", text: "Views.", children: [node("a view")] })), null, 2) + "\n");
@@ -160,31 +161,56 @@ test("@spec s-n4ny597qdv9c9bu refuses to withdraw an extension while a node depe
     nodeIn(d, "draft").text = `Drawn as §${sid("a view")} says.`;
     nodeIn(d, "draft").refs = [{ type: "cites", to: sid("a view") }];
   });
-  const refused = await changeSetting(root, { extension: "views", chosen: false }, { me: OWNER });
-  assert.equal(refused.recorded, false);
-  assert.match(refused.refused.join("\n"), new RegExp(`specs/contracts/c\\.json: ${sid("draft")} \\([^)]+\\): .*links to ${sid("a view")}`));
-  editSpec(root, (d) => {
-    nodeIn(d, "draft").text = "Drawn.";
-    nodeIn(d, "draft").refs = [];
-  });
+  commitAll(root);
   const done = await changeSetting(root, { extension: "views", chosen: false }, { me: OWNER });
   assert.equal(done.recorded, true, JSON.stringify(done));
   assert.deepEqual(settingsOf(root).extensions.at(-1), { name: "views", chosen: false, by: OWNER });
+  assert.ok(done.report!.rewritten.includes("specs/contracts/c.json"), JSON.stringify(done.report));
+  const draft = nodeIn(JSON.parse(readFileSync(join(root, "specs", "contracts", "c.json"), "utf8")), "draft");
+  assert.ok(!draft.text.includes(sid("a view")), draft.text);
+  assert.ok(!(draft.refs ?? []).some((r: any) => r.to === sid("a view")), JSON.stringify(draft.refs));
 });
 
-test("@spec s-n4ny597qdv9c9bu refuses to withdraw an extension while a node has a kind or a type of link that the extension's schema adds, or the project's extension of the schema relies on it", async () => {
+test("@spec s-chsfpkgpmfk4fft sheriff settings extension <name> off records nothing while a question that the withdrawal raises is left unanswered, listing every question, and withdraws the choice once the arguments answer each", async () => {
   const root = project();
   setSettings(root, (s) => (s.extensions = [{ name: "domains", chosen: true, by: OWNER }]));
-  put(root, "specs/_schema/project.schema.json", JSON.stringify({ fields: { header: { properties: { colour: { type: "string" } } } } }, null, 2) + "\n");
-  const path = join(root, "specs", "contracts", "c.json");
-  const data = JSON.parse(readFileSync(path, "utf8"));
-  nodeIn(data, "draft").refs = [{ type: "consumes", to: sid("open") }];
-  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
-  const refused = await changeSetting(root, { extension: "domains", chosen: false }, { me: OWNER });
-  assert.equal(refused.recorded, false);
-  const text = refused.refused.join("\n");
-  assert.match(text, new RegExp(`${sid("draft")} .*a link of the type consumes`));
-  assert.match(text, /specs\/_schema\/project\.schema\.json: \/fields\/header/);
+  editSpec(root, (d) => (nodeIn(d, "draft").refs = [{ type: "consumes", to: sid("open") }]));
+  commitAll(root);
+  const asked = await changeSetting(root, { extension: "domains", chosen: false }, { me: OWNER });
+  assert.equal(asked.recorded, false);
+  assert.match(asked.unanswered!.join("\n"), /link-type:consumes/);
+  assert.equal(git(root, "status", "--porcelain").stdout, "");
+  const done = await changeSetting(root, { extension: "domains", chosen: false }, { me: OWNER, answers: { "link-type:consumes": "delete" } });
+  assert.equal(done.recorded, true, JSON.stringify(done));
+  const draft = nodeIn(JSON.parse(readFileSync(join(root, "specs", "contracts", "c.json"), "utf8")), "draft");
+  assert.ok(!(draft.refs ?? []).some((r: any) => r.type === "consumes"), JSON.stringify(draft.refs));
+});
+
+test("@spec s-chsfpkgpmfk4fft reads the answers to the questions that the withdrawal of an extension raises, and `--defaults`, only after `extension <name> off`", () => {
+  assert.deepEqual(parseChange(["extension", "domains", "off", "--answer", "link-type:consumes=delete", "--answer", "property:header.level=keep"]), {
+    change: { extension: "domains", chosen: false },
+    confirm: false,
+    answers: { "link-type:consumes": "delete", "property:header.level": "keep" },
+  });
+  assert.deepEqual(parseChange(["extension", "domains", "off", "--defaults"]), { change: { extension: "domains", chosen: false }, confirm: false, defaults: true });
+  for (const bad of [["extension", "domains", "on", "--defaults"], ["strict", "on", "--answer", "a=b"], ["extension", "domains", "off", "--answer"], ["extension", "domains", "off", "--answer", "delete"]]) {
+    assert.throws(() => parseChange(bad), /sheriff settings/, bad.join(" "));
+  }
+});
+
+test("@spec s-chsfpkgpmfk4fft prints each chosen extension that the plugin does not deliver and whose removal manifest the SpecSheriff tools keep", () => {
+  const root = project();
+  const removed = mkdtempSync(join(tmpdir(), "sheriff-removed-"));
+  writeFileSync(join(removed, "audit.json"), JSON.stringify({ name: "audit", file: file("_guidelines/extensions", "audit"), schema: {}, things: [], generated: [] }) + "\n");
+  setSettings(root, (s) => (s.extensions = [{ name: "audit", chosen: true, by: OWNER }, { name: "lost", chosen: true, by: OWNER }]));
+  assert.equal(settingsText(root, removed), [
+    "status: draft",
+    "strict: off",
+    "extension domains: not chosen",
+    "extension views: not chosen",
+    "extension audit: chosen",
+    "",
+  ].join("\n"));
 });
 
 test("@spec s-6xq3kzr8wfm2n7p sheriff settings places the files that git ignores in the copy that it makes for the checks before an approval, so that a project's generator finds a library installed for the project", async () => {

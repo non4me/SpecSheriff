@@ -137,6 +137,26 @@
             },
             {
               "type": "cites",
+              "from": "s-tp6yqmw7mzcp6dd"
+            },
+            {
+              "type": "cites",
+              "from": "s-se34aku98z34rcw"
+            },
+            {
+              "type": "cites",
+              "from": "s-mrhytjapdgd9esz"
+            },
+            {
+              "type": "cites",
+              "from": "s-6v94ked34hvkb7n"
+            },
+            {
+              "type": "cites",
+              "from": "s-3vae4cvszzyq6xt"
+            },
+            {
+              "type": "cites",
               "from": "s-7unxytshhc4md54"
             },
             {
@@ -349,6 +369,10 @@
             },
             {
               "type": "cites",
+              "from": "s-6v94ked34hvkb7n"
+            },
+            {
+              "type": "cites",
               "from": "s-7unxytshhc4md54"
             },
             {
@@ -482,6 +506,10 @@
             {
               "type": "cites",
               "from": "s-gb8s9657a65hqmv"
+            },
+            {
+              "type": "cites",
+              "from": "s-mrhytjapdgd9esz"
             },
             {
               "type": "cites",
@@ -796,6 +824,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
                   "from": "s-hcmpjmwtgfwzncu"
                 },
                 {
@@ -1044,12 +1076,12 @@
               "title": "The version of the structure of a file",
               "status": "approved",
               "approval": {
-                "fingerprint": "18ef44fe82dda34dec3dd19f12335be74c685bc5b9f01876671e2f318621b48a",
+                "fingerprint": "a093a7cb11b88e71c9791cb2d06fb8920321ac5f1612bc6178769cc57dfd5ac2",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-08T17:29:06Z"
+                "updatedAt": "2026-12-11T18:21:41Z"
               },
-              "text": "Each file of the specification and of its archive (§s-f2b5zvc565s242f) states, in the key `schemaVersion`, the version of its structure. The schema of a release of the SpecSheriff tools (§s-eferktypcj7njt5) accepts only one version of the structure: the one that the release writes. Where the schemas of two releases define different structures, the later release writes the higher version.\n\nEach command of the SpecSheriff tools that reads the specification reads the version of each file of the specification and of its archive before it reads anything else in that file. It skips a copy of a file that the SpecSheriff plugin delivers, since the SpecSheriff tools read the plugin's own file in place of the copy, and `sheriff validate` refuses the copy (§s-6bmnsbskg6en4nf). The command then acts as follows:\n- where each file states either the version that the release writes or no version, the command runs;\n- where a file states an earlier version, `sheriff reindex` converts the file to the version that the release writes, in the same way as it converts whatever an earlier release wrote (§s-gb8s9657a65hqmv);\n- where a file states an earlier version, every other command refuses to run and names `sheriff reindex`;\n- where a file states a later version, every command refuses to run and says that a later release of the SpecSheriff plugin wrote the file.\n\nA file that lacks `schemaVersion`, or whose `schemaVersion` is not an integer, states no version. The schema refuses such a file (§s-eferktypcj7njt5).\n\nEach refusal names every such file, the key `schemaVersion`, the version that the file states, the version that the release writes and the version of the SpecSheriff tools. A command that refuses to run writes nothing.",
+              "text": "Each file of the specification and of its archive (§s-f2b5zvc565s242f) states, in the key `schemaVersion`, the version of its structure. The schema of a release of the SpecSheriff tools (§s-eferktypcj7njt5) accepts only one version of the structure: the one that the release writes. Where the schemas of two releases define different structures, the later release writes the higher version.\n\nEach command of the SpecSheriff tools that reads the specification reads the version of each file of the specification and of its archive before it reads anything else in that file. It skips a copy of a file that the SpecSheriff plugin delivers, since the SpecSheriff tools read the plugin's own file in place of the copy, and `sheriff validate` refuses the copy (§s-6bmnsbskg6en4nf). The command then acts as follows:\n- where each file states either the version that the release writes or no version, the command runs;\n- where a file states an earlier version, `sheriff reindex` converts the file to the version that the release writes, in the same way as it converts whatever an earlier release wrote (§s-gb8s9657a65hqmv), and so does `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu);\n- where a file states an earlier version, every command other than these two refuses to run and names `sheriff reindex`;\n- where a file states a later version, every command refuses to run and says that a later release of the SpecSheriff plugin wrote the file.\n\nA file that lacks `schemaVersion`, or whose `schemaVersion` is not an integer, states no version. The schema refuses such a file (§s-eferktypcj7njt5).\n\nEach refusal to run names the following:\n- every file that states an earlier or a later version;\n- the key `schemaVersion`;\n- the version that each of these files states;\n- the version that the release writes;\n- the version of the SpecSheriff tools.\n\nA command that refuses to run writes nothing.",
               "refs": [
                 {
                   "type": "implements",
@@ -1073,6 +1105,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
                   "from": "s-st6td4mua9uqt9z"
                 }
               ],
@@ -1087,25 +1123,25 @@
                     "problem": "When a release moved each approval into its node, `schemaVersion` stayed the same, and no command read it. An earlier release's `sheriff reindex`, run on the files that the later release wrote, could not read the approvals. It turned the approved nodes into drafts without reporting anything.",
                     "ruling": "The agent made the following decision while implementing the rule stating that the schema defines the structure of the specification (§s-eferktypcj7njt5). Every change to the structure that the schema defines for a file raises the version of that structure. Every command that reads the specification compares the version that each file states with the version that the installed release of the SpecSheriff tools writes, before the command reads anything else in the file. Where a file states an earlier version, `sheriff reindex` converts the file to the version that the release writes, and every other command that reads the specification refuses to run. Where a file states a later version, every command that reads the specification refuses to run, including a command that only reads the specification and writes nothing, because a finding based on a structure that the release does not recognize can be false.",
                     "type": "textual"
+                  },
+                  {
+                    "date": "2026-12-11",
+                    "problem": "A project whose files stated an earlier version, and whose settings chose an extension that the plugin no longer delivered, could neither convert its files nor withdraw the choice. `sheriff reindex` refused to run while the extension was missing, and `sheriff settings` refused to run while a file stated an earlier version.",
+                    "ruling": "`sheriff settings extension <name> off` converts a file that states an earlier version of the structure as `sheriff reindex` does, since that command rewrites every file in the form in which `sheriff reindex` writes it. A command's refusal to run names every file that states an earlier or a later version, as the todo dated 2026-12-08 proposed.",
+                    "type": "textual"
                   }
                 ],
                 "tests": [
                   "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a command other than sheriff reindex refuses to run on a file that states an earlier version of the structure, and its refusal names sheriff reindex, which converts the file to the version that the release writes",
                   "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh every command of the SpecSheriff tools that reads the specification refuses to run where a file states a later version of the structure, says that a later release wrote it, and writes nothing",
                   "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh sheriff --version and sheriff remove run regardless of the version of the structure that a file states",
+                  "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh where a file states an earlier version of the structure, sheriff settings extension <name> off converts the file while it withdraws the choice of an extension, and sheriff settings refuses every other change, naming sheriff reindex",
                   "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a file that states an earlier version of the structure is refused by sheriff validate, which names sheriff reindex, and sheriff reindex converts it to the version that the release writes",
                   "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a viewer that is already running refuses to read the specification again once a file states a later version of the structure",
                   "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh in the repository where the guidelines are written, the version that a release writes is that of the schema the release carries, and sheriff reindex does not convert a file to the later version that the working tree's schema declares",
                   "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh sheriff reindex refuses to run on a file that states a later version of the structure and writes nothing",
                   "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh sheriff validate, sheriff binding and sheriff guard refuse to run on a file that states a later version of the structure, naming the file, the version it states, the version that the release writes and the version of the SpecSheriff tools, and saying that a later release wrote it",
                   "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh the version check skips a copy of a file that the SpecSheriff plugin delivers, which sheriff validate refuses as a copy"
-                ],
-                "todos": [
-                  {
-                    "date": "2026-12-08",
-                    "by": "the agent, from EngStickler's reading of the rule's English",
-                    "text": "In \"Each refusal names every such file\", the words \"such file\" can be read as pointing back to the paragraph that precedes that sentence in the rule's text, which describes a file that states no version. The next time this rule changes, propose the following wording to its owners: \"Each refusal to run names every file that states an earlier or a later version, the key `schemaVersion`, the version that each of these files states, the version that the release writes and the version of the SpecSheriff tools.\""
-                  }
                 ]
               }
             },
@@ -1320,6 +1356,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-se34aku98z34rcw"
+                },
+                {
+                  "type": "cites",
                   "from": "s-hcmpjmwtgfwzncu"
                 },
                 {
@@ -1331,7 +1371,8 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/e2e/commands.test.ts::@spec s-y5yk7eu6h4zrjpr sheriff types copies to its own standard error each line that a project's generator writes to its standard error, preceded by the generator's name, whether or not it refuses the generator",
-                  "skills/tools/test/unit/binding.test.ts::@spec s-y5yk7eu6h4zrjpr hands a project's generator each node in its last approved wording, and refuses a path that it prints outside the system's code"
+                  "skills/tools/test/unit/binding.test.ts::@spec s-y5yk7eu6h4zrjpr hands a project's generator each node in its last approved wording, and refuses a path that it prints outside the system's code",
+                  "skills/tools/test/unit/removed.test.ts::@spec s-y5yk7eu6h4zrjpr the RecordType extension's generator gives each file the sids of the RecordTypes it is generated from, and writes to standard error the sid of the RecordType it leaves out because that RecordType relies on one that was never approved"
                 ]
               }
             },
@@ -1570,10 +1611,12 @@
               "title": "The settings that only an owner of the specification changes",
               "status": "approved",
               "approval": {
-                "fingerprint": "b470a5ea7adacf2d262a80b7095016becadfa6cfbf4b050516629658df73ddf1",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "9eb59730606457bb68bc9121f9389399bd82165bb09756e3ff02d601d3fde7e4",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-11T18:21:41Z"
               },
-              "text": "`sheriff settings` shows and changes the settings that only an owner of the specification changes: the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2), and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g).\n\nRun in a terminal with no arguments, `sheriff settings` shows the settings that only an owner changes, and every extension that the plugin delivers. It then lets the person who runs it change each of them. Run with no terminal attached and with no arguments, it prints them.\n\nRun with one of the following sets of arguments, `sheriff settings` makes that one change:\n- `status approved` or `status draft`, for the specification's approval status;\n- `strict on` or `strict off`, for the `strict` flag;\n- `extension <name> on` or `extension <name> off`, for the choice of an extension.\n\n`sheriff settings` records each change as an entry in `sheriff.config.json` that names the person who made the change, by the email address set in git's configuration. It records a change only when that person is an owner of the specification (§s-6sk8uet75dmq5qz), and refuses it otherwise.\n\n`sheriff settings` records or refuses each change as required by the rules on the approval status, on the `strict` flag and on withdrawing an extension (§s-qzthyh7yqvfhsa2, §s-q3pfzyaxvpr2zj2, §s-j8y62pa9hzz6nwx). Where those rules require the owner to confirm an approval and no terminal is attached, the owner confirms it by adding `--confirm` to `status approved`, personally or through an agent working for that owner.\n\n`sheriff settings` records the choice of an extension only where the plugin delivers that extension (§s-j5qmmdq4m26mdvw).\n\nA refusal caused by the `strict` flag names, for each check that would refuse, the command that lists what that check finds:\n- `sheriff untagged`, for the check for code that no SpecTag binds (§s-weuyx98r7c923ab);\n- `sheriff validate --strict`, for a project's own checks: it runs the project's own checks as if the specification were approved and its `strict` flag were on (§s-7pk89t8z6wymmj9).",
+              "text": "`sheriff settings` shows and changes the settings that only an owner of the specification changes: the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2), and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g).\n\nRun in a terminal with no arguments, `sheriff settings` shows the settings that only an owner changes, every extension that the plugin delivers, and each chosen extension whose removal manifest the SpecSheriff tools keep (§s-se34aku98z34rcw). It then lets the person who runs it change each of these settings and the choice of each of these extensions. Where that person withdraws the choice of an extension, `sheriff settings` asks the questions that the withdrawal raises (§s-uaxjwt95syhebmw). Run with no terminal attached and with no arguments, it prints the settings and the extensions that it would show.\n\nRun with one of the following sets of arguments, `sheriff settings` changes the one setting that those arguments name:\n- `status approved` or `status draft`, for the specification's approval status;\n- `strict on` or `strict off`, for the `strict` flag;\n- `extension <name> on` or `extension <name> off`, for the choice of an extension. `extension <name> off` also takes the answers to the questions that the withdrawal raises (§s-uaxjwt95syhebmw).\n\n`sheriff settings` records each change as an entry in `sheriff.config.json` that names the person who made the change, by the email address set in git's configuration. It records a change only when that person is an owner of the specification (§s-6sk8uet75dmq5qz), and refuses it otherwise.\n\n`sheriff settings` records or refuses each change as required by the rules on the approval status, on the `strict` flag and on withdrawing the choice of an extension (§s-qzthyh7yqvfhsa2, §s-q3pfzyaxvpr2zj2, §s-n4ny597qdv9c9bu). Where those rules require the owner to confirm an approval and no terminal is attached, the owner confirms it by adding `--confirm` to `status approved`, personally or through an agent working for that owner.\n\n`sheriff settings` records the choice of an extension only where the plugin delivers that extension (§s-j5qmmdq4m26mdvw).\n\nA refusal caused by the `strict` flag names, for each check that would refuse, the command that lists what that check finds:\n- `sheriff untagged`, for the check for code that no SpecTag binds (§s-weuyx98r7c923ab);\n- `sheriff validate --strict`, for a project's own checks: it runs the project's own checks as if the specification were approved and its `strict` flag were on (§s-7pk89t8z6wymmj9).",
               "refs": [
                 {
                   "type": "implements",
@@ -1610,6 +1653,18 @@
                 {
                   "type": "cites",
                   "to": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-se34aku98z34rcw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-uaxjwt95syhebmw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-n4ny597qdv9c9bu"
                 },
                 {
                   "type": "cites",
@@ -1659,10 +1714,13 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/e2e/commands.test.ts::@spec s-chsfpkgpmfk4fft sheriff settings prints the settings when no terminal is attached, and, given arguments, records the change that they name as an entry that names the owner",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft prints each chosen extension that the plugin does not deliver and whose removal manifest the SpecSheriff tools keep",
                   "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft prints the settings that only an owner changes and every extension that the plugin delivers",
                   "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft reads one change from its arguments, and accepts `--confirm` only with `status approved`",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft reads the answers to the questions that the withdrawal of an extension raises, and `--defaults`, only after `extension <name> off`",
                   "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft records a change only when an owner of the specification makes it, naming that owner, and refuses a change that anyone else makes",
-                  "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft records the choice of an extension only where the plugin delivers it"
+                  "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft records the choice of an extension only where the plugin delivers it",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft sheriff settings extension <name> off records nothing while a question that the withdrawal raises is left unanswered, listing every question, and withdraws the choice once the arguments answer each"
                 ]
               }
             },
@@ -1941,16 +1999,24 @@
               "title": "Withdrawing the choice of an extension",
               "status": "approved",
               "approval": {
-                "fingerprint": "31ce8a13881fcdbc388db48ef7bc8c59445055c794fca45d7f386fceb6a8b35f",
+                "fingerprint": "bb84624f60d7dd5a7ac9b1e1c187ef36b88141a1d0c8fe61bac34c35645d3575",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-11T01:23:11Z"
+                "updatedAt": "2026-12-11T18:21:41Z"
               },
-              "text": "`sheriff settings` (§s-chsfpkgpmfk4fft) refuses to record an entry that withdraws the choice of an extension of the guidelines (§s-9ttvcwpqkehm58g, §s-d3nkw9b6mn98vuw) while anything depends on that extension (§s-j8y62pa9hzz6nwx). The refusal names each node that depends on the extension by its file, its sid and its location (§s-kag2m9tzdnduxdx). Where nothing depends on the extension, `sheriff settings` records the entry.\n\nA node other than the extension's own nodes depends on the extension where any of the following holds, whether or not the node is in the archive (§s-f2b5zvc565s242f):\n- the node's kind is one that the `kinds` of the extension's schema (§s-zefk589ykh37b8u) add;\n- the node holds a property that the `fields` of the extension's schema add to the node's kind;\n- the node has a link whose type is one of the `linkTypes` of the extension's schema;\n- the node has a link that holds a property that the `link` of the extension's schema adds;\n- the node is outside the archive and has a link to a node in the extension's file.\n\nThe refusal names a node of the archive by its file and its location, since it has no sid.\n\nA reference in the project's extension of the schema (§s-xm8rz4uupb73gu5) depends on the extension of the guidelines where the reference points to a definition that the `$defs` of the schema of that extension of the guidelines add (§s-xzcw3hv4hmxz7h7). The `fields` of the project's extension of the schema depend on the extension of the guidelines where they set conditions for a kind that the `kinds` of the schema of that extension of the guidelines add. The refusal names each such reference and each such kind by the file of the project's extension of the schema and the JSON Pointer to that reference or kind.\n\n`sheriff settings` checks each node in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6) and each node of the archive. It also checks each reference in the project's extension of the schema and each kind in its `fields`. It runs this check regardless of whether the specification is approved or a draft.",
+              "text": "`sheriff settings extension <name> off` (§s-chsfpkgpmfk4fft) withdraws the choice of an extension of the guidelines (§s-9ttvcwpqkehm58g) in the following steps, as the rule on how a project stops using an extension says (§s-4pxybx5agjrm7yr):\n1. It finds each use of the extension in the project (§s-tp6yqmw7mzcp6dd).\n2. It obtains an answer to each question that those uses raise (§s-u5z2bkz75s42eqs, §s-uaxjwt95syhebmw).\n3. In the files of the working tree, it handles each use in the way that the answers and the extension's table prescribe (§s-mrhytjapdgd9esz, §s-ffx7sr4aqdjszwp, §s-6v94ked34hvkb7n, §s-3vae4cvszzyq6xt). That table states how the procedure handles a use of each thing that the extension adds (§s-6gy3zctp7ptkq3n). For an extension removed from the SpecSheriff guidelines, `sheriff settings` reads the extension's removal manifest (§s-se34aku98z34rcw) in place of the table.\n4. It records in `sheriff.config.json` the entry that withdraws the choice (§s-d3nkw9b6mn98vuw) and rewrites the files of the specification in the form in which `sheriff reindex` writes them (§s-ztseyetus7np6br).\n5. It reports each file that it created, deleted, moved or rewrote, and each node that it created or whose wording it changed (§s-5ah25f6gy99panq). Of these nodes, it lists first those that an owner must approve before the git hooks accept a commit containing the changes (§s-czxaqvaesmu3gru).\n\n`sheriff settings extension <name> off` either completes every step or leaves every file as it was. It neither stages nor commits anything.\n\nWhere the installed SpecSheriff plugin delivers neither the extension's file (§s-zefk589ykh37b8u) nor its removal manifest, `sheriff settings` refuses to withdraw the choice of the extension, and names the extension.",
               "refs": [
                 {
                   "type": "implements",
                   "to": "s-j8y62pa9hzz6nwx"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-4pxybx5agjrm7yr"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-chsfpkgpmfk4fft"
                 },
                 {
                   "type": "cites",
@@ -1958,11 +2024,55 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-tp6yqmw7mzcp6dd"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-u5z2bkz75s42eqs"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-uaxjwt95syhebmw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-mrhytjapdgd9esz"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-ffx7sr4aqdjszwp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-6v94ked34hvkb7n"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-3vae4cvszzyq6xt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-6gy3zctp7ptkq3n"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-se34aku98z34rcw"
+                },
+                {
+                  "type": "cites",
                   "to": "s-d3nkw9b6mn98vuw"
                 },
                 {
                   "type": "cites",
-                  "to": "s-kag2m9tzdnduxdx"
+                  "to": "s-ztseyetus7np6br"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ah25f6gy99panq"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-czxaqvaesmu3gru"
                 },
                 {
                   "type": "cites",
@@ -1970,15 +2080,80 @@
                 },
                 {
                   "type": "cites",
-                  "to": "s-5fewsp22mmdz7y6"
+                  "from": "s-w4dgedsxjrq9fdh"
                 },
                 {
                   "type": "cites",
-                  "to": "s-f2b5zvc565s242f"
+                  "from": "s-chsfpkgpmfk4fft"
                 },
                 {
                   "type": "cites",
-                  "to": "s-xm8rz4uupb73gu5"
+                  "from": "s-tp6yqmw7mzcp6dd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-u5z2bkz75s42eqs"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ffx7sr4aqdjszwp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-3vae4cvszzyq6xt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-eajb9dhnynmz77u"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-mhsb6fjsq5xn6c9"
+                }
+              ],
+              "reason": "An owner stops using an extension with one command, whose result leaves no node relying on the extension (§s-j8y62pa9hzz6nwx) and reaches the repository only through a commit that the git hooks check.",
+              "examples": [
+                "The project has chosen the Domains extension, whose name is `domains`. The project's specification holds two `consumes` links and three domains, each with a level. A rule of the project's own guidelines lists the levels and refines the rule of the extension about a domain's level. An owner runs `sheriff settings extension domains off` in a terminal and accepts the default answer to each of the two questions that `sheriff settings` asks, about the levels and about the `consumes` links. `sheriff settings` converts each domain's header into a section of the base specification and declares `level` and `consumes` in the project's extension of the schema. It replaces the link from the project's rule to the extension's rule with a `refines` link to the rule on a project's own guidelines. It then records the entry that withdraws the choice and reports what it changed. The most likely mistake is to record the entry before the files are changed, so that a failure partway through leaves the choice withdrawn while nodes still use the extension."
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/extension-exit.test.ts::@spec s-n4ny597qdv9c9bu in a project that release 1.2.0 left with the RecordType extension chosen, sheriff settings withdraws the choice with the default answers, and once an owner approves each node that the report names and again each RecordType approved under release 1.2.0, sheriff types writes the files that release 1.2.0 wrote and sheriff binding finds nothing",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-n4ny597qdv9c9bu sheriff settings withdraws the choice of an extension through the procedure that ends each use of the extension, and records the entry with the files that the procedure rewrote",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-n4ny597qdv9c9bu deletes what the SpecSheriff tools generated for the extension, records the entry that withdraws the choice, rewrites the files as sheriff reindex writes them, reports what it changed, listing first the nodes that an owner must approve, and stages nothing",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-n4ny597qdv9c9bu leaves every file as it was where it cannot complete every step",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-n4ny597qdv9c9bu refuses to withdraw the choice of an extension for which the installed plugin delivers neither the extension's file nor its removal manifest, naming the extension"
+                ],
+                "decisions": [
+                  {
+                    "date": "2026-12-11",
+                    "problem": "`sheriff settings` refused to withdraw the choice of an extension while a node depended on it. Where the plugin no longer delivered an extension, `sheriff settings` read that extension's schema as empty, found nothing that depended on the extension, and withdrew the choice.",
+                    "ruling": "As the owner decided on 2026-12-11, `sheriff settings` first ends each use of the extension and then withdraws the choice. For an extension removed from the SpecSheriff guidelines, it reads from the extension's removal manifest what the extension added.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/4.16",
+              "sid": "s-tp6yqmw7mzcp6dd",
+              "kind": "TextRule",
+              "title": "The uses of an extension in a project",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "e9eec871050562c8da3f15998186f6f4fd7975f1a19a3a0f91fc6b7959de4ea0",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-11T18:21:41Z"
+              },
+              "text": "`sheriff settings` (§s-n4ny597qdv9c9bu) finds the following uses of an extension of the guidelines in the files of the specification that the repository keeps:\n- each node of a kind that the `kinds` of the extension's schema add (§s-xzcw3hv4hmxz7h7), and each property of such a node that the kind's `schema` defines;\n- each property that the `fields` of the extension's schema add to a kind of node, in each node that holds the property;\n- each property that the `file` of the extension's schema adds to a file that holds a part of the specification, in each file that holds the property;\n- each link of a type that the `linkTypes` of the extension's schema add;\n- each property that the `link` of the extension's schema adds to a link, in each link that holds the property;\n- each link from a node to one of the extension's nodes, and each citation of one of the extension's nodes (§s-cxtt6jvhqcey2k9);\n- each reference in the project's extension of the schema (§s-xm8rz4uupb73gu5) to a definition that the `$defs` of the extension's schema add;\n- each entry of the `fields` of the project's extension of the schema for a kind that the extension's schema adds.\n\n`sheriff settings` searches a node that is in a cell of a `TableRule` (§s-5fewsp22mmdz7y6) in the same way as any other node.\n\nThe extension's table that says how a project stops using it (§s-6gy3zctp7ptkq3n) marks some things as generated by the SpecSheriff tools. `sheriff settings` also finds each file and each directory that holds such a thing, at the path that the rule on the layout of a project's files gives for that thing (§s-zefk589ykh37b8u). For an extension removed from the SpecSheriff guidelines, it finds those files and directories through the extension's removal manifest (§s-se34aku98z34rcw). It reads the paths of the files of the system's code (§s-hheus6f395ynqvc) that the SpecSheriff tools generated for the extension. It reads them from the project's rule that lists those paths. The extension's rules or its removal manifest identify that rule.\n\n`sheriff settings` reads the extension's nodes from the extension's file. It reads from the extension's schema what the extension adds to a project's nodes. For an extension removed from the SpecSheriff guidelines, it reads both from the extension's removal manifest. It leaves the archive (§s-f2b5zvc565s242f) as it is, since the schema of a file of the archive admits a node of any kind with any properties (§s-hw84ynkvhgzcnpr).",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-j8y62pa9hzz6nwx"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-n4ny597qdv9c9bu"
                 },
                 {
                   "type": "cites",
@@ -1986,22 +2161,535 @@
                 },
                 {
                   "type": "cites",
-                  "to": "s-chsfpkgpmfk4fft"
+                  "to": "s-cxtt6jvhqcey2k9"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-xm8rz4uupb73gu5"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5fewsp22mmdz7y6"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-6gy3zctp7ptkq3n"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zefk589ykh37b8u"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-se34aku98z34rcw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hheus6f395ynqvc"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-f2b5zvc565s242f"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hw84ynkvhgzcnpr"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-u5z2bkz75s42eqs"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-uaxjwt95syhebmw"
                 }
               ],
-              "reason": "An extension's schema declares, and its file holds, everything that the extension adds, so together they show everything that would rely on rules and definitions that no longer apply in the project once the choice of the extension is withdrawn (§s-j8y62pa9hzz6nwx).",
-              "examples": [
-                "The project has chosen the Domains extension, whose name is `domains`, and the project's specification holds a domain's header. An owner runs `sheriff settings extension domains off`. `sheriff settings` refuses to record the entry and names the header by its file, its sid and its location. The most likely mistake is to look only for links to the extension's nodes, so that a node of a kind that the extension adds goes unnoticed."
-              ],
+              "reason": "A use that `sheriff settings` does not find would be left relying on rules and definitions that no longer apply in the project (§s-j8y62pa9hzz6nwx). The schema, the file and the table of the extension together show every use.",
               "meta": {
                 "tests": [
-                  "skills/tools/test/unit/settings.test.ts::@spec s-n4ny597qdv9c9bu refuses to withdraw an extension while a node depends on it, naming the node by its file, sid and location, and withdraws it once nothing does",
-                  "skills/tools/test/unit/settings.test.ts::@spec s-n4ny597qdv9c9bu refuses to withdraw an extension while a node has a kind or a type of link that the extension's schema adds, or the project's extension of the schema relies on it"
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-tp6yqmw7mzcp6dd finds each node of a kind that the extension adds, each property that it adds to a kind, to a file or to a link, each link of a type that it adds, each link to and each citation of its nodes, and each use of it in the project's extension of the schema",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-tp6yqmw7mzcp6dd searches a node in a cell of a TableRule as it searches any other node, finds the generated files of an extension removed from the guidelines through its removal manifest, reads the paths of the generated files of the system's code from the project's rule that lists them, and leaves the archive as it is"
                 ]
               }
             },
             {
-              "location": "_guidelines/tools/4.16",
+              "location": "_guidelines/tools/4.17",
+              "sid": "s-u5z2bkz75s42eqs",
+              "kind": "TextRule",
+              "title": "The questions that `sheriff settings` asks when it withdraws the choice of an extension",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "ebe060962e47786d3abe4135580ef7ba6dc6c53ea3dc845c6f8fc7baa8fb2eee",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-11T18:21:41Z"
+              },
+              "text": "`sheriff settings` (§s-n4ny597qdv9c9bu) asks one question about each of the following things that the project uses (§s-tp6yqmw7mzcp6dd):\n- each kind of node, each property and each type of link for which the extension's table that says how a project stops using the extension (§s-6gy3zctp7ptkq3n), or the extension's removal manifest (§s-se34aku98z34rcw), states that the procedure asks about it;\n- the files of the system's code (§s-hheus6f395ynqvc) that the SpecSheriff tools generated for the extension, as one group.\n\nEach question offers two answers, of which the first is the default:\n- about a kind of node, a property or a type of link: keep it as the project's own (§s-mrhytjapdgd9esz), or delete each use of it;\n- about the generated files: take over the extension's generator (§s-6v94ked34hvkb7n), or keep the files and edit them by hand from then on.\n\nWhere the answer is to delete each use of a thing, `sheriff settings` deletes those uses as follows:\n- it deletes a link in the same way as it deletes a link to a node of the extension, together with each citation of the linked node in the node that held the link (§s-ffx7sr4aqdjszwp);\n- to delete a node, it first deletes each link to that node in the same way. The children of that node then take its place, in the order that they had under it. `sheriff settings` then moves the node to the archive if it has ever been approved, and otherwise deletes it (§s-f2b5zvc565s242f).",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-4pxybx5agjrm7yr"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tp6yqmw7mzcp6dd"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-6gy3zctp7ptkq3n"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-se34aku98z34rcw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hheus6f395ynqvc"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-mrhytjapdgd9esz"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-6v94ked34hvkb7n"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-ffx7sr4aqdjszwp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-f2b5zvc565s242f"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-uaxjwt95syhebmw"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-mrhytjapdgd9esz"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-6v94ked34hvkb7n"
+                }
+              ],
+              "reason": "Asking one question for each thing that the extension adds keeps the number of questions put to the owner small. Each default answer keeps everything that the project uses (§s-4pxybx5agjrm7yr).",
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-u5z2bkz75s42eqs asks one question about each thing that the extension's table or its removal manifest marks as asked about and that the project uses, and one about all the generated files of the system's code, keep and take-over being the default answers",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-u5z2bkz75s42eqs where the answer is 'delete', deletes each link of the type with each citation of the linked node, deletes the links to each node of the kind, puts the node's children in the node's place in the order they had under it, and moves the node to the archive if it was ever approved"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/4.18",
+              "sid": "s-uaxjwt95syhebmw",
+              "kind": "TextRule",
+              "title": "How an owner answers the questions about withdrawing the choice of an extension",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "b857d43c7cf22ea4480dd93ca0fda69f0f03bdd204faceb2e9671732effac6e0",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-11T18:21:41Z"
+              },
+              "text": "Run in a terminal, `sheriff settings extension <name> off` asks each of its questions (§s-u5z2bkz75s42eqs) in turn. With each question, it shows the uses that the question covers (§s-tp6yqmw7mzcp6dd) and what each answer does to them. It takes the default answer when the person who runs it presses Enter. It asks no question that an argument already answers.\n\nRun with no terminal attached, `sheriff settings extension <name> off` takes the answers from its arguments:\n- `--answer <question>=<answer>` answers one question, and can be given more than once;\n- `--defaults` gives the default answer to each question that no `--answer` answers.\n\nWhere no terminal is attached and the command's arguments leave a question unanswered, `sheriff settings` changes nothing and exits with a non-zero status. It prints every question, answered or not, with its name, the uses that it covers, its possible answers, what each answer does and which answer is the default.\n\nA question's name is `kind:<name>`, `property:<kind>.<name>`, `file-property:<name>`, `link-type:<name>`, `link-property:<name>` or `generator`. Its answers are `keep` and `delete`, or `take-over` and `keep-files` for the question named `generator`.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-4pxybx5agjrm7yr"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-u5z2bkz75s42eqs"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tp6yqmw7mzcp6dd"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-h343yq2mua648eg"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-chsfpkgpmfk4fft"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-h343yq2mua648eg"
+                }
+              ],
+              "reason": "An owner answers the same questions, with the same defaults, whether at a terminal or through an agent that passes the answers on as arguments (§s-h343yq2mua648eg).",
+              "examples": [
+                "An agent runs `sheriff settings extension domains off` with no terminal attached. The command prints the questions `property:header.level` and `link-type:consumes`, each with the uses that it covers and the default answer `keep`, and changes nothing. The agent asks the owner both questions in the chat. The owner answers that the levels should be deleted and the `consumes` links kept. The agent then runs `sheriff settings extension domains off --answer property:header.level=delete --answer link-type:consumes=keep`."
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-uaxjwt95syhebmw at a terminal, asks each question that no argument answers, one at a time, showing the uses that it covers and what each answer does, and takes the default answer where Enter is pressed",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-uaxjwt95syhebmw refuses an answer that names no question, and an answer that the question does not offer",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-uaxjwt95syhebmw with no terminal attached, changes nothing where a question is left unanswered, and lists every question with its name, the uses that it covers, its answers, what each does and the default"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/4.19",
+              "sid": "s-se34aku98z34rcw",
+              "kind": "TextRule",
+              "title": "The removal manifest of an extension",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "fa6c75db7288ad5313c503dc9a0131a53b7247980b72dfafc675c212ada63af9",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-11T18:21:41Z"
+              },
+              "text": "The SpecSheriff tools keep a removal manifest for each extension that has been removed from the SpecSheriff guidelines (§s-gykd3puvq9bzb9h). The removal manifest is the file `removed/<name>.json` in the folder of the SpecSheriff tools, the folder that contains `dist/` (§s-zefk589ykh37b8u). `<name>` is the extension's name. The removal manifest holds:\n- the extension's file and its schema, as the last release of the SpecSheriff plugin that delivered the extension held them;\n- each thing that the extension added to a project;\n- for each such thing, what a table that says how a project stops using an extension (§s-6gy3zctp7ptkq3n) would state about it;\n- the path of each file and each directory that the SpecSheriff tools generated for the extension, other than the files of the system's code (§s-hheus6f395ynqvc);\n- where the SpecSheriff tools generated files of the system's code for the extension, the sid of the extension's rule that is implemented by a project's rule listing the paths of those files in its `TextRule.list`;\n- where the SpecSheriff tools generated files of the system's code for the extension, also the text and the reason of the rule that `sheriff settings` adds to a project that takes over the extension's generator (§s-6v94ked34hvkb7n). That text says what the generator generates and from which nodes.\n\nThe extension's generator is the file `removed/<name>.mjs`, a single JavaScript file that Node can run without any other file. It follows the protocol of a project's own code generator (§s-y5yk7eu6h4zrjpr), and takes the paths of the files that it generates as its arguments. Given the nodes that the SpecSheriff tools generated those files from, it generates files identical to those that the SpecSheriff tools wrote for the extension.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-gykd3puvq9bzb9h"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zefk589ykh37b8u"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-6gy3zctp7ptkq3n"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hheus6f395ynqvc"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-6v94ked34hvkb7n"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-y5yk7eu6h4zrjpr"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-chsfpkgpmfk4fft"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-tp6yqmw7mzcp6dd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-u5z2bkz75s42eqs"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-6v94ked34hvkb7n"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-eajb9dhnynmz77u"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-mhsb6fjsq5xn6c9"
+                }
+              ],
+              "reason": "Once an extension has been removed from the SpecSheriff guidelines, only its removal manifest tells the SpecSheriff tools what a project that chose the extension holds, and how to end each use of the extension (§s-gykd3puvq9bzb9h).",
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/removed.test.ts::@spec s-se34aku98z34rcw the RecordType extension's generator is a single JavaScript file that Node runs with no other file",
+                  "skills/tools/test/unit/removed.test.ts::@spec s-se34aku98z34rcw the RecordType extension's generator writes no file where release 1.2.0 of sheriff types wrote none, and reports to standard error what release 1.2.0 refused",
+                  "skills/tools/test/unit/removed.test.ts::@spec s-se34aku98z34rcw the RecordType extension's generator, run by sheriff types as the project's own, generates from the RecordTypes the files that release 1.2.0 of sheriff types wrote, byte for byte",
+                  "skills/tools/test/unit/removed.test.ts::@spec s-se34aku98z34rcw the removal manifest holds the RecordType extension's schema, which needs no other file when declared as a project's own kind, accepts a well-formed RecordType and refuses a malformed one, as release 1.2.0 did"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/4.20",
+              "sid": "s-mrhytjapdgd9esz",
+              "kind": "TextRule",
+              "title": "What `sheriff settings` declares as the project's own when it withdraws the choice of an extension",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "3b91241ec4a27db920271c1366e8e3b4df477e0a56112ae2c540db51d19735f8",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-11T18:21:41Z"
+              },
+              "text": "Where the answer is to keep a thing as the project's own (§s-u5z2bkz75s42eqs), `sheriff settings` declares it in the project's extension of the schema (§s-xm8rz4uupb73gu5), which it creates where the project has none (§s-zefk589ykh37b8u). It declares the thing under the name and with the definition that the extension's schema gives it:\n- a kind of node, in the project's `kinds`;\n- a property of a node, in the project's `fields`, for each kind of node that holds the property once the withdrawal has converted the nodes;\n- a property of a file, in the project's `file`;\n- a type of link, in the project's `linkTypes`;\n- a property of a link, in the project's `link`.\n\nWhatever the answers, `sheriff settings` declares in the project's `$defs` each definition of the extension's schema to which the project's extension of the schema refers. It keeps each entry of the project's `fields` for a kind that it keeps. It moves each field that the entry for a kind that it converts describes into the entry for the kind that replaces it. It deletes each entry for a kind that it deletes.\n\nWhere `sheriff settings` keeps one or more kinds of node, it adds a single rule for all of them at the end of the project's own guidelines (§s-u7tw6m8npxmv5tu). The rule refines the rule on a project's own kinds of node (§s-vsh384ybt4w25a2). The added rule lists each kept kind, so that `sheriff binding` accepts the kind once an owner has approved the rule (§s-czxaqvaesmu3gru, §s-t9j29hppag2nren). The added rule is written as follows:\n- its title is `The kinds of node kept from the <name> extension`, where `<name>` is the extension's name;\n- its text is `The project keeps these kinds of node, which the <name> extension added, as its own.`;\n- its reason is `The project's nodes of these kinds keep their meaning after the project stops using the <name> extension.`;\n- its `TextRule.list.of` is `the kinds of node kept from the <name> extension`, and its `TextRule.list.property` is `name`. Each member gives a kind's name and its `needsCode`, as the extension's schema states them.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-4pxybx5agjrm7yr"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-u5z2bkz75s42eqs"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-xm8rz4uupb73gu5"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zefk589ykh37b8u"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-u7tw6m8npxmv5tu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-vsh384ybt4w25a2"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-czxaqvaesmu3gru"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-t9j29hppag2nren"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-u5z2bkz75s42eqs"
+                }
+              ],
+              "reason": "A thing kept under the same name and with the same definition keeps its meaning, so each node that uses it stays as it is (§s-4pxybx5agjrm7yr).",
+              "examples": [
+                "A project that stops using the Domains extension keeps the levels of its domains. Each domain's header has become a section, so `sheriff settings` declares `level` in the `fields` of the project's extension of the schema for the kind `section`."
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-mrhytjapdgd9esz deletes the project's fields of a kind that it deletes",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-mrhytjapdgd9esz where it keeps a kind of node, adds one rule at the end of the project's own guidelines that refines the rule on a project's own kinds and lists each kept kind with its needsCode",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-mrhytjapdgd9esz where the answer is 'keep', declares each kept thing in the project's extension of the schema under its name and with its definition, declares each definition that the project's extension of the schema refers to, and keeps the project's fields of a kept kind"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/4.21",
+              "sid": "s-ffx7sr4aqdjszwp",
+              "kind": "TextRule",
+              "title": "The links to an extension's nodes",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "11b3f03d320ad7eb3d81de30884509d5cbad549050529f39ed58819d17f66ea0",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-11T18:21:41Z"
+              },
+              "text": "`sheriff settings` (§s-n4ny597qdv9c9bu) deletes each link from a node of the project to a node of the extension (§s-4pxybx5agjrm7yr). It also deletes each citation of the linked node in the node that held the link (§s-cxtt6jvhqcey2k9), as follows:\n- where the citation stands alone in parentheses, it deletes the citation, the parentheses and the space before them;\n- where the citation is one of several in parentheses, it deletes the citation together with the comma and the space that join it to the next citation or, where it is the last, to the citation before it;\n- otherwise, it deletes the citation alone.\n\nWhere a rule of the project's own guidelines is then left without the `refines` link that it needs (§s-yprj7d6tnvauggr), `sheriff settings` adds a `refines` link from that rule to the rule on a project's own guidelines (§s-u7tw6m8npxmv5tu), which lets a project add rules of its own.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-4pxybx5agjrm7yr"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-cxtt6jvhqcey2k9"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-yprj7d6tnvauggr"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-u7tw6m8npxmv5tu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-j8y62pa9hzz6nwx"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ah25f6gy99panq"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-u5z2bkz75s42eqs"
+                }
+              ],
+              "reason": "The rules that a project wrote still apply once the project stops using an extension, unlike the extension's rules, on which they relied (§s-j8y62pa9hzz6nwx).",
+              "examples": [
+                "A rule of a project's own guidelines lists the levels of the domains and refines the rule of the Domains extension on a domain's level. When the project stops using the extension, `sheriff settings` deletes that rule's link to the extension's rule and adds a `refines` link from that rule to the rule on a project's own guidelines. The rule's wording stays as it is, so its approval stays in force (§s-5ah25f6gy99panq). The most likely mistake is to delete the rule because the rule that it refined no longer applies in the project."
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-ffx7sr4aqdjszwp adds a refines link to the rule on a project's own guidelines from a rule of the project's own guidelines that is left without the refines link it needs",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-ffx7sr4aqdjszwp deletes each link from a node of the project to a node of the extension and each citation of the linked node in that node, with its parentheses, with the comma that joins it to the next citation, or alone"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/4.22",
+              "sid": "s-6v94ked34hvkb7n",
+              "kind": "TextRule",
+              "title": "Taking over an extension's generator",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "bb6643764d6203a02c99123307a6b318b1e4df43396dad19d35b351fa9a3732f",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-11T18:21:41Z"
+              },
+              "text": "Where the answer is to take over the extension's generator (§s-u5z2bkz75s42eqs), `sheriff settings` makes it one of the project's own code generators (§s-km4x4s26kv7pjze):\n- it writes the extension's generator to a new file, `tools/specsheriff-<name>.mjs`, where `<name>` is the extension's name. For an extension removed from the SpecSheriff guidelines, it takes the generator from `removed/<name>.mjs` (§s-se34aku98z34rcw). For an extension that the SpecSheriff guidelines still include, it takes the generator from `generators/<name>.mjs` in the folder of the SpecSheriff tools (§s-zefk589ykh37b8u), a file of the same form as `removed/<name>.mjs`;\n- it adds a rule at the end of the project's own guidelines (§s-u7tw6m8npxmv5tu) that refines the rule on a project's own code generators (§s-km4x4s26kv7pjze) and lists the generator under the name `<name>`. It gives the added rule a sid (§s-9spq78kdwsxr759);\n- it adds the generator to the generators in `sheriff.config.json` (§s-tjsv2wv4j2cuapa) under the name `<name>`, with the sid of the added rule, with the command `node tools/specsheriff-<name>.mjs` followed by the paths of the files that the generator generates, and with `tools/specsheriff-<name>.mjs` as the glob pattern that matches the files holding the generator's code.\n\nThe rule that `sheriff settings` adds has the title `The generator kept from the <name> extension`. For an extension removed from the SpecSheriff guidelines, the rule takes its text and its reason from the removal manifest. For an extension that the SpecSheriff guidelines still include, it takes them from `generators/<name>.json` in the folder of the SpecSheriff tools. The rule's `TextRule.list.of` is `the generators kept from the <name> extension`, its `TextRule.list.property` is `name`, and the list holds one member, whose `name` is `<name>`.\n\n`sheriff settings` refuses to withdraw the choice of the extension, and names the path, in each of these cases:\n- a file already exists at `tools/specsheriff-<name>.mjs`;\n- the path `tools/specsheriff-<name>.mjs` matches a glob pattern for the system's code or its tests in `sheriff.config.json`, since the project's own generators are not part of the system's code (§s-hheus6f395ynqvc).",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-4pxybx5agjrm7yr"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-u5z2bkz75s42eqs"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-km4x4s26kv7pjze"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-se34aku98z34rcw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zefk589ykh37b8u"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-u7tw6m8npxmv5tu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9spq78kdwsxr759"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tjsv2wv4j2cuapa"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hheus6f395ynqvc"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-u5z2bkz75s42eqs"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-se34aku98z34rcw"
+                }
+              ],
+              "reason": "The system's code (§s-hheus6f395ynqvc) relies on the generated files. Once the SpecSheriff tools no longer generate them, the project's own generator keeps them in step with the nodes that they are generated from (§s-4pxybx5agjrm7yr).",
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-6v94ked34hvkb7n refuses to withdraw the choice where tools/specsheriff-<name>.mjs already exists or a pattern of the system's code or of its tests matches that path, naming the path, and changes nothing",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-6v94ked34hvkb7n where the answer is 'take-over', writes the extension's generator to tools/specsheriff-<name>.mjs, adds the rule that lists it to the project's own guidelines, and adds the generator to sheriff.config.json with that rule's sid, its command and its code"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/4.23",
+              "sid": "s-3vae4cvszzyq6xt",
+              "kind": "TextRule",
+              "title": "Converting the domains of a project that stops using the Domains extension",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "06f83481d19c08870308ea5420b5ebce0350413e51c0673d91bf5cfa63bcf420",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-11T18:21:41Z"
+              },
+              "text": "Where a project stops using the Domains extension (§s-xsuc8k8sj358z8f), `sheriff settings` (§s-n4ny597qdv9c9bu) converts each domain as follows, where `<domain>` is the domain's name (§s-zefk589ykh37b8u):\n- It writes the file `specs/base/<domain>.json`, which holds one top-level section. The section has every property of the domain's header except its kind, its index of sections and, where the answer is to delete the levels, its level. The section holds the header's children and the top-level nodes of the domain's other files, in the order of their locations (§s-ygg5kpcxgzq3m7w).\n- It moves each term node of the domain to the end of the children of the first top-level node in the file in `specs/contracts/` whose path comes first in code-point order (§s-yauyedny2yzvs4c). It deletes each section that the move leaves with no nodes (§s-f2b5zvc565s242f).\n- Where the project has `specs/tech/<domain>.json`, it moves the nodes of that file into `specs/tech/base.json`. The first top-level node of `specs/tech/<domain>.json` becomes a section that is the last child of the first top-level node of `specs/tech/base.json`. That section takes the title of the domain's header. Its children are the children it already had, followed by the other top-level nodes of `specs/tech/<domain>.json` (§s-g7auhqvzzbkw644).\n- It deletes the folder `specs/<domain>/`, and the file `specs/tech/<domain>.json` where the project has it.\n\nWhere a domain defines a term and the project has no file in `specs/contracts/`, `sheriff settings` first writes `specs/contracts/terms.json`, which holds one top-level section titled `Terms`, with the text `The terms that the specification defines.` Where a domain has `specs/tech/<domain>.json` and the project has no `specs/tech/base.json`, it first writes `specs/tech/base.json` with one top-level section titled `base`, with the text `How the base specification is built.`",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-xsuc8k8sj358z8f"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-n4ny597qdv9c9bu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zefk589ykh37b8u"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-ygg5kpcxgzq3m7w"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-yauyedny2yzvs4c"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-f2b5zvc565s242f"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-g7auhqvzzbkw644"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-n4ny597qdv9c9bu"
+                }
+              ],
+              "reason": "The converted nodes have to be where the SpecSheriff tools look for them once the project no longer uses the Domains extension (§s-zefk589ykh37b8u), and where `sheriff validate` accepts them (§s-yauyedny2yzvs4c, §s-g7auhqvzzbkw644).",
+              "examples": [
+                "A project stops using the Domains extension. Its domain `requests` has a header in `specs/requests/00-requests.json`, and a file `specs/requests/requests.json` that holds a section and defines the term `request status`. `sheriff settings` writes `specs/base/requests.json`, whose section has the header's title, text and owners and holds the section of `requests.json`. It moves the term to `specs/contracts/`. The most likely mistake is to leave the term in `specs/base/requests.json`, where `sheriff validate` refuses a term node."
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/extension-exit.test.ts::@spec s-3vae4cvszzyq6xt in a project that chose the Domains extension, sheriff settings withdraws the choice with the default answers, and the converted specification passes sheriff reindex, sheriff validate and sheriff binding",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-3vae4cvszzyq6xt converts each domain into a section of the base specification in specs/base/<domain>.json, which keeps the header's properties except its kind and its index of sections, and holds the header's children and the top-level nodes of the domain's other files in the order of their locations",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-3vae4cvszzyq6xt moves each term of a domain to the end of the first top-level node of the first file of specs/contracts/, and deletes each section that the move leaves with no nodes",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-3vae4cvszzyq6xt moves specs/tech/<domain>.json into specs/tech/base.json, writing that file where the project has none, as a section with the title of the domain's header that holds the children of the file's first top-level node and then its other top-level nodes",
+                  "skills/tools/test/unit/withdraw.test.ts::@spec s-3vae4cvszzyq6xt where the project has no file in specs/contracts/, first writes specs/contracts/terms.json with one top-level section titled Terms"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/4.24",
               "sid": "s-weuyx98r7c923ab",
               "kind": "TextRule",
               "title": "The list of code that no SpecTag binds",
@@ -3088,11 +3776,12 @@
           "title": "The hooks",
           "status": "approved",
           "approval": {
-            "fingerprint": "97002742bd7abf065f4f7613439da49f0ef741b4dc86cf6ee8fb74dda278b534",
+            "fingerprint": "4a79fb91a781fce66c6fb297c0c4ec50fc01be7f7ffea3756e735563ec5833d9",
             "by": "vladimir.troyanenko@gmail.com",
-            "updatedAt": "2026-12-11T00:03:58Z"
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T18:21:41Z"
           },
-          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs). It runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) and which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - names each hook that holds what an earlier release of `sheriff init` wrote (§s-4mej6ccn7xu3d3p);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-p29yawkkkgk7kxb);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools, a hook that runs `sheriff guard` (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - writes what is generated from the nodes;\n    - runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command whose text contains a call to the command that records an owner's own approval of a node, a hook that has the user decide whether that shell command runs (§s-bv6sfnm7q65pwk2).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
+          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs). It runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) and which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - names each hook that holds what an earlier release of `sheriff init` wrote (§s-4mej6ccn7xu3d3p);\n    - names each extension of the guidelines that the project has chosen and that the installed SpecSheriff plugin does not deliver (§s-eajb9dhnynmz77u);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-p29yawkkkgk7kxb);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools, a hook that runs `sheriff guard` (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - writes what is generated from the nodes;\n    - runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command whose text contains a call to the command that records an owner's own approval of a node, a hook that has the user decide whether that shell command runs (§s-bv6sfnm7q65pwk2).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
           "refs": [
             {
               "type": "implements",
@@ -3188,6 +3877,10 @@
             },
             {
               "type": "cites",
+              "to": "s-eajb9dhnynmz77u"
+            },
+            {
+              "type": "cites",
               "from": "s-tjsv2wv4j2cuapa"
             },
             {
@@ -3201,6 +3894,10 @@
             {
               "type": "cites",
               "from": "s-jgcveum8dwdnyzr"
+            },
+            {
+              "type": "cites",
+              "from": "s-eajb9dhnynmz77u"
             },
             {
               "type": "cites",
@@ -3265,6 +3962,7 @@
           ],
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-477gtdrkw34dzxw the agent's hook for Codex that runs when a session starts names each extension of the guidelines that the project has chosen and that the plugin does not deliver",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the checks read what is staged, not what the working tree holds beside it",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the commit-msg hook refuses a message that leaves out a node the changed code serves",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the pre-commit hook places the files that git ignores outside specs/ in its copies of what is staged, so that a project's generator finds a library installed for the project",
@@ -3539,6 +4237,56 @@
         },
         {
           "location": "_guidelines/tools/21",
+          "sid": "s-eajb9dhnynmz77u",
+          "kind": "TextRule",
+          "title": "A chosen extension that the plugin does not deliver, when a session starts",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "f7d380a0a69a145cc99be508dfb7455b567c56d22dc17c3d21c656389b845bcd",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T18:21:41Z"
+          },
+          "text": "In a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) names each extension of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g) and that the installed SpecSheriff plugin does not deliver (§s-mhsb6fjsq5xn6c9). For each such extension whose removal manifest the SpecSheriff tools keep (§s-se34aku98z34rcw), the hook names the command that withdraws the choice of that extension, `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu). For any other such extension, it says that a later release of the SpecSheriff plugin might deliver the extension.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-gykd3puvq9bzb9h"
+            },
+            {
+              "type": "cites",
+              "to": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "to": "s-9ttvcwpqkehm58g"
+            },
+            {
+              "type": "cites",
+              "to": "s-mhsb6fjsq5xn6c9"
+            },
+            {
+              "type": "cites",
+              "to": "s-se34aku98z34rcw"
+            },
+            {
+              "type": "cites",
+              "to": "s-n4ny597qdv9c9bu"
+            },
+            {
+              "type": "cites",
+              "from": "s-477gtdrkw34dzxw"
+            }
+          ],
+          "reason": "While a chosen extension is missing from the installed plugin, the commands that compose the schema of the specification refuse to run (§s-mhsb6fjsq5xn6c9). The hook names the extension when the session starts, so that the user knows what to do about the missing extension before the first refusal.",
+          "meta": {
+            "tests": [
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-eajb9dhnynmz77u when a session starts, the agent's hook names each chosen extension that the plugin does not deliver, with the command that withdraws its choice where the SpecSheriff tools keep its removal manifest"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/22",
           "sid": "s-p29yawkkkgk7kxb",
           "kind": "TextRule",
           "title": "The settings of each runner when a session starts",
@@ -3622,7 +4370,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/22",
+          "location": "_guidelines/tools/23",
           "sid": "s-8hp4kz9xthqc6u8",
           "kind": "TextRule",
           "title": "`sheriff view` and the agent's sessions",
@@ -3687,7 +4435,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/23",
+          "location": "_guidelines/tools/24",
           "sid": "s-hcmpjmwtgfwzncu",
           "kind": "TextRule",
           "title": "The agent's hook after an edit",
@@ -3814,7 +4562,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/24",
+          "location": "_guidelines/tools/25",
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
@@ -3844,7 +4592,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/24.1",
+              "location": "_guidelines/tools/25.1",
               "sid": "s-6uqu6vn5fnp7fwb",
               "kind": "section",
               "title": "Checks run by `sheriff validate`",
@@ -3866,7 +4614,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/24.1.1",
+                  "location": "_guidelines/tools/25.1.1",
                   "sid": "s-7zqsstgnuc772ba",
                   "kind": "TextRule",
                   "title": "A key written more than once in one object",
@@ -3922,7 +4670,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.2",
+                  "location": "_guidelines/tools/25.1.2",
                   "sid": "s-xzcw3hv4hmxz7h7",
                   "kind": "TextRule",
                   "title": "How the schema of the specification is composed",
@@ -3973,7 +4721,7 @@
                     },
                     {
                       "type": "cites",
-                      "from": "s-n4ny597qdv9c9bu"
+                      "from": "s-tp6yqmw7mzcp6dd"
                     },
                     {
                       "type": "cites",
@@ -4022,16 +4770,18 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.3",
+                  "location": "_guidelines/tools/25.1.3",
                   "sid": "s-mhsb6fjsq5xn6c9",
                   "kind": "TextRule",
                   "title": "The chosen extensions and the installed plugin",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "6778f74a384f8ecf29e31106e7d6d0bc9a3f691da526b0406d5f587b1f1724e6",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "500f87f66e8fe1a942d19f9ba25cc79c63b9354531ef7afb65145af74288a75b",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-11T18:21:41Z"
                   },
-                  "text": "A command of the SpecSheriff tools that reads the chosen extensions of the guidelines (§s-mbmnsnxenmavu3z, §s-9ttvcwpqkehm58g) runs only where the installed SpecSheriff plugin delivers each of them (§s-j5qmmdq4m26mdvw). Where the plugin lacks any of them, the command refuses to run. The refusal names each missing extension and the version of the SpecSheriff tools in the plugin. `sheriff reindex` then leaves every file unchanged.\n\nThe commands that read the chosen extensions include `sheriff validate`, `sheriff binding` and `sheriff reindex`, which, as they compose the schema of the specification, add to it the schema of each chosen extension that has one (§s-xzcw3hv4hmxz7h7). The commands that read the chosen extensions also include `sheriff guard`, which checks an agent's edit before it is made (§s-st6td4mua9uqt9z). The plugin delivers an extension where the extension's file is at the path given for each extension of the guidelines (§s-zefk589ykh37b8u).\n\nEach command that reads the chosen extensions runs this check regardless of whether the specification is approved or a draft (§s-j5qmmdq4m26mdvw).",
+                  "text": "A command of the SpecSheriff tools that composes the schema of the specification (§s-xzcw3hv4hmxz7h7) runs only where the installed SpecSheriff plugin delivers each of the chosen extensions of the guidelines (§s-mbmnsnxenmavu3z, §s-9ttvcwpqkehm58g, §s-j5qmmdq4m26mdvw). Where the plugin lacks any of them, the command refuses to run. `sheriff reindex` then leaves every file unchanged. The refusal names each missing extension and the version of the SpecSheriff tools that the plugin holds. For each missing extension whose removal manifest the SpecSheriff tools keep (§s-se34aku98z34rcw), the refusal also names the command that withdraws the choice of that extension, `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu). For any other missing extension, it says that a later release of the SpecSheriff plugin might deliver the extension.\n\nThe commands that compose the schema of the specification are the following:\n- `sheriff validate`, `sheriff binding` and `sheriff reindex`, which check the files of the specification against the schema;\n- `sheriff guard`, which checks an agent's edit before it is made (§s-st6td4mua9uqt9z);\n- `sheriff commit-message`, which reads from the schema the kinds of node that a SpecTag can name as rules (§s-qqs2svksmjct753).\n\nThe plugin delivers an extension where the extension's file is at the path that the rule on the layout of a project's files gives for an extension of the guidelines (§s-zefk589ykh37b8u).\n\nEach command that composes the schema of the specification checks that the plugin delivers every chosen extension, regardless of whether the specification is approved or a draft (§s-j5qmmdq4m26mdvw).",
                   "refs": [
                     {
                       "type": "implements",
@@ -4063,6 +4813,22 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-n4ny597qdv9c9bu"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-qqs2svksmjct753"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-se34aku98z34rcw"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-eajb9dhnynmz77u"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-st6td4mua9uqt9z"
                     }
                   ],
@@ -4072,12 +4838,22 @@
                   ],
                   "meta": {
                     "tests": [
-                      "skills/tools/test/unit/validate.test.ts::@spec s-mhsb6fjsq5xn6c9 sheriff validate, sheriff binding, sheriff reindex and sheriff guard refuse to run where the plugin delivers no file for a chosen extension, naming the extension and the version of the SpecSheriff tools, and sheriff reindex writes nothing"
+                      "skills/tools/test/unit/validate.test.ts::@spec s-mhsb6fjsq5xn6c9 sheriff commit-message, which reads the kinds that the schemas of the chosen extensions declare, refuses to run where the plugin delivers no file for a chosen extension, naming the extension and the version of the SpecSheriff tools",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-mhsb6fjsq5xn6c9 sheriff validate, sheriff binding, sheriff reindex and sheriff guard refuse to run where the plugin delivers no file for a chosen extension, naming the extension and the version of the SpecSheriff tools, and sheriff reindex writes nothing",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-mhsb6fjsq5xn6c9 the refusal names sheriff settings extension <name> off for a missing extension whose removal manifest the SpecSheriff tools keep, and says of any other that a later release of the SpecSheriff plugin might deliver it"
+                    ],
+                    "decisions": [
+                      {
+                        "date": "2026-12-11",
+                        "problem": "The rule named only some of the commands that refuse to run while a chosen extension is missing, and the refusal did not say how a project stops using that extension.",
+                        "ruling": "The rule now names every command that composes the schema of the specification, `sheriff commit-message` among them. For a missing extension whose removal manifest the SpecSheriff tools keep, the refusal names `sheriff settings extension <name> off`, as the owner decided on 2026-12-11. For any other missing extension, it says that a later release might deliver the extension.",
+                        "type": "textual"
+                      }
                     ]
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.4",
+                  "location": "_guidelines/tools/25.1.4",
                   "sid": "s-ynqb8zt3fy28asp",
                   "kind": "TextRule",
                   "title": "Validation against the schema before a command works on the files",
@@ -4126,7 +4902,7 @@
                   "reason": "Each command relies on the structure that the schema defines for a file. Only validation against the schema shows where a file departs from that structure and what is wrong there. `sheriff reindex` builds each file from all the files, so writing only some of them would leave the files inconsistent with one another."
                 },
                 {
-                  "location": "_guidelines/tools/24.1.5",
+                  "location": "_guidelines/tools/25.1.5",
                   "sid": "s-vke5hakwf3uyrjs",
                   "kind": "TextRule",
                   "title": "Duplicate sids and terms",
@@ -4181,7 +4957,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.6",
+                  "location": "_guidelines/tools/25.1.6",
                   "sid": "s-yauyedny2yzvs4c",
                   "kind": "TextRule",
                   "title": "Term nodes outside the contracts section",
@@ -4223,6 +4999,10 @@
                     {
                       "type": "cites",
                       "to": "s-76becsjwmasc2r2"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-3vae4cvszzyq6xt"
                     }
                   ],
                   "reason": "The contracts section and each domain are kept in folders of their own (§s-zefk589ykh37b8u), so the folder of a term node's file shows which part of the specification holds the node.",
@@ -4234,7 +5014,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.7",
+                  "location": "_guidelines/tools/25.1.7",
                   "sid": "s-76becsjwmasc2r2",
                   "kind": "TextRule",
                   "title": "Terms defined in a domain",
@@ -4298,7 +5078,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.8",
+                  "location": "_guidelines/tools/25.1.8",
                   "sid": "s-stxmhq3hgfndvn6",
                   "kind": "TextRule",
                   "title": "A location that differs from the computed one",
@@ -4343,7 +5123,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.9",
+                  "location": "_guidelines/tools/25.1.9",
                   "sid": "s-ygg5kpcxgzq3m7w",
                   "kind": "TextRule",
                   "title": "How a node's location is computed",
@@ -4408,6 +5188,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-3vae4cvszzyq6xt"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-rpv4fkdqqguptqd"
                     },
                     {
@@ -4444,7 +5228,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.10",
+                  "location": "_guidelines/tools/25.1.10",
                   "sid": "s-95w92rnjuv3sst8",
                   "kind": "TextRule",
                   "title": "An approved node with no approval in force",
@@ -4506,7 +5290,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.11",
+                  "location": "_guidelines/tools/25.1.11",
                   "sid": "s-75ue25v6r23jkk8",
                   "kind": "TextRule",
                   "title": "Who an added approval names",
@@ -4589,7 +5373,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.12",
+                  "location": "_guidelines/tools/25.1.12",
                   "sid": "s-j4webte36gkraju",
                   "kind": "TextRule",
                   "title": "A removed node and the archive",
@@ -4651,7 +5435,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.13",
+                  "location": "_guidelines/tools/25.1.13",
                   "sid": "s-hw84ynkvhgzcnpr",
                   "kind": "TextRule",
                   "title": "Validation of a file of the archive",
@@ -4685,6 +5469,10 @@
                     {
                       "type": "cites",
                       "to": "s-kag2m9tzdnduxdx"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-tp6yqmw7mzcp6dd"
                     }
                   ],
                   "reason": "Each SpecSheriff tool that reads the archive relies on the structure of the nodes it reads. A schema limited to that structure checks it while admitting a node that an earlier release archived.",
@@ -4695,7 +5483,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.14",
+                  "location": "_guidelines/tools/25.1.14",
                   "sid": "s-c4rn9fj4czk768b",
                   "kind": "TextRule",
                   "title": "The target of a link",
@@ -4739,7 +5527,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.15",
+                  "location": "_guidelines/tools/25.1.15",
                   "sid": "s-qzyacnqwvaeaps4",
                   "kind": "TextRule",
                   "title": "Citations and the links that match them",
@@ -4793,7 +5581,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.16",
+                  "location": "_guidelines/tools/25.1.16",
                   "sid": "s-pvnnr844f3y964m",
                   "kind": "TextRule",
                   "title": "Link types reserved for terms",
@@ -4845,7 +5633,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.17",
+                  "location": "_guidelines/tools/25.1.17",
                   "sid": "s-68zhvb5vfprznmd",
                   "kind": "TextRule",
                   "title": "The bounds of a range in a ratio",
@@ -4884,7 +5672,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.18",
+                  "location": "_guidelines/tools/25.1.18",
                   "sid": "s-agc6fb3vx46pc23",
                   "kind": "TextRule",
                   "title": "Values built from other nodes",
@@ -4961,7 +5749,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.19",
+                  "location": "_guidelines/tools/25.1.19",
                   "sid": "s-8esbyvaj2yx5eqf",
                   "kind": "TextRule",
                   "title": "One header for each domain",
@@ -5005,7 +5793,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.20",
+                  "location": "_guidelines/tools/25.1.20",
                   "sid": "s-e2vdhfsndy5stq9",
                   "kind": "TextRule",
                   "title": "A run of words in capitals",
@@ -5054,7 +5842,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.21",
+                  "location": "_guidelines/tools/25.1.21",
                   "sid": "s-zhen42p6mnaxu7w",
                   "kind": "TextRule",
                   "title": "A section with a rule in it",
@@ -5108,7 +5896,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.22",
+                  "location": "_guidelines/tools/25.1.22",
                   "sid": "s-qvgzubkrafadqgf",
                   "kind": "TextRule",
                   "title": "`exempts` links",
@@ -5170,7 +5958,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.23",
+                  "location": "_guidelines/tools/25.1.23",
                   "sid": "s-p3n666zfjdrrw6a",
                   "kind": "TextRule",
                   "title": "`consumes` links",
@@ -5225,7 +6013,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.24",
+                  "location": "_guidelines/tools/25.1.24",
                   "sid": "s-75r4pg4wdqu3gw5",
                   "kind": "TextRule",
                   "title": "A link from the SpecSheriff guidelines to an extension of the guidelines",
@@ -5272,7 +6060,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.25",
+                  "location": "_guidelines/tools/25.1.25",
                   "sid": "s-vuujweu57sxsa58",
                   "kind": "TextRule",
                   "title": "Domains that use one another in a cycle",
@@ -5312,7 +6100,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.26",
+                  "location": "_guidelines/tools/25.1.26",
                   "sid": "s-uxmkwbnpgtjzkgv",
                   "kind": "TextRule",
                   "title": "The level in a domain's header",
@@ -5372,7 +6160,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.27",
+                  "location": "_guidelines/tools/25.1.27",
                   "sid": "s-cdachayybfvg4na",
                   "kind": "TextRule",
                   "title": "An object in a list",
@@ -5423,7 +6211,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.28",
+                  "location": "_guidelines/tools/25.1.28",
                   "sid": "s-6bmnsbskg6en4nf",
                   "kind": "TextRule",
                   "title": "Copies of the files that the SpecSheriff plugin delivers",
@@ -5466,7 +6254,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.29",
+                  "location": "_guidelines/tools/25.1.29",
                   "sid": "s-yprj7d6tnvauggr",
                   "kind": "TextRule",
                   "title": "`implements` and `refines` links in the appendices and in a project's own guidelines",
@@ -5536,6 +6324,10 @@
                     {
                       "type": "cites",
                       "to": "s-5fewsp22mmdz7y6"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-ffx7sr4aqdjszwp"
                     }
                   ],
                   "reason": "A node linked to the rule it builds on can be found whenever that rule changes. Only a reader can judge whether the two still agree.",
@@ -5553,7 +6345,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.30",
+                  "location": "_guidelines/tools/25.1.30",
                   "sid": "s-gvafe6bnstwab8b",
                   "kind": "TextRule",
                   "title": "Files of the technical appendix named after the domains",
@@ -5594,7 +6386,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.31",
+                  "location": "_guidelines/tools/25.1.31",
                   "sid": "s-g7auhqvzzbkw644",
                   "kind": "TextRule",
                   "title": "Sections of the technical appendix matched to the base specification",
@@ -5640,6 +6432,10 @@
                     {
                       "type": "cites",
                       "to": "s-kag2m9tzdnduxdx"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-3vae4cvszzyq6xt"
                     }
                   ],
                   "reason": "To find how a rule is implemented, a reader looks in the technical appendix and follows the same path of titles that leads to the rule in the base specification (§s-vj7ercem526zd6v). A section that matches no section of the base specification holds an implementation that the reader will not find.",
@@ -5654,7 +6450,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.1.32",
+                  "location": "_guidelines/tools/25.1.32",
                   "sid": "s-7pk89t8z6wymmj9",
                   "kind": "TextRule",
                   "title": "How a project's own check is run",
@@ -5763,7 +6559,7 @@
               ]
             },
             {
-              "location": "_guidelines/tools/24.2",
+              "location": "_guidelines/tools/25.2",
               "sid": "s-p34692nwceaxq2p",
               "kind": "section",
               "title": "Checks run by `sheriff binding`",
@@ -5785,7 +6581,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/24.2.1",
+                  "location": "_guidelines/tools/25.2.1",
                   "sid": "s-2x58az67bm6cxq2",
                   "kind": "TextRule",
                   "title": "What a commit adds, changes and removes in the code and the tests",
@@ -5918,7 +6714,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.2",
+                  "location": "_guidelines/tools/25.2.2",
                   "sid": "s-u6mj5yv8ngnz79v",
                   "kind": "TextRule",
                   "title": "How two versions of code are compared",
@@ -5980,7 +6776,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.3",
+                  "location": "_guidelines/tools/25.2.3",
                   "sid": "s-9rtrj24myzjvshu",
                   "kind": "TextRule",
                   "title": "SpecTags on the system's code other than tests",
@@ -6051,7 +6847,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.4",
+                  "location": "_guidelines/tools/25.2.4",
                   "sid": "s-36x8amvunmv2kp5",
                   "kind": "TextRule",
                   "title": "A SpecTag that names no node",
@@ -6099,7 +6895,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.5",
+                  "location": "_guidelines/tools/25.2.5",
                   "sid": "s-3xx2eukc8gtd2tx",
                   "kind": "TextRule",
                   "title": "Code and tests outside the commit that no SpecTag binds",
@@ -6194,7 +6990,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.6",
+                  "location": "_guidelines/tools/25.2.6",
                   "sid": "s-w93jfnqynfa47pf",
                   "kind": "TextRule",
                   "title": "The code and the tests of a draft rule",
@@ -6247,7 +7043,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.7",
+                  "location": "_guidelines/tools/25.2.7",
                   "sid": "s-j9r8z4xdrfkfs47",
                   "kind": "TextRule",
                   "title": "Entries that only an owner of the specification records",
@@ -6317,7 +7113,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.8",
+                  "location": "_guidelines/tools/25.2.8",
                   "sid": "s-utf4mbt7ref8g9c",
                   "kind": "TextRule",
                   "title": "The SpecTags the tests carry",
@@ -6392,7 +7188,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.9",
+                  "location": "_guidelines/tools/25.2.9",
                   "sid": "s-8wp7xm7g3u8gscq",
                   "kind": "TextRule",
                   "title": "A test for each rule whose code a commit changes",
@@ -6455,7 +7251,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.10",
+                  "location": "_guidelines/tools/25.2.10",
                   "sid": "s-t383grkn3q68dpf",
                   "kind": "TextRule",
                   "title": "A node's `meta.code` and `meta.tests`",
@@ -6508,7 +7304,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.11",
+                  "location": "_guidelines/tools/25.2.11",
                   "sid": "s-5hb9k2e34dgn284",
                   "kind": "TextRule",
                   "title": "A list and its declaration",
@@ -6573,7 +7369,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.12",
+                  "location": "_guidelines/tools/25.2.12",
                   "sid": "s-czxaqvaesmu3gru",
                   "kind": "TextRule",
                   "title": "The list of a project's own kinds of node",
@@ -6615,6 +7411,14 @@
                     {
                       "type": "cites",
                       "to": "s-u7tw6m8npxmv5tu"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-n4ny597qdv9c9bu"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-mrhytjapdgd9esz"
                     }
                   ],
                   "reason": "A project's own kind of node is declared in the extension of the schema, which nobody approves, but listed in a rule, which an owner approves (§s-hhnahzmhahf8jht). Comparing the two keeps the declaration of each kind, including whether its nodes require an implementation in code, in line with what an owner has approved.",
@@ -6628,7 +7432,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.13",
+                  "location": "_guidelines/tools/25.2.13",
                   "sid": "s-nh8b2hjvzasdxmd",
                   "kind": "TextRule",
                   "title": "A node's location outside the specification",
@@ -6702,7 +7506,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.14",
+                  "location": "_guidelines/tools/25.2.14",
                   "sid": "s-dbk2vyeg8z5jxna",
                   "kind": "TextRule",
                   "title": "Generated copies checked against their nodes",
@@ -6771,7 +7575,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.2.15",
+                  "location": "_guidelines/tools/25.2.15",
                   "sid": "s-jgejd5rpd9d43pd",
                   "kind": "TextRule",
                   "title": "An approved rule without code or a test",
@@ -6876,7 +7680,7 @@
               ]
             },
             {
-              "location": "_guidelines/tools/24.3",
+              "location": "_guidelines/tools/25.3",
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
@@ -6894,7 +7698,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/24.3.1",
+                  "location": "_guidelines/tools/25.3.1",
                   "sid": "s-m8nmfsxkcfu7cjp",
                   "kind": "TextRule",
                   "title": "A citation or a SpecTag outside the specification",
@@ -6977,7 +7781,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.3.2",
+                  "location": "_guidelines/tools/25.3.2",
                   "sid": "s-st6td4mua9uqt9z",
                   "kind": "TextRule",
                   "title": "An edit judged before it is made",
@@ -7132,7 +7936,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.3.3",
+                  "location": "_guidelines/tools/25.3.3",
                   "sid": "s-qqs2svksmjct753",
                   "kind": "TextRule",
                   "title": "The nodes that a commit message must name",
@@ -7178,6 +7982,10 @@
                     {
                       "type": "cites",
                       "to": "s-ef93u6cnbs2sevr"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-mhsb6fjsq5xn6c9"
                     }
                   ],
                   "reason": "The SpecTags on the changed code name the nodes that it implements, so a commit message checked against them records those nodes for whoever reads the history (§s-ef93u6cnbs2sevr).",
@@ -7197,7 +8005,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.3.4",
+                  "location": "_guidelines/tools/25.3.4",
                   "sid": "s-txbwsthdqhvyzd2",
                   "kind": "TextRule",
                   "title": "An approved rule whose tests or code lag behind it",
@@ -7279,7 +8087,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.3.5",
+                  "location": "_guidelines/tools/25.3.5",
                   "sid": "s-vp24dqydygztqbt",
                   "kind": "TextRule",
                   "title": "The review of a commit",
@@ -7375,7 +8183,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.3.6",
+                  "location": "_guidelines/tools/25.3.6",
                   "sid": "s-rd9nftptjuz6bwv",
                   "kind": "TextRule",
                   "title": "The judgement on the code that a commit changes",
@@ -7456,7 +8264,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.3.7",
+                  "location": "_guidelines/tools/25.3.7",
                   "sid": "s-kgqxg4gunzynwsv",
                   "kind": "TextRule",
                   "title": "The judgement on a statement that a rule's implementation needs no change",
@@ -7507,7 +8315,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.3.8",
+                  "location": "_guidelines/tools/25.3.8",
                   "sid": "s-4bwa4zepd4nwcv8",
                   "kind": "TextRule",
                   "title": "The judgement on a node of the technical appendix that a commit approves",
@@ -7578,7 +8386,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.3.9",
+                  "location": "_guidelines/tools/25.3.9",
                   "sid": "s-7vpsdsy8dpqdy6r",
                   "kind": "TextRule",
                   "title": "The judgement on a comment that a commit adds or changes",
@@ -7654,7 +8462,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/24.3.10",
+                  "location": "_guidelines/tools/25.3.10",
                   "sid": "s-b6qdtghnyha3fhk",
                   "kind": "TextRule",
                   "title": "Running the tests before a push",
@@ -7767,7 +8575,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/25",
+          "location": "_guidelines/tools/26",
           "sid": "s-6c4hyyrnprekk32",
           "kind": "section",
           "title": "SpecTags in the code and the tests",
@@ -7785,7 +8593,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/25.1",
+              "location": "_guidelines/tools/26.1",
               "sid": "s-5z5gnu7pahr82xp",
               "kind": "TextRule",
               "title": "The form of a SpecTag",
@@ -7913,7 +8721,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/25.2",
+              "location": "_guidelines/tools/26.2",
               "sid": "s-33fw3ga4ctd94dq",
               "kind": "TextRule",
               "title": "SpecTags in a file whose language is described",
@@ -8001,7 +8809,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/25.3",
+              "location": "_guidelines/tools/26.3",
               "sid": "s-5qdjyf6t898rsd4",
               "kind": "TextRule",
               "title": "SpecTags at the start of a file",
@@ -8073,7 +8881,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/25.4",
+              "location": "_guidelines/tools/26.4",
               "sid": "s-trwczfskj5zmuft",
               "kind": "TextRule",
               "title": "The bindings file",
@@ -8169,7 +8977,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/25.5",
+              "location": "_guidelines/tools/26.5",
               "sid": "s-zrsc6asgmhv8tnc",
               "kind": "TextRule",
               "title": "How a test declares the rule it is written from",
@@ -8256,7 +9064,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/26",
+          "location": "_guidelines/tools/27",
           "sid": "s-7gab4ptjt2khfr5",
           "kind": "TextRule",
           "title": "How a commit message states that a rule's implementation needs no change",
@@ -8299,7 +9107,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/27",
+          "location": "_guidelines/tools/28",
           "sid": "s-v36s7dm8s3yewtr",
           "kind": "section",
           "title": "Who runs the reviewer",
@@ -8313,7 +9121,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/27.1",
+              "location": "_guidelines/tools/28.1",
               "sid": "s-xr5xxa9cxf2mq5u",
               "kind": "TextRule",
               "title": "Which runner runs the reviewer",
@@ -8423,7 +9231,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/27.2",
+              "location": "_guidelines/tools/28.2",
               "sid": "s-68ds99w8wd67aae",
               "kind": "TextRule",
               "title": "The reviewer's verdict",
@@ -8484,7 +9292,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/27.3",
+              "location": "_guidelines/tools/28.3",
               "sid": "s-avvnasjhsfkgajh",
               "kind": "TextRule",
               "title": "How a runner is started",
@@ -8596,7 +9404,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/27.4",
+              "location": "_guidelines/tools/28.4",
               "sid": "s-wgedv32rdaqca9k",
               "kind": "TextRule",
               "title": "The time limit of a run",
@@ -8642,7 +9450,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/27.5",
+              "location": "_guidelines/tools/28.5",
               "sid": "s-3wh8uhgn9jr2k74",
               "kind": "TextRule",
               "title": "The runner `claude`",
@@ -8682,7 +9490,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/27.6",
+              "location": "_guidelines/tools/28.6",
               "sid": "s-u2n5hwwqkb6zk4z",
               "kind": "TextRule",
               "title": "The runner `codex`",
@@ -8731,7 +9539,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/27.7",
+              "location": "_guidelines/tools/28.7",
               "sid": "s-tnz9zgqx8c629a7",
               "kind": "TextRule",
               "title": "The settings of each runner",
@@ -8825,7 +9633,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/28",
+          "location": "_guidelines/tools/29",
           "sid": "s-e75g25ajrm2kqj5",
           "kind": "section",
           "title": "The approvals of nodes",
@@ -8843,7 +9651,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/28.1",
+              "location": "_guidelines/tools/29.1",
               "sid": "s-v4qus7raqnwzneb",
               "kind": "TextRule",
               "title": "How an approval is recorded",
@@ -8974,7 +9782,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/28.2",
+              "location": "_guidelines/tools/29.2",
               "sid": "s-f5brvuuu6xmkj6t",
               "kind": "TextRule",
               "title": "The fingerprint of a node's wording",
@@ -9046,7 +9854,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/28.3",
+              "location": "_guidelines/tools/29.3",
               "sid": "s-upkur92ry6332y5",
               "kind": "TextRule",
               "title": "Approving a node",
@@ -9143,7 +9951,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/28.4",
+              "location": "_guidelines/tools/29.4",
               "sid": "s-xybjqp2rxh8gszf",
               "kind": "TextRule",
               "title": "Withdrawing the approval of a node",
@@ -9215,7 +10023,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/28.5",
+              "location": "_guidelines/tools/29.5",
               "sid": "s-bv6sfnm7q65pwk2",
               "kind": "TextRule",
               "title": "An agent's command that records an owner's own approval",
@@ -9283,7 +10091,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/28.6",
+              "location": "_guidelines/tools/29.6",
               "sid": "s-tq39ewyqr8u2wnt",
               "kind": "TextRule",
               "title": "Asking the independent reviewer for an approval",
@@ -9364,7 +10172,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/28.7",
+              "location": "_guidelines/tools/29.7",
               "sid": "s-kjb577kk334zqaa",
               "kind": "TextRule",
               "title": "Finding the owner's message",
@@ -9424,7 +10232,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/28.8",
+              "location": "_guidelines/tools/29.8",
               "sid": "s-xh3pb9bhmkugvys",
               "kind": "TextRule",
               "title": "The reviewer's verdict on a request",
@@ -9505,7 +10313,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/29",
+          "location": "_guidelines/tools/30",
           "sid": "s-4mej6ccn7xu3d3p",
           "kind": "TextRule",
           "title": "A git hook runs the SpecSheriff tools that a plugin keeps on the machine",
@@ -9611,7 +10419,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/30",
+          "location": "_guidelines/tools/31",
           "sid": "s-n4m5zvh96yb299p",
           "kind": "TextRule",
           "title": "The project's own tools in a git hook",
@@ -9688,7 +10496,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/31",
+          "location": "_guidelines/tools/32",
           "sid": "s-zh2vcr3xjumppg5",
           "kind": "TextRule",
           "title": "The plugin for Claude Code",
@@ -9804,7 +10612,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/32",
+          "location": "_guidelines/tools/33",
           "sid": "s-zbetn7hsz4cp2xn",
           "kind": "TextRule",
           "title": "The options of the plugin for Claude Code",
@@ -9868,7 +10676,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/33",
+          "location": "_guidelines/tools/34",
           "sid": "s-nu2cspnmzvkbfdd",
           "kind": "TextRule",
           "title": "How a project declares the plugin for Claude Code",
@@ -9922,7 +10730,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/34",
+          "location": "_guidelines/tools/35",
           "sid": "s-2pdy9gw2jrjvfb4",
           "kind": "TextRule",
           "title": "The plugin for Codex CLI",
@@ -10010,7 +10818,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/35",
+          "location": "_guidelines/tools/36",
           "sid": "s-kq6wmdud9c7j2k9",
           "kind": "TextRule",
           "title": "The skills of the SpecSheriff plugins",
@@ -10074,7 +10882,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/36",
+          "location": "_guidelines/tools/37",
           "sid": "s-napfbkb4dv28vg7",
           "kind": "TextRule",
           "title": "The skill `spec`",
@@ -10138,7 +10946,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/37",
+          "location": "_guidelines/tools/38",
           "sid": "s-49tybqcw5ruk76e",
           "kind": "section",
           "title": "The skill `spec-review`",
@@ -10163,7 +10971,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/37.1",
+              "location": "_guidelines/tools/38.1",
               "sid": "s-66um223fcxhhyrf",
               "kind": "TextRule",
               "title": "When `spec-review` is loaded",
@@ -10191,7 +10999,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.2",
+              "location": "_guidelines/tools/38.2",
               "sid": "s-5sv8d7uh259gkz2",
               "kind": "TextRule",
               "title": "Before a node is shown",
@@ -10235,7 +11043,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.3",
+              "location": "_guidelines/tools/38.3",
               "sid": "s-27htacsbfafr6sy",
               "kind": "TextRule",
               "title": "A proposed name",
@@ -10263,7 +11071,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.4",
+              "location": "_guidelines/tools/38.4",
               "sid": "s-x23exz5n43avevw",
               "kind": "TextRule",
               "title": "How nodes are shown and how a part of the specification is reread",
@@ -10303,7 +11111,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.5",
+              "location": "_guidelines/tools/38.5",
               "sid": "s-4e6arzc3gk582z9",
               "kind": "TextRule",
               "title": "Recording an approval",
@@ -10355,7 +11163,7 @@
           "status": "approved"
         },
         {
-          "location": "_guidelines/tools/38",
+          "location": "_guidelines/tools/39",
           "sid": "s-qd9fprmeg8pe6n6",
           "kind": "TextRule",
           "title": "The skill `spec-adopt`",
@@ -10461,7 +11269,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/39",
+          "location": "_guidelines/tools/40",
           "sid": "s-ttsc8tpnu46q53s",
           "kind": "TextRule",
           "title": "The skill `spec-init`",
@@ -10554,7 +11362,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/40",
+          "location": "_guidelines/tools/41",
           "sid": "s-jn3rauw6a8zeefn",
           "kind": "TextRule",
           "title": "The skill `spec-remove`",
@@ -10586,16 +11394,18 @@
           }
         },
         {
-          "location": "_guidelines/tools/41",
+          "location": "_guidelines/tools/42",
           "sid": "s-h343yq2mua648eg",
           "kind": "TextRule",
           "title": "The skill `spec-settings`",
           "status": "approved",
           "approval": {
-            "fingerprint": "908273ceeafecec4d2d424d1eb202fb8879010a16b7b30c65c83e97aaca22e11",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "e97cd26841abb6a9dcca8470581818c1b0404fc7bc075a064ffc4e8e502ec237",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T18:21:41Z"
           },
-          "text": "`spec-settings` shows in the chat the settings that only an owner of the specification changes, as `sheriff settings` prints them (§s-chsfpkgpmfk4fft). It then asks the user to choose one of the following ways to change them:\n- `sheriff settings` in a separate terminal window, which the skill offers only where it can open such a window on the graphical desktop of the machine that runs the session;\n- questions in the chat.\n\nWhere the user chooses questions in the chat, the skill runs `sheriff settings` with the arguments for each change that the user asks for. Where the user chooses the terminal window, the skill reports, once the window closes, how the settings that `sheriff settings` prints differ from those that it showed before.",
+          "text": "`spec-settings` shows in the chat the settings that only an owner of the specification changes, as `sheriff settings` prints them (§s-chsfpkgpmfk4fft). It then asks the user to choose one of the following ways to change them:\n- `sheriff settings` in a separate terminal window, which the skill offers only where it can open such a window on the graphical desktop of the machine that runs the session;\n- questions in the chat.\n\nWhere the user chooses questions in the chat, the skill runs `sheriff settings` with the arguments for each change that the user asks for. Where the user chooses the terminal window, the skill reports, once the window closes, how the settings that `sheriff settings` prints differ from those that it showed before.\n\nTo withdraw the choice of an extension through questions in the chat, the skill does the following:\n1. It runs `sheriff settings extension <name> off` with no `--answer` or `--defaults` argument.\n2. It shows the questions that the command prints, each with the uses of the extension that the question covers and the question's default answer (§s-uaxjwt95syhebmw).\n3. It asks the user each question in turn.\n4. It runs `sheriff settings extension <name> off` again, with an `--answer` for each question.",
           "refs": [
             {
               "type": "implements",
@@ -10604,6 +11414,14 @@
             {
               "type": "cites",
               "to": "s-chsfpkgpmfk4fft"
+            },
+            {
+              "type": "cites",
+              "to": "s-uaxjwt95syhebmw"
+            },
+            {
+              "type": "cites",
+              "from": "s-uaxjwt95syhebmw"
             },
             {
               "type": "cites",
@@ -10620,12 +11438,13 @@
           ],
           "meta": {
             "tests": [
-              "skills/tools/test/e2e/codex.test.ts::@spec s-h343yq2mua648eg spec-settings shows the settings as sheriff settings prints them, offers a terminal window only where it finds a graphical desktop, and otherwise changes them through questions in the chat"
+              "skills/tools/test/e2e/codex.test.ts::@spec s-h343yq2mua648eg spec-settings shows the settings as sheriff settings prints them, offers a terminal window only where it finds a graphical desktop, and otherwise changes them through questions in the chat",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-h343yq2mua648eg to withdraw the choice of an extension through questions in the chat, spec-settings runs the command with no answer, shows each question with the uses that it covers and its default answer, asks the user each question in turn, and runs the command again with an --answer for each question"
             ]
           }
         },
         {
-          "location": "_guidelines/tools/42",
+          "location": "_guidelines/tools/43",
           "sid": "s-n76wt2bkqdmh78x",
           "kind": "TextRule",
           "title": "The agent's hooks for Codex CLI",
@@ -10717,7 +11536,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/43",
+          "location": "_guidelines/tools/44",
           "sid": "s-ja2ktbsdvk7svbx",
           "kind": "TextRule",
           "title": "The nodes in the files of a SpecSheriff plugin",

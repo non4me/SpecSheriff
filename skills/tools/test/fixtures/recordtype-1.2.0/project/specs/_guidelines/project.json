@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "scope": "_guidelines",
+  "section": "project",
+  "nodes": [
+    {
+      "location": "",
+      "sid": "{{sid:project}}",
+      "kind": "section",
+      "title": "The project's own guidelines",
+      "status": "draft",
+      "text": "Ours.",
+      "refs": [],
+      "owners": [
+        "owner@example.org"
+      ],
+      "children": [
+        {
+          "location": "",
+          "sid": "{{sid:tests run}}",
+          "kind": "TextRule",
+          "title": "When the tests run",
+          "status": "draft",
+          "text": "The tests run before every push.",
+          "refs": [
+            {
+              "type": "refines",
+              "to": "s-x8uzc8z44pwtd3h"
+            }
+          ],
+          "reason": "Running the tests before every push keeps a change whose tests fail from reaching the project's shared branch.",
+          "list": {
+            "of": "the moments at which the tests run",
+            "members": [
+              "push"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -395,6 +395,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-6v94ked34hvkb7n"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-2dhbqy43tcm6qj2"
                     },
                     {
@@ -956,6 +960,14 @@
                     {
                       "type": "implements",
                       "from": "s-gb8s9657a65hqmv"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-n4ny597qdv9c9bu"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-ffx7sr4aqdjszwp"
                     },
                     {
                       "type": "cites",
@@ -1813,6 +1825,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-6gy3zctp7ptkq3n"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-u7tw6m8npxmv5tu"
                     },
                     {
@@ -1945,6 +1961,10 @@
                       "from": "s-gpzs5fcxvp6jkrp"
                     },
                     {
+                      "type": "cites",
+                      "from": "s-gykd3puvq9bzb9h"
+                    },
+                    {
                       "type": "checks",
                       "from": "s-zyaf34chxugtjyn"
                     }
@@ -2021,6 +2041,10 @@
                     {
                       "type": "cites",
                       "from": "s-j8y62pa9hzz6nwx"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-4pxybx5agjrm7yr"
                     },
                     {
                       "type": "cites",
@@ -2124,6 +2148,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-eajb9dhnynmz77u"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-xzcw3hv4hmxz7h7"
                     },
                     {
@@ -2174,10 +2202,12 @@
                   "title": "An extension that a node depends on stays chosen",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "b94ef85dee7bb871f79e73fec6286f5e90d0b176b35198d64f2c49059ab7e273",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "0080769fcdbd835fe8ff1c40cdb30bccee5ac81aec4c62e1b956f12c2da88e27",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-11T18:21:41Z"
                   },
-                  "text": "An extension of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-9ttvcwpqkehm58g) stays chosen while a node of the specification that is not part of the extension depends on it. A node depends on the extension while it does any of the following:\n- is of a kind that the extension adds, or holds a property or a link of a type that the extension adds;\n- links to one of the extension's nodes.\n\nThe procedure that withdraws the choice of an extension refuses to withdraw it while a node depends on the extension. The refusal names each node that depends on the extension.",
+                  "text": "An extension of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-9ttvcwpqkehm58g) stays chosen while a node of the specification that is not part of the extension depends on it. A node depends on the extension while it does any of the following:\n- is of a kind that the extension adds, or holds a property or a link of a type that the extension adds;\n- links to one of the extension's nodes.\n\nThe procedure that withdraws the choice of an extension first removes each dependency of a node on that extension (§s-4pxybx5agjrm7yr).",
                   "refs": [
                     {
                       "type": "cites",
@@ -2188,18 +2218,40 @@
                       "to": "s-9ttvcwpqkehm58g"
                     },
                     {
+                      "type": "cites",
+                      "to": "s-4pxybx5agjrm7yr"
+                    },
+                    {
                       "type": "implements",
                       "from": "s-chsfpkgpmfk4fft"
                     },
                     {
                       "type": "implements",
                       "from": "s-n4ny597qdv9c9bu"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-tp6yqmw7mzcp6dd"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-ffx7sr4aqdjszwp"
                     }
                   ],
                   "reason": "Withdrawing the choice of an extension that a node still depends on would leave that node relying on rules and definitions that no longer hold in the project.",
                   "examples": [
-                    "An owner asks to withdraw the choice of an extension while the specification still holds nodes of a kind that the extension adds. The procedure refuses to withdraw the choice and names those nodes by their sids. Once the nodes are removed, the choice of the extension can be withdrawn. The most likely mistake is a procedure that withdraws the choice and leaves it to the checks to refuse the next commit."
-                  ]
+                    "An owner asks to withdraw the choice of an extension while the specification still holds nodes of a kind that the extension adds. The procedure asks whether the project keeps the kind as its own. It then handles the nodes according to the owner's answer, and only then withdraws the choice. The most likely mistake is a procedure that withdraws the choice and lets the checks refuse the next commit."
+                  ],
+                  "meta": {
+                    "decisions": [
+                      {
+                        "date": "2026-12-11",
+                        "problem": "Before this decision, the procedure refused to withdraw the choice of an extension while a node depended on it. A project whose nodes used an extension could then stop using it only by editing those nodes by hand, and could not stop using it at all once the extension had been removed from the SpecSheriff guidelines.",
+                        "ruling": "The owner ruled that every extension must have a way for a project to stop using it, much as a program is uninstalled. The procedure first removes each dependency, and then withdraws the choice.",
+                        "type": "textual"
+                      }
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.7.7",
@@ -2246,6 +2298,178 @@
                   "examples": [
                     "An extension that divides the base specification into parts has a check that every part has a header. It lists that check in the table of checks of the extension, not in the main table of checks. The most likely mistake is a row in the main table of checks that applies only where a project has chosen that extension."
                   ]
+                },
+                {
+                  "location": "_guidelines/spec/1.7.8",
+                  "sid": "s-4pxybx5agjrm7yr",
+                  "kind": "TextRule",
+                  "title": "How a project stops using an extension",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "2672e5ee43ac180f840664bfcb582cb0ce7df5a9ea452f353b60a8cc904d255b",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-11T18:21:41Z"
+                  },
+                  "text": "The procedure that withdraws the choice of an extension of the guidelines (§s-9ttvcwpqkehm58g) first ends each use of the extension in the project. It handles each use as follows, according to what kind of use it is:\n- what the SpecSheriff tools generated for the extension, other than the system's code (§s-hheus6f395ynqvc), is deleted;\n- a use that has an equivalent in the SpecSheriff guidelines is converted into that equivalent, and keeps its meaning;\n- a link from a node of the project to a node of the extension is deleted, together with each citation of the extension's node in the project's node that held the link;\n- files of the system's code that the SpecSheriff tools generated for the extension are kept. The owner who withdraws the choice decides whether the project takes over the generator of those files as one of the project's own code generators (§s-km4x4s26kv7pjze), or whether the files are edited by hand from then on;\n- any other use is kept as the project's own, with the same name and meaning, or deleted, as the owner who withdraws the choice decides.\n\nWhere the owner who withdraws the choice decides how a use is handled, the procedure asks one question about each thing that the extension adds and that the project uses, such as a kind of node or a type of link. The answer applies to every use of that thing. Each question has a default answer, which keeps what the project uses. For the files of the system's code that the SpecSheriff tools generated, that answer is to take over their generator. For anything else, it is to keep the thing as the project's own.",
+                  "refs": [
+                    {
+                      "type": "cites",
+                      "to": "s-9ttvcwpqkehm58g"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-hheus6f395ynqvc"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-km4x4s26kv7pjze"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-j8y62pa9hzz6nwx"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-6gy3zctp7ptkq3n"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-gykd3puvq9bzb9h"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-n4ny597qdv9c9bu"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-u5z2bkz75s42eqs"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-uaxjwt95syhebmw"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-mrhytjapdgd9esz"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-ffx7sr4aqdjszwp"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-6v94ked34hvkb7n"
+                    }
+                  ],
+                  "reason": "A project has to be able to stop using an extension without losing anything that a person wrote and that still applies in the project. The procedure therefore asks the owner only about a use that might hold what a person wrote. The default answer keeps that use.",
+                  "examples": [
+                    "A project has chosen an extension that adds a type of link, and forty of the project's nodes hold links of that type. An owner withdraws the choice and accepts the default answer. The procedure declares the type of link to be the project's own, so the forty links stay as they are. It then withdraws the choice. The most likely mistake is to delete the links because the SpecSheriff guidelines have no equivalent for their type."
+                  ],
+                  "meta": {
+                    "decisions": [
+                      {
+                        "date": "2026-12-11",
+                        "problem": "A rule of a project's own guidelines can refine or cite a rule of an extension. Once the project stops using the extension, that rule of the extension no longer applies in the project. A copy of that rule of the extension, kept in the project under the same sid, would clash with the rule itself while the plugin still delivers the extension.",
+                        "ruling": "The owner chose to keep the project's rules and to delete their links to the extension's nodes, together with the citations of those nodes. A rule of the project's own guidelines that is then left with nothing to refine is given a `refines` link to the rule of the SpecSheriff guidelines that lets a project add rules of its own.",
+                        "type": "textual"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "location": "_guidelines/spec/1.7.9",
+                  "sid": "s-6gy3zctp7ptkq3n",
+                  "kind": "TextRule",
+                  "title": "The table that says how a project stops using an extension",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "f1306a2d64a8731838cbd1a90fae83e078447cc5d5fe02bff1824f8fc1038001",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-11T18:21:41Z"
+                  },
+                  "text": "An extension of the guidelines (§s-mbmnsnxenmavu3z) lists, in a `TableRule` (§s-5fewsp22mmdz7y6) of its own, each thing that it adds to a project. For each thing, the table states one of the following, which determines how the procedure that withdraws the choice of the extension handles a use of that thing (§s-4pxybx5agjrm7yr):\n- that the SpecSheriff tools generate it;\n- that it is the system's code (§s-hheus6f395ynqvc) that the SpecSheriff tools generate;\n- the equivalent into which the procedure converts it;\n- that the procedure asks about it.",
+                  "refs": [
+                    {
+                      "type": "cites",
+                      "to": "s-mbmnsnxenmavu3z"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-5fewsp22mmdz7y6"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-4pxybx5agjrm7yr"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-hheus6f395ynqvc"
+                    },
+                    {
+                      "type": "refines",
+                      "from": "s-xsuc8k8sj358z8f"
+                    },
+                    {
+                      "type": "refines",
+                      "from": "s-c63ufvy8z4ypkej"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-n4ny597qdv9c9bu"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-tp6yqmw7mzcp6dd"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-u5z2bkz75s42eqs"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-se34aku98z34rcw"
+                    }
+                  ],
+                  "reason": "The procedure handles a use without asking the owner only where the extension's table states in advance either that the SpecSheriff tools generate the thing that is used, or which equivalent keeps the meaning of the use. The same table shows a project's owners, before they choose the extension, what it takes to stop using the extension."
+                },
+                {
+                  "location": "_guidelines/spec/1.7.10",
+                  "sid": "s-gykd3puvq9bzb9h",
+                  "kind": "TextRule",
+                  "title": "How a project stops using an extension removed from the guidelines",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "e751df5b744ab3addac585530be861ec4a2df42bbf0ba08755b21db9dc2a2f77",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-11T18:21:41Z"
+                  },
+                  "text": "A project can stop using an extension of the guidelines (§s-4pxybx5agjrm7yr) even after the extension has been removed from the SpecSheriff guidelines. For each extension removed from the SpecSheriff guidelines, the SpecSheriff plugin keeps what the procedure that withdraws the choice of the extension needs:\n- what the extension added to a project, and how the procedure handles each use of each such thing;\n- the generator of any files of the system's code (§s-hheus6f395ynqvc) that the SpecSheriff tools generated for the extension.",
+                  "refs": [
+                    {
+                      "type": "cites",
+                      "to": "s-4pxybx5agjrm7yr"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-chk5hnzmcpeqj25"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-hheus6f395ynqvc"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-se34aku98z34rcw"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-eajb9dhnynmz77u"
+                    }
+                  ],
+                  "reason": "An extension can be removed from the SpecSheriff guidelines (§s-chk5hnzmcpeqj25). Without what the plugin keeps, a project that had chosen the extension would keep nodes that rely on definitions that no SpecSheriff tool reads any longer, and would have no way to stop using the extension."
                 }
               ]
             }
@@ -2452,6 +2676,18 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-mrhytjapdgd9esz"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ffx7sr4aqdjszwp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-6v94ked34hvkb7n"
+                },
+                {
+                  "type": "cites",
                   "from": "s-rpv4fkdqqguptqd"
                 },
                 {
@@ -2653,7 +2889,15 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-n4ny597qdv9c9bu"
+                  "from": "s-tp6yqmw7mzcp6dd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-u5z2bkz75s42eqs"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-3vae4cvszzyq6xt"
                 },
                 {
                   "type": "cites",
@@ -2723,6 +2967,10 @@
                 {
                   "type": "refines",
                   "from": "s-5et9jrtfdd4ps9x"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xsuc8k8sj358z8f"
                 },
                 {
                   "type": "cites",
@@ -2899,6 +3147,10 @@
                 {
                   "type": "cites",
                   "from": "s-qscrdhf6kj57gbx"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xsuc8k8sj358z8f"
                 },
                 {
                   "type": "cites",
@@ -3234,7 +3486,11 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-n4ny597qdv9c9bu"
+                  "from": "s-tp6yqmw7mzcp6dd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-mrhytjapdgd9esz"
                 },
                 {
                   "type": "cites",
@@ -3456,6 +3712,14 @@
                 {
                   "type": "checks",
                   "from": "s-vwyke96ggxx79je"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-tp6yqmw7mzcp6dd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ffx7sr4aqdjszwp"
                 },
                 {
                   "type": "implements",
@@ -4450,6 +4714,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-mrhytjapdgd9esz"
+                },
+                {
+                  "type": "cites",
                   "from": "s-zhen42p6mnaxu7w"
                 },
                 {
@@ -4583,10 +4851,6 @@
                 {
                   "type": "cites",
                   "from": "s-jk8v3srrved7ram"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-n4ny597qdv9c9bu"
                 },
                 {
                   "type": "cites",
@@ -4776,6 +5040,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-6gy3zctp7ptkq3n"
+                },
+                {
+                  "type": "cites",
                   "from": "s-ztseyetus7np6br"
                 },
                 {
@@ -4784,7 +5052,7 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-n4ny597qdv9c9bu"
+                  "from": "s-tp6yqmw7mzcp6dd"
                 },
                 {
                   "type": "cites",
@@ -4962,6 +5230,18 @@
                   "from": "s-x8uzc8z44pwtd3h"
                 },
                 {
+                  "type": "cites",
+                  "from": "s-4pxybx5agjrm7yr"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-6gy3zctp7ptkq3n"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-gykd3puvq9bzb9h"
+                },
+                {
                   "type": "checks",
                   "from": "s-k6dzuajejrw4cej"
                 },
@@ -5020,6 +5300,22 @@
                 {
                   "type": "cites",
                   "from": "s-m59dqwkw2e96wne"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-tp6yqmw7mzcp6dd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-u5z2bkz75s42eqs"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-se34aku98z34rcw"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-6v94ked34hvkb7n"
                 },
                 {
                   "type": "cites",
@@ -8452,6 +8748,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-4pxybx5agjrm7yr"
+                },
+                {
+                  "type": "cites",
                   "from": "s-sfjka4zc4rhfu67"
                 },
                 {
@@ -8493,6 +8793,10 @@
                 {
                   "type": "implements",
                   "from": "s-w6gybeqn2ttydqx"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-6v94ked34hvkb7n"
                 },
                 {
                   "type": "cites",

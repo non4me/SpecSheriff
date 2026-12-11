@@ -3,7 +3,7 @@ import { implemented, implementing, parentSpecification, readCommit, type Commit
 import type { Tag } from "./code.ts";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
 import { fingerprint } from "./model.ts";
-import { ruleKinds } from "./schema.ts";
+import { missingExtensions, ruleKinds } from "./schema.ts";
 import { git } from "./diff.ts";
 import { codeReader } from "./lists.ts";
 import { loadSpecification, type Specification } from "./spec-files.ts";
@@ -80,6 +80,10 @@ async function boundByChangedCode(root: string, spec: Specification, commit: Com
  * (s-qqs2svksmjct753). A refusal names each node whose sid the message lacks, by its file, its sid and its location.
  */
 export async function message(root: string, text: string): Promise<Finding[]> {
+  // The check reads which kinds of node need code from the schemas of the chosen extensions, so it does not run while one of them is
+  // missing from the plugin (s-mhsb6fjsq5xn6c9).
+  const missing = missingExtensions(root);
+  if (missing.length) return missing;
   const spec = loadSpecification(root);
   const named = new Set(messageText(text, commentOf(root)).match(SIDS) ?? []);
   const findings: Finding[] = [];

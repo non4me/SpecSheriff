@@ -1,0 +1,17 @@
+{
+  "code": [
+    "src/**/*.ts",
+    "app/**/*.py",
+    "schemas/*.json"
+  ],
+  "tests": [
+    "test/**/*.test.ts"
+  ],
+  "extensions": [
+    {
+      "name": "recordtype",
+      "chosen": true,
+      "by": "owner@example.org"
+    }
+  ]
+}

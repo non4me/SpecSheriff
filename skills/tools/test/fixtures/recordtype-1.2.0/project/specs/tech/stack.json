@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "scope": "tech",
+  "section": "stack",
+  "nodes": [
+    {
+      "location": "",
+      "sid": "{{sid:stack}}",
+      "kind": "section",
+      "title": "The stack",
+      "status": "approved",
+      "text": "The stack.",
+      "refs": [],
+      "children": [
+        {
+          "location": "",
+          "sid": "{{sid:generated types}}",
+          "kind": "TextRule",
+          "title": "The files of the generated types",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "fe7521dae03014ef2500084326bdd6c6aecac89deac234064d53c3adc18d07d2",
+            "by": "owner@example.org",
+            "updatedAt": "2026-12-11T18:37:39Z"
+          },
+          "text": "The types and the runtime checks generated from the RecordTypes are written into these files.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "{{sid:data structures}}"
+            }
+          ],
+          "list": {
+            "of": "the files of the generated types and runtime checks",
+            "members": [
+              "src/generated/types.ts",
+              "app/generated_types.py",
+              "schemas/checks.json"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

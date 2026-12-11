@@ -105,7 +105,7 @@ const plugin = json(join(claude, ".claude-plugin/plugin.json")).version;
 const built = `${version} built ${new Date().toISOString()}\nproject ${project.version}, guidelines ${project.guidelinesVersion}, tools ${version}, plugin ${plugin}\n`;
 
 /** The modules that a plugin's hooks and skills run: each becomes a bundle of its own in the plugin's `tools/dist/`. */
-const ENTRY_POINTS = ["cli.js", "viewer-session.js", "before-command.js", "own-tools.js", "push-mode.js", "place-ignored.js"];
+const ENTRY_POINTS = ["cli.js", "viewer-session.js", "before-command.js", "own-tools.js", "push-mode.js", "place-ignored.js", "missing-extensions.js"];
 
 /** The licences of the packages that a bundle includes: each such licence requires its text to be shipped with the bundle. */
 function licences(metafile) {
@@ -132,7 +132,7 @@ function licences(metafile) {
 function layOut(plugin, agent) {
   const tools = join(plugin, "tools");
   rmSync(tools, { recursive: true, force: true });
-  for (const part of ["package.json", "grammars", "languages", "guidelines", "assets", "hooks", "map"]) cpSync(join(pkg, part), join(tools, part), { recursive: true });
+  for (const part of ["package.json", "grammars", "languages", "guidelines", "assets", "hooks", "map", "removed"]) if (existsSync(join(pkg, part))) cpSync(join(pkg, part), join(tools, part), { recursive: true });
 
   // The tools are bundled together with the packages they need at runtime. Without bundling, a plugin would contain
   // hundreds of files from those packages, and the official plugin directory run by Anthropic flags such a plugin for

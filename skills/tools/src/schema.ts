@@ -4,6 +4,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
 import { CARRIED, extensionDelivered, schemaDir, specPaths, toolsVersion, writesGuidelines } from "./spec-files.ts";
 import { isProjectKind, partOf } from "./model.ts";
+import { REMOVED, removalManifest } from "./removed.ts";
 
 /** A refusal, with the file it is about. */
 export interface Refusal {
@@ -247,11 +248,20 @@ export function versionRefusals(root: string, { converting = false } = {}): Refu
   return out;
 }
 
-/** Each chosen extension of the guidelines whose file the installed plugin does not deliver (s-mhsb6fjsq5xn6c9). */
-export function missingExtensions(root: string): Refusal[] {
+/**
+ * A refusal for each chosen extension of the guidelines whose file the installed plugin does not deliver (s-mhsb6fjsq5xn6c9). For an
+ * extension whose removal manifest the SpecSheriff tools keep, the refusal names the command that withdraws the choice of the extension.
+ * For any other extension, the refusal says that a later release might deliver the extension.
+ */
+export function missingExtensions(root: string, removed: string = REMOVED): Refusal[] {
   return chosenExtensions(root)
     .filter((name) => !extensionDelivered(root, name))
-    .map((name) => ({ where: SETTINGS, message: `the chosen extension "${name}" is not delivered by the installed SpecSheriff plugin, whose SpecSheriff tools are version ${toolsVersion()}` }));
+    .map((name) => ({
+      where: SETTINGS,
+      message: `the chosen extension "${name}" is not delivered by the installed SpecSheriff plugin, whose SpecSheriff tools are version ${toolsVersion()}: ${
+        removalManifest(name, removed) ? `sheriff settings extension ${name} off withdraws the choice of the extension` : "a later release of the SpecSheriff plugin might deliver the extension"
+      }`,
+    }));
 }
 
 /**
