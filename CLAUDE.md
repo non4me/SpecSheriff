@@ -92,10 +92,10 @@ has something to judge. `npx sheriff validate`, `binding`, `citations` and `show
     base specification, and it has an `implements` link to that rule (`--implements <sid>`);
   - the only change to its wording since its last approval is a replacement that leaves the meaning unchanged,
     such as a renamed term or path (`--replacement`).
-- **Citations.** A node cites another as `§<sid>`, in any field but its links and children. For every
-  citation, the citing node must have an outgoing link to the cited node (`cites`, unless another type says how the two nodes
-  relate), and a `cites` link is allowed only where the node cites its target (§s-bpdqd9v72wg7vsz);
-  the matching incoming entry is built by `sheriff reindex`.
+- **Citations.** A node cites another node by writing `§<sid>`, in any field but its links and children. For every
+  citation, the citing node must have an outgoing `cites` link to the cited node, unless another link type says how
+  the two nodes relate (§s-cxtt6jvhqcey2k9). A node may have a `cites` link only to a node it cites (§s-sn6au3vcr9uy5pm). The
+  matching incoming link in the cited node is built by `sheriff reindex` (§s-bpdqd9v72wg7vsz).
 - **Decisions** are recorded in the `meta.decisions` field of the rule they concern, never in a separate document
   (§s-x4zcbk5ekebd9ua), and are restated with no trace of the private project the method was
   extracted from: nothing in this repository names that project or relies on it.
