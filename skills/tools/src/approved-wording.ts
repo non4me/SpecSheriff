@@ -72,8 +72,22 @@ export function approvedWordings(root: string, spec: Specification): ApprovedWor
 /**
  * The node with the given sid as the files of a commit hold it, read as `sheriff reindex` would rewrite it. The earlier names of
  * its keys and kinds are replaced by the current ones. The approval that the commit's approvals file records is moved into it.
+ * The node is cached only where the commit is given as a full hash, and each caller gets a copy of the node.
  */
 export function nodeAt(root: string, commit: string, sid: string): { node: SpecNode; cell?: CellPlace } | undefined {
+  if (!HASH.test(commit)) return readNodeAt(root, commit, sid);
+  const key = [root, commit, sid].join("\0");
+  if (!nodes.has(key)) nodes.set(key, readNodeAt(root, commit, sid));
+  const kept = nodes.get(key);
+  return kept && structuredClone(kept);
+}
+
+/** The pattern of a commit's full hash, as git prints it. */
+const HASH = /^[0-9a-f]{40,64}$/;
+/** The nodes that `nodeAt` has read, keyed by the repository, the hash of the commit, and the node's sid. */
+const nodes = new Map<string, { node: SpecNode; cell?: CellPlace } | undefined>();
+
+function readNodeAt(root: string, commit: string, sid: string): { node: SpecNode; cell?: CellPlace } | undefined {
   const paths = git(root, "grep", "-l", "-F", sid, commit, "--", "specs/").out.split("\n").filter(Boolean).map((p) => p.slice(commit.length + 1));
   const files: SpecFile[] = [];
   for (const path of paths.filter((p) => p.endsWith(".json") && !p.startsWith("specs/_archive/"))) {
@@ -98,17 +112,44 @@ export function nodeAt(root: string, commit: string, sid: string): { node: SpecN
  * `withdrawnBy` occurs under `specs/`. The key is counted as well, because approving the same wording again removes the withdrawal.
  */
 export function approvingCommit(root: string, sid: string, approval: Approval, ref = "HEAD"): string | undefined {
+  // The answer depends only on the approval and on the commit that `ref` names and its ancestors. It is cached under the hash of that commit.
+  const start = git(root, "rev-parse", "-q", "--verify", `${ref}^{commit}`).out.trim();
+  const key = [root, sid, start, JSON.stringify(approval)].join("\0");
+  if (start && approvingCommits.has(key)) return approvingCommits.get(key);
+  const from = start || ref;
   const parentOf = (commit: string) => git(root, "rev-parse", "-q", "--verify", `${commit}^1`).out.trim();
   const at = (commit: string) => (commit ? nodeAt(root, commit, sid)?.node.approval : undefined);
   const same = (a?: Approval) => a?.fingerprint === approval.fingerprint && a.by === approval.by;
-  // An approval that the working tree adds to what `ref` holds is not yet committed.
-  if (adds(approval, at(ref))) return undefined;
-  const changing = (word: string) => git(root, "log", "--format=%H", `-S${word}`, ref, "--", "specs/").out.split("\n").filter(Boolean);
-  const candidates = new Set([...changing(approval.fingerprint), ...changing("withdrawnBy")]);
-  const ordered = git(root, "log", "--format=%H", ref, "--", "specs/").out.split("\n").filter((c) => candidates.has(c));
-  for (const commit of ordered) {
-    const now = at(commit);
-    if (same(now) && adds(now, at(parentOf(commit)))) return commit;
-  }
-  return undefined;
+  const search = (): string | undefined => {
+    // An approval that the working tree adds to what `ref` holds is not yet committed.
+    if (adds(approval, at(from))) return undefined;
+    const candidates = new Set([...commitsOf(root, from, `-S${approval.fingerprint}`), ...commitsOf(root, from, "-SwithdrawnBy")]);
+    for (const commit of commitsOf(root, from).filter((c) => candidates.has(c))) {
+      const now = at(commit);
+      if (same(now) && adds(now, at(parentOf(commit)))) return commit;
+    }
+    return undefined;
+  };
+  const found = search();
+  if (start) approvingCommits.set(key, found);
+  return found;
+}
+
+/** For each search, the commit that `approvingCommit` found, or none, keyed by the repository, the node, the hash of the commit that the search started from, and the approval. */
+const approvingCommits = new Map<string, string | undefined>();
+/** The lists of commits that `commitsOf` returned, keyed by the repository, the commit that the search started from, and the options passed to `git log`. */
+const logs = new Map<string, string[]>();
+
+/**
+ * Returns the commits that change files under `specs/` and that the given options of `git log` select, among the given commit
+ * and its ancestors, newest first. The list is cached only where the commit is given as a full hash, since such a commit and its ancestors
+ * never change.
+ */
+function commitsOf(root: string, commit: string, ...options: string[]): string[] {
+  const key = [root, commit, ...options].join("\0");
+  const kept = logs.get(key);
+  if (kept) return kept;
+  const found = git(root, "log", "--format=%H", ...options, commit, "--", "specs/").out.split("\n").filter(Boolean);
+  if (HASH.test(commit)) logs.set(key, found);
+  return found;
 }
