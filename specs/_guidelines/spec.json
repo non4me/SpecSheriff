@@ -1728,6 +1728,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-bv6sfnm7q65pwk2"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-xh3pb9bhmkugvys"
                     },
                     {
@@ -8424,6 +8428,10 @@
                 {
                   "type": "cites",
                   "from": "s-j9r8z4xdrfkfs47"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-bv6sfnm7q65pwk2"
                 }
               ],
               "reason": "The rules of the guidelines require only the minimum that every project needs. Some projects need stricter checks: for example, a project all of whose code is bound to its rules and has to stay that way. The `strict` flag lets the owners themselves make the checks stricter, without stopping all work when they do.",

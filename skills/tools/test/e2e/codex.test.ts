@@ -326,11 +326,12 @@ test("@spec s-n76wt2bkqdmh78x before a shell command that approves a node, the h
   assert.match(hookSpecificOutput.permissionDecisionReason, /the user to run it themselves/);
 });
 
-test("@spec s-bv6sfnm7q65pwk2 in Codex CLI, the hook before a shell command denies a command that approves a node, and gives no permission decision for any other command", () => {
+test("@spec s-bv6sfnm7q65pwk2 in Codex CLI, the hook that runs before a shell command denies a command that approves a node, with a reason that asks the user to run the command themselves, and gives no permission decision for any other command", () => {
   const root = setUpForCodex();
   const codex = codexHome();
-  const denied = codexHook("PreToolUse", codex, root, shellCommand("npx sheriff approve s-1"));
-  assert.equal(JSON.parse(denied.stdout).hookSpecificOutput.permissionDecision, "deny");
+  const denied = JSON.parse(codexHook("PreToolUse", codex, root, shellCommand("npx sheriff approve s-1")).stdout).hookSpecificOutput;
+  assert.equal(denied.permissionDecision, "deny");
+  assert.match(denied.permissionDecisionReason, /run it themselves: npx sheriff approve s-1/);
   for (const other of ["npx sheriff approve --withdraw s-1", "npx sheriff validate"]) {
     const run = codexHook("PreToolUse", codex, root, shellCommand(other));
     assert.equal(run.status, 0, run.stderr);

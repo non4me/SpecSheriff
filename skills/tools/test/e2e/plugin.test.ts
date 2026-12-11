@@ -78,7 +78,7 @@ test("@spec s-477gtdrkw34dzxw the agent's hook that runs before a shell command 
   }
 });
 
-test("@spec s-bv6sfnm7q65pwk2 in Claude Code, the hook before a shell command asks the user to confirm a command that approves a node, and gives no permission decision for any other command", () => {
+test("@spec s-bv6sfnm7q65pwk2 in Claude Code, in a session whose input names no permission mode, the hook that runs before a shell command asks the user to confirm a command that approves a node, and gives no permission decision for any other command", () => {
   const root = gitRepo(true);
   const p = plugins();
   for (const tool of ["Bash", "PowerShell"]) {
@@ -92,6 +92,25 @@ test("@spec s-bv6sfnm7q65pwk2 in Claude Code, the hook before a shell command as
       assert.equal(run.status, 0, run.stderr);
       assert.equal(run.stdout + run.stderr, "", other);
     }
+  }
+});
+
+test("@spec s-bv6sfnm7q65pwk2 in Claude Code, in the permission mode bypassPermissions, the hook that runs before a shell command denies a command that approves a node and asks the user to run the denied command themselves; its reason names the command sheriff request-approval only while the strict flag is off", () => {
+  const root = gitRepo(true);
+  const p = plugins();
+  const decide = (mode: string) => {
+    const input = JSON.stringify({ tool_name: "Bash", tool_input: { command: "npx sheriff approve s-1" }, permission_mode: mode });
+    const run = pluginHook("before-command.sh", p, root, input);
+    assert.equal(run.status, 0, run.stderr);
+    return JSON.parse(run.stdout).hookSpecificOutput;
+  };
+  for (const on of [false, true]) {
+    writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ code: [], tests: [], strict: [{ on, by: "owner@example.com" }] }) + "\n");
+    const denied = decide("bypassPermissions");
+    assert.equal(denied.permissionDecision, "deny");
+    assert.match(denied.permissionDecisionReason, /run it themselves: npx sheriff approve s-1/);
+    assert.equal(/sheriff request-approval/.test(denied.permissionDecisionReason), !on, denied.permissionDecisionReason);
+    assert.equal(decide("default").permissionDecision, "ask");
   }
 });
 
