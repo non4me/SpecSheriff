@@ -334,37 +334,11 @@ specsheriff@specsheriff-marketplace` installs it immediately.
 
 As of 1.3.0, each file of the specification and of its archive states version 2 of its structure in the key
 `schemaVersion`. Run `sheriff reindex` once after the upgrade to 1.3.0, and commit what it changes before you commit
-anything else. If your project has chosen the RecordType extension, follow the next paragraph instead: the command that
-withdraws the choice of an extension converts the files as `sheriff reindex` does. Until the files are converted, every
-other command of the SpecSheriff tools that reads the specification refuses to run on a file that states version 1, so
-the git hooks refuse every commit and the agent's hooks refuse every edit. Everyone who commits to the repository needs
-release 1.3.0 or later of the plugin before they pull the commit that contains those changes. The git hooks of earlier
-releases refuse every commit once a file states version 2, since their `sheriff validate` refuses such a file.
-
-As of 1.3.0, the SpecSheriff guidelines no longer include the RecordType extension. If your project has chosen it,
-`sheriff validate`, `sheriff binding`, `sheriff reindex`, `sheriff guard` and `sheriff commit-message` refuse to run
-and name `sheriff settings extension recordtype off`, so the git hooks refuse every commit and the agent's hooks refuse
-every edit. The agent's hook that runs when a session starts names the same command. Follow these steps to stop using
-the extension:
-
-1. Run `sheriff settings extension recordtype off` in a terminal, or ask the agent to withdraw the choice of the
-   RecordType extension, which the agent does with the skill `spec-settings`. The command asks whether your project
-   keeps the kind of node `RecordType` as its own, and whether your project takes over the extension's generator. The
-   default answer to both questions is yes, and the generator, written to `tools/specsheriff-recordtype.mjs`, then
-   writes the same files as before. The command refuses that answer and names the path when a file already exists
-   at that path, or when a pattern for your project's code or tests in `sheriff.config.json` matches the path.
-2. The command converts the files to version 2 and reports what it changed. The report starts with the rules that the
-   command adds to your project's own guidelines to list the kinds of node that your project keeps and the generator
-   that it takes over.
-3. An owner approves each node that the report names. An owner also re-approves each RecordType that was approved
-   under an earlier release, since release 1.3.0 computes the fingerprint of a RecordType's wording differently, and
-   those approvals no longer hold. The report does not name these RecordTypes. `sheriff types` names each of them, and
-   writes the generated files without them until they are approved again. The git hooks refuse the commit in step 4
-   until both the nodes that the report names and these RecordTypes are approved.
-   You approve the nodes with `sheriff approve`, or ask the agent to run it, and Claude Code asks you to confirm the
-   command. In a session whose permission mode is `bypassPermissions`, the hook that runs before a shell command refuses
-   the agent's call, and you run the command yourself.
-4. Run `sheriff types`, and commit what has changed.
+anything else. Until the files are converted, every other command of the SpecSheriff tools that reads the
+specification refuses to run on a file that states version 1, so the git hooks refuse every commit and the agent's
+hooks refuse every edit. Everyone who commits to the repository needs release 1.3.0 or later of the plugin before they
+pull the commit that contains those changes. The git hooks of earlier releases refuse every commit once a file states
+version 2, since their `sheriff validate` refuses such a file.
 
 As of 1.1.0, when the independent reviewer approves a node on an owner's behalf, the node's `approval` contains the
 key `byReviewer`, set to `true`. Everyone who commits to the repository needs release 1.1.0 or later of the plugin

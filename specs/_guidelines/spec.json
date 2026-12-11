@@ -2484,7 +2484,7 @@
                       {
                         "date": "2026-12-12",
                         "problem": "Release 1.3.0 removes the RecordType extension from the SpecSheriff guidelines. Applied without an exception, this rule would require the SpecSheriff plugin to keep, for the RecordType extension, what the procedure that withdraws the choice of an extension needs.",
-                        "ruling": "The owner ruled that adding the RecordType extension was a mistake. Removing the extension corrects that mistake and is an exception to this rule. No project uses the extension, so the SpecSheriff plugin keeps nothing for it. A project that had chosen the extension stops using it without help from the plugin. The rule holds for every other extension removed from the SpecSheriff guidelines.",
+                        "ruling": "The owner ruled that adding the RecordType extension was a mistake. Removing the extension corrects that mistake and is an exception to this rule. No project uses the extension, so the SpecSheriff plugin keeps nothing for it. A project that still has the extension chosen stops using it without help from the plugin. The rule still applies to every other extension removed from the SpecSheriff guidelines.",
                         "type": "procedural"
                       }
                     ]
