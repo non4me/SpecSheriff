@@ -7,17 +7,6 @@ import { readsAs, type Config } from "./config.ts";
 import { trackedFiles } from "./diff.ts";
 import { noCommentGlobs } from "./model.ts";
 import type { Specification } from "./spec-files.ts";
-import { typeFiles } from "./types.ts";
-
-/**
- * How a file is read, as the glob patterns in the settings decide. Each file of the generated types and of the RuntimeChecks is
- * read as the system's code, even where those patterns do not match it (s-tjsv2wv4j2cuapa).
- */
-export function reader(root: string, config: Config, spec: Specification): (path: string) => "code" | "tests" | null {
-  const types = new Set(typeFiles(root, spec).paths);
-  return (path) => readsAs(config, path) ?? (types.has(path) ? "code" : null);
-}
-
 /** Reads a file with the given text for its symbols, its tests and their SpecTags, as the project's settings call for. */
 export type CodeReader = (path: string, text: string) => Promise<CodeFile | null>;
 
@@ -61,7 +50,7 @@ export const allSymbols = (symbols: CodeSymbol[]): CodeSymbol[] => symbols.flatM
  * read as the system's code or its tests, each read (s-sfjka4zc4rhfu67).
  */
 export async function readOwnTools(root: string, config: Config, spec: Specification, read = codeReader(root, spec)): Promise<{ codeFiles: CodeFile[]; testFiles: CodeFile[] }> {
-  const reads = reader(root, config, spec);
+  const reads = (path: string) => readsAs(config, path);
   const tools = [...config.checks, ...config.generators];
   const matches = (globs: string[], path: string) => globs.some((g) => posix.matchesGlob(path, g));
   const tracked = trackedFiles(root).filter((p) => existsSync(join(root, p)) && reads(p) === null);
@@ -72,7 +61,7 @@ export async function readOwnTools(root: string, config: Config, spec: Specifica
 
 /** The files whose SpecTags produce a node's lists: the system's code and its tests, and the project's own checks and generators. */
 export async function readBound(root: string, config: Config, spec: Specification): Promise<{ codeFiles: CodeFile[]; testFiles: CodeFile[] }> {
-  const reads = reader(root, config, spec);
+  const reads = (path: string) => readsAs(config, path);
   const read = codeReader(root, spec);
   const tracked = trackedFiles(root).filter((p) => existsSync(join(root, p)));
   const own = await readOwnTools(root, config, spec, read);

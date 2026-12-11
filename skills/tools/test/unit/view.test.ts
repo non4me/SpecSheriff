@@ -128,7 +128,7 @@ test("@spec s-282zba8mtxvxnm5 returns no diagram of the domains where the projec
 
 test("@spec s-282zba8mtxvxnm5 refuses to run where the project has chosen neither the Views nor the Domains extension, with a refusal that names both extensions and `sheriff settings`", () => {
   const root = repo({
-    "sheriff.config.json": { code: [], tests: [], extensions: chosen("recordtype") },
+    "sheriff.config.json": { code: [], tests: [], extensions: chosen() },
     "specs/_guidelines/spec.json": file("_guidelines", "spec", node("base", { kind: "section", text: "The base.", children: [node("base rule")] })),
   });
   assert.throws(() => viewModel(root), (error: Error) => /Views/.test(error.message) && /Domains/.test(error.message) && /sheriff settings/.test(error.message));

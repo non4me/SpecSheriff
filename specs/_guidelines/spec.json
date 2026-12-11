@@ -58,18 +58,6 @@
                   "refs": [
                     {
                       "type": "cites",
-                      "from": "s-mt6auv3jz8m5gzh"
-                    },
-                    {
-                      "type": "cites",
-                      "from": "s-gqavjzcmubg5pvk"
-                    },
-                    {
-                      "type": "cites",
-                      "from": "s-4jgugss8r35z46b"
-                    },
-                    {
-                      "type": "cites",
                       "from": "s-zu8ne3wq84zchc4"
                     },
                     {
@@ -200,14 +188,6 @@
                     },
                     {
                       "type": "cites",
-                      "from": "s-c2r9jndrjbtbsv6"
-                    },
-                    {
-                      "type": "cites",
-                      "from": "s-5nf87c3e3jg9v7c"
-                    },
-                    {
-                      "type": "cites",
                       "from": "s-yprj7d6tnvauggr"
                     },
                     {
@@ -244,10 +224,6 @@
                   },
                   "text": "The technical appendix describes how the rules of the base specification are to be implemented. It also contains all the technical detail needed: the system's stack, how each part of the system is built and how the user interface looks. It describes them in as much detail as an agent needs to implement them.",
                   "refs": [
-                    {
-                      "type": "cites",
-                      "from": "s-mt6auv3jz8m5gzh"
-                    },
                     {
                       "type": "cites",
                       "from": "s-rj7yxrktxywvxzj"
@@ -290,23 +266,11 @@
                     },
                     {
                       "type": "cites",
-                      "from": "s-dbk2vyeg8z5jxna"
-                    },
-                    {
-                      "type": "cites",
                       "from": "s-vp24dqydygztqbt"
                     },
                     {
                       "type": "cites",
                       "from": "s-4bwa4zepd4nwcv8"
-                    },
-                    {
-                      "type": "cites",
-                      "from": "s-pvzms7d8kxb8dk2"
-                    },
-                    {
-                      "type": "cites",
-                      "from": "s-axxezge5duzemgs"
                     }
                   ],
                   "reason": "How a rule is implemented has no other home, since the base specification names a technology that the system is built with only as an example. Described less precisely, it would leave a choice to whoever implements it. That choice would then be recorded in the code, not in the specification."
@@ -462,10 +426,6 @@
                     },
                     {
                       "type": "refines",
-                      "from": "s-ktfstpv8rurznrp"
-                    },
-                    {
-                      "type": "refines",
                       "from": "s-ydzyh9nqm3x64h4"
                     }
                   ],
@@ -556,10 +516,6 @@
                     {
                       "type": "cites",
                       "to": "s-vj7ercem526zd6v"
-                    },
-                    {
-                      "type": "refines",
-                      "from": "s-e877bnfa559tvk9"
                     },
                     {
                       "type": "refines",
@@ -1986,10 +1942,6 @@
                     },
                     {
                       "type": "cites",
-                      "from": "s-3k8mvhq2xbn5wpz"
-                    },
-                    {
-                      "type": "cites",
                       "from": "s-gpzs5fcxvp6jkrp"
                     },
                     {
@@ -2061,10 +2013,6 @@
                     {
                       "type": "cites",
                       "from": "s-rp2nxe3cga2p26x"
-                    },
-                    {
-                      "type": "cites",
-                      "from": "s-3k8mvhq2xbn5wpz"
                     },
                     {
                       "type": "cites",
@@ -2778,14 +2726,6 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-7vm323mhry2enx3"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-z3dnru6qqdf9m6j"
-                },
-                {
-                  "type": "cites",
                   "from": "s-rj7yxrktxywvxzj"
                 },
                 {
@@ -2807,14 +2747,6 @@
                 {
                   "type": "cites",
                   "from": "s-76becsjwmasc2r2"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-ezq8csd433vj6fj"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-5nf87c3e3jg9v7c"
                 },
                 {
                   "type": "cites",
@@ -2995,10 +2927,6 @@
                 {
                   "type": "cites",
                   "from": "s-g7auhqvzzbkw644"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-pvzms7d8kxb8dk2"
                 }
               ],
               "reason": "The appendix describes how the base specification's rules are implemented, so it makes no sense on its own. It exists to keep how the system is built apart from what the system does. With the appendix divided as the base is, a reader looks for the implementation of a rule in one place.\n\nThe accepted shortcomings are read as one list, so they are kept in one section, which spans the whole system as the stack does. A shortcoming is not how a rule is implemented but where the implementation is worse than it could be."
@@ -3030,10 +2958,6 @@
                 {
                   "type": "checks",
                   "from": "s-694brc6fytwxc5v"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-pvzms7d8kxb8dk2"
                 }
               ],
               "reason": "A part allowed to contradict the base would leave the base without force anywhere, since no rule could be relied on without reading the implementation too.\n\nDescribed less exactly, a node would leave a choice to whoever implements it (§s-tj38pvm38nepaf5). Read alongside the nodes it implements, an appendix node restating them would be a second copy, and a copy drifts away from what it copies.\n\nA node bound to the rule it implements is found when that rule changes, and is read alongside it."
@@ -3245,10 +3169,6 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-pvzms7d8kxb8dk2"
-                },
-                {
-                  "type": "cites",
                   "from": "s-ja2ktbsdvk7svbx"
                 }
               ],
@@ -3256,7 +3176,6 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/schema.test.ts::@spec s-eferktypcj7njt5 accepts ${what}",
-                  "skills/tools/test/unit/schema.test.ts::@spec s-eferktypcj7njt5 accepts a RecordType whose schema is an object in JSON Schema form only where the project has chosen the RecordType extension, and refuses the form that earlier releases wrote",
                   "skills/tools/test/unit/schema.test.ts::@spec s-eferktypcj7njt5 accepts a list whose members are objects naming the property that holds each one's value",
                   "skills/tools/test/unit/schema.test.ts::@spec s-eferktypcj7njt5 accepts every file of the specification as it stands",
                   "skills/tools/test/unit/schema.test.ts::@spec s-eferktypcj7njt5 names a field nobody declared, and a required field that is missing",
@@ -3327,10 +3246,6 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-dk3zfkbhc3v6xbp"
-                },
-                {
-                  "type": "cites",
                   "from": "s-czxaqvaesmu3gru"
                 }
               ],
@@ -3382,10 +3297,6 @@
                 {
                   "type": "cites",
                   "to": "s-mbmnsnxenmavu3z"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-z3dnru6qqdf9m6j"
                 },
                 {
                   "type": "cites",
@@ -3457,18 +3368,6 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-ezq8csd433vj6fj"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-c2r9jndrjbtbsv6"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-3anv9qcmx8pwp2w"
-                },
-                {
-                  "type": "cites",
                   "from": "s-yprj7d6tnvauggr"
                 },
                 {
@@ -3486,14 +3385,6 @@
                 {
                   "type": "cites",
                   "from": "s-b6qdtghnyha3fhk"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-suv42g8r3ra2h6b"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-nk8td3ez58gahc4"
                 }
               ],
               "reason": "A link without a type records only that somebody thought of two nodes together. No check can evaluate it. No diagram can show it. A type named without its meaning is the same guess, one step removed.",
@@ -4535,10 +4426,6 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-mt6auv3jz8m5gzh"
-                },
-                {
-                  "type": "cites",
                   "from": "s-hhnahzmhahf8jht"
                 },
                 {
@@ -4552,6 +4439,10 @@
                 {
                   "type": "cites",
                   "from": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-km4x4s26kv7pjze"
                 },
                 {
                   "type": "cites",
@@ -4577,6 +4468,7 @@
               "reason": "A project may need kinds of node of its own, beyond those the SpecSheriff guidelines already describe.",
               "meta": {
                 "tests": [
+                  "skills/tools/test/unit/binding.test.ts::@spec s-vsh384ybt4w25a2 reports an approved node of a project's own kind named RecordType that needs code and has none, as it reports a node of any of the project's other kinds",
                   "skills/tools/test/unit/binding.test.ts::@spec s-vsh384ybt4w25a2 reports an approved node of a project's own kind that needs code and has none, but not one that needs no code, and lets a test carry its sid",
                   "skills/tools/test/unit/validate.test.ts::@spec s-vsh384ybt4w25a2 counts a node of a project's own kind as a rule of its section, and lets an exempts link reach it"
                 ]
@@ -4794,27 +4686,7 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-ezq8csd433vj6fj"
-                },
-                {
-                  "type": "cites",
                   "from": "s-uxmkwbnpgtjzkgv"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-c2r9jndrjbtbsv6"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-3anv9qcmx8pwp2w"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-5nf87c3e3jg9v7c"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-dk3zfkbhc3v6xbp"
                 },
                 {
                   "type": "cites",
@@ -4985,10 +4857,6 @@
                 {
                   "type": "cites",
                   "from": "s-75r4pg4wdqu3gw5"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-5nf87c3e3jg9v7c"
                 },
                 {
                   "type": "cites",
@@ -5286,10 +5154,6 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-ktfstpv8rurznrp"
-                },
-                {
-                  "type": "cites",
                   "from": "s-8xw4mgvpexyvw5q"
                 },
                 {
@@ -5340,10 +5204,6 @@
                 {
                   "type": "cites",
                   "to": "s-6fw72j65jkqrfpf"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-ktfstpv8rurznrp"
                 },
                 {
                   "type": "cites",
@@ -5801,10 +5661,6 @@
                 {
                   "type": "refines",
                   "from": "s-rp2nxe3cga2p26x"
-                },
-                {
-                  "type": "refines",
-                  "from": "s-3k8mvhq2xbn5wpz"
                 },
                 {
                   "type": "cites",
@@ -7515,10 +7371,6 @@
                               },
                               {
                                 "type": "implements",
-                                "from": "s-a8fn72xa782wvbk"
-                              },
-                              {
-                                "type": "implements",
                                 "from": "s-y5yk7eu6h4zrjpr"
                               },
                               {
@@ -8106,6 +7958,7 @@
                   }
                 ],
                 "tests": [
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q tells the reviewer that each file left out of the change is generated from the specification, and that it is to treat what a rule requires of generated code as implemented by that code",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specification that bear on a node of the technical appendix, and a node's wording at its last approval for a replacement",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner between the owner's preceding message and the quoted message, what the owner and the agent wrote after the quoted message, the messages that reached the session through a channel after the quoted message, with their senders, and each approved node's wording at its last approval"
                 ]
@@ -8570,10 +8423,12 @@
               "title": "A project's own code generators",
               "status": "approved",
               "approval": {
-                "fingerprint": "9f303fa9daa11a9d6a46ba5af409d42bc716afb865a5c4691e7322e68e2e6bfa",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "ee371b7e51af54eaa63fb1814c3f85c3aad40226ec6beee1231283fcf2fc153e",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-10T23:35:01Z"
               },
-              "text": "A project's own guidelines may add generators that write code from the nodes, alongside those of the SpecSheriff tools. A rule of the project's own guidelines refining this one lists these generators, with what each writes and from which nodes.\n\nEach such generator always writes the same code from the same nodes. Its code is generated from the approved wordings of its nodes, as §s-qyjw8xez6t6adc3 says. While the rule that lists the generator is a draft, the code the generator has written stays as it is.",
+              "text": "A project's own guidelines may add generators that write code from the nodes. A rule of the project's own guidelines that refines this rule lists these generators, with what each writes and from which nodes.\n\nEach such generator always writes the same code from the same nodes. The code that it writes is generated from the approved wordings of its nodes, as §s-qyjw8xez6t6adc3 says. While the rule that lists the generator is a draft, the code the generator has written stays as it is.",
               "refs": [
                 {
                   "type": "refines",
@@ -8586,6 +8441,10 @@
                 {
                   "type": "cites",
                   "to": "s-utvqbypzhmgndug"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-vsh384ybt4w25a2"
                 },
                 {
                   "type": "cites",
@@ -8656,7 +8515,7 @@
                   "from": "s-b6qdtghnyha3fhk"
                 }
               ],
-              "reason": "A project may need generated code that the SpecSheriff tools do not write, such as code in another language, or code generated from nodes of the project's own kinds. This rule holds such code to the same conditions as the code those tools generate: it can be checked against its nodes, and it stays bound to approved nodes (§s-utvqbypzhmgndug).",
+              "reason": "A project may need code generated from the nodes of its specification, for example from nodes of the project's own kinds (§s-vsh384ybt4w25a2). Under this rule, such code implements only what the owners of the nodes that it is generated from have approved (§s-utvqbypzhmgndug). The code can also be checked against those nodes.",
               "examples": [
                 "A project whose system is written in Go lists, in its own guidelines, a generator that writes Go types from the nodes describing its data formats."
               ]
@@ -8769,10 +8628,12 @@
               "title": "The order in which tools and checks run on a commit and on a push",
               "status": "approved",
               "approval": {
-                "fingerprint": "f42e00aa0d246f687ace03ab434fd5240fa7c073ed820250473802b13cdc44d1",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "e893ef2c657b4bc4e5974ac75893e6bb4d9ec5a7a22c4792316d87e33e2ad40b",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-10T22:02:37Z"
               },
-              "text": "On a commit and on a push, the project's own tools, the SpecSheriff tools and the checks run in the following steps:\n1. the tools that rewrite files: first the project's own tools of that kind that its own guidelines (§s-u7tw6m8npxmv5tu) list, such as formatters, and then the generators, both those of the SpecSheriff tools and the project's own (§s-km4x4s26kv7pjze);\n2. the project's own checks (§s-2fau85dfyyeq66m) and the rest of the project's own tools, each of which leaves the files as they were, except for those that git ignores;\n3. the checks of the SpecSheriff guidelines (§s-jau82aq9juv9zzh).\n\nAfter the first step, nothing changes what the commit contains. Each step runs regardless of what the earlier steps found. The commit or the push goes through only if every check passes and no tool fails.\n\nOn a commit, as an exception to the steps above, the following checks run after the first step and before any other check:\n- the check that, in each object (§s-d5cgda5bdsn7bzy) of a file of the specification, of its archive (§s-f2b5zvc565s242f) or of its schema (§s-eferktypcj7njt5), each key is written only once;\n- the check that every file of the specification complies with its JSON Schema (§s-emrfpzw2d5bgb6x).\n\nThe project's own checks and the other checks of the SpecSheriff guidelines run only after these checks have passed.\n\nWhere the SpecSheriff tools cannot run, the project's own tools still run. The commit or the push then goes through unless one of them fails. Whoever makes the commit or the push is told that no SpecSheriff check ran.",
+              "text": "On a commit and on a push, the project's own tools, the SpecSheriff tools and the checks run in the following steps:\n1. the tools that rewrite files: first the project's own tools of that kind that its own guidelines (§s-u7tw6m8npxmv5tu) list, such as formatters, and then the project's own generators (§s-km4x4s26kv7pjze);\n2. the project's own checks (§s-2fau85dfyyeq66m) and the rest of the project's own tools, each of which leaves the files as they were, except for those that git ignores;\n3. the checks of the SpecSheriff guidelines (§s-jau82aq9juv9zzh).\n\nAfter the first step, nothing changes what the commit contains. Each step runs regardless of what the earlier steps found. The commit or the push goes through only if every check passes and no tool fails.\n\nOn a commit, as an exception to the steps above, the following checks run after the first step and before any other check:\n- the check that, in each object (§s-d5cgda5bdsn7bzy) of a file of the specification, of its archive (§s-f2b5zvc565s242f) or of its schema (§s-eferktypcj7njt5), each key is written only once;\n- the check that every file of the specification complies with its JSON Schema (§s-emrfpzw2d5bgb6x).\n\nThe project's own checks and the other checks of the SpecSheriff guidelines run only after these checks have passed.\n\nWhere the SpecSheriff tools cannot run, the project's own tools still run. The commit or the push then goes through unless one of them fails. Whoever makes the commit or the push is told that no SpecSheriff check ran.",
               "refs": [
                 {
                   "type": "refines",
@@ -8837,7 +8698,7 @@
               ],
               "reason": "A project may run tools of its own on a commit or a push, such as a scan that checks that nothing internal reaches a public repository. Adopting SpecSheriff must not stop them, even where the SpecSheriff tools cannot run, for example on a machine without the SpecSheriff plugin. A team that needs the checks that the git hooks run to apply to everyone runs them in CI.\n\nThe order lets every check rely on what it reads: files in their final form and, where it reads nodes, nodes whose structure has passed the structure checks.",
               "examples": [
-                "A project's own guidelines list a formatter. On a commit, the formatter rewrites the files in the commit first, and the generators of the SpecSheriff tools then write their files. A scan for secrets, one of the project's own tools for the pre-commit hook, runs next. The checks that each key is written only once in each object and that each file complies with its JSON Schema follow, and the other checks of the SpecSheriff guidelines run last, on the final files."
+                "A project's own guidelines list a formatter and a code generator. On a commit, the formatter rewrites the files in the commit first, and the generator then writes the files that it generates. A scan for secrets, one of the project's own tools for the pre-commit hook, runs next. The checks that each key is written only once in each object and that each file complies with its JSON Schema follow, and the other checks of the SpecSheriff guidelines run last, on the final files."
               ],
               "meta": {
                 "tests": [
@@ -8958,10 +8819,6 @@
                   "to": "s-xqs2e24mx5253ye"
                 },
                 {
-                  "type": "cites",
-                  "from": "s-ju5vcanbjph7mgh"
-                },
-                {
                   "type": "checks",
                   "from": "s-dwxjxb7rw4w5yn3"
                 },
@@ -9000,7 +8857,7 @@
               ],
               "meta": {
                 "tests": [
-                  "skills/tools/test/unit/types.test.ts::@spec s-kh8qcd5kxgh9z3j each generated file waits only for the nodes it is generated from: a generator's file for its nodes and its rule, while the types wait for no draft"
+                  "skills/tools/test/unit/types.test.ts::@spec s-kh8qcd5kxgh9z3j each generated file waits only for the approval of the nodes it is generated from: a generator's file for the approval of its nodes and of its rule"
                 ]
               }
             },
@@ -9011,10 +8868,11 @@
               "title": "Code generated from approved wordings",
               "status": "approved",
               "approval": {
-                "fingerprint": "79501086e768f5bf7948e9aaae6326f6d88ba3a7e8557152a1ac76ca37646028",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "695812544d31598d3d943dc6be0616fb5d86a0ae5b38ecb353298157e92d8c67",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-11T00:03:58Z"
               },
-              "text": "Whatever the SpecSheriff tools and a project's own generators (§s-km4x4s26kv7pjze) generate as part of the system's code (§s-hheus6f395ynqvc), they generate from the nodes' approved wordings (§s-5ah25f6gy99panq). The part generated from each node follows the last wording of that node that was approved, even if that approval has since been withdrawn. Nothing is generated from a node that has never been approved.\n\nWhere the approved wording of a node relies on a node that has never been approved, nothing is generated from the dependent node either, and the SpecSheriff tools report the dependent node by its sid.",
+              "text": "Whatever a project's own generators (§s-km4x4s26kv7pjze) generate as part of the system's code (§s-hheus6f395ynqvc), they generate from the nodes' approved wordings (§s-5ah25f6gy99panq). The part generated from each node follows the last wording of that node that was approved, even if that approval has since been withdrawn. Nothing is generated from a node that has never been approved.\n\nIn this rule, a node relies on another if the code generated from the first would refer to or contain the code generated from the second. Where the approved wording of a node relies on a node that has never been approved, a project's own generator generates nothing from the node that relies on it either. The generator reports that node by its sid.",
               "refs": [
                 {
                   "type": "cites",
@@ -9089,7 +8947,7 @@
                   "from": "s-7vpsdsy8dpqdy6r"
                 }
               ],
-              "reason": "A generated file often comes from many nodes, some of them drafts. The rule lets that file be regenerated as soon as each approval is given, yet implement only what the nodes' owners have approved (§s-utvqbypzhmgndug).\n\nThe code of a node whose approval has been withdrawn stays as it was, as the code of any rule that has become a draft does. Code generated from a node that relies on a node that has never been approved would implement the latter as well.",
+              "reason": "A generated file often comes from many nodes, some of them drafts. The rule lets that file be regenerated as soon as each approval is given, yet implement only what the nodes' owners have approved (§s-utvqbypzhmgndug).",
               "examples": [
                 "The types of two data formats are generated into one file. An owner approves a change to the first format while the second is a draft under discussion. The types of the first format are regenerated from its new wording immediately, and the types of the second stay as its last approved wording describes them."
               ]

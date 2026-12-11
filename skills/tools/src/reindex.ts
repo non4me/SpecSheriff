@@ -2,13 +2,12 @@ import { randomInt } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { readCode } from "./code.ts";
-import { loadConfig, ownerSettings, readsAs, strictDefault } from "./config.ts";
+import { loadConfig, readsAs } from "./config.ts";
 import { trackedFiles } from "./diff.ts";
 import { APPROVALS, CONFIRMATIONS, inForce, isUnionLine, journal, moveApprovals } from "./approvals.ts";
 import { mergeKeys, type KeyTwice } from "./json-text.ts";
 import { APPROVAL_RULE, builtStatuses, fingerprint, incoming, isContainer, locations, partOf, PROJECT, SID, statusNow, TESTS_PASS_RULE, testsRunRule } from "./model.ts";
 import { EXTENSION, isArchive, missingExtensions, schemaRefusals, unchosenExtensions, versionRefusals, writtenVersion, type Extension } from "./schema.ts";
-import { fieldKey, gather, schemasWithin, sourcedFields } from "./values.ts";
 import { boundLists, readBound } from "./lists.ts";
 import { canonical, cellNodes, specificationOf, specPaths, withTaken, writesGuidelines, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
@@ -122,64 +121,7 @@ export function newSid(taken: Set<string>): string {
 /** The keys earlier releases of the tools wrote under another name, each with its current name. */
 const RENAMED_KEYS: Record<string, string> = { id: "location", rationale: "reason" };
 /** The kinds of node that earlier releases wrote under another name, each with its current name. */
-export const RENAMED_KINDS: Record<string, string> = { record: "RecordType", recordType: "RecordType", rule: "TextRule", domain: "header" };
-
-/** A field of a RecordType, and the neutral type of a field, as earlier releases wrote them. */
-type EarlierType = { is: string; values?: string[]; from?: string; kind?: string; of?: EarlierType; record?: string } & Record<string, unknown>;
-type EarlierField = { name: string; type: EarlierType; required: unknown; text?: string };
-
-/** The bounds that earlier releases allowed on a number and on a list, each kept under the same name in JSON Schema. */
-const NUMBER_BOUNDS = ["minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum"];
-const LIST_BOUNDS = ["minItems", "maxItems"];
-
-/**
- * The JSON Schema of a neutral type that an earlier release wrote (s-gb8s9657a65hqmv), as the table of s-4npdup7mjkva69y
- * gives it. It is null for the type of a field that has no such form: a field of type `variant`, a field whose values the
- * domains add, and a field whose own list of values is empty.
- */
-function neutralSchema(t: EarlierType | undefined): Record<string, unknown> | null {
-  if (!t || typeof t !== "object") return null;
-  const bounds = (keys: string[]) => Object.fromEntries(keys.filter((k) => k in t).map((k) => [k, t[k]]));
-  switch (t.is) {
-    case "text":
-      return { type: "string" };
-    case "email address":
-      return { type: "string", format: "email" };
-    case "instant":
-      return { type: "string", format: "date-time" };
-    case "date":
-      return { type: "string", format: "date" };
-    case "duration":
-      return { type: "string", format: "duration" };
-    case "whole number":
-      return { type: "integer", ...bounds(NUMBER_BOUNDS) };
-    case "number":
-      return { type: "number", ...bounds(NUMBER_BOUNDS) };
-    case "yes/no":
-      return { type: "boolean" };
-    case "any value":
-      return {};
-    case "record":
-      return { $ref: `#${t.record}` };
-    case "identifier of":
-      return { identifierOf: t.record };
-    case "one of":
-      if (Array.isArray(t.values) && t.values.length) return { enum: t.values };
-      if (t.from === "domainNames") return { enumSource: { from: "parts" } };
-      if (t.from === "kindSids" && typeof t.kind === "string") return { enumSource: { from: "kind", kind: RENAMED_KINDS[t.kind] ?? t.kind } };
-      return null;
-    case "list of": {
-      const of = neutralSchema(t.of);
-      return of && { type: "array", items: of, ...bounds(LIST_BOUNDS) };
-    }
-    case "map of": {
-      const of = neutralSchema(t.of);
-      return of && { type: "object", additionalProperties: of };
-    }
-    default:
-      return null;
-  }
-}
+export const RENAMED_KINDS: Record<string, string> = { rule: "TextRule", domain: "header" };
 
 /**
  * The list as this release writes it, with each key kept in the position it had (s-gb8s9657a65hqmv). Earlier releases recorded,
@@ -206,31 +148,6 @@ function rewrittenList(list: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
- * Rewrites a RecordType's `fields` and `unknown`, as an earlier release wrote them, as its `schema`, in place of
- * `fields` (s-gb8s9657a65hqmv). The schema begins with `"type": "object"`, unless the RecordType is a RecordType variant.
- * `unknown: "refused"` becomes `unevaluatedProperties: false`, and a RecordType variant loses its `unknown`. A RecordType
- * holding a field that has no form in JSON Schema is left unchanged, and the function returns the names of such fields.
- */
-function rewriteFields(node: SpecNode): string[] {
-  const fields = node.fields as EarlierField[];
-  const unconverted = fields.filter((f) => neutralSchema(f.type) === null).map((f) => f.name);
-  if (unconverted.length) return unconverted;
-  const variant = "answersTo" in node;
-  const properties = Object.fromEntries(fields.map((f) => [f.name, { ...neutralSchema(f.type), ...(f.text ? { description: f.text } : {}) }]));
-  const required = fields.filter((f) => f.required === true).map((f) => f.name);
-  const schema = {
-    ...(variant ? {} : { type: "object" }),
-    ...(fields.length ? { properties } : {}),
-    ...(required.length ? { required } : {}),
-    ...(node.unknown === "refused" && !variant ? { unevaluatedProperties: false } : {}),
-  };
-  const entries = Object.entries(node).flatMap(([k, v]): Array<[string, unknown]> => (k === "fields" ? [["schema", schema]] : k === "unknown" ? [] : [[k, v]]));
-  for (const k of Object.keys(node)) delete (node as Record<string, unknown>)[k];
-  Object.assign(node, Object.fromEntries(entries));
-  return [];
-}
-
-/**
  * The project's extension with each kind it adds fields to under its name now, where an earlier release wrote another,
  * the order of its keys kept; null where it keeps no extension, cannot be read or renames nothing.
  */
@@ -250,13 +167,10 @@ function renamedExtension(root: string): Extension | null {
 }
 
 /**
- * Renames, in every node of every file, including the archive, what an earlier release wrote under another name, each
- * key keeping its position. An old key is dropped if the node already has a key under its new name. Returns a line for each
- * RecordType that the function leaves as an earlier release wrote it, naming the fields that keep it in that form
- * (s-gb8s9657a65hqmv).
+ * Renames, in every node of every file, including the archive, each key and kind that an earlier release wrote under another
+ * name, each key keeping its position (s-gb8s9657a65hqmv). An old key is dropped if the node already has a key under its new name.
  */
-export function renameEarlier(files: SpecFile[]): string[] {
-  const left: string[] = [];
+export function renameEarlier(files: SpecFile[]): void {
   const rename = (n: SpecNode): SpecNode => {
     // The files are validated only after this, so what is not a node is left for the validation to name.
     if (!n || typeof n !== "object" || Array.isArray(n)) return n;
@@ -282,15 +196,6 @@ export function renameEarlier(files: SpecFile[]): string[] {
     // A domain's header no longer says where the domain's code is, and a ratio ends in * where earlier releases wrote N (s-gb8s9657a65hqmv).
     if (node.kind === "header") delete (node as Record<string, unknown>).code;
     if (Array.isArray(node.refs)) for (const r of node.refs) if (r && typeof r.ratio === "string") r.ratio = r.ratio.replaceAll("N", "*");
-    // A RecordType's fields, as earlier releases wrote them, become its schema in JSON Schema form.
-    if (node.kind === "RecordType" && Array.isArray(node.fields)) {
-      const unconverted = rewriteFields(node);
-      if (unconverted.length) {
-        left.push(
-          `${node.sid ?? node.title}: the RecordType "${node.title}" is left as an earlier release wrote it, since these of its fields have no form in JSON Schema: ${unconverted.map((f) => `"${f}"`).join(", ")}. A field of type variant, a field whose values the domains add and a field whose own list of values is empty are rewritten by hand.`,
-        );
-      }
-    }
     if (Array.isArray(node.children)) node.children = node.children.map(rename);
     return node;
   };
@@ -303,25 +208,20 @@ export function renameEarlier(files: SpecFile[]): string[] {
       if (Array.isArray(n.refs)) n.refs = n.refs.filter((r) => !r.from);
     }
   }
-  return left;
 }
 
 // Written in two pieces, so that the check of citations does not read it as a sid that names no node (s-m8nmfsxkcfu7cjp).
 const A_SID = ["s", "222222222222222"].join("-");
 
 /**
- * A copy of a file in which what the reindex writes itself holds a value the schema takes, so that the validation
- * leaves it out (s-xzcw3hv4hmxz7h7): the links pointing at a node everywhere; outside the archive, a sid a node lacks,
- * every location, a header's index of its sections, the values gathered beside a field and the status of a section and
- * of a domain's header.
+ * A copy of a file in which what the reindex writes itself holds a value that the schema accepts, so that the validation
+ * does not check it (s-xzcw3hv4hmxz7h7): the links pointing at a node, in every file; outside the archive, a sid a node lacks,
+ * every location, a header's index of its sections and the status of a section and of a domain's header.
  */
 function asValidated(f: SpecFile): unknown {
   const archived = partOf(f.path).part.startsWith("_archive");
   const copy = structuredClone(f.data) as { nodes?: unknown };
   const isObject = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === "object" && !Array.isArray(v);
-  const ungathered = (schema: unknown): void => {
-    for (const { schema: s } of schemasWithin(schema)) if (isObject(s.enumSource)) delete s.enumSource.gathered;
-  };
   const visit = (n: unknown): void => {
     if (!isObject(n)) return;
     if (Array.isArray(n.refs)) n.refs = n.refs.filter((r) => !(isObject(r) && "from" in r));
@@ -330,7 +230,6 @@ function asValidated(f: SpecFile): unknown {
       n.location = "x";
       if (n.kind === "header") n.sections = [];
       if (isContainer(n.kind as string)) n.status = "draft";
-      if (n.kind === "RecordType") ungathered(n.schema);
       // A node's `meta.code` and `meta.tests` lists are left out of the validation: `writeLists` rewrites them from the SpecTags in
       // the code and the tests (s-ztseyetus7np6br).
       if (isObject(n.meta)) {
@@ -450,7 +349,7 @@ export function reindex(root: string): ReindexReport {
     }
   });
   const earlier = files.map((f) => JSON.stringify(f.data));
-  const left = renameEarlier(files);
+  renameEarlier(files);
   // A file written in an earlier version of the structure is converted to the version that this release writes (s-w4dgedsxjrq9fdh).
   const writes = writtenVersion();
   for (const f of files) if (typeof f.data.schemaVersion === "number" && f.data.schemaVersion < writes) f.data.schemaVersion = writes;
@@ -464,7 +363,7 @@ export function reindex(root: string): ReindexReport {
   const refused = schemaRefusals(root, files.map((f) => ({ path: f.path, data: asValidated(f) })), extension ?? undefined);
   // Each extension of the guidelines that the project has not chosen, and whose kinds of node or types of link occur in the files of the specification, is named on a line of its own.
   // In the error message, those lines come before the lines that report the schema's refusals (s-gb8s9657a65hqmv).
-  if (refused.length) throw new Error(`the schema refuses what the reindex reads, so it writes no file:\n${[...unchosenExtensions(root, files), ...left, ...refused.map((r) => `${r.where}: ${r.message}`)].join("\n")}`);
+  if (refused.length) throw new Error(`the schema refuses what the reindex reads, so it writes no file:\n${[...unchosenExtensions(root, files), ...refused.map((r) => `${r.where}: ${r.message}`)].join("\n")}`);
   const testsRun = replaceApprovingRule(root, files, report);
   giveSids(files);
   if (testsRun) report.added.push(...addedTestsRule(files));
@@ -483,15 +382,6 @@ export function reindex(root: string): ReindexReport {
     const index = headerIndex(spec, sections, built);
     if (index) header.sections = index;
     else delete header.sections;
-  }
-  // Where the RecordType extension is chosen, the values gathered from the source of each field with enumSource are written beside the field (s-ju5vcanbjph7mgh, s-5nf87c3e3jg9v7c).
-  const chosen = ownerSettings(loadConfig(root), strictDefault(root)).extensions;
-  if (chosen.has("recordtype")) {
-    const gathered = gather(spec, { domains: chosen.has("domains") });
-    for (const [, { node }] of spec.nodes) {
-      if (node.kind !== "RecordType") continue;
-      for (const { pointer, source } of sourcedFields(node)) source.gathered = gathered.get(fieldKey(node, pointer)) ?? [];
-    }
   }
 
   // An approved node whose wording no approval stands for is a draft (s-5ah25f6gy99panq); a section's and a domain's

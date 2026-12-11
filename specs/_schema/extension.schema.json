@@ -12,7 +12,7 @@
       "type": "string"
     },
     "kinds": {
-      "$comment": "The kinds of node it adds, each by its name: whether its nodes need code, and the JSON Schema of the fields its nodes hold in addition to those that every node holds (s-hhnahzmhahf8jht). A kind the SpecSheriff guidelines define cannot be declared, and neither can a name that an earlier release gave one of them, which the reindex renames: record, recordType, rule and domain. A kind that an extension composed earlier adds is refused when the schema is composed.",
+      "$comment": "The kinds of node it adds, each under its name: whether its nodes need code, and the JSON Schema of the fields its nodes hold in addition to those that every node holds (s-hhnahzmhahf8jht). A kind the SpecSheriff guidelines define cannot be declared, and neither can a name that an earlier release gave one of them, which the reindex renames, namely the names rule and domain. A kind that an extension composed earlier adds is refused when the schema is composed.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[A-Za-z][A-Za-z0-9]*$",
@@ -23,9 +23,7 @@
             "TableRule",
             "term",
             "domain",
-            "rule",
-            "recordType",
-            "record"
+            "rule"
           ]
         }
       },

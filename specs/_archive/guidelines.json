@@ -479,6 +479,813 @@
         "date": "2026-11-26",
         "reason": "Replaced by the entry in `sheriff.config.json` that records the specification's approval status"
       }
+    },
+    {
+      "location": "_guidelines/tools/24.1.26",
+      "kind": "TextRule",
+      "title": "A RecordType that refers to a RecordType outside its part of the system",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "40f98a52f986fba492f2f1bc80ec435a4a2da6214d2b8e42e881191a9effcc52",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "Where the project has chosen the RecordType extension (§s-hzuzn8hbq6q9q4s), `sheriff validate` stays silent about a reference from one RecordType (§s-7vm323mhry2enx3) to another only in the following cases (§s-8ht2hn88cu2qwz9):\n- from a RecordType outside the contracts section (§s-z6tq6a3btnvvwx7), to a RecordType of its own part of the system or to a fragment of a format (§s-7vm323mhry2enx3, §s-rpkq8y79fwg5k92);\n- from a fragment of a format, to another fragment of a format (§s-hn9m9dhxaazjn3y).\n\n`sheriff validate` reports each RecordType that holds a reference of any other kind, naming that RecordType and each RecordType that it refers to by such a reference, each by its sid (§s-rpkq8y79fwg5k92, §s-hn9m9dhxaazjn3y). The change still passes.\n\nA RecordType refers to another RecordType in either of these ways:\n- its `schema` (§s-6eb92ddch7shuvu) names that RecordType at any depth, by a `$ref` or by an `identifierOf` (§s-4npdup7mjkva69y, §s-qpdnkejr5xzc6j3);\n- it has a `refines` link (§s-sn6au3vcr9uy5pm) to that RecordType.\n\nA fragment of a format is a RecordType in the contracts section. Where the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm), the part of the system that a RecordType belongs to is the domain whose files hold the RecordType. Otherwise, it is the section of `specs/base/` that holds the RecordType and whose location (§s-kag2m9tzdnduxdx) is `base/` followed by a single number. The RecordTypes in `specs/base/` that no such section holds are treated as forming one part of the system together.\n\n`sheriff validate` runs this check regardless of whether the specification is approved or a draft (§s-rpkq8y79fwg5k92, §s-hn9m9dhxaazjn3y).",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-rpkq8y79fwg5k92"
+        },
+        {
+          "type": "implements",
+          "to": "s-hn9m9dhxaazjn3y"
+        },
+        {
+          "type": "cites",
+          "to": "s-hzuzn8hbq6q9q4s"
+        },
+        {
+          "type": "cites",
+          "to": "s-7vm323mhry2enx3"
+        },
+        {
+          "type": "cites",
+          "to": "s-8ht2hn88cu2qwz9"
+        },
+        {
+          "type": "cites",
+          "to": "s-z6tq6a3btnvvwx7"
+        },
+        {
+          "type": "cites",
+          "to": "s-6eb92ddch7shuvu"
+        },
+        {
+          "type": "cites",
+          "to": "s-qpdnkejr5xzc6j3"
+        },
+        {
+          "type": "cites",
+          "to": "s-sn6au3vcr9uy5pm"
+        },
+        {
+          "type": "cites",
+          "to": "s-tdm3rwsppnuh6dm"
+        },
+        {
+          "type": "cites",
+          "to": "s-kag2m9tzdnduxdx"
+        },
+        {
+          "type": "cites",
+          "to": "s-4npdup7mjkva69y"
+        }
+      ],
+      "reason": "A RecordType can refer to another RecordType at any depth within its `schema` and through its `refines` links. So only a check that reads a RecordType's whole `schema` and all its `refines` links finds each reference that breaks the rule on what a RecordType may refer to (§s-8ht2hn88cu2qwz9).",
+      "examples": [
+        "In the domain `requests`, the RecordType of a request has a field `deliveryAddress` with a `$ref` to `address`, a fragment of a format. It also has a field `user` whose `identifierOf` names the RecordType of a user in the domain `users`. `sheriff validate` reports that RecordType, naming it and the RecordType of a user, each by its sid, and lets the change pass. The most likely mistake is to leave the reference in the field `user` unreported because that field holds only an identifier. A field `user` that holds only a user's identifier, with no reference to the RecordType of a user, has the type `string` and no `identifierOf`."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/24.1.27",
+      "kind": "TextRule",
+      "title": "What a `$ref` within a RecordType names",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "e927f37a9546328e72de99ea748526799bca271d9169f65833f39ea395ca07b0",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "Where the project has chosen the RecordType extension (§s-hzuzn8hbq6q9q4s), `sheriff validate` accepts a `$ref` at any depth within a RecordType's `schema` (§s-6eb92ddch7shuvu) only where its value is `#` followed by the sid of a RecordType (§s-4npdup7mjkva69y, §s-axjr5ex3p7ys3nd). It refuses any other `$ref`, naming the RecordType that holds it by its sid and quoting the `$ref`.\n\n`sheriff validate` runs this check regardless of whether the specification is approved or a draft (§s-axjr5ex3p7ys3nd).",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-axjr5ex3p7ys3nd"
+        },
+        {
+          "type": "cites",
+          "to": "s-hzuzn8hbq6q9q4s"
+        },
+        {
+          "type": "cites",
+          "to": "s-6eb92ddch7shuvu"
+        },
+        {
+          "type": "cites",
+          "to": "s-4npdup7mjkva69y"
+        },
+        {
+          "type": "cites",
+          "to": "s-suv42g8r3ra2h6b"
+        }
+      ],
+      "reason": "A `$ref` that names no RecordType leaves `sheriff types` unable to generate any file (§s-suv42g8r3ra2h6b). `sheriff validate` runs on every change, so it finds such a `$ref` even in a project whose stack lists no file of types or RuntimeChecks.",
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/24.1.29",
+      "kind": "TextRule",
+      "title": "What a RecordType variant must agree with",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "6c926b4a761dd93f91fdcf6d108cc7a20011bac2cd7e17014f54479020ff7b34",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "Where the project has chosen the RecordType extension (§s-hzuzn8hbq6q9q4s), `sheriff validate` checks each RecordType variant (§s-z3dnru6qqdf9m6j) against its RecordType (§s-7vm323mhry2enx3).\n\n`sheriff validate` treats as a RecordType variant each RecordType that names, in its `answersTo`, the values that it corresponds to. A RecordType variant's RecordType is the RecordType that has fields that select a variant and to which the RecordType variant has a `refines` link (§s-sn6au3vcr9uy5pm). The fields that select a variant of a RecordType are those that the RecordType names in its `chosenBy`. Where it has no `chosenBy`, they are those named in the `chosenBy` of the RecordType that has a `chosenBy` and that it reaches through the fewest `refines` links.\n\nThe fields that a RecordType declares are the properties of its `schema` (§s-6eb92ddch7shuvu). The names of fields are compared character for character. Where no section holds a RecordType, the part of the specification that its location names (§s-kag2m9tzdnduxdx) is treated as its nearest section.\n\n`sheriff validate` accepts a RecordType variant only where all of the following hold:\n- it has a `refines` link to exactly one RecordType that has fields that select a variant (§s-bmyzn6zuds6czqm);\n- it is declared in the same section of the base specification (§s-5x737t9nee4zgaa) as its RecordType (§s-vtpxwqe7ncmn5bz): the nearest section that holds the RecordType variant is the nearest section that holds its RecordType;\n- it adds at least one field (§s-z3dnru6qqdf9m6j, §s-47q37qk27yvt3pa);\n- the name of each field that it adds differs from the name of every field that its RecordType declares or takes through `refines` from another RecordType (§s-hrguxwcsdm57vxf);\n- the fields that its `answersTo` names are exactly the fields that select a variant of its RecordType (§s-swturmy7hmhfvt4);\n- each value that its `answersTo` names for a field is one of that field's values, as the SpecSheriff tools collect them (§s-5nf87c3e3jg9v7c, §s-27aycne77epeaq6);\n- its `answersTo` differs from the `answersTo` of every other RecordType variant of its RecordType (§s-5z8vjzmc3s983gk).\n\n`sheriff validate` refuses any other RecordType variant, naming it by its file, its sid and its location (§s-kag2m9tzdnduxdx). The refusal also says which of the conditions above the RecordType variant fails. Where the RecordType variant fails the last condition, the refusal also names each of the other RecordType variants of its RecordType that have the same `answersTo` as it does.\n\n`sheriff validate` also refuses a RecordType that has at least one RecordType variant and whose `schema` holds `additionalProperties` at its top level (§s-n94dfdsdzue2kur). The refusal names that RecordType by its file, its sid and its location.\n\nWhen `sheriff validate` validates the files against the schema of the specification, it refuses a RecordType variant whose `answersTo` assigns more than one value to a field (§s-xzcw3hv4hmxz7h7, §s-swturmy7hmhfvt4). In the same step, it also refuses a RecordType variant whose `schema` holds `additionalProperties` or `unevaluatedProperties` at its top level (§s-gc7uwxtkrnpa2t9).\n\nWhere a RecordType variant fails the first condition, the refusal names only that condition, since each of the other conditions compares the RecordType variant with its RecordType.\n\nWhere a RecordType has no `chosenBy`, the RecordTypes that have a `chosenBy` and that it reaches through the fewest `refines` links can name different fields in their `chosenBy`. Where they name different fields, `sheriff validate` refuses every RecordType variant that refines the RecordType that has no `chosenBy`, since each such RecordType variant fails the first condition. The refusal names each of those RecordTypes with a `chosenBy`.\n\n`sheriff validate` runs these checks regardless of whether the specification is approved or a draft (§s-bmyzn6zuds6czqm, §s-vtpxwqe7ncmn5bz, §s-47q37qk27yvt3pa, §s-hrguxwcsdm57vxf, §s-swturmy7hmhfvt4, §s-27aycne77epeaq6, §s-5z8vjzmc3s983gk, §s-gc7uwxtkrnpa2t9, §s-n94dfdsdzue2kur).",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-bmyzn6zuds6czqm"
+        },
+        {
+          "type": "implements",
+          "to": "s-vtpxwqe7ncmn5bz"
+        },
+        {
+          "type": "implements",
+          "to": "s-47q37qk27yvt3pa"
+        },
+        {
+          "type": "implements",
+          "to": "s-hrguxwcsdm57vxf"
+        },
+        {
+          "type": "implements",
+          "to": "s-swturmy7hmhfvt4"
+        },
+        {
+          "type": "implements",
+          "to": "s-27aycne77epeaq6"
+        },
+        {
+          "type": "implements",
+          "to": "s-5z8vjzmc3s983gk"
+        },
+        {
+          "type": "cites",
+          "to": "s-hzuzn8hbq6q9q4s"
+        },
+        {
+          "type": "cites",
+          "to": "s-z3dnru6qqdf9m6j"
+        },
+        {
+          "type": "cites",
+          "to": "s-sn6au3vcr9uy5pm"
+        },
+        {
+          "type": "cites",
+          "to": "s-6eb92ddch7shuvu"
+        },
+        {
+          "type": "cites",
+          "to": "s-kag2m9tzdnduxdx"
+        },
+        {
+          "type": "cites",
+          "to": "s-5nf87c3e3jg9v7c"
+        },
+        {
+          "type": "cites",
+          "to": "s-xzcw3hv4hmxz7h7"
+        },
+        {
+          "type": "cites",
+          "to": "s-e877bnfa559tvk9"
+        },
+        {
+          "type": "cites",
+          "to": "s-7vm323mhry2enx3"
+        },
+        {
+          "type": "cites",
+          "to": "s-5x737t9nee4zgaa"
+        },
+        {
+          "type": "implements",
+          "to": "s-gc7uwxtkrnpa2t9"
+        },
+        {
+          "type": "implements",
+          "to": "s-n94dfdsdzue2kur"
+        }
+      ],
+      "reason": "A data record holds the fields of its RecordType together with those of the RecordType variant that corresponds to the data record's values (§s-z3dnru6qqdf9m6j). Only where every RecordType variant agrees with its RecordType does each data record have one set of fields that the types and RuntimeChecks generated from the RecordType can describe (§s-e877bnfa559tvk9).",
+      "examples": [
+        "The RecordType `notification` names `channel` in its `chosenBy`, and the values of `channel` are `email` and `app`. It refines `message`, a fragment of a format that declares the field `text`. A RecordType variant in the same section as `notification` refines `notification`, names `email` as the value of `channel` in its `answersTo` and declares `address`, and `sheriff validate` accepts it. Another RecordType variant of `notification` names `sms` as the value of `channel` in its `answersTo` and declares `text`. `sheriff validate` refuses it, since `sms` is not a value of `channel` and `notification` takes `text` from `message`. The most likely mistake is to compare the names of a RecordType variant's fields only with those that `notification` declares in its own `schema`, which overlooks `text`."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/24.1.30",
+      "kind": "TextRule",
+      "title": "`\"type\": \"object\"` in a RecordType's `schema`",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "e388e89b1451d6a0cdb0de73a02a8b02014fca1214ee9f4378db5d56569810c6",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "Where the project has chosen the RecordType extension (§s-hzuzn8hbq6q9q4s), the schema of that extension requires the `schema` of each RecordType (§s-6eb92ddch7shuvu) other than a RecordType variant (§s-z3dnru6qqdf9m6j, §s-c2r9jndrjbtbsv6) to hold `\"type\": \"object\"` at its top level (§s-c7zj6mraw8w83py). So, when `sheriff validate` validates the files against the schema of the specification (§s-xzcw3hv4hmxz7h7), it refuses a RecordType whose `schema` lacks `\"type\": \"object\"` at its top level.",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-c7zj6mraw8w83py"
+        },
+        {
+          "type": "cites",
+          "to": "s-hzuzn8hbq6q9q4s"
+        },
+        {
+          "type": "cites",
+          "to": "s-6eb92ddch7shuvu"
+        },
+        {
+          "type": "cites",
+          "to": "s-z3dnru6qqdf9m6j"
+        },
+        {
+          "type": "cites",
+          "to": "s-c2r9jndrjbtbsv6"
+        },
+        {
+          "type": "cites",
+          "to": "s-xzcw3hv4hmxz7h7"
+        },
+        {
+          "type": "cites",
+          "to": "s-4npdup7mjkva69y"
+        }
+      ],
+      "reason": "A RecordType's `schema` is the RuntimeCheck of its data records (§s-4npdup7mjkva69y). Without `\"type\": \"object\"`, that RuntimeCheck would accept a value that is not an object, such as a string.",
+      "examples": [
+        "A hand-written RecordType `user` has a `schema` that holds `properties` for `name` and `email` and no `type`. `sheriff validate` refuses it. The most likely mistake is to accept it because each of its fields has a schema, so that its RuntimeCheck accepts the string `\"Ann\"` as a user."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/24.1.31",
+      "kind": "TextRule",
+      "title": "An identifier followed to its end",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "c20a627c8fcbb89ce4791efbd5e781b25463c40d2c2aa1f239b3398d9b086771",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "Where the project has chosen the RecordType extension (§s-hzuzn8hbq6q9q4s), `sheriff validate` accepts a field with `identifierOf` (§s-qpdnkejr5xzc6j3) only where both of the following hold:\n- its `identifierOf` holds the sid of a RecordType (§s-7vm323mhry2enx3, §s-4npdup7mjkva69y) that names, in its `identifiedBy`, one of its fields as the field that identifies its data records (§s-6eb92ddch7shuvu);\n- the chain of identifiers that starts at the field ends in a field without `identifierOf` (§s-cqys6wqrnfzu5ac).\n\n`sheriff validate` refuses any other field with `identifierOf`, naming the RecordType that holds it by its file, its sid and its location (§s-kag2m9tzdnduxdx). The refusal also names the field and each condition that the field fails. It names the field by the JSON Pointer to the field's schema within the RecordType's `schema`, such as `/properties/accounts/items`.\n\nThe chain of identifiers that starts at a field goes to the field that identifies the data records of the RecordType that the field's `identifierOf` names. Where that field has `identifierOf` too, the chain goes on in the same way. A chain has no end if it comes back to a field that is already in it.\n\nA RecordType's fields here are those that it declares in its `schema` (§s-6eb92ddch7shuvu) and those that it takes through `refines` (§s-sn6au3vcr9uy5pm) from another RecordType. `sheriff validate` runs this check wherever a RecordType's `schema` holds `identifierOf`, at any depth, such as in the schema of the members of a list.\n\n`sheriff validate` runs this check regardless of whether the specification is approved or a draft (§s-qpdnkejr5xzc6j3, §s-cqys6wqrnfzu5ac).",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-qpdnkejr5xzc6j3"
+        },
+        {
+          "type": "implements",
+          "to": "s-cqys6wqrnfzu5ac"
+        },
+        {
+          "type": "cites",
+          "to": "s-hzuzn8hbq6q9q4s"
+        },
+        {
+          "type": "cites",
+          "to": "s-7vm323mhry2enx3"
+        },
+        {
+          "type": "cites",
+          "to": "s-6eb92ddch7shuvu"
+        },
+        {
+          "type": "cites",
+          "to": "s-kag2m9tzdnduxdx"
+        },
+        {
+          "type": "cites",
+          "to": "s-sn6au3vcr9uy5pm"
+        },
+        {
+          "type": "cites",
+          "to": "s-e877bnfa559tvk9"
+        },
+        {
+          "type": "cites",
+          "to": "s-4npdup7mjkva69y"
+        }
+      ],
+      "reason": "A field with `identifierOf` takes its type from the field at the end of its chain of identifiers (§s-6eb92ddch7shuvu, §s-cqys6wqrnfzu5ac). The types and RuntimeChecks generated from the RecordType that holds the field (§s-e877bnfa559tvk9) can therefore give the field a type only where that chain has an end.",
+      "examples": [
+        "The RecordType `statement` has a field `accountId` whose `identifierOf` names the RecordType `account`. The `identifiedBy` of the RecordType `account` names its field `number`, of type `string`. The chain that starts at `accountId` ends at `number`, and `sheriff validate` accepts the field. The RecordTypes `left` and `right` are each identified by a field whose `identifierOf` names the other RecordType, so the chains that start at those fields never end. `sheriff validate` refuses both fields. The most likely mistake is to follow only the first step of each chain and so accept both fields."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/24.1.32",
+      "kind": "TextRule",
+      "title": "Where the values of a field with `enum` are collected from",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "a0c42419aa1762ebcf41d2780468998df60ccf9ac27088c53b1f505ad8154049",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "Where the project has chosen the RecordType extension (§s-hzuzn8hbq6q9q4s), the SpecSheriff tools collect the values of a field with `enum` (§s-xfu2gpzddjnmgks) from its source, which is exactly one of the following:\n- its own list, where the field's schema holds `enum`: the members of that `enum`, in the order in which the `enum` lists them;\n- the names of the parts of the base specification (§s-gqavjzcmubg5pvk, §s-5x737t9nee4zgaa), where the field's `enumSource.from` is `parts`;\n- the sids of the nodes of a project's own kind (§s-mt6auv3jz8m5gzh), where the field's `enumSource.from` is `kind`: the sid of each node of the base specification whose kind the field's `enumSource.kind` names, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6).\n\nWhere the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm), the parts of the base specification are the domains and the contracts section (§s-z6tq6a3btnvvwx7). The name of each such part is the name of its folder under `specs/` (§s-zefk589ykh37b8u), such as `contracts` or `requests`.\n\nOtherwise, the parts of the base specification are the contracts section and the sections whose location (§s-kag2m9tzdnduxdx) is `base/` followed by a single number. The contracts section is named `contracts`, after its folder. The name of each of the other parts is its title.\n\n`sheriff reindex` writes each value collected from the names of the parts or from the sids into the field's `enumSource.gathered` (§s-ju5vcanbjph7mgh, §s-ztseyetus7np6br), together with the sid of the node that the value comes from:\n- for a domain's name, the domain's header (§s-yggv9myedprnaa7);\n- for the name `contracts`, the first top-level node of the first file of `specs/contracts/` in the code-point order of the files' paths;\n- for the title of a section, that section;\n- for a sid, the node whose sid it is.\n\n`sheriff reindex` writes the values in the order of the nodes that they come from: their files in the code-point order of the files' paths, and the nodes of one file in the order in which the computation of locations goes through them (§s-ygg5kpcxgzq3m7w).\n\nThe SpecSheriff tools collect the values of a field with `enum` at any depth within a RecordType's `schema` (§s-6eb92ddch7shuvu), such as in the schema of the members of a list.",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-xfu2gpzddjnmgks"
+        },
+        {
+          "type": "implements",
+          "to": "s-gqavjzcmubg5pvk"
+        },
+        {
+          "type": "implements",
+          "to": "s-mt6auv3jz8m5gzh"
+        },
+        {
+          "type": "cites",
+          "to": "s-hzuzn8hbq6q9q4s"
+        },
+        {
+          "type": "cites",
+          "to": "s-5x737t9nee4zgaa"
+        },
+        {
+          "type": "cites",
+          "to": "s-5fewsp22mmdz7y6"
+        },
+        {
+          "type": "cites",
+          "to": "s-tdm3rwsppnuh6dm"
+        },
+        {
+          "type": "cites",
+          "to": "s-z6tq6a3btnvvwx7"
+        },
+        {
+          "type": "cites",
+          "to": "s-zefk589ykh37b8u"
+        },
+        {
+          "type": "cites",
+          "to": "s-yggv9myedprnaa7"
+        },
+        {
+          "type": "cites",
+          "to": "s-kag2m9tzdnduxdx"
+        },
+        {
+          "type": "cites",
+          "to": "s-ju5vcanbjph7mgh"
+        },
+        {
+          "type": "cites",
+          "to": "s-ztseyetus7np6br"
+        },
+        {
+          "type": "cites",
+          "to": "s-ygg5kpcxgzq3m7w"
+        },
+        {
+          "type": "cites",
+          "to": "s-6eb92ddch7shuvu"
+        },
+        {
+          "type": "cites",
+          "to": "s-agc6fb3vx46pc23"
+        },
+        {
+          "type": "cites",
+          "to": "s-c2r9jndrjbtbsv6"
+        },
+        {
+          "type": "cites",
+          "to": "s-a8fn72xa782wvbk"
+        }
+      ],
+      "reason": "A field's values are used by `sheriff reindex`, `sheriff validate`, the check of RecordType variants and `sheriff types` (§s-ztseyetus7np6br, §s-agc6fb3vx46pc23, §s-c2r9jndrjbtbsv6, §s-a8fn72xa782wvbk). Collected in a single way, they are the same for each of these uses and on every machine.",
+      "examples": [
+        "In a project that has chosen the Domains extension, the RecordType of an audit log entry has a field `part` whose `enumSource.from` is `parts`. The base specification is kept in `specs/contracts/`, `specs/requests/` and `specs/users/`. `sheriff reindex` writes `contracts`, `requests` and `users` into the field's `enumSource.gathered`. With `contracts` it writes the sid of the first top-level node of the first file of `specs/contracts/`. With each domain's name it writes the sid of that domain's header. The most likely mistake is to leave out `contracts`, which is a part of the base specification although it is not a domain.",
+        "In a project without the Domains extension, `specs/base/` holds the top-level sections titled “Requests” and “Users”, and `specs/contracts/` holds the section titled “Contracts”. The RecordType of an audit log entry has a field `part` whose `enumSource.from` is `parts`. The values of that field are “Requests”, “Users” and `contracts`, each with the sid of the node that it comes from. The most likely mistake is to use the title “Contracts” as a value in place of `contracts`."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/24.1.33",
+      "kind": "TextRule",
+      "title": "Fields with `enum` that `sheriff validate` accepts",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "d14f7c5c5311435484915a0d3349ee8af69392dc506d5db040b5044ca1109508",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "Where the project has chosen the RecordType extension (§s-hzuzn8hbq6q9q4s), `sheriff validate` accepts a field with `enum` (§s-xfu2gpzddjnmgks) only where both of the following hold:\n- its source gives it at least one value when the SpecSheriff tools collect its values (§s-5nf87c3e3jg9v7c, §s-buug8n5eh7tdnsv);\n- where its `enumSource.from` is `kind`, its `enumSource.kind` names one of the kinds of node that the project's extension of the schema adds in its field `kinds` (§s-xm8rz4uupb73gu5, §s-hcgmz4v5avbj3nt).\n\n`sheriff validate` refuses any other field with `enum`, naming the RecordType that holds it by its file, its sid and its location (§s-kag2m9tzdnduxdx). The refusal also names the field, each condition that the field fails and, where the field fails the condition on the kind, the kind. It names the field by the JSON Pointer to the field's schema within the RecordType's `schema`, such as `/properties/accounts/items`.\n\nWhen `sheriff validate` validates the files against the schema of the specification, it refuses a field whose own `enum` holds a value more than once (§s-xzcw3hv4hmxz7h7, §s-upj45kydz8727be). The schema of the RecordType extension requires each `enum` within a RecordType's `schema` (§s-6eb92ddch7shuvu) to hold each value only once.\n\n`sheriff validate` checks each field with `enum` at any depth within the `schema` of each RecordType in the files that the repository keeps. It runs these checks regardless of whether the specification is approved or a draft (§s-upj45kydz8727be, §s-buug8n5eh7tdnsv, §s-hcgmz4v5avbj3nt).",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-upj45kydz8727be"
+        },
+        {
+          "type": "implements",
+          "to": "s-buug8n5eh7tdnsv"
+        },
+        {
+          "type": "implements",
+          "to": "s-hcgmz4v5avbj3nt"
+        },
+        {
+          "type": "cites",
+          "to": "s-hzuzn8hbq6q9q4s"
+        },
+        {
+          "type": "cites",
+          "to": "s-xfu2gpzddjnmgks"
+        },
+        {
+          "type": "cites",
+          "to": "s-5nf87c3e3jg9v7c"
+        },
+        {
+          "type": "cites",
+          "to": "s-xm8rz4uupb73gu5"
+        },
+        {
+          "type": "cites",
+          "to": "s-kag2m9tzdnduxdx"
+        },
+        {
+          "type": "cites",
+          "to": "s-xzcw3hv4hmxz7h7"
+        },
+        {
+          "type": "cites",
+          "to": "s-6eb92ddch7shuvu"
+        },
+        {
+          "type": "cites",
+          "to": "s-e877bnfa559tvk9"
+        },
+        {
+          "type": "cites",
+          "to": "s-mt6auv3jz8m5gzh"
+        }
+      ],
+      "reason": "The types and RuntimeChecks of a field are generated from its values (§s-e877bnfa559tvk9). So, if `sheriff validate` accepted a field that has no values, or whose values break the rules about their source (§s-xfu2gpzddjnmgks, §s-mt6auv3jz8m5gzh), the types and RuntimeChecks generated from that field's values would inherit the field's defect.",
+      "examples": [
+        "The RecordType of a job log entry has a field `step` whose `enumSource.from` is `kind` and whose `enumSource.kind` is `TextRule`. `sheriff validate` refuses the field and names `TextRule`. Once `enumSource.kind` names `jobStep`, a kind that the project's extension of the schema adds, and the base specification holds a node of that kind, the field passes. The most likely mistake is to accept `TextRule` because the schema of the SpecSheriff guidelines defines it."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/24.1.34",
+      "kind": "TextRule",
+      "title": "The meta-schema of a RecordType's `schema`",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "978d4ee00dde2c7678de0b29c37ecf9a40bef06e9d48e240e56861937150ef06",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "Where the project has chosen the RecordType extension (§s-hzuzn8hbq6q9q4s), the schema of that extension validates the `schema` of each RecordType (§s-6eb92ddch7shuvu) against a meta-schema of SpecSheriff's own, to which it refers by a `$ref`. The SpecSheriff tools keep that meta-schema in the file `recordtype-meta.schema.json`, in the same folder as that schema (§s-zefk589ykh37b8u). The meta-schema's `$id` is `recordtype-meta.schema.json`.\n\nThe meta-schema's `$vocabulary` declares the vocabularies of JSON Schema 2020-12 and a vocabulary of SpecSheriff's own, `https://github.com/non4me/SpecSheriff/vocab/recordtype`, which holds the keywords `identifierOf` and `enumSource` (§s-4npdup7mjkva69y, §s-5nf87c3e3jg9v7c).\n\nThe meta-schema's `$vocabulary` marks SpecSheriff's vocabulary as optional by giving it the value `false`. So a JSON Schema tool that takes the meta-schema as the meta-schema of a RecordType's `schema`, but does not know that vocabulary, still processes that `schema`.\n\nAt any depth within a RecordType's `schema`, the meta-schema checks the value of each of these keywords as the schema of the RecordType extension defines it, and every other keyword as JSON Schema 2020-12 does.",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-6eb92ddch7shuvu"
+        },
+        {
+          "type": "cites",
+          "to": "s-hzuzn8hbq6q9q4s"
+        },
+        {
+          "type": "cites",
+          "to": "s-4npdup7mjkva69y"
+        },
+        {
+          "type": "cites",
+          "to": "s-5nf87c3e3jg9v7c"
+        },
+        {
+          "type": "cites",
+          "to": "s-zefk589ykh37b8u"
+        }
+      ],
+      "reason": "The JSON Schema project has announced that its next release will refuse a keyword that no declared vocabulary defines. Declared in a vocabulary of SpecSheriff's own, `identifierOf` and `enumSource` stay valid keywords of a RecordType's `schema` without the prefix `x-`.",
+      "examples": [
+        "A JSON Schema tool that has loaded the meta-schema reads the `schema` of a RecordType whose field `part` holds `enumSource`, and reports no unknown keyword. The most likely mistake is to leave the schema of the RecordType extension referring to the meta-schema of JSON Schema 2020-12, under which no declared vocabulary defines `enumSource`."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/43",
+      "kind": "TextRule",
+      "title": "Where the types and RuntimeChecks generated from the RecordTypes are written",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "4b48d94c5810c48780ec0185029a89fcea6fdcd44a01d4ab6175a0af661c00a9",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "Where the project has chosen the RecordType extension (§s-hzuzn8hbq6q9q4s), `sheriff types` (§s-a8fn72xa782wvbk) writes the types and the RuntimeChecks (§s-e877bnfa559tvk9) that it generates from the RecordTypes (§s-7vm323mhry2enx3) only into the files that the technical appendix (§s-tj38pvm38nepaf5) lists for them.\n\nThe list of those files is the `TextRule.list` (§s-eferktypcj7njt5) of a rule in the section of the technical appendix on the stack (§s-vj7ercem526zd6v), `specs/tech/stack.json` (§s-zefk589ykh37b8u). That rule is the one that has both a `TextRule.list` and an `implements` link to the rule on generating the types and the RuntimeChecks (§s-e877bnfa559tvk9). Each member of the list is the path of a file relative to the root of the repository.\n\n`sheriff types` reads the list in that rule's last approved wording (§s-a8fn72xa782wvbk). A rule that has never been approved lists no file. `sheriff types` reads the rule's `implements` links from the same place as the SpecSheriff tools read the `refines` links of a rule of the project's own guidelines (§s-t9j29hppag2nren): from the commit that added the rule's last approval or, until that commit is made, from the files of the specification.\n\nThe extension of a listed file's name determines what `sheriff types` writes into the file:\n- `.ts`: the types in TypeScript;\n- `.py`: the types in Python;\n- `.json`: the RuntimeChecks in JSON Schema 2020-12.\n\nThe check of generated copies (§s-dbk2vyeg8z5jxna) refuses a list that names a file whose name has any other extension, as it refuses everything else that keeps `sheriff types` from writing any file at all.",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-e877bnfa559tvk9"
+        },
+        {
+          "type": "cites",
+          "to": "s-hzuzn8hbq6q9q4s"
+        },
+        {
+          "type": "cites",
+          "to": "s-a8fn72xa782wvbk"
+        },
+        {
+          "type": "cites",
+          "to": "s-7vm323mhry2enx3"
+        },
+        {
+          "type": "cites",
+          "to": "s-eferktypcj7njt5"
+        },
+        {
+          "type": "cites",
+          "to": "s-vj7ercem526zd6v"
+        },
+        {
+          "type": "cites",
+          "to": "s-zefk589ykh37b8u"
+        },
+        {
+          "type": "cites",
+          "to": "s-t9j29hppag2nren"
+        },
+        {
+          "type": "cites",
+          "to": "s-dbk2vyeg8z5jxna"
+        },
+        {
+          "type": "cites",
+          "to": "s-tj38pvm38nepaf5"
+        },
+        {
+          "type": "cites",
+          "to": "s-mm2de262g3jkapu"
+        }
+      ],
+      "reason": "Where the generated code goes is a choice that concerns the whole system, so the technical appendix describes it in its section on the stack (§s-mm2de262g3jkapu).",
+      "examples": [
+        "The rule in the section on the stack lists `src/generated/records.ts` and `src/generated/records.schema.json`. `sheriff types` writes the types of the RecordTypes into the first file and their RuntimeChecks into the second. A team member adds `worker/records.py` to the list, so the rule becomes a draft. Until the new wording is approved, `sheriff types` writes nothing into `worker/records.py`. The most likely mistake is to take the list from the draft wording."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/44",
+      "kind": "TextRule",
+      "title": "The validator of the RuntimeChecks",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "6108af95c194045f16bd103574f249b77997ab6cdf7c2805b3604d2a77950108",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "The JSON Schema validator that the technical appendix (§s-tj38pvm38nepaf5) names for the RuntimeChecks (§s-e877bnfa559tvk9) refuses each value that does not match the `format` of its schema, for every format that the RuntimeChecks use.",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-e877bnfa559tvk9"
+        },
+        {
+          "type": "cites",
+          "to": "s-tj38pvm38nepaf5"
+        },
+        {
+          "type": "implements",
+          "to": "s-wxcmpbvy9bzkfj9"
+        }
+      ],
+      "reason": "A validator that treats `format` only as an annotation accepts, as a date, a string that is not a valid date.",
+      "examples": [
+        "The RecordType `user` has the field `birthDate` with the schema `{\"type\": \"string\", \"format\": \"date\"}`. The validator refuses a data record whose `birthDate` is `\"2026-02-30\"`. The most likely mistake is to keep the validator's default setting, under which `format` is only an annotation, and so this data record passes."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/45",
+      "kind": "TextRule",
+      "title": "What is generated from a RecordType",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "58e4943e938e6da90778379d14bc5fa1ddf3cd94cdae2a849121650299196f58",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "From the last approved wording of each RecordType (§s-7vm323mhry2enx3, §s-a8fn72xa782wvbk), `sheriff types` writes a type into each file of types and a definition into each file of RuntimeChecks (§s-pvzms7d8kxb8dk2). It takes the RecordTypes in the code-point order of their files' paths and, within a file, in the order in which the computation of locations visits them (§s-ygg5kpcxgzq3m7w).\n\nThe name of a RecordType's type and of its definition is the RecordType's title, with the first letter of each word changed to uppercase and the spaces removed.\n\nEach type has the SpecTag `@spec <sid>` (§s-5z5gnu7pahr82xp) with the sid of its RecordType (§s-ktfstpv8rurznrp), in the comment directly above it (§s-33fw3ga4ctd94dq): `/** @spec <sid> */` in TypeScript and `# @spec <sid>` in Python. Each definition has that SpecTag as the first line of its `$comment`, before any text of the `$comment` of the RecordType's `schema`. Each definition has the sid of its RecordType as its `$anchor`, by which a `$ref` in another definition points to it (§s-4npdup7mjkva69y).\n\nA file of RuntimeChecks holds one JSON Schema document, whose `$schema` is `https://json-schema.org/draft/2020-12/schema` and whose `$defs` holds each definition under its name.\n\nThe fields of a type and of a definition are, first, the fields of each RecordType that the type's RecordType reaches through `refines` links (§s-sn6au3vcr9uy5pm). Its own fields, which its `schema` declares (§s-6eb92ddch7shuvu), follow them. The SpecSheriff tools follow the `refines` links of a RecordType in the order in which it lists them. For each link, they first take the RecordTypes that the linked RecordType reaches in this way, and then the linked RecordType itself. They take each RecordType only the first time that they reach it.\n\nEach field keeps its name and the place where it first appears. Where several of these RecordTypes declare a field with the same name, the field's schema in a definition is an `allOf` that holds their schemas in the order in which they are taken. In a type, the field has the type that the last of these schemas gives (§s-4npdup7mjkva69y). A field is guaranteed (§s-adhmw4gw6y82f44) where the `required` of the `schema` of any of these RecordTypes lists it. In a type, a guaranteed field is required, and any other field is optional.\n\nA definition is built from the RecordType's own `schema`. In the definition, `properties` holds these fields and `required` lists the guaranteed ones. Each field's schema in it is changed only as the node on the type given by a field's schema says (§s-4npdup7mjkva69y). Where a RecordType has RecordType variants (§s-z3dnru6qqdf9m6j), the node on such a RecordType (§s-nk8td3ez58gahc4) says what `sheriff types` generates for it and for each of its variants in place of, or in addition to, what this node says.\n\nIn TypeScript, a type is written `export type <name> = {...}`, with `?` after the name of each optional field.\n\nIn Python:\n- a type is written `<name> = TypedDict(\"<name>\", {...})`;\n- each name that a type uses from `typing` is imported from `typing`;\n- a reference to another type is written as a string;\n- an optional field is marked `NotRequired`.\n\n`sheriff types` cannot generate the name of a type or of a definition in any of these cases (§s-dbk2vyeg8z5jxna):\n- the name is not an identifier in the language of its file;\n- the file already uses the name, including the names that the file imports and those that its language reserves;\n- a `$ref` names a sid that no RecordType has, so the type that the `$ref` refers to has no name.",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-e877bnfa559tvk9"
+        },
+        {
+          "type": "implements",
+          "to": "s-ktfstpv8rurznrp"
+        },
+        {
+          "type": "cites",
+          "to": "s-7vm323mhry2enx3"
+        },
+        {
+          "type": "cites",
+          "to": "s-a8fn72xa782wvbk"
+        },
+        {
+          "type": "cites",
+          "to": "s-pvzms7d8kxb8dk2"
+        },
+        {
+          "type": "cites",
+          "to": "s-ygg5kpcxgzq3m7w"
+        },
+        {
+          "type": "cites",
+          "to": "s-5z5gnu7pahr82xp"
+        },
+        {
+          "type": "cites",
+          "to": "s-33fw3ga4ctd94dq"
+        },
+        {
+          "type": "cites",
+          "to": "s-4npdup7mjkva69y"
+        },
+        {
+          "type": "cites",
+          "to": "s-sn6au3vcr9uy5pm"
+        },
+        {
+          "type": "cites",
+          "to": "s-6eb92ddch7shuvu"
+        },
+        {
+          "type": "cites",
+          "to": "s-adhmw4gw6y82f44"
+        },
+        {
+          "type": "cites",
+          "to": "s-nk8td3ez58gahc4"
+        },
+        {
+          "type": "cites",
+          "to": "s-dbk2vyeg8z5jxna"
+        },
+        {
+          "type": "cites",
+          "to": "s-z3dnru6qqdf9m6j"
+        }
+      ],
+      "reason": "Generated in one fixed way, the types and the definitions come out the same on every run and on every machine. The check of generated copies relies on that (§s-dbk2vyeg8z5jxna). Named after its RecordType and bound to it by a SpecTag that `sheriff types` writes, each type leads its reader back to the RecordType that it comes from.",
+      "examples": [
+        "A fragment of a format named `address` declares the fields `city` and `street`. The RecordType `user` refines `address` and declares `name` and `street`, with a narrower schema for `street`. The type `User` holds `city`, then `street` with the type that `user` gives it, and then `name`. The definition `User` checks `street` against the schemas of both RecordTypes. The most likely mistake is to write `street` twice in the type, once for each RecordType, which TypeScript refuses to compile."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/46",
+      "kind": "TextRule",
+      "title": "A RecordType that its variants refine",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "2a736ca4effb478ea4122d6b6960232c2122cdbe1e7d50f3fd47ae025b8d7ebf",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "For a RecordType (§s-7vm323mhry2enx3) that has RecordType variants (§s-z3dnru6qqdf9m6j), `sheriff types` writes a definition and a type that also describe the fields of each variant. In every other respect, it writes them as it writes those of any RecordType (§s-suv42g8r3ra2h6b).\n\nThe variants of such a RecordType are the RecordType variants whose RecordType it is, as the check of RecordType variants determines (§s-c2r9jndrjbtbsv6). `sheriff types` takes each variant in its last approved wording (§s-a8fn72xa782wvbk), in the order in which it takes the RecordTypes. It leaves out a variant that has never been approved. Where it leaves out every variant of a RecordType, it writes the RecordType's definition and type as it writes those of any RecordType.\n\nIn a file of RuntimeChecks (§s-e877bnfa559tvk9), the RecordType's definition also holds an `if` and `then` pair for each of its variants, at the end of its `allOf`:\n- `if` is `{\"properties\": {<field>: {\"const\": <value>}, …}, \"required\": [<field>, …]}`, with each field and value that the variant's `answersTo` (§s-c2r9jndrjbtbsv6) names;\n- `then` is `{\"$ref\": \"#<sid>\"}`, with the sid of the variant, so that it points to the variant's definition.\n\nWhere the RecordType's `schema` holds no `allOf`, the definition holds an `allOf` with only these pairs.\n\nA variant's definition is written as the definition of any RecordType, except that it holds only the fields that the variant adds to its RecordType. These are the fields that the variant declares and the fields of each RecordType that it reaches through `refines` links (§s-sn6au3vcr9uy5pm), other than its RecordType and the RecordTypes that its RecordType reaches.\n\nIn a file of types, the RecordType's type is the union of the following members, each a type of its own:\n- for each variant, the variant's type;\n- where a combination of values of the fields that select a variant has no variant, a type for the combinations that have no variant; its name is the name of the RecordType's type followed by `Other`.\n\nThe type of a variant is written as the type of any RecordType (§s-suv42g8r3ra2h6b), except that each field that selects a variant is required in it and takes only the value that the variant's `answersTo` (§s-c2r9jndrjbtbsv6) names.\n\nThe type for the combinations that have no variant is written right after the union. It holds the RecordType's fields. Where one field selects a variant, that field takes only the values to which no variant corresponds. Where several fields select a variant, each of them takes all its values.\n\nThe union is written `export type <name> = <member> | …` in TypeScript and `<name> = Union[\"<member>\", …]` in Python. The union has the SpecTag (§s-5z5gnu7pahr82xp) of the RecordType. Each member has the SpecTag of the RecordType that it comes from: a variant's type has the SpecTag of the variant, and the type for the combinations that have no variant has the SpecTag of the RecordType. A variant's definition has the SpecTag of the variant as the first line of its `$comment`, as the definition of any RecordType does (§s-suv42g8r3ra2h6b).\n\nThe values of a field that selects a variant are those that the SpecSheriff tools collect for it (§s-5nf87c3e3jg9v7c).",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-e877bnfa559tvk9"
+        },
+        {
+          "type": "cites",
+          "to": "s-z3dnru6qqdf9m6j"
+        },
+        {
+          "type": "cites",
+          "to": "s-suv42g8r3ra2h6b"
+        },
+        {
+          "type": "cites",
+          "to": "s-c2r9jndrjbtbsv6"
+        },
+        {
+          "type": "cites",
+          "to": "s-sn6au3vcr9uy5pm"
+        },
+        {
+          "type": "cites",
+          "to": "s-5nf87c3e3jg9v7c"
+        },
+        {
+          "type": "cites",
+          "to": "s-a8fn72xa782wvbk"
+        },
+        {
+          "type": "cites",
+          "to": "s-5z5gnu7pahr82xp"
+        },
+        {
+          "type": "cites",
+          "to": "s-7vm323mhry2enx3"
+        }
+      ],
+      "reason": "A data record holds the fields of its RecordType together with those of the RecordType variant that its values select (§s-z3dnru6qqdf9m6j). The types and RuntimeChecks generated from the RecordType describe such a data record with the construct that each language provides for fields that depend on the value of another field.",
+      "examples": [
+        "The RecordType `notification` names `channel` in its `chosenBy`, and the values of `channel` are `email`, `sms` and `app`. Its variants, titled “notification by email” and “notification by SMS”, correspond to `email` and `sms`; the first declares the guaranteed field `address`, and the second the guaranteed field `phone`. Its definition holds an `if` and `then` pair for each of them, and its type `Notification` is the union of `NotificationByEmail`, `NotificationBySMS` and `NotificationOther`, in which `channel` takes only `app`. The most likely mistake is to let `channel` take every value in `NotificationOther`, so a data record whose `channel` is `email` and that has no `address` is accepted by the type."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
+    },
+    {
+      "location": "_guidelines/tools/47",
+      "kind": "TextRule",
+      "title": "The type that the schema of a field gives",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "befe58a690f5ab56357e464dd6ce29387977e62c2e308061b07d324c45a8a05c",
+        "by": "vladimir.troyanenko@gmail.com"
+      },
+      "text": "Within a RecordType's `schema` (§s-7vm323mhry2enx3, §s-6eb92ddch7shuvu), the schema of each field gives, in TypeScript and in Python, the type that the table below names. The last column of the table names the neutral type that an earlier release of the SpecSheriff tools wrote in place of each schema (§s-gb8s9657a65hqmv).\n\n| Field's schema | TypeScript | Python | Neutral type that an earlier release wrote |\n|---|---|---|---|\n| `{\"$ref\": \"#<sid>\"}` | the name of the type of the RecordType that has that sid | that name, as a string | record |\n| `{\"identifierOf\": \"<sid>\"}` | what the field at the end of the field's chain of identifiers gives (§s-3anv9qcmx8pwp2w) | what that field gives | identifier of |\n| `{\"const\": <its value>}` | the literal of its value | `Literal[<its value>]` | — |\n| `{\"enum\": [<its values>]}` | the union of its values as literals | `Literal[<its values>]` | one of, with a list of its own |\n| `{\"enumSource\": <its source>}` | the union of the values gathered beside it (§s-ju5vcanbjph7mgh) as literals | `Literal[<the values gathered beside it>]` | one of, with values from elsewhere |\n| `{\"oneOf\": [<its members' schemas>]}` or `{\"anyOf\": [<its members' schemas>]}` | the union of the types that its members give | `Union[<the types that its members give>]` | — |\n| `{\"allOf\": [<its members' schemas>]}` | the intersection of the types that its members give | a `TypedDict` of its own, which holds the fields of every member | — |\n| `{\"type\": [<its types>]}` | the union of the types that the schema would give if each of its types in turn replaced the list | `Union[<those types>]` | — |\n| `{\"type\": \"null\"}` | `null` | `None` | — |\n| `{\"type\": \"string\"}` | `string` | `str` | text |\n| `{\"type\": \"string\", \"format\": \"email\"}` | `string` | `str` | email address |\n| `{\"type\": \"string\", \"format\": \"date-time\"}` | `string` | `str` | instant |\n| `{\"type\": \"string\", \"format\": \"date\"}` | `string` | `str` | date |\n| `{\"type\": \"string\", \"format\": \"duration\"}` | `string` | `str` | duration |\n| `{\"type\": \"integer\"}`, with or without bounds | `number` | `int` | whole number |\n| `{\"type\": \"number\"}`, with or without bounds | `number` | `float` | number |\n| `{\"type\": \"boolean\"}` | `boolean` | `bool` | yes/no |\n| `{\"type\": \"array\", \"items\": <its members' schema>}`, with or without bounds on how many members it holds | `<its members' type>[]` | `list[<its members' type>]` | list of |\n| `{\"properties\": {<its fields>}}` | an object type written inline, its fields given as the fields of a RecordType are given (§s-suv42g8r3ra2h6b) | a `TypedDict` of its own | — |\n| `{\"type\": \"object\", \"additionalProperties\": <its values' schema>}` | `Record<string, <its values' type>>` | `dict[str, <its values' type>]` | map of |\n| `{}` | `unknown` | `Any` | any value |\n\nA field's schema falls under the first row of the table whose keywords it holds with the values that the row gives. In a row, a value in angle brackets stands for any value of the kind that it names. Any other keyword of a field's schema, such as `description`, `format` or a bound, leaves the type as the row gives it. A schema that falls under no other row falls under the last, `{}`. The same table gives the type of the members of a list, of the values of a map and of the members of `oneOf`, `anyOf` and `allOf` from their schemas.\n\nA field with `identifierOf` that fails the check of an identifier followed to its end (§s-3anv9qcmx8pwp2w) gives the same type as `{}`.\n\nIn Python, `Literal` can hold only a string, a whole number, `true`, `false` or `null`, so in Python a `const` with any other value, or an `enum` that holds any other value, gives the same type as `{}`. In `Literal`, `true`, `false` and `null` are written `True`, `False` and `None`.\n\nAn `allOf` gives a `TypedDict` of its own in Python only where each of its members gives a `TypedDict` in Python, and otherwise gives the same type as `{}`. That `TypedDict` holds the fields of the members, in the order of the members. A field that several members declare has the type that the last of them gives, as a field that a RecordType takes through `refines` does (§s-suv42g8r3ra2h6b). A field of that `TypedDict` is required where the `required` of at least one member of the `allOf` lists it.\n\nIn Python, each object written inline and each `allOf` that gives a `TypedDict` is written as a `TypedDict` of its own. Such a `TypedDict` is written only if a type uses it. It is written once, after every type that `sheriff types` writes for the RecordType whose `schema` holds it. It has the SpecTag (§s-5z5gnu7pahr82xp) of that RecordType. Its name begins with the name of that RecordType's type. One part follows for each step from that `schema` down to it, each with its first letter changed to uppercase:\n- for a field, the field's name;\n- for the members of a list, `Item`;\n- for the values of a map, `Value`;\n- for a member of `oneOf`, `anyOf` or `allOf`, its position in the list of members, counted from one.\n\nFor example, the object written inline as the field `address` of the RecordType `user` gives the `TypedDict` `UserAddress`. Such a name, too, cannot be generated in the cases that the node on what is generated from a RecordType lists (§s-suv42g8r3ra2h6b).\n\nA RecordType's `schema` names another RecordType only in the following forms:\n- a `$ref` whose value is `#` followed by the other RecordType's sid, which points to the `$anchor` of that RecordType's definition (§s-suv42g8r3ra2h6b);\n- an `identifierOf` whose value is the other RecordType's sid.\n\n`sheriff types` takes each value gathered beside a field (§s-ju5vcanbjph7mgh) once, in the type and in the RuntimeCheck (§s-e877bnfa559tvk9) in the same way, at the place where the value first appears in the field's `enumSource.gathered` (§s-5nf87c3e3jg9v7c).\n\nIn a file of RuntimeChecks, `sheriff types` writes each field's schema as the RecordType's `schema` holds it, with the following changes at any depth:\n- `enumSource` is replaced by `enum`, which holds the values gathered beside the field;\n- `identifierOf` is replaced, at the same position, by every keyword of the schema of the field at the end of the chain of identifiers, other than that schema's `description`;\n- where the field fails the check of an identifier followed to its end (§s-3anv9qcmx8pwp2w), `identifierOf` is removed.",
+      "refs": [
+        {
+          "type": "implements",
+          "to": "s-e877bnfa559tvk9"
+        },
+        {
+          "type": "cites",
+          "to": "s-6eb92ddch7shuvu"
+        },
+        {
+          "type": "cites",
+          "to": "s-gb8s9657a65hqmv"
+        },
+        {
+          "type": "cites",
+          "to": "s-3anv9qcmx8pwp2w"
+        },
+        {
+          "type": "cites",
+          "to": "s-suv42g8r3ra2h6b"
+        },
+        {
+          "type": "cites",
+          "to": "s-ju5vcanbjph7mgh"
+        },
+        {
+          "type": "cites",
+          "to": "s-5nf87c3e3jg9v7c"
+        },
+        {
+          "type": "cites",
+          "to": "s-7vm323mhry2enx3"
+        },
+        {
+          "type": "cites",
+          "to": "s-5z5gnu7pahr82xp"
+        }
+      ],
+      "reason": "JSON Schema is a standard with a validator in every language. Therefore, a field's schema serves as its RuntimeCheck, which checks in the same way in every language what a type in TypeScript or Python cannot express, such as a bound or a format. Each language's own type for a value is the one that its code reads without a conversion. An identifier has the type of the field that identifies the data records of the RecordType that it names. Therefore, a value that moves from that field to a field that refers to it keeps its type and passes the same RuntimeCheck.",
+      "examples": [
+        "The `schema` of the RecordType `statement` holds `\"accountId\": {\"identifierOf\": \"s-…\", \"description\": \"The account.\"}`, where `s-…` is the sid of the RecordType `account`. The field that identifies `account` is `number`, whose schema is `{\"type\": \"string\", \"maxLength\": 34}`. In TypeScript, `accountId` has the type `string`, and in the RuntimeChecks its schema is `{\"type\": \"string\", \"maxLength\": 34, \"description\": \"The account.\"}`. The most likely mistake is to leave `identifierOf` in the RuntimeCheck: a JSON Schema validator does not recognise that keyword, so it does not check that `accountId` is a string."
+      ],
+      "archived": {
+        "date": "2026-12-11",
+        "reason": "This rule described how the SpecSheriff tools carry out the RecordType extension, which the owner removed from the SpecSheriff guidelines on 2026-12-10."
+      }
     }
   ]
 }

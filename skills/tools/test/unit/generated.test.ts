@@ -133,7 +133,7 @@ function everything(): string {
       node("our levels", { refs: [{ type: "refines", to: LEVELS_RULE }], list: { of: "the levels", members: ["core"] } }),
     ] })),
     "specs/contracts/c.json": file("contracts", "c", node("shared", { kind: "section", text: "Shared.", children: [
-      node("Invoice", { kind: "RecordType", text: "A bill sent to a customer.", schema: { type: "object", properties: { total: { type: "integer", description: "The sum owed." } }, required: ["total"], unevaluatedProperties: false } }),
+      node("Invoice", { kind: "term", text: "A bill sent to a customer." }),
       node("customer", { kind: "term", text: "Whoever is billed.", refs: [{ type: "term-relation", to: sid("Invoice"), ratio: "1:0..*" }] }),
     ] })),
     "specs/alpha/00-alpha.json": file("alpha", "00-alpha", node("alpha", { kind: "header", owners: [OWNER], level: "core", sections: [] })),
@@ -223,7 +223,7 @@ test("@spec s-jk8v3srrved7ram sheriff guide prints the nodes of each extension t
   const out = guide(spec, settingsOf(root));
   const top = (name: string) => spec.files.find((f) => f.path === `specs/_guidelines/extensions/${name}.json`)!.data.nodes[0]!;
   assert.ok(out.includes(`\`${top("views").sid}\` ·`), "the chosen extension's nodes are printed");
-  for (const name of ["domains", "recordtype"]) {
+  for (const name of ["domains"]) {
     assert.ok(!out.includes(`\`${top(name).sid}\` ·`), `${name}: its nodes are not printed`);
     assert.ok(out.includes(`- \`${name}\`: ${top(name).text}\n`), `${name}: its name and purpose are printed`);
   }
@@ -341,7 +341,7 @@ test("@spec s-rpv4fkdqqguptqd draws each node's title in a frame, dotted for a d
 test("@spec s-rpv4fkdqqguptqd the map holds the guidelines, the appendix of the tools, the base specification with the contracts first and then the domains row by row, and the technical appendix", () => {
   const root = project();
   const spec = loadSpecification(root);
-  const page = outline(spec, approvedWordings(root, spec), new Set(["domains", "recordtype", "views"]));
+  const page = outline(spec, approvedWordings(root, spec), new Set(["domains", "views"]));
   const at = (text: string) => {
     const i = page.indexOf(text);
     assert.ok(i >= 0, text);
@@ -360,7 +360,7 @@ test("@spec s-rpv4fkdqqguptqd the map holds the nodes in the cells of a TableRul
   writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
   reindex(root);
   const spec = loadSpecification(root);
-  const page = outline(spec, approvedWordings(root, spec), new Set(["domains", "recordtype", "views"]));
+  const page = outline(spec, approvedWordings(root, spec), new Set(["domains", "views"]));
   const cell = spec.nodes.get(sid("first check"))!.node.location;
   assert.ok(page.includes(`<span class="draft">${cell}</span>`), page);
   assert.ok(page.indexOf(`>${cell}<`) > page.indexOf(">checks table<"), page);

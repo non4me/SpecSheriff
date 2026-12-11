@@ -58,7 +58,7 @@ test("@spec s-a8fn72xa782wvbk takes a node's last approved wording from the late
   assert.deepEqual(found.named, []);
 });
 
-test("@spec s-a8fn72xa782wvbk reports a node whose last approved wording is found neither in the files nor on the branch, and takes the latest wording that the node's approval held in a commit of the current branch", () => {
+test("@spec s-a8fn72xa782wvbk reports a node whose last approved wording is found neither in the files nor on the branch, and takes the latest wording that the node's approval covered in a commit of the current branch", () => {
   const root = listed();
   approve(root, [sid("our list")], { me: OWNER });
   commit(root, "approved");

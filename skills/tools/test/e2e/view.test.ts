@@ -51,7 +51,7 @@ function end(root: string): void {
 }
 
 test("@spec s-282zba8mtxvxnm5 sheriff view refuses to run where the project has chosen neither the Views nor the Domains extension, naming both extensions and sheriff settings", async () => {
-  const run = sheriff(project(["recordtype"]), "view", "--port", String(await port()));
+  const run = sheriff(project([]), "view", "--port", String(await port()));
   assert.equal(run.status, 1);
   assert.match(run.stderr, /Views/);
   assert.match(run.stderr, /Domains/);

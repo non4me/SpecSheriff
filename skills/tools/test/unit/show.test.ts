@@ -8,11 +8,12 @@ import { REPO } from "../repo.ts";
 
 const spec = loadSpecification(REPO);
 
-/** A section holding a RecordType, a term linked to it and a rule with a list and metadata. */
+/** A section holding a node of a project's own kind, a term linked to it and a rule with a list and metadata. */
 function fixture() {
   const root = repo({
+    "specs/_schema/project.schema.json": { kinds: { bill: { needsCode: true, schema: { properties: { fields: { type: "array" } } } } } },
     "specs/contracts/c.json": file("contracts", "c", node("billing", { kind: "section", text: "Billing.", children: [
-      node("Bill", { kind: "RecordType", text: "A bill.", fields: [{ name: "total", type: { is: "whole number" }, required: true, text: "The sum owed." }], unknown: "refused" }),
+      node("Bill", { kind: "bill", text: "A bill.", fields: [{ name: "total", type: { is: "whole number" }, required: true, text: "The sum owed." }] }),
       node("payer", { kind: "term", text: "Whoever pays.", refs: [{ type: "term-relation", to: sid("Bill"), ratio: "1:0..*" }] }),
       node("billed rule", { reason: "Because.", list: { of: "the currencies", members: ["EUR"] }, meta: { todos: [{ date: "2026-11-02", by: "owner@example.org", text: "Add USD." }] } }),
     ] })),
@@ -112,21 +113,6 @@ test("@spec s-k4nqjr96ux7a5m7 writes the columns and groups of a TableRule as a 
   assert.ok(!show(spec, sid("checks table")).includes(`## ${at("first check")}`), "sheriff show leaves the nodes in the cells out");
 });
 
-test("@spec s-k4nqjr96ux7a5m7 writes the values gathered beside a field nested anywhere in a RecordType's schema under the field's JSON Pointer", () => {
-  const root = repo({
-    "specs/contracts/c.json": file("contracts", "c", node("kinds", { kind: "section", text: "Kinds.", children: [
-      node("event", { kind: "RecordType", text: "An event.", schema: { type: "object", properties: { lines: { type: "array", items: { type: "object", properties: { part: { enumSource: { from: "parts" } } } } } } } }),
-    ] })),
-    "specs/bank/00-bank.json": file("bank", "00-bank", node("header", { kind: "header", level: "core", sections: [] })),
-    "specs/bank/e.json": file("bank", "e", node("events", { kind: "section", text: "Events.", children: [node("paid")] })),
-  });
-  reindex(root);
-  const spec = loadSpecification(root);
-  const out = show(spec, sid("event"));
-  assert.ok(out.includes("**/properties/lines/items/properties/part:**\n\n- bank — "), out);
-  assert.ok(!out.includes('"gathered"'), out);
-});
-
 test("@spec s-2dhbqy43tcm6qj2 shows a node alone, without the nodes under it", () => {
   const spec = fixture();
   const out = show(spec, sid("billing"));
@@ -168,21 +154,17 @@ test("@spec s-k4nqjr96ux7a5m7 writes a list whose members are objects as a table
   assert.ok(out.includes("| edge |  |  |"), out);
 });
 
-test("@spec s-k4nqjr96ux7a5m7 writes the values gathered beside a field after the schema's JSON, headed by the field's JSON Pointer, each with the sid, location and title of the node it comes from", () => {
+test("@spec s-k4nqjr96ux7a5m7 writes each value that is not text as JSON under its key, whatever the kind of the node that holds it", () => {
+  const schema = { type: "object", properties: { part: { enumSource: { from: "parts", gathered: [{ value: "bank", sid: sid("event") }] } } } };
   const root = repo({
+    "specs/_schema/project.schema.json": { kinds: { RecordType: { needsCode: true, schema: { properties: { schema: { type: "object" } } } } } },
     "specs/contracts/c.json": file("contracts", "c", node("kinds", { kind: "section", text: "Kinds.", children: [
-      node("event", { kind: "RecordType", text: "An event.", schema: { type: "object", properties: { part: { enumSource: { from: "parts" } } } } }),
+      node("event", { kind: "RecordType", text: "An event.", schema }),
     ] })),
-    "specs/bank/00-bank.json": file("bank", "00-bank", node("header", { kind: "header", level: "core", sections: [] })),
-    "specs/bank/e.json": file("bank", "e", node("events", { kind: "section", text: "Events.", children: [node("paid")] })),
   });
   reindex(root);
-  const spec = loadSpecification(root);
-  const out = show(spec, sid("event"));
-  assert.ok(!out.includes('"gathered"'), out);
-  assert.ok(out.includes('"enumSource": {\n'), out);
-  const at = (name: string) => spec.nodes.get(sid(name))!.node.location;
-  assert.ok(out.includes(`**/properties/part:**\n\n- bank — ${sid("header")} ${at("header")} header\n- contracts — ${sid("kinds")} ${at("kinds")} kinds`), out);
+  const out = show(loadSpecification(root), sid("event"));
+  assert.ok(out.includes(`**schema:**\n\n\`\`\`json\n${JSON.stringify(schema, null, 2)}\n\`\`\``), out);
 });
 
 test("@spec s-f5rz6b7dhxejjts lists every item of the todos, the newest first, those of one day in the order the specification reads, each with its date, author, text and node, the archive left out", () => {

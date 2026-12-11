@@ -84,8 +84,20 @@ test("@spec s-f5brvuuu6xmkj6t includes a node's kind in its fingerprint, except 
   const rule = node("kinds");
   assert.equal(fingerprint(rule), fingerprint({ ...rule, kind: "rule" }));
   assert.notEqual(fingerprint({ ...rule, kind: "TableRule" }), fingerprint(rule));
-  const record = node("a record", { kind: "RecordType" });
-  assert.equal(fingerprint(record), fingerprint({ ...record, kind: "recordType" }));
+  const header = node("a header", { kind: "header", level: "core" });
+  assert.equal(fingerprint(header), fingerprint({ ...header, kind: "domain" }));
+});
+
+test("@spec s-f5brvuuu6xmkj6t hashes every other property of a node as the node holds it, including a project's own kind named RecordType and a key named gathered", () => {
+  const record = (kind: string, gathered: object[]) => node("a record", { kind, schema: { properties: { part: { enumSource: { from: "kind", kind: "TextRule", gathered } } } } });
+  const one = [{ value: "a", sid: sid("a record") }];
+  assert.notEqual(fingerprint(record("RecordType", one)), fingerprint(record("recordType", one)));
+  assert.notEqual(fingerprint(record("RecordType", [...one, { value: "b", sid: sid("a record") }])), fingerprint(record("RecordType", one)));
+  const renamed = record("RecordType", one);
+  (renamed.schema as any).properties.part.enumSource.kind = "rule";
+  assert.notEqual(fingerprint(renamed), fingerprint(record("RecordType", one)));
+  const typed = (type: object) => node("an event", { kind: "RecordType", fields: [{ name: "kind", type }] });
+  assert.notEqual(fingerprint(typed({ is: "one of", from: "domains" })), fingerprint(typed({ is: "one of", from: "domains", values: [] })));
 });
 
 test("@spec s-f5brvuuu6xmkj6t leaves each cell holding a node out of a TableRule's fingerprint, and gives a node in a cell its column, its group and the text cells of its row", () => {
@@ -117,7 +129,7 @@ test("@spec s-agc6fb3vx46pc23 builds a section's status from the nodes in the ce
   assert.equal(builtStatuses(loadSpecification(root)).get(sid("with a table")), "draft");
 });
 
-test("@spec s-qzyacnqwvaeaps4 reads the citations of a node everywhere except in its links, the nodes under it and the values gathered beside a field, including text quoted as code", () => {
+test("@spec s-qzyacnqwvaeaps4 reads the citations of a node everywhere except in its links and the nodes under it, including text quoted as code and a property named gathered", () => {
   const [b, c, d, e, f, g] = ["b", "c", "d", "e", "f", "g"].map((x) => sid(`cited ${x}`));
   const n = node("n", {
     text: `See §${b} and \`§${c}\`, and \`§<sid>\` and \`§s-…\` as notation.\n\n\`\`\`\nopen --> §${f}\n\`\`\``,
@@ -125,7 +137,7 @@ test("@spec s-qzyacnqwvaeaps4 reads the citations of a node everywhere except in
     gathered: [{ value: `§${g}`, sid: g }],
     children: [node("c", { text: `§${e}` })],
   });
-  assert.deepEqual(citations(n), { sids: [b, c, f, d], locations: [BY_NUMBER] });
+  assert.deepEqual(citations(n), { sids: [b, c, f, d, g], locations: [BY_NUMBER] });
 });
 
 test("@spec s-bpdqd9v72wg7vsz builds the incoming links of the SpecSheriff guidelines as they stand", () => {
@@ -250,25 +262,6 @@ test("@spec s-ygg5kpcxgzq3m7w numbers the nodes of a project's own kind among th
   assert.equal(ids.get(sid("close")), loc("bank", "1.3"));
 });
 
-test("@spec s-f5brvuuu6xmkj6t leaves out of the fingerprint only the values gathered in a field's enumSource, keeps a property named gathered, and hashes the kind of node that enumSource names under that kind's earlier name", () => {
-  const record = (gathered: object, kind = "TextRule") => node("a record", { kind: "RecordType", schema: { type: "object", properties: {
-    gathered: { type: "string", ...gathered },
-    part: { enumSource: { from: "kind", kind, gathered: [{ value: "a", sid: sid("a record") }] } },
-  } } });
-  assert.notEqual(fingerprint(record({ minLength: 1 })), fingerprint(record({})));
-  const other = record({});
-  ((other.schema as any).properties.part.enumSource.gathered as unknown[]).push({ value: "b", sid: sid("a record") });
-  assert.equal(fingerprint(other), fingerprint(record({})));
-  assert.equal(fingerprint(record({}, "TextRule")), fingerprint(record({}, "rule")));
-  assert.notEqual(fingerprint(record({}, "TextRule")), fingerprint(record({}, "section")));
-});
-
-test("@spec s-f5brvuuu6xmkj6t leaves the values gathered beside a field out of the fingerprint", () => {
-  const field = (gathered?: object[]) => ({ name: "kind", type: { is: "one of", from: "domains" }, required: true, text: "", ...(gathered ? { gathered } : {}) });
-  const record = (gathered?: object[]) => node("event", { kind: "RecordType", unknown: "refused", fields: [field(gathered)] });
-  assert.equal(fingerprint(record([{ value: "paid", sid: sid("bank events") }])), fingerprint(record()));
-});
-
 test("@spec s-f5rz6b7dhxejjts sheriff json prints every node as its file holds it, with its part of the specification, its file, the node above it and the owners that the nearest section or header above it names", () => {
   const root = repo({
     "specs/_guidelines/project.json": file("_guidelines", "project", node("project", { kind: "section", owners: [OWNER], text: "Ours." })),
@@ -282,13 +275,6 @@ test("@spec s-f5rz6b7dhxejjts sheriff json prints every node as its file holds i
   assert.equal(open.reason, "Why.");
   assert.deepEqual([open.part, open.file, open.parent, open.owners], ["contracts", "specs/contracts/c.json", sid("accounts"), [OWNER]]);
   assert.equal(open.children, undefined);
-});
-
-test("@spec s-f5brvuuu6xmkj6t fingerprints a field taking the values the domains add as earlier releases wrote it, so an approval given before the reindex rewrote it stands", () => {
-  const field = (type: object) => ({ name: "kind", type, required: true, text: "" });
-  const record = (type: object) => node("event", { kind: "RecordType", unknown: "refused", fields: [field({ is: "list of", of: type })] });
-  assert.equal(fingerprint(record({ is: "one of", from: "domains" })), fingerprint(record({ is: "one of", values: [] })));
-  assert.notEqual(fingerprint(record({ is: "one of", from: "domainNames" })), fingerprint(record({ is: "one of", values: [] })));
 });
 
 test("@spec s-t9j29hppag2nren lists, for one hook, the project's own tools that rewrite files, from the approved rules that refine the rule on the order of tools and checks, in the order of their lists", () => {

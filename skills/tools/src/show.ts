@@ -1,5 +1,4 @@
 import { cellNodes, type SpecNode, type Specification, type TableColumn, type TableGroup } from "./spec-files.ts";
-import { schemasWithin, sourcedFields } from "./values.ts";
 
 type Ref = SpecNode["refs"][number];
 
@@ -31,29 +30,6 @@ function listTable(value: unknown): string | null {
   const rows = members.map((m) => (isObject(m) ? columns.map((c) => cell(m[c])) : [cell(m), ...columns.slice(1).map(() => "")]));
   const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
   return [`**list:**`, "", "```json", JSON.stringify(rest, null, 2), "```", "", line(columns), `|${columns.map(() => "---").join("|")}|`, ...rows.map(line)].join("\n");
-}
-
-/**
- * A RecordType's `schema` as JSON, with the values gathered beside each field left out of it (s-k4nqjr96ux7a5m7). Each
- * field's gathered values follow as a list headed by the JSON Pointer to the field's schema. Each value is written with
- * the sid, location and title of the node it comes from. A value that comes from a node in a cell, which has no title, is
- * written with that node's sid and location.
- */
-function schemaWithGathered(spec: Specification, node: SpecNode): string {
-  const bare = structuredClone(node.schema);
-  for (const { schema } of schemasWithin(bare)) {
-    const source = schema.enumSource as Record<string, unknown> | undefined;
-    if (source && typeof source === "object") delete source.gathered;
-  }
-  const out = [`**schema:**\n\n\`\`\`json\n${JSON.stringify(bare, null, 2)}\n\`\`\``];
-  const line = (g: { value: string; sid: string }) => {
-    const at = spec.nodes.get(g.sid)?.node;
-    return `- ${g.value} — ${g.sid}${at ? ` ${at.location}${at.title ? ` ${at.title}` : ""}` : ""}`;
-  };
-  for (const { pointer, source } of sourcedFields(node)) {
-    if (source.gathered?.length) out.push(`**${pointer}:**\n\n${source.gathered.map(line).join("\n")}`);
-  }
-  return out.join("\n\n");
 }
 
 /** The text of a cell, with each line break written as `<br>` (s-k4nqjr96ux7a5m7). */
@@ -103,7 +79,6 @@ export function nodeMarkdown(spec: Specification, n: SpecNode, depth: number, { 
     if (n.kind === "TableRule" && key === "columns") continue;
     if (n.kind === "TableRule" && key === "groups") parts.push(tableMarkdown(n));
     else if (key === "list" && listTable(value)) parts.push(listTable(value)!);
-    else if (key === "schema" && n.kind === "RecordType") parts.push(schemaWithGathered(spec, n));
     else parts.push(typeof value === "string" ? `**${key}:** ${value}` : `**${key}:**\n\n\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\``);
   }
   const refs = incoming ? n.refs : n.refs.filter((r) => r.to);

@@ -34,7 +34,7 @@ export async function freePorts(from: number, count: number): Promise<number> {
 }
 
 /** The entries by which the owner has chosen every extension of the guidelines (s-d3nkw9b6mn98vuw). */
-export const ALL_EXTENSIONS = ["domains", "recordtype", "views"].map((name) => ({ name, chosen: true, by: OWNER }));
+export const ALL_EXTENSIONS = ["domains", "views"].map((name) => ({ name, chosen: true, by: OWNER }));
 const sids = new Map<string, string>();
 
 /** A sid made from a name, the same each time, so a fixture can link its nodes by name. */

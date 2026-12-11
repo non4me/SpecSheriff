@@ -61,7 +61,7 @@ export function partOf(path: string): { part: string; file: string; specSheriffG
 /** A part whose files are numbered one by one under locations of their own, rather than straight through. */
 const numberedByFile = (part: string) => part === "_guidelines" || part === "tech";
 /** The kinds of the SpecSheriff guidelines; any other is a kind a project's extension declares (s-vsh384ybt4w25a2). */
-export const BASE_KINDS = new Set(["header", "section", "TextRule", "term", "RecordType"]);
+export const BASE_KINDS = new Set(["header", "section", "TextRule", "term"]);
 export const isProjectKind = (kind: string) => !BASE_KINDS.has(kind);
 /** Every kind but a term, located by its name, and a domain's header, by its domain's, is numbered as a rule is. */
 const numbered = { has: (kind: string) => kind !== "term" && kind !== "header" };
@@ -107,7 +107,7 @@ export function locations(spec: Specification): Map<string, string> {
   return ids;
 }
 
-const NOT_CITING = new Set(["refs", "children", "sections", "gathered"]);
+const NOT_CITING = new Set(["refs", "children", "sections"]);
 const SID_CITED = /§(s-[2-9a-hjkmnp-z]{15})(?![0-9a-z])/g;
 const LOCATION_CITED = /§(?!s-[2-9a-hjkmnp-z]{15}(?![0-9a-z]))([^\s,;)]+)/g;
 
@@ -362,8 +362,8 @@ export function domainDiagram(spec: Specification, levels: string[]): DomainDiag
 }
 
 /** What a node holds beside its wording: its place, status, links, metadata, owners, and what the reindex builds. */
-/** The name earlier releases wrote for each kind they wrote otherwise, which a fingerprint keeps (s-v4qus7raqnwzneb). */
-const EARLIER_KINDS: Record<string, string> = { TextRule: "rule", RecordType: "recordType", header: "domain" };
+/** The name under which earlier releases wrote a kind that is now written under a different name, and which a fingerprint still uses (s-f5brvuuu6xmkj6t). */
+const EARLIER_KINDS: Record<string, string> = { header: "domain" };
 
 /** The keys of a node that are not part of its wording. A node's wording is what an approval covers (s-5ah25f6gy99panq). */
 export const NOT_WORDING = new Set(["location", "sid", "status", "approval", "refs", "meta", "children", "owner", "owners", "sections", "archived"]);
@@ -397,9 +397,9 @@ function sorted(value: unknown): unknown {
 /**
  * The SHA-256 hash of a single canonical string of the node's wording (s-f5brvuuu6xmkj6t). The wording is every property except
  * the node's location, status, links, metadata and the nodes under it. The kind is part of it, except for a TextRule. For a
- * node in a cell, its place in the table is part of it too. A key or a kind that earlier releases wrote under another
- * name is hashed under the earlier name, for example the reason under `rationale`. So renaming a key or a kind changes no fingerprint
- * and no approval.
+ * node in a cell, its place in the table is part of it too. The reason, a list's declaration and the kind `header`, which
+ * earlier releases wrote under other names, are hashed under their earlier names, for example the reason under `rationale`.
+ * So renaming them changes no fingerprint, and every approval stays valid.
  */
 export function fingerprint(node: SpecNode, cell?: CellPlace): string {
   const kept = Object.entries(node).filter(([k, v]) => !NOT_WORDING.has(k) && !(k === "kind" && (v === "TextRule" || v === "rule")));
@@ -411,27 +411,6 @@ export function fingerprint(node: SpecNode, cell?: CellPlace): string {
     return [k, v];
   }));
   if (cell) wording.cell = cell;
-  return createHash("sha256").update(JSON.stringify(sorted(asEarlier(JSON.parse(JSON.stringify(wording)))))).digest("hex");
+  return createHash("sha256").update(JSON.stringify(sorted(wording))).digest("hex");
 }
 
-/**
- * A node's wording as earlier releases wrote it, used to compute the node's fingerprint (s-f5brvuuu6xmkj6t). The values gathered for a
- * field, in its `enumSource` or, as earlier releases wrote them, in a member of `fields`, are left out, since
- * `sheriff reindex` builds them. The kind of node that a field's values come from is named as earlier releases named it. A
- * field that takes the values that the domains add is kept as earlier releases wrote it, with an empty list of values of its own
- * (s-v4qus7raqnwzneb). In this function, `under` is the key that holds `value`, and `field` marks a member of `fields`.
- */
-function asEarlier(value: unknown, under?: string): unknown {
-  if (Array.isArray(value)) return value.map((v) => asEarlier(v, under === "fields" ? "field" : undefined));
-  if (!value || typeof value !== "object") return value;
-  let o = value as Record<string, unknown>;
-  const { from, ...rest } = o;
-  if (from === "kindSids" && typeof rest.kind === "string" && EARLIER_KINDS[rest.kind]) o = { ...rest, from, kind: EARLIER_KINDS[rest.kind] };
-  else if (rest.is === "one of" && from === "domains" && !("values" in rest)) o = { ...rest, values: [] };
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(o)) {
-    if (k === "gathered" && (under === "enumSource" || under === "field")) continue;
-    out[k] = k === "kind" && under === "enumSource" && typeof v === "string" ? (EARLIER_KINDS[v] ?? v) : asEarlier(v, k);
-  }
-  return out;
-}

@@ -4,8 +4,7 @@ import { dirname, join } from "node:path";
 import { approve } from "../src/approvals.ts";
 import { reindex } from "../src/reindex.ts";
 import { APPROVAL_RULE } from "../src/model.ts";
-import { DATA_STRUCTURES, writeTypes } from "../src/types.ts";
-import { BASE, file, node, OWN, OWNER, repo, sid, taking } from "./fixture.ts";
+import { BASE, file, node, OWN, OWNER, repo, sid } from "./fixture.ts";
 
 export const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
 
@@ -56,31 +55,6 @@ export function codeProject(): string {
   reindex(root);
   approve(root, [sid("open"), sid("states")], { me: OWNER });
   reindex(root);
-  git(root, "init", "-q");
-  git(root, "config", "user.email", OWNER);
-  git(root, "config", "user.name", "Owner");
-  git(root, "add", "-A");
-  git(root, "commit", "-qm", "first");
-  return root;
-}
-
-/**
- * A project taking the SpecSheriff guidelines whose stack lists where the types go, its types written
- * and committed; by default the code's globs do not reach them.
- */
-export function typedProject(title = "customer", code = ["src/app/**"]): string {
-  const root = taking({
-    "sheriff.config.json": { code, tests: ["test/**"] },
-    "specs/contracts/c.json": file("contracts", "c", node("ledger", { kind: "section", text: "Ledger.", children: [
-      node("customer", { kind: "RecordType", title, schema: { type: "object", properties: { number: { type: "string" } }, required: ["number"], unevaluatedProperties: false }, meta: { code: [{ file: "schemas/checks.json" }, { file: "src/types.ts" }] } }),
-    ] })),
-    "specs/tech/stack.json": file("tech", "stack", node("stack", { kind: "section", text: "The stack.", children: [
-      node("generated types", { refs: [{ type: "implements", to: DATA_STRUCTURES }], list: { of: "the files of the generated types and runtime checks", members: ["src/types.ts", "schemas/checks.json"] } }),
-    ] })),
-  });
-  approve(root, [sid("customer"), sid("generated types")], { me: OWNER });
-  reindex(root);
-  writeTypes(root);
   git(root, "init", "-q");
   git(root, "config", "user.email", OWNER);
   git(root, "config", "user.name", "Owner");

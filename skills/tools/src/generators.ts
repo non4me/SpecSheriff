@@ -24,15 +24,17 @@ export interface ProjectFile {
  * `waiting` names the draft rules. A generator is refused where its rule does not list it, where it exits with a non-zero status,
  * where it prints anything other than a JSON array of objects holding `path`, `content` and `sids`, where a path lies outside
  * the system's code, and where the `sids` of a file name a node outside the model that it is handed. `said` holds each line
- * that a generator writes to its standard error, preceded by the generator's name.
+ * that a generator writes to its standard error, preceded by the generator's name. `named` lists each node whose last approved
+ * wording is found neither in the files nor on the current branch (s-a8fn72xa782wvbk).
  */
-export function runGenerators(root: string, spec: Specification, config: Config, drafts = false): { files: ProjectFile[]; refusals: Finding[]; waiting: string[]; said: string[] } {
+export function runGenerators(root: string, spec: Specification, config: Config, drafts = false): { files: ProjectFile[]; refusals: Finding[]; waiting: string[]; said: string[]; named: string[] } {
   const files: ProjectFile[] = [];
   const said: string[] = [];
   const refusals: Finding[] = [];
   const waiting = new Set<string>();
-  if (!config.generators.length) return { files, refusals, waiting: [], said };
-  const model = modelOf(spec, modelFlags(root, config, spec), approvedWordings(root, spec));
+  if (!config.generators.length) return { files, refusals, waiting: [], said, named: [] };
+  const wordings = approvedWordings(root, spec);
+  const model = modelOf(spec, modelFlags(root, config, spec), wordings);
   const handed = new Set(model.nodes.map((n) => n.sid));
   const input = JSON.stringify(model);
   for (const g of config.generators) {
@@ -84,7 +86,7 @@ export function runGenerators(root: string, spec: Specification, config: Config,
       files.push({ path, text: f.content, sids, generator: g.name, rule: g.rule, draft });
     }
   }
-  return { files, refusals, waiting: [...waiting], said };
+  return { files, refusals, waiting: [...waiting], said, named: [...new Set(wordings.named)] };
 }
 
 /**

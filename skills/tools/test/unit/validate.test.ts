@@ -33,8 +33,6 @@ function good(): string {
     "specs/bank/a.json": file("bank", "a", node("accounts", { kind: "section", text: "Accounts.", children: [
       node("open", { text: "An account is opened (§" + sid("close") + ").", refs: [{ type: "cites", to: sid("close") }] }),
       node("close"),
-      node("account record", { kind: "RecordType", title: "account", schema: { type: "object", properties: { kind: { enum: ["plain", "savings"] } }, required: ["kind"] }, chosenBy: ["kind"] }),
-      node("savings record", { kind: "RecordType", title: "savings account", schema: { properties: { rate: { type: "number" } }, required: ["rate"] }, answersTo: { kind: "savings" }, refs: [{ type: "refines", to: sid("account record") }] }),
     ] })),
     "specs/contracts/c.json": file("contracts", "c", node("shared", { kind: "section", text: "Shared.", children: [
       node("user", { kind: "term", title: "user", refs: [{ type: "term-relation", to: sid("session"), ratio: "1:0..*" }] }),
@@ -146,20 +144,24 @@ test(`@spec s-stxmhq3hgfndvn6 checks the locations of the nodes in the files tha
   expectOne(root, new RegExp(`${sid("checked in a cell")} .*location ${nine} .* computed .*${loc("contracts", "1")}\\.1\\.1`));
 });
 
-test(`@spec s-vke5hakwf3uyrjs refuses two term nodes naming the same term, and two RecordTypes sharing a name`, () => {
+test(`@spec s-vke5hakwf3uyrjs refuses two term nodes naming the same term`, () => {
   const root = good();
   edit(root, "specs/contracts/c.json", (d) => (nodeIn(d, "session").title = "user"));
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "savings record").title = "account"));
   expectOne(root, /term "user" .*more than one/);
-  expectOne(root, /RecordType "account" .*more than one/);
 });
 
-test(`@spec s-vke5hakwf3uyrjs refuses two term nodes, or two RecordTypes, whose names differ only in the case of their letters`, () => {
+test(`@spec s-vke5hakwf3uyrjs refuses two term nodes whose terms differ only in the case of their letters`, () => {
   const root = good();
   edit(root, "specs/contracts/c.json", (d) => (nodeIn(d, "session").title = "User"));
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "savings record").title = "ACCOUNT"));
   expectOne(root, /term "user" .*more than one/);
-  expectOne(root, /RecordType "account" .*more than one/);
+});
+
+test(`@spec s-vke5hakwf3uyrjs refuses a title that more than one node holds only where those nodes are term nodes, and not where they are nodes of a project's own kind, even one named RecordType`, () => {
+  const root = good();
+  writeFileSync(join(root, "specs", "_schema", "project.schema.json"), JSON.stringify({ kinds: { RecordType: { needsCode: false, schema: {} } } }));
+  edit(root, "specs/bank/a.json", (d) => d.nodes[0].children.push(node("account", { kind: "RecordType", title: "account" }), node("other account", { kind: "RecordType", title: "Account" })));
+  reindex(root);
+  assert.ok(!messages(root).some((m) => /more than one/.test(m)), messages(root).join("\n"));
 });
 
 test(`@spec s-yauyedny2yzvs4c refuses a term node outside the contracts section, naming its file and location, and accepts one in a domain's folder where the project has chosen the Domains extension`, () => {
@@ -600,13 +602,13 @@ test(`@spec s-p3n666zfjdrrw6a refuses a consumes link that does not go from a he
   assert.match(found[0]!, /names no node/);
 });
 
-test(`@spec s-qvgzubkrafadqgf passes an exempts link from a node of the project's own guidelines that cites a rule, a TableRule, a RecordType or a section, and refuses every other exempts link`, () => {
+test(`@spec s-qvgzubkrafadqgf passes an exempts link from a node of the project's own guidelines that cites a rule, a TableRule or a section, and refuses every other exempts link`, () => {
   const root = good();
   edit(root, "specs/contracts/c.json", (d) => d.nodes[0].children.push(table("shared checks", [["checked in a cell", "refused"]])));
   const cites = (...names: string[]) => names.map((n) => `§${sid(n)}`).join(", ");
   edit(root, "specs/_guidelines/project.json", (d) => d.nodes[0].children.push(node("by people", {
-    text: `Carried out by people: ${cites("accounts", "node runtime", "shared checks", "account record")}.`,
-    refs: ["accounts", "node runtime", "shared checks", "account record"].map((n) => ({ type: "exempts", to: sid(n) })),
+    text: `Carried out by people: ${cites("accounts", "node runtime", "shared checks")}.`,
+    refs: ["accounts", "node runtime", "shared checks"].map((n) => ({ type: "exempts", to: sid(n) })),
   })));
   reindex(root);
   assert.ok(!messages(root).some((m) => /exempts/.test(m)), messages(root).join("\n"));
@@ -644,9 +646,8 @@ test(`@spec s-gvafe6bnstwab8b refuses each file of the technical appendix, at an
 test(`@spec s-gvafe6bnstwab8b leaves the names of the files of the technical appendix unchecked where the project has not chosen the Domains extension`, () => {
   const root = good();
   edit(root, "sheriff.config.json", (d) => delete d.extensions);
-  // Without the Domains extension, the schema holds no domain's header, and without the RecordType extension no RecordType.
+  // Without the Domains extension, the schema has no kind for a domain's header.
   rmSync(join(root, "specs/bank/00-bank.json"));
-  edit(root, "specs/bank/a.json", (d) => (d.nodes[0].children = d.nodes[0].children.filter((n: any) => n.kind !== "RecordType")));
   writeFileSync(join(root, "specs/tech/ledger.json"), JSON.stringify(file("tech", "ledger", node("ledger tech", { kind: "section", text: "Ledger, built.", children: [node("posting", { refs: [{ type: "implements", to: sid("open") }] })] })), null, 2) + "\n");
   reindex(root);
   assert.ok(!messages(root).some((m) => /named after no domain/.test(m)), messages(root).join("\n"));
@@ -700,197 +701,6 @@ test(`@spec s-vuujweu57sxsa58 refuses domains using one another in a cycle`, () 
   reindex(root);
   expectOne(root, /specs\/: the domains use one another in a cycle: bank → loans → bank/);
 });
-
-
-/** Adds the given nodes to the first section of the file of the domain `bank`. */
-const addToBank = (root: string, ...nodes: object[]) => edit(root, "specs/bank/a.json", (d) => d.nodes[0].children.push(...nodes));
-/** A RecordType with the given schema. */
-const recordType = (name: string, title: string, schema: object, more: Record<string, unknown> = {}) => node(name, { kind: "RecordType", title, schema, ...more });
-
-test(`@spec s-c2r9jndrjbtbsv6 refuses a RecordType variant that has no refines link to a RecordType that has fields that select a variant, naming only that condition`, () => {
-  const root = good();
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "savings record").refs = []));
-  const found = messages(root).filter((m) => m.includes(sid("savings record")));
-  assert.equal(found.length, 1, found.join("\n"));
-  assert.match(found[0]!, /a refines link to exactly one RecordType that has fields that select a variant/);
-  assert.doesNotMatch(found[0]!, /adds|answersTo|section/);
-});
-
-test(`@spec s-c2r9jndrjbtbsv6 refuses a RecordType variant declared in a section other than its RecordType's`, () => {
-  const root = good();
-  let savings: any;
-  edit(root, "specs/bank/a.json", (d) => {
-    savings = nodeIn(d, "savings record");
-    d.nodes[0].children = d.nodes[0].children.filter((n: any) => n !== savings);
-    d.nodes.push(node("savings", { kind: "section", text: "Savings.", children: [savings] }));
-  });
-  reindex(root);
-  expectOne(root, new RegExp(`${sid("savings record")}.*declared in the same section as its RecordType`));
-});
-
-test(`@spec s-c2r9jndrjbtbsv6 refuses a RecordType variant that adds no field, and one that adds a field that has the same name as a field of its RecordType`, () => {
-  const root = good();
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "savings record").schema = { properties: {} }));
-  expectOne(root, new RegExp(`${sid("savings record")}.*adds at least one field`));
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "savings record").schema = { properties: { kind: { type: "string" }, rate: { type: "number" } } }));
-  expectOne(root, new RegExp(`${sid("savings record")}.*adds a field that its RecordType already has: kind`));
-});
-
-test(`@spec s-c2r9jndrjbtbsv6 refuses a RecordType variant whose answersTo names fields other than those that select a variant, or names a value that is not one of the field's values`, () => {
-  const root = good();
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "savings record").answersTo = { rate: "high" }));
-  expectOne(root, new RegExp(`${sid("savings record")}.*answersTo names rate, while the fields that select a variant are kind`));
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "savings record").answersTo = { kind: "gold" }));
-  expectOne(root, new RegExp(`${sid("savings record")}.*"gold" is not one of the values of kind`));
-});
-
-test(`@spec s-c2r9jndrjbtbsv6 refuses two RecordType variants of one RecordType that answer to the same values, each naming the other`, () => {
-  const root = good();
-  addToBank(root, recordType("bonus record", "bonus account", { properties: { bonus: { type: "number" } } }, { answersTo: { kind: "savings" }, refs: [{ type: "refines", to: sid("account record") }] }));
-  reindex(root);
-  expectOne(root, new RegExp(`${sid("savings record")}.*answers to the same values as ${sid("bonus record")}`));
-  expectOne(root, new RegExp(`${sid("bonus record")}.*answers to the same values as ${sid("savings record")}`));
-});
-
-test(`@spec s-c2r9jndrjbtbsv6 refuses a RecordType that has RecordType variants and holds additionalProperties at the top level of its schema`, () => {
-  const root = good();
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "account record").schema.additionalProperties = false));
-  expectOne(root, new RegExp(`${sid("account record")}.*has RecordType variants and holds additionalProperties`));
-});
-
-test(`@spec s-c2r9jndrjbtbsv6 passes a RecordType variant that also refines a fragment of a format, and takes the fields that select a variant through refines links`, () => {
-  const root = good();
-  edit(root, "specs/contracts/c.json", (d) => d.nodes[0].children.push(
-    recordType("kinded", "kinded", { type: "object", properties: { kind: { enum: ["plain", "savings"] } }, required: ["kind"] }),
-    recordType("dated", "dated", { type: "object", properties: { since: { type: "string", format: "date" } } }),
-  ));
-  edit(root, "specs/bank/a.json", (d) => {
-    const account = nodeIn(d, "account record");
-    account.schema = { type: "object", properties: { owner: { type: "string" } } };
-    account.refs = [{ type: "refines", to: sid("kinded") }];
-    nodeIn(d, "savings record").refs.push({ type: "refines", to: sid("dated") });
-  });
-  reindex(root);
-  assert.deepEqual(messages(root), []);
-});
-
-test(`@spec s-c2r9jndrjbtbsv6 refuses each RecordType variant of a RecordType without a chosenBy where the RecordTypes with a chosenBy that it reaches through the fewest refines links name fields that differ from one another, naming those RecordTypes`, () => {
-  const root = good();
-  edit(root, "specs/contracts/c.json", (d) => d.nodes[0].children.push(
-    recordType("by colour", "by colour", { type: "object", properties: { colour: { enum: ["red"] } } }, { chosenBy: ["colour"] }),
-    recordType("by size", "by size", { type: "object", properties: { size: { enum: ["big"] } } }, { chosenBy: ["size"] }),
-  ));
-  addToBank(root,
-    recordType("parcel", "parcel", { type: "object", properties: { weight: { type: "number" } } }, { refs: [{ type: "refines", to: sid("by colour") }, { type: "refines", to: sid("by size") }] }),
-    recordType("red parcel", "red parcel", { properties: { paint: { type: "string" } } }, { answersTo: { colour: "red" }, refs: [{ type: "refines", to: sid("parcel") }] }),
-  );
-  reindex(root);
-  expectOne(root, new RegExp(`${sid("red parcel")}.*${sid("by colour")}.*${sid("by size")}`));
-});
-
-test(`@spec s-3anv9qcmx8pwp2w refuses a field with identifierOf, at any depth, whose RecordType names no field that identifies its data records, naming the field by its JSON Pointer`, () => {
-  const root = good();
-  addToBank(root, recordType("statement record", "statement", { type: "object", properties: { accounts: { type: "array", items: { identifierOf: sid("account record") } } } }));
-  reindex(root);
-  expectOne(root, new RegExp(`${sid("statement record")}.*/properties/accounts/items.*names no field that identifies its data records`));
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "account record").identifiedBy = "number"));
-  expectOne(root, new RegExp(`${sid("statement record")}.*/properties/accounts/items.*names no field that identifies its data records`));
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "account record").schema.properties.number = { type: "string" }));
-  assert.deepEqual(messages(root), []);
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "statement record").schema.properties.accounts.items.identifierOf = sid("close")));
-  expectOne(root, new RegExp(`${sid("statement record")}.*/properties/accounts/items.*names no field that identifies its data records`));
-});
-
-test(`@spec s-3anv9qcmx8pwp2w refuses a field whose chain of identifiers has no end, and takes an identifying field through a refines link`, () => {
-  const root = good();
-  addToBank(root,
-    recordType("left record", "left", { type: "object", properties: { right: { identifierOf: sid("right record") } } }, { identifiedBy: "right" }),
-    recordType("right record", "right", { type: "object", properties: { left: { identifierOf: sid("left record") } } }, { identifiedBy: "left" }),
-  );
-  reindex(root);
-  expectOne(root, new RegExp(`${sid("left record")}.*/properties/right.*the chain of identifiers that starts at it does not end in a field without identifierOf`));
-  const inherited = good();
-  edit(inherited, "specs/contracts/c.json", (d) => d.nodes[0].children.push(recordType("numbered", "numbered", { type: "object", properties: { number: { type: "string" } } })));
-  addToBank(inherited,
-    recordType("ledger", "ledger", { type: "object", properties: { owner: { type: "string" } } }, { identifiedBy: "number", refs: [{ type: "refines", to: sid("numbered") }] }),
-    recordType("entry", "entry", { type: "object", properties: { ledger: { identifierOf: sid("ledger") } } }),
-  );
-  reindex(inherited);
-  assert.deepEqual(messages(inherited), []);
-});
-
-test(`@spec s-dk3zfkbhc3v6xbp refuses a field with enum, at any depth, whose source gives it no value, or whose enumSource names a kind that the project's extension of the schema does not add`, () => {
-  const root = good();
-  addToBank(root, recordType("flag record", "flag", { type: "object", properties: { colours: { type: "array", items: { enum: [] } } } }));
-  reindex(root);
-  expectOne(root, new RegExp(`${sid("flag record")}.*/properties/colours/items.*its source gives it no value`));
-  const kinds = good();
-  addToBank(kinds, recordType("about record", "about", { type: "object", properties: { about: { enumSource: { from: "kind", kind: "TextRule" } } } }));
-  reindex(kinds);
-  expectOne(kinds, new RegExp(`${sid("about record")}.*/properties/about.*names the kind TextRule, which the project's extension of the schema does not add`));
-  writeFileSync(join(kinds, "specs/_schema/project.schema.json"), JSON.stringify({ kinds: { job: { needsCode: false, schema: {} } } }));
-  edit(kinds, "specs/bank/a.json", (d) => (nodeIn(d, "about record").schema.properties.about.enumSource.kind = "job"));
-  reindex(kinds);
-  expectOne(kinds, new RegExp(`${sid("about record")}.*/properties/about.*its source gives it no value`));
-  addToBank(kinds, node("close books", { kind: "job" }));
-  reindex(kinds);
-  assert.deepEqual(messages(kinds), []);
-});
-
-test(`@spec s-agc6fb3vx46pc23 refuses values gathered beside a field that are not what its source produces`, () => {
-  const root = good();
-  addToBank(root, recordType("audit record", "audit", { type: "object", properties: { part: { enumSource: { from: "parts" } } } }));
-  reindex(root);
-  assert.deepEqual(messages(root), []);
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "audit record").schema.properties.part.enumSource.gathered = [{ value: "loans", sid: sid("bank") }]));
-  expectOne(root, new RegExp(`${sid("audit record")}.*values gathered beside /properties/part`));
-});
-
-test(`@spec s-yhe32vrbygjyd66 refuses a $ref within a RecordType's schema, at any depth, whose value is not # followed by the sid of a RecordType, quoting it`, () => {
-  const root = good();
-  addToBank(root, recordType("statement record", "statement", { type: "object", properties: { owner: { $ref: `#${sid("account record")}` }, lines: { type: "array", items: { $ref: "#/$defs/line" } } } }));
-  reindex(root);
-  const found = messages(root).filter((m) => m.includes(sid("statement record")));
-  assert.equal(found.length, 1, found.join("\n"));
-  assert.match(found[0]!, /"#\/\$defs\/line"/);
-  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "statement record").schema.properties.lines.items.$ref = `#${sid("close")}`));
-  expectOne(root, new RegExp(`${sid("statement record")}.*"#${sid("close")}"`));
-});
-
-test(`@spec s-ezq8csd433vj6fj reports a RecordType that refers to a RecordType of another part of the system, and a fragment of a format that refers to a RecordType outside the contracts section, and lets the change pass`, () => {
-  const root = good();
-  mkdirSync(join(root, "specs", "loans"));
-  writeFileSync(join(root, "specs", "loans", "00-loans.json"), JSON.stringify(file("loans", "00-loans", node("loans", { kind: "header", level: "core", sections: [] }))));
-  writeFileSync(join(root, "specs", "loans", "l.json"), JSON.stringify(file("loans", "l", node("lending", { kind: "section", text: "Lending.", children: [
-    recordType("loan record", "loan", { type: "object", properties: { account: { $ref: `#${sid("account record")}` } } }),
-  ] }))));
-  edit(root, "specs/contracts/c.json", (d) => d.nodes[0].children.push(
-    recordType("address", "address", { type: "object", properties: { street: { type: "string" } } }),
-    recordType("postal", "postal", { type: "object", properties: { owner: { $ref: `#${sid("account record")}` } } }),
-  ));
-  addToBank(root, recordType("branch record", "branch", { type: "object", properties: { where: { $ref: `#${sid("address")}` }, kind: { $ref: `#${sid("account record")}` } } }));
-  reindex(root);
-  const found = run(root);
-  const reported = found.filter((f) => f.reported).map((f) => `${f.where}: ${f.message}`);
-  assert.ok(reported.some((m) => m.includes(sid("loan record")) && m.includes(sid("account record"))), reported.join("\n"));
-  assert.ok(reported.some((m) => m.includes(sid("postal")) && m.includes(sid("account record"))), reported.join("\n"));
-  assert.ok(!reported.some((m) => m.includes(sid("branch record"))), reported.join("\n"));
-  assert.deepEqual(found.filter((f) => !f.reported).map((f) => f.message), []);
-});
-
-test(`@spec s-ezq8csd433vj6fj where the project has not chosen the Domains extension, reports a reference between RecordTypes of two sections of specs/base whose locations are base/ followed by a single number`, () => {
-  const root = repo({
-    "sheriff.config.json": { code: [], tests: [], extensions: [{ name: "recordtype", chosen: true, by: OWNER }] },
-    "specs/base/b.json": file("base", "b",
-      node("requests", { kind: "section", text: "Requests.", children: [recordType("request", "request", { type: "object", properties: { by: { $ref: `#${sid("member")}` } } })] }),
-      node("users", { kind: "section", text: "Users.", children: [recordType("member", "member", { type: "object", properties: { name: { type: "string" } } })] }),
-    ),
-  });
-  reindex(root);
-  const reported = run(root).filter((f) => f.reported).map((f) => `${f.where}: ${f.message}`);
-  assert.ok(reported.some((m) => m.includes(sid("request")) && m.includes(sid("member"))), reported.join("\n"));
-});
-
 test(`@spec s-yprj7d6tnvauggr refuses a node of the technical appendix that implements no node of the base specification and is outside the stack and the technical debt, and accepts one that implements a section`, () => {
   const root = good();
   edit(root, "specs/tech/bank.json", (d) => (nodeIn(d, "store").refs = []));

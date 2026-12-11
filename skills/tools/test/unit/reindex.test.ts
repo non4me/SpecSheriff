@@ -8,7 +8,7 @@ import { loadSchema } from "../../src/schema.ts";
 import { loadSpecification, specPaths } from "../../src/spec-files.ts";
 import { APPROVAL_RULE, fingerprint, LEVELS_RULE, SID, TESTS_PASS_RULE } from "../../src/model.ts";
 import { ALL_EXTENSIONS, file, loc, node, OWNER, repo, sid, table, taking } from "../fixture.ts";
-import { codeProject, editSpec, nodeIn, put, typedProject } from "../code-project.ts";
+import { codeProject, editSpec, nodeIn, put } from "../code-project.ts";
 
 const read = (root: string) => Object.fromEntries(specPaths(root).map((p) => [p, readFileSync(join(root, p), "utf8")]));
 const at = (root: string, name: string) => loadSpecification(root).nodes.get(sid(name))!.node;
@@ -291,7 +291,7 @@ test("@spec s-f5rz6b7dhxejjts renames what an earlier release wrote under anothe
     return { id: "bank/9", ...rest };
   };
   const root = bank({
-    "specs/bank/b.json": file("bank", "b", old("loans", { kind: "section", text: "Loans.", children: [old("lend", { rationale: "Why lend." }), old("loan", { kind: "record", title: "loan", fields: [], unknown: "refused" })] })),
+    "specs/bank/b.json": file("bank", "b", old("loans", { kind: "section", text: "Loans.", children: [old("lend", { rationale: "Why lend." })] })),
     "specs/_archive/bank.json": file("bank", "bank", { ...old("gone", { rationale: "Why it went." }), archived: { date: "2026-10-28", reason: "Gone." } }),
   });
   reindex(root);
@@ -299,8 +299,6 @@ test("@spec s-f5rz6b7dhxejjts renames what an earlier release wrote under anothe
   assert.deepEqual(Object.keys(lend), ["location", "sid", "kind", "title", "status", "text", "refs", "reason"]);
   assert.equal(lend.location, "bank/2.1");
   assert.equal(lend.reason, "Why lend.");
-  assert.equal(at(root, "loan").kind, "RecordType");
-  assert.deepEqual(at(root, "loan").schema, { type: "object", unevaluatedProperties: false });
   const gone = JSON.parse(readFileSync(join(root, "specs", "_archive", "bank.json"), "utf8")).nodes[0];
   assert.equal(gone.reason, "Why it went.");
   assert.equal(gone.rationale, undefined);
@@ -308,27 +306,29 @@ test("@spec s-f5rz6b7dhxejjts renames what an earlier release wrote under anothe
   assert.equal(gone.location, "bank/9");
 });
 
-test("@spec s-f5rz6b7dhxejjts renames the kinds an earlier release wrote, where a field's values come from a kind and in the extension", () => {
+test("@spec s-f5rz6b7dhxejjts renames the kinds that an earlier release wrote under other names, in the nodes and in the fields of the project's extension of the schema", () => {
   const root = bank({
     "specs/bank/00-bank.json": file("bank", "00-bank", node("header", { kind: "domain", level: "core", code: null, sections: [], refs: [{ type: "consumes", to: sid("shared") }] })),
-    "specs/bank/r.json": file("bank", "r", node("records", { kind: "section", text: "Records.", children: [
-      node("open rule", { kind: "rule" }),
-      node("event", { kind: "recordType", title: "event", unknown: "refused", fields: [{ name: "rule", type: { is: "one of", from: "kindSids", kind: "rule" }, required: true, text: "" }] }),
-    ] })),
-    "specs/_schema/project.schema.json": { fields: { rule: { type: "object" }, recordType: { type: "object" } } },
+    "specs/bank/r.json": file("bank", "r", node("records", { kind: "section", text: "Records.", children: [node("open rule", { kind: "rule" })] })),
+    "specs/_schema/project.schema.json": { fields: { rule: { type: "object" }, domain: { type: "object" } } },
   });
   reindex(root);
   assert.equal(at(root, "header").kind, "header");
   assert.equal(at(root, "open rule").kind, "TextRule");
-  assert.equal(at(root, "event").kind, "RecordType");
-  assert.deepEqual((at(root, "event").schema as any).properties.rule.enumSource.kind, "TextRule");
   const extension = JSON.parse(readFileSync(join(root, "specs", "_schema", "project.schema.json"), "utf8"));
-  assert.deepEqual(Object.keys(extension.fields), ["TextRule", "RecordType"]);
+  assert.deepEqual(Object.keys(extension.fields), ["TextRule", "header"]);
 });
 
-test("@spec s-f5brvuuu6xmkj6t keeps an approval through the renaming of the kind a field's values come from", () => {
-  const event = (kind: string) => node("event", { kind: "RecordType", title: "event", schema: { type: "object", properties: { rule: { enumSource: { from: "kind", kind } } } } });
-  assert.equal(fingerprint(event("TextRule")), fingerprint(event("rule")));
+test("@spec s-gb8s9657a65hqmv renames only the kinds named rule and domain, and leaves a project's own kind named record or recordType unchanged, in the nodes and in the project's extension of the schema", () => {
+  const root = bank({
+    "specs/bank/r.json": file("bank", "r", node("records", { kind: "section", text: "Records.", children: [node("a record", { kind: "record" }), node("a record type", { kind: "recordType" })] })),
+    "specs/_schema/project.schema.json": { kinds: { record: { needsCode: false, schema: {} }, recordType: { needsCode: false, schema: {} } }, fields: { record: { properties: { size: { type: "number" } } } } },
+  });
+  reindex(root);
+  assert.equal(at(root, "a record").kind, "record");
+  assert.equal(at(root, "a record type").kind, "recordType");
+  const extension = JSON.parse(readFileSync(join(root, "specs", "_schema", "project.schema.json"), "utf8"));
+  assert.deepEqual(Object.keys(extension.fields), ["record"]);
 });
 
 test("@spec s-f5rz6b7dhxejjts merges the values an object holds under one key and names every merge", () => {
@@ -357,111 +357,6 @@ test("@spec s-jsqxdx47wkkj7gp run again on what it left, the reindex changes not
   const again = reindex(root);
   assert.deepEqual(read(root), once);
   assert.deepEqual(again.written, []);
-});
-
-test("@spec s-ju5vcanbjph7mgh writes beside a field with enumSource, at any depth, the values gathered from its source, each with the node it comes from, in the order of those nodes, and none beside a field holding its own enum", () => {
-  const root = bank({
-    "specs/_schema/project.schema.json": { kinds: { job: { needsCode: false, schema: {} } } },
-    "specs/contracts/k.json": file("contracts", "k", node("kinds", { kind: "section", text: "Kinds.", children: [
-      node("event", { kind: "RecordType", title: "event", schema: { type: "object", properties: {
-        part: { enumSource: { from: "parts" } },
-        jobs: { type: "array", items: { enumSource: { from: "kind", kind: "job" } } },
-        colour: { enum: ["red"] },
-      } } }),
-    ] })),
-    "specs/bank/j.json": file("bank", "j", node("jobs", { kind: "section", text: "Jobs.", children: [node("close books", { kind: "job" }), node("pay out", { kind: "job" })] })),
-  });
-  reindex(root);
-  const props = (at(root, "event").schema as any).properties;
-  assert.deepEqual(props.part.enumSource.gathered, [{ value: "bank", sid: sid("header") }, { value: "contracts", sid: sid("shared") }]);
-  assert.deepEqual(props.jobs.items.enumSource.gathered, [{ value: sid("close books"), sid: sid("close books") }, { value: sid("pay out"), sid: sid("pay out") }]);
-  assert.equal(props.colour.enumSource, undefined);
-});
-
-test("@spec s-ztseyetus7np6br gathers the names of the parts of the base specification where the project has not chosen the Domains extension: the contracts section, then each top-level section of specs/base by its title", () => {
-  const root = repo({
-    "sheriff.config.json": { code: [], tests: [], extensions: [{ name: "recordtype", chosen: true, by: OWNER }] },
-    "specs/base/b.json": file("base", "b", node("Requests", { kind: "section", text: "Requests.", children: [node("ask")] }), node("Users", { kind: "section", text: "Users.", children: [node("join")] })),
-    "specs/contracts/c.json": file("contracts", "c", node("Contracts", { kind: "section", text: "What is shared.", children: [
-      node("audit", { kind: "RecordType", title: "audit", schema: { type: "object", properties: { part: { enumSource: { from: "parts" } } } } }),
-    ] })),
-  });
-  reindex(root);
-  assert.deepEqual((at(root, "audit").schema as any).properties.part.enumSource.gathered, [
-    { value: "Requests", sid: sid("Requests") },
-    { value: "Users", sid: sid("Users") },
-    { value: "contracts", sid: sid("Contracts") },
-  ]);
-});
-
-test("@spec s-gb8s9657a65hqmv rewrites the keys `fields` and `unknown` that an earlier release wrote in a RecordType as its schema in JSON Schema form, in the position of the key `fields`", () => {
-  const field = (name: string, type: object, required = true, text = `What ${name} is.`) => ({ name, type, required, text });
-  const root = bank({
-    "specs/contracts/k.json": file("contracts", "k", node("kinds", { kind: "section", text: "Kinds.", children: [
-      node("account", { kind: "RecordType", title: "account", fields: [field("number", { is: "text" })], unknown: "refused", identifiedBy: "number" }),
-      node("statement", { kind: "RecordType", title: "statement", unknown: "kept", fields: [
-        field("account", { is: "identifier of", record: sid("account") }),
-        field("owner", { is: "record", record: sid("account") }, false),
-        field("email", { is: "email address" }),
-        field("at", { is: "instant" }),
-        field("day", { is: "date" }),
-        field("term", { is: "duration" }),
-        field("lines", { is: "list of", of: { is: "whole number", minimum: 1 }, minItems: 1, maxItems: 9 }),
-        field("rate", { is: "number", exclusiveMinimum: 0 }),
-        field("open", { is: "yes/no" }),
-        field("tags", { is: "map of", of: { is: "text" } }),
-        field("state", { is: "one of", values: ["open", "closed"] }),
-        field("part", { is: "one of", from: "domainNames" }),
-        field("rule", { is: "one of", from: "kindSids", kind: "TextRule" }),
-        field("extra", { is: "any value" }, false, ""),
-      ] }),
-      node("loan", { kind: "RecordType", title: "loan", refs: [{ type: "refines", to: sid("statement") }], answersTo: { state: "open" }, fields: [field("due", { is: "date" })], unknown: "refused" }),
-    ] })),
-  });
-  reindex(root);
-  assert.deepEqual(Object.keys(at(root, "account")), ["location", "sid", "kind", "title", "status", "text", "refs", "schema", "identifiedBy"]);
-  assert.deepEqual(at(root, "account").schema, { type: "object", properties: { number: { type: "string", description: "What number is." } }, required: ["number"], unevaluatedProperties: false });
-  const statement = at(root, "statement").schema as any;
-  const d = (name: string) => ({ description: `What ${name} is.` });
-  assert.deepEqual(statement.properties, {
-    account: { identifierOf: sid("account"), ...d("account") },
-    owner: { $ref: `#${sid("account")}`, ...d("owner") },
-    email: { type: "string", format: "email", ...d("email") },
-    at: { type: "string", format: "date-time", ...d("at") },
-    day: { type: "string", format: "date", ...d("day") },
-    term: { type: "string", format: "duration", ...d("term") },
-    lines: { type: "array", items: { type: "integer", minimum: 1 }, minItems: 1, maxItems: 9, ...d("lines") },
-    rate: { type: "number", exclusiveMinimum: 0, ...d("rate") },
-    open: { type: "boolean", ...d("open") },
-    tags: { type: "object", additionalProperties: { type: "string" }, ...d("tags") },
-    state: { enum: ["open", "closed"], ...d("state") },
-    part: { enumSource: { from: "parts", gathered: [{ value: "bank", sid: sid("header") }, { value: "contracts", sid: sid("shared") }] }, ...d("part") },
-    rule: statement.properties.rule,
-    extra: {},
-  });
-  assert.equal(statement.properties.rule.enumSource.from, "kind");
-  assert.equal(statement.properties.rule.enumSource.kind, "TextRule");
-  assert.deepEqual(statement.required, ["account", "email", "at", "day", "term", "lines", "rate", "open", "tags", "state", "part", "rule"]);
-  assert.equal(statement.unevaluatedProperties, undefined);
-  assert.equal(at(root, "statement").unknown, undefined);
-  assert.deepEqual(at(root, "loan").schema, { properties: { due: { type: "string", format: "date", description: "What due is." } }, required: ["due"] });
-  assert.equal(at(root, "loan").unknown, undefined);
-});
-
-test("@spec s-gb8s9657a65hqmv leaves unchanged a RecordType holding a field of type variant, a field whose values the domains add, or a field whose own list of values is empty, and names that RecordType and each such field of the three kinds", () => {
-  const field = (name: string, type: object, required: unknown = true) => ({ name, type, required, text: "" });
-  const root = bank({
-    "specs/contracts/k.json": file("contracts", "k", node("kinds", { kind: "section", text: "Kinds.", children: [
-      node("event", { kind: "RecordType", title: "event", unknown: "refused", chosenBy: ["kind"], fields: [
-        field("kind", { is: "one of", from: "domains" }),
-        field("colour", { is: "one of", values: [] }),
-        field("details", { is: "variant", fields: [field("note", { is: "text" }, false)] }, "where it holds a value"),
-        field("note", { is: "text" }),
-      ] }),
-    ] })),
-  });
-  assert.throws(() => reindex(root), (e: Error) =>
-    e.message.includes(sid("event")) && ["kind", "colour", "details"].every((f) => e.message.includes(`"${f}"`)) && !e.message.includes('"note"'));
 });
 
 /** Rewrites a file of the specification as `change` leaves its data. */
@@ -566,21 +461,6 @@ test("@spec s-gb8s9657a65hqmv removes the key `code` that earlier releases wrote
   assert.deepEqual(at(root, "holder").refs.filter((r) => r.to), [{ type: "term-relation", to: sid("term"), ratio: "1:0..*" }]);
 });
 
-test("@spec s-5nf87c3e3jg9v7c collects the sids of the nodes of the kind that enumSource names in the base specification only, including a node in a cell of a TableRule, after the children of that TableRule", () => {
-  const jobs = table("job table", [["job in a cell", "refused"]], { children: [node("job under the table", { kind: "job" })] });
-  (jobs.groups as any)[0].rows[0].cells.check.node.kind = "job";
-  const root = bank({
-    "specs/_schema/project.schema.json": { kinds: { job: { needsCode: false, schema: {} } } },
-    "specs/contracts/k.json": file("contracts", "k", node("kinds", { kind: "section", text: "Kinds.", children: [
-      node("event", { kind: "RecordType", title: "event", schema: { type: "object", properties: { job: { enumSource: { from: "kind", kind: "job" } } } } }),
-    ] })),
-    "specs/bank/j.json": file("bank", "j", node("jobs", { kind: "section", text: "Jobs.", children: [jobs] })),
-    "specs/tech/bank.json": file("tech", "bank", node("bank tech", { kind: "section", text: "Built.", children: [node("job in the appendix", { kind: "job" })] })),
-  });
-  reindex(root);
-  assert.deepEqual((at(root, "event").schema as any).properties.job.enumSource.gathered.map((g: { value: string }) => g.value), [sid("job under the table"), sid("job in a cell")]);
-});
-
 test("@spec s-gb8s9657a65hqmv rewrites a list's declaredIn, in the form that earlier releases wrote, into jsonSchema or valueList, renames the key declaration in them, removes one that points to the field kinds of the project's extension, and names each file that it rewrites", () => {
   const listed = (name: string, list: object) => node(name, { list: { of: `the ${name}`, members: ["a"], ...list } });
   const root = bank({
@@ -618,26 +498,24 @@ test("@spec s-gb8s9657a65hqmv removes every link of the type supersedes, which e
 });
 
 test("@spec s-gb8s9657a65hqmv names each extension that the project has not chosen and whose kinds of node or types of link the specification contains", () => {
-  const field = { name: "number", type: { is: "text" }, required: true, text: "What the number is." };
   const unchosen = (files: Record<string, unknown>) => bank({
     "sheriff.config.json": { code: [], tests: [], extensions: [] },
     // The extensions that the plugin delivers, none of them chosen.
-    ...Object.fromEntries(["domains", "recordtype", "views"].map((name) => [`specs/_guidelines/extensions/${name}.json`, file("_guidelines/extensions", name)])),
+    ...Object.fromEntries(["domains", "views"].map((name) => [`specs/_guidelines/extensions/${name}.json`, file("_guidelines/extensions", name)])),
     ...files,
   });
   const named = (root: string) => {
     try {
       reindex(root);
     } catch (error) {
-      return ["domains", "recordtype", "views"].filter((name) => (error as Error).message.includes(`the extension "${name}"`));
+      return ["domains", "views"].filter((name) => (error as Error).message.includes(`the extension "${name}"`));
     }
     assert.fail("the schema refuses the files");
   };
-  // The kinds as an earlier release named them: a domain's header and a RecordType.
+  // The kind as an earlier release named it: a domain's header.
   assert.deepEqual(named(unchosen({
     "specs/bank/00-bank.json": file("bank", "00-bank", node("header", { kind: "domain", level: "core", sections: [] })),
-    "specs/contracts/k.json": file("contracts", "k", node("kinds", { kind: "section", text: "Kinds.", children: [node("account", { kind: "record", title: "account", fields: [field], unknown: "refused" })] })),
-  })), ["domains", "recordtype"]);
+  })), ["domains"]);
   // A link of a type that only the Domains extension adds, from a rule, in a specification without a domain's header.
   assert.deepEqual(named(unchosen({
     "specs/bank/00-bank.json": file("bank", "00-bank", node("lending", { kind: "section", text: "Lending.", children: [node("lend", { refs: [{ type: "consumes", to: sid("shared") }] })] })),
@@ -706,10 +584,4 @@ test("@spec s-ztseyetus7np6br takes the SpecTags of a file whose format the proj
   await writeLists(root);
   assert.ok(!codeOf(root, "open").includes("src/a.txt"));
   assert.ok(codeOf(root, "states").includes("src/b.txt"));
-});
-
-test("@spec s-tjsv2wv4j2cuapa reads a file of RuntimeChecks that the stack lists as the system's code, even where the code's glob patterns do not match it", async () => {
-  const root = typedProject();
-  await writeLists(root);
-  assert.deepEqual(codeOf(root, "customer"), ["schemas/checks.json", "src/types.ts"]);
 });

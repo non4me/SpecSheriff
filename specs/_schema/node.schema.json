@@ -187,7 +187,7 @@
           "$ref": "#/$defs/sid"
         },
         "kind": {
-          "$comment": "A term's title is the term it defines; a TableRule is a rule set out as a table. An extension of the schema adds kinds of its own, such as a domain's header, which the Domains extension adds, and the RecordType, which the RecordType extension adds (s-xzcw3hv4hmxz7h7).",
+          "$comment": "A term's title is the term it defines; a TableRule is a rule set out as a table. An extension of the schema adds kinds of its own, such as a domain's header, which the Domains extension adds (s-xzcw3hv4hmxz7h7).",
           "enum": [
             "section",
             "TextRule",
@@ -196,7 +196,7 @@
           ]
         },
         "title": {
-          "$comment": "What the node is called where it is shown in a few words — in a link, in an index, in the map: a term's title is the term it defines, a RecordType's the RecordType's name.",
+          "$comment": "What the node is called where it is shown in a few words — in a link, in an index, in the map: a term's title is the term it defines.",
           "type": "string",
           "minLength": 1
         },

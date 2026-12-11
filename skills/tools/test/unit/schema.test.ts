@@ -89,7 +89,6 @@ test("@spec s-xzcw3hv4hmxz7h7 refuses an extension that does more than add, and 
     "a kind the SpecSheriff guidelines already have": { kinds: { TextRule: { needsCode: true, schema: {} } } },
     "a kind named rule, the name earlier releases gave TextRule, which the reindex renames": { kinds: { rule: { needsCode: true, schema: {} } } },
     "a kind named domain, the name earlier releases gave header, which the reindex renames": { kinds: { domain: { needsCode: true, schema: {} } } },
-    "a kind named record, the name earlier releases gave RecordType, which the reindex renames": { kinds: { record: { needsCode: true, schema: {} } } },
     "a kind with no word on whether it needs code": { kinds: { job: { schema: {} } } },
     "a field the schema already defines": { fields: { TextRule: { properties: { text: { type: "number" } } } } },
     "a field a kind of its own names as the schema does": { kinds: { job: { needsCode: false, schema: { properties: { title: { type: "number" } } } } } },
@@ -182,51 +181,4 @@ test("@spec s-bckzdwd35d2nefa accepts a ratio in UML notation and refuses one wr
   const ratio = (r: string) => file({ ...ok, kind: "term", refs: [{ type: "term-relation", to: NONE, ratio: r }] });
   for (const r of ["1:0..*", "0..*:2", "2:3..5", "0..1:1..*", "1:1"]) assert.deepEqual(schema.check(ratio(r)), [], r);
   for (const r of ["0..N:1", "1:1..N", "1:", "01:1", "1..:1", "*:1"]) assert.notDeepEqual(schema.check(ratio(r)), [], r);
-});
-
-/** The schema of a repository that has chosen the RecordType extension. */
-const recordtype = choosing(["recordtype"]);
-/** A file holding one RecordType with the given schema. */
-const rt =(format: object, more: object = {}) => file({ ...ok, kind: "RecordType", schema: format, ...more });
-const account = { type: "object", properties: { number: { type: "string", maxLength: 34, description: "The account's number." } }, required: ["number"] };
-
-test("@spec s-eferktypcj7njt5 accepts a RecordType whose schema is an object in JSON Schema form only where the project has chosen the RecordType extension, and refuses the form that earlier releases wrote", () => {
-  assert.deepEqual(recordtype.extension, []);
-  assert.deepEqual(recordtype.check(rt(account, { identifiedBy: "number" })), []);
-  assert.notDeepEqual(choosing([]).check(rt(account)), [], "a RecordType where the RecordType extension is not chosen");
-  assert.notDeepEqual(recordtype.check(file({ ...ok, kind: "RecordType", unknown: "refused", fields: [] })), [], "the fields and unknown of earlier releases");
-  assert.notDeepEqual(recordtype.check(rt({ type: "object", properties: { a: { minLength: -1 } } })), [], "a schema that JSON Schema 2020-12 refuses");
-  assert.notDeepEqual(recordtype.check(rt(account, { identifiedBy: "Number" })), [], "an identifying field that is no field name");
-});
-
-test("@spec s-j4t9vusnsajmqdw checks enumSource and identifierOf at any depth within a RecordType's schema, as the schema of the RecordType extension defines them, and every other keyword as JSON Schema 2020-12 does", () => {
-  const deep = (field: object) => rt({ type: "object", properties: { lines: { type: "array", items: { type: "object", properties: { x: field } } } } });
-  assert.deepEqual(recordtype.check(deep({ enumSource: { from: "parts" } })), []);
-  assert.deepEqual(recordtype.check(deep({ enumSource: { from: "kind", kind: "job", gathered: [{ value: NONE, sid: NONE }] } })), []);
-  assert.deepEqual(recordtype.check(deep({ identifierOf: NONE })), []);
-  assert.notDeepEqual(recordtype.check(deep({ enumSource: { from: "nowhere" } })), [], "a source nobody defines");
-  assert.notDeepEqual(recordtype.check(deep({ enumSource: { from: "kind" } })), [], "the sids of no kind named");
-  assert.notDeepEqual(recordtype.check(deep({ enumSource: { from: "parts", kind: "job" } })), [], "a kind beside the names of the parts");
-  assert.notDeepEqual(recordtype.check(deep({ enum: ["a"], enumSource: { from: "parts" } })), [], "two sources");
-  assert.notDeepEqual(recordtype.check(deep({ identifierOf: "account" })), [], "an identifierOf that holds no sid");
-  assert.notDeepEqual(recordtype.check(deep({ maxLength: -1 })), [], "a bound that JSON Schema 2020-12 refuses");
-});
-
-test("@spec s-dk3zfkbhc3v6xbp refuses an enum within a RecordType's schema that holds a value more than once, at any depth", () => {
-  assert.notDeepEqual(recordtype.check(rt({ type: "object", properties: { a: { type: "array", items: { enum: ["x", "x"] } } } })), []);
-  assert.deepEqual(recordtype.check(rt({ type: "object", properties: { a: { type: "array", items: { enum: ["x", "y"] } } } })), []);
-});
-
-test('@spec s-qg2yqec2cgmcg2w requires "type": "object" at the top level of the schema of each RecordType other than a RecordType variant', () => {
-  assert.notDeepEqual(recordtype.check(rt({ properties: { a: { type: "string" } } })), [], "a RecordType without it");
-  assert.notDeepEqual(recordtype.check(rt({ type: "array" })), [], "a RecordType of another type");
-  assert.deepEqual(recordtype.check(rt({ properties: { a: { type: "string" } } }, { answersTo: { kind: "loan" } })), [], "a RecordType variant without it");
-});
-
-test("@spec s-c2r9jndrjbtbsv6 refuses a RecordType variant whose schema holds additionalProperties or unevaluatedProperties at its top level, or whose answersTo gives a field more than one value", () => {
-  const variant = (format: object, answersTo: object = { kind: "loan" }) => rt(format, { answersTo });
-  assert.deepEqual(recordtype.check(variant({ properties: { rate: { type: "number" } } })), []);
-  assert.notDeepEqual(recordtype.check(variant({ properties: { rate: {} }, additionalProperties: false })), [], "additionalProperties");
-  assert.notDeepEqual(recordtype.check(variant({ properties: { rate: {} }, unevaluatedProperties: false })), [], "unevaluatedProperties");
-  assert.notDeepEqual(recordtype.check(variant({ properties: { rate: {} } }, { kind: ["loan", "gift"] })), [], "two values for one field");
 });

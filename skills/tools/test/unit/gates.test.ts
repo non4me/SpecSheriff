@@ -14,7 +14,7 @@ import { file, node, NONE, OWNER, sid } from "../fixture.ts";
 import { approve } from "../../src/approvals.ts";
 import { fingerprint } from "../../src/model.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
-import { approveSpecification, codeProject, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, typedProject, withGenerator } from "../code-project.ts";
+import { approveSpecification, codeProject, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, withGenerator } from "../code-project.ts";
 
 const CHANGED_OPEN = OPEN.replace("return amount;", "return amount * 2;");
 const texts = (findings: Array<{ where: string; message: string }>) => findings.map((f) => `${f.where}: ${f.message}`);
@@ -558,6 +558,25 @@ test("@spec s-vp24dqydygztqbt leaves out every file that `sheriff types` writes,
   assert.equal(sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), "The files left out of the change"), undefined);
 });
 
+test("@spec s-nyh9yk22ba6g77q tells the reviewer that each file left out of the change is generated from the specification, and that it is to treat what a rule requires of generated code as implemented by that code", async () => {
+  const root = codeProject();
+  withGenerator(root);
+  writeTypes(root);
+  commitAll(root, "generator");
+  editSpec(root, (d) => (nodeIn(d, "open").title = "Opening"));
+  approve(root, [sid("open")], { me: OWNER });
+  writeTypes(root);
+  git(root, "add", "-A");
+  const left = sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), "The files left out of the change")!;
+  assert.match(left, /^- gen\/titles\.txt$/m);
+  assert.match(left, /generated from the specification/);
+  assert.match(left, /what a project's generator wrote/);
+  assert.match(left, /compares them with what the nodes produce/);
+  assert.doesNotMatch(left, /RecordType/);
+  assert.match(SYSTEM_PROMPT, /what a rule requires of generated code as carried out by that code/i);
+  assert.doesNotMatch(SYSTEM_PROMPT, /RecordType/);
+});
+
 test("@spec s-vp24dqydygztqbt gives the reviewer the whole change that the commit makes, including its changes to the specification, the documents and the settings", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
@@ -567,46 +586,6 @@ test("@spec s-vp24dqydygztqbt gives the reviewer the whole change that the commi
   assert.ok(input.includes("return amount * 2;"), input);
   assert.ok(input.includes("+Opening doubles the amount."), input);
   assert.ok(input.includes("draft renamed"), input);
-});
-
-test("@spec s-vp24dqydygztqbt leaves the files generated from the specification out of the change the reviewer is given", async () => {
-  const root = typedProject("customer", ["src/**"]);
-  const path = join(root, "specs", "contracts", "c.json");
-  const data = JSON.parse(readFileSync(path, "utf8"));
-  data.nodes[0].children[0].schema = { type: "object", properties: { reference: { type: "string" } }, required: ["reference"], unevaluatedProperties: false };
-  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
-  reindex(root);
-  approve(root, [sid("customer")], { me: OWNER });
-  reindex(root);
-  writeTypes(root);
-  put(root, "src/app/use.ts", `/** @spec ${sid("customer")} */\nexport const usedReference = "r";\n`);
-  git(root, "add", "-A");
-  const input = await reviewInput(root, `Ledger (${sid("customer")})\n`);
-  const [, change] = input.split(/^# The change$|^# The files left out of the change$/m);
-  assert.ok(change!.includes("usedReference"), input);
-  assert.ok(!/src\/types\.ts|schemas\/checks\.json|reference: string/.test(change!), input);
-  assert.ok(!sectionOf(input, "The code the commit adds or changes")!.includes("src/types.ts"), input);
-});
-
-test("@spec s-vp24dqydygztqbt names each file left out to the reviewer, and counts what a RecordType requires as carried out by the types and runtime checks generated from it", async () => {
-  const root = typedProject("customer", ["src/**"]);
-  const path = join(root, "specs", "contracts", "c.json");
-  const data = JSON.parse(readFileSync(path, "utf8"));
-  data.nodes[0].children[0].schema = { type: "object", properties: { reference: { type: "string" } }, required: ["reference"], unevaluatedProperties: false };
-  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
-  reindex(root);
-  approve(root, [sid("customer")], { me: OWNER });
-  reindex(root);
-  writeTypes(root);
-  git(root, "add", "-A");
-  const input = await reviewInput(root, `Ledger (${sid("customer")})\n`);
-  const [, left] = input.split(/^# The files left out of the change$/m);
-  assert.ok(left, input);
-  assert.match(left!, /src\/types\.ts/);
-  assert.match(left!, /schemas\/checks\.json/);
-  assert.match(left!, /types and runtime checks generated from the RecordTypes/);
-  assert.match(left!, /compares them with what the nodes produce/);
-  assert.match(SYSTEM_PROMPT, /what a RecordType requires .*carried out by the types and runtime checks generated from it/i);
 });
 
 test("@spec s-68ds99w8wd67aae passes where the reviewer passes, and refuses, naming the nodes, the file and the line of each finding", async () => {

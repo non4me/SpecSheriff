@@ -9,8 +9,7 @@ import { addedApprovals, inForce, type Approval } from "./approvals.ts";
 import { keysTwice } from "./json-text.ts";
 import { builtStatuses, citations, fingerprint, isContainer, isProjectKind, locations, modelOf, incoming, isDomain, levelsOf, ownersOf, partOf, PROJECT } from "./model.ts";
 import { headerIndex, judgedHere, RENAMED_KINDS } from "./reindex.ts";
-import { EXTENSION, isArchive, loadSchema, missingExtensions, readExtension, versionRefusals } from "./schema.ts";
-import { recordTypeChecks } from "./recordtypes.ts";
+import { EXTENSION, isArchive, loadSchema, missingExtensions, versionRefusals } from "./schema.ts";
 import { cellNodes, specPaths, withTaken, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
 export interface Finding {
@@ -74,7 +73,7 @@ export function validate(root: string, { before, strict = false }: ValidateOptio
   // The nodes of the files that the repository keeps, the nodes in the cells of a TableRule included.
   const kept = [...spec.nodes].filter(([, { file }]) => !file.taken);
 
-  // Each sid, each term and each name of a RecordType belongs to one node only (s-vke5hakwf3uyrjs).
+  // Each sid and each term belongs to one node only (s-vke5hakwf3uyrjs).
   const count = (values: Array<[string, string]>, what: (v: string) => string) => {
     const seen = new Map<string, string[]>();
     for (const [v, where] of values) seen.set(v, [...(seen.get(v) ?? []), where]);
@@ -85,7 +84,6 @@ export function validate(root: string, { before, strict = false }: ValidateOptio
   const held = ({ node, path }: { node: SpecNode; path: string }) => `${path} (${node.location})`;
   count(live.map((l) => [l.node.sid, held(l)]), (v) => `sid ${v} is held by more than one node`);
   count(live.filter(({ node }) => node.kind === "term").map((l) => [l.node.title.toLowerCase(), held(l)]), (v) => `term "${v}" is named by more than one term node`);
-  count(live.filter(({ node }) => node.kind === "RecordType").map((l) => [l.node.title.toLowerCase(), held(l)]), (v) => `RecordType "${v}" is the name of more than one RecordType`);
   // A term node is kept in the contracts section, or in a domain's folder where the Domains extension is chosen (s-yauyedny2yzvs4c).
   for (const [sid, { node, file }] of kept) {
     const { part } = partOf(file.path);
@@ -167,7 +165,7 @@ export function validate(root: string, { before, strict = false }: ValidateOptio
   for (const [sid, { node, file }] of kept) {
     for (const r of node.refs.filter((r) => r.type === "exempts" && r.to && spec.nodes.has(r.to))) {
       const target = spec.nodes.get(r.to!)!.node.kind;
-      const rule = ["section", "TextRule", "TableRule", "RecordType"].includes(target) || isProjectKind(target);
+      const rule = ["section", "TextRule", "TableRule"].includes(target) || isProjectKind(target);
       if (file.path !== PROJECT || !rule || !citations(node).sids.includes(r.to!)) {
         refuse(sid, `its exempts link to ${r.to} is not allowed: an exempts link goes from a node of the project's own guidelines that cites its target, to a section or a rule`);
       }
@@ -176,12 +174,6 @@ export function validate(root: string, { before, strict = false }: ValidateOptio
 
   if (chosen.has("domains")) domains(root, spec, kept, built, refuse, findings);
   objectsInLists(kept, refuse);
-  // The checks of the RecordTypes, where the project has chosen the RecordType extension (s-hzuzn8hbq6q9q4s).
-  if (chosen.has("recordtype")) {
-    const projectKinds = new Set(Object.keys(readExtension(root)?.kinds ?? {}));
-    const report = (sid: string, message: string) => findings.push({ where: at(sid), message, reported: true });
-    recordTypeChecks(spec, kept, { domains: chosen.has("domains"), projectKinds }, refuse, report);
-  }
   appendices(spec, kept, chosen, refuse, findings);
   // In the repository where the SpecSheriff guidelines are written, a rule of the guidelines declares no link to a node of an
   // extension of the guidelines, which would resolve there and nowhere else (s-75r4pg4wdqu3gw5).

@@ -4,13 +4,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { binding, citationsOutside, parentSpecification, untagged } from "./binding.ts";
 import { BINDINGS } from "./bindings.ts";
-import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
+import { loadConfig, ownerSettings, readsAs, strictDefault } from "./config.ts";
 import { git } from "./diff.ts";
-import { reader } from "./lists.ts";
 import { specificationOwners } from "./model.ts";
 import { isArchive, readExtension, type Extension } from "./schema.ts";
 import { CARRIED, cellNodes, loadSpecification, schemaDir, specPaths, writesGuidelines, type SpecNode, type Specification } from "./spec-files.ts";
-import { generateTypes } from "./types.ts";
+import { runGenerators } from "./generators.ts";
 import { placeIgnored } from "./ignored.ts";
 import { readAgainstSchema, strictOwnChecks, validate, type Finding } from "./validate.ts";
 
@@ -152,7 +151,7 @@ async function approvalChecks(root: string, me: string): Promise<string[]> {
   try {
     const config = loadConfig(root);
     const spec = loadSpecification(root);
-    const reads = reader(root, config, spec);
+    const reads = (path: string) => readsAs(config, path);
     const listed = git(root, "ls-files", "-co", "--exclude-standard", "-z");
     const paths = (listed.ok ? listed.out.split("\0") : []).filter((p) => p && existsSync(join(root, p)) && statSync(join(root, p)).isFile());
     const nodeFiles = new Set(specPaths(root).filter((p) => !isArchive(p)));
@@ -197,11 +196,12 @@ async function approvalChecks(root: string, me: string): Promise<string[]> {
       ...(await binding(copy)).map(shown),
       ...(await citationsOutside(copy)).map(shown),
     ];
-    // The check for a node from which nothing is generated, made as `sheriff types` makes it, with no file written.
-    const types = generateTypes(copy);
-    found.push(...types.refusals.map(shown));
-    for (const sid of types.leftOut) found.push(`${sid}: reported: left out of the types, since it relies on a RecordType that has never been approved`);
-    for (const sid of types.named) found.push(`${sid}: reported: its last approved wording is found neither in the files nor on the current branch`);
+    // Each of the project's own generators runs as `sheriff types` runs it, with no file written (s-y5yk7eu6h4zrjpr). A generator
+    // reports, on its standard error, a node from which nothing is generated (s-f8fmudceuyaj942). `sheriff binding`, run above, has
+    // already named every generator that `sheriff types` would refuse.
+    const own = runGenerators(copy, loadSpecification(copy), loadConfig(copy));
+    for (const line of own.said) found.push(`reported: ${line}`);
+    for (const sid of own.named) found.push(`${sid}: reported: its last approved wording is found neither in the files nor on the current branch`);
     return found;
   } finally {
     if (marked === undefined) delete process.env.SPECSHERIFF_GUIDELINES_REPO;

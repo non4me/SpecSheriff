@@ -18,7 +18,7 @@ const commitAll = (root: string, message = "next") => (git(root, "add", "-A"), g
 /** A code project in which each extension of the guidelines is delivered by a file of its own holding no nodes. */
 function project(): string {
   const root = codeProject();
-  for (const name of ["domains", "recordtype", "views"]) put(root, `specs/_guidelines/extensions/${name}.json`, JSON.stringify(file("_guidelines/extensions", name), null, 2) + "\n");
+  for (const name of ["domains", "views"]) put(root, `specs/_guidelines/extensions/${name}.json`, JSON.stringify(file("_guidelines/extensions", name), null, 2) + "\n");
   commitAll(root, "the extensions");
   return root;
 }
@@ -43,7 +43,6 @@ test("@spec s-chsfpkgpmfk4fft prints the settings that only an owner changes and
     "status: draft",
     "strict: off",
     "extension domains: not chosen",
-    "extension recordtype: not chosen",
     "extension views: chosen",
     "",
   ].join("\n"));
@@ -201,4 +200,20 @@ test("@spec s-6xq3kzr8wfm2n7p sheriff settings places the files that git ignores
   const done = await changeSetting(root, { status: "approved" }, { me: OWNER });
   // The fixture's guidelines lack the rule that the generator's rule refines, so only what concerns the generator is judged here.
   assert.deepEqual(done.found.filter((f) => f.includes("titles")), []);
+});
+
+test("@spec s-m59dqwkw2e96wne runs each of the project's own generators as sheriff types does, shows the owner, in a report, each line that a generator writes to its standard error, and writes no file", async () => {
+  const root = project();
+  editSpec(root, (d) => (d.nodes[0].children = d.nodes[0].children.filter((n: any) => n.sid !== sid("draft"))));
+  put(root, "test/states.test.ts", `test("@spec ${sid("states")} lists the states", () => {});\n`);
+  withGenerator(root);
+  writeTypes(root);
+  const gen = join(root, "gen.mjs");
+  writeFileSync(gen, `process.stderr.write("${sid("states")} is left out\\n");\n` + readFileSync(gen, "utf8"));
+  reindex(root);
+  await writeLists(root);
+  commitAll(root);
+  const done = await changeSetting(root, { status: "approved" }, { me: OWNER });
+  assert.ok(done.found.includes(`reported: titles: ${sid("states")} is left out`), done.found.join("\n"));
+  assert.equal(git(root, "status", "--porcelain").stdout, "", "the checks write no file into the repository");
 });

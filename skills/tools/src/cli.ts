@@ -46,8 +46,8 @@ Commands:
                               unless it already runs, where the Views or the Domains extension is chosen; it runs as
                               long as the agent's session or the terminal that asked for it runs
   guide                       print the guidelines and where the specification stands
-  types                       write the types and runtime checks generated from the RecordTypes
-                              into the files the technical appendix lists for them
+  types                       write the files that the project's own code generators print from the
+                              last approved wording of each node
   binding                     check the specification against the code and the tests
   untagged                    list the system's code and the tests that no SpecTag binds
   citations                   check the sids in the code, the tests and the documents
@@ -207,7 +207,6 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       for (const line of report.said) process.stderr.write(`${line}\n`);
       for (const f of report.refusals) process.stdout.write(`${f.where}: ${f.message}\n`);
       for (const sid of report.waiting) process.stdout.write(`${sid}: a draft rule that lists a project's own generator, which sheriff types runs only once the rule is approved\n`);
-      for (const sid of report.leftOut) process.stdout.write(`${sid}: left out, since it relies on a RecordType that has never been approved\n`);
       for (const sid of report.named) process.stdout.write(`${sid}: its last approved wording is found neither in the files nor on the current branch\n`);
       for (const path of report.written) process.stdout.write(`written: ${path}\n`);
       return report.refusals.length ? 1 : 0;

@@ -75,33 +75,12 @@ function extensionsOf(root: string, given?: Extension): Array<{ where: string; r
 }
 
 /**
- * The JSON Schema documents in the folder that holds the schemas of the extensions: each file there that has the keyword
- * `$schema`. A file that is not valid JSON is left out here, since the check of the files of the schema refuses it (s-7zqsstgnuc772ba).
- */
-function schemaDocuments(dir: string): Json[] {
-  const folder = join(dir, "extensions");
-  if (!existsSync(folder)) return [];
-  const parsed = (name: string): Json | null => {
-    try {
-      return JSON.parse(readFileSync(join(folder, name), "utf8")) as Json;
-    } catch {
-      return null;
-    }
-  };
-  return readdirSync(folder)
-    .filter((name) => name.endsWith(".json"))
-    .sort()
-    .map(parsed)
-    .filter((document): document is Json => document !== null && typeof document.$schema === "string");
-}
-
-/**
- * Whether a kind of node is one that a SpecTag names as a rule (s-5z5gnu7pahr82xp). Such a kind is a TextRule, a TableRule, a
- * RecordType, or a project's own kind whose nodes need code.
+ * Whether a SpecTag names a node of this kind as a rule (s-5z5gnu7pahr82xp). Such a kind is a TextRule, a TableRule, or a
+ * project's own kind whose nodes need code.
  */
 export function ruleKinds(root: string): (kind?: string) => boolean {
   const needs = needsCode(root);
-  return (kind) => kind === "TextRule" || kind === "TableRule" || kind === "RecordType" || Boolean(kind && isProjectKind(kind) && needs(kind));
+  return (kind) => kind === "TextRule" || kind === "TableRule" || Boolean(kind && isProjectKind(kind) && needs(kind));
 }
 
 /** Whether the nodes of a kind need code: every kind does, except a kind that an extension of the schema declares as needing none (s-vsh384ybt4w25a2). */
@@ -317,9 +296,6 @@ export function loadSchema(root: string, given?: Extension): Schema {
     const refused = exts.flatMap((ext) => compose(node, file, ext));
     const ajv = new Ajv2020({ strict: false, allErrors: true });
     ajv.addSchema(node).addSchema(file);
-    // Each JSON Schema document kept beside the schemas of the extensions, such as the meta-schema of a RecordType's schema
-    // (s-j4t9vusnsajmqdw), is added, since an extension's schema refers to it by its $id.
-    for (const document of schemaDocuments(dir)) ajv.addSchema(document);
     if (existsSync(join(dir, "archive-file.schema.json"))) ajv.addSchema(read("archive-file.schema.json"));
     return { ajv, refused };
   };

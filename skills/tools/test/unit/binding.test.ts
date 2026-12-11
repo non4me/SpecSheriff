@@ -7,9 +7,8 @@ import { loadConfig } from "../../src/config.ts";
 import { APPROVAL_RULE, FIXTURES_RULE, fingerprint } from "../../src/model.ts";
 import { approve } from "../../src/approvals.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
-import { DATA_STRUCTURES } from "../../src/types.ts";
 import { BY_NUMBER, loc, node, NONE, OWNER, sid } from "../fixture.ts";
-import { approveSpecification, codeProject as project, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, titlesOf, typedProject, withGenerator } from "../code-project.ts";
+import { approveSpecification, codeProject as project, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, titlesOf, withGenerator } from "../code-project.ts";
 
 test("@spec s-weuyx98r7c923ab lists by file and symbol the system's code and the tests that no SpecTag binds, whether or not the commit changes them", async () => {
   const root = project();
@@ -25,6 +24,15 @@ test("@spec s-weuyx98r7c923ab lists by file and symbol the system's code and the
     'test/loose.test.ts:1 the test "works"',
     `test/open.test.ts:2 the test "@spec ${sid("accounts")} names a section"`,
   ]);
+});
+
+test("@spec s-5z5gnu7pahr82xp takes a node of a project's own kind as a rule that a SpecTag names only where the kind's nodes need code, even where the kind is named RecordType", async () => {
+  const root = project();
+  writeFileSync(join(root, "specs", "_schema", "project.schema.json"), JSON.stringify({ kinds: { RecordType: { needsCode: false, schema: {} }, Format: { needsCode: true, schema: {} } } }));
+  editSpec(root, (d) => d.nodes[0].children.push(node("invoice", { kind: "RecordType" }), node("ledger", { kind: "Format" })));
+  put(root, "src/invoice.ts", `/** @spec ${sid("invoice")} */\nexport const invoice = 1;\n`);
+  put(root, "src/ledger.ts", `/** @spec ${sid("ledger")} */\nexport const ledger = 1;\n`);
+  assert.deepEqual(await untagged(root), ["src/invoice.ts:2 invoice"]);
 });
 
 test("@spec s-weuyx98r7c923ab names the code outside every symbol of a file that no SpecTag binds by the file's name alone", async () => {
@@ -396,13 +404,15 @@ test("@spec s-6fw72j65jkqrfpf leaves out a rule a node of the project's own guid
   assert.deepEqual(await notImplemented(root), []);
 });
 
-test("@spec s-utf4mbt7ref8g9c refuses a test that the commit adds and whose SpecTag names a node that is not a rule, and accepts one naming a RecordType", async () => {
+test("@spec s-utf4mbt7ref8g9c refuses a test that the commit adds and whose SpecTag names a node that is not a rule: a section, or a node of a project's own kind whose nodes need no code, whatever the kind is named", async () => {
   const root = project();
   put(root, "test/kinds.test.ts", `test("@spec ${sid("accounts")} the accounts", () => {});\n`);
   await expectOne(root, new RegExp(`test/kinds\\.test\\.ts:1: the test "@spec ${sid("accounts")} the accounts" carries ${sid("accounts")}, a section, where a test carries the SpecTag of a rule`));
-  const typed = typedProject();
-  put(typed, "test/kinds.test.ts", `test("@spec ${sid("customer")} the customer", () => {});\n`);
-  assert.ok(!(await messages(typed)).some((m) => /^test\/kinds\.test\.ts:/.test(m)), (await messages(typed)).join("\n"));
+  const kinds = project();
+  writeFileSync(join(kinds, "specs", "_schema", "project.schema.json"), JSON.stringify({ kinds: { RecordType: { needsCode: false, schema: {} } } }));
+  editSpec(kinds, (d) => d.nodes[0].children.push(node("invoice", { kind: "RecordType" })));
+  put(kinds, "test/kinds.test.ts", `test("@spec ${sid("invoice")} the invoice", () => {});\n`);
+  await expectOne(kinds, new RegExp(`test/kinds\\.test\\.ts:1: the test "@spec ${sid("invoice")} the invoice" carries ${sid("invoice")}, a RecordType, where a test carries the SpecTag of a rule`));
 });
 
 test("@spec s-m8nmfsxkcfu7cjp reads the tests and the documents of the tools for citations where the SpecSheriff guidelines are written", async () => {
@@ -445,60 +455,6 @@ test("@spec s-m8nmfsxkcfu7cjp refuses a SpecTag outside the system's code that n
   assert.ok(found.some((m) => m === `tools/scan.mjs:3: the SpecTag @spec ${sid("open")} is outside the system's code and names a node that is not a rule of the guidelines`), found.join("\n"));
 });
 
-test("@spec s-dbk2vyeg8z5jxna passes the generated copies the RecordTypes produce, and refuses one edited by hand, left behind or missing", async () => {
-  assert.deepEqual(await messages(typedProject()), []);
-  const edited = typedProject();
-  put(edited, "src/types.ts", readFileSync(join(edited, "src/types.ts"), "utf8").replace("number: string;", "number: number;"));
-  await expectOne(edited, /^src\/types\.ts: not what the RecordTypes generate/);
-  const behind = typedProject();
-  const path = join(behind, "specs", "contracts", "c.json");
-  const data = JSON.parse(readFileSync(path, "utf8"));
-  data.nodes[0].children[0].schema.properties.number.maxLength = 9;
-  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
-  reindex(behind);
-  approve(behind, [sid("customer")], { me: OWNER });
-  await expectOne(behind, /^schemas\/checks\.json: not what the RecordTypes generate/);
-  const missing = typedProject();
-  rmSync(join(missing, "schemas", "checks.json"));
-  await expectOne(missing, /^schemas\/checks\.json: missing/);
-});
-
-test("@spec s-dbk2vyeg8z5jxna compares a generated copy with what the last approved wording of each RecordType generates, while the RecordType is a draft", async () => {
-  const typed = typedProject();
-  const path = join(typed, "specs/contracts/c.json");
-  const data = JSON.parse(readFileSync(path, "utf8"));
-  const customer = data.nodes[0].children[0];
-  customer.schema.properties = { reference: { type: "string" } };
-  customer.schema.required = ["reference"];
-  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
-  reindex(typed);
-  assert.equal(JSON.parse(readFileSync(path, "utf8")).nodes[0].children[0].status, "draft");
-  assert.deepEqual(await messages(typed), []);
-  put(typed, "src/types.ts", readFileSync(join(typed, "src/types.ts"), "utf8").replace("number: string;", "reference: string;"));
-  await expectOne(typed, /^src\/types\.ts: not what the RecordTypes generate/);
-});
-
-test("@spec s-dbk2vyeg8z5jxna refuses a name that cannot be generated, and a second list of the files of the types", async () => {
-  await expectOne(typedProject("3d customer"), new RegExp(`${sid("customer")}.*3dCustomer cannot be generated in src/types\\.ts`));
-  const two = typedProject();
-  const path = join(two, "specs", "tech", "stack.json");
-  const stack = JSON.parse(readFileSync(path, "utf8"));
-  stack.nodes[0].children.push(node("more types", { refs: [{ type: "implements", to: DATA_STRUCTURES }], list: { of: "more files", members: ["src/more.ts"] } }));
-  writeFileSync(path, JSON.stringify(stack, null, 2) + "\n");
-  reindex(two);
-  approve(two, [sid("more types")], { me: OWNER });
-  await expectOne(two, new RegExp(`${sid("more types")}.*a second list of the files`));
-});
-
-test("@spec s-tjsv2wv4j2cuapa reads a file of types as the system's code where the globs naming the code do not match it", async () => {
-  const root = typedProject();
-  const path = join(root, "specs", "contracts", "c.json");
-  const data = JSON.parse(readFileSync(path, "utf8"));
-  delete data.nodes[0].children[0].meta;
-  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
-  await expectOne(root, new RegExp(`${sid("customer")}.*its list of code, none, is not what the SpecTags produce: schemas/checks\\.json, src/types\\.ts`));
-});
-
 test("@spec s-vsh384ybt4w25a2 reports an approved node of a project's own kind that needs code and has none, but not one that needs no code, and lets a test carry its sid", async () => {
   const withKind = (needsCode: boolean) => {
     const root = approvedProject();
@@ -515,6 +471,16 @@ test("@spec s-vsh384ybt4w25a2 reports an approved node of a project's own kind t
   put(coded, "test/nightly.test.ts", `test("@spec ${sid("nightly")} runs at night", () => {});\n`);
   editSpec(coded, (d) => (nodeIn(d, "nightly").meta = { tests: [`test/nightly.test.ts::@spec ${sid("nightly")} runs at night`] }));
   assert.ok(!(await messages(coded)).some((m) => /nightly\.test\.ts/.test(m)), (await messages(coded)).join("\n"));
+});
+
+test("@spec s-vsh384ybt4w25a2 reports an approved node of a project's own kind named RecordType that needs code and has none, as it reports a node of any of the project's other kinds", async () => {
+  const root = approvedProject();
+  writeFileSync(join(root, "specs", "_schema", "project.schema.json"), JSON.stringify({ kinds: { RecordType: { needsCode: true, schema: {} } } }));
+  editSpec(root, (d) => d.nodes[0].children.push(node("invoice", { kind: "RecordType" })));
+  reindex(root);
+  approve(root, [sid("invoice")], { me: OWNER });
+  reindex(root);
+  assert.ok((await notImplemented(root)).some((m) => m.includes(sid("invoice"))), (await notImplemented(root)).join("\n"));
 });
 
 test("@spec s-5hb9k2e34dgn284 takes the value of a member that is an object from the property that the list names, and leaves unchecked a list with a member that lacks it", async () => {
@@ -561,6 +527,36 @@ test("@spec s-dbk2vyeg8z5jxna compares the files a project's own generator print
   assert.ok(!(await messages(root)).some((m) => m.includes("gen/titles.txt")), (await messages(root)).join("\n"));
   put(root, "gen/titles.txt", titlesOf("open", "edited"));
   await expectOne(root, /gen\/titles\.txt: .*not what .* generates now/);
+});
+
+/** A project whose generator prints the title of the node "open" as the text of gen/titles.txt, the file written and everything committed. */
+async function generated(): Promise<string> {
+  const root = project();
+  withGenerator(root);
+  put(root, "gen/titles.txt", titlesOf());
+  await writeLists(root);
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "generated");
+  return root;
+}
+
+test("@spec s-dbk2vyeg8z5jxna refuses a file of a project's generator that lags behind the last approved wording of its node, or that is missing from the repository, saying that sheriff types writes it", async () => {
+  const behind = await generated();
+  editSpec(behind, (d) => (nodeIn(d, "open").title = "Opening"));
+  approve(behind, [sid("open")], { me: OWNER });
+  await expectOne(behind, /^gen\/titles\.txt: not what the generator "titles" generates now; sheriff types writes it anew$/);
+  const missing = await generated();
+  rmSync(join(missing, "gen", "titles.txt"));
+  await expectOne(missing, /^gen\/titles\.txt: missing: a file that the generator "titles" prints, which sheriff types writes$/);
+});
+
+test("@spec s-dbk2vyeg8z5jxna compares a file of a project's generator with what the generator prints from the last approved wording of a draft node, and refuses the file edited by hand to match the draft wording", async () => {
+  const root = await generated();
+  editSpec(root, (d) => (nodeIn(d, "open").title = "Opening"));
+  assert.equal(nodeIn(JSON.parse(readFileSync(join(root, "specs", "contracts", "c.json"), "utf8")), "open").status, "draft");
+  assert.ok(!(await messages(root)).some((m) => m.includes("gen/titles.txt")), (await messages(root)).join("\n"));
+  put(root, "gen/titles.txt", titlesOf("open", "Opening"));
+  await expectOne(root, /^gen\/titles\.txt: not what the generator "titles" generates now/);
 });
 
 test("@spec s-dbk2vyeg8z5jxna refuses each file of a generator whose rule is a draft that the commit changes, adds or removes, and leaves one it keeps", async () => {

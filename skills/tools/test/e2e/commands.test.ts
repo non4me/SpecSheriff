@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
-import { BASE, file, loc, node, OWN, OWNER, repo, sid, taking } from "../fixture.ts";
+import { BASE, file, loc, node, OWN, OWNER, repo, sid } from "../fixture.ts";
 import { codeProject, editSpec, nodeIn, put, withGenerator } from "../code-project.ts";
 
 const CLI = fileURLToPath(new URL("../../src/cli.ts", import.meta.url));
@@ -161,29 +161,21 @@ test("@spec s-f5rz6b7dhxejjts sheriff markdown, sheriff map and sheriff guide wr
   assert.ok(guided.stdout.includes(sid("project")));
 });
 
-test("@spec s-f5rz6b7dhxejjts sheriff types writes the types where the technical appendix lists them, and refuses what cannot be generated", () => {
-  const customer = (title: string) => node("customer", { kind: "RecordType", title, schema: { type: "object", properties: { number: { type: "string" } }, required: ["number"], unevaluatedProperties: false } });
-  const files = (title: string) => ({
-    "specs/contracts/c.json": file("contracts", "c", node("shared", { kind: "section", text: "Shared.", children: [customer(title)] })),
-    "specs/tech/stack.json": file("tech", "stack", node("stack", { kind: "section", text: "The stack.", children: [
-      node("generated types", { refs: [{ type: "implements", to: "s-e877bnfa559tvk9" }], list: { of: "the files of the generated types", members: ["src/types.ts"] } }),
-    ] })),
-  });
-  const root = taking(files("customer"));
-  // Neither the RecordType nor the rule that lists the files has ever been approved, so nothing is written.
-  const none = sheriff(root, "types");
-  assert.equal(none.status, 0, none.stdout + none.stderr);
-  assert.doesNotMatch(none.stdout, /written:/);
-  approve(root, [sid("customer"), sid("generated types")], { me: OWNER });
+test("@spec s-a8fn72xa782wvbk sheriff types writes the files that a project's own generator prints, naming each file it writes and each node whose last approved wording is found neither in the files nor on the current branch", () => {
+  const root = codeProject();
+  withGenerator(root);
   const run = sheriff(root, "types");
   assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.match(run.stdout, /written: src\/types\.ts/);
-  assert.match(readFileSync(join(root, "src", "types.ts"), "utf8"), /^export type Customer = \{$/m);
-  const named = taking(files("3d customer"));
-  approve(named, [sid("customer"), sid("generated types")], { me: OWNER });
-  const refused = sheriff(named, "types");
-  assert.equal(refused.status, 1);
-  assert.match(refused.stdout, /3dCustomer cannot be generated in src\/types\.ts: not an identifier in TypeScript/);
+  assert.match(run.stdout, /^written: gen\/titles\.txt$/m);
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "the generator");
+  editSpec(root, (d) => (nodeIn(d, "open").title = "open again"));
+  approve(root, [sid("open")], { me: OWNER });
+  editSpec(root, (d) => (nodeIn(d, "open").title = "open once more"));
+  const named = sheriff(root, "types");
+  assert.equal(named.status, 0, named.stdout + named.stderr);
+  assert.match(named.stdout, new RegExp(`^${sid("open")}: its last approved wording is found neither in the files nor on the current branch$`, "m"));
+  assert.doesNotMatch(named.stdout, /written:/);
 });
 
 test("@spec s-f5rz6b7dhxejjts sheriff show prints a node by its sid or its location", () => {
@@ -241,7 +233,7 @@ test("@spec s-chsfpkgpmfk4fft sheriff settings prints the settings when no termi
 
 test("@spec s-qzthyh7yqvfhsa2 sheriff settings status approved --confirm shows the owner what the checks before an approval find, and records the approval", () => {
   const root = codeProject();
-  for (const name of ["domains", "recordtype", "views"]) put(root, `specs/_guidelines/extensions/${name}.json`, JSON.stringify(file("_guidelines/extensions", name), null, 2) + "\n");
+  for (const name of ["domains", "views"]) put(root, `specs/_guidelines/extensions/${name}.json`, JSON.stringify(file("_guidelines/extensions", name), null, 2) + "\n");
   editSpec(root, (d) => (d.nodes[0].children = d.nodes[0].children.filter((n: any) => n.sid !== sid("draft"))));
   put(root, "src/pad.ts", "/** @spec none formatting only, no rule of the system */\nexport function pad(s: string) {\n  return s.padStart(4);\n}\n\nexport function raw(s: string) {\n  return s;\n}\n");
   git(root, "add", "-A");

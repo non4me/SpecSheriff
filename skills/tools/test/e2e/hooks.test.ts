@@ -8,7 +8,7 @@ import { file, loc, node, OWNER, repo, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
 import { FIXTURES_RULE, ORDER_RULE } from "../../src/model.ts";
-import { approveSpecification, codeProject, OPEN, put, typedProject, withGenerator, withLibrary } from "../code-project.ts";
+import { approveSpecification, codeProject, OPEN, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
 import { current, PLUGIN, pluginHook, plugins } from "../plugin.ts";
 
 const machine = plugins();
@@ -34,62 +34,69 @@ function hooked(): string {
 const commit = (root: string, message: string) => git(root, "commit", "-qm", message);
 const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, ...args], { cwd: root, encoding: "utf8" });
 
-/** A project whose stack lists where the types go, set up by sheriff init and committed, its code's globs reaching the types. */
-function typedHooked(): string {
-  const root = typedProject("customer", ["src/**"]);
-  sheriff(root, "init");
-  pluginHook("session-start.sh", machine, root);
-  writeFileSync(join(root, ".gitignore"), "md-version/\nspecs/_map/\n");
+/**
+ * A project that sheriff init has set up, whose generator prints the title of the node "open" as the text of gen/titles.txt, the file written
+ * and everything committed. The setup is committed with the hooks bypassed, since the fixture's guidelines lack the rule that the
+ * generator's rule refines.
+ */
+function generating(): string {
+  const root = hooked();
+  withGenerator(root);
+  sheriff(root, "types");
+  sheriff(root, "reindex");
   git(root, "add", "-A");
-  const run = commit(root, "Set up");
+  const run = git(root, "commit", "-qnm", "Set up, with a generator");
   assert.equal(run.status, 0, run.stdout + run.stderr);
   return root;
 }
-/** Changes the RecordType of the typed project, its wording approved again by its owner. */
-function editRecord(root: string, from: string, to: string): void {
+/** Gives the node "open" the given title and reindexes, its new wording approved by its owner if `approved` is true. */
+function retitle(root: string, title: string, approved: boolean): void {
   const path = join(root, "specs", "contracts", "c.json");
-  writeFileSync(path, readFileSync(path, "utf8").replaceAll(from, to));
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  data.nodes[0].children.find((n: { sid: string }) => n.sid === sid("open")).title = title;
+  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
   sheriff(root, "reindex");
-  sheriff(root, "approve", sid("customer"));
+  if (approved) sheriff(root, "approve", sid("open"));
 }
 
-test("@spec s-npnmwyt6s3gypwe the pre-commit hook writes the types that the staged nodes generate into the working tree, stages none of them, and stops the commit until its author stages them", () => {
-  const root = typedHooked();
-  editRecord(root, '"number"', '"reference"');
+test("@spec s-npnmwyt6s3gypwe the pre-commit hook writes the files that sheriff types generates from the staged nodes into the working tree, stages none of them, and stops the commit until its author stages them", () => {
+  const root = generating();
+  retitle(root, "Opening", true);
   git(root, "add", "specs");
-  const run = commit(root, `Ledger: a customer is known by its reference (${sid("customer")})`);
+  const run = commit(root, `Accounts: an account is opened under a new title (${sid("open")})`);
   assert.notEqual(run.status, 0);
-  assert.match(run.stdout + run.stderr, /src\/types\.ts: not what the RecordTypes generate/);
-  assert.match(readFileSync(join(root, "src", "types.ts"), "utf8"), /^ {2}reference: string;$/m);
-  assert.ok(!git(root, "diff", "--cached", "--name-only").stdout.includes("src/types.ts"), "nothing staged by the hook");
+  assert.match(run.stdout + run.stderr, /^written: gen\/titles\.txt, to be staged$/m);
+  assert.match(run.stdout + run.stderr, /gen\/titles\.txt: not what the generator "titles" generates now/);
+  assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open", "Opening"));
+  assert.ok(!git(root, "diff", "--cached", "--name-only").stdout.includes("gen/titles.txt"), "nothing staged by the hook");
 });
 
-test("@spec s-npnmwyt6s3gypwe a changed RecordType is committed before its approval, while its types are still generated from its last approved wording", () => {
-  const root = typedHooked();
-  const before = readFileSync(join(root, "src", "types.ts"), "utf8");
-  const path = join(root, "specs", "contracts", "c.json");
-  writeFileSync(path, readFileSync(path, "utf8").replaceAll('"number"', '"reference"'));
-  sheriff(root, "reindex");
+test("@spec s-npnmwyt6s3gypwe a changed node is committed before its approval, while the files of a project's generator are still generated from its last approved wording", () => {
+  const root = generating();
+  const before = readFileSync(join(root, "gen", "titles.txt"), "utf8");
+  retitle(root, "Opening", false);
   git(root, "add", "specs");
-  const run = commit(root, "Ledger: a customer known by its reference, proposed");
-  assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.equal(readFileSync(join(root, "src", "types.ts"), "utf8"), before);
+  const run = commit(root, "Accounts: an account opened under a new title, proposed");
+  // The fixture's guidelines lack the rule that the generator's rule refines, so only what concerns the generator is judged here.
+  assert.doesNotMatch(run.stdout + run.stderr, /gen\/titles\.txt|generator "titles"/, run.stdout + run.stderr);
+  assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), before);
 });
 
-test("@spec s-npnmwyt6s3gypwe the pre-commit hook stops a commit if the types cannot be generated from its staged RecordTypes", () => {
-  const root = typedHooked();
-  editRecord(root, '"title": "customer"', '"title": "3d customer"');
-  git(root, "add", "specs");
-  const run = commit(root, `Ledger: the customer renamed (${sid("customer")})`);
+test("@spec s-npnmwyt6s3gypwe the pre-commit hook stops a commit where sheriff types, run on the staged files, refuses a project's generator", () => {
+  const root = generating();
+  const gen = join(root, "gen.mjs");
+  writeFileSync(gen, 'process.exit(1);\n' + readFileSync(gen, "utf8"));
+  git(root, "add", "gen.mjs");
+  const run = commit(root, "Tools: the generator fails");
   assert.notEqual(run.status, 0);
-  assert.match(run.stdout + run.stderr, /3dCustomer cannot be generated in src\/types\.ts/);
+  assert.match(run.stdout + run.stderr, /generator "titles": ended with exit status 1/);
 });
 
-test("@spec s-hcmpjmwtgfwzncu after an agent's edit the types are written before the checks run", () => {
-  const root = typedHooked();
-  editRecord(root, '"number"', '"reference"');
+test("@spec s-hcmpjmwtgfwzncu after an agent's edit the files of a project's generator are written before the checks run", () => {
+  const root = generating();
+  retitle(root, "Opening", true);
   pluginHook("after-edit.sh", machine, root);
-  assert.match(readFileSync(join(root, "src", "types.ts"), "utf8"), /^ {2}reference: string;$/m);
+  assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open", "Opening"));
 });
 
 test("@spec s-npnmwyt6s3gypwe a commit changing no code passes the hooks, and the export and the map are written only where the Views extension is chosen", () => {

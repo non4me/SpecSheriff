@@ -12,7 +12,6 @@ import { messageText, noChangeTrailers } from "./message.ts";
 import { NOT_WORDING, partOf } from "./model.ts";
 import { cellPlace } from "./show.ts";
 import { loadSpecification, type SpecNode, type Specification } from "./spec-files.ts";
-import { typeFiles } from "./types.ts";
 import type { Finding } from "./validate.ts";
 
 export type RunResult = { status: "ok"; out: string } | { status: "missing" | "timeout" | "failed"; detail: string };
@@ -75,7 +74,7 @@ The judgement on a statement that a rule's implementation needs no change, "stat
 
 The judgement on a node of the technical appendix, "appendix". For each node under "The nodes of the technical appendix that the commit approves", refuse the commit where the node contradicts a rule of the base specification, or implements a rule of the base specification without refining that rule. The finding names the node and that rule.
 
-The files generated from the specification are left out of the change, and the input names those that the commit changes. They hold the types and runtime checks generated from the RecordTypes, or what a project's generator wrote, and another check compares them with what the nodes produce. Count what a RecordType requires as carried out by the types and runtime checks generated from it, and never refuse a commit because those files are not in the change.
+The files generated from the specification are left out of the change, and the input names those that the commit changes. They contain what a project's generator wrote, and another check compares them with what the nodes produce. Count what a rule requires of generated code as carried out by that code, and never refuse a commit because those files are not in the change.
 
 Answer with one JSON object and nothing around it:
 {"verdict": "pass" | "refuse", "findings": [{"nodes": ["<sid>"], "problem": "<what is wrong>", "judgement": "code" | "comments" | "statement" | "appendix", "file": "<path>" | null, "line": <line in the file as the commit leaves it> | null}]}
@@ -151,9 +150,9 @@ export function wordingOf(spec: Specification, node: SpecNode, level = "##"): st
   return parts.join("\n");
 }
 
-/** Every file that `sheriff types` writes: the types and runtime checks, and what the project's own generators print (s-vp24dqydygztqbt). */
+/** Every file that `sheriff types` writes: what the project's own generators print (s-vp24dqydygztqbt). */
 function generatedFiles(root: string, spec: Specification, config: Config): Set<string> {
-  return new Set([...typeFiles(root, spec).paths, ...runGenerators(root, spec, config).files.map((f) => f.path)]);
+  return new Set(runGenerators(root, spec, config).files.map((f) => f.path));
 }
 
 /** Each piece of code that the commit adds or changes outside the generated files, in full (s-rd9nftptjuz6bwv). */
@@ -313,7 +312,7 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
   const left = [...generated].filter((path) => changed.some((c) => c.path === path || c.before === path)).sort();
   if (left.length) {
     const list = left.map((path) => `- ${path}`).join("\n");
-    sections.push(`# The files left out of the change\n\nThe commit changes these files, which are generated from the specification. They hold the types and runtime checks generated from the RecordTypes, or what a project's generator wrote, and another check compares them with what the nodes produce. They are left out of the change:\n\n${list}`);
+    sections.push(`# The files left out of the change\n\nThe commit changes these files, which are generated from the specification. They contain what a project's generator wrote, and another check compares them with what the nodes produce. They are left out of the change:\n\n${list}`);
   }
   return { input: sections.join("\n\n") + "\n", due };
 }

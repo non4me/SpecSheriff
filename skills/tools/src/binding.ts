@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { readCode, readsForTags, type CodeComment, type CodeFile, type CodeSymbol, type Tag } from "./code.ts";
 import { compareFiles, tagText, type Unit } from "./versions.ts";
-import { allSymbols, boundLists, codeReader, noCommentFormats, readAll, readOwnTools, reader } from "./lists.ts";
+import { allSymbols, boundLists, codeReader, noCommentFormats, readAll, readOwnTools } from "./lists.ts";
 import { BINDINGS, parseBindings, readBindings, type Bindings } from "./bindings.ts";
 import { loadConfig, ownerSettings, readsAs, strictDefault, type Config } from "./config.ts";
 import { base, before, changes, git, trackedFiles } from "./diff.ts";
@@ -14,7 +14,6 @@ import { judgedHere } from "./reindex.ts";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { approvedWordings } from "./approved-wording.ts";
 import { loadSpecification, specificationOf, specPaths, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
-import { generateTypes, typeFiles } from "./types.ts";
 import type { Finding } from "./validate.ts";
 
 export interface BindingFinding extends Finding {
@@ -57,7 +56,7 @@ export interface Commit {
  * Each file whose entry in the bindings file, `sheriff.bindings.json`, the commit changes is compared in the same way.
  */
 export async function readCommit(root: string, config: Config, spec = loadSpecification(root)): Promise<Commit> {
-  const reads = reader(root, config, spec);
+  const reads = (path: string) => readsAs(config, path);
   const bindings = readBindings(root);
   const parentBindings = parseBindings(before(root, BINDINGS));
   const read = codeReader(root, spec, bindings);
@@ -315,34 +314,18 @@ function implementationFindings(root: string, spec: Specification, config: Confi
   return found;
 }
 
-/** The files of the generated types and runtime checks, each compared with what the RecordTypes generate now. */
-function generatedCopies(root: string, spec: Specification, config: Config): BindingFinding[] {
-  // The types and RuntimeChecks are generated from the last approved wording of each RecordType, whatever drafts there are (s-a8fn72xa782wvbk).
-  const { files, refusals } = generateTypes(root, spec);
-  const found: BindingFinding[] = [...refusals, ...projectCopies(root, spec, config, files)];
-  for (const f of files) {
-    const path = join(root, f.path);
-    // Git may check a text file out with CRLF endings; what is committed holds LF.
-    const kept = existsSync(path) ? readFileSync(path, "utf8").replace(/\r\n/g, "\n") : null;
-    if (kept === null) found.push({ where: f.path, message: "missing: a file of the generated types and runtime checks, which sheriff types writes" });
-    else if (kept !== f.text) found.push({ where: f.path, message: "not what the RecordTypes generate now; sheriff types writes it anew" });
-  }
-  return found;
-}
-
 /**
- * The files of the project's own generators (s-dbk2vyeg8z5jxna). A file of a generator whose rule is approved is compared with
- * what the generator prints now. A file of a generator whose rule is a draft is compared with the commit's parent. A path for
- * which `sheriff types` would write different texts is refused.
+ * The files of the project's own generators, which `sheriff types` writes (s-dbk2vyeg8z5jxna). A file of a generator whose rule is
+ * approved is compared with what the generator prints now from the last approved wording of each node. A file of a generator whose
+ * rule is a draft is compared with the same file in the commit's parent. A path for which `sheriff types` would write two
+ * different texts is refused.
  */
-function projectCopies(root: string, spec: Specification, config: Config, typeFiles: Array<{ path: string; text: string }>): BindingFinding[] {
+function generatedCopies(root: string, spec: Specification, config: Config): BindingFinding[] {
   // Every generator runs, one whose rule is a draft only to learn its paths (s-dbk2vyeg8z5jxna).
   const own = runGenerators(root, spec, config, true);
   const ready = own.files.filter((f) => !f.draft);
-  const found: BindingFinding[] = [
-    ...own.refusals,
-    ...clashes([...typeFiles.map((f) => ({ ...f, by: "sheriff types" })), ...ready.map((f) => ({ ...f, by: `the generator "${f.generator}"` }))]),
-  ];
+  const found: BindingFinding[] = [...own.refusals, ...clashes(ready.map((f) => ({ ...f, by: `the generator "${f.generator}"` })))];
+  // Git may check a text file out with CRLF endings; what is committed has LF endings.
   const read = (text: string | null | undefined) => (text ?? null)?.replace(/\r\n/g, "\n") ?? null;
   for (const f of own.files) {
     const path = join(root, f.path);
@@ -379,7 +362,7 @@ async function specTagFindings(root: string, spec: Specification, config: Config
   const found: BindingFinding[] = [];
   const at = (path: string, line: number) => `${path}:${line}`;
   const kindOf = (sid: string) => spec.nodes.get(sid)?.node.kind;
-  const named = (kind?: string) => (kind === "RecordType" ? "a RecordType" : kind === "header" ? "a domain's header" : `a ${kind}`);
+  const named = (kind?: string) => (kind === "header" ? "a domain's header" : `a ${kind}`);
   // A SpecTag binds where it names a rule, or where it is `@spec none` and the code carries no other SpecTag (s-9rtrj24myzjvshu).
   const bound = (tags: Tag[]) => tags.some((t) => (t.none !== undefined ? tags.length === 1 : Boolean(t.sid && isRule(kindOf(t.sid)))));
   const ruleAt = (sid: string) => {
@@ -468,7 +451,7 @@ async function specTagFindings(root: string, spec: Specification, config: Config
 
   // An entry of the bindings file that the commit adds or changes binds only a file of the system's code, other than tests, that no
   // description covers and whose format allows no comments (s-9rtrj24myzjvshu).
-  const reads = reader(root, config, spec);
+  const reads = (path: string) => readsAs(config, path);
   const noComments = noCommentFormats(root, spec);
   for (const path of commit.changedEntries) {
     for (const p of bindings.entryProblems.get(path) ?? []) found.push({ where: `${BINDINGS}:${p.line}`, message: p.message });
@@ -663,7 +646,7 @@ function locationsOutside(root: string, config: Config, spec: Specification): Bi
 export async function citationsOutside(root: string): Promise<Finding[]> {
   const config = loadConfig(root);
   const spec = loadSpecification(root);
-  const reads = reader(root, config, spec);
+  const reads = (path: string) => readsAs(config, path);
   const ruleOfGuidelines = (sid: string) => {
     const at = spec.nodes.get(sid);
     return Boolean(at && at.file.path.startsWith("specs/_guidelines/") && at.node.kind !== "section" && at.node.kind !== "term" && at.node.kind !== "header");

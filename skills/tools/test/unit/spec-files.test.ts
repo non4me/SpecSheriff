@@ -45,13 +45,12 @@ test("@spec s-zefk589ykh37b8u reads every file of the specification under specs/
   const spec = loadSpecification(root);
   assert.deepEqual(spec.files.map((f) => f.path).sort(), [
     "specs/_guidelines/extensions/domains.json",
-    "specs/_guidelines/extensions/recordtype.json",
     "specs/_guidelines/extensions/views.json",
     "specs/_guidelines/project.json",
     "specs/_guidelines/spec.json",
     "specs/_guidelines/tools.json",
   ]);
-  assert.deepEqual(spec.archive.map((f) => f.path).sort(), ["specs/_archive/guidelines.json", "specs/_archive/x.json"]);
+  assert.deepEqual(spec.archive.map((f) => f.path).sort(), ["specs/_archive/guidelines.json", "specs/_archive/recordtype.json", "specs/_archive/x.json"]);
   assert.ok(spec.nodes.size > 0);
   for (const [sid, at] of spec.nodes) assert.equal(at.node.sid, sid);
 });
