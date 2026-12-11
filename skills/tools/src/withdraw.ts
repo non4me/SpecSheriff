@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig, readsAs } from "./config.ts";
 import { fingerprint, isDomain, locations, partOf, PROJECT } from "./model.ts";
-import { newSid, reindex, renameEarlier } from "./reindex.ts";
+import { newSid, reindex, renameEarlier, writeLists } from "./reindex.ts";
 import { REMOVED, removalManifest, removedGenerator, type Thing } from "./removed.ts";
 import { EXTENSION, readExtension, writtenVersion, type Extension } from "./schema.ts";
 import { canonical, CARRIED, cellNodes, extensionDelivered, schemaDir, specificationOf, specPaths, writesGuidelines, type SpecFile, type SpecNode } from "./spec-files.ts";
@@ -450,7 +450,9 @@ export async function withdraw(root: string, name: string, { me, answers = {}, d
     }
     put(root, CONFIG, JSON.stringify(settings, null, 2) + "\n");
     for (const path of work.gone) removeEmptyFolders(root, dirname(path));
+    // The files are rewritten as `sheriff reindex` writes them, the lists of each node's code and tests included (s-ztseyetus7np6br).
     reindex(root);
+    await writeLists(root);
   } catch (error) {
     restore(root, before);
     if (existsSync(join(root, tool)) && !before.has(tool)) rmSync(join(root, tool));

@@ -25,9 +25,9 @@ export const sidFor = (name: string) => {
 };
 
 /**
- * Returns the text with each placeholder replaced by the sid that it stands for. The placeholder `{{sid:data structures}}` stands for the RecordType extension's
- * rule that the fixture's own rule implements. The fixture's own rule lists the paths of the generated files. The extension's removal
- * manifest gives the sid of the extension's rule.
+ * Returns the text with each placeholder replaced by the sid that it stands for. The placeholder `{{sid:data structures}}` stands for
+ * the sid of the RecordType extension's rule that the fixture's own rule implements. The fixture's own rule lists the paths of the files
+ * that `sheriff types` writes. The extension's removal manifest gives the sid of that rule of the extension.
  */
 export const withSids = (text: string, dataStructures: string) =>
   text.replace(/\{\{sid:([^}]+)\}\}/g, (_, name: string) => (name === "data structures" ? dataStructures : sidFor(name)));

@@ -53,6 +53,7 @@ test("@spec s-n4ny597qdv9c9bu in a project that release 1.2.0 left with the Reco
   for (const command of ["reindex", "validate"]) {
     const run = sheriff(root, command);
     assert.equal(run.status, 0, `${command}: ${run.stdout}${run.stderr}`);
+    if (command === "reindex") assert.equal(run.stdout, "", "sheriff settings writes the files as sheriff reindex writes them, so sheriff reindex writes nothing after it");
   }
   git(root, "add", "-A");
   git(root, "commit", "-qm", "the project leaves the RecordType extension");
