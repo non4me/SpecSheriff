@@ -32,7 +32,7 @@ before(() => {
   assert.equal(run.status, 0, run.stderr);
 });
 const manifest = () => JSON.parse(readFileSync(join(removed, "recordtype.json"), "utf8"));
-/** The rule of the RecordType extension that lists the paths of the files of the generated types, which the fixture's own rule implements. */
+/** The sid of the RecordType extension's rule that the fixture's own rule implements. The fixture's own rule lists the paths of the generated files. */
 const dataStructures = (): string => manifest().listingRule;
 
 const filesUnder = (dir: string): string[] =>
