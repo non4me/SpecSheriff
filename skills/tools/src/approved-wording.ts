@@ -70,8 +70,9 @@ export function approvedWordings(root: string, spec: Specification): ApprovedWor
 }
 
 /**
- * The node with the given sid as the files of a commit hold it, read as `sheriff reindex` would rewrite it. The earlier names of
- * its keys and kinds are replaced by the current ones. The approval that the commit's approvals file records is moved into it.
+ * Returns the node with the given sid as the files of a commit hold it, read as `sheriff reindex` would rewrite it. The earlier
+ * names of the node's keys and kind are replaced by the current ones. The approval that the commit's approvals file records for
+ * the node is moved into the node.
  * The node is cached only where the commit is given as a full hash, and each caller gets a copy of the node.
  */
 export function nodeAt(root: string, commit: string, sid: string): { node: SpecNode; cell?: CellPlace } | undefined {
@@ -112,7 +113,8 @@ function readNodeAt(root: string, commit: string, sid: string): { node: SpecNode
  * `withdrawnBy` occurs under `specs/`. The key is counted as well, because approving the same wording again removes the withdrawal.
  */
 export function approvingCommit(root: string, sid: string, approval: Approval, ref = "HEAD"): string | undefined {
-  // The answer depends only on the approval and on the commit that `ref` names and its ancestors. It is cached under the hash of that commit.
+  // The commit found depends only on the approval, on the commit that `ref` names and on that commit's ancestors. The result is
+  // cached under the hash of the commit that `ref` names.
   const start = git(root, "rev-parse", "-q", "--verify", `${ref}^{commit}`).out.trim();
   const key = [root, sid, start, JSON.stringify(approval)].join("\0");
   if (start && approvingCommits.has(key)) return approvingCommits.get(key);
@@ -142,8 +144,8 @@ const logs = new Map<string, string[]>();
 
 /**
  * Returns the commits that change files under `specs/` and that the given options of `git log` select, among the given commit
- * and its ancestors, newest first. The list is cached only where the commit is given as a full hash, since such a commit and its ancestors
- * never change.
+ * and its ancestors, newest first. The list is cached only where the commit is given as a full hash, since a full hash always names
+ * the same commit, whose ancestors never change.
  */
 function commitsOf(root: string, commit: string, ...options: string[]): string[] {
   const key = [root, commit, ...options].join("\0");

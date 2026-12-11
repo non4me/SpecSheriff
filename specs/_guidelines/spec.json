@@ -2438,7 +2438,7 @@
                       {
                         "date": "2026-12-11",
                         "by": "the agent, from EngStickler's reading of the rule's English",
-                        "text": "In the reason, the two options that follow \"states in advance either\" are not grammatically parallel: \"states in advance either that the SpecSheriff tools generate the thing that is used, or the equivalent that keeps the meaning of the use\". A reader cannot tell whether the table names that equivalent or only states that one exists. Proposed: \"states in advance either that the SpecSheriff tools generate the thing that is used, or which equivalent keeps the meaning of the use\", or another wording that a reader can read in only one way."
+                        "text": "In the reason, the two options that follow \"states in advance either\" are not grammatically parallel: \"states in advance either that the SpecSheriff tools generate the thing that is used, or the equivalent that keeps the meaning of the use\". A reader cannot tell whether the table names that equivalent or only states that one exists. Proposed: \"states in advance either that the SpecSheriff tools generate the thing that is used, or that an equivalent, which the table names, keeps the meaning of the use\", or another wording that a reader can read in only one way."
                       }
                     ]
                   }
@@ -2484,7 +2484,7 @@
                       {
                         "date": "2026-12-12",
                         "problem": "Release 1.3.0 removes the RecordType extension from the SpecSheriff guidelines. Applied without an exception, this rule would require the SpecSheriff plugin to keep, for the RecordType extension, what the procedure that withdraws the choice of an extension needs.",
-                        "ruling": "The owner ruled that adding the RecordType extension was a mistake. Removing the extension corrects that mistake and is an exception to this rule. No project uses the extension, so the SpecSheriff plugin keeps nothing for it. A project that still has the extension chosen stops using it without help from the plugin. The rule still applies to every other extension removed from the SpecSheriff guidelines.",
+                        "ruling": "The owner ruled that adding the RecordType extension was a mistake, which its removal corrects. The owner made an exception to this rule for the RecordType extension: the SpecSheriff plugin keeps nothing for it, since no project uses it. If the extension is still chosen in some project, that project stops using it without help from the plugin. The rule still applies to every other extension removed from the SpecSheriff guidelines.",
                         "type": "procedural"
                       }
                     ]

@@ -337,7 +337,7 @@ As of 1.3.0, each file of the specification and of its archive states version 2 
 anything else. Until the files are converted, every other command of the SpecSheriff tools that reads the
 specification refuses to run on a file that states version 1, so the git hooks refuse every commit and the agent's
 hooks refuse every edit. Everyone who commits to the repository needs release 1.3.0 or later of the plugin before they
-pull the commit that contains those changes. The git hooks of earlier releases refuse every commit once a file states
+pull the commit that contains the converted files. The git hooks of earlier releases refuse every commit once a file states
 version 2, since their `sheriff validate` refuses such a file.
 
 As of 1.1.0, when the independent reviewer approves a node on an owner's behalf, the node's `approval` contains the
