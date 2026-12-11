@@ -407,9 +407,10 @@ approval now covers a node's kind, while an approval that an earlier release rec
 
 The meaning of these nodes has not changed, but one of their owners must approve
 them again. You approve them with `sheriff approve`, or ask the agent to run it, and Claude Code asks
-you to confirm the command. The independent reviewer cannot approve them on your behalf. Each of their approvals was
-recorded before an approval covered a node's kind, so the fingerprint recorded in it matches no wording that the
-node has ever had.
+you to confirm the command. In a session whose permission mode is `bypassPermissions`, the hook that runs before a
+shell command refuses the agent's call, and you run the command yourself. The independent reviewer cannot approve
+them on your behalf. Each of their approvals was recorded before an approval covered a node's kind, so the
+fingerprint recorded in it matches no wording that the node has ever had.
 
 Four commands are renamed: `sheriff message` is now `sheriff commit-message`, `sheriff model` is
 `sheriff json`, `sheriff export` is `sheriff markdown`, and `sheriff render` is `sheriff map`.
@@ -441,7 +442,11 @@ It sends them through Claude Code and under your account.
   `Write`, after such an edit or a shell command, and before a shell command. [What the checks
   refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs before a shell command lets a
   command whose text contains a call to `sheriff approve` that approves a node run only after you confirm the
-  command. The hook does not see a call to `sheriff approve` that a script makes when the command runs the script.
+  command. In a session whose permission mode is `bypassPermissions`, Claude Code runs a command without asking you,
+  so the hook refuses such a command instead. The reason that the hook gives tells the agent to ask you to run the
+  command yourself. While the specification's strict flag is off, the reason also names `sheriff request-approval`,
+  with which the agent asks the independent reviewer to approve the node on your behalf. The hook does not see a call
+  to `sheriff approve` that a script makes when the command runs the script.
   The skill `spec-review` therefore tells the agent to write the call in the text of the command itself.
 - **The git hooks.** In a repository set up with `spec-init`, on every commit and every push, git runs the hooks
   that `sheriff init` writes into `.githooks/`. Each hook runs the project's own tools from `.githooks/<hook>.d/`.
