@@ -1110,7 +1110,7 @@
           "meta": {
             "tests": [
               "skills/tools/test/unit/withdraw.test.ts::@spec s-xsuc8k8sj358z8f asks only about a domain's level and the consumes links, and with the default answers keeps the level as a property of the section and consumes as the project's own type of link",
-              "skills/tools/test/unit/withdraw.test.ts::@spec s-xsuc8k8sj358z8f where the answer is 'delete', drops each domain's level and each consumes link"
+              "skills/tools/test/unit/withdraw.test.ts::@spec s-xsuc8k8sj358z8f where the answer is 'delete', deletes each domain's level and each consumes link"
             ]
           }
         }

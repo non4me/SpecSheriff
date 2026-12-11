@@ -2432,7 +2432,16 @@
                       "from": "s-se34aku98z34rcw"
                     }
                   ],
-                  "reason": "The procedure handles a use without asking the owner only where the extension's table states in advance either that the SpecSheriff tools generate the thing that is used, or the equivalent that keeps the meaning of the use. The same table shows a project's owners, before they choose the extension, what it takes to stop using the extension."
+                  "reason": "The procedure handles a use without asking the owner only where the extension's table states in advance either that the SpecSheriff tools generate the thing that is used, or the equivalent that keeps the meaning of the use. The same table shows a project's owners, before they choose the extension, what it takes to stop using the extension.",
+                  "meta": {
+                    "todos": [
+                      {
+                        "date": "2026-12-11",
+                        "by": "the agent, from EngStickler's reading of the rule's English",
+                        "text": "In the reason, the two options after \"either\" are not parallel: \"either that the SpecSheriff tools generate the thing that is used, or the equivalent that keeps the meaning of the use\". A reader cannot tell whether the table names that equivalent or only states that one exists. Proposed: \"either that the SpecSheriff tools generate the thing that is used, or which equivalent keeps the meaning of the use\", with \"states\" governing both clauses, or another wording that a reader can read in only one way."
+                      }
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.7.10",

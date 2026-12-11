@@ -2491,6 +2491,13 @@
                   "skills/tools/test/unit/withdraw.test.ts::@spec s-mrhytjapdgd9esz deletes the project's fields of a kind that it deletes",
                   "skills/tools/test/unit/withdraw.test.ts::@spec s-mrhytjapdgd9esz where it keeps a kind of node, adds one rule at the end of the project's own guidelines that refines the rule on a project's own kinds and lists each kept kind with its needsCode",
                   "skills/tools/test/unit/withdraw.test.ts::@spec s-mrhytjapdgd9esz where the answer is 'keep', declares each kept thing in the project's extension of the schema under its name and with its definition, declares each definition that the project's extension of the schema refers to, and keeps the project's fields of a kept kind"
+                ],
+                "todos": [
+                  {
+                    "date": "2026-12-11",
+                    "by": "the agent, from EngStickler's reading of the rule's English",
+                    "text": "In \"It moves each field described by the entry for a kind that it converts into the entry for the kind that replaces the converted kind\", a reader may take \"converts into the entry\" as one phrase. Proposed: \"For each kind that it converts, it moves each field that the kind's entry describes into the entry for the kind that replaces it.\""
+                  }
                 ]
               }
             },
@@ -9855,7 +9862,7 @@
                   {
                     "date": "2026-12-11",
                     "problem": "Release 1.2.0 put the kind of a RecordType node into the fingerprint as `recordType` and left the node's `gathered` values out of it. Release 1.3.0 puts the kind in as `RecordType` and includes `gathered`, as it does for any kind that a project declares as its own. So each RecordType that an owner approved under release 1.2.0 loses its approval when `sheriff settings` withdraws the choice of the RecordType extension and rewrites the RecordType's file.",
-                    "ruling": "The owner decided that the fingerprint is computed as this rule states, with no exception for RecordTypes. An owner approves again each RecordType that was approved under release 1.2.0.",
+                    "ruling": "The owner decided that the fingerprint is computed as this rule states, with no exception for RecordTypes. An owner re-approves each RecordType that was approved under release 1.2.0.",
                     "type": "procedural"
                   }
                 ]

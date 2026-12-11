@@ -417,7 +417,7 @@ test("@spec s-xsuc8k8sj358z8f asks only about a domain's level and the consumes 
   assert.ok(read(root, "specs/base/billing.json").nodes[0].refs.some((r: any) => r.type === "consumes" && r.to === sid("intake")));
 });
 
-test("@spec s-xsuc8k8sj358z8f where the answer is 'delete', drops each domain's level and each consumes link", async () => {
+test("@spec s-xsuc8k8sj358z8f where the answer is 'delete', deletes each domain's level and each consumes link", async () => {
   const root = domainsProject();
   const out = await withdraw(root, "domains", { me: OWNER, answers: { "property:header.level": "delete", "link-type:consumes": "delete" } });
   assert.equal(out.recorded, true, JSON.stringify(out));
