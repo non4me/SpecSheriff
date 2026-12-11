@@ -158,7 +158,7 @@ test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json th
   assert.deepEqual(readdirSync(root), [".git"]);
 });
 
-test("@spec s-zh2vcr3xjumppg5 the marketplace lists the plugin by the relative path of its directory", () => {
+test("@spec s-nu2cspnmzvkbfdd the marketplace lists the plugin by the relative path of its directory", () => {
   const marketplace = json(join(REPO, ".claude-plugin", "marketplace.json"));
   assert.equal(marketplace.name, "specsheriff-marketplace");
   assert.deepEqual(marketplace.plugins.map((p: any) => [p.name, p.source]), [["specsheriff", "./skills/claude-code"]]);
@@ -381,7 +381,7 @@ function userMachine(settings: Record<string, string> = {}): ReturnType<typeof p
   return { ...p, setting };
 }
 
-test("@spec s-zh2vcr3xjumppg5 the plugin declares each setting of the runner claude as a required option whose list of values begins with its default and which declares no default", () => {
+test("@spec s-zbetn7hsz4cp2xn the plugin declares each setting of the runner claude as a required option whose list of values begins with the default of its setting and which has no key named default", () => {
   const { userConfig } = json(`${PLUGIN}/.claude-plugin/plugin.json`);
   assert.deepEqual(Object.keys(userConfig).sort(), ["claudeEffort", "claudeFallbackModel", "claudeModel"]);
   for (const [key, first] of [["claudeModel", "opus"], ["claudeFallbackModel", "sonnet"], ["claudeEffort", "high"]] as const) {

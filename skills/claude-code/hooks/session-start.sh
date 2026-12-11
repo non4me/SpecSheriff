@@ -23,7 +23,7 @@ fi
 # The settings of the runner claude that the user set in the plugin's options in Claude Code, in any repository,
 # wherever the user's git configuration lacks one or holds another value.
 # Claude Code passes no value that is outside the option's list, such as the name of a model that the user wrote in
-# Claude Code's settings file. That value is read from pluginConfigs in the file, under the plugin's id (s-zh2vcr3xjumppg5).
+# Claude Code's settings file. That value is read from pluginConfigs in the file, under the plugin's id (s-zbetn7hsz4cp2xn).
 # The name of the data directory gives the id's marketplace, as specsheriff-<marketplace>, with each character other
 # than a letter, a digit, _ or - replaced by -. So an id that names the marketplace exactly is taken first, and
 # otherwise an id whose marketplace reads the same once those characters are replaced.

@@ -2032,8 +2032,10 @@
               "title": "Withdrawing the choice of an extension",
               "status": "approved",
               "approval": {
-                "fingerprint": "28b0b49e0a100d581286db5daa4dd6bd741f950848d259b50bec6d019026a943",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "31ce8a13881fcdbc388db48ef7bc8c59445055c794fca45d7f386fceb6a8b35f",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-11T01:23:11Z"
               },
               "text": "`sheriff settings` (§s-chsfpkgpmfk4fft) refuses to record an entry that withdraws the choice of an extension of the guidelines (§s-9ttvcwpqkehm58g, §s-d3nkw9b6mn98vuw) while anything depends on that extension (§s-j8y62pa9hzz6nwx). The refusal names each node that depends on the extension by its file, its sid and its location (§s-kag2m9tzdnduxdx). Where nothing depends on the extension, `sheriff settings` records the entry.\n\nA node other than the extension's own nodes depends on the extension where any of the following holds, whether or not the node is in the archive (§s-f2b5zvc565s242f):\n- the node's kind is one that the `kinds` of the extension's schema (§s-zefk589ykh37b8u) add;\n- the node holds a property that the `fields` of the extension's schema add to the node's kind;\n- the node has a link whose type is one of the `linkTypes` of the extension's schema;\n- the node has a link that holds a property that the `link` of the extension's schema adds;\n- the node is outside the archive and has a link to a node in the extension's file.\n\nThe refusal names a node of the archive by its file and its location, since it has no sid.\n\nA reference in the project's extension of the schema (§s-xm8rz4uupb73gu5) depends on the extension of the guidelines where the reference points to a definition that the `$defs` of the schema of that extension of the guidelines add (§s-xzcw3hv4hmxz7h7). The `fields` of the project's extension of the schema depend on the extension of the guidelines where they set conditions for a kind that the `kinds` of the schema of that extension of the guidelines add. The refusal names each such reference and each such kind by the file of the project's extension of the schema and the JSON Pointer to that reference or kind.\n\n`sheriff settings` checks each node in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6) and each node of the archive. It also checks each reference in the project's extension of the schema and each kind in its `fields`. It runs this check regardless of whether the specification is approved or a draft.",
               "refs": [
@@ -2080,7 +2082,7 @@
               ],
               "reason": "An extension's schema declares, and its file holds, everything that the extension adds, so together they show everything that would rely on rules and definitions that no longer apply in the project once the choice of the extension is withdrawn (§s-j8y62pa9hzz6nwx).",
               "examples": [
-                "The project has chosen the RecordType extension, whose name is `recordtype`, and the project's base specification holds a RecordType. An owner runs `sheriff settings extension recordtype off`. `sheriff settings` refuses and names the RecordType by its file, its sid and its location. The most likely mistake is to look only for links to the extension's nodes, so that a node of a kind that the extension adds goes unnoticed."
+                "The project has chosen the Domains extension, whose name is `domains`, and the project's specification holds a domain's header. An owner runs `sheriff settings extension domains off`. `sheriff settings` refuses to record the entry and names the header by its file, its sid and its location. The most likely mistake is to look only for links to the extension's nodes, so that a node of a kind that the extension adds goes unnoticed."
               ],
               "meta": {
                 "tests": [
@@ -2274,7 +2276,7 @@
             },
             {
               "type": "cites",
-              "from": "s-zh2vcr3xjumppg5"
+              "from": "s-nu2cspnmzvkbfdd"
             },
             {
               "type": "cites",
@@ -3429,8 +3431,10 @@
           "title": "The pre-commit hook",
           "status": "approved",
           "approval": {
-            "fingerprint": "4bdb878f36d254665efeb94ee14f40f6024a6dbb05e5bb155848726e6d132574",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "7ef82f660a0450673f5116e7427f7f4afd670144df109cc940fb79d4df19384f",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T01:23:11Z"
           },
           "text": "The pre-commit hook runs the following, in this order (§s-pcnyfp7gev7syax):\n- those of the project's own tools for that hook that the project's own guidelines (§s-u7tw6m8npxmv5tu) list as tools that rewrite files (§s-t9j29hppag2nren, §s-n4m5zvh96yb299p);\n- `sheriff types` (§s-a8fn72xa782wvbk), run on the files as they are staged;\n- the project's other tools for that hook (§s-n4m5zvh96yb299p);\n- `sheriff validate` (§s-6uqu6vn5fnp7fwb), which first checks for a key written more than once (§s-7zqsstgnuc772ba) and validates the files of the specification against their schema (§s-xzcw3hv4hmxz7h7), and runs the project's own checks (§s-2fau85dfyyeq66m, §s-7pk89t8z6wymmj9) only after both have passed;\n- `sheriff binding` (§s-p34692nwceaxq2p) and `sheriff citations` (§s-bgegrkhrgpefs69), only after the check for a key written more than once and the validation against the schema have passed;\n- where the project has chosen the Views extension (§s-qgg6sfawtmwvrbb), `sheriff markdown` (§s-e3495enbc5h75c3) and `sheriff map` (§s-rpv4fkdqqguptqd), in the working tree.\n\nThe hook writes out what is staged to a directory of its own (§s-477gtdrkw34dzxw) once the project's tools that rewrite files have run. The checks run in that directory.\n\nFor each file that `sheriff types` writes, the hook writes that file into the working tree, not into that directory, replacing whatever is at the same path. The checks therefore read each such file as it is staged. The hook tells the author to stage each such file. The hook itself leaves git's index as it is.\n\nA failure of `sheriff markdown` or `sheriff map` to write its files is reported, and the hook judges the commit by its other steps alone.",
           "refs": [
@@ -3511,9 +3515,9 @@
               "from": "s-477gtdrkw34dzxw"
             }
           ],
-          "reason": "On every commit, each check judges the commit in its final form (§s-pcnyfp7gev7syax). So the tools that rewrite files run before the checks, and what the hook generates waits in the working tree until the author stages it, since what a commit holds is its author's choice.",
+          "reason": "Each check judges a commit in its final form (§s-pcnyfp7gev7syax). The SpecSheriff tools leave the choice of what the commit contains to its author.",
           "examples": [
-            "A developer edits a RecordType, an owner approves the new wording, and the developer stages the specification and commits. `sheriff types` generates the RecordType's new types from the staged nodes, and the hook writes them into the working tree and names them. `sheriff binding` refuses the commit, since the staged types differ from what the approved wording produces (§s-dbk2vyeg8z5jxna). The developer stages the new types and commits again. The most likely mistake is to let the checks read the types that `sheriff types` has just written, so that the commit passes with the old types staged."
+            "A developer edits a node from which one of the project's own generators writes types, an owner approves the new wording, and the developer stages the specification and commits. `sheriff types` runs the generator on the staged nodes, and the hook writes the node's new types into the working tree and names the files it has written. `sheriff binding` refuses the commit, since the staged types differ from what the approved wording produces (§s-dbk2vyeg8z5jxna). The developer stages the new types and commits again. The most likely mistake is to let the checks read the types that `sheriff types` has just written, so that the commit passes with the old types staged."
           ],
           "meta": {
             "tests": [
@@ -3992,8 +3996,10 @@
                   "title": "How the schema of the specification is composed",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "d46fdabfeda7ff46d003cfe9430c6d859dfa291dacaea0111031f2d75d75779c",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "2401ae4aff2c029d498597f9f1ae3e2fa695ebec4848dad730cb419d6cf5c5d4",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-11T01:23:11Z"
                   },
                   "text": "The SpecSheriff tools compose the schema of the specification (§s-eferktypcj7njt5). They start from the schema of the SpecSheriff guidelines and add the following extensions of the schema to the composed schema one at a time, in this order:\n- the schema of each extension of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-9ttvcwpqkehm58g), if that extension has a schema, in the bytewise order of the extensions' names;\n- the project's own extension of the schema (§s-xm8rz4uupb73gu5), if the project has one.\n\nEach extension of the schema adds:\n- each of its kinds of node to the kinds that a node may have, together with the conditions in that kind's `schema`;\n- the conditions that its `fields` set for a kind of node to the conditions on every node of that kind;\n- each of its types of link to the types that a link may have (§s-sn6au3vcr9uy5pm);\n- each of its definitions to those of `node.schema.json`, so that a reference `#/$defs/<name>` in any extension of the schema resolves to that definition;\n- the properties that it defines for a file to those that a file of a part of the specification may hold;\n- the properties that it defines for a link to those that a link may hold.\n\nThe conditions set for a kind of node apply to every node of that kind, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6).\n\nThe tools accept an extension of the schema only if, when that extension is added:\n- it is valid JSON;\n- it conforms to `extension.schema.json` (§s-zefk589ykh37b8u);\n- each kind of node, type of link and definition that it adds has a new name, unique in the schema;\n- each property that it adds to a kind of node, a file or a link is new to that kind, that file or that link;\n- each kind of node for which its `fields` set conditions is one that the schema already defines;\n- the schema composed with it is a valid JSON Schema.\n\nThe tools refuse any other extension of the schema. They stop composing the schema at the first extension that they refuse.",
                   "refs": [
@@ -4070,9 +4076,9 @@
                       "from": "s-7pk89t8z6wymmj9"
                     }
                   ],
-                  "reason": "The extensions of the schema are added in a fixed order, so that the composed schema and every refusal are the same on every machine. An extension adds only new names, so that every definition of the SpecSheriff guidelines and of a chosen extension stays as the SpecSheriff guidelines or the chosen extension define it (§s-xm8rz4uupb73gu5). The project's own extension is added last, since its `fields` may set conditions for a kind that a chosen extension adds. The tools stop at a refused extension, since the extensions after it may rely on what it would have added.",
+                  "reason": "This rule ensures that every machine validates each file of the specification against the same composed schema. It also guarantees that each extension of the schema only adds to what the schema already defines (§s-xm8rz4uupb73gu5).",
                   "examples": [
-                    "A project that has chosen the RecordType extension of the guidelines declares `RecordType` in the `kinds` of its own extension of the schema. The SpecSheriff tools refuse that extension, since the schema of the RecordType extension already defines that kind of node. To add a field to every RecordType, the project declares that field in `fields`, under `RecordType`."
+                    "A project that has chosen the Domains extension of the guidelines declares `header` in the `kinds` of its own extension of the schema. The SpecSheriff tools refuse the project's extension, since the schema of the Domains extension already defines that kind of node. To add a field to every domain's header, the project declares that field in `fields`, under `header`."
                   ],
                   "meta": {
                     "tests": [
@@ -9548,6 +9554,10 @@
                 {
                   "type": "cites",
                   "from": "s-zh2vcr3xjumppg5"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zbetn7hsz4cp2xn"
                 }
               ],
               "reason": "A run of the reviewer (§s-m4h279nbaqkpa3t) is paid for by the user who commits, from their own account. That user alone therefore controls the models and the reasoning efforts that the reviewer runs with.",
@@ -10448,12 +10458,12 @@
           "title": "The plugin for Claude Code",
           "status": "approved",
           "approval": {
-            "fingerprint": "11c9580d7e402f3e9affc9133c35b97c675ad4d915c6d0546536e3ba004501c9",
+            "fingerprint": "cf1fa021b2ccd6808248b37132e98cbf100f3bb943beabf3a966f5e9f6e22b3e",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-07T09:50:38Z"
+            "updatedAt": "2026-12-11T01:23:11Z"
           },
-          "text": "The plugin for Claude Code, `specsheriff`, holds the following:\n- the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9);\n- the SpecSheriff tools, with each file common to every project, such as the SpecSheriff guidelines, each extension of the guidelines (§s-mbmnsnxenmavu3z) and the appendix of the tools (§s-a4rbry4hsu34hy8), at its path in the folder of the SpecSheriff tools (§s-zefk589ykh37b8u);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw).\n\nThe plugin declares the following hooks of the agent to Claude Code:\n- the hook that runs when a session starts;\n- the hook that runs before an edit made with `Write`, `Edit` or `MultiEdit`;\n- the hook that runs after such an edit or after a shell command that the `Bash` or `PowerShell` tool runs;\n- the hook that runs before a shell command that the `Bash` or `PowerShell` tool runs.\n\nThe plugin declares each setting of the runner `claude` (§s-tnz9zgqx8c629a7) as one of its options. When the plugin is enabled, Claude Code asks the user for those options in a dialog. Each option is required and offers a list of values that begins with the default of its setting, so that the dialog opens with the defaults selected. Each option leaves its key `default` unset, so that Claude Code holds a value for an option only after the user has given one.\n\nThe list of the option for the reasoning effort contains each reasoning effort that the Claude Code CLI accepts. The list of each option for a model contains the following:\n- each alias that the Claude Code CLI accepts and that is the name of a family of Claude models, such as `opus`;\n- the full name that the Anthropic API gives to the newest model of each such family when the plugin is released.\n\nThe description of each option for a model says where in Claude Code's settings file, `~/.claude/settings.json`, the user writes the name of a model that is not in the list. It also says that saving the options in the dialog again replaces that model with the one selected in the list.\n\nIn a repository without `sheriff.config.json` at its root, the plugin's hooks do only the following:\n- keep the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- record the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- write into the user's git configuration the settings that the user has set in the plugin's options (§s-p29yawkkkgk7kxb);\n- where the user has set every setting of the runner `claude` in the plugin's options, record in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nThe marketplace `specsheriff-marketplace` lists the plugin by the relative path of its directory, in `.claude-plugin/marketplace.json` at the root of the repository where the SpecSheriff guidelines are written. A project declares both in `.claude/settings.json` (§s-7unxytshhc4md54):\n- the marketplace under `extraKnownMarketplaces`, with the branch `release` of that repository as its source and with `autoUpdate` on;\n- the plugin under `enabledPlugins`.\n\nEach machine runs the release that its copy of the plugin holds, until Claude Code updates that copy.\n\nThe plugin's skills and the agent's hooks run `sheriff` from the SpecSheriff tools in the plugin, as `node \"${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js\"`.",
+          "text": "The plugin for Claude Code, `specsheriff`, holds the following:\n- the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9);\n- the SpecSheriff tools, with each file common to every project, such as the SpecSheriff guidelines, each extension of the guidelines (§s-mbmnsnxenmavu3z) and the appendix of the tools (§s-a4rbry4hsu34hy8), at its path in the folder of the SpecSheriff tools (§s-zefk589ykh37b8u);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw).\n\nThe plugin declares the following hooks of the agent to Claude Code:\n- the hook that runs when a session starts;\n- the hook that runs before an edit made with `Write`, `Edit` or `MultiEdit`;\n- the hook that runs after such an edit or after a shell command that the `Bash` or `PowerShell` tool runs;\n- the hook that runs before a shell command that the `Bash` or `PowerShell` tool runs.\n\nIn a repository without `sheriff.config.json` at its root, the plugin's hooks do only the following:\n- keep the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- record the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- write into the user's git configuration the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn, §s-p29yawkkkgk7kxb);\n- where the user has set every setting of the runner `claude` (§s-tnz9zgqx8c629a7) in the plugin's options, record in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nThe plugin's skills and the agent's hooks run `sheriff` from the SpecSheriff tools in the plugin, as `node \"${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js\"`.",
           "refs": [
             {
               "type": "implements",
@@ -10497,11 +10507,15 @@
             },
             {
               "type": "cites",
-              "to": "s-7unxytshhc4md54"
+              "to": "s-6bmnsbskg6en4nf"
             },
             {
               "type": "cites",
-              "to": "s-6bmnsbskg6en4nf"
+              "to": "s-nu2cspnmzvkbfdd"
+            },
+            {
+              "type": "cites",
+              "to": "s-zbetn7hsz4cp2xn"
             },
             {
               "type": "cites",
@@ -10529,6 +10543,14 @@
             },
             {
               "type": "cites",
+              "from": "s-zbetn7hsz4cp2xn"
+            },
+            {
+              "type": "cites",
+              "from": "s-nu2cspnmzvkbfdd"
+            },
+            {
+              "type": "cites",
               "from": "s-2pdy9gw2jrjvfb4"
             },
             {
@@ -10540,38 +10562,120 @@
               "from": "s-ttsc8tpnu46q53s"
             }
           ],
-          "reason": "An agent can use a skill only where the skill is installed. Once a user has installed the plugin on a machine, Claude Code keeps the plugin up to date there and enables it in each project that declares it. So, on that machine, the plugin brings the skills, the SpecSheriff guidelines with their extensions and the SpecSheriff tools, all from the same release, to the agent in every project that declares the plugin. A project itself keeps only the declaration of the plugin and the calls to the plugin's tools.",
+          "reason": "An agent can use a skill only where the skill is installed. On each machine where a user has installed the plugin, the plugin provides the skills, the SpecSheriff guidelines with their extensions and the SpecSheriff tools, all from the same release, to the agent in every project that declares the plugin (§s-nu2cspnmzvkbfdd). A project itself keeps only the declaration of the plugin and the calls to the plugin's tools.",
           "examples": [
-            "A project chooses the RecordType extension. On every machine where Claude Code has updated the plugin to a release that delivers that extension, the SpecSheriff tools find the extension at `guidelines/extensions/recordtype.json` in their own folder. The most likely mistake is to keep a copy of the extension in `specs/_guidelines/extensions/`, which `sheriff validate` refuses (§s-6bmnsbskg6en4nf).",
-            "A user enables the plugin and saves the options in Claude Code's dialog without changing any of them. The options then hold `opus`, `sonnet` and `high`, and the hook that runs when a session starts writes these values into the user's git configuration. The most likely mistake is to order a list from the lowest value to the highest. The dialog then opens with `low` selected, and a user who saves the options unchanged stores `low` instead of the default `high`."
+            "A project chooses the Domains extension. On every machine where Claude Code has updated the plugin to a release that delivers that extension, the SpecSheriff tools find the extension at `guidelines/extensions/domains.json` in their own folder. The most likely mistake is to keep a copy of the extension in `specs/_guidelines/extensions/`, which `sheriff validate` refuses (§s-6bmnsbskg6en4nf)."
           ],
           "meta": {
             "tests": [
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json the plugin's hooks do nothing but keep the plugin's copy of the tools up to date, record where that copy is, write the options the user set and record that the user has been asked about them",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the marketplace lists the plugin by the relative path of its directory",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin carries the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, and the SpecSheriff tools",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin declares each setting of the runner claude as a required option whose list of values begins with its default and which declares no default",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin declares the agent's hooks and the one run when a session starts",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin's skills and the agent's hooks run sheriff from the tools the plugin carries"
-            ],
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/32",
+          "sid": "s-zbetn7hsz4cp2xn",
+          "kind": "TextRule",
+          "title": "The options of the plugin for Claude Code",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "52b2c8b3d79b4b16028d397ea55c66e45cc29f44248fd19cb1b3ed0833cc37ff",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T01:23:11Z"
+          },
+          "text": "The plugin for Claude Code (§s-zh2vcr3xjumppg5) declares each setting of the runner `claude` (§s-tnz9zgqx8c629a7) as one of its options. When the plugin is enabled, Claude Code asks the user for the values of those options in a dialog. Each option is required. Each option offers a list of values that begins with the default of its setting, so that the dialog opens with the defaults selected. Each option omits the key `default`, so that Claude Code holds a value for an option only after the user has given one.\n\nThe list of values of the option for the reasoning effort contains each level of reasoning effort that the Claude Code CLI accepts. The list of each option for a model contains the following:\n- each alias that the Claude Code CLI accepts and that is the name of a family of Claude models, such as `opus`;\n- the full name that the Anthropic API gives to the newest model of each such family when the plugin is released.\n\nThe description of each option for a model says where in Claude Code's settings file, `~/.claude/settings.json`, the user writes the name of a model that is not in the list. It also says that the next time the user saves the options in the dialog, the model selected in the list replaces that model.",
+          "reason": "The person on whose machine the reviewer (§s-m4h279nbaqkpa3t) runs pays for each run. That person therefore chooses the reviewer's model and reasoning effort (§s-8f6gw8c265cnj2n). A user who saves the options unchanged has chosen the defaults.",
+          "examples": [
+            "A user enables the plugin and saves the options in Claude Code's dialog without changing any of them. The options then hold `opus`, `sonnet` and `high`, and the hook that runs when a session starts writes these values into the user's git configuration. The most likely mistake is to order a list from the lowest value to the highest. The dialog then opens with `low` selected, and a user who saves the options unchanged stores `low` instead of the default `high`."
+          ],
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-8f6gw8c265cnj2n"
+            },
+            {
+              "type": "cites",
+              "to": "s-m4h279nbaqkpa3t"
+            },
+            {
+              "type": "cites",
+              "to": "s-tnz9zgqx8c629a7"
+            },
+            {
+              "type": "cites",
+              "to": "s-zh2vcr3xjumppg5"
+            },
+            {
+              "type": "cites",
+              "from": "s-zh2vcr3xjumppg5"
+            }
+          ],
+          "meta": {
             "decisions": [
               {
                 "date": "2026-12-03",
                 "problem": "Claude Code's dialog shows a list of values with its first value selected and stores that value when the user saves the options unchanged. So the reviewer's reasoning effort was stored as `low`, although the option's description named `high` as its default. A text field opens empty, even when the option declares a `default`, and leaves the user to type each model's name.",
                 "ruling": "Each option offers a list that begins with its setting's default, so that the dialog opens with the defaults selected. A user who saves the options unchanged has chosen the defaults. This ruling replaces the wording under which an option named its default only in its description. Each release of the plugin has its own lists. The user writes the name of a model that is in none of the lists into Claude Code's settings file, at the place that the description of each option for a model names.",
                 "type": "textual"
-              },
+              }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zbetn7hsz4cp2xn the plugin declares each setting of the runner claude as a required option whose list of values begins with the default of its setting and which has no key named default"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/33",
+          "sid": "s-nu2cspnmzvkbfdd",
+          "kind": "TextRule",
+          "title": "How a project declares the plugin for Claude Code",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "1552f71db617c07f9e37316843f8b21b85643b33626519124a0eb6b3d9aefc02",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T01:23:11Z"
+          },
+          "text": "The marketplace `specsheriff-marketplace` lists the plugin for Claude Code (§s-zh2vcr3xjumppg5) by the relative path of the plugin's directory, in `.claude-plugin/marketplace.json` at the root of the repository where the SpecSheriff guidelines are written. A project declares both in `.claude/settings.json` (§s-7unxytshhc4md54):\n- the marketplace under `extraKnownMarketplaces`, with the branch `release` of that repository as its source and with `autoUpdate` on;\n- the plugin under `enabledPlugins`.\n\nEach machine runs the release that its copy of the plugin holds, until Claude Code updates that copy.",
+          "reason": "Once a user has installed the plugin on a machine, Claude Code keeps the plugin up to date there. On that machine, Claude Code also enables the plugin in each project that declares it. A project therefore declares the plugin instead of keeping a copy of it.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-bsya3febm6u64ab"
+            },
+            {
+              "type": "cites",
+              "to": "s-7unxytshhc4md54"
+            },
+            {
+              "type": "cites",
+              "to": "s-zh2vcr3xjumppg5"
+            },
+            {
+              "type": "cites",
+              "from": "s-zh2vcr3xjumppg5"
+            }
+          ],
+          "meta": {
+            "decisions": [
               {
                 "date": "2026-12-07",
                 "problem": "The reason said that Claude Code installs a plugin that a project declares. Claude Code's documentation (\"Require plugins per repository\") says that a project's declaration registers the marketplace and enables the plugin. The documentation also says that each user installs the plugin themselves.",
                 "ruling": "The reason now says that Claude Code keeps the plugin up to date on a machine where a user has installed it. The reason also says that, on that machine, Claude Code enables the plugin in each project that declares it.",
                 "type": "textual"
               }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-nu2cspnmzvkbfdd the marketplace lists the plugin by the relative path of its directory"
             ]
           }
         },
         {
-          "location": "_guidelines/tools/32",
+          "location": "_guidelines/tools/34",
           "sid": "s-2pdy9gw2jrjvfb4",
           "kind": "TextRule",
           "title": "The plugin for Codex CLI",
@@ -10646,7 +10750,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/33",
+          "location": "_guidelines/tools/35",
           "sid": "s-kq6wmdud9c7j2k9",
           "kind": "TextRule",
           "title": "The skills of the SpecSheriff plugins",
@@ -10710,7 +10814,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/34",
+          "location": "_guidelines/tools/36",
           "sid": "s-napfbkb4dv28vg7",
           "kind": "TextRule",
           "title": "The skill `spec`",
@@ -10774,7 +10878,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/35",
+          "location": "_guidelines/tools/37",
           "sid": "s-49tybqcw5ruk76e",
           "kind": "section",
           "title": "The skill `spec-review`",
@@ -10799,7 +10903,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/35.1",
+              "location": "_guidelines/tools/37.1",
               "sid": "s-66um223fcxhhyrf",
               "kind": "TextRule",
               "title": "When `spec-review` is loaded",
@@ -10827,7 +10931,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/35.2",
+              "location": "_guidelines/tools/37.2",
               "sid": "s-5sv8d7uh259gkz2",
               "kind": "TextRule",
               "title": "Before a node is shown",
@@ -10871,7 +10975,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/35.3",
+              "location": "_guidelines/tools/37.3",
               "sid": "s-27htacsbfafr6sy",
               "kind": "TextRule",
               "title": "A proposed name",
@@ -10899,7 +11003,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/35.4",
+              "location": "_guidelines/tools/37.4",
               "sid": "s-x23exz5n43avevw",
               "kind": "TextRule",
               "title": "How nodes are shown and how a part of the specification is reread",
@@ -10939,7 +11043,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/35.5",
+              "location": "_guidelines/tools/37.5",
               "sid": "s-4e6arzc3gk582z9",
               "kind": "TextRule",
               "title": "Recording an approval",
@@ -10991,7 +11095,7 @@
           "status": "approved"
         },
         {
-          "location": "_guidelines/tools/36",
+          "location": "_guidelines/tools/38",
           "sid": "s-qd9fprmeg8pe6n6",
           "kind": "TextRule",
           "title": "The skill `spec-adopt`",
@@ -11097,7 +11201,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/37",
+          "location": "_guidelines/tools/39",
           "sid": "s-ttsc8tpnu46q53s",
           "kind": "TextRule",
           "title": "The skill `spec-init`",
@@ -11190,7 +11294,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/38",
+          "location": "_guidelines/tools/40",
           "sid": "s-jn3rauw6a8zeefn",
           "kind": "TextRule",
           "title": "The skill `spec-remove`",
@@ -11222,7 +11326,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/39",
+          "location": "_guidelines/tools/41",
           "sid": "s-h343yq2mua648eg",
           "kind": "TextRule",
           "title": "The skill `spec-settings`",
@@ -11261,7 +11365,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/40",
+          "location": "_guidelines/tools/42",
           "sid": "s-n76wt2bkqdmh78x",
           "kind": "TextRule",
           "title": "The agent's hooks for Codex CLI",
@@ -11353,7 +11457,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/41",
+          "location": "_guidelines/tools/43",
           "sid": "s-pvzms7d8kxb8dk2",
           "kind": "TextRule",
           "title": "Where the types and RuntimeChecks generated from the RecordTypes are written",
@@ -11441,7 +11545,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/42",
+          "location": "_guidelines/tools/44",
           "sid": "s-axxezge5duzemgs",
           "kind": "TextRule",
           "title": "The validator of the RuntimeChecks",
@@ -11471,7 +11575,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/43",
+          "location": "_guidelines/tools/45",
           "sid": "s-suv42g8r3ra2h6b",
           "kind": "TextRule",
           "title": "What is generated from a RecordType",
@@ -11583,7 +11687,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/44",
+          "location": "_guidelines/tools/46",
           "sid": "s-nk8td3ez58gahc4",
           "kind": "TextRule",
           "title": "A RecordType that its variants refine",
@@ -11653,7 +11757,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/45",
+          "location": "_guidelines/tools/47",
           "sid": "s-4npdup7mjkva69y",
           "kind": "TextRule",
           "title": "The type that the schema of a field gives",
@@ -11747,7 +11851,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/46",
+          "location": "_guidelines/tools/48",
           "sid": "s-ja2ktbsdvk7svbx",
           "kind": "TextRule",
           "title": "The nodes in the files of a SpecSheriff plugin",
