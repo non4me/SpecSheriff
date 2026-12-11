@@ -7,7 +7,8 @@
 # - `sheriff markdown` and `sheriff map` run where the Views extension is chosen, and a file under specs/ or
 #   sheriff.config.json differs or the reindex wrote a file;
 # - the checks then run over the working tree, its difference from the last commit read as the commit.
-# What the generators and the checks refuse is handed to the agent: Claude Code reads exit code 2 and passes standard
+# What the generators and the checks refuse, and what a project's own generator writes to its standard error, is handed to
+# the agent: Claude Code reads exit code 2 and passes standard
 # error on, and Codex reads a reason written as JSON to standard output. Each node that the reindex made a draft is
 # reported to the agent too. The plugin is the directory that Claude Code names or, for Codex, the one above this
 # script, and its tools name its agent.
@@ -40,8 +41,13 @@ if differs spec || differs tags; then
   printf '%s\n' "$reindexed" | grep -qE '^(re)?written: ' && wrote=yes
 fi
 if differs spec || differs generator || [ -n "$wrote" ]; then
-  found=$(sheriff types 2>&1) || refused="$found
+  said=$(mktemp)
+  found=$(sheriff types 2>"$said") || refused="$found
 "
+  # What sheriff types writes to its standard error, such as each line that a project's own generator writes to its own.
+  [ -s "$said" ] && refused="$refused$(cat "$said")
+"
+  rm -f "$said"
 fi
 # A failure to write the export or the map is reported to the agent and stops none of the checks.
 if { differs spec || [ -n "$wrote" ]; } && sheriff settings 2>/dev/null | grep -q '^extension views: chosen$'; then

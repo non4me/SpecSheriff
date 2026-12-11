@@ -11,6 +11,7 @@ import { specificationOwners } from "./model.ts";
 import { isArchive, readExtension, type Extension } from "./schema.ts";
 import { CARRIED, cellNodes, loadSpecification, schemaDir, specPaths, writesGuidelines, type SpecNode, type Specification } from "./spec-files.ts";
 import { generateTypes } from "./types.ts";
+import { placeIgnored } from "./ignored.ts";
 import { readAgainstSchema, strictOwnChecks, validate, type Finding } from "./validate.ts";
 
 const FILE = "sheriff.config.json";
@@ -180,6 +181,9 @@ async function approvalChecks(root: string, me: string): Promise<string[]> {
     }
     put(FILE, JSON.stringify(settings, null, 2) + "\n");
     run("init", "-q");
+    // The copy for the checks gets each file and directory outside specs/ that git ignores in the working tree and that git,
+    // run in the environment `env` built above, also ignores in the copy (s-6xq3kzr8wfm2n7p).
+    placeIgnored(root, copy, env);
     run("config", "user.email", me);
     run("config", "user.name", "sheriff settings");
     run("add", "-A");

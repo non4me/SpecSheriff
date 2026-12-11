@@ -1,7 +1,8 @@
 #!/bin/sh
 # The pre-commit hook, in the order of s-npnmwyt6s3gypwe. First the project's own tools that its guidelines list as rewriting
 # files run in the working tree, and may change what is staged. Then what is staged is written out, and `sheriff types` runs on
-# a second copy of it; each file that it writes goes into the working tree for its author to stage, and not into the copy that
+# a second copy of it. Both copies also get what git ignores outside specs/ (s-6xq3kzr8wfm2n7p). Each file that `sheriff types`
+# writes goes into the working tree for its author to stage, and not into the copy that
 # the checks read. Then the project's other tools run, and the checks read the commit being made: `binding` and `citations`
 # only where `validate` has not stopped at the check for a key written more than once or at the schema. Last, where the Views
 # extension is chosen, the export and the map are written in the working tree, a failure to write them stopping nothing.
@@ -19,6 +20,7 @@ git_dir=${GIT_DIR-} work_tree=${GIT_WORK_TREE-} marked=${SPECSHERIFF_GUIDELINES_
 second=$(mktemp -d) && second=$(cd "$second" && pwd -P) || exit 1
 trap 'rm -rf "$staged" "$second" "$own_input"' EXIT
 git checkout-index -a --prefix="$second/" || exit 1
+node "$tools/dist/place-ignored.js" "$root" "$second"
 written=$(cd "$second" && { [ "${SPECSHERIFF_GUIDELINES_REPO-}" = "$staged" ] && SPECSHERIFF_GUIDELINES_REPO="$second"; sheriff types; })
 if [ $? -ne 0 ]; then
   printf '%s\n' "$written"

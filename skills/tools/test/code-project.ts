@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { approve } from "../src/approvals.ts";
 import { reindex } from "../src/reindex.ts";
@@ -122,4 +122,17 @@ export function withGenerator(root: string, path = "gen/titles.txt", from = "ope
   reindex(root);
   approve(root, [sid("our generators")], { me: OWNER });
   reindex(root);
+}
+
+/**
+ * Makes the generator that `withGenerator` adds import a library installed for the project in `node_modules/`, a directory that
+ * git ignores, and end the title that it prints with the string `mark` that the library exports, "!".
+ */
+export function withLibrary(root: string): void {
+  put(root, "node_modules/marks/package.json", JSON.stringify({ name: "marks", type: "module", exports: "./index.js" }) + "\n");
+  put(root, "node_modules/marks/index.js", 'export const mark = "!";\n');
+  const ignored = join(root, ".gitignore");
+  writeFileSync(ignored, (existsSync(ignored) ? readFileSync(ignored, "utf8") : "") + "node_modules/\n");
+  const gen = join(root, "gen.mjs");
+  writeFileSync(gen, 'import { mark } from "marks";\n' + readFileSync(gen, "utf8").replace('open.title + "\\n"', 'open.title + mark + "\\n"'));
 }

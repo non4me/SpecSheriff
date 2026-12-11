@@ -4,8 +4,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { changeSetting, parseChange, settingsText } from "../../src/settings.ts";
 import { file, node, OWNER, sid } from "../fixture.ts";
-import { codeProject, editSpec, git, nodeIn, put } from "../code-project.ts";
-import { writeLists } from "../../src/reindex.ts";
+import { codeProject, editSpec, git, nodeIn, put, withGenerator, withLibrary } from "../code-project.ts";
+import { reindex, writeLists } from "../../src/reindex.ts";
+import { writeTypes } from "../../src/types.ts";
 
 const settingsOf = (root: string) => JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
 const setSettings = (root: string, change: (s: any) => void) => {
@@ -185,4 +186,19 @@ test("@spec s-n4ny597qdv9c9bu refuses to withdraw an extension while a node has 
   const text = refused.refused.join("\n");
   assert.match(text, new RegExp(`${sid("draft")} .*a link of the type consumes`));
   assert.match(text, /specs\/_schema\/project\.schema\.json: \/fields\/header/);
+});
+
+test("@spec s-6xq3kzr8wfm2n7p sheriff settings places the files that git ignores in the copy that it makes for the checks before an approval, so that a project's generator finds a library installed for the project", async () => {
+  const root = project();
+  editSpec(root, (d) => (d.nodes[0].children = d.nodes[0].children.filter((n: any) => n.sid !== sid("draft"))));
+  put(root, "test/states.test.ts", `test("@spec ${sid("states")} lists the states", () => {});\n`);
+  withGenerator(root);
+  withLibrary(root);
+  writeTypes(root);
+  reindex(root);
+  await writeLists(root);
+  commitAll(root);
+  const done = await changeSetting(root, { status: "approved" }, { me: OWNER });
+  // The fixture's guidelines lack the rule that the generator's rule refines, so only what concerns the generator is judged here.
+  assert.deepEqual(done.found.filter((f) => f.includes("titles")), []);
 });

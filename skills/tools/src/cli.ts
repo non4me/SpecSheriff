@@ -204,6 +204,7 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       return 0;
     case "types": {
       const report = writeTypes(root);
+      for (const line of report.said) process.stderr.write(`${line}\n`);
       for (const f of report.refusals) process.stdout.write(`${f.where}: ${f.message}\n`);
       for (const sid of report.waiting) process.stdout.write(`${sid}: a draft rule that lists a project's own generator, which sheriff types runs only once the rule is approved\n`);
       for (const sid of report.leftOut) process.stdout.write(`${sid}: left out, since it relies on a RecordType that has never been approved\n`);

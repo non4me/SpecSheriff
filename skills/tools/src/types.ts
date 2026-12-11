@@ -611,16 +611,17 @@ export function generateTypes(root: string, spec: Specification = loadSpecificat
 
 /**
  * Writes each generated file that is missing or holds, line endings aside, content other than what the nodes generate, and
- * names it. If anything is refused, the function writes nothing (s-a8fn72xa782wvbk). A project's own generator runs only while
- * the rule that lists it is approved (s-y5yk7eu6h4zrjpr); `waiting` names each draft rule that lists a generator.
+ * returns its path in `written`. If anything is refused, the function writes nothing (s-a8fn72xa782wvbk). A project's own generator runs only while
+ * the rule that lists it is approved (s-y5yk7eu6h4zrjpr); `waiting` holds the sid of each draft rule that lists a generator. `said` holds
+ * each line that a generator writes to its standard error, preceded by its name, whether or not anything is refused.
  */
-export function writeTypes(root: string): { written: string[]; refusals: Finding[]; waiting: string[]; leftOut: string[]; named: string[] } {
+export function writeTypes(root: string): { written: string[]; refusals: Finding[]; waiting: string[]; leftOut: string[]; named: string[]; said: string[] } {
   const spec = loadSpecification(root);
   const { files, refusals, leftOut, named } = generateTypes(root, spec);
   const own = runGenerators(root, spec, loadConfig(root));
   const clashing = clashes([...files.map((f) => ({ ...f, by: "sheriff types" })), ...own.files.map((f) => ({ ...f, by: `the generator "${f.generator}"` }))]);
   const refused = [...refusals, ...own.refusals, ...clashing];
-  if (refused.length) return { written: [], refusals: refused, waiting: [], leftOut, named };
+  if (refused.length) return { written: [], refusals: refused, waiting: [], leftOut, named, said: own.said };
   const ready = [...files, ...own.files];
   const written: string[] = [];
   for (const f of ready) {
@@ -630,5 +631,5 @@ export function writeTypes(root: string): { written: string[]; refusals: Finding
     writeFileSync(path, f.text);
     written.push(f.path);
   }
-  return { written, refusals: [], waiting: own.waiting, leftOut, named };
+  return { written, refusals: [], waiting: own.waiting, leftOut, named, said: own.said };
 }

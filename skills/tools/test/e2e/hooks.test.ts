@@ -8,7 +8,7 @@ import { file, loc, node, OWNER, repo, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
 import { FIXTURES_RULE, ORDER_RULE } from "../../src/model.ts";
-import { approveSpecification, codeProject, OPEN, put, typedProject, withGenerator } from "../code-project.ts";
+import { approveSpecification, codeProject, OPEN, put, typedProject, withGenerator, withLibrary } from "../code-project.ts";
 import { current, PLUGIN, pluginHook, plugins } from "../plugin.ts";
 
 const machine = plugins();
@@ -645,4 +645,29 @@ test("@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command 
   pluginHook("after-edit.sh", machine, root, JSON.stringify({ session_id: "a-session" }));
   const recorded = readdirSync(dir).filter((name) => /^\d+$/.test(name)).map((name) => JSON.parse(readFileSync(join(dir, name), "utf8")));
   assert.ok(recorded.some((r) => r.sessions?.includes("a-session")), JSON.stringify(recorded));
+});
+
+test("@spec s-477gtdrkw34dzxw the pre-commit hook places the files that git ignores outside specs/ in its copies of what is staged, so that a project's generator finds a library installed for the project", () => {
+  const root = hooked();
+  withGenerator(root);
+  withLibrary(root);
+  sheriff(root, "types");
+  sheriff(root, "reindex");
+  git(root, "add", "-A");
+  const run = commit(root, "Set up, with a generator that imports a library installed for the project");
+  const said = run.stdout + run.stderr;
+  // The fixture's guidelines lack the rule that the generator's rule refines, so only what concerns the generator is judged here.
+  assert.doesNotMatch(said, /generator "titles"|marks/, said);
+  assert.match(readFileSync(join(root, "gen", "titles.txt"), "utf8"), /open!/);
+});
+
+test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit hands the agent what a project's own generator writes to its standard error, even where sheriff types refuses nothing", () => {
+  const root = hooked();
+  withGenerator(root);
+  const gen = join(root, "gen.mjs");
+  writeFileSync(gen, 'process.stderr.write("the first line\\n");\n' + readFileSync(gen, "utf8"));
+  const run = pluginHook("after-edit.sh", machine, root);
+  assert.equal(run.status, 2, run.stdout + run.stderr);
+  assert.match(run.stderr, /^titles: the first line$/m);
+  assert.ok(existsSync(join(root, "gen", "titles.txt")), "sheriff types still writes the generator's file");
 });

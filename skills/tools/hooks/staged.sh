@@ -1,5 +1,6 @@
 # Sourced by the hooks that judge the commit being made: writes what is staged out to a directory of
-# its own and points git at it, so that the checks read the commit, never what it does not hold.
+# its own and points git at it, so that the checks read the commit, never what it does not hold. It places
+# there too what git ignores outside specs/, which git also ignores there.
 root=$(git rev-parse --show-toplevel) || exit 1
 case "${GIT_INDEX_FILE:-}" in
   "" | /* | [A-Za-z]:*) ;;
@@ -10,6 +11,9 @@ esac
 staged=$(mktemp -d) && staged=$(cd "$staged" && pwd -P) || exit 1
 trap 'rm -rf "$staged"' EXIT
 git checkout-index -a --prefix="$staged/" || exit 1
+# What git ignores outside specs/, such as the libraries installed for the project, which the project's own generators
+# and checks may need (s-6xq3kzr8wfm2n7p).
+node "$tools/dist/place-ignored.js" "$root" "$staged"
 # The repository where the SpecSheriff guidelines are written is recognized by the path to its root in
 # SPECSHERIFF_GUIDELINES_REPO (s-zefk589ykh37b8u); the directory written out here stands for that root.
 if [ -n "${SPECSHERIFF_GUIDELINES_REPO:-}" ] &&

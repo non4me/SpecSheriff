@@ -23,13 +23,15 @@ export interface ProjectFile {
  * each node on its standard input. A generator whose rule is a draft runs only where `drafts` asks for it, to learn its paths.
  * `waiting` names the draft rules. A generator is refused where its rule does not list it, where it exits with a non-zero status,
  * where it prints anything other than a JSON array of objects holding `path`, `content` and `sids`, where a path lies outside
- * the system's code, and where the `sids` of a file name a node outside the model that it is handed.
+ * the system's code, and where the `sids` of a file name a node outside the model that it is handed. `said` holds each line
+ * that a generator writes to its standard error, preceded by the generator's name.
  */
-export function runGenerators(root: string, spec: Specification, config: Config, drafts = false): { files: ProjectFile[]; refusals: Finding[]; waiting: string[] } {
+export function runGenerators(root: string, spec: Specification, config: Config, drafts = false): { files: ProjectFile[]; refusals: Finding[]; waiting: string[]; said: string[] } {
   const files: ProjectFile[] = [];
+  const said: string[] = [];
   const refusals: Finding[] = [];
   const waiting = new Set<string>();
-  if (!config.generators.length) return { files, refusals, waiting: [] };
+  if (!config.generators.length) return { files, refusals, waiting: [], said };
   const model = modelOf(spec, modelFlags(root, config, spec), approvedWordings(root, spec));
   const handed = new Set(model.nodes.map((n) => n.sid));
   const input = JSON.stringify(model);
@@ -46,8 +48,11 @@ export function runGenerators(root: string, spec: Specification, config: Config,
     if (draft) waiting.add(g.rule);
     if (draft && !drafts) continue;
     const run = spawnSync(g.command, { cwd: root, input, shell: true, encoding: "utf8", maxBuffer: 1 << 26 });
+    const lines = (run.stderr ?? "").split(/\r?\n/);
+    if (lines.at(-1) === "") lines.pop();
+    said.push(...lines.map((line) => `${g.name}: ${line}`));
     if (run.status !== 0) {
-      refusals.push({ where, message: `${run.stdout ?? ""}${run.stderr ?? ""}`.trim() || `ended with exit status ${run.status}` });
+      refusals.push({ where, message: (run.stdout ?? "").trim() || `ended with exit status ${run.status}` });
       continue;
     }
     let printed: unknown;
@@ -79,7 +84,7 @@ export function runGenerators(root: string, spec: Specification, config: Config,
       files.push({ path, text: f.content, sids, generator: g.name, rule: g.rule, draft });
     }
   }
-  return { files, refusals, waiting: [...waiting] };
+  return { files, refusals, waiting: [...waiting], said };
 }
 
 /**

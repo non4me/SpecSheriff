@@ -18,7 +18,7 @@ const FILES = ["src/types.ts", "app/types.py", "schemas/checks.json"];
 const CONTRACTS = "specs/contracts/c.json";
 const STACK = "specs/tech/stack.json";
 /** What `sheriff types` reports where it writes nothing and names nothing. */
-const NOTHING = { written: [], refusals: [], waiting: [], leftOut: [], named: [] };
+const NOTHING = { written: [], refusals: [], waiting: [], leftOut: [], named: [], said: [] };
 
 type Schema = Record<string, unknown>;
 type SpecData = { nodes: object[] } & Record<string, unknown>;

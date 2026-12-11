@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
 import { BASE, file, loc, node, OWN, OWNER, repo, sid, taking } from "../fixture.ts";
-import { codeProject, editSpec, nodeIn, put } from "../code-project.ts";
+import { codeProject, editSpec, nodeIn, put, withGenerator } from "../code-project.ts";
 
 const CLI = fileURLToPath(new URL("../../src/cli.ts", import.meta.url));
 const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: "utf8" });
@@ -264,4 +264,20 @@ test("@spec s-tq39ewyqr8u2wnt sheriff request-approval prints, for each node tha
 test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff request-approval with its options", () => {
   const usage = sheriff(project());
   assert.match(usage.stdout, /^ {2}request-approval <sid>\.\.\. --decision <file> \| --implements <sid> \| --replacement$/m);
+});
+
+test("@spec s-y5yk7eu6h4zrjpr sheriff types copies to its own standard error each line that a project's generator writes to its standard error, preceded by the generator's name, whether or not it refuses the generator", () => {
+  const root = codeProject();
+  withGenerator(root);
+  const gen = join(root, "gen.mjs");
+  const text = readFileSync(gen, "utf8");
+  writeFileSync(gen, 'process.stderr.write("the first line\\nanother line\\n");\n' + text);
+  const written = sheriff(root, "types");
+  assert.equal(written.status, 0, written.stdout + written.stderr);
+  assert.match(written.stderr, /^titles: the first line$/m);
+  assert.match(written.stderr, /^titles: another line$/m);
+  writeFileSync(gen, 'process.exitCode = 1;\nprocess.stderr.write("cannot go on\\n");\n' + text);
+  const refused = sheriff(root, "types");
+  assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /^titles: cannot go on$/m);
 });

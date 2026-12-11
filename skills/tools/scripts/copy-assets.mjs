@@ -105,7 +105,7 @@ const plugin = json(join(claude, ".claude-plugin/plugin.json")).version;
 const built = `${version} built ${new Date().toISOString()}\nproject ${project.version}, guidelines ${project.guidelinesVersion}, tools ${version}, plugin ${plugin}\n`;
 
 /** The modules that a plugin's hooks and skills run: each becomes a bundle of its own in the plugin's `tools/dist/`. */
-const ENTRY_POINTS = ["cli.js", "viewer-session.js", "before-command.js", "own-tools.js", "push-mode.js"];
+const ENTRY_POINTS = ["cli.js", "viewer-session.js", "before-command.js", "own-tools.js", "push-mode.js", "place-ignored.js"];
 
 /** The licences of the packages that a bundle includes: each such licence requires its text to be shipped with the bundle. */
 function licences(metafile) {
