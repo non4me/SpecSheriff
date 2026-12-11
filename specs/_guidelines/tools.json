@@ -1371,8 +1371,7 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/e2e/commands.test.ts::@spec s-y5yk7eu6h4zrjpr sheriff types copies to its own standard error each line that a project's generator writes to its standard error, preceded by the generator's name, whether or not it refuses the generator",
-                  "skills/tools/test/unit/binding.test.ts::@spec s-y5yk7eu6h4zrjpr hands a project's generator each node in its last approved wording, and refuses a path that it prints outside the system's code",
-                  "skills/tools/test/unit/removed.test.ts::@spec s-y5yk7eu6h4zrjpr the RecordType extension's generator gives each file the sids of the RecordTypes it is generated from, and writes to standard error the sid of the RecordType it leaves out because that RecordType relies on one that was never approved"
+                  "skills/tools/test/unit/binding.test.ts::@spec s-y5yk7eu6h4zrjpr hands a project's generator each node in its last approved wording, and refuses a path that it prints outside the system's code"
                 ]
               }
             },
@@ -2117,7 +2116,6 @@
               ],
               "meta": {
                 "tests": [
-                  "skills/tools/test/e2e/extension-exit.test.ts::@spec s-n4ny597qdv9c9bu in a project that release 1.2.0 left with the RecordType extension chosen, sheriff settings withdraws the choice with the default answers, and once an owner approves each node that the report names and again each RecordType approved under release 1.2.0, sheriff types writes the files that release 1.2.0 wrote and sheriff binding finds nothing",
                   "skills/tools/test/unit/settings.test.ts::@spec s-n4ny597qdv9c9bu sheriff settings withdraws the choice of an extension through the procedure that ends each use of the extension, and records the entry with the files that the procedure rewrote",
                   "skills/tools/test/unit/withdraw.test.ts::@spec s-n4ny597qdv9c9bu deletes what the SpecSheriff tools generated for the extension, records the entry that withdraws the choice, rewrites the files as sheriff reindex writes them, reports what it changed, listing first the nodes that an owner must approve, and stages nothing",
                   "skills/tools/test/unit/withdraw.test.ts::@spec s-n4ny597qdv9c9bu leaves every file as it was where it cannot complete every step",
@@ -2420,10 +2418,7 @@
               "reason": "Once an extension has been removed from the SpecSheriff guidelines, only its removal manifest tells the SpecSheriff tools what a project that chose the extension holds, and how to end each use of the extension (§s-gykd3puvq9bzb9h).",
               "meta": {
                 "tests": [
-                  "skills/tools/test/unit/removed.test.ts::@spec s-se34aku98z34rcw the RecordType extension's generator is a single JavaScript file that Node runs with no other file",
-                  "skills/tools/test/unit/removed.test.ts::@spec s-se34aku98z34rcw the RecordType extension's generator writes no file where release 1.2.0 of sheriff types wrote none, and reports to standard error what release 1.2.0 refused",
-                  "skills/tools/test/unit/removed.test.ts::@spec s-se34aku98z34rcw the RecordType extension's generator, run by sheriff types as the project's own, generates from the RecordTypes the files that release 1.2.0 of sheriff types wrote, byte for byte",
-                  "skills/tools/test/unit/removed.test.ts::@spec s-se34aku98z34rcw the removal manifest holds the RecordType extension's schema, which needs no other file when declared as a project's own kind, accepts a well-formed RecordType and refuses a malformed one, as release 1.2.0 did"
+                  "skills/tools/test/unit/removed.test.ts::@spec s-se34aku98z34rcw the SpecSheriff tools read the removal manifest of an extension from removed/<name>.json in the folder that contains dist/, and its generator from removed/<name>.mjs"
                 ]
               }
             },
@@ -4288,7 +4283,7 @@
           "reason": "While a chosen extension is missing from the installed plugin, the commands that compose the schema of the specification refuse to run (§s-mhsb6fjsq5xn6c9). The hook names the extension when the session starts, so that the user knows what to do about the missing extension before the first refusal.",
           "meta": {
             "tests": [
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-eajb9dhnynmz77u when a session starts, the agent's hook names each chosen extension that the plugin does not deliver, with the command that withdraws its choice where the SpecSheriff tools keep its removal manifest"
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-eajb9dhnynmz77u when a session starts, the agent's hook names each chosen extension that the plugin does not deliver"
             ]
           }
         },

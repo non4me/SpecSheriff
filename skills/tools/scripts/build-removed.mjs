@@ -18,7 +18,9 @@ const into = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL(
 if (!process.argv[2]) rmSync(into, { recursive: true, force: true });
 mkdirSync(into, { recursive: true });
 
-for (const name of readdirSync(sources).filter((n) => n.endsWith(".json.br")).map((n) => n.slice(0, -".json.br".length))) {
+// When the SpecSheriff tools keep no removal manifest, removed-src/ does not exist, since git does not track empty folders.
+const names = existsSync(sources) ? readdirSync(sources).filter((n) => n.endsWith(".json.br")).map((n) => n.slice(0, -".json.br".length)) : [];
+for (const name of names) {
   const manifest = brotliDecompressSync(readFileSync(join(sources, `${name}.json.br`))).toString("utf8");
   JSON.parse(manifest);
   writeFileSync(join(into, `${name}.json`), manifest);
