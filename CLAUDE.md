@@ -55,11 +55,11 @@ is defined in `specs/_schema/` (§s-eferktypcj7njt5). A node holds:
   cite a node, anywhere. A node written without a sid is given one by `sheriff reindex`.
 - `location` — the node's path in the specification, computed from its position in the tree. Nothing cites it, and
   nobody writes it: `sheriff reindex` does.
-- `kind` (`section`, which holds rules and states no requirement of its own; `TextRule`; `term`; `RecordType`; `header`,
+- `kind` (`section`, which holds rules and states no requirement of its own; `TextRule`; `term`; or `header`,
   a domain's header), `title`, `status` (`"draft"` or `"approved"`; the status of a section or a header is derived from
   the nodes under it), `text` (what must hold), `reason` (why, kept apart from the requirement), `list`
-  (`of`, `members`, and `jsonSchema` or `valueList` where the list is declared), `owners` on a section or a header, `refs`, and `meta`: `decisions` (`date`, `problem`, `ruling`, `type`), `todos`, `comments`,
-  and `code` and `tests`, which list the code and the tests bound to the node and must agree with the SpecTags on
+  (`of`, `members`, and `jsonSchema` or `valueList`, which say where the list is declared), `owners` on a section or a header, `refs`, and `meta`, which holds `decisions` (`date`, `problem`, `ruling`, `type`), `todos`, `comments`,
+  `code` and `tests`. `code` and `tests` list the code and the tests bound to the node and must agree with the SpecTags on
   the code and on the tests (§s-rwqzepmrt77rv35).
 - `refs` — typed outgoing links `{type, to}`, written by hand, and incoming ones `{type, from}`,
   built by `sheriff reindex`. The types and their meanings are given in §s-sn6au3vcr9uy5pm.

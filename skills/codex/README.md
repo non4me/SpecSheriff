@@ -188,10 +188,8 @@ adds that hook to `.codex/hooks.json`.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
 rewrites, for you to commit. It makes these changes:
-- the node kind `rule` becomes `TextRule`, `record` and `recordType` become `RecordType`, and
-  `domain` becomes `header`;
+- the node kind `rule` becomes `TextRule`, and `domain` becomes `header`;
 - the `rationale` key becomes `reason`;
-- a RecordType's fields become its `schema`, written in JSON Schema;
 - `declaredIn`, which says where a list is declared, becomes `jsonSchema` or `valueList`;
 - the rule in `project.json` that set the specification's approval status becomes an entry in
   `sheriff.config.json`;
@@ -202,30 +200,18 @@ rewrites, for you to commit. It makes these changes:
 - in the `ratio` of a link, `N` becomes `*`;
 - `@spec ` is put before each sid that opens a test's name without it.
 
-Where the project has not chosen an extension and the specification contains a node of a kind that
-the extension adds, such as a domain's header or a RecordType, `sheriff reindex` writes nothing and
+Where the specification contains a node of a kind that an extension adds, such as a domain's header,
+and the project has not chosen that extension, `sheriff reindex` writes nothing and
 names the extension. An owner chooses it with `sheriff settings` or the skill `spec-settings`, and
 `sheriff reindex` is run again.
 
-A rule keeps its approval. Every term and every RecordType becomes a draft. The reason is that an
-approval now covers a node's kind, while an approval that an earlier release recorded does not. The
-wording of a RecordType changes as well, since its fields are rewritten as its `schema`.
+A rule keeps its approval. Every node of the kind `term` becomes a draft. The reason is that an
+approval now covers a node's kind, while an approval that an earlier release recorded does not.
 
-The meaning of these terms and RecordTypes has not changed, but one of their owners must approve them
-again. You run `sheriff approve` yourself, since the hook stops the agent from running it. The independent
+The meaning of these nodes has not changed, but one of their owners must approve them
+again. You run `sheriff approve` yourself, since the plugin's hook stops the agent from running it. The independent
 reviewer cannot approve them on your behalf. Each of their approvals was recorded before an approval covered a
 node's kind, so the fingerprint recorded in it matches no wording that the node has ever had.
-
-A commit that approves a RecordType again is refused where no test is bound to that RecordType. The
-section "An approved rule is implemented" of the [guide for Claude Code](../claude-code/README.md)
-describes the check that refuses such a commit. An earlier release reported that such a RecordType
-lacked a test, but did not refuse the commit.
-
-As of 0.7.0, in the runtime checks written by `sheriff types`, each RecordType's definition has the
-RecordType's sid as its `$anchor`. A `$ref` to another RecordType points to the `$anchor` of that
-other RecordType. Ajv 8 resolves such a `$ref`, but its strict mode, which Ajv turns on by default,
-rejects `$anchor` as an unknown keyword. If your project runs the runtime checks with Ajv and leaves
-its strict mode on, register the keyword with `ajv.addKeyword("$anchor")`.
 
 Four commands are renamed: `sheriff message` is now `sheriff commit-message`, `sheriff model` is
 `sheriff json`, `sheriff export` is `sheriff markdown`, and `sheriff render` is `sheriff map`.
