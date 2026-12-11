@@ -7995,7 +7995,7 @@
                   {
                     "date": "2026-12-11",
                     "by": "the agent, from EngStickler's reading of the rule's English",
-                    "text": "\"the code outside every symbol\" reads as code that lies outside all symbols at once, which is the meaning, but a reader may stop on it. Proposed: \"the code outside any symbol\"."
+                    "text": "\"the code outside every symbol\" reads as code that lies outside all symbols at once, which is the intended meaning, but a reader may stumble over it. Proposed: \"the code outside any symbol\"."
                   }
                 ]
               }
@@ -9999,6 +9999,13 @@
               "skills/tools/test/e2e/codex.test.ts::@spec s-2pdy9gw2jrjvfb4 the marketplace lists the plugin for Codex CLI by the relative path of its directory, beside the file listing the plugin for Claude Code",
               "skills/tools/test/e2e/codex.test.ts::@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, and the SpecSheriff tools, and declares no hooks",
               "skills/tools/test/e2e/codex.test.ts::@spec s-2pdy9gw2jrjvfb4 the skills run sheriff from the tools beside them, which they locate from the path of their SKILL.md"
+            ],
+            "todos": [
+              {
+                "date": "2026-12-11",
+                "by": "the agent, from EngStickler's reading of the rule's English",
+                "text": "In \"in `.agents/plugins/marketplace.json` at the root of the repository where the SpecSheriff guidelines are written, which also holds the marketplace for Claude Code\", \"which\" can attach to the file, to the root or to the repository. Proposed: end the sentence after \"written\" and start a new one: \"That repository also holds the marketplace for Claude Code\"."
+              }
             ]
           }
         },
