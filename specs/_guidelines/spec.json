@@ -2202,12 +2202,12 @@
                   "title": "An extension that a node depends on stays chosen",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "0080769fcdbd835fe8ff1c40cdb30bccee5ac81aec4c62e1b956f12c2da88e27",
+                    "fingerprint": "31fd8fa324c1f8f1af50e66d9c1da84baada6710126cb8788c61267937229459",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-11T18:21:41Z"
+                    "updatedAt": "2026-12-11T21:40:19Z"
                   },
-                  "text": "An extension of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-9ttvcwpqkehm58g) stays chosen while a node of the specification that is not part of the extension depends on it. A node depends on the extension while it does any of the following:\n- is of a kind that the extension adds, or holds a property or a link of a type that the extension adds;\n- links to one of the extension's nodes.\n\nThe procedure that withdraws the choice of an extension first removes each dependency of a node on that extension (§s-4pxybx5agjrm7yr).",
+                  "text": "An extension of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-9ttvcwpqkehm58g) stays chosen while a node of the specification that is not part of the extension depends on it. A node depends on the extension while any of the following holds:\n- it is of a kind that the extension adds, or holds a property or a link of a type that the extension adds;\n- it links to one of the extension's nodes.\n\nThe procedure that withdraws the choice of an extension first removes each dependency of a node on that extension (§s-4pxybx5agjrm7yr).",
                   "refs": [
                     {
                       "type": "cites",
@@ -2384,10 +2384,10 @@
                   "title": "The table that says how a project stops using an extension",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "f1306a2d64a8731838cbd1a90fae83e078447cc5d5fe02bff1824f8fc1038001",
+                    "fingerprint": "1521127062d14080558ec4cea3853e48a8ede4640d3696daf58b8d9c0a462706",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-11T18:21:41Z"
+                    "updatedAt": "2026-12-11T21:40:19Z"
                   },
                   "text": "An extension of the guidelines (§s-mbmnsnxenmavu3z) lists, in a `TableRule` (§s-5fewsp22mmdz7y6) of its own, each thing that it adds to a project. For each thing, the table states one of the following, which determines how the procedure that withdraws the choice of the extension handles a use of that thing (§s-4pxybx5agjrm7yr):\n- that the SpecSheriff tools generate it;\n- that it is the system's code (§s-hheus6f395ynqvc) that the SpecSheriff tools generate;\n- the equivalent into which the procedure converts it;\n- that the procedure asks about it.",
                   "refs": [
@@ -2432,7 +2432,7 @@
                       "from": "s-se34aku98z34rcw"
                     }
                   ],
-                  "reason": "The procedure handles a use without asking the owner only where the extension's table states in advance either that the SpecSheriff tools generate the thing that is used, or which equivalent keeps the meaning of the use. The same table shows a project's owners, before they choose the extension, what it takes to stop using the extension."
+                  "reason": "The procedure handles a use without asking the owner only where the extension's table states in advance either that the SpecSheriff tools generate the thing that is used, or the equivalent that keeps the meaning of the use. The same table shows a project's owners, before they choose the extension, what it takes to stop using the extension."
                 },
                 {
                   "location": "_guidelines/spec/1.7.10",

@@ -983,10 +983,10 @@
           "title": "How a project stops using the Domains extension",
           "status": "approved",
           "approval": {
-            "fingerprint": "7a56f3d3c5a4ad9c464b578d1f8c193aeb73b9518a315bfdfb65d3079dee897c",
+            "fingerprint": "4904101cc57637f5c2c250e6ab4ac84104e51641735ca53ab285653380f7b010",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-11T18:21:41Z"
+            "updatedAt": "2026-12-11T21:40:19Z"
           },
           "text": "This table lists each thing that the Domains extension (§s-h6h25ctd3yryudh) adds to a project, and how the procedure that withdraws the choice of the extension handles each use of each such thing (§s-6gy3zctp7ptkq3n).",
           "refs": [
@@ -1080,7 +1080,7 @@
                       "text": "The part of the technical appendix that bears a domain's name (§s-vj7ercem526zd6v)"
                     },
                     "treatment": {
-                      "text": "Converted into a section of the technical appendix, with the title of the section into which the domain's header is converted."
+                      "text": "Converted into a section of the technical appendix and given the same title as the section into which the domain's header is converted."
                     }
                   }
                 },
