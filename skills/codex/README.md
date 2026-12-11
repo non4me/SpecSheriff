@@ -145,6 +145,20 @@ node ~/.codex/plugins/cache/specsheriff-marketplace/specsheriff/<version>/tools/
 `codex plugin marketplace upgrade specsheriff-marketplace` installs the latest release; Codex keeps only the
 most recently installed version.
 
+As of 1.3.0, each file of the specification and of its archive states version 2 of its structure in the key
+`schemaVersion`. Run `sheriff reindex` once after the upgrade to 1.3.0, and commit what it changes before you commit
+anything else. Until `sheriff reindex` has been run, every other command of the SpecSheriff tools that reads the
+specification refuses to run on a file that states version 1, so the git hooks refuse every commit and the agent's
+hooks refuse every edit. Everyone who commits to the repository needs release 1.3.0 or later of the plugin before they
+pull the commit that contains those changes, since the tools of earlier releases refuse a file that states version 2.
+
+As of 1.3.0, the SpecSheriff guidelines no longer include the RecordType extension. If your project has chosen it,
+assign to the extension's nodes a kind of node that your project adds in its extension of the schema,
+`specs/_schema/project.schema.json`. Add the checks and the code generators that your project needs for those nodes.
+Then withdraw the choice with `sheriff settings extension recordtype off`. Until the choice of the RecordType extension
+is withdrawn, every command of release 1.3.0 that reads the chosen extensions refuses to run and names RecordType as
+the extension that the plugin lacks.
+
 As of 1.1.0, when the independent reviewer approves a node on an owner's behalf, the node's `approval` contains the
 key `byReviewer`, set to `true`. Everyone who commits to the repository needs release 1.1.0 or later of the plugin
 before the first such approval reaches them. The tools of earlier releases refuse an `approval` that contains
