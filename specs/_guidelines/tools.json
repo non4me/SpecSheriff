@@ -3235,7 +3235,9 @@
               "skills/tools/test/unit/view.test.ts::@spec s-282zba8mtxvxnm5 refuses to run where the project has chosen neither the Views nor the Domains extension, with a refusal that names both extensions and `sheriff settings`",
               "skills/tools/test/unit/view.test.ts::@spec s-282zba8mtxvxnm5 returns no diagram of the domains where the project has chosen the Views extension and not the Domains extension",
               "skills/tools/test/unit/view.test.ts::@spec s-282zba8mtxvxnm5 returns only the diagram of the domains where the project has chosen the Domains extension and not the Views extension",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-282zba8mtxvxnm5 sheriff view prints the address of a sheriff view process that writes its port only after 20 seconds",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-282zba8mtxvxnm5 sheriff view refuses to start the process on a port in use, naming the port",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-282zba8mtxvxnm5 sheriff view takes the port of a sheriff view process that another sheriff view command is still starting after 20 seconds",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-282zba8mtxvxnm5 sheriff view takes the port of the running sheriff view process that the file `server` identifies, and starts no other process"
             ]
           }

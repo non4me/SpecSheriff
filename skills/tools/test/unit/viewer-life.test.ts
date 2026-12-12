@@ -106,6 +106,32 @@ writeFileSync(${JSON.stringify(join(dir, "server"))}, JSON.stringify({ port: Num
   assert.notEqual(named?.pid, process.pid);
 });
 
+test("@spec s-282zba8mtxvxnm5 sheriff view prints the address of a sheriff view process that writes its port only after 20 seconds", async () => {
+  const root = clone();
+  const dir = recordsDir(root);
+  // A stand-in for a `sheriff view` process that reads a large specification before it writes its port into the file `server`.
+  const cli = join(mkdtempSync(join(tmpdir(), "sheriff-serving-")), "cli.cjs");
+  writeFileSync(cli, `const { writeFileSync } = require("node:fs");
+setTimeout(() => writeFileSync(${JSON.stringify(join(dir, "server"))}, JSON.stringify({ port: Number(process.env.SPECSHERIFF_VIEW_SERVE), pid: process.pid, started: "now" })), 20000);
+`);
+  assert.equal(await startViewer(root, cli, { port: 41993 }), "http://127.0.0.1:41993/");
+});
+
+test("@spec s-282zba8mtxvxnm5 sheriff view takes the port of a sheriff view process that another sheriff view command is still starting after 20 seconds", async () => {
+  const root = clone();
+  const dir = recordsDir(root);
+  mkdirSync(dir, { recursive: true });
+  const self = processTable().get(process.pid)!;
+  // The file `server` identifies a running command that does not yet know the port of the process that the command started.
+  writeFileSync(join(dir, "server"), JSON.stringify({ port: 0, pid: self.pid, started: self.started }));
+  const naming = setTimeout(() => writeFileSync(join(dir, "server"), JSON.stringify({ port: 41992, pid: self.pid, started: self.started })), 20000);
+  try {
+    assert.equal(await startViewer(root, "cli.js"), "http://127.0.0.1:41992/");
+  } finally {
+    clearTimeout(naming);
+  }
+});
+
 test("@spec s-wyy7j3cmte47wag reads each process's parent and start time from /proc where ps cannot give them, as in a container without procps", { skip: !existsSync("/proc/self/stat") }, () => {
   const first = procTable();
   const own = first.get(process.pid);

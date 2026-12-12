@@ -193,6 +193,9 @@ function free(port: number): Promise<boolean> {
 
 export const NOTICE = 'To start the viewer whenever a session starts, set "viewerAutostart": true in sheriff.config.json.';
 
+/** How long the command `sheriff view` waits for the `sheriff view` process to write its port into the file `server`: 2 minutes. */
+const STARTUP = 120000;
+
 /**
  * `sheriff view` (s-282zba8mtxvxnm5): records the process on whose behalf it runs, takes the port of the running `sheriff view` process
  * that the file `server` names or starts one in the background, and returns the web page's address.
@@ -205,7 +208,7 @@ export async function startViewer(rootGiven: string, cli: string, opts: { port?:
   const asking = requester(table, opts.from ?? process.pid) ?? { pid: process.ppid, started: table.get(process.ppid)?.started ?? "" };
   record(dir, asking, cli);
 
-  const deadline = Date.now() + 15000;
+  const deadline = Date.now() + STARTUP;
   for (;;) {
     const server = readServer(dir);
     if (server && server.port && running(table, server.pid, server.started)) return `http://127.0.0.1:${server.port}/`;
@@ -224,7 +227,7 @@ export async function startViewer(rootGiven: string, cli: string, opts: { port?:
         return await launch(root, dir, cli, opts);
       }
     }
-    if (Date.now() > deadline) throw new Error("another sheriff view is starting the viewer of this project, and it has not started");
+    if (Date.now() > deadline) throw new Error("another sheriff view is starting the viewer of this project, and it has not started within 2 minutes");
     await new Promise((done) => setTimeout(done, 200));
     table = processTable();
   }
@@ -247,14 +250,37 @@ async function launch(root: string, dir: string, cli: string, opts: { port?: num
     rmSync(serverPath(dir), { force: true });
     throw refusal;
   }
-  spawnServing(root, cli, port);
-  for (let i = 0; i < 150; i++) {
+  const pid = spawnServing(root, cli, port);
+  const written = () => {
     const server = readServer(dir);
-    if (server && server.port === port && server.pid !== process.pid) return `http://127.0.0.1:${port}/`;
+    return server !== null && server.port === port && server.pid !== process.pid;
+  };
+  // The process writes its port only after it has read the whole specification, which takes a long time in a large project.
+  // The command therefore waits as long as the process is running, but no longer than `STARTUP` allows. Whether the process
+  // is still running is checked before the file `server` is read, since the process may write its port just before it ends.
+  const deadline = Date.now() + STARTUP;
+  while (Date.now() < deadline) {
+    const alive = pid > 0 && runs(pid);
+    if (written()) return `http://127.0.0.1:${port}/`;
+    if (!alive) {
+      rmSync(serverPath(dir), { force: true });
+      throw new Error(`the viewer process ended without serving on port ${port}`);
+    }
     await new Promise((done) => setTimeout(done, 100));
   }
   rmSync(serverPath(dir), { force: true });
-  throw new Error(`the viewer did not start on port ${port}`);
+  throw new Error(`the viewer did not start on port ${port} within 2 minutes`);
+}
+
+/** Whether the process with this ID is running. */
+function runs(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (failure) {
+    // A process that runs as another user cannot be signalled, but it is running.
+    return (failure as NodeJS.ErrnoException).code === "EPERM";
+  }
 }
 
 /** Runs `cli` as the `sheriff view` process serving on `port`, in the background and detached from this process, and returns its process ID. */
