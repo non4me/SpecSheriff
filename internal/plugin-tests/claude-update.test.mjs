@@ -60,9 +60,9 @@ test("after the guide's commands that install a new release immediately, the nex
     assert.notEqual(now, old, "the plugin's data directory has the tools of the release under test");
     assert.equal(now, readFileSync(join(pluginRoot(profile), "tools", "release"), "utf8"));
 
-    // The notes on upgrading in the plugin's guide say to run `sheriff reindex` once after the plugin is updated to a new
-    // release, and to commit the files it rewrites before committing anything else. If `sheriff reindex` rewrites no files,
-    // there is nothing to commit.
+    // The notes on upgrading in the plugin's guide say to run `sheriff reindex` once, after the plugin is updated to a new
+    // release. They also say to commit the files that it rewrites before committing anything else. If `sheriff reindex`
+    // rewrites no files, there is nothing to commit.
     await must(sheriff(profile, project, "reindex"), "sheriff reindex");
     await must(git(profile, project, "add", "-A"), "git add");
     if ((await git(profile, project, "status", "--porcelain")).stdout.trim()) {
