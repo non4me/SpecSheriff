@@ -190,6 +190,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-hr7j7scmfkkjnws"
+                },
+                {
+                  "type": "cites",
                   "from": "s-h6h25ctd3yryudh"
                 },
                 {
@@ -267,6 +271,13 @@
               ],
               "reason": "Whoever works on one domain loads its header and learns from it alone, without loading the rest:\n\n- what the domain is responsible for;\n- who is responsible for its wording;\n- how it is divided;\n- what it uses from other domains.\n\nA domain cannot work without the domains it uses, so domains that use one another cyclically cannot be built one after another.",
               "meta": {
+                "todos": [
+                  {
+                    "date": "2026-12-12",
+                    "by": "the agent, acting on specsheriff-rule-reviewer's review of the change to the rule on links between domains",
+                    "text": "Ask the owner whether a domain uses another domain when it declares something in a format that a rule of that other domain defines (§s-hr7j7scmfkkjnws), and so must name the section holding that rule in its header's `consumes` links. The answer determines where the diagram of the domains places the two domains and whether the check for domains that use one another in a cycle counts that use."
+                  }
+                ],
                 "tests": [
                   "skills/tools/test/unit/reindex.test.ts::@spec s-yggv9myedprnaa7 names in a header's index the headers of the domains using a section",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-yggv9myedprnaa7 rebuilds the index in a domain's header from the domain's sections"
@@ -402,11 +413,17 @@
               "title": "Links between domains",
               "status": "approved",
               "approval": {
-                "fingerprint": "eb8722978766f400053f1f1fa75abe27d878e5ee82005e7d07cf4fbe4baa946b",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "81fa8a1eee6b3b9786d92bb1128820aff325476dee3a5f84990b94fcb494361b",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-12T13:55:04Z"
               },
-              "text": "A node that relies on what another domain states has a link to the node of that domain that states it. The link may be of any type. It may go to a node in any section of that domain.\n\nWhere no node of the other domain states what a node relies on, the link's author adds the missing statement to the other domain before writing the link:\n- to an existing node that the statement fits;\n- otherwise, to a new rule.",
+              "text": "A node that relies on what another domain states has a link to the node of that domain that states it. The link may be of any type. It may go to a node in any section of that domain.\n\nWhere no node of the other domain states what a node relies on, the link's author adds the missing statement to the other domain before writing the link:\n- to an existing node that the statement fits;\n- otherwise, to a new rule.\n\nA rule of a domain may state what the system does with each declaration made in a format that the rule defines, whichever domain makes the declaration. A node that states something about all such declarations, for example, that a field of a record may hold any value declared in them, relies only on that rule for that statement. Each node of another domain that makes such a declaration relies on that rule, and so has a link to it.",
               "refs": [
+                {
+                  "type": "cites",
+                  "from": "s-yggv9myedprnaa7"
+                },
                 {
                   "type": "refines",
                   "from": "s-5et9jrtfdd4ps9x"
@@ -416,7 +433,10 @@
                   "from": "s-vuujweu57sxsa58"
                 }
               ],
-              "reason": "A rule of one domain often relies on what another domain states. A link to the node stating it makes that reliance visible in both nodes. A reliance described only in prose is visible to no reader of the other domain and to no check."
+              "reason": "A rule of one domain often relies on what another domain states. A link to the node stating it makes that reliance visible in both nodes. A reliance described only in prose is visible to no reader of the other domain and to no check.",
+              "examples": [
+                "A rule of the domain of jobs states that the system runs each operation declared in a table whose columns are the operation's name and its steps, whichever domain the table is in. The domains of billing and of requests each declare their operations in such a table. Each node holding such a table links to that rule. The most likely mistake is a link from that rule to each of those nodes, which would make the domain of jobs change whenever another domain begins to declare operations."
+              ]
             },
             {
               "location": "_guidelines/extensions/domains/1.7",

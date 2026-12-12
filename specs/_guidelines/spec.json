@@ -2966,10 +2966,12 @@
               "title": "What the sections share is agreed in the contracts section",
               "status": "approved",
               "approval": {
-                "fingerprint": "2bcd9a4481e67e18fadd813d4f273f94cdd099f8f6864fb544a1108bd81f9627",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "b5a3b8c1dea8ecabfedf7e01d2b11fb5401aeb922de2a0e2851c4f26c3975244",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-12T14:02:10Z"
               },
-              "text": "The contracts section agrees on what the sections of the specification share:\n\n- the terminology;\n- the rules that bind more than one top-level section.\n\nWhat only one section needs stays in that section, except a term (§s-ypa92gpcj3f5zj8).\n\nThe contracts section exists where the rules of the specification share something, such as a term. It is a section of its own within the base specification. A specification with no term and nothing else shared does not need it.",
+              "text": "What the sections of the specification share is agreed in the contracts section:\n\n- the terminology;\n- the rules that bind more than one top-level section.\n\nWhat only one section needs stays in that section, except a term (§s-ypa92gpcj3f5zj8). A rule binds only its own section, and so stays there, if it states only what the system does with the declarations that the rules of any section make.\n\nThe contracts section exists where the rules of the specification share something, such as a term. It is a section of its own within the base specification. A specification with no term and nothing else shared does not need it.",
               "refs": [
                 {
                   "type": "cites",
@@ -3020,7 +3022,10 @@
                   "from": "s-qd9fprmeg8pe6n6"
                 }
               ],
-              "reason": "Sections that coin their own words, or make their own rules for the same matter, stop understanding one another.\n\nKeeping in the contracts section only what binds more than one section keeps that section from answering for what a single section defines.\n\nThe contracts section exists only to agree on what the parts of a specification share, so a specification with nothing shared has nothing to put in it. It stands apart since it belongs to none of the others."
+              "reason": "Sections that coin their own words, or make their own rules for the same matter, stop understanding one another. A section that is part of none of them and holds only what they share gives each shared word and rule one place. Each section then remains answerable for what it alone defines.",
+              "examples": [
+                "A rule of one section states that the system records each type of problem that the rules of any section declare. The rule names the columns of the table in which a type is declared: the type and its severity. The rule holds whether or not any section declares its types in such a table, so it binds only its own section and stays there. The most likely mistake is to keep in that section a rule worded as \"each section declares its types of problem in such a table\": such a rule binds every section, so it belongs in the contracts section."
+              ]
             },
             {
               "location": "_guidelines/spec/3.2",
