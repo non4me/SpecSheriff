@@ -99,10 +99,11 @@ fails, and says that no SpecSheriff check ran; the hooks stay on.
 ## The reviewer's model and effort
 
 The skills work in your session, with the model and the reasoning effort you choose there; the plugin sets
-neither. Only the independent reviewer runs outside your session, and you pay for it. It runs on every commit
-that changes code, and whenever the agent asks it, with `sheriff request-approval`, to approve nodes on your
-behalf. When you enable the plugin, Claude Code asks you once for the reviewer's settings, through
-the plugin's options. Each option is a list of values that begins with its default, so the dialog opens with
+neither. Only the independent reviewer runs outside your session, and you pay for it. It runs on each commit
+that gives it something to judge, as [What the checks refuse](#what-the-checks-refuse) describes. It also runs when
+the agent asks it, with `sheriff request-approval`, to approve nodes on your behalf. The reviewer does not run if the
+checks that this command runs first leave no node to judge. When you enable the plugin, Claude Code asks you once
+for the reviewer's settings, through the plugin's options. Each option is a list of values that begins with its default, so the dialog opens with
 the defaults selected:
 
 | Option | Default | Kept in your git configuration as |
@@ -288,10 +289,11 @@ Every approved rule of the project's specification is implemented: a symbol carr
 a test carries it too and passes. A SpecTag or a test bound to a rule of the technical appendix that
 implements the rule counts as implementing the rule.
 
-A rule that is not implemented in code, such as one that a process or a person follows, is exempted
-from implementation by a node of the project's own guidelines, `specs/_guidelines/project.json`. That node has a link of
-type `exempts` to the rule, or to a section, to exempt every rule under it, and gives the reason in its
-own text.
+A rule that is not implemented in code, such as one that a process or a person follows, can be exempted from
+implementation. A node of the project's own guidelines, `specs/_guidelines/project.json`, exempts it with an `exempts`
+link to the rule. A link to a section exempts every rule under the section. The node's text cites, as `§<sid>`, the
+rule or the section that the link points to, and gives the reason. The exemption holds only while that node
+is approved.
 
 While the specification is approved, `sheriff binding` refuses a commit that includes an approved rule
 lacking such a symbol, such a test or both. The refusal says what the rule lacks. A test marked as skipped or
