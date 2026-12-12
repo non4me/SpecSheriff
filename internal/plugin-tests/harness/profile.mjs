@@ -1,0 +1,47 @@
+// A user profile of its own for each test: its home folder, the configurations of Claude Code and Codex CLI, and git's
+// global configuration. The plugins' hooks write into git's global configuration. A test that used the real one would
+// change the configuration of the person who runs the test.
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+/**
+ * The variables that would let a test reach the real user's configuration or credentials. Among them is the variable that
+ * makes the SpecSheriff tools treat a test's clone as the repository where the SpecSheriff guidelines are written.
+ */
+const DROPPED = /^(ANTHROPIC_|CLAUDE_|CODEX_|OPENAI_|GIT_|SPECSHERIFF_|SKILLEVAL_)/i;
+
+/** A profile in which the agents talk to the stand-in for the model at `modelUrl`. The name of the profile's folder contains a space, as the names of many users' folders do. */
+export function makeProfile(modelUrl) {
+  const dir = mkdtempSync(join(tmpdir(), "plugin tests "));
+  const home = join(dir, "home");
+  const claude = join(dir, "claude");
+  const codex = join(dir, "codex");
+  for (const folder of [home, claude, codex]) mkdirSync(folder, { recursive: true });
+  const gitConfig = join(dir, "gitconfig");
+  writeFileSync(gitConfig, "[user]\n\tname = Plugin Tests\n\temail = plugin-tests@example.com\n[init]\n\tdefaultBranch = main\n");
+  writeFileSync(join(codex, "config.toml"), [
+    'model = "gpt-5"',
+    'model_provider = "stand-in"',
+    "",
+    "[model_providers.stand-in]",
+    'name = "stand-in"',
+    `base_url = "${modelUrl}/v1"`,
+    'env_key = "STAND_IN_KEY"',
+    'wire_api = "responses"',
+    "",
+  ].join("\n"));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !DROPPED.test(name)));
+  Object.assign(env, {
+    HOME: home,
+    USERPROFILE: home,
+    CLAUDE_CONFIG_DIR: claude,
+    CODEX_HOME: codex,
+    GIT_CONFIG_GLOBAL: gitConfig,
+    ANTHROPIC_BASE_URL: modelUrl,
+    ANTHROPIC_API_KEY: "sk-ant-stand-in",
+    STAND_IN_KEY: "stand-in",
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+  });
+  return { dir, home, claude, codex, gitConfig, env };
+}
