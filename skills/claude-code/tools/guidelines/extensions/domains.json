@@ -1,0 +1,1080 @@
+{
+  "schemaVersion": 2,
+  "scope": "_guidelines/extensions",
+  "section": "domains",
+  "nodes": [
+    {
+      "location": "_guidelines/extensions/domains",
+      "sid": "s-tdm3rwsppnuh6dm",
+      "kind": "section",
+      "title": "Domains",
+      "status": "approved",
+      "text": "An extension of the guidelines: the division of the base specification into domains, and the hierarchy of the domains.",
+      "refs": [
+        {
+          "type": "cites",
+          "from": "s-zefk589ykh37b8u"
+        },
+        {
+          "type": "cites",
+          "from": "s-t9j29hppag2nren"
+        },
+        {
+          "type": "cites",
+          "from": "s-ztseyetus7np6br"
+        },
+        {
+          "type": "cites",
+          "from": "s-rpv4fkdqqguptqd"
+        },
+        {
+          "type": "cites",
+          "from": "s-jzm6qw992j3bnxt"
+        },
+        {
+          "type": "cites",
+          "from": "s-282zba8mtxvxnm5"
+        },
+        {
+          "type": "cites",
+          "from": "s-exgg4vm4ds7t9jg"
+        },
+        {
+          "type": "cites",
+          "from": "s-yauyedny2yzvs4c"
+        },
+        {
+          "type": "cites",
+          "from": "s-76becsjwmasc2r2"
+        },
+        {
+          "type": "cites",
+          "from": "s-ygg5kpcxgzq3m7w"
+        },
+        {
+          "type": "cites",
+          "from": "s-95w92rnjuv3sst8"
+        },
+        {
+          "type": "cites",
+          "from": "s-agc6fb3vx46pc23"
+        },
+        {
+          "type": "cites",
+          "from": "s-8esbyvaj2yx5eqf"
+        },
+        {
+          "type": "cites",
+          "from": "s-p3n666zfjdrrw6a"
+        },
+        {
+          "type": "cites",
+          "from": "s-vuujweu57sxsa58"
+        },
+        {
+          "type": "cites",
+          "from": "s-uxmkwbnpgtjzkgv"
+        },
+        {
+          "type": "cites",
+          "from": "s-gvafe6bnstwab8b"
+        },
+        {
+          "type": "cites",
+          "from": "s-g7auhqvzzbkw644"
+        },
+        {
+          "type": "cites",
+          "from": "s-upkur92ry6332y5"
+        },
+        {
+          "type": "cites",
+          "from": "s-xybjqp2rxh8gszf"
+        }
+      ],
+      "children": [
+        {
+          "location": "_guidelines/extensions/domains/1",
+          "sid": "s-4z7hs7d6brmjp3p",
+          "kind": "section",
+          "title": "Decomposition",
+          "status": "approved",
+          "text": "What a domain is and how it describes itself.",
+          "refs": [],
+          "children": [
+            {
+              "location": "_guidelines/extensions/domains/1.1",
+              "sid": "s-h6h25ctd3yryudh",
+              "kind": "TextRule",
+              "title": "Decomposition of the specification",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "020f2cb9b6470b9ed95cfc5db2f6b99c99a31c680e2da0355ced5a7572b51fe0",
+                "by": "vladimir.troyanenko@gmail.com"
+              },
+              "text": "If the base specification is divided into domains, it consists of the contracts section and those domains. A specification not divided into domains is considered one domain.\n\nA domain is the part of the base specification devoted to one subject area of the system. No other domain is responsible for that area.\n\nThe contracts section is the part of the base specification the domains share. It is where the entities common to them, and how they work together, are agreed (§s-z6tq6a3btnvvwx7).",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-z6tq6a3btnvvwx7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-yggv9myedprnaa7"
+                },
+                {
+                  "type": "refines",
+                  "from": "s-5et9jrtfdd4ps9x"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-rp2nxe3cga2p26x"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-vghy37e3p2325ah"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xsuc8k8sj358z8f"
+                }
+              ],
+              "reason": "A subject area's rules bear on one another and change together, so they are kept together and apart from those of other areas.\n\nOnce there are domains, the entities they share and how they work together need one place where they are agreed. That place is the contracts section, since it belongs to no domain.\n\nA domain's header names, in its `consumes` links, the sections of other domains that the domain uses (§s-yggv9myedprnaa7). A change to a domain's rules outside the sections that other domains use then leaves those domains unaffected.\n\nA system with only one such area has no line to divide it along."
+            },
+            {
+              "location": "_guidelines/extensions/domains/1.2",
+              "sid": "s-k73czmpkazcx7mu",
+              "kind": "TextRule",
+              "title": "A part of the specification can be read on its own",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "0e52c53fcbf46741fca521fa2b640dc7539a65d7d525b91c8fbb46a95ea9758e",
+                "by": "vladimir.troyanenko@gmail.com"
+              },
+              "text": "If the specification is divided into domains, each domain, the contracts section, the technical appendix and the guidelines are each kept in a document of their own.\n\nIf a domain's document is too large, it may be divided into several smaller documents. The smallest part of the domain that is recommended for a separate document is a section.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "from": "s-yccuyqbypzzx2gu"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-zefk589ykh37b8u"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-8esbyvaj2yx5eqf"
+                }
+              ],
+              "reason": "A large document is hard to read and edit, and hard for a language model to load into its context window. The owners of the domain decide how to divide its document. A section is the smallest part recommended for a separate document, since the rules of a section are read together."
+            },
+            {
+              "location": "_guidelines/extensions/domains/1.3",
+              "sid": "s-yggv9myedprnaa7",
+              "kind": "TextRule",
+              "title": "A domain's specification opens with its header",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "85eecce454bf704d0288e26dfbcf2071f662d71ff2860bd696a8d443ff3b47aa",
+                "by": "vladimir.troyanenko@gmail.com"
+              },
+              "text": "A domain's specification opens with its header. The header is a node stating:\n\n- what the domain does;\n- its owners, where it names them (§s-6sk8uet75dmq5qz);\n- its level (optional, used when the domains are visualized).\n\nThe header's `consumes` links name the sections of other domains the domain uses. Domains do not form a cycle in which they use one another. A notification that one domain sends to another through an event does not make the sender a user of the receiving domain. Such notifications may go in either direction. Where the domain has sections, the header also contains their index (§s-2r59txnms5serdr).",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-6sk8uet75dmq5qz"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-2r59txnms5serdr"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-h6h25ctd3yryudh"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-2r59txnms5serdr"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-yccuyqbypzzx2gu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-4azsb49pj6sech8"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-ctj5v22yn7wr7n4"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-6n2ab7escdtspwe"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-rdavpdea67hsntf"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-bncp7gtyaukur8e"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xsuc8k8sj358z8f"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-gb8s9657a65hqmv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-rpv4fkdqqguptqd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-jzm6qw992j3bnxt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ynqb8zt3fy28asp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ygg5kpcxgzq3m7w"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-8esbyvaj2yx5eqf"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p3n666zfjdrrw6a"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vuujweu57sxsa58"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-uxmkwbnpgtjzkgv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-g7auhqvzzbkw644"
+                }
+              ],
+              "reason": "Whoever works on one domain loads its header and learns from it alone, without loading the rest:\n\n- what the domain is responsible for;\n- who is responsible for its wording;\n- how it is divided;\n- what it uses from other domains.\n\nA domain cannot work without the domains it uses, so domains that use one another cyclically cannot be built one after another."
+            },
+            {
+              "location": "_guidelines/extensions/domains/1.4",
+              "sid": "s-2r59txnms5serdr",
+              "kind": "TextRule",
+              "title": "A domain's header carries the index built from its sections",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "4b3ccd46c0de78d4df4ce96d38a3ce7a415e02676c5b1ff3c2cbf58315b32e68",
+                "by": "vladimir.troyanenko@gmail.com"
+              },
+              "text": "The index a domain's header carries (§s-yggv9myedprnaa7) is built from the domain's sections and never written by hand. For each section the index lists:\n\n- its sid, its title and its text, which states what the section is responsible for;\n- the domains that use it.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-yggv9myedprnaa7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-yggv9myedprnaa7"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-6n2ab7escdtspwe"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xsuc8k8sj358z8f"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-ztseyetus7np6br"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ynqb8zt3fy28asp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qzyacnqwvaeaps4"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-agc6fb3vx46pc23"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p3n666zfjdrrw6a"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5brvuuu6xmkj6t"
+                }
+              ],
+              "reason": "The index is built rather than written, because a table of contents kept by hand is a second copy of the sections and drifts from them. Whoever loads the header learns from the index how the domain is divided (§s-yggv9myedprnaa7), and which domains a change to a section reaches."
+            },
+            {
+              "location": "_guidelines/extensions/domains/1.5",
+              "sid": "s-yccuyqbypzzx2gu",
+              "kind": "TextRule",
+              "title": "The approval status of a domain's header",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "80d982c6cd17d097dee4540e36e0a75c9153f8a055e69a1162583dfaeffbc3ed",
+                "by": "vladimir.troyanenko@gmail.com"
+              },
+              "text": "The SpecSheriff tools derive the approval status (§s-tgrnpagrb58tya7) of a domain's header (§s-yggv9myedprnaa7) in the same way as they derive a section's (§s-9kfdycuq34beqvs). The header is approved while every node of the domain other than its sections and the header itself is approved, in whichever of the domain's documents (§s-k73czmpkazcx7mu) the node is kept. Nobody approves a header.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-9kfdycuq34beqvs"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-yggv9myedprnaa7"
+                },
+                {
+                  "type": "refines",
+                  "to": "s-tgrnpagrb58tya7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-k73czmpkazcx7mu"
+                },
+                {
+                  "type": "refines",
+                  "to": "s-9g7jj8z4yf9kq93"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-bn8rvk6du2jkf2d"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-ztseyetus7np6br"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-95w92rnjuv3sst8"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-agc6fb3vx46pc23"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-upkur92ry6332y5"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xybjqp2rxh8gszf"
+                }
+              ],
+              "reason": "A header, like a section, requires nothing, so it leaves an owner nothing to agree to. Its approval status shows at a glance whether the whole domain is approved, which helps where only the headers are visible.",
+              "examples": [
+                "A domain is kept in two documents: the first holds its header and a section under it, and the second holds another section, one rule of which is a draft. The header's approval status is draft. Once that rule is approved, the header becomes approved too, though nobody approved the header. The most likely mistake is to derive the header's approval status only from the nodes under the header, and so to show the header as approved while a rule in the second document is still a draft."
+              ]
+            },
+            {
+              "location": "_guidelines/extensions/domains/1.6",
+              "sid": "s-hr7j7scmfkkjnws",
+              "kind": "TextRule",
+              "title": "Links between domains",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "eb8722978766f400053f1f1fa75abe27d878e5ee82005e7d07cf4fbe4baa946b",
+                "by": "vladimir.troyanenko@gmail.com"
+              },
+              "text": "A node that relies on what another domain states has a link to the node of that domain that states it. The link may be of any type. It may go to a node in any section of that domain.\n\nWhere no node of the other domain states what a node relies on, the link's author adds the missing statement to the other domain before writing the link:\n- to an existing node that the statement fits;\n- otherwise, to a new rule.",
+              "refs": [
+                {
+                  "type": "refines",
+                  "from": "s-5et9jrtfdd4ps9x"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vuujweu57sxsa58"
+                }
+              ],
+              "reason": "A rule of one domain often relies on what another domain states. A link to the node stating it makes that reliance visible in both nodes. A reliance described only in prose is visible to no reader of the other domain and to no check."
+            },
+            {
+              "location": "_guidelines/extensions/domains/1.7",
+              "sid": "s-cb9rbh8q88a84xp",
+              "kind": "TextRule",
+              "title": "A term defined in a domain",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "c27d064ea507acf016303f0bdab647e60bb49c56ef77db83ca62061ab021c75e",
+                "by": "vladimir.troyanenko@gmail.com"
+              },
+              "text": "A term is defined in a domain (§s-ypa92gpcj3f5zj8) if at least one node cites it or links to it and every such node is in that domain or in the part of the technical appendix named after it (§s-vj7ercem526zd6v). Before any other node cites such a term or links to it, whoever writes that citation or link moves the term to the contracts section (§s-z6tq6a3btnvvwx7).",
+              "refs": [
+                {
+                  "type": "refines",
+                  "to": "s-ypa92gpcj3f5zj8"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-vj7ercem526zd6v"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-z6tq6a3btnvvwx7"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-8p52mzm3y33cf7z"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-qscrdhf6kj57gbx"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xsuc8k8sj358z8f"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-yauyedny2yzvs4c"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-76becsjwmasc2r2"
+                }
+              ],
+              "reason": "A term that only one domain needs belongs to that domain's subject area, so the contracts section keeps only what the domains share.",
+              "examples": [
+                "The domain of users defines the term \"account\", which only its own rules and the part of the technical appendix named after it cite. A rule of the domain of requests then needs the term. Whoever writes that rule moves the term to the contracts section before the rule cites it. The most likely mistake is to define the term again in the domain of requests."
+              ]
+            },
+            {
+              "location": "_guidelines/extensions/domains/1.8",
+              "sid": "s-5et9jrtfdd4ps9x",
+              "kind": "TextRule",
+              "title": "Where an entity's lifecycle is described",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "20d813f7499b555a8e6db6bcf33349bc03095a8bca7279cbee842fb2b0771896",
+                "by": "vladimir.troyanenko@gmail.com",
+                "updatedAt": "2026-12-08T13:33:09Z"
+              },
+              "text": "The rules on how the system creates, changes and removes an entity of one of its subject areas are in the entity's domain: the domain under whose rules the entity is created. The exception is a rule on the entity's lifecycle that binds more than one domain: that rule is in the contracts section (§s-z6tq6a3btnvvwx7). Where another domain carries out part of creating, changing or removing the entity, that domain states only how it carries out its part. A rule of the entity's domain links to the node of the other domain that describes that part (§s-hr7j7scmfkkjnws). An entity created under the rules of several domains is described as parts, each of which is an entity created under the rules of one domain.",
+              "refs": [
+                {
+                  "type": "refines",
+                  "to": "s-h6h25ctd3yryudh"
+                },
+                {
+                  "type": "refines",
+                  "to": "s-hr7j7scmfkkjnws"
+                },
+                {
+                  "type": "refines",
+                  "to": "s-z6tq6a3btnvvwx7"
+                }
+              ],
+              "reason": "Creating, changing and removing an entity make up one lifecycle, whose rules depend on one another. When the rules of one lifecycle are split between domains, they have to be read in several places. They are often changed in only one of those places, so they drift apart.",
+              "examples": [
+                "A request is created under the rules of the domain of requests, so the rules on removing a request are in that domain as well. The domain of storage has a rule that states only how a removal is carried out in each store. The rule of the domain of requests on removing a request links to that rule. The most likely mistake is to state in the domain of storage the conditions under which a request is removed.",
+                "A user submits a request and pays for it. The request is created under the rules of the domain of requests, and the payment under the rules of the domain of billing. A paid request is therefore described as two entities: the request, whose lifecycle is described in the domain of requests, and the payment, whose lifecycle is described in the domain of billing. The rule that a request and its payment are created together or not at all binds both domains, so it is in the contracts section. The most likely mistake is to state in the domain of requests how a payment is refunded."
+              ]
+            }
+          ]
+        },
+        {
+          "location": "_guidelines/extensions/domains/2",
+          "sid": "s-mam99944y5v2347",
+          "kind": "section",
+          "title": "Hierarchy",
+          "status": "approved",
+          "text": "The place of each domain in the hierarchy of domains, and the diagram that shows that hierarchy.",
+          "refs": [],
+          "children": [
+            {
+              "location": "_guidelines/extensions/domains/2.1",
+              "sid": "s-nkyty4dy9x2v2a4",
+              "kind": "TextRule",
+              "title": "A domain's level in the hierarchy",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "35a52c6b7ee18c48948a4f58380ef23f4b904b82ac8c960c123b337afec65586",
+                "by": "vladimir.troyanenko@gmail.com"
+              },
+              "text": "A domain's level is an optional property of the domain that shows its position in the hierarchy relative to the other domains. A domain's header may contain one of the levels that the specification's owners list in the project's own guidelines (§s-u7tw6m8npxmv5tu). The list of levels runs from the top of the hierarchy down. A level's number is its place in that list.\n\nBy default, the levels are assigned to the domains from the general to the particular. The narrower a domain's responsibility, the lower its level.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-u7tw6m8npxmv5tu"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-j3v4y4d3sbmdgfp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xsuc8k8sj358z8f"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-t9j29hppag2nren"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-jzm6qw992j3bnxt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-uxmkwbnpgtjzkgv"
+                }
+              ],
+              "reason": "In complex systems it is important to see the architecture of the whole solution: how the domains are connected and interact through their hierarchy. To make this possible, a domain's header records its level in that hierarchy."
+            },
+            {
+              "location": "_guidelines/extensions/domains/2.2",
+              "sid": "s-4azsb49pj6sech8",
+              "kind": "TextRule",
+              "title": "The diagram of the domains",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "934b8a5af31147609ebd28657d03af1615b9f73352e6186885645118c3c7efc2",
+                "by": "vladimir.troyanenko@gmail.com"
+              },
+              "text": "The SpecSheriff tools draw a diagram of the domains that shows how the domains are connected (§s-yggv9myedprnaa7). On the diagram:\n\n- domains of the same level are placed in the same row;\n- the smaller a level's number, the higher its row;\n- domains whose header contains no level are all placed in a single row of their own, below the rows of the levels.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-yggv9myedprnaa7"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-jzm6qw992j3bnxt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-282zba8mtxvxnm5"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-exgg4vm4ds7t9jg"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-uxmkwbnpgtjzkgv"
+                }
+              ],
+              "reason": "A drawing of the domains made by hand drifts out of step with their headers. Each such drawing also has a layout of its own. The diagram that the SpecSheriff tools always draw from the headers in the same layout shows the architecture of the whole system as the specification states it."
+            },
+            {
+              "location": "_guidelines/extensions/domains/2.3",
+              "sid": "s-uw9n84edf7cbe9n",
+              "kind": "TextRule",
+              "title": "The order of the domains at the same level",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "39f4eb4d5b1d49631c96511b102b5967176738342fdb46f43b1b177a431ef575",
+                "by": "vladimir.troyanenko@gmail.com"
+              },
+              "text": "The SpecSheriff tools place the domains of each row of the diagram of the domains in this order:\n\n- first, in the alphabetical order of their names, the domains that neither use nor are used by any other domain in the row;\n- then the other domains, each to the right of every domain in the row that it uses and as close to them as possible.\n\nWhere these rules leave a choice, the alphabetical order of the names decides. How the tools place a domain that uses several domains in the row, or one that several domains in the row use, is set out in the appendix of the tools.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "from": "s-jzm6qw992j3bnxt"
+                }
+              ],
+              "reason": "With this order, every link within a row of the diagram points one way and stays short, so the connections can be read at a glance.",
+              "examples": [
+                "Accounts, billing and requests are domains at the same level. Requests uses accounts, and billing has no link to either of them. The row reads: billing, accounts, requests. Billing comes first, since it has no link to another domain in the row. Requests comes right after accounts, which it uses."
+              ]
+            }
+          ]
+        },
+        {
+          "location": "_guidelines/extensions/domains/3",
+          "sid": "s-rp2nxe3cga2p26x",
+          "kind": "TableRule",
+          "title": "The table of checks of the Domains extension",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "c1ccc338c79b0df292dc9f765506abcf6a5077c042a760f075276de52c3761fe",
+            "by": "vladimir.troyanenko@gmail.com"
+          },
+          "text": "This table contains the complete list of the checks of the Domains extension (§s-h6h25ctd3yryudh) that run after an edit to the specification or to the code, including its tests.",
+          "refs": [
+            {
+              "type": "refines",
+              "to": "s-jau82aq9juv9zzh"
+            },
+            {
+              "type": "cites",
+              "to": "s-h6h25ctd3yryudh"
+            },
+            {
+              "type": "cites",
+              "to": "s-9ttvcwpqkehm58g"
+            },
+            {
+              "type": "cites",
+              "to": "s-chk5hnzmcpeqj25"
+            }
+          ],
+          "reason": "The checks of the Domains extension bind only a project that has chosen the extension (§s-9ttvcwpqkehm58g). The main table of checks names no particular extension (§s-chk5hnzmcpeqj25), so these checks are listed here, beside the rules they enforce. In one table, every check of the extension can be seen at a glance, together with what its failure costs.",
+          "columns": [
+            {
+              "key": "check",
+              "heading": "What is checked",
+              "holds": "node"
+            },
+            {
+              "key": "cost",
+              "heading": "On failure",
+              "holds": "text"
+            }
+          ],
+          "groups": [
+            {
+              "heading": null,
+              "rows": [
+                {
+                  "cells": {
+                    "check": {
+                      "node": {
+                        "location": "_guidelines/extensions/domains/3.1",
+                        "sid": "s-ctj5v22yn7wr7n4",
+                        "kind": "TextRule",
+                        "status": "approved",
+                        "approval": {
+                          "fingerprint": "3a8cfb63e59f6bc4d4224cb55caa908fcbe01654dff148b02262c7177492aa1d",
+                          "by": "vladimir.troyanenko@gmail.com"
+                        },
+                        "text": "Every domain has exactly one header",
+                        "refs": [
+                          {
+                            "type": "checks",
+                            "to": "s-yggv9myedprnaa7"
+                          },
+                          {
+                            "type": "implements",
+                            "from": "s-8esbyvaj2yx5eqf"
+                          }
+                        ]
+                      }
+                    },
+                    "cost": {
+                      "text": "refused"
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "check": {
+                      "node": {
+                        "location": "_guidelines/extensions/domains/3.2",
+                        "sid": "s-6n2ab7escdtspwe",
+                        "kind": "TextRule",
+                        "status": "approved",
+                        "approval": {
+                          "fingerprint": "7b1b29c4874499df272743e4957e896f7d14ec7b43c30eb94e22cb80aed8b004",
+                          "by": "vladimir.troyanenko@gmail.com"
+                        },
+                        "text": "The header of each domain that has sections carries the index computed from those sections",
+                        "refs": [
+                          {
+                            "type": "checks",
+                            "to": "s-2r59txnms5serdr"
+                          },
+                          {
+                            "type": "checks",
+                            "to": "s-yggv9myedprnaa7"
+                          },
+                          {
+                            "type": "implements",
+                            "from": "s-agc6fb3vx46pc23"
+                          }
+                        ]
+                      }
+                    },
+                    "cost": {
+                      "text": "refused"
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "check": {
+                      "node": {
+                        "location": "_guidelines/extensions/domains/3.3",
+                        "sid": "s-bn8rvk6du2jkf2d",
+                        "kind": "TextRule",
+                        "status": "approved",
+                        "approval": {
+                          "fingerprint": "ccfd5e03e47d7c30c9eaef6e2b4cede35a16a7342dfd23f2e64485ba9ee8bc5c",
+                          "by": "vladimir.troyanenko@gmail.com"
+                        },
+                        "text": "The approval status of a domain's header is derived from the approval statuses of all the other nodes of the domain",
+                        "refs": [
+                          {
+                            "type": "checks",
+                            "to": "s-yccuyqbypzzx2gu"
+                          },
+                          {
+                            "type": "implements",
+                            "from": "s-agc6fb3vx46pc23"
+                          }
+                        ]
+                      }
+                    },
+                    "cost": {
+                      "text": "refused"
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "check": {
+                      "node": {
+                        "location": "_guidelines/extensions/domains/3.4",
+                        "sid": "s-rdavpdea67hsntf",
+                        "kind": "TextRule",
+                        "status": "approved",
+                        "approval": {
+                          "fingerprint": "170b3d69e538442dd4d5001a1f7badb461909aa4c1ab9dc6c8c1f1ff7e0088ab",
+                          "by": "vladimir.troyanenko@gmail.com"
+                        },
+                        "text": "A `consumes` link goes from a domain's header to a section of another domain",
+                        "refs": [
+                          {
+                            "type": "checks",
+                            "to": "s-yggv9myedprnaa7"
+                          },
+                          {
+                            "type": "implements",
+                            "from": "s-p3n666zfjdrrw6a"
+                          }
+                        ]
+                      }
+                    },
+                    "cost": {
+                      "text": "refused"
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "check": {
+                      "node": {
+                        "location": "_guidelines/extensions/domains/3.5",
+                        "sid": "s-bncp7gtyaukur8e",
+                        "kind": "TextRule",
+                        "status": "approved",
+                        "approval": {
+                          "fingerprint": "263595d338dbc81c7a8e03ae81c8410d9e1deb153282b4391e889e5d9a990beb",
+                          "by": "vladimir.troyanenko@gmail.com"
+                        },
+                        "text": "The domains do not use one another in a cycle through the `consumes` links of their headers",
+                        "refs": [
+                          {
+                            "type": "checks",
+                            "to": "s-yggv9myedprnaa7"
+                          },
+                          {
+                            "type": "cites",
+                            "from": "s-jzm6qw992j3bnxt"
+                          },
+                          {
+                            "type": "cites",
+                            "from": "s-p3n666zfjdrrw6a"
+                          },
+                          {
+                            "type": "implements",
+                            "from": "s-vuujweu57sxsa58"
+                          }
+                        ]
+                      }
+                    },
+                    "cost": {
+                      "text": "refused"
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "check": {
+                      "node": {
+                        "location": "_guidelines/extensions/domains/3.6",
+                        "sid": "s-vghy37e3p2325ah",
+                        "kind": "TextRule",
+                        "status": "approved",
+                        "approval": {
+                          "fingerprint": "86f01d6ad25d128e926d0a57e8b8346db7ffee327a2125ceb5e2bb4cf38554da",
+                          "by": "vladimir.troyanenko@gmail.com"
+                        },
+                        "text": "Every file of the technical appendix other than the file of the stack section and that of the technical debt section (§s-vj7ercem526zd6v) is named after a domain",
+                        "refs": [
+                          {
+                            "type": "checks",
+                            "to": "s-vj7ercem526zd6v"
+                          },
+                          {
+                            "type": "checks",
+                            "to": "s-h6h25ctd3yryudh"
+                          },
+                          {
+                            "type": "implements",
+                            "from": "s-gvafe6bnstwab8b"
+                          }
+                        ]
+                      }
+                    },
+                    "cost": {
+                      "text": "refused"
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "check": {
+                      "node": {
+                        "location": "_guidelines/extensions/domains/3.7",
+                        "sid": "s-j3v4y4d3sbmdgfp",
+                        "kind": "TextRule",
+                        "status": "approved",
+                        "approval": {
+                          "fingerprint": "5a76583b83f67f258ffff7e613de532b2094302027d0319efd83f175fcf210d4",
+                          "by": "vladimir.troyanenko@gmail.com"
+                        },
+                        "text": "A domain's header may contain one of the levels, if the project's own guidelines define levels",
+                        "refs": [
+                          {
+                            "type": "checks",
+                            "to": "s-nkyty4dy9x2v2a4"
+                          },
+                          {
+                            "type": "implements",
+                            "from": "s-uxmkwbnpgtjzkgv"
+                          }
+                        ]
+                      }
+                    },
+                    "cost": {
+                      "text": "refused"
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "check": {
+                      "node": {
+                        "location": "_guidelines/extensions/domains/3.8",
+                        "sid": "s-8p52mzm3y33cf7z",
+                        "kind": "TextRule",
+                        "status": "approved",
+                        "approval": {
+                          "fingerprint": "4db1b571a4e0ef69f0bd9ed655e1b96e6ccfcb52308b6abce0784afcc28ea2c6",
+                          "by": "vladimir.troyanenko@gmail.com"
+                        },
+                        "text": "Only the nodes of a domain, and those of the part of the technical appendix named after it (§s-vj7ercem526zd6v), cite a term node defined in that domain or link to it",
+                        "refs": [
+                          {
+                            "type": "checks",
+                            "to": "s-cb9rbh8q88a84xp"
+                          },
+                          {
+                            "type": "cites",
+                            "to": "s-vj7ercem526zd6v"
+                          },
+                          {
+                            "type": "implements",
+                            "from": "s-76becsjwmasc2r2"
+                          }
+                        ]
+                      }
+                    },
+                    "cost": {
+                      "text": "refused"
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "check": {
+                      "node": {
+                        "location": "_guidelines/extensions/domains/3.9",
+                        "sid": "s-qscrdhf6kj57gbx",
+                        "kind": "TextRule",
+                        "status": "approved",
+                        "approval": {
+                          "fingerprint": "1fc8b1440417d85893a2ec6a49e363d7f7bbc348209cd4a0cd96519057776478",
+                          "by": "vladimir.troyanenko@gmail.com"
+                        },
+                        "text": "A term node is in a domain if at least one node cites it or links to it and every such node is in that domain or in the part of the technical appendix named after it (§s-vj7ercem526zd6v)",
+                        "refs": [
+                          {
+                            "type": "checks",
+                            "to": "s-cb9rbh8q88a84xp"
+                          },
+                          {
+                            "type": "cites",
+                            "to": "s-vj7ercem526zd6v"
+                          },
+                          {
+                            "type": "implements",
+                            "from": "s-76becsjwmasc2r2"
+                          }
+                        ]
+                      }
+                    },
+                    "cost": {
+                      "text": "refused"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "location": "_guidelines/extensions/domains/4",
+          "sid": "s-xsuc8k8sj358z8f",
+          "kind": "TableRule",
+          "title": "How a project stops using the Domains extension",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "4904101cc57637f5c2c250e6ab4ac84104e51641735ca53ab285653380f7b010",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-11T21:40:19Z"
+          },
+          "text": "This table lists each thing that the Domains extension (§s-h6h25ctd3yryudh) adds to a project, and how the procedure that withdraws the choice of the extension handles each use of each such thing (§s-6gy3zctp7ptkq3n).",
+          "refs": [
+            {
+              "type": "refines",
+              "to": "s-6gy3zctp7ptkq3n"
+            },
+            {
+              "type": "cites",
+              "to": "s-h6h25ctd3yryudh"
+            },
+            {
+              "type": "cites",
+              "to": "s-yggv9myedprnaa7"
+            },
+            {
+              "type": "cites",
+              "to": "s-2r59txnms5serdr"
+            },
+            {
+              "type": "cites",
+              "to": "s-cb9rbh8q88a84xp"
+            },
+            {
+              "type": "cites",
+              "to": "s-z6tq6a3btnvvwx7"
+            },
+            {
+              "type": "cites",
+              "to": "s-vj7ercem526zd6v"
+            },
+            {
+              "type": "cites",
+              "to": "s-nkyty4dy9x2v2a4"
+            },
+            {
+              "type": "implements",
+              "from": "s-3vae4cvszzyq6xt"
+            }
+          ],
+          "reason": "Most of what the Domains extension adds is generated by the SpecSheriff tools or has an equivalent in the SpecSheriff guidelines. Only a domain's level and the `consumes` links are not generated and have no equivalent, so the procedure asks only about them.",
+          "columns": [
+            {
+              "key": "what",
+              "heading": "What the project holds",
+              "holds": "text"
+            },
+            {
+              "key": "treatment",
+              "heading": "How the procedure handles it",
+              "holds": "text"
+            }
+          ],
+          "groups": [
+            {
+              "heading": null,
+              "rows": [
+                {
+                  "cells": {
+                    "what": {
+                      "text": "A domain's header (§s-yggv9myedprnaa7)"
+                    },
+                    "treatment": {
+                      "text": "Converted into a section of the base specification. The section keeps every property of the header except its kind and the properties that have rows of their own below. It holds the nodes of the domain's specification in the order of their locations."
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "what": {
+                      "text": "The index of a domain's sections in its header (§s-2r59txnms5serdr)"
+                    },
+                    "treatment": {
+                      "text": "Deleted, because the SpecSheriff tools generate it."
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "what": {
+                      "text": "A term defined in a domain (§s-cb9rbh8q88a84xp)"
+                    },
+                    "treatment": {
+                      "text": "Converted: moved into the contracts section (§s-z6tq6a3btnvvwx7)."
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "what": {
+                      "text": "The part of the technical appendix that bears a domain's name (§s-vj7ercem526zd6v)"
+                    },
+                    "treatment": {
+                      "text": "Converted into a section of the technical appendix and given the same title as the section into which the domain's header is converted."
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "what": {
+                      "text": "A domain's level (§s-nkyty4dy9x2v2a4)"
+                    },
+                    "treatment": {
+                      "text": "The procedure asks whether to keep it as a property of the section into which the header is converted, or to delete it."
+                    }
+                  }
+                },
+                {
+                  "cells": {
+                    "what": {
+                      "text": "A `consumes` link (§s-yggv9myedprnaa7)"
+                    },
+                    "treatment": {
+                      "text": "The procedure asks whether to keep `consumes` as the project's own type of link, or to delete each `consumes` link."
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
