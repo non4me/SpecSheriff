@@ -3,7 +3,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 
-/** The program and the initial arguments that start each agent. On Windows, npm installs a .cmd wrapper, which `spawn` cannot run without a shell. */
+/** The program and the leading arguments that start each agent. On Windows, npm installs a .cmd wrapper, which `spawn` cannot run without a shell. */
 function command(name) {
   if (process.platform !== "win32") return [name];
   const dir = dirname(execFileSync("where.exe", [`${name}.cmd`], { encoding: "utf8" }).split(/\r?\n/)[0]);
@@ -37,9 +37,14 @@ export function run(program, args, { cwd, env, timeout = 300000 }) {
   });
 }
 
-function agent(name, profile, cwd, args, timeout) {
+/** The program and the leading arguments that start the agent named `name`. */
+export function agentCommand(name) {
   if (!programs.has(name)) programs.set(name, command(name));
-  const [program, ...lead] = programs.get(name);
+  return programs.get(name);
+}
+
+function agent(name, profile, cwd, args, timeout) {
+  const [program, ...lead] = agentCommand(name);
   return run(program, [...lead, ...args], { cwd, env: profile.env, timeout });
 }
 

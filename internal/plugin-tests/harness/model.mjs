@@ -13,6 +13,7 @@ import { createServer } from "node:http";
 export function startModel(scenario) {
   const requests = [];
   let reviews = 0;
+  let turns = 0;
   let n = 0;
 
   const agentStep = (results, tools) => {
@@ -51,6 +52,7 @@ export function startModel(scenario) {
     const structured = tools.find((t) => /structured/i.test(t));
     if (structured) step = results ? { text: "Done." } : { tool: structured, input: scenario.reviewer?.[reviews++] ?? {} };
     else step = tools.length ? agentStep(results, tools) : { text: "ok" };
+    if (!structured && tools.length && !step.tool) turns++;
     const id = ++n;
     const content = step.tool ? [{ type: "tool_use", id: `toolu_${id}`, name: step.tool, input: step.input }] : [{ type: "text", text: step.text }];
     const stop = step.tool ? "tool_use" : "end_turn";
@@ -96,6 +98,10 @@ export function startModel(scenario) {
       resolve({
         url: `http://127.0.0.1:${port}`,
         requests,
+        /** How many times the stand-in for the model has ended an agent's turn in Claude Code with a text reply. */
+        get turns() {
+          return turns;
+        },
         close: () => new Promise((done) => { server.closeAllConnections(); server.close(() => done()); }),
       });
     });

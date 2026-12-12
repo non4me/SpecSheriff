@@ -30,7 +30,8 @@ export function sheriff(profile, dir, ...args) {
   return run(process.execPath, [join(pluginRoot(profile), "tools", "dist", "cli.js"), ...args], { cwd: dir, env: profile.env });
 }
 
-async function must(pending, what) {
+/** Waits for the result of a program, which `pending` will deliver, and returns the result. If the program's exit code is not 0, the function throws an error whose message includes `what` and the program's output. */
+export async function must(pending, what) {
   const r = await pending;
   if (r.status !== 0) throw new Error(`${what} failed:\n${r.stdout}${r.stderr}`);
   return r;

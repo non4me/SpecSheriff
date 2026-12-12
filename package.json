@@ -11,5 +11,8 @@
     "typecheck": "npm run typecheck -w specsheriff-tools",
     "release": "node scripts/release.mjs",
     "plugin-tests": "node --test \"internal/plugin-tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@lydell/node-pty": "1.2.0-beta.18"
   }
 }
