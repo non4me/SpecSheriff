@@ -117,7 +117,8 @@ export const running = (table: Map<number, ProcessInfo>, pid: number, started: s
 
 /** The folder of the records: `specsheriff/viewer/` in the clone's git directory. */
 export function recordsDir(root: string): string {
-  const git = spawnSync("git", ["rev-parse", "--absolute-git-dir"], { cwd: root, encoding: "utf8" });
+  // On Windows, the `sheriff view` process has no console, and a console program that it starts without the `windowsHide` option can hang.
+  const git = spawnSync("git", ["rev-parse", "--absolute-git-dir"], { cwd: root, encoding: "utf8", windowsHide: true });
   if (git.status !== 0) throw new Error(`${resolve(root)} is not a git repository, so sheriff view has nowhere to record the processes it runs for`);
   return join(git.stdout.trim(), "specsheriff", "viewer");
 }
