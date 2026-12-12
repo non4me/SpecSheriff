@@ -1,24 +1,15 @@
 // The tests of the harness itself. The stand-in for the model answers both Claude Code and Codex CLI with the replies that
 // the scenario lists. The stand-in for GitHub serves clones and accepts pushes. No test touches the real user's configuration.
-import { test, after } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { startModel } from "./harness/model.mjs";
 import { startForge } from "./harness/forge.mjs";
-import { makeProfile } from "./harness/profile.mjs";
+import { keepRealConfig, makeProfile } from "./harness/profile.mjs";
 import { claude, codex, git } from "./harness/agent.mjs";
 
-const realConfig = () => {
-  try {
-    return execFileSync("git", ["config", "--global", "--list"], { encoding: "utf8" });
-  } catch {
-    return "";
-  }
-};
-const before = realConfig();
-after(() => assert.equal(realConfig(), before, "the real global git configuration is unchanged"));
+keepRealConfig();
 
 const project = async (profile) => {
   const dir = join(profile.dir, "project");

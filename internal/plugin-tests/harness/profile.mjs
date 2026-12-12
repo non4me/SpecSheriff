@@ -1,9 +1,27 @@
 // A user profile of its own for each test: its home folder, the configurations of Claude Code and Codex CLI, and git's
 // global configuration. The plugins' hooks write into git's global configuration. A test that used the real one would
 // change the configuration of the person who runs the test.
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { after } from "node:test";
+import assert from "node:assert/strict";
+
+/** The real user's global git configuration, as git lists it. */
+function realConfig() {
+  try {
+    return execFileSync("git", ["config", "--global", "--list"], { encoding: "utf8", windowsHide: true });
+  } catch {
+    return "";
+  }
+}
+
+/** Fails the test file if its tests have changed the real user's global git configuration. */
+export function keepRealConfig() {
+  const before = realConfig();
+  after(() => assert.equal(realConfig(), before, "the real global git configuration is unchanged"));
+}
 
 /**
  * The variables that would let a test reach the real user's configuration or credentials. Among them is the variable that
