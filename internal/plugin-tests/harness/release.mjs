@@ -1,6 +1,7 @@
 // The release under test, published on the stand-in for GitHub. The profile's git configuration redirects every github.com
 // URL to the stand-in. The guides' commands therefore run unchanged, and the project settings that `sheriff init` writes
 // work unchanged.
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,6 +32,20 @@ export async function startGitHub(profile) {
     await must(git(profile, profile.dir, "config", "--global", "--add", `url.${forge.url}/.insteadOf`, from));
   }
   return { ...forge, folder };
+}
+
+/**
+ * The tag of the release that came before the release under test. If the environment variable `PLUGIN_TESTS_RELEASE`
+ * names the release under test, it is the tag of the release before that one. If the variable is not set, it is the tag of
+ * this repository's latest release.
+ */
+export function previousRelease() {
+  const tags = execFileSync("git", ["tag", "--list", "v*", "--sort=-v:refname"], { cwd: ROOT, encoding: "utf8", windowsHide: true }).split(/\r?\n/).filter(Boolean);
+  const under = process.env.PLUGIN_TESTS_RELEASE;
+  if (!under) return tags[0];
+  const at = tags.indexOf(under);
+  if (at < 0 || at === tags.length - 1) throw new Error(`no release of this repository comes before ${under}`);
+  return tags[at + 1];
 }
 
 /**

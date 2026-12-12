@@ -1,5 +1,5 @@
 // Installs the plugin for Claude Code as its guide tells a user to, and sets a project up with the plugin's `sheriff init`.
-import { mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { claude, git, run } from "./agent.mjs";
 import { ROOT } from "./release.mjs";
@@ -29,10 +29,15 @@ export async function installPlugin(profile, { options = false, id } = {}) {
   }
 }
 
-/** The folder of the installed plugin in Claude Code's cache, for the marketplace whose name is given by `marketplace`. */
+/**
+ * The folder in Claude Code's cache that contains the release of the plugin that Claude Code installed in its user scope,
+ * from the marketplace whose name is given by `marketplace`. Claude Code's list of installed plugins records the folder's
+ * path. After an update, the cache also contains the release installed before the update.
+ */
 export function pluginRoot(profile, marketplace = "specsheriff-marketplace") {
-  const dir = join(profile.claude, "plugins", "cache", marketplace, "specsheriff");
-  return join(dir, readdirSync(dir)[0]);
+  const installed = JSON.parse(readFileSync(join(profile.claude, "plugins", "installed_plugins.json"), "utf8"));
+  const entries = installed.plugins[`specsheriff@${marketplace}`];
+  return (entries.find((entry) => entry.scope === "user") ?? entries[0]).installPath;
 }
 
 /** The plugin's data directory, which Claude Code names after the plugin's id, with each character other than an ASCII letter, a digit, `_` or `-` replaced by `-`. */
