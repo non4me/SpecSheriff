@@ -20,9 +20,12 @@ const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 /**
  * Runs git in the repository. By default, git writes a path with non-ASCII characters in double quotes, with octal
  * escapes. Here it writes such a path as the file system stores it.
+ * On Windows, when a process with no console, such as the `sheriff view` process, starts a console program without the
+ * `windowsHide` option, Windows creates a new console for that program. Creating that console makes each start of git much
+ * slower than a start with the option.
  */
 export function git(root: string, ...args: string[]): { ok: boolean; out: string } {
-  const run = spawnSync("git", ["-c", "core.quotePath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
+  const run = spawnSync("git", ["-c", "core.quotePath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, windowsHide: true });
   return { ok: run.status === 0, out: run.stdout ?? "" };
 }
 
