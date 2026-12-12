@@ -334,9 +334,9 @@ specsheriff@specsheriff-marketplace` installs it immediately.
 
 As of 1.3.0, each file of the specification and of its archive states version 2 of its structure in the key
 `schemaVersion`. Run `sheriff reindex` once after the upgrade to 1.3.0, and commit what it changes before you commit
-anything else. Until the files are converted, every other command of the SpecSheriff tools that reads the
-specification refuses to run on a file that states version 1, so the git hooks refuse every commit and the agent's
-hooks refuse every edit. Everyone who commits to the repository needs release 1.3.0 or later of the plugin before they
+anything else. Until the files are converted, every command of the SpecSheriff tools that reads the specification
+refuses to run on a file that states version 1, except `sheriff reindex` and `sheriff settings extension <name> off`,
+both of which convert the files. As a result, the git hooks refuse every commit and the agent's hooks refuse every edit. Everyone who commits to the repository needs release 1.3.0 or later of the plugin before they
 pull the commit that contains the converted files. The git hooks of earlier releases refuse every commit once a file states
 version 2, since their `sheriff validate` refuses such a file.
 
@@ -375,7 +375,9 @@ The run names each file that it changes, for you to commit.
 
 As of 0.8.0, before the agent runs a command whose text contains a call to `sheriff approve` that approves a node,
 Claude Code asks you to confirm the command, since an owner's own approval of a node may be recorded only by that owner. Claude Code does not ask you to confirm a withdrawal, `sheriff approve --withdraw`, since
-anyone may withdraw an approval. Claude Code's own permission settings still apply to `sheriff approve`.
+anyone may withdraw an approval. Claude Code's own permission settings still apply to `sheriff approve`. In a session whose permission mode is
+`bypassPermissions`, Claude Code asks for no confirmation, so as of 1.3.0 the hook that runs before a shell command
+refuses such a command, and you run the command yourself.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
 rewrites, for you to commit. It makes these changes:

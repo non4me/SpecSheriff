@@ -66,8 +66,9 @@ release has changed that hook in `.codex/hooks.json` since you trusted it. A hoo
 trusted too, just as the hook that release 0.8.0 added had to be trusted. That hook runs before a shell command. Where
 the plugin is not installed, the hooks do nothing.
 
-**For everyone else.** A teammate who clones the repository installs the plugin, opens Codex in it
-and trusts the project and its hooks. The first session turns the git hooks on.
+**For everyone else.** A teammate who clones the repository installs the plugin, opens Codex in the repository
+and trusts the project and its hooks. The hook that runs when a session starts turns the git hooks on in the first
+session that starts after the teammate has trusted that hook.
 
 ## Moving between Claude Code and Codex
 
@@ -147,9 +148,9 @@ most recently installed version.
 
 As of 1.3.0, each file of the specification and of its archive states version 2 of its structure in the key
 `schemaVersion`. Run `sheriff reindex` once after the upgrade to 1.3.0, and commit what it changes before you commit
-anything else. Until the files are converted, every other command of the SpecSheriff tools that reads the
-specification refuses to run on a file that states version 1, so the git hooks refuse every commit and the agent's
-hooks refuse every edit. Everyone who commits to the repository needs release 1.3.0 or later of the plugin before they
+anything else. Until the files are converted, every command of the SpecSheriff tools that reads the specification
+refuses to run on a file that states version 1, except `sheriff reindex` and `sheriff settings extension <name> off`,
+both of which convert the files. As a result, the git hooks refuse every commit and the agent's hooks refuse every edit. Everyone who commits to the repository needs release 1.3.0 or later of the plugin before they
 pull the commit that contains the converted files. The git hooks of earlier releases refuse every commit once a file states
 version 2, since their `sheriff validate` refuses such a file.
 
