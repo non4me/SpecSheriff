@@ -56,7 +56,7 @@ test("the stand-in for the model refuses a request that the documentation of nei
   }
 });
 
-test("the stand-in for GitHub accepts a push and serves a shallow clone", async () => {
+test("the stand-in for GitHub accepts a push and serves a shallow clone, also at the address without `.git`", async () => {
   const profile = makeProfile("http://127.0.0.1:9");
   const repos = join(profile.dir, "forge");
   mkdirSync(repos);
@@ -73,6 +73,10 @@ test("the stand-in for GitHub accepts a push and serves a shallow clone", async 
     const cloned = await git(profile, profile.dir, "clone", "-q", "--depth", "1", `${forge.url}/plugin.git`, copy);
     assert.equal(cloned.status, 0, cloned.stderr);
     assert.ok(existsSync(join(copy, "a.txt")));
+    const second = join(profile.dir, "second");
+    const plain = await git(profile, profile.dir, "clone", "-q", "--depth", "1", `${forge.url}/plugin`, second);
+    assert.equal(plain.status, 0, plain.stderr);
+    assert.ok(existsSync(join(second, "a.txt")));
   } finally {
     await forge.close();
   }

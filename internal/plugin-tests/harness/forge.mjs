@@ -3,8 +3,13 @@
 // only the smart protocol serves.
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
-/** Serves each bare repository `<name>.git` in `folder` at `<url>/<name>.git`, `<url>` being the address of this server. */
+/**
+ * Serves each bare repository `<name>.git` in `folder` at `<url>/<name>.git`, `<url>` being the address of this server. As
+ * GitHub does, it also serves the repository at `<url>/<name>`.
+ */
 export function startForge(folder) {
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -12,7 +17,7 @@ export function startForge(folder) {
       ...process.env,
       GIT_PROJECT_ROOT: folder,
       GIT_HTTP_EXPORT_ALL: "1",
-      PATH_INFO: decodeURIComponent(url.pathname),
+      PATH_INFO: withSuffix(folder, decodeURIComponent(url.pathname)),
       QUERY_STRING: url.search.slice(1),
       REQUEST_METHOD: req.method ?? "GET",
       CONTENT_TYPE: req.headers["content-type"] ?? "",
@@ -63,4 +68,15 @@ export function startForge(folder) {
       });
     });
   });
+}
+
+/** The path of a request, with `.git` added to the name of the repository if the path lacks the suffix. */
+function withSuffix(folder, path) {
+  const parts = path.split("/");
+  for (let i = 1; i < parts.length; i++) {
+    const name = parts.slice(1, i + 1).join("/");
+    if (name.endsWith(".git")) return path;
+    if (existsSync(join(folder, `${name}.git`))) return ["", `${name}.git`, ...parts.slice(i + 1)].join("/");
+  }
+  return path;
 }

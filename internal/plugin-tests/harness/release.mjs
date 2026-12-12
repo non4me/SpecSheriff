@@ -40,9 +40,10 @@ export async function startGitHub(profile) {
  * - Without `ref`, the release is the commit that the environment variable `PLUGIN_TESTS_RELEASE` names, if the variable
  *   is set, and otherwise HEAD with the plugins' built files from the working tree.
  * An optional function `change(dir)` is called with the release's folder before the release's files are committed, and
- * can change them, for example to rename the marketplace of the plugin for Claude Code.
+ * can change them, for example to rename the marketplace of the plugin for Claude Code. Each name in `tags` becomes a tag
+ * on the release's commit.
  */
-export async function publishRelease(profile, github, { ref = process.env.PLUGIN_TESTS_RELEASE, change } = {}) {
+export async function publishRelease(profile, github, { ref = process.env.PLUGIN_TESTS_RELEASE, change, tags = [] } = {}) {
   const owner = join(github.folder, "non4me");
   mkdirSync(owner, { recursive: true });
   const bare = join(owner, "SpecSheriff.git");
@@ -59,6 +60,6 @@ export async function publishRelease(profile, github, { ref = process.env.PLUGIN
     if (!ref) await must(git(profile, src, "add", "-f", ...BUILT));
     await must(git(profile, src, "commit", "-q", "--allow-empty", "-m", "The release under test"));
   }
-  await must(git(profile, src, "push", "-q", "-f", bare, "HEAD:refs/heads/release"));
+  await must(git(profile, src, "push", "-q", "-f", bare, "HEAD:refs/heads/release", ...tags.map((tag) => `HEAD:refs/tags/${tag}`)));
   return bare;
 }

@@ -45,8 +45,11 @@ export function startModel(scenario) {
     const tools = (body.tools ?? []).map((t) => t.name);
     const results = (body.messages ?? []).filter((m) => m.role === "user" && Array.isArray(m.content) && m.content.some((c) => c.type === "tool_result")).length;
     let step;
-    // The commit reviewer runs Claude Code with no tools and a JSON Schema, which leaves only the tool for structured output.
-    if (tools.length === 1 && /structured/i.test(tools[0])) step = results ? { text: "Done." } : { tool: tools[0], input: scenario.reviewer?.[reviews++] ?? {} };
+    // The commit reviewer runs Claude Code with a JSON Schema, and Claude Code then offers the model a tool for structured
+    // output. Claude Code also offers the placeholder tool `DeferredToolPlaceholder` alongside that tool. No agent session in
+    // these tests is given a JSON Schema.
+    const structured = tools.find((t) => /structured/i.test(t));
+    if (structured) step = results ? { text: "Done." } : { tool: structured, input: scenario.reviewer?.[reviews++] ?? {} };
     else step = tools.length ? agentStep(results, tools) : { text: "ok" };
     const id = ++n;
     const content = step.tool ? [{ type: "tool_use", id: `toolu_${id}`, name: step.tool, input: step.input }] : [{ type: "text", text: step.text }];

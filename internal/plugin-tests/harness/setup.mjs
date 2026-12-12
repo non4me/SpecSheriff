@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { startModel } from "./model.mjs";
 import { makeProfile } from "./profile.mjs";
-import { git, run } from "./agent.mjs";
+import { claude, git, run } from "./agent.mjs";
 import { publishRelease, startGitHub } from "./release.mjs";
 import { initProject, installPlugin, pluginRoot } from "./install.mjs";
 
@@ -40,11 +40,15 @@ async function must(pending, what) {
  * Publishes the release under test and installs the plugin as its guide says. Then sets up a project with one rule: this
  * function commits the rule, approves it as the project's owner and commits the approval. Returns the project's folder,
  * the path of the rule's file and the rule's sid.
+ * - `settings` are added to the project's `sheriff.config.json` in the commit of the rule.
+ * - `tags` are the tags that the release under test also gets.
  */
-export async function projectWithRule(profile, github) {
-  await publishRelease(profile, github);
+export async function projectWithRule(profile, github, { settings = {}, tags = [] } = {}) {
+  await publishRelease(profile, github, { tags });
   await installPlugin(profile);
   const dir = await initProject(profile);
+  const config = join(dir, "sheriff.config.json");
+  writeFileSync(config, JSON.stringify({ ...JSON.parse(readFileSync(config, "utf8")), ...settings }, null, 2) + "\n");
   const file = join(dir, "specs", "base", "records.json");
   mkdirSync(join(dir, "specs", "base"), { recursive: true });
   const rule = { kind: "TextRule", title: "A record is kept", status: "draft", text: "The system keeps each record that a user sends.", reason: "A user relies on the record later.", refs: [] };
@@ -57,6 +61,20 @@ export async function projectWithRule(profile, github) {
   await must(sheriff(profile, dir, "approve", sid), "sheriff approve");
   await must(git(profile, dir, "commit", "-q", "-am", "Specification: the first rule approved"), "git commit");
   return { dir, file, sid };
+}
+
+/**
+ * Starts a Claude Code session in `dir`. The session runs the session-start hook of the plugin for Claude Code. Among other
+ * things, that hook tells the project's git hooks where the plugin's SpecSheriff tools are.
+ */
+export function startSession(profile, dir) {
+  return must(claude(profile, dir, ["-p", "hello", "--output-format", "json"]), "claude -p");
+}
+
+/** The number of commit reviews requested from the stand-in for the model. Each review starts with a request that includes the tool for structured output. */
+export function reviews(model) {
+  const results = (r) => (r.body.messages ?? []).some((m) => Array.isArray(m.content) && m.content.some((c) => c.type === "tool_result"));
+  return model.requests.filter((r) => (r.body.tools ?? []).some((t) => /structured/i.test(t.name)) && !results(r)).length;
 }
 
 /** The texts of all results of the agent's tool calls in the requests that the stand-in for the model received, joined into one string. */
