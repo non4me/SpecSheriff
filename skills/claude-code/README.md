@@ -376,7 +376,7 @@ The run names each file that it changes, for you to commit.
 As of 0.8.0, before the agent runs a command whose text contains a call to `sheriff approve` that approves a node,
 Claude Code asks you to confirm the command, since an owner's own approval of a node may be recorded only by that owner. Claude Code does not ask you to confirm a withdrawal, `sheriff approve --withdraw`, since
 anyone may withdraw an approval. Claude Code's own permission settings still apply to `sheriff approve`. In a session whose permission mode is
-`bypassPermissions`, Claude Code asks for no confirmation, so as of 1.3.0 the hook that runs before a shell command
+`bypassPermissions`, Claude Code asks for no confirmation, so, as of 1.3.0, the hook that runs before a shell command
 refuses such a command, and you run the command yourself.
 
 As of 0.7.0, `sheriff reindex` rewrites what an earlier release wrote, and names each file that it
