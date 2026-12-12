@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -95,4 +96,84 @@ test("@spec s-t9j29hppag2nren takes a rule's refines links from the latest commi
   commit(root, "approved again");
   relink(sid("other rule"));
   assert.deepEqual(refined(), [sid("listed rule")]);
+});
+
+/** Points the refines link of the rule "our list" at the given node, and reindexes the specification. */
+function relink(root: string, to: string): void {
+  const path = join(root, "specs", "_guidelines", "project.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  data.nodes[0].children[0].refs = [{ type: "refines", to }];
+  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+  reindex(root);
+}
+
+/**
+ * The nodes that the rule "our list" refines, as a new run of the SpecSheriff tools finds them. The run is a separate
+ * process, so that it holds nothing in memory that an earlier run read from git's history.
+ */
+function refinedInNewRun(root: string): string[] {
+  const src = (name: string) => JSON.stringify(new URL(`../../src/${name}`, import.meta.url).href);
+  const script = [
+    `import { approvedWordings } from ${src("approved-wording.ts")};`,
+    `import { loadSpecification } from ${src("spec-files.ts")};`,
+    `const links = approvedWordings(process.argv[1], loadSpecification(process.argv[1])).links(process.argv[2]);`,
+    `process.stdout.write(JSON.stringify(links.filter((r) => r.type === "refines").map((r) => r.to)));`,
+  ].join("\n");
+  const run = spawnSync(process.execPath, ["--input-type=module", "-e", script, root, sid("our list")], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  return JSON.parse(run.stdout);
+}
+
+test("@spec s-t9j29hppag2nren takes a rule's refines links from the latest commit that added its last approval in each new run, as commits withdraw the approval and add it again", () => {
+  const root = listed();
+  approve(root, [sid("our list")], { me: OWNER });
+  relink(root, sid("other rule"));
+  commit(root, "approved, linked to the other rule");
+  assert.deepEqual(refinedInNewRun(root), [sid("other rule")]);
+  relink(root, sid("listed rule"));
+  commit(root, "linked back");
+  assert.deepEqual(refinedInNewRun(root), [sid("other rule")]);
+  approve(root, [sid("our list")], { me: OWNER, withdraw: true });
+  commit(root, "withdrawn");
+  approve(root, [sid("our list")], { me: OWNER });
+  commit(root, "approved again");
+  assert.deepEqual(refinedInNewRun(root), [sid("listed rule")]);
+  relink(root, sid("other rule"));
+  commit(root, "linked to the other rule again");
+  assert.deepEqual(refinedInNewRun(root), [sid("listed rule")]);
+});
+
+test("@spec s-t9j29hppag2nren takes a rule's refines links from a commit of the current branch in a new run after the branch is reset to an earlier commit", () => {
+  const root = listed();
+  approve(root, [sid("our list")], { me: OWNER });
+  relink(root, sid("other rule"));
+  commit(root, "approved, linked to the other rule");
+  const first = git(root, "rev-parse", "HEAD").stdout.trim();
+  relink(root, sid("listed rule"));
+  approve(root, [sid("our list")], { me: OWNER, withdraw: true });
+  commit(root, "linked back, withdrawn");
+  approve(root, [sid("our list")], { me: OWNER });
+  commit(root, "approved again");
+  assert.deepEqual(refinedInNewRun(root), [sid("listed rule")]);
+  git(root, "reset", "-q", "--hard", first);
+  assert.deepEqual(refinedInNewRun(root), [sid("other rule")]);
+});
+
+test("@spec s-t9j29hppag2nren takes a rule's refines links in a new run from a commit that a merge brings into the current branch, where that commit added the rule's last approval", () => {
+  const root = listed();
+  approve(root, [sid("our list")], { me: OWNER });
+  relink(root, sid("other rule"));
+  commit(root, "approved, linked to the other rule");
+  assert.deepEqual(refinedInNewRun(root), [sid("other rule")]);
+  git(root, "checkout", "-q", "-b", "side");
+  relink(root, sid("listed rule"));
+  approve(root, [sid("our list")], { me: OWNER, withdraw: true });
+  commit(root, "linked back, withdrawn");
+  approve(root, [sid("our list")], { me: OWNER });
+  commit(root, "approved again");
+  git(root, "checkout", "-q", "-");
+  writeFileSync(join(root, "notes.txt"), "A change outside the specification.\n");
+  commit(root, "notes");
+  assert.equal(git(root, "merge", "-q", "--no-ff", "-m", "merge side", "side").status, 0);
+  assert.deepEqual(refinedInNewRun(root), [sid("listed rule")]);
 });

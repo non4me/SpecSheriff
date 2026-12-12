@@ -539,7 +539,10 @@
           "reason": "The SpecSheriff tools need values that only a project's own guidelines set, such as who owns the specification (§s-m42rsngtayk9g3g). A project may give its own rules any titles and arrange those rules as it chooses, so the SpecSheriff tools find each value in the top node of `project.json`, through a link, or through a setting in `sheriff.config.json`.",
           "meta": {
             "tests": [
+              "skills/tools/test/unit/approved-wording.test.ts::@spec s-t9j29hppag2nren takes a rule's refines links from a commit of the current branch in a new run after the branch is reset to an earlier commit",
+              "skills/tools/test/unit/approved-wording.test.ts::@spec s-t9j29hppag2nren takes a rule's refines links from the latest commit that added its last approval in each new run, as commits withdraw the approval and add it again",
               "skills/tools/test/unit/approved-wording.test.ts::@spec s-t9j29hppag2nren takes a rule's refines links from the latest commit that added its last approval, and from the files until that commit is made",
+              "skills/tools/test/unit/approved-wording.test.ts::@spec s-t9j29hppag2nren takes a rule's refines links in a new run from a commit that a merge brings into the current branch, where that commit added the rule's last approval",
               "skills/tools/test/unit/model.test.ts::@spec s-t9j29hppag2nren lists, for one hook, the project's own tools that rewrite files, from the approved rules that refine the rule on the order of tools and checks, in the order of their lists"
             ]
           }

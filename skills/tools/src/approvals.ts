@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { git } from "./diff.ts";
+import { cachedGit } from "./history-cache.ts";
 import { fingerprint, isContainer, ownersOf } from "./model.ts";
 import { cellNodes, loadSpecification, writeSpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
@@ -50,7 +50,7 @@ export function parseJournal(text: string, name = APPROVALS): JournalLine[] {
 export function journal(root: string, ref?: string): JournalLine[] {
   const read = (path: string) => {
     if (ref === undefined) return existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
-    const shown = git(root, "show", `${ref}:${path}`);
+    const shown = cachedGit(root, ref, "show", `${ref}:${path}`);
     return shown.ok ? shown.out : "";
   };
   return [...parseJournal(read(APPROVALS)), ...parseJournal(read(CONFIRMATIONS), CONFIRMATIONS)];

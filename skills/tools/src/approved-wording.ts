@@ -1,5 +1,6 @@
 import { adds, journal, moveApprovals, type Approval } from "./approvals.ts";
 import { git } from "./diff.ts";
+import { HASH, cachedGit, cachedPicks } from "./history-cache.ts";
 import { fingerprint } from "./model.ts";
 import { renameEarlier } from "./reindex.ts";
 import { specificationOf, type CellPlace, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
@@ -24,12 +25,16 @@ export function approvedWordings(root: string, spec: Specification): ApprovedWor
   const named: string[] = [];
   const history = new Map<string, Array<{ node: SpecNode; cell?: CellPlace }>>();
   const cache = new Map<string, SpecNode | undefined>();
+  // The commit that HEAD names when the wording or the links of any node are first requested. Its full hash lets each search
+  // of git's history reuse what earlier runs of the SpecSheriff tools read from that history.
+  let head: string | undefined;
+  const headRef = () => (head ??= git(root, "rev-parse", "-q", "--verify", "HEAD^{commit}").out.trim()) || "HEAD";
 
   /** Every wording of the node on the current branch, the latest commit first. */
   const versions = (sid: string) => {
     if (!history.has(sid)) {
       const found: Array<{ node: SpecNode; cell?: CellPlace }> = [];
-      const commits = git(root, "log", "--format=%H", "HEAD", "--", "specs/").out.split("\n").filter(Boolean);
+      const commits = commitsOf(root, headRef());
       for (const commit of commits) {
         const at = nodeAt(root, commit, sid);
         if (at) found.push(at);
@@ -62,7 +67,7 @@ export function approvedWordings(root: string, spec: Specification): ApprovedWor
   const links = (sid: string): SpecNode["refs"] => {
     const at = spec.nodes.get(sid);
     const now = at?.node.refs ?? [];
-    const commit = at?.node.approval ? approvingCommit(root, sid, at.node.approval) : undefined;
+    const commit = at?.node.approval ? approvingCommit(root, sid, at.node.approval, headRef()) : undefined;
     return commit ? (nodeAt(root, commit, sid)?.node.refs ?? now) : now;
   };
 
@@ -83,16 +88,14 @@ export function nodeAt(root: string, commit: string, sid: string): { node: SpecN
   return kept && structuredClone(kept);
 }
 
-/** The pattern of a commit's full hash, as git prints it. */
-const HASH = /^[0-9a-f]{40,64}$/;
 /** The nodes that `nodeAt` has read, keyed by the repository, the hash of the commit, and the node's sid. */
 const nodes = new Map<string, { node: SpecNode; cell?: CellPlace } | undefined>();
 
 function readNodeAt(root: string, commit: string, sid: string): { node: SpecNode; cell?: CellPlace } | undefined {
-  const paths = git(root, "grep", "-l", "-F", sid, commit, "--", "specs/").out.split("\n").filter(Boolean).map((p) => p.slice(commit.length + 1));
+  const paths = cachedGit(root, commit, "grep", "-l", "-F", sid, commit, "--", "specs/").out.split("\n").filter(Boolean).map((p) => p.slice(commit.length + 1));
   const files: SpecFile[] = [];
   for (const path of paths.filter((p) => p.endsWith(".json") && !p.startsWith("specs/_archive/"))) {
-    const shown = git(root, "show", `${commit}:${path}`);
+    const shown = cachedGit(root, commit, "show", `${commit}:${path}`);
     if (!shown.ok) continue;
     try {
       files.push({ path, data: JSON.parse(shown.out) });
@@ -115,11 +118,11 @@ function readNodeAt(root: string, commit: string, sid: string): { node: SpecNode
 export function approvingCommit(root: string, sid: string, approval: Approval, ref = "HEAD"): string | undefined {
   // The commit found depends only on the approval, on the commit that `ref` names and on that commit's ancestors. The result is
   // cached under the hash of the commit that `ref` names.
-  const start = git(root, "rev-parse", "-q", "--verify", `${ref}^{commit}`).out.trim();
+  const start = HASH.test(ref) ? ref : git(root, "rev-parse", "-q", "--verify", `${ref}^{commit}`).out.trim();
   const key = [root, sid, start, JSON.stringify(approval)].join("\0");
   if (start && approvingCommits.has(key)) return approvingCommits.get(key);
   const from = start || ref;
-  const parentOf = (commit: string) => git(root, "rev-parse", "-q", "--verify", `${commit}^1`).out.trim();
+  const parentOf = (commit: string) => cachedGit(root, commit, "rev-parse", "-q", "--verify", `${commit}^1`).out.trim();
   const at = (commit: string) => (commit ? nodeAt(root, commit, sid)?.node.approval : undefined);
   const same = (a?: Approval) => a?.fingerprint === approval.fingerprint && a.by === approval.by;
   const search = (): string | undefined => {
@@ -139,19 +142,12 @@ export function approvingCommit(root: string, sid: string, approval: Approval, r
 
 /** For each search, the commit that `approvingCommit` found, or none, keyed by the repository, the node, the hash of the commit that the search started from, and the approval. */
 const approvingCommits = new Map<string, string | undefined>();
-/** The lists of commits that `commitsOf` returned, keyed by the repository, the commit that the search started from, and the options passed to `git log`. */
-const logs = new Map<string, string[]>();
-
 /**
- * Returns the commits that change files under `specs/` and that the given options of `git log` select, among the given commit
- * and its ancestors, newest first. The list is cached only where the commit is given as a full hash, since a full hash always names
- * the same commit, whose ancestors never change.
+ * Returns the commits that change files under `specs/` and that the given option of `git log` selects, among the given commit
+ * and its ancestors, newest first. An empty option selects every such commit. The list of these commits is cached for later
+ * runs only where the commit is given as a full hash. A full hash always names the same commit, whose ancestors never change.
  */
-function commitsOf(root: string, commit: string, ...options: string[]): string[] {
-  const key = [root, commit, ...options].join("\0");
-  const kept = logs.get(key);
-  if (kept) return kept;
-  const found = git(root, "log", "--format=%H", ...options, commit, "--", "specs/").out.split("\n").filter(Boolean);
-  if (HASH.test(commit)) logs.set(key, found);
-  return found;
+function commitsOf(root: string, commit: string, option = ""): string[] {
+  if (HASH.test(commit)) return cachedPicks(root, commit, option);
+  return git(root, "log", "--format=%H", ...(option ? [option] : []), commit, "--", "specs/").out.split("\n").filter(Boolean);
 }
