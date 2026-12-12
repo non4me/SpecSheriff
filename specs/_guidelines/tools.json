@@ -10160,6 +10160,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-29zm96b52k276p3"
+                },
+                {
+                  "type": "cites",
                   "from": "s-xh3pb9bhmkugvys"
                 },
                 {
@@ -10188,12 +10192,12 @@
               "title": "Finding the owner's message",
               "status": "approved",
               "approval": {
-                "fingerprint": "baf0b224e24a7c5613b8e820455f772bd58e207f4b1bc9374b6e133945d78696",
+                "fingerprint": "36121fbacdda6285108b280fac0aa39acb383d27640256f595260979552f5050",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-06T19:42:39Z"
+                "updatedAt": "2026-12-12T15:37:05Z"
               },
-              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) looks for the quoted message among the messages typed into the project's sessions by the person that the agent is working with (§s-m76xuqwahcmak4r). It reads the transcripts that Claude Code keeps of those sessions. Claude Code keeps them as `*.jsonl` files under `projects` in its configuration directory (§s-4mej6ccn7xu3d3p). The project's transcripts are those in each folder there whose name begins with the project's absolute path with each character other than an ASCII letter or digit replaced by `-`.\n\nA message that the person typed is a line of one of the project's transcripts for which all of the following hold:\n- its `type` is `user`, and its `origin.kind` is `human`;\n- its `promptSource` is `typed` or `queued`;\n- its `cwd` is the project's root folder or a folder inside it.\n\nThe text of such a message is its `message.content` where that is a string. Otherwise, it is the `text` of the parts of `message.content` whose `type` is `text`, joined in order with a line break between them. The time at which the person typed the message is the `timestamp` of its line.\n\nA message matches the quote where the two texts are equal once every line break in both is converted to LF and the whitespace at the start and at the end of each text is removed. Where several messages match, `sheriff request-approval` takes:\n- the latest one typed into the session in which the command runs, where Claude Code sets `CLAUDE_CODE_SESSION_ID` to that session's ID and the person typed a matching message there;\n- otherwise, the latest of all the matching messages.",
+              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) looks for the quoted message among the messages typed into the project's sessions by the person that the agent is working with (§s-m76xuqwahcmak4r). It reads the transcripts that Claude Code keeps of those sessions. Claude Code keeps them as `*.jsonl` files under `projects` in its configuration directory (§s-4mej6ccn7xu3d3p). The project's transcripts are those in each folder there whose name begins with the project's absolute path with each character other than an ASCII letter or digit replaced by `-`.\n\nA message that the person typed is a line, in one of the project's transcripts, whose `cwd` is the project's root folder or a folder inside it, and for which one of the following holds:\n- its `type` is `user`, its `origin.kind` is `human`, and its `promptSource` is `typed` or `queued`;\n- its `type` is `attachment`, and its `attachment` has the `type` `queued_command`, the `commandMode` `prompt` and the `origin.kind` `human`. Claude Code records a message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. The text of the message is that content where the content is a string. Otherwise, it is the `text` of the parts of that content whose `type` is `text`, joined in order with a line break between them. The time at which the person typed the message is the `timestamp` of its line.\n\nA message matches the quote where the two texts are equal once every line break in both is converted to LF and the whitespace at the start and at the end of each text is removed. Where several messages match, `sheriff request-approval` takes:\n- the latest one typed into the session in which the command runs, where Claude Code sets `CLAUDE_CODE_SESSION_ID` to that session's ID and the person typed a matching message there;\n- otherwise, the latest of all the matching messages.",
               "refs": [
                 {
                   "type": "implements",
@@ -10209,7 +10213,7 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-xh3pb9bhmkugvys"
+                  "from": "s-29zm96b52k276p3"
                 }
               ],
               "reason": "Only the transcript that the agent's harness keeps distinguishes what the person typed from what reached the session in other ways, such as the results of tool calls. Taking the owner's message from that transcript lets the reviewer read the decision in the owner's own words (§s-m76xuqwahcmak4r).",
@@ -10233,7 +10237,8 @@
                   }
                 ],
                 "tests": [
-                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa counts as a typed message only a line of type user whose origin is human, whose promptSource is typed or queued, and whose cwd is the project's folder or a folder inside it",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa counts a line of type user as a typed message only where its origin is human, its promptSource is typed or queued, and its cwd is the project's folder or a folder inside it",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa counts a queued_command attachment as a typed message only where its commandMode is prompt, its origin is human and its line's cwd is the project's folder or a folder inside it, and reads its text from the attachment's prompt",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa derives the name of the folder of a project's transcripts from the project's absolute path with each character other than an ASCII letter or digit replaced by -",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa finds the quoted message among the messages typed into the project's sessions, in every folder whose name begins with the name that Claude Code gives the project's folder",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa reads the text of a message from its content or from the text parts of its content joined with a line break, and matches it after line breaks are converted to LF and the whitespace at both ends of each text is trimmed",
@@ -10243,17 +10248,17 @@
             },
             {
               "location": "_guidelines/tools/29.8",
-              "sid": "s-xh3pb9bhmkugvys",
+              "sid": "s-29zm96b52k276p3",
               "kind": "TextRule",
-              "title": "The reviewer's verdict on a request",
+              "title": "The messages that the reviewer of a request is given",
               "status": "approved",
               "approval": {
-                "fingerprint": "263a2b13c8250eb99355a61f467866c62d4e8f43a770031c137373c9e42583bc",
+                "fingerprint": "3622374da62e1acfac0b7d4f23042dee81579fb10127ab49cf90081cba06c707",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-06T19:52:52Z"
+                "updatedAt": "2026-12-12T15:49:42Z"
               },
-              "text": "`sheriff request-approval` (§s-tq39ewyqr8u2wnt) runs the independent reviewer (§s-m4h279nbaqkpa3t) on the nodes that its checks have not refused, other than a node for which an owner's own approval of its current wording (§s-v4qus7raqnwzneb) is already in force. It uses the runner (§s-xr5xxa9cxf2mq5u), the settings of that runner (§s-tnz9zgqx8c629a7) and the time limit (§s-wgedv32rdaqca9k) that `sheriff review` uses. In its output, it names each setting for which it used the default value, as `sheriff review` does. It starts the runner as `sheriff review` does (§s-avvnasjhsfkgajh), with a system prompt that `sheriff request-approval` writes.\n\n`sheriff request-approval` gives the reviewer what the rule on what the reviewer is given (§s-nyh9yk22ba6g77q) lists for an agent's request for an approval on an owner's behalf. In the case of an owner's decision, it identifies the messages listed in that rule, in the transcript in which it found the owner's message (§s-kjb577kk334zqaa), as follows:\n- the person's messages, as the rule on finding the owner's message defines them;\n- the messages that the agent wrote to the owner, which are the parts of type `text` of the lines whose `type` is `assistant`, and the input of each call that the agent made to a tool of a channel's server, such as a reply that the agent sent through the channel;\n- each message that reached the session through a channel, which is a line whose `origin.kind` is `channel`, with the sender that the `user` and `user_id` attributes name in the `<channel>` tag at the start of the line's `message.content`.\n\nA channel's server is the Model Context Protocol (MCP) server that the `origin.server` field of the channel's messages names. The name that Claude Code gives a tool of that server is `mcp__`, followed by the server's name with each `:` replaced by `_`, then `__`, then the tool's own name. For example, the tool `reply` of the server `plugin:telegram:telegram` is named `mcp__plugin_telegram_telegram__reply`.\n\nA node's wording at its last approval is the wording of the latest version of the node, in the working tree or in the history of its file in git, whose fingerprint (§s-f5brvuuu6xmkj6t) is the one that the node's `approval` holds. Where no version has that fingerprint, `sheriff request-approval` tells the reviewer so.\n\n`sheriff request-approval` passes the schema of the verdict to the runner's CLI. The verdict lists each node that the reviewer was given. For each node, it says whether the node falls under the case that the request names. For a node that does not, it gives the reasons. `sheriff request-approval` records approvals only from a verdict that conforms to that schema, lists each node that the reviewer was given, lists each such node exactly once, and lists no other node.\n\nFor each node that the verdict finds to fall under the case that the request names, `sheriff request-approval` writes the following into the node's `approval` (§s-v4qus7raqnwzneb):\n- the fingerprint of the wording that the reviewer was given;\n- the email address of the person that the agent is working with, as `by`;\n- `true`, as `byReviewer`;\n- the time at which it writes the approval, as `updatedAt`.\n\nWhere the wording of such a node has changed since the reviewer was given it, `sheriff request-approval` records no approval of that node and says so. It sets the status of each node that it approves to `approved`, and then runs `sheriff reindex` (§s-ztseyetus7np6br).",
+              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) gives the reviewer the messages listed by the rule on what the reviewer is given (§s-nyh9yk22ba6g77q). It takes them from the transcript in which it found the owner's message (§s-kjb577kk334zqaa), and identifies them as follows:\n- the messages typed by the person that the agent is working with, as the rule on finding the owner's message defines them;\n- the messages that the agent wrote to the owner, which are:\n  - the parts whose `type` is `text` in the `message.content` of each line whose `type` is `assistant`;\n  - the input of each call that the agent made to a tool of a channel's server, such as a reply that the agent sent through the channel;\n- the messages that reached the session through a channel.\n\nA message that reached the session through a channel is a line for which one of the following holds:\n- its `origin.kind` is `channel`;\n- its `type` is `attachment`, and its `attachment` has the `origin.kind` `channel`. Claude Code records a channel's message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. Its sender is named by the `user` and `user_id` attributes of the `<channel>` tag at the start of that content.\n\nA channel's server is the Model Context Protocol (MCP) server that the `origin.server` field of the channel's messages names. In a message recorded as an `attachment`, that field is part of the `attachment`. The name that Claude Code gives a tool of that server is `mcp__`, followed by the server's name with each `:` replaced by `_`, then `__`, then the tool's own name. For example, the tool `reply` of the server `plugin:telegram:telegram` is named `mcp__plugin_telegram_telegram__reply`.\n\n`sheriff request-approval` orders these messages by the `timestamp` of their lines, and orders messages with the same `timestamp` in the order in which the transcript records them. That order decides which messages precede the owner's message and which follow it.",
               "refs": [
                 {
                   "type": "implements",
@@ -10270,6 +10275,44 @@
                 {
                   "type": "cites",
                   "to": "s-kjb577kk334zqaa"
+                }
+              ],
+              "reason": "The reviewer can judge the owner's decision only together with what the owner was answering and with what followed it. Claude Code's transcript differs from the conversation as it happened: each kind of message has its own format there, and a message can be recorded there after messages that were written after it.",
+              "examples": [
+                "The agent asks the owner a question and goes on working. The owner types \"agreed\" while the agent is writing its next reply, \"Starting the release\", which ends with a tool call that runs the tests. Claude Code gives the owner's message to the agent once the tests have run, and writes the message's line after that reply. Ordering by `timestamp`, `sheriff request-approval` places the owner's message before \"Starting the release\", so the reviewer reads the question that the owner answered. The most likely mistake is to follow the order of the lines. The reviewer then reads \"Starting the release\" as what the owner agreed to."
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-29zm96b52k276p3 gives the reviewer the person's messages and a channel's messages that Claude Code recorded as queued_command attachments while the agent was working, the sender of each channel message, and what the agent sent through the tools of that channel's server",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-29zm96b52k276p3 orders the session's messages by the timestamp of their lines, so that a message whose line Claude Code wrote after the line of a later message is given to the reviewer in its proper place"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/29.9",
+              "sid": "s-xh3pb9bhmkugvys",
+              "kind": "TextRule",
+              "title": "The reviewer's verdict on a request",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "d70d4c19533b360b8f835ca1bbb2bfa304221141db0302e6b4e8140831e751bb",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-12T15:49:42Z"
+              },
+              "text": "`sheriff request-approval` (§s-tq39ewyqr8u2wnt) runs the independent reviewer (§s-m4h279nbaqkpa3t) on the nodes that its checks have not refused, other than a node for which an owner's own approval of its current wording (§s-v4qus7raqnwzneb) is already in force. It uses the runner (§s-xr5xxa9cxf2mq5u), the settings of that runner (§s-tnz9zgqx8c629a7) and the time limit (§s-wgedv32rdaqca9k) that `sheriff review` uses. In its output, it names each setting for which it used the default value, as `sheriff review` does. It starts the runner as `sheriff review` does (§s-avvnasjhsfkgajh), with a system prompt that `sheriff request-approval` writes.\n\nFor an agent's request for an approval on an owner's behalf, `sheriff request-approval` gives the reviewer everything listed for such a request by the rule on what the reviewer is given (§s-nyh9yk22ba6g77q).\n\nA node's wording at its last approval is the wording of the latest version of the node, in the working tree or in the history of its file in git, whose fingerprint (§s-f5brvuuu6xmkj6t) is the one that the node's `approval` holds. Where no version has that fingerprint, `sheriff request-approval` tells the reviewer so.\n\n`sheriff request-approval` passes the schema of the verdict to the runner's CLI. The verdict lists each node that the reviewer was given. For each node, it says whether the node falls under the case that the request names. For a node that does not, it gives the reasons. `sheriff request-approval` records approvals only from a verdict that conforms to that schema, lists each node that the reviewer was given, lists each such node exactly once, and lists no other node.\n\nFor each node that the verdict finds to fall under the case that the request names, `sheriff request-approval` writes the following into the node's `approval` (§s-v4qus7raqnwzneb):\n- the fingerprint of the wording that the reviewer was given;\n- the email address of the person that the agent is working with, as `by`;\n- `true`, as `byReviewer`;\n- the time at which it writes the approval, as `updatedAt`.\n\nWhere the wording of such a node has changed since the reviewer was given it, `sheriff request-approval` records no approval of that node and says so. It sets the status of each node that it approves to `approved`, and then runs `sheriff reindex` (§s-ztseyetus7np6br).",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-nyh9yk22ba6g77q"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tq39ewyqr8u2wnt"
                 },
                 {
                   "type": "cites",
@@ -10304,7 +10347,7 @@
                   "to": "s-ztseyetus7np6br"
                 }
               ],
-              "reason": "An approval on an owner's behalf rests on the reviewer's verdict alone. Therefore `sheriff request-approval` records an approval of a node only where the verdict conforms to its schema, names every node that the reviewer was given, and finds that the node to be approved falls under the case that the request names.",
+              "reason": "An approval on an owner's behalf rests on the reviewer's verdict alone. Only a complete verdict on the wording being approved can stand in for the owner's own reading.",
               "examples": [
                 "An agent runs `sheriff request-approval` for two rules and, while the reviewer runs, edits one of them. The verdict finds that both rules fall under the case. The command approves the unchanged rule and reports that the other changed after the reviewer was given it. The most likely mistake is to write the fingerprint of the wording as it is when the verdict arrives, which approves a wording that the reviewer never saw."
               ],

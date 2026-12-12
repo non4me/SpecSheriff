@@ -5,7 +5,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { claudeConfigDir, findQuoted, projectFolderName } from "../../src/transcripts.ts";
 
-/** A line of a transcript as Claude Code records a message that the user typed into a session started in the folder `cwd`. */
+/** A line of a transcript in the form in which Claude Code records a message that the user typed into a session started in the folder given as `cwd`. */
 const typed = (cwd: string, text: unknown, fields: Record<string, unknown> = {}) => ({
   type: "user",
   message: { role: "user", content: text },
@@ -14,6 +14,15 @@ const typed = (cwd: string, text: unknown, fields: Record<string, unknown> = {})
   promptSource: "typed",
   cwd,
   ...fields,
+});
+
+/** A line of a transcript in the form in which Claude Code records a message that reaches a session started in the folder given as `cwd` while the agent is working. */
+const queued = (cwd: string, prompt: unknown, fields: Record<string, unknown> = {}, line: Record<string, unknown> = {}) => ({
+  type: "attachment",
+  attachment: { type: "queued_command", prompt, commandMode: "prompt", origin: { kind: "human" }, timestamp: "2026-12-01T10:00:00.000Z", humanTurn: true, ...fields },
+  timestamp: "2026-12-01T10:00:00.000Z",
+  cwd,
+  ...line,
 });
 
 /** A project's folder and the path of a configuration directory of Claude Code, both in a new temporary folder; `transcript` creates that directory. */
@@ -55,7 +64,29 @@ test("@spec s-kjb577kk334zqaa finds the quoted message among the messages typed 
   assert.equal(findQuoted(root, "Elsewhere.", { configDir: config, env: {} }), null, "a session of another project");
 });
 
-test("@spec s-kjb577kk334zqaa counts as a typed message only a line of type user whose origin is human, whose promptSource is typed or queued, and whose cwd is the project's folder or a folder inside it", () => {
+test("@spec s-kjb577kk334zqaa counts a queued_command attachment as a typed message only where its commandMode is prompt, its origin is human and its line's cwd is the project's folder or a folder inside it, and reads its text from the attachment's prompt", () => {
+  const { root, config } = setUp();
+  transcript(config, root, "a", [
+    queued(root, "согласовано", {}, { timestamp: "2026-12-12T13:18:51.156Z" }),
+    queued(root, [{ type: "text", text: "[Image #1] First line." }, { type: "image", source: {} }, { type: "text", text: "Second line." }]),
+    queued(root, "from a channel", { origin: { kind: "channel", server: "plugin:telegram:telegram" }, humanTurn: undefined }),
+    queued(root, "from another session", { origin: { kind: "peer", name: "TM" }, humanTurn: undefined }),
+    queued(root, "a task's notice", { commandMode: "task-notification", origin: { kind: "task-notification" }, humanTurn: undefined }),
+    queued(root, "a shell command", { commandMode: "bash" }),
+    queued(root, "not a queued command", { type: "queued_reminder" }),
+    queued(root, "typed elsewhere", {}, { cwd: join(root, "..", "elsewhere") }),
+    queued(join(root, "docs"), "typed mid-turn in a folder inside"),
+  ]);
+  const found = findQuoted(root, "согласовано", { configDir: config, env: {} });
+  assert.deepEqual([found?.text, found?.timestamp, found?.session], ["согласовано", "2026-12-12T13:18:51.156Z", "a"]);
+  assert.equal(findQuoted(root, "[Image #1] First line.\nSecond line.", { configDir: config, env: {} })?.text, "[Image #1] First line.\nSecond line.");
+  for (const text of ["from a channel", "from another session", "a task's notice", "a shell command", "not a queued command", "typed elsewhere"]) {
+    assert.equal(findQuoted(root, text, { configDir: config, env: {} }), null, text);
+  }
+  assert.equal(findQuoted(root, "typed mid-turn in a folder inside", { configDir: config, env: {} })?.text, "typed mid-turn in a folder inside");
+});
+
+test("@spec s-kjb577kk334zqaa counts a line of type user as a typed message only where its origin is human, its promptSource is typed or queued, and its cwd is the project's folder or a folder inside it", () => {
   const { root, config } = setUp();
   transcript(config, root, "a", [
     typed(root, "from a channel", { origin: { kind: "channel", server: "plugin:telegram:telegram" } }),

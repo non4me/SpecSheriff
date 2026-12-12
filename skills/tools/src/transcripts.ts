@@ -38,6 +38,13 @@ function textOf(content: unknown): string | null {
   return content.filter((p) => p && p.type === "text" && typeof p.text === "string").map((p) => p.text as string).join("\n");
 }
 
+/**
+ * The line's `attachment` where the line records a message that Claude Code gave the agent while the agent was working: an `attachment` of type
+ * `queued_command`. Otherwise null.
+ */
+const queuedCommand = (o: Record<string, any>): Record<string, any> | null =>
+  o.type === "attachment" && o.attachment?.type === "queued_command" ? (o.attachment as Record<string, any>) : null;
+
 /** A text as it is compared with a quote: every line break converted to LF, and the whitespace at both ends removed. */
 const normal = (text: string) => text.replace(/\r\n?/g, "\n").trim();
 
@@ -67,9 +74,13 @@ export function typedMessages(root: string, file: string): TypedMessage[] {
     } catch {
       return;
     }
-    if (o.type !== "user" || o.origin?.kind !== "human" || !["typed", "queued"].includes(o.promptSource)) return;
+    const queued = queuedCommand(o);
+    const typed = queued
+      ? queued.commandMode === "prompt" && queued.origin?.kind === "human"
+      : o.type === "user" && o.origin?.kind === "human" && ["typed", "queued"].includes(o.promptSource);
+    if (!typed) return;
     if (typeof o.cwd !== "string" || !o.cwd || !within(root, o.cwd)) return;
-    const text = textOf(o.message?.content);
+    const text = textOf(queued ? queued.prompt : o.message?.content);
     if (text === null || typeof o.timestamp !== "string") return;
     found.push({ file, session: typeof o.sessionId === "string" ? o.sessionId : "", line, text, timestamp: o.timestamp });
   });
@@ -91,7 +102,7 @@ export function findQuoted(root: string, quote: string, { configDir, env = proce
   return here.at(-1) ?? matching.at(-1) ?? null;
 }
 
-/** A message in the transcript of a session, as the reviewer of a request is given it (s-xh3pb9bhmkugvys). */
+/** A message in the transcript of a session, as it is given to the reviewer of a request (s-29zm96b52k276p3). */
 export interface SessionMessage {
   /** Who wrote it: the user, the agent, or the sender that a channel names for a message that reached the session through it. */
   from: { kind: "user" } | { kind: "agent" } | { kind: "channel"; server: string; user: string; userId: string };
@@ -107,11 +118,13 @@ function attribute(tag: string, name: string): string {
 }
 
 /**
- * The messages of the session around the quoted message, in the transcript in which it was found (s-xh3pb9bhmkugvys):
- * - `before`: what the agent wrote to the user between the user's message that precedes the quoted one and the quoted one;
+ * The messages of the session around the quoted message, in the transcript in which it was found (s-29zm96b52k276p3):
+ * - `before`: what the agent wrote to the user between the user's last message before the quoted one and the quoted one;
  * - `after`: what the user and the agent wrote after the quoted message;
  * - `channel`: each message that reached the session through a channel after the quoted message, with its sender.
  * What the agent wrote is the text of its messages and the input of each call that it made to a tool of a channel's server.
+ * The messages are ordered by the timestamps of their lines, and those with the same timestamp by the order of their lines. When Claude Code gives
+ * the agent a message while the agent is working, Claude Code can write the message's line after lines whose timestamps are later than the message's.
  */
 export function aroundQuoted(root: string, message: TypedMessage): { before: SessionMessage[]; after: SessionMessage[]; channel: SessionMessage[] } {
   const lines = readFileSync(message.file, "utf8").split("\n").map((raw) => {
@@ -122,7 +135,10 @@ export function aroundQuoted(root: string, message: TypedMessage): { before: Ses
     }
   });
   const typed = new Map(typedMessages(root, message.file).map((m) => [m.line, m]));
-  const servers = new Set(lines.flatMap((o) => (o?.origin?.kind === "channel" && typeof o.origin.server === "string" ? [o.origin.server as string] : [])));
+  // The origin and the content of a line's message: those of the line's `attachment` where the line records the message as an `attachment`.
+  const origin = (o: Record<string, any>) => (o.type === "attachment" ? o.attachment?.origin : o.origin);
+  const content = (o: Record<string, any>) => (o.type === "attachment" ? o.attachment?.prompt : o.message?.content);
+  const servers = new Set(lines.flatMap((o) => (o && origin(o)?.kind === "channel" && typeof origin(o).server === "string" ? [origin(o).server as string] : [])));
   // The name that Claude Code gives a tool of a server: `mcp__`, then the server's name with each `:` replaced by `_`, then `__`, then the
   // tool's own name.
   const prefixes = [...servers].map((s) => `mcp__${s.replaceAll(":", "_")}__`);
@@ -140,16 +156,19 @@ export function aroundQuoted(root: string, message: TypedMessage): { before: Ses
           all.push({ from: { kind: "agent" }, line, timestamp, text: `${part.name}: ${JSON.stringify(part.input)}` });
         }
       }
-    } else if (o.origin?.kind === "channel") {
-      const text = textOf(o.message?.content) ?? "";
+    } else if (origin(o)?.kind === "channel") {
+      const text = textOf(content(o)) ?? "";
       const tag = /^<channel\b[^>]*>/.exec(text)?.[0] ?? "";
-      all.push({ from: { kind: "channel", server: String(o.origin.server ?? ""), user: attribute(tag, "user"), userId: attribute(tag, "user_id") }, line, timestamp, text });
+      all.push({ from: { kind: "channel", server: String(origin(o).server ?? ""), user: attribute(tag, "user"), userId: attribute(tag, "user_id") }, line, timestamp, text });
     }
   });
-  const previous = Math.max(-1, ...[...typed.keys()].filter((l) => l < message.line));
+  // Array.prototype.sort is stable, so the parts of one line keep their order.
+  all.sort((a, b) => (Date.parse(a.timestamp) || 0) - (Date.parse(b.timestamp) || 0) || a.line - b.line);
+  const quoted = all.findIndex((m) => m.from.kind === "user" && m.line === message.line);
+  const previous = all.findLastIndex((m, i) => i < quoted && m.from.kind === "user");
   return {
-    before: all.filter((m) => m.from.kind === "agent" && m.line > previous && m.line < message.line),
-    after: all.filter((m) => m.from.kind !== "channel" && m.line > message.line),
-    channel: all.filter((m) => m.from.kind === "channel" && m.line > message.line),
+    before: all.filter((m, i) => m.from.kind === "agent" && i > previous && i < quoted),
+    after: all.filter((m, i) => m.from.kind !== "channel" && i > quoted),
+    channel: all.filter((m, i) => m.from.kind === "channel" && i > quoted),
   };
 }

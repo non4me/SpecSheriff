@@ -354,6 +354,45 @@ test("@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the q
   assert.ok(run.input.indexOf("Proposed wording") < run.input.indexOf("Agreed.") && run.input.indexOf("Agreed.") < run.input.indexOf("Recorded."));
 });
 
+/** A line of a transcript in the form in which Claude Code records a message that reaches a session while the agent is working. */
+const queued = (prompt: string, origin: object) => ({ type: "attachment", attachment: { type: "queued_command", prompt, commandMode: "prompt", origin } });
+
+test("@spec s-29zm96b52k276p3 gives the reviewer the person's messages and a channel's messages that Claude Code recorded as queued_command attachments while the agent was working, the sender of each channel message, and what the agent sent through the tools of that channel's server", () => {
+  const { root, config } = project();
+  conversation(root, config, [
+    human("What about the limit?"),
+    agent(said("Proposed wording: 30 minutes. Agree?")),
+    queued("Agreed while you work.", { kind: "human" }),
+    agent(said("Recorded."), { type: "tool_use", id: "t1", name: "mcp__plugin_telegram_telegram__reply", input: { chat_id: "1", text: "Told the chat." } }),
+    queued(`<channel source="plugin:telegram:telegram" chat_id="1" message_id="6" user="carol" user_id="9" ts="2026-12-06T10:00:00.000Z">\nHold on.\n</channel>`, { kind: "channel", server: "plugin:telegram:telegram" }),
+    queued("A note from another session.", { kind: "peer", name: "TM" }),
+    queued("One more thing.", { kind: "human" }),
+  ]);
+  const run = reviewer(falls());
+  request(root, config, [sid("drafted rule")], decision("Agreed while you work."), run);
+  for (const seen of ["Agreed while you work.", "Proposed wording: 30 minutes. Agree?", "Recorded.", "Told the chat.", "Hold on.", "carol", "One more thing."]) {
+    assert.ok(run.input.includes(seen), seen);
+  }
+  assert.ok(!run.input.includes("A note from another session."));
+});
+
+test("@spec s-29zm96b52k276p3 orders the session's messages by the timestamp of their lines, so that a message whose line Claude Code wrote after the line of a later message is given to the reviewer in its proper place", () => {
+  const { root, config } = project();
+  const at = (minutes: number) => new Date(Date.now() + 3_600_000 + minutes * 60_000).toISOString();
+  conversation(root, config, [
+    { ...human("What about the limit?"), timestamp: at(0) },
+    { ...agent(said("Proposed wording: 30 minutes. Agree?")), timestamp: at(1) },
+    { ...agent(said("Starting the release.")), timestamp: at(3) },
+    { ...queued("Agreed mid-run.", { kind: "human" }), timestamp: at(2) },
+  ]);
+  const run = reviewer(falls());
+  request(root, config, [sid("drafted rule")], decision("Agreed mid-run."), run);
+  const quoted = run.input.indexOf("## The owner's message that the request quotes");
+  const after = run.input.indexOf("## What the owner and the agent wrote to each other after the quoted message");
+  assert.ok(run.input.indexOf("Proposed wording: 30 minutes. Agree?") < quoted);
+  assert.ok(run.input.indexOf("Starting the release.") > after);
+});
+
 test("@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specification that bear on a node of the technical appendix, and a node's wording at its last approval for a replacement", () => {
   const { root, config } = project();
   const implemented = reviewer(falls());
