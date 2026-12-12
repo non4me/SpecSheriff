@@ -297,7 +297,7 @@ fault costs no version number:
    plugin for pytest is installed with pip from the `release` branch, together with the latest version of pytest. A
    second release is then made from a separate clone of the stand-in, after a commit in that clone that changes a file
    that belongs to the plugins, since a release stops when nothing has changed. That release must reach the project on
-   the clean machine with no action by anyone, within ten minutes of the first message of an interactive session. The
+   the clean machine with no action by anyone, no later than ten minutes after the first message of an interactive session. The
    git hooks must run the tools of that release from the start of the next session. The plugin for Codex CLI is
    installed there from the stand-in with the commands in the guide for Codex CLI, with the stand-in's URL in place of
    GitHub's. A project is set up by that plugin's `spec-init` in an interactive Codex session, with the project and its

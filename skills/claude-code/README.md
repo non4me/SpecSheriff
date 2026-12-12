@@ -329,10 +329,19 @@ it: it runs as long as an agent's session that uses it, or the terminal in which
 
 ## Updates
 
-A project's settings turn automatic updates on. Claude Code then installs a new release in the
-background, within ten minutes of the first message of an interactive session; the running session
-keeps the version it loaded, and the next session runs the new one, the git hooks included. `claude plugin update
-specsheriff@specsheriff-marketplace` installs it immediately.
+The settings that `sheriff init` writes into a project turn automatic updates on. Claude Code then installs a new release in the
+background, no later than ten minutes after the first message of an interactive session; the running session
+keeps the version it loaded, and the next session and the git hooks run the new one. The two commands below install a
+new release immediately. The first fetches the marketplace again, and the second installs the latest release that the marketplace lists:
+
+```sh
+claude plugin marketplace update specsheriff-marketplace
+claude plugin update specsheriff@specsheriff-marketplace
+```
+
+When run on its own, `claude plugin update` reports that the plugin is already at the latest version as long as Claude Code's
+copy of the marketplace lists no release newer than the installed one. That copy is fetched again by the first of the two
+commands above, or by Claude Code itself when it updates the plugin automatically.
 
 As of 1.3.0, each file of the specification and of its archive states version 2 of its structure in the key
 `schemaVersion`. Run `sheriff reindex` once after the upgrade to 1.3.0, and commit what it changes before you commit
