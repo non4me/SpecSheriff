@@ -2,6 +2,167 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-12
+
+Guidelines 1.3.0 · Tools 1.3.0 · Plugin 1.3.0
+
+### Guidelines 1.3.0
+
+#### Added
+- Where an entity's lifecycle is described
+- How a project stops using the Domains extension
+- How a project stops using the Views extension
+- How a project stops using an extension
+- The table that says how a project stops using an extension
+- How a project stops using an extension removed from the guidelines
+
+#### Changed
+- An extension that a node depends on stays chosen
+- A project's own code generators
+- The order in which tools and checks run on a commit and on a push
+- Code generated from approved wordings
+
+#### Removed
+- RecordType
+- What a RecordType contains
+- Types and RuntimeChecks are generated from the RecordTypes
+- A RecordType is a rule
+- Data records conform to their RecordType
+- Guaranteed fields
+- RecordType variants
+- One source for the values of a field with `enum`
+- Sids of the nodes of a project's own kind as a field's values
+- Gathered values are written beside their field
+- What a RecordType may refer to
+- Names of the parts of the base specification as a field's values
+- The table of checks of the RecordType extension
+- The table of checks of the RecordType extension: RecordType names are unique across the specification, regardless of letter case
+- The table of checks of the RecordType extension: Every RecordType is declared in the base specification
+- The table of checks of the RecordType extension: A field with `identifierOf` refers to a RecordType that names one of its own fields as the field identifying its data records
+- The table of checks of the RecordType extension: Every chain of identifiers, followed from one identifying field to the next, ends in a field without `identifierOf`
+- The table of checks of the RecordType extension: Each `$ref` within a RecordType, at any depth, names a RecordType
+- The table of checks of the RecordType extension: The top level of the `schema` of each RecordType other than a RecordType variant holds `"type": "object"`
+- The table of checks of the RecordType extension: A RecordType variant has a `refines` link to the RecordType to whose fields it adds its own
+- The table of checks of the RecordType extension: A RecordType variant is declared in the same section of the base specification as its RecordType
+- The table of checks of the RecordType extension: A RecordType variant adds at least one field
+- The table of checks of the RecordType extension: The name of each field that a RecordType variant adds differs from the name of every field that its RecordType declares or takes through `refines` from another RecordType
+- The table of checks of the RecordType extension: The top level of a RecordType variant's `schema` holds neither `additionalProperties` nor `unevaluatedProperties`
+- The table of checks of the RecordType extension: The top level of the `schema` of a RecordType that has RecordType variants holds no `additionalProperties`
+- The table of checks of the RecordType extension: A RecordType variant names values only for the fields that select a variant of its RecordType, exactly one value for each of those fields
+- The table of checks of the RecordType extension: Each value that a RecordType variant names for a field is in the `enum` of that field
+- The table of checks of the RecordType extension: Each variant of one RecordType corresponds to its own combination of values
+- The table of checks of the RecordType extension: Each value of a field with `enum` is declared once, not counting the values gathered beside the field
+- The table of checks of the RecordType extension: Every field with `enum` holds at least one value from its source
+- The table of checks of the RecordType extension: A field whose values are sids of nodes of one of the project's own kinds names a kind that exists
+- The table of checks of the RecordType extension: The values gathered beside a field are exactly what their source produces
+- The table of checks of the RecordType extension: In the types of its fields and through `refines`, a RecordType refers only to the RecordTypes of the part of the system that outputs its data and to the fragments of a format that are declared in the contracts section
+- The table of checks of the RecordType extension: A fragment of a format refers only to other fragments of a format
+
+#### Fixed
+- SpecSheriff guidelines: the English of a todo on the rule on where an entity's lifecycle is described corrected
+- SpecSheriff guidelines: a new todo on the rule on the plugin for Codex CLI, and a reworded todo on the rule on the code outside any symbol
+- SpecSheriff guidelines: the rule on the fingerprint of a node's wording records the owner's decision on the RecordTypes approved under release 1.2.0
+
+### Tools 1.3.0
+
+Carries Guidelines 1.3.0.
+
+#### Added
+- The version of the structure of a file
+- The uses of an extension in a project
+- The questions that `sheriff settings` asks when it withdraws the choice of an extension
+- How an owner answers the questions about withdrawing the choice of an extension
+- The removal manifest of an extension
+- What `sheriff settings` declares as the project's own when it withdraws the choice of an extension
+- The links to an extension's nodes
+- Taking over an extension's generator
+- Converting the domains of a project that stops using the Domains extension
+- What git ignores, in a directory where the SpecSheriff tools run checks
+- A chosen extension that the plugin does not deliver, when a session starts
+- The options of the plugin for Claude Code
+- How a project declares the plugin for Claude Code
+
+#### Changed
+- Where the files are
+- Project-wide settings
+- The commands that `sheriff` accepts
+- What `sheriff reindex` writes
+- What `sheriff reindex` changes in what an earlier release wrote
+- What `sheriff types` generates
+- How a project's own code generator is run
+- The settings that only an owner of the specification changes
+- Approving the specification
+- Withdrawing the choice of an extension
+- Setting a repository up and taking SpecSheriff out of it
+- How a node is written in Markdown
+- The hooks
+- The pre-commit hook
+- The settings of each runner when a session starts
+- The agent's hook after an edit
+- How the schema of the specification is composed
+- The chosen extensions and the installed plugin
+- Validation against the schema before a command works on the files
+- Duplicate sids and terms
+- Citations and the links that match them
+- Values built from other nodes
+- A section with a rule in it
+- `exempts` links
+- Generated copies checked against their nodes
+- An edit judged before it is made
+- The form of a SpecTag
+- SpecTags in a file whose language is described
+- The fingerprint of a node's wording
+- An agent's command that records an owner's own approval
+- The plugin for Claude Code
+- The plugin for Codex CLI
+- The skill `spec-settings`
+
+#### Removed
+- A RecordType that refers to a RecordType outside its part of the system
+- What a `$ref` within a RecordType names
+- What a RecordType variant must agree with
+- `"type": "object"` in a RecordType's `schema`
+- An identifier followed to its end
+- Where the values of a field with `enum` are collected from
+- Fields with `enum` that `sheriff validate` accepts
+- The meta-schema of a RecordType's `schema`
+- Where the types and RuntimeChecks generated from the RecordTypes are written
+- The validator of the RuntimeChecks
+- What is generated from a RecordType
+- A RecordType that its variants refine
+- The type that the schema of a field gives
+
+#### Fixed
+- SpecSheriff tools: every command that reads the specification checks the version of the structure of each file before it reads the file
+- SpecSheriff guidelines and tools: the version of the structure of a file of the specification is raised from 1 to 2
+- SpecSheriff tools' tests: two comments name the extension's rule that the fixture's rule implements
+- SpecSheriff tools: `sheriff settings` writes each node's lists of code and tests when it withdraws the project's choice of an extension
+- SpecSheriff guidelines and the tests of the SpecSheriff tools: corrections to the English that EngStickler's readers found in the rules on how a project stops using an extension
+- SpecSheriff tools: a command searches the history only once for the commit that added each approval
+- SpecSheriff tools: the plugin no longer keeps the removal manifest or the generator of the RecordType extension
+- SpecSheriff tools, plugins and guidelines: corrections to the English that EngStickler's readers found before the push
+
+### Plugin 1.3.0
+
+Carries Tools 1.3.0.
+
+#### Fixed
+- SpecSheriff plugins and CLAUDE.md: the guides no longer mention the RecordType extension
+- SpecSheriff plugins: the guides say what a project must do when it upgrades to 1.3.0
+- SpecSheriff plugin for Claude Code: its guide says what the hook that runs before a shell command does with `sheriff approve` in the `bypassPermissions` permission mode
+- SpecSheriff plugins: the guides say how a project leaves the RecordType extension when it upgrades to 1.3.0
+- SpecSheriff plugins: the guides say when the command by which a project leaves the RecordType extension refuses the default answer, and which approvals the git hooks require before they accept the commit
+- SpecSheriff plugins: the guides no longer say how a project stops using the RecordType extension
+- SpecSheriff plugins: three statements in the guides corrected before release 1.3.0, after a check by an outside agent
+
+### Other files
+
+- Release guide: the section on checking the first releases that `npm run release` makes is removed
+- Release guide and CLAUDE.md: this repository runs the released plugin, not the plugin in its own working tree
+- CLAUDE.md: the English of the paragraph about which release of the plugin this repository runs corrected
+- Release script and release guide: a release that changes the structure of a file of the specification must raise the version of that structure
+- CLAUDE.md: the paragraph on citations cites the nodes that state its rules
+
 ## [1.2.0] - 2026-12-07
 
 Guidelines 1.2.0 · Tools 1.2.0 · Plugin 1.2.0
