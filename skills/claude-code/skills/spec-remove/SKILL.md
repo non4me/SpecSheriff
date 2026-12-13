@@ -14,8 +14,8 @@ description: Taking SpecSheriff out of a repository, the reverse of spec-init â€
    Running it again changes nothing.
 2. Also offer to remove the plugin from this machine. If the user agrees, run these commands at the root of
    the repository:
-   - `claude plugin uninstall <id> --scope project`, which removes the plugin from this project's scope, where
-     Claude Code installed it when the first session in this project started;
+   - `claude plugin uninstall <id> --scope project`, which removes the plugin from this project's scope. Claude
+     Code installs it there when a session starts in this project if the plugin is installed in the user scope;
    - `claude plugin uninstall <id>`, which removes the plugin from the user scope.
 
    `<id>` is the id that `claude plugin list` shows for the plugin `specsheriff`. That id is

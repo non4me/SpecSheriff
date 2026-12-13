@@ -163,8 +163,8 @@ claude plugin uninstall specsheriff@specsheriff-marketplace --scope project
 claude plugin uninstall specsheriff@specsheriff-marketplace
 ```
 
-The first command removes the plugin from this project's scope, where Claude Code installed it when the first session in
-this project started. The second removes the plugin from the user scope. Any other project whose Claude Code settings
+The first command removes the plugin from this project's scope. Claude Code installs it there when a session starts in
+this project if the plugin is installed in the user scope. The second removes the plugin from the user scope. Any other project whose Claude Code settings
 declare the plugin keeps the plugin installed in its own scope. The git hooks of such a project keep running the
 SpecSheriff tools, because Claude Code deletes the plugin's data directory, which holds the tools, only when it removes
 the plugin from its last scope.
@@ -244,10 +244,10 @@ approved, binds its code and tests to its rules: a SpecTag on every symbol and o
   an owner changes, with `sheriff settings`;
 - every edit, while the project has chosen an extension of the guidelines that the installed plugin lacks.
 
-After an edit that changes a file, the specification is reindexed and the
-files that the project's own code generators generate are written. Where the project has chosen the Views extension, the readable export and
-the map are written too. Then `sheriff validate`, `binding` and `citations` run, and the agent is
-shown what they refuse, and then fixes it.
+After an edit that changes a file, the specification is reindexed and the files generated from it are brought up to
+date. Each of these steps runs only when it reads a file that has changed. The generated files are those of the project's own code generators and,
+where the project has chosen the Views extension, the readable export and the map. Then `sheriff validate`, `binding`
+and `citations` run, and the agent is shown what they refuse, and then fixes it.
 
 **At every commit, whoever makes it.**
 
@@ -283,7 +283,7 @@ shown what they refuse, and then fixes it.
 | a SpecTag names a draft node | Nothing unapproved is implemented: have the rule approved first. |
 | a rule whose code changes has no test | Write the test first; it carries the rule's SpecTag. |
 | the message names no node | In the commit message, name the sid of every rule to which a SpecTag binds the changed code. |
-| the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that has behaviour is refused here. |
+| the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that implements the system's logic is refused here. |
 | an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn. One of its owners approves it again. Where its approval was not withdrawn, the independent reviewer may approve it on an owner's behalf instead, in the cases that the guidelines list. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
 | the `by` field of an entry in `approvalStatus`, `strict` or `extensions` names someone who is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
 
@@ -337,8 +337,9 @@ it: it runs as long as an agent's session that uses it, or the terminal in which
 ## Updates
 
 The settings that `sheriff init` writes into a project turn automatic updates on. Claude Code then installs a new release in the
-background, no later than ten minutes after the first message of an interactive session; the running session
-keeps the version it loaded, and the next session and the git hooks run the new one. The two commands below install a
+background, no later than ten minutes after the first message of an interactive session. The running session
+keeps the version it loaded. The next session runs the new release and copies its SpecSheriff tools to where the git
+hooks find them, so the git hooks run the new release from then on. The two commands below install a
 new release immediately. The first fetches the marketplace again, and the second installs the latest release that the marketplace lists:
 
 ```sh
@@ -474,15 +475,21 @@ It sends them through Claude Code and under your account.
   for each such command unless your settings allow it.
 
 Besides what `spec-init` writes into the repository, the plugin writes the following:
-- the files of the specification and the files generated from it. After each edit or shell command in a
-  repository set up with `spec-init`, the agent's hooks run `sheriff reindex`, which rewrites the files of the
-  specification into their canonical form. They also run `sheriff types` and, where the project has chosen the Views
-  extension, `sheriff markdown` and `sheriff map`. Each of `sheriff types`, `sheriff markdown` and `sheriff map`
-  rewrites the files that it generates.
+- the files of the specification and the files generated from it. After an edit or a shell command in a repository
+  set up with `spec-init`, the agent's hooks run the commands below, each only when a file that it reads has changed
+  since the hooks last ran their checks:
+  - `sheriff reindex`, which rewrites the files of the specification into their canonical form. It reads the files of
+    the specification, `sheriff.config.json` and the files in which it looks for SpecTags.
+  - `sheriff types`, which reads the specification, `sheriff.config.json` and the project's own code generators;
+  - where the project has chosen the Views extension, `sheriff markdown` and `sheriff map`, which read the
+    specification and `sheriff.config.json`.
+
+  Each of `sheriff types`, `sheriff markdown` and `sheriff map` rewrites the files that it generates.
 - files in the repository's git directory. The agent's hooks record, in `.git/sheriff-noted.json` and
   `.git/sheriff-snapshot.json`, the state that the files were in when the hooks last checked them. In
   `.git/specsheriff/viewer/`, the viewer records the port and the process of its server, and the agent sessions that
-  use it.
+  use it. In `.git/specsheriff/history.json`, the SpecSheriff tools keep what they have read from the git history, and
+  later commands take it from that file instead of from git.
 - a copy of its SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
   find them;
 - keys under `specsheriff.` in your global git configuration, which contain:
