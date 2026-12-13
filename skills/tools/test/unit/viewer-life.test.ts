@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,6 +17,16 @@ function clone(): string {
 /** A process table from rows of [pid, ppid, name, command]. */
 const table = (rows: Array<[number, number, string, string?]>) =>
   new Map<number, ProcessInfo>(rows.map(([pid, ppid, name, command]) => [pid, { pid, ppid, name, command: command ?? name, started: `t${pid}` }]));
+
+/** Whether the process with this ID is running. */
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (failure) {
+    return (failure as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
 
 test("@spec s-wyy7j3cmte47wag records the process of the harness that runs the session, found among the ancestors of the process that records it", () => {
   const rows = table([[1, 0, "explorer.exe"], [2, 1, "pwsh.exe"], [3, 2, "claude.exe"], [4, 3, "bash.exe"], [5, 4, "sh.exe"], [6, 5, "node.exe"]]);
@@ -130,6 +140,66 @@ test("@spec s-282zba8mtxvxnm5 sheriff view takes the port of a sheriff view proc
   } finally {
     clearTimeout(naming);
   }
+});
+
+test("@spec s-282zba8mtxvxnm5 sheriff view removes the file `server` and stops at once with an error that names the port where the sheriff view process that it started exits before writing its port", async () => {
+  const root = clone();
+  const dir = recordsDir(root);
+  // A stand-in for a `sheriff view` process that fails before it has read the specification.
+  const cli = join(mkdtempSync(join(tmpdir(), "sheriff-serving-")), "cli.cjs");
+  writeFileSync(cli, "process.exit(1);\n");
+  const began = Date.now();
+  await assert.rejects(startViewer(root, cli, { port: 41994 }), /41994/);
+  assert.ok(Date.now() - began < 5000, `refused after ${Date.now() - began} ms`);
+  assert.equal(readServer(dir), null, "the file `server` is removed");
+});
+
+test("@spec s-282zba8mtxvxnm5 sheriff view ends the sheriff view process that it started, removes the file `server` and stops with an error that names the port where the time limit expires before the process writes its port", async () => {
+  const root = clone();
+  const dir = recordsDir(root);
+  // A stand-in for a `sheriff view` process that never writes its port. It writes its process ID to a file that the test reads.
+  const scratch = mkdtempSync(join(tmpdir(), "sheriff-serving-"));
+  const pidFile = join(scratch, "pid");
+  const cli = join(scratch, "cli.cjs");
+  writeFileSync(cli, `require("node:fs").writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
+setInterval(() => {}, 1000);
+`);
+  await assert.rejects(startViewer(root, cli, { port: 41991, startup: 1500 }), /41991/);
+  assert.equal(readServer(dir), null, "the file `server` is removed");
+  const pid = Number(readFileSync(pidFile, "utf8"));
+  const until = Date.now() + 5000;
+  while (alive(pid) && Date.now() < until) await new Promise((done) => setTimeout(done, 100));
+  assert.equal(alive(pid), false, "the sheriff view process is ended");
+});
+
+test("@spec s-282zba8mtxvxnm5 sheriff view starts the sheriff view process itself where another sheriff view command that was starting it stops before the time limit expires", async () => {
+  const root = clone();
+  const dir = recordsDir(root);
+  mkdirSync(dir, { recursive: true });
+  // A stand-in for a second `sheriff view` command. That command has created the file `server`, and it exits before it receives the port.
+  const other = spawn(process.execPath, ["-e", "setTimeout(() => {}, 1500)"], { stdio: "ignore", windowsHide: true });
+  const started = processTable().get(other.pid!)?.started ?? "";
+  writeFileSync(join(dir, "server"), JSON.stringify({ port: 0, pid: other.pid, started }));
+  const cli = join(mkdtempSync(join(tmpdir(), "sheriff-serving-")), "cli.cjs");
+  writeFileSync(cli, `const { writeFileSync } = require("node:fs");
+writeFileSync(${JSON.stringify(join(dir, "server"))}, JSON.stringify({ port: Number(process.env.SPECSHERIFF_VIEW_SERVE), pid: process.pid, started: "now" }));
+`);
+  try {
+    assert.equal(await startViewer(root, cli, { port: 41990, startup: 20000 }), "http://127.0.0.1:41990/");
+    assert.equal(readServer(dir)?.port, 41990);
+  } finally {
+    other.kill();
+  }
+});
+
+test("@spec s-282zba8mtxvxnm5 sheriff view stops with an error saying that the process has not started where the time limit expires while another sheriff view command is still starting the process", async () => {
+  const root = clone();
+  const dir = recordsDir(root);
+  mkdirSync(dir, { recursive: true });
+  const self = processTable().get(process.pid)!;
+  // The file `server` identifies a running command that never receives the port of the process that the command started.
+  writeFileSync(join(dir, "server"), JSON.stringify({ port: 0, pid: self.pid, started: self.started }));
+  await assert.rejects(startViewer(root, "cli.js", { startup: 1000 }), /has not started/);
 });
 
 test("@spec s-wyy7j3cmte47wag reads each process's parent and start time from /proc where ps cannot give them, as in a container without procps", { skip: !existsSync("/proc/self/stat") }, () => {

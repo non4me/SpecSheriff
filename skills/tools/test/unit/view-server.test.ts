@@ -210,7 +210,7 @@ test("@spec s-282zba8mtxvxnm5 only reads files: the working tree is unchanged af
   assert.equal(spawnSync("git", ["status", "--porcelain", "--ignored"], { cwd: root, encoding: "utf8" }).stdout, "");
 });
 
-test("@spec s-ecbzxstef64ddzu the sheriff view process starts every program with the `windowsHide` option while it reads the specification and checks the recorded processes", { skip: process.platform !== "win32" }, async () => {
+test("@spec s-ecbzxstef64ddzu the sheriff view process starts every program with the `windowsHide` option while it reads the specification and checks whether the processes on whose behalf it runs are still running", { skip: process.platform !== "win32" }, async () => {
   const root = project();
   const dir = recordsDir(root);
   const child = sleeper(dir);
