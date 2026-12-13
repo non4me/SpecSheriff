@@ -2,6 +2,61 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0] - 2026-12-13
+
+Guidelines 1.4.0 · Tools 1.4.0 · Plugin 1.4.0
+
+### Guidelines 1.4.0
+
+#### Changed
+- Links between domains
+- What the sections share is agreed in the contracts section
+
+### Tools 1.4.0
+
+Carries Guidelines 1.4.0.
+
+#### Added
+- The messages that the reviewer of a request is given
+
+#### Changed
+- Finding the owner's message
+- The reviewer's verdict on a request
+
+#### Fixed
+- SpecSheriff tools: the background `sheriff view` process starts git with the `windowsHide` option, so that git does not hang on Windows
+- SpecSheriff tools: the shared function through which the SpecSheriff tools run git starts git with the `windowsHide` option
+- SpecSheriff tools: `sheriff view` waits for the port of the process that it starts while that process is running
+- Plugin tests: approvals in a project that uses the plugin for Claude Code, run in interactive Claude Code sessions
+- SpecSheriff tools: what a command reads from git's history is cached for the commands that run after it
+- Plugin for Claude Code: the guide's commands remove the plugin from the project's scope too
+- Plugin tests: the harness reads Claude Code's screen through a terminal emulator
+- Plugin for Claude Code: five statements of the guide corrected after an outside check
+
+### Plugin 1.4.0
+
+Carries Tools 1.4.0.
+
+#### Fixed
+- SpecSheriff plugins: commas around "as of 1.3.0" in the guide for Claude Code
+- SpecSheriff plugins: two statements in the guide for Claude Code corrected before release 1.4.0, after a check by an outside agent
+- Plugin for Claude Code: the guide's commands for installing a new release immediately
+
+### Other files
+
+- Plugin tests: the harness that runs Claude Code and Codex CLI against a scripted stand-in for the model
+- Plugin tests: installing the plugin for Claude Code as its guide describes, starting a session, and the hooks that run around an edit
+- Plugin tests: commits in a project that uses the plugin for Claude Code, the commit reviewer and the plugin guide's recipe for CI
+- Plugin tests: updating the plugin for Claude Code from the previous release with the guide's commands
+- Plugin tests: upgrading the saloon to the release under test
+- Plugin tests: a test that times the plugin for Claude Code on a large project
+- Plugin tests: the plugin for Codex CLI, from its installation to its removal
+- Plugin tests: the suite runs in parallel on this machine and in a Linux container
+- Plugin tests: two comments in the terminal helper reworded
+- Skill tests: tier 3 runs separately from the release, keyed by what it tests
+- Release guide: the plugin tests replace the rehearsal, and tier 3 runs separately
+- Release tests: a comment reworded to match the release guide
+
 ## [1.3.0] - 2026-12-12
 
 Guidelines 1.3.0 · Tools 1.3.0 · Plugin 1.3.0
