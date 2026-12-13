@@ -17,7 +17,7 @@ const CACHE = join(homedir(), ".specsheriff", "skill-evals");
 const TESTED = ["skills/claude-code/skills", "specs/_guidelines", "internal/skill-evals/cases.json"];
 
 function git(root, ...args) {
-  const r = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+  const r = spawnSync("git", args, { cwd: root, encoding: "utf8", windowsHide: true });
   if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
   return r.stdout.trim();
 }
@@ -100,7 +100,7 @@ function startHere(root, output) {
 
 /** The Python interpreter of the uv tool in which SkillEvaluator is installed, which tier3.py needs in order to import SkillEvaluator. */
 function skillEvaluatorPython() {
-  const tools = spawnSync("uv", ["tool", "dir"], { encoding: "utf8" }).stdout?.trim();
+  const tools = spawnSync("uv", ["tool", "dir"], { encoding: "utf8", windowsHide: true }).stdout?.trim();
   if (!tools) throw new Error("uv is needed: SkillEvaluator is installed as a uv tool");
   return join(tools, "skillevaluator", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 }
@@ -109,11 +109,13 @@ function skillEvaluatorPython() {
 // with the built tools.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = resolve(HERE, "../..");
-  // On Windows, npm is a `.cmd` script, so it has to be run through the shell.
-  execSync("npm run build -w specsheriff-tools", { cwd: root, stdio: ["ignore", "ignore", "inherit"] });
+  // On Windows, npm is a `.cmd` script, so it has to be run through the shell. `npm run release` starts live-run.mjs in
+  // the background, without a console. Without `windowsHide`, Windows opens an empty console window for each program that
+  // live-run.mjs starts. Closing the window that Windows opens for tier3.py ends the live run.
+  execSync("npm run build -w specsheriff-tools", { cwd: root, stdio: ["ignore", "ignore", "inherit"], windowsHide: true });
   const python = skillEvaluatorPython();
   const driver = (args, { env }) => {
-    const r = spawnSync(python, args, { cwd: root, env, encoding: "utf8" });
+    const r = spawnSync(python, args, { cwd: root, env, encoding: "utf8", windowsHide: true });
     return { status: r.status ?? 1, stdout: r.stdout ?? "", stderr: r.error ? String(r.error) : (r.stderr ?? "") };
   };
   const { summary } = liveRun({ root, env: process.env, driver, cacheDir: CACHE, log: (line) => console.log(`tier 3: ${line}`) });
