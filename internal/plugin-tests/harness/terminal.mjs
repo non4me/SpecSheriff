@@ -2,15 +2,14 @@
 // session as typed by a person, and records a message given with `-p` as given by a program. The SpecSheriff tools accept
 // only a message typed by a person as an owner's decision.
 import pty from "@lydell/node-pty";
+import xterm from "@xterm/headless";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { agentCommand } from "./agent.mjs";
 
-/** The control sequences with which Claude Code draws its screen. */
-const CONTROL = /\x1b\[[0-9;?>=!]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]/g;
-
-/** The control sequence that moves the cursor to the right, with which Claude Code draws the spaces between words. */
-const FORWARD = /\x1b\[(\d*)C/g;
+/** The size of the pseudo-terminal, in characters. */
+const COLS = 120;
+const ROWS = 40;
 
 /** The footer that Claude Code shows below an empty prompt, in each permission mode. */
 const READY = /for shortcuts|shift\+tab to cycle/;
@@ -35,34 +34,46 @@ function answerFirstStart(profile, cwd) {
  * Starts an interactive Claude Code session in `cwd` with `args` and types `message` into it. Once the stand-in for the
  * model `model` has ended the agent's turn, the function types `/exit`, which ends the session. The `keys` of each item of
  * `answers` are typed once each, in the order of `answers`, as soon as the terminal shows text that matches the item's
- * `when`. Returns everything that the terminal showed, without the control sequences.
+ * `when`. Returns the text of each distinct screen that the terminal showed, in the order in which the screens were shown.
+ *
+ * Claude Code redraws only the characters of its screen that change, and moves the cursor over the others. Its output
+ * therefore contains the screen's text only in pieces, and a terminal emulator renders each screen from it.
  */
 export async function typeIntoClaude(profile, model, cwd, message, { args = [], answers = [], timeout = 120000 } = {}) {
   answerFirstStart(profile, cwd);
   const [program, ...lead] = agentCommand("claude");
-  const term = pty.spawn(program, [...lead, ...args], { cwd, env: profile.env, cols: 120, rows: 40, name: "xterm-256color" });
-  let screen = "";
+  const term = pty.spawn(program, [...lead, ...args], { cwd, env: profile.env, cols: COLS, rows: ROWS, name: "xterm-256color" });
+  const emulator = new xterm.Terminal({ cols: COLS, rows: ROWS, allowProposedApi: true });
   let exit = null;
-  term.onData((data) => (screen += data));
+  term.onData((data) => emulator.write(data));
   term.onExit((e) => (exit = e));
-  const shown = () => screen.replace(FORWARD, (_, n) => " ".repeat(Number(n || 1))).replace(CONTROL, "");
+  const screens = [];
+  /** The text of the screen that the emulator shows now, which is also recorded if it differs from the screen recorded last. */
+  const screen = () => {
+    const buffer = emulator.buffer.active;
+    const lines = [];
+    for (let row = 0; row < buffer.length; row++) lines.push(buffer.getLine(row)?.translateToString(true) ?? "");
+    const text = lines.join("\n").replace(/\n+$/, "");
+    if (screens.at(-1) !== text) screens.push(text);
+    return text;
+  };
   const until = async (done, what) => {
     const end = Date.now() + timeout;
     while (!done()) {
-      if (exit) throw new Error(`Claude Code exited while the test waited for ${what}:\n${shown().slice(-3000)}`);
-      if (Date.now() > end) throw new Error(`Claude Code did not show ${what} within ${timeout} ms:\n${shown().slice(-3000)}`);
+      if (exit) throw new Error(`Claude Code exited while the test waited for ${what}:\n${screen()}`);
+      if (Date.now() > end) throw new Error(`Claude Code did not show ${what} within ${timeout} ms:\n${screen()}`);
       await sleep(200);
     }
   };
   try {
-    await until(() => READY.test(shown()), "its prompt");
+    await until(() => READY.test(screen()), "its prompt");
     const turns = model.turns;
     term.write(message);
     await sleep(300);
     term.write("\r");
     const pending = [...answers];
     await until(() => {
-      if (pending.length && pending[0].when.test(shown())) term.write(pending.shift().keys);
+      if (pending.length && pending[0].when.test(screen())) term.write(pending.shift().keys);
       return model.turns > turns;
     }, "the end of the agent's turn");
     term.write("/exit\r");
@@ -72,6 +83,7 @@ export async function typeIntoClaude(profile, model, cwd, message, { args = [], 
     // The pseudo-terminal's connection to Node.js stays open after Claude Code exits, and keeps the test's process running
     // until the pseudo-terminal is destroyed.
     term.destroy();
+    emulator.dispose();
   }
-  return shown();
+  return screens.join("\n\n");
 }
