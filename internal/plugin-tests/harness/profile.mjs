@@ -11,7 +11,8 @@ import assert from "node:assert/strict";
 /** The real user's global git configuration, as git lists it. */
 function realConfig() {
   try {
-    return execFileSync("git", ["config", "--global", "--list"], { encoding: "utf8", windowsHide: true });
+    // If the user has no global git configuration, git says so on standard error, which is kept out of the test's output.
+    return execFileSync("git", ["config", "--global", "--list"], { encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
   } catch {
     return "";
   }

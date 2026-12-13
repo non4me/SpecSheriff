@@ -1,0 +1,35 @@
+# The image in which the plugin tests run on Linux. `run.mjs` builds it and starts it with no network. It mounts this
+# repository read-only at /src and the clone of the saloon read-only at /specsheriff-saloon. The tests and the release
+# under test therefore come from the same working tree as on the machine that runs `run.mjs`.
+FROM node:24-bookworm
+
+# The versions of Claude Code and Codex CLI that are installed on the machine that runs `run.mjs`, so that the tests on
+# both systems drive the same agents.
+ARG CLAUDE_CODE_VERSION
+ARG CODEX_VERSION
+# The version of the package of pseudo-terminals that this repository's package.json names.
+ARG NODE_PTY_VERSION
+
+RUN npm install -g --no-audit --no-fund "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
+
+# The repository's node_modules, mounted with it, holds the binary of the pseudo-terminal package for the system of the
+# machine that installed it. Node looks for a package in /node_modules after every node_modules folder above the
+# importing file, so the binary for Linux is installed there. npm cannot install into / itself, so the package is
+# installed in another folder and its node_modules moved.
+RUN mkdir /tmp/pty && cd /tmp/pty \
+    && npm install --no-save --no-package-lock --no-audit --no-fund "@lydell/node-pty-linux-$(node -p process.arch)@${NODE_PTY_VERSION}" \
+    && mv node_modules /node_modules && cd / && rm -rf /tmp/pty
+
+# The mounted folders belong to another user than the one that runs the tests. Git refuses to work in a repository that
+# belongs to another user unless the repository is listed as safe.
+RUN git config --system --add safe.directory '*'
+
+# Claude Code refuses to bypass its permission prompts for the root user, and some tests bypass them.
+USER node
+
+# The test of the saloon's upgrade installs the saloon's dependencies from npm's cache, with no network. The packages
+# that the saloon's lockfile names are put into the cache here.
+COPY --chown=node saloon/ /home/node/saloon/
+RUN cd /home/node/saloon && npm ci --no-audit --no-fund && cd /home/node && rm -rf saloon
+
+WORKDIR /src
