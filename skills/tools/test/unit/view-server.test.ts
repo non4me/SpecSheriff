@@ -1,6 +1,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import childProcess, { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
 import { request } from "node:http";
 import { createServer } from "node:net";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -207,6 +208,41 @@ test("@spec s-282zba8mtxvxnm5 only reads files: the working tree is unchanged af
     await viewer.close();
   }
   assert.equal(spawnSync("git", ["status", "--porcelain", "--ignored"], { cwd: root, encoding: "utf8" }).stdout, "");
+});
+
+test("@spec s-ecbzxstef64ddzu the sheriff view process starts every program with the `windowsHide` option while it reads the specification and checks the recorded processes", { skip: process.platform !== "win32" }, async () => {
+  const root = project();
+  const dir = recordsDir(root);
+  const child = sleeper(dir);
+  const range = await ports();
+  const started: Array<{ command: string; hidden: boolean }> = [];
+  const original = { spawnSync: childProcess.spawnSync, spawn: childProcess.spawn };
+  const optionsOf = (rest: unknown[]) => (Array.isArray(rest[0]) ? rest[1] : rest[0]) as { windowsHide?: boolean } | undefined;
+  childProcess.spawnSync = ((command: string, ...rest: unknown[]) => {
+    started.push({ command, hidden: optionsOf(rest)?.windowsHide === true });
+    return (original.spawnSync as (...a: unknown[]) => unknown)(command, ...rest);
+  }) as typeof childProcess.spawnSync;
+  childProcess.spawn = ((command: string, ...rest: unknown[]) => {
+    started.push({ command, hidden: optionsOf(rest)?.windowsHide === true });
+    return (original.spawn as (...a: unknown[]) => unknown)(command, ...rest);
+  }) as typeof childProcess.spawn;
+  syncBuiltinESMExports();
+  let viewer: Awaited<ReturnType<typeof serve>> | undefined;
+  try {
+    // The sheriff view process itself uses git to find the folder in which it records the processes on whose behalf it runs. It does so before it serves the web page.
+    viewer = await serve(root, { ...range, records: recordsDir(root), interval: 100 });
+    await (await fetch(`${viewer.url}model.json`)).json();
+    // In this test, the sheriff view process checks whether the recorded processes are still running every 100 milliseconds, instead of every 30 seconds.
+    await new Promise((done) => setTimeout(done, 500));
+  } finally {
+    childProcess.spawnSync = original.spawnSync;
+    childProcess.spawn = original.spawn;
+    syncBuiltinESMExports();
+    child.kill();
+    await viewer?.close();
+  }
+  assert.ok(started.some((s) => s.command === "git"), "the process starts git");
+  assert.deepEqual(started.filter((s) => !s.hidden), []);
 });
 
 test("@spec s-wyy7j3cmte47wag writes its port, its process ID and its start time into the file `server`, and exits once no recorded process is running", async () => {

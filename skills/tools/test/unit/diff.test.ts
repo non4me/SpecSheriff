@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
+import childProcess, { spawnSync } from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
 import "../repo.ts";
-import { changes, trackedFiles } from "../../src/diff.ts";
+import { changes, git as toolsGit, trackedFiles } from "../../src/diff.ts";
+import { cachedGit } from "../../src/history-cache.ts";
 
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
 
@@ -59,4 +61,28 @@ test("@spec s-2x58az67bm6cxq2 reads the path of a file whose name contains non-A
   writeFileSync(join(root, "préférences.ts"), "export const b = 1;\n");
   assert.deepEqual(changes(root).map((c) => c.path).sort(), ["préférences.ts", "übersicht.ts"]);
   assert.deepEqual(trackedFiles(root), ["préférences.ts", "übersicht.ts"]);
+});
+
+test("@spec s-ecbzxstef64ddzu the SpecSheriff tools start git with the `windowsHide` option, both directly and through their cache of what they read from git's history", () => {
+  const root = committed({ "a.txt": "a\n" });
+  const head = git(root, "rev-parse", "HEAD").stdout.trim();
+  const options: Array<{ windowsHide?: boolean } | undefined> = [];
+  const original = childProcess.spawnSync;
+  childProcess.spawnSync = ((command: string, args: string[], opts: { windowsHide?: boolean }) => {
+    options.push(opts);
+    return original(command, args, opts);
+  }) as typeof childProcess.spawnSync;
+  syncBuiltinESMExports();
+  try {
+    assert.equal(toolsGit(root, "rev-parse", "HEAD").out.trim(), head);
+    // The cache of what the SpecSheriff tools read from git's history first asks git for the clone's git directory. It then runs the git command that the test requested.
+    assert.equal(cachedGit(root, head, "show", `${head}:a.txt`).out, "a\n");
+  } finally {
+    childProcess.spawnSync = original;
+    syncBuiltinESMExports();
+  }
+  // On Windows, when a process with no console starts a console program without the `windowsHide` option, Windows creates a new
+  // console for that program. On 2026-12-12, creating that console made each start of git take about 200 ms, whereas a start
+  // with the option took about 30 ms.
+  assert.deepEqual(options.map((o) => o?.windowsHide), [true, true, true]);
 });
