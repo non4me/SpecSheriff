@@ -44,7 +44,8 @@ const two = (n) => n.toFixed(2);
 /**
  * Carries out the live run in the repository at `root`, or reuses the report made for the same versions. Returns the
  * report's path and the lines that show its scores. The parameter `driver` is a function that runs tier3.py with the
- * arguments and the environment that it is given.
+ * arguments and the environment that it is given. It returns tier3.py's output, its exit status, and the signal that
+ * ended it, if one did.
  */
 export function liveRun({ root, env, driver, cacheDir, log }) {
   const changed = git(root, "status", "--porcelain", "--", ...TESTED);
@@ -62,7 +63,10 @@ export function liveRun({ root, env, driver, cacheDir, log }) {
       CLAUDE_FORCE_OAUTH: "1",
     };
     const r = driver([join(HERE, "tier3.py"), "--root", root, "--cases", join(root, "internal/skill-evals/cases.json"), "--report", report], { env: tier3Env });
-    if (r.status !== 0 || !existsSync(report)) throw new Error(`the live run of tier 3 produced no report:\n${r.stdout ?? ""}${r.stderr ?? ""}`);
+    if (r.status !== 0 || !existsSync(report)) {
+      const ended = r.signal ? `on signal ${r.signal}` : `with status ${r.status}`;
+      throw new Error(`the live run of tier 3 produced no report; tier3.py ended ${ended}:\n${r.stdout ?? ""}${r.stderr ?? ""}`);
+    }
   }
   const previous = previousReport(cacheDir, report);
   const earlier = previous ? new Map(readJson(previous).cases.map((c) => [c.id, c])) : null;
@@ -116,7 +120,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const python = skillEvaluatorPython();
   const driver = (args, { env }) => {
     const r = spawnSync(python, args, { cwd: root, env, encoding: "utf8", windowsHide: true });
-    return { status: r.status ?? 1, stdout: r.stdout ?? "", stderr: r.error ? String(r.error) : (r.stderr ?? "") };
+    return { status: r.status, signal: r.signal, stdout: r.stdout ?? "", stderr: r.error ? String(r.error) : (r.stderr ?? "") };
   };
   const { summary } = liveRun({ root, env: process.env, driver, cacheDir: CACHE, log: (line) => console.log(`tier 3: ${line}`) });
   console.log(summary);

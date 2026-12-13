@@ -22,7 +22,7 @@ function write(path, content) {
 }
 
 /** A repository in which a skill, the SpecSheriff guidelines and the test cases are committed, with a cache folder and a fake tier3.py. */
-function setup(t, { driverFails = false } = {}) {
+function setup(t, { driverFails = false, driverEnded = null } = {}) {
   const base = mkdtempSync(join(tmpdir(), "live-run-"));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const root = join(base, "repo");
@@ -40,6 +40,7 @@ function setup(t, { driverFails = false } = {}) {
   const driver = (args, { env }) => {
     driverRuns.push({ args, env });
     if (driverFails) return { status: 1, stdout: "", stderr: "Docker is not running" };
+    if (driverEnded) return { ...driverEnded, stdout: "[00:29:20] still running: agent:claude-code\n", stderr: "" };
     write(args[args.indexOf("--report") + 1], { cases: [{ id: "set1-a", with: [1, 1, 0.5], without: [0, 0.5, 0] }] });
     return { status: 0, stdout: "", stderr: "" };
   };
@@ -103,6 +104,12 @@ test("refuses to run while the skills, the guidelines or the test cases differ f
 test("fails where tier3.py produces no report, with tier3.py's output", async (t) => {
   const { run } = setup(t, { driverFails: true });
   assert.throws(run, /no report.*Docker is not running/s);
+});
+
+test("fails where tier3.py is ended before it writes its report, naming the status or the signal with which it ended", async (t) => {
+  // 3221225786 is 0xC000013A, the exit status of a program on Windows that ended because its console window was closed.
+  assert.throws(setup(t, { driverEnded: { status: 3221225786, signal: null } }).run, /no report.*status 3221225786.*still running/s);
+  assert.throws(setup(t, { driverEnded: { status: null, signal: "SIGTERM" } }).run, /no report.*signal SIGTERM.*still running/s);
 });
 
 test("the release starts the live run in the background where no report exists for the contents, and names where its report will be", async (t) => {
