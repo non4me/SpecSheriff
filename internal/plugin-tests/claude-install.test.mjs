@@ -1,13 +1,14 @@
-// Installing the plugin for Claude Code as its guide says, and what a session start does with it.
+// The tests install the plugin for Claude Code with the commands given in its guide, start Claude Code sessions with the
+// plugin, and remove the plugin with the commands given in its guide.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { keepRealConfig } from "./harness/profile.mjs";
 import { claude, git } from "./harness/agent.mjs";
 import { publishRelease } from "./harness/release.mjs";
-import { initProject, installPlugin, pluginData, pluginRoot } from "./harness/install.mjs";
-import { withStandIns } from "./harness/setup.mjs";
+import { guideCommands, initProject, installPlugin, pluginData, pluginRoot } from "./harness/install.mjs";
+import { must, sheriff, startSession, withStandIns } from "./harness/setup.mjs";
 
 keepRealConfig();
 
@@ -60,5 +61,29 @@ test("a session start writes into the git configuration a model outside the opti
     assert.equal(r.status, 0, r.stderr);
     assert.equal(await globalConfig(profile, "specsheriff.review.claudeModel"), "claude-opus-4-1");
     assert.equal(await globalConfig(profile, "specsheriff.claudePluginData"), pluginData(profile, marketplace).replaceAll("\\", "/"));
+  });
+});
+
+test("after sheriff remove, the guide's commands remove the plugin and its tools from the machine, and in another project set up by sheriff init a commit passes, the git hook says that no check of SpecSheriff ran, and the git hooks stay turned on", async () => {
+  await withStandIns({ agent: [] }, async (profile, github) => {
+    await publishRelease(profile, github);
+    await installPlugin(profile);
+    const project = await initProject(profile);
+    const other = await initProject(profile, "other");
+    await startSession(profile, project);
+    await must(sheriff(profile, project, "remove"), "sheriff remove");
+    await must(git(profile, project, "add", "-A"), "git add");
+    await must(git(profile, project, "commit", "-q", "-m", "SpecSheriff taken out"), "git commit");
+    const uninstall = guideCommands().filter((c) => c[1] === "uninstall");
+    assert.ok(uninstall.length > 0, "the guide gives no command that removes the plugin");
+    for (const args of uninstall) await must(claude(profile, project, args), `claude ${args.join(" ")}`);
+    assert.equal(existsSync(pluginData(profile)), false);
+    assert.equal((await git(profile, project, "status", "--porcelain", "--untracked-files=all")).stdout, "");
+    writeFileSync(join(other, "notes.txt"), "What the team decided.\n");
+    await must(git(profile, other, "add", "-A"), "git add");
+    const commit = await git(profile, other, "commit", "-q", "-m", "Notes: what the team decided");
+    assert.equal(commit.status, 0, commit.stdout + commit.stderr);
+    assert.match(commit.stderr, /sheriff: no check of SpecSheriff ran: the hook found no plugin's SpecSheriff tools/);
+    assert.equal((await git(profile, other, "config", "core.hooksPath")).stdout.trim(), ".githooks");
   });
 });

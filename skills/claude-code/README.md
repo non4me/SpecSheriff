@@ -153,14 +153,21 @@ request for approval is run by the agent in the session that sends the request. 
 ## Taking SpecSheriff out: the skill `spec-remove`
 
 `sheriff remove` removes from the repository what `sheriff init` writes, for either agent: the git
-hooks, the declarations, the line in `.gitattributes` that any release before 0.8.0 wrote, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which is the
-project's own, and each hook or declaration that differs from what init writes, naming each. It stages
+hooks, the declarations, the line in `.gitattributes` that was written by releases before 0.8.0, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which belongs to the
+project, and each hook or declaration that differs from what init writes, naming each. It stages
 nothing, so commit the result, or ask the agent to do so. After `sheriff remove` has run, the agent offers to
-remove the plugin from the machine:
+remove the plugin from the machine with two commands, run in the repository's folder:
 
 ```sh
+claude plugin uninstall specsheriff@specsheriff-marketplace --scope project
 claude plugin uninstall specsheriff@specsheriff-marketplace
 ```
+
+The first command removes the plugin from this project's scope, where Claude Code installed it when the first session in
+this project started. The second removes the plugin from the user scope. Any other project whose Claude Code settings
+declare the plugin keeps the plugin installed in its own scope. The git hooks of such a project keep running the
+SpecSheriff tools, because Claude Code deletes the plugin's data directory, which holds the tools, only when it removes
+the plugin from its last scope.
 
 Removing the plugin alone does not cause any hook to fail: a git hook that finds no SpecSheriff tools
 lets the commit through, as above.

@@ -207,8 +207,8 @@ const OVERLAYS = [
   { skills: ["spec-remove"], from: "its git hooks, the plugin declared for every clone", to: "its git hooks, the agent's hooks for Codex" },
   {
     skills: ["spec-remove"],
-    from: "with `claude plugin uninstall <id>`, and run\n   that command only if the user agrees. `<id>` is the id that `claude plugin list` shows for the plugin\n   `specsheriff`. That id is `specsheriff@specsheriff-marketplace`, unless the plugin was installed from\n   another marketplace, such as Anthropic's plugin directory.",
-    to: "with\n   `codex plugin remove specsheriff@specsheriff-marketplace`, and run that command only if the\n   user agrees.",
+    from: "2. Also offer to remove the plugin from this machine. If the user agrees, run these commands at the root of\n   the repository:\n   - `claude plugin uninstall <id> --scope project`, which removes the plugin from this project's scope, where\n     Claude Code installed it when the first session in this project started;\n   - `claude plugin uninstall <id>`, which removes the plugin from the user scope.\n\n   `<id>` is the id that `claude plugin list` shows for the plugin `specsheriff`. That id is\n   `specsheriff@specsheriff-marketplace`, unless the plugin was installed from another marketplace, such as\n   Anthropic's plugin directory. Any other project whose Claude Code settings declare the plugin keeps the plugin\n   installed in its own scope, and the git hooks of such a project keep running the SpecSheriff tools.",
+    to: "2. Offer to remove the plugin from this machine as well, with\n   `codex plugin remove specsheriff@specsheriff-marketplace`, and run that command only if the\n   user agrees. The plugin is installed for the user, not\n   only for this project, so uninstalling it also takes it away from every other project that uses\n   SpecSheriff on this machine.",
   },
 ];
 
