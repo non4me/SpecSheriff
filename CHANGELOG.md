@@ -2,6 +2,29 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.5.0] - 2026-12-13
+
+Guidelines 1.5.0 · Tools 1.5.0 · Plugin 1.5.0
+
+### Guidelines 1.5.0
+
+Rules of the appendix of the tools changed; they are listed under Tools.
+
+### Tools 1.5.0
+
+Carries Guidelines 1.5.0.
+
+#### Added
+- How the `sheriff view` process starts programs
+
+#### Changed
+- Serving the viewer
+- The skill `spec-remove`
+
+### Plugin 1.5.0
+
+Carries Tools 1.5.0.
+
 ## [1.4.0] - 2026-12-13
 
 Guidelines 1.4.0 · Tools 1.4.0 · Plugin 1.4.0
