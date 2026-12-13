@@ -1,16 +1,20 @@
-// Installs the plugin for Claude Code as its guide tells a user to, and sets a project up with the plugin's `sheriff init`.
-import { mkdirSync, readFileSync } from "node:fs";
+// Installs the plugin for Claude Code or the plugin for Codex CLI as the plugin's guide tells a user to, and sets a project
+// up with the plugin's `sheriff init`.
+import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { claude, git, run } from "./agent.mjs";
+import { claude, codex, git, run } from "./agent.mjs";
 import { ROOT } from "./release.mjs";
 
-/** The guide of the plugin for Claude Code, which tells a user how to install the plugin. */
-const GUIDE = join(ROOT, "skills", "claude-code", "README.md");
+/** The guide of each plugin, which tells a user how to install the plugin and how to remove it. */
+const GUIDES = { claude: join(ROOT, "skills", "claude-code", "README.md"), codex: join(ROOT, "skills", "codex", "README.md") };
 
-/** The `claude plugin` commands in the code blocks of the plugin's guide, each given as a list of its arguments, without `claude`. */
-export function guideCommands() {
-  const blocks = readFileSync(GUIDE, "utf8").split("```").filter((_, i) => i % 2 === 1);
-  return blocks.flatMap((block) => block.split(/\r?\n/)).filter((line) => line.startsWith("claude plugin ")).map((line) => line.trim().split(/\s+/).slice(1));
+/**
+ * The `plugin` commands in the code blocks of the guide of the plugin for the agent named by the parameter `agent`, which is
+ * `claude` or `codex`. Each command is given as a list of its arguments, without the name of the agent's program.
+ */
+export function guideCommands(agent = "claude") {
+  const blocks = readFileSync(GUIDES[agent], "utf8").split("```").filter((_, i) => i % 2 === 1);
+  return blocks.flatMap((block) => block.split(/\r?\n/)).filter((line) => line.startsWith(`${agent} plugin `)).map((line) => line.trim().split(/\s+/).slice(1));
 }
 
 /**
@@ -40,17 +44,45 @@ export function pluginRoot(profile, marketplace = "specsheriff-marketplace") {
   return (entries.find((entry) => entry.scope === "user") ?? entries[0]).installPath;
 }
 
+/** Installs the plugin for Codex CLI with the two commands of its guide: the one that adds the marketplace and the one that adds the plugin. */
+export async function installCodexPlugin(profile) {
+  const commands = guideCommands("codex");
+  for (const args of [commands.find((c) => c[1] === "marketplace" && c[2] === "add"), commands.find((c) => c[1] === "add")]) {
+    const r = await codex(profile, profile.dir, args);
+    if (r.status !== 0) throw new Error(`codex ${args.join(" ")} failed:\n${r.stdout}${r.stderr}`);
+  }
+}
+
+/** The folder in Codex CLI's cache that contains the installed release of the plugin. Codex keeps only the release that it installed most recently. */
+export function codexPluginRoot(profile) {
+  const releases = join(profile.codex, "plugins", "cache", "specsheriff-marketplace", "specsheriff");
+  return join(releases, readdirSync(releases).sort().at(-1));
+}
+
+/**
+ * The folder of the installed plugin whose SpecSheriff tools the tests run: the plugin for Claude Code if Claude Code has
+ * installed any plugin in the profile, and otherwise the plugin for Codex CLI. No test installs both plugins in one profile.
+ */
+export function toolsRoot(profile) {
+  return existsSync(join(profile.claude, "plugins", "installed_plugins.json")) ? pluginRoot(profile) : codexPluginRoot(profile);
+}
+
 /** The plugin's data directory, which Claude Code names after the plugin's id, with each character other than an ASCII letter, a digit, `_` or `-` replaced by `-`. */
 export function pluginData(profile, marketplace = "specsheriff-marketplace") {
   return join(profile.claude, "plugins", "data", `specsheriff-${marketplace.replace(/[^A-Za-z0-9_-]/g, "-")}`);
 }
 
-/** A new repository set up by the installed plugin's `sheriff init`, with what it wrote committed. */
+/**
+ * A new repository set up by the installed plugin's `sheriff init`, with the files that it wrote committed. The command is run as
+ * the plugin's skill `spec-init` runs it: with `--agent codex` for the plugin for Codex CLI.
+ */
 export async function initProject(profile, name = "project") {
   const dir = join(profile.dir, name);
   mkdirSync(dir);
   await git(profile, dir, "init", "-q");
-  const r = await run(process.execPath, [join(pluginRoot(profile), "tools", "dist", "cli.js"), "init"], { cwd: dir, env: profile.env });
+  const root = toolsRoot(profile);
+  const agent = readFileSync(join(root, "tools", "agent"), "utf8").trim();
+  const r = await run(process.execPath, [join(root, "tools", "dist", "cli.js"), "init", ...(agent === "codex" ? ["--agent", "codex"] : [])], { cwd: dir, env: profile.env });
   if (r.status !== 0) throw new Error(`sheriff init failed:\n${r.stdout}${r.stderr}`);
   for (const args of [["add", "-A"], ["commit", "-q", "-m", "SpecSheriff: the repository set up by sheriff init"]]) {
     const done = await git(profile, dir, ...args);

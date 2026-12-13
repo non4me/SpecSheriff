@@ -38,8 +38,10 @@ export function makeProfile(modelUrl) {
   for (const folder of [home, claude, codex]) mkdirSync(folder, { recursive: true });
   const gitConfig = join(dir, "gitconfig");
   writeFileSync(gitConfig, "[user]\n\tname = Plugin Tests\n\temail = plugin-tests@example.com\n[init]\n\tdefaultBranch = main\n");
+  // The name of the model is one that Codex CLI recognizes. For such a model, Codex offers the agent the tools that it
+  // offers in a user's session, `apply_patch` among them.
   writeFileSync(join(codex, "config.toml"), [
-    'model = "gpt-5"',
+    'model = "gpt-5.5"',
     'model_provider = "stand-in"',
     "",
     "[model_providers.stand-in]",
