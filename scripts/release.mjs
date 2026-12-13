@@ -2,12 +2,13 @@
 // parts from what changed since the previous release. It writes each version into the file where its part keeps it,
 // writes the changelog entry, and commits these changes on main. A commit on the `release` branch then adds the built
 // tools to the plugin for Claude Code. That commit also adds the built skills, hooks and tools to the plugin for Codex
-// CLI. That commit is tagged with the project's version and pushed with main in one atomic push.
+// CLI. That commit is tagged with the project's version, and the plugin tests run on the tag. Only if they pass are the
+// commit, the tag and main pushed, in one atomic push.
 import { execFileSync, execSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { writeVersions } from "./release-files.mjs";
+import { publish } from "./release-publish.mjs";
 import { entry, levels, nextVersions, since } from "./versions.mjs";
 
 const USAGE = "npm run release -- [--major] [--notes <file>] [--dry-run]";
@@ -33,10 +34,11 @@ if (git("status", "--porcelain")) throw new Error("the working tree is not clean
 
 // The versions and the changelog entry, computed from what changed since the previous release.
 const changed = since(process.cwd());
-// The tag of the previous release is on origin unless that release's push failed. If the push failed, a release made
-// on top of the previous one would publish both releases at once.
+// The tag of the previous release is on origin once that release has been pushed. A release stays unpushed when the
+// plugin tests fail on it or when the push itself fails. A new release made on top of an unpushed one would publish both
+// releases in one push.
 if (git("remote").split("\n").includes("origin") && !git("ls-remote", "--tags", "origin", `refs/tags/${changed.tag}`)) {
-  throw new Error(`${changed.tag} is tagged here but not on origin, which means that the push of that release failed. Finish it with git push --atomic origin main release ${changed.tag}, or drop that release as internal/release.md says under "An interrupted release".`);
+  throw new Error(`${changed.tag} is tagged here but not on origin, which means that the release was not pushed. If the plugin tests passed on it, finish the push with git push --atomic origin main release ${changed.tag}. Otherwise drop that release as internal/release.md says under "An interrupted release".`);
 }
 if (changed.drafts.length) throw new Error(`a release ships no rule that is a draft, and these rules are drafts: ${changed.drafts.join(", ")}`);
 // A release that changes the structure of a file of the specification must raise the version of that structure (s-w4dgedsxjrq9fdh).
@@ -90,16 +92,12 @@ git("add", "-A");
 const partVersions = `Guidelines ${versions.guidelines}, tools ${versions.tools}, plugin ${versions.plugin}.`;
 git("commit", "-qm", `Release: ${versions.project}`, "-m", partVersions);
 
-// The release commit: main's tree plus the files that the build writes into the two plugins, with main and the
-// previous release as its parents.
-npm("run build -w specsheriff-tools");
-const env = { ...process.env, GIT_INDEX_FILE: join(mkdtempSync(join(tmpdir(), "release-")), "index") };
-run("git", ["read-tree", "HEAD"], env);
-run("git", ["add", "-f", "skills/claude-code/tools", "skills/codex/skills", "skills/codex/hooks", "skills/codex/tools"], env);
-const tree = run("git", ["write-tree"], env);
-const previous = git("ls-remote", "origin", "refs/heads/release").split(/\s/)[0];
-if (previous) git("fetch", "-q", "origin", "release");
-const commit = git("commit-tree", tree, "-p", "HEAD", ...(previous ? ["-p", previous] : []), "-m", `Release ${versions.project}: the plugins for Claude Code and Codex CLI with the files that the build writes into them`, "-m", partVersions, "-m", skillTests);
-git("tag", `v${versions.project}`, commit);
-git("branch", "-f", "release", commit);
-execFileSync("git", ["push", "--atomic", "origin", "main", "release", `v${versions.project}`], { stdio: "inherit" });
+// The steps that publish the release: the release commit, its tag, the plugin tests of the tagged release on this
+// machine and in the Linux container, and the push.
+publish({
+  root: process.cwd(),
+  version: versions.project,
+  message: [`Release ${versions.project}: the plugins for Claude Code and Codex CLI with the files that the build writes into them`, partVersions, skillTests],
+  build: () => npm("run build -w specsheriff-tools"),
+  pluginTests: (tag) => spawnSync(process.execPath, ["internal/plugin-tests/run.mjs"], { stdio: "inherit", env: { ...process.env, PLUGIN_TESTS_RELEASE: tag } }).status,
+});

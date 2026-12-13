@@ -345,3 +345,71 @@ test("notes with the version's heading are the entry, ending with one newline", 
   assert.equal(r.status, 0, r.stderr);
   assert.ok(r.stdout.endsWith("## [1.0.0] - 2026-12-02\n\nThe rewritten entry.\n\n"));
 });
+
+/**
+ * A repository with release 0.9.0, whose branches `main` and `release` and tag v0.9.0 have been pushed to a bare
+ * origin. Two commits are then made on main: one that corrects a guide, and `Release: 0.9.1`. In this state,
+ * `npm run release` creates the release commit.
+ */
+function readyToPublish(t) {
+  const dir = repository(t);
+  const origin = mkdtempSync(join(tmpdir(), "origin-"));
+  t.after(() => rmSync(origin, { recursive: true, force: true }));
+  git(origin, "init", "-q", "--bare");
+  git(dir, "remote", "add", "origin", origin);
+  git(dir, "branch", "release", "v0.9.0");
+  git(dir, "push", "-q", "origin", "main", "release", "v0.9.0");
+  write(dir, "skills/codex/README.md", "The guide, corrected.\n");
+  // On main, as in this repository, git ignores what the build writes into the plugins.
+  write(dir, ".gitignore", "skills/claude-code/tools/\nskills/codex/skills/\nskills/codex/hooks/\nskills/codex/tools/\n");
+  commitAll(dir, "Guides: a sentence corrected");
+  write(dir, "CHANGELOG.md", "# Changelog\n");
+  commitAll(dir, "Release: 0.9.1");
+  return { dir, origin };
+}
+const BUILT = ["skills/claude-code/tools/sheriff.js", "skills/codex/skills/spec/SKILL.md", "skills/codex/hooks/hooks.json", "skills/codex/tools/sheriff.js"];
+const build = (dir) => () => { for (const path of BUILT) write(dir, path, `built ${path}\n`); };
+const MESSAGE = ["Release 0.9.1: the plugins", "Guidelines 0.9.0, tools 0.9.0, plugin 0.9.1."];
+
+test("the release runs the plugin tests on its tag before it pushes, and pushes main, the release commit and the tag once they pass", async (t) => {
+  const { publish } = await import("./release-publish.mjs");
+  const { dir, origin } = readyToPublish(t);
+  const main = git(dir, "rev-parse", "main");
+  const seen = [];
+  publish({ root: dir, version: "0.9.1", message: MESSAGE, build: build(dir), pluginTests: (tag) => {
+    seen.push({ tag, here: git(dir, "rev-parse", `${tag}^{commit}`), release: git(dir, "rev-parse", "release"), onOrigin: git(dir, "ls-remote", "origin", `refs/tags/${tag}`) });
+    return 0;
+  } });
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].tag, "v0.9.1");
+  assert.equal(seen[0].release, seen[0].here);
+  assert.equal(seen[0].onOrigin, "");
+  const released = git(origin, "rev-parse", "v0.9.1^{commit}");
+  assert.equal(released, seen[0].here);
+  assert.equal(git(origin, "rev-parse", "release"), released);
+  assert.equal(git(origin, "rev-parse", "main"), main);
+  assert.deepEqual(git(origin, "rev-list", "--parents", "-n", "1", released).split(" ").slice(1), [main, git(origin, "rev-parse", "v0.9.0^{commit}")]);
+  for (const path of BUILT) assert.equal(git(origin, "show", `${released}:${path}`), `built ${path}`);
+});
+
+test("a failure of the plugin tests pushes nothing and names the commands that undo the release", async (t) => {
+  const { publish } = await import("./release-publish.mjs");
+  const { dir, origin } = readyToPublish(t);
+  const before = git(origin, "for-each-ref");
+  assert.throws(() => publish({ root: dir, version: "0.9.1", message: MESSAGE, build: build(dir), pluginTests: () => 1 }), (error) => {
+    assert.match(error.message, /plugin tests failed on v0\.9\.1/);
+    assert.equal(git(origin, "for-each-ref"), before);
+    assert.ok(git(dir, "tag", "--list", "v0.9.1"));
+    const r = run(dir, "--dry-run");
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /v0\.9\.1 is tagged here but not on origin/);
+    // The commands that the error names undo the release, after which the release can be made again.
+    const commands = [...error.message.matchAll(/`git ([^`]+)`/g)].map((m) => m[1]);
+    assert.deepEqual(commands, ["tag -d v0.9.1", "reset --hard HEAD^", "branch -f release origin/release"]);
+    for (const command of commands) git(dir, ...command.split(" "));
+    const again = run(dir, "--dry-run");
+    assert.equal(again.status, 0, again.stderr);
+    assert.equal(again.stdout.split("\n")[0], "project 0.9.1, guidelines 0.9.0, tools 0.9.0, plugin 0.9.1");
+    return true;
+  });
+});
