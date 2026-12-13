@@ -36,7 +36,7 @@ function answerFirstStart(profile, cwd) {
  * `answers` are typed once each, in the order of `answers`, as soon as the terminal shows text that matches the item's
  * `when`. Returns the text of each distinct screen that the terminal showed, in the order in which the screens were shown.
  *
- * Claude Code redraws only the characters of its screen that change, and moves the cursor over the others. Its output
+ * Claude Code redraws only the characters of its screen that change, and moves the cursor past the others. Its output
  * therefore contains the screen's text only in pieces, and a terminal emulator renders each screen from it.
  */
 export async function typeIntoClaude(profile, model, cwd, message, { args = [], answers = [], timeout = 120000 } = {}) {
@@ -48,7 +48,7 @@ export async function typeIntoClaude(profile, model, cwd, message, { args = [], 
   term.onData((data) => emulator.write(data));
   term.onExit((e) => (exit = e));
   const screens = [];
-  /** The text of the screen that the emulator shows now, which is also recorded if it differs from the screen recorded last. */
+  /** The text of the screen that the emulator currently shows. The text is also recorded if it differs from the most recently recorded text. */
   const screen = () => {
     const buffer = emulator.buffer.active;
     const lines = [];
