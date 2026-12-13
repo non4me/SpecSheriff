@@ -2,7 +2,7 @@
 // SkillEvaluator: it writes the reports that the step reads, so no test runs SkillEvaluator or calls a model.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { testSkills } from "./test-skills.mjs";
@@ -14,7 +14,7 @@ const KEYS = {
 };
 
 /** A repository with two skills in each plugin, and a fake SkillEvaluator whose verdicts the test sets. */
-function setup(t, { tier1 = {}, loads = {}, tier2 = {}, changed = true, previousTag = "v0.6.0", env = KEYS, version = "1.0.1", driverFails = false } = {}) {
+function setup(t, { tier1 = {}, loads = {}, tier2 = {}, env = KEYS, version = "1.0.1" } = {}) {
   const base = mkdtempSync(join(tmpdir(), "test-skills-"));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const root = join(base, "repo");
@@ -41,23 +41,8 @@ function setup(t, { tier1 = {}, loads = {}, tier2 = {}, changed = true, previous
     }
     return { status: 0, stdout: "", stderr: "" };
   };
-  const driverRuns = [];
-  const driver = (args, { env: childEnv }) => {
-    driverRuns.push({ args, env: childEnv });
-    if (driverFails) return { status: 1, stdout: "", stderr: "Docker is not running" };
-    write(args[args.indexOf("--report") + 1], { cases: [{ id: "set1-a", with: [1, 1, 0.5], without: [0, 0.5, 0] }] });
-    return { status: 0, stdout: "", stderr: "" };
-  };
-  const git = (...args) => {
-    if (args[0] === "tag") return { status: 0, stdout: previousTag ? `${previousTag}\nv0.5.0\n` : "" };
-    if (args[0] === "diff") return { status: changed ? 1 : 0, stdout: "" };
-    if (args[0] === "rev-parse" && args[1] === "HEAD") return { status: 0, stdout: "head1234\n" };
-    if (args[0] === "rev-parse") return { status: 0, stdout: "prev5678\n" };
-    throw new Error(`unexpected git ${args.join(" ")}`);
-  };
-  const cacheDir = join(base, "cache");
-  const run = () => testSkills({ root, env, evaluator, driver, git, cacheDir, outDir: join(base, "out"), log: () => {} });
-  return { run, calls, driverRuns, cacheDir };
+  const run = () => testSkills({ root, env, evaluator, outDir: join(base, "out"), log: () => {} });
+  return { run, calls };
 }
 
 function write(path, data) {
@@ -121,41 +106,9 @@ test("runs tier 2 with the key of NVIDIA Build alone, and stops the release wher
   }
 });
 
-test("runs no live run where neither the skills nor the guidelines have changed since the last release, and says so", async (t) => {
-  const { run, driverRuns } = setup(t, { changed: false });
+test("runs tiers 1 and 2 only, and its summary says that both passed", async (t) => {
+  const { run, calls } = setup(t);
   const { summary } = await run();
-  assert.equal(driverRuns.length, 0);
-  assert.match(summary, /Tier 3 was not run.*v0\.6\.0/s);
-});
-
-test("runs the live run where the skills or the guidelines have changed, the agent on the subscription and the judge on the API", async (t) => {
-  const { run, driverRuns } = setup(t);
-  const { summary } = await run();
-  assert.equal(driverRuns.length, 1);
-  const { env } = driverRuns[0];
-  assert.equal(env.CLAUDE_CODE_OAUTH_TOKEN, "oauth-test");
-  assert.equal(env.CLAUDE_FORCE_OAUTH, "1");
-  assert.equal(env.ANTHROPIC_API_KEY, "sk-ant-test");
-  assert.equal(env.NVIDIA_API_KEY, undefined);
-  assert.match(summary, /set1-a: 0\.83 with the plugin, 0\.17 without it/);
-});
-
-test("reuses the report of a live run made on the same commit, such as the rehearsal's", async (t) => {
-  const { run, driverRuns, cacheDir } = setup(t);
-  await run();
-  assert.ok(readFileSync(join(cacheDir, "head1234", "report.json"), "utf8"));
-  await run();
-  assert.equal(driverRuns.length, 1);
-});
-
-test("compares the live run with the one made for the last release, where that report is kept", async (t) => {
-  const { run, cacheDir } = setup(t);
-  write(join(cacheDir, "prev5678", "report.json"), { cases: [{ id: "set1-a", with: [0.5, 0.5, 0.5], without: [0, 0, 0] }] });
-  const { summary } = await run();
-  assert.match(summary, /set1-a: 0\.83 with the plugin, 0\.17 without it; 0\.50 and 0\.00 at v0\.6\.0/);
-});
-
-test("stops the release where the live run fails to produce its report", async (t) => {
-  const { run } = setup(t, { driverFails: true });
-  await assert.rejects(run(), /live run.*Docker is not running/s);
+  assert.deepEqual([...new Set(calls.map((c) => c.args[0]))].sort(), ["--version", "harness-check", "similarity-check", "tier1", "tier2"]);
+  assert.equal(summary, "Skill tests (SkillEvaluator 1.0.1): tiers 1 and 2 passed for the 4 skills of the two plugins.");
 });

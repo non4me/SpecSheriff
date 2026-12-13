@@ -3,7 +3,8 @@
 // writes the changelog entry, and commits these changes on main. A commit on the `release` branch then adds the built
 // tools to the plugin for Claude Code. That commit also adds the built skills, hooks and tools to the plugin for Codex
 // CLI. That commit is tagged with the project's version, and the plugin tests run on the tag. Only if they pass are the
-// commit, the tag and main pushed, in one atomic push.
+// commit, the tag and main pushed, in one atomic push. After the push, this script starts tier 3 of the skill tests, the
+// live run, in the background.
 import { execFileSync, execSync, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -80,9 +81,9 @@ if (checked.status !== 0) throw new Error(`sheriff binding refuses:\n${checked.s
 const unimplemented = checked.stdout.split("\n").filter((l) => l.includes("reported: not implemented"));
 if (unimplemented.length) throw new Error(`a release carries out every rule it states, and these are not implemented:\n${unimplemented.join("\n")}`);
 
-// The skills of both plugins are tested before the versions are written, so that a failure does not use up a version
-// number. The scores of tier 3, the live run that internal/release.md describes under "Testing the skills", go into the
-// message of the release commit that this script makes on the `release` branch.
+// Tiers 1 and 2 test the skills of both plugins before the versions are written, so that a failure does not use up a
+// version number. The line that says they passed goes into the message of the release commit that this script makes on
+// the `release` branch.
 const { testSkillsHere } = await import("../internal/skill-evals/test-skills.mjs");
 const { summary: skillTests } = await testSkillsHere(process.cwd());
 
@@ -101,3 +102,8 @@ publish({
   build: () => npm("run build -w specsheriff-tools"),
   pluginTests: (tag) => spawnSync(process.execPath, ["internal/plugin-tests/run.mjs"], { stdio: "inherit", env: { ...process.env, PLUGIN_TESTS_RELEASE: tag } }).status,
 });
+
+// Tier 3, the live run of the skills' test cases, takes hours, so this script starts it in the background once the push
+// has succeeded.
+const { startLiveRun } = await import("../internal/skill-evals/live-run.mjs");
+console.log(startLiveRun({ root: process.cwd() }));
