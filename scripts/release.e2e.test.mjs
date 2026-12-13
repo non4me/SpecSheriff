@@ -403,7 +403,7 @@ test("a failure of the plugin tests pushes nothing and names the commands that u
     const r = run(dir, "--dry-run");
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /v0\.9\.1 is tagged here but not on origin/);
-    // The commands that the error names undo the release, after which the release can be made again.
+    // The commands that the error message names undo the release, after which the release can be made again.
     const commands = [...error.message.matchAll(/`git ([^`]+)`/g)].map((m) => m[1]);
     assert.deepEqual(commands, ["tag -d v0.9.1", "reset --hard HEAD^", "branch -f release origin/release"]);
     for (const command of commands) git(dir, ...command.split(" "));
