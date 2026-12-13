@@ -34,7 +34,7 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
 `.claude/settings.json` holds what `sheriff init` writes, as in any project: the declaration of the
 marketplace that Claude Code reads from the branch `release`. So the agent's hooks and the git hooks
 check this repository with the tools of the latest release. A change to `skills/tools/src/` is checked
-by `npm test` and by the check before a release. The change reaches those hooks with the release that
+by `npm test` and by the plugin tests that each release runs. The change reaches those hooks with the release that
 contains it. For a check made by hand, `npx sheriff` runs the latest build of the working tree.
 
 On every machine, Claude Code reads the marketplace `specsheriff-marketplace` from the branch
@@ -152,8 +152,8 @@ Versioning 2.0.0 requires.
 2. It builds the tools and runs `sheriff binding`. It stops if `sheriff binding` reports an error or reports an
    approved rule that is not implemented (s-6fw72j65jkqrfpf). Every rule of the guidelines that a release ships must
    be implemented.
-3. It tests the skills of both plugins, as the section "Testing the skills" describes. It stops if a test that can stop
-   a release fails or does not complete.
+3. It runs tiers 1 and 2 of the skill tests on both plugins, as the section "Testing the skills" describes. It stops if
+   a check of either tier fails or does not complete.
 4. It writes each version into the files that the table above lists. It writes the tag's name, `v<project version>`,
    into the guide's recipe for CI, in `skills/claude-code/README.md`. When the recipe runs in a project's CI, it clones
    the tools from the same release as the plugin that the project uses. `npm run release` writes the changelog entry
@@ -165,9 +165,14 @@ Versioning 2.0.0 requires.
 6. It makes the release commit. Its tree is the tree of the commit made in step 4, with `skills/claude-code/tools/`,
    `skills/codex/skills/`, `skills/codex/hooks/` and `skills/codex/tools/` added. Its parents are that commit and the
    last commit on `release`, if there is one. Its message names the versions of the guidelines, the tools and the
-   plugins, and contains the results of the skills' tests.
-7. It tags the release commit `v<project version>` and moves `release` to it. It pushes `main`, `release` and the tag
-   in one atomic push, and the pre-push hook runs the tests first.
+   plugins, and says that tiers 1 and 2 of the skill tests passed.
+7. It tags the release commit `v<project version>` and moves `release` to it.
+8. It runs the plugin tests on the tagged release, as the section "Testing the plugins" describes. If they fail, it
+   pushes nothing and stops, and its error message names the commands that undo the release.
+9. It pushes `main`, `release` and the tag in one atomic push. The pre-push hook first runs the checks that SpecSheriff
+   runs before a push.
+10. It starts tier 3 of the skill tests in the background, as the section "Testing the skills" describes. It prints
+    where the run's report and its log will be.
 
 The `release` branch holds only releases, so a project's marketplace never reads the work in progress on `main`. Claude
 Code offers the new release once the version in `plugin.json` has changed. When the marketplace's `autoUpdate` is on,
@@ -216,19 +221,23 @@ How to recover from a release that stopped partway depends on the point at which
   changed. `git restore .` undoes the changes. If git does not track `CHANGELOG.md` yet, delete that file as well.
 - **After the commit `Release: <version>` and before the tag.** `npm run release` refuses to start until
   `git reset --hard HEAD^` has removed that commit.
-- **After the tag, when the push failed.** `npm run release` refuses to start until the tag is on `origin`.
-  `git push --atomic origin main release v<version>` finishes the push. To abandon the release instead, run
-  `git tag -d v<version>`, `git reset --hard HEAD^` and `git branch -f release origin/release`.
+- **After the tag, when the plugin tests failed.** Nothing has been pushed, and `npm run release` refuses to start while
+  the tag exists here but not on `origin`. To undo the release, run the three commands that the error message names:
+  `git tag -d v<version>`, `git reset --hard HEAD^` and `git branch -f release origin/release`. Then fix the defect on
+  `main` and make the release again. No version number is used up, since the tag was never pushed.
+- **After the tag, when the push failed.** `npm run release` refuses to start while the tag exists here but not on
+  `origin`. If the plugin tests passed, `git push --atomic origin main release v<version>` completes the push. To undo
+  the release instead, run `git tag -d v<version>`, `git reset --hard HEAD^` and `git branch -f release origin/release`.
 
 If a changelog entry turns out to be wrong after the release is published, correct it with an ordinary commit to
 `CHANGELOG.md`.
 
 ## Testing the skills
 
-The release script tests every skill of both plugins with NVIDIA's SkillEvaluator, exactly version
-1.0.1, installed as a `uv` tool: `uv tool install --python 3.13 "skillevaluator[all]==1.0.1"`. This
-step is implemented in `internal/skill-evals/test-skills.mjs`, and the step's tests run with `npm test`.
-The step runs three tiers:
+Every skill of both plugins is tested with NVIDIA's SkillEvaluator, pinned to version 1.0.1 and installed as a `uv` tool:
+`uv tool install --python 3.13 "skillevaluator[all]==1.0.1"`. The skills are tested in three tiers. Every release runs
+tiers 1 and 2, which `internal/skill-evals/test-skills.mjs` implements. Tier 3 runs separately from the release, and
+`internal/skill-evals/live-run.mjs` implements it. The tests of both scripts run with `npm test`.
 
 1. Tier 1 runs on each skill without a model: SkillEvaluator's static checks (`tier1 --no-llm`), and
    the check that Claude Code and Codex CLI each load the skill (`harness-check`). The scan for
@@ -239,14 +248,17 @@ The step runs three tiers:
    model of SkillEvaluator 1.0.1.
 3. Tier 3 is the live run. Claude Code in Docker works through each test case of
    `internal/skill-evals/cases.json` in three runs with the plugin for Claude Code, and in three runs
-   without the plugin. An LLM judge scores each run. Tier 3 runs only if
-   `skills/claude-code/skills/` or `specs/_guidelines/` has changed since the last release's tag.
+   without the plugin. An LLM judge scores each run.
 
 A failure in tier 1 or tier 2 stops the release, and so does a check of either tier that does not
-complete. Only a check whose result is the same on every run is allowed to stop a release, so the scores of
-tier 3 do not stop it. They go into the release commit's message, each next to the same test
-case's score at the previous release. The owner reads them before agreeing to publish the release. A live run that produces no
-report stops the release.
+complete. Only a check whose result is the same on every run is allowed to stop a release. The scores of tier 3 differ
+from run to run, and a live run takes hours, so tier 3 runs separately from the release. A release can therefore be
+published before the scores of its skills are known.
+
+`npm run skill-evals` runs tier 3. It builds the tools and carries out the live run on the skills, the guidelines and
+the test cases as they are at HEAD. It then prints each test case's mean score with and without the plugin, next to the
+scores in the previous report. After the release has been pushed, `npm run release` starts tier 3 in the background in
+the same way. The agent reports the scores to the owner once the run has finished.
 
 The test cases of tier 3 run in a small neutral project, which `internal/skill-evals/setup-project.mjs`
 sets up with the tools of the release under test. Each test case is adapted from an incident in this
@@ -256,12 +268,16 @@ line cannot load a plugin as Claude Code does, with the plugin's skills and hook
 reason, `tier3.py` calls the function in SkillEvaluator's code that loads a plugin in that way
 (`evaluate_prepared_plugin` with `load="native"`).
 
-A live run takes hours, so its report is kept in `~/.specsheriff/skill-evals/<commit>/report.json`.
-The release reuses the report that its rehearsal, described in "Checking a release before it is
-published", made for the same commit of `main`.
+A live run's report is kept in `~/.specsheriff/skill-evals/<key>/report.json`. The key is the first 16 hexadecimal
+digits of the SHA-256 hash of the three object IDs that `git rev-parse HEAD:<path>` gives for `skills/claude-code/skills`,
+`specs/_guidelines` and `internal/skill-evals/cases.json`. If a report with the same key exists, `npm run skill-evals` prints
+that report's scores without running the test cases again, and the release does not start a run. The live run refuses to
+start while any file under those three paths differs from its version at HEAD, so that a report always matches its key.
+A run that the release starts writes its log beside the report, in `live-run.log`. The previous report, against which
+the scores are compared, is the report for other versions that was written most recently.
 
-The keys come from Windows user environment variables, and each tier is handed only the keys it
-needs:
+The API keys and the OAuth token come from Windows user environment variables, and each tier is handed only
+those that it needs:
 
 | Variable | What it holds | Who uses it |
 |---|---|---|
@@ -269,81 +285,64 @@ needs:
 | `SKILLEVAL_CLAUDE_OAUTH_TOKEN` | an OAuth token for the owner's Claude subscription | the tier 3 agent |
 | `SKILLEVAL_ANTHROPIC_API_KEY` | an Anthropic API key | the tier 3 judge |
 
-## Checking a release before it is published
+## Testing the plugins
 
-A release is rehearsed before it is published, so that what reaches GitHub is what was tried and a
-fault costs no version number:
+The plugin tests check both plugins as a user installs and uses them. `npm run release` runs them on the tagged release
+before it pushes anything, so that only a release that has passed them reaches GitHub. A release that fails them uses
+up no version number. `npm run plugin-tests` runs them at any time on HEAD, with the plugins' files built in the working
+tree. With `PLUGIN_TESTS_RELEASE=<tag>`, they test the release that the tag names.
 
-1. A bare clone of this repository stands in for GitHub. It holds the tags of the earlier releases, and a release stops
-   if the newest of them is not on `origin`. In a clone of this repository with `main` checked out and with that bare
-   repository as its `origin`, `npm run release` is run with no change to the script and with the options that the real
-   release will use.
-2. A clean machine — here, WSL, with Node, Claude Code and uv installed in the user's home directory — serves
-   the stand-in over smart HTTP, using `git http-backend` behind a CGI server. Claude Code does not
-   accept a `file://` marketplace, and it makes shallow clones, which git's dumb HTTP protocol cannot
-   serve. In an empty project there, the marketplace is added with
-   `claude plugin marketplace add "<url>#release" --scope local`, since a marketplace that a settings file
-   declares takes effect only after the user accepts the trust dialog of an interactive session. Claude Code then clones
-   the plugin into its cache as it would clone it from GitHub, whereas in this repository Claude Code
-   loads the plugin from the working tree. `"autoUpdate": true` is added next to the declaration that
-   the `marketplace add` command wrote into the project's `.claude/settings.local.json`. The declaration in
-   `.claude/settings.json`, which `spec-init` writes in step 3, also contains that setting. In Claude
-   Code 2.1.332, a local declaration without that setting replaces the project's declaration entirely,
-   and the second release made in step 3 would then never reach the project.
-3. In that empty project, the plugin is installed and `spec-init` sets the project up in an interactive session. The
-   agent and a person each make a commit, and a commit that fails a check of the git hooks is refused. The agent carries
-   a rule from the owner's words through its test and its code to a commit. The guide's recipe for CI accepts a branch
-   whose commits all passed the git hooks, and refuses a branch that contains a commit made with the hooks bypassed. The
-   plugin for pytest is installed with pip from the `release` branch, together with the latest version of pytest. A
-   second release is then made from a separate clone of the stand-in, after a commit in that clone that changes a file
-   that belongs to the plugins, since a release stops when nothing has changed. That release must reach the project on
-   the clean machine with no action by anyone, no later than ten minutes after the first message of an interactive session. The
-   git hooks must run the tools of that release from the start of the next session. The plugin for Codex CLI is
-   installed there from the stand-in with the commands in the guide for Codex CLI, with the stand-in's URL in place of
-   GitHub's. A project is set up by that plugin's `spec-init` in an interactive Codex session, with the project and its
-   hooks trusted. There, an edit that the guard refuses is blocked and the reason for the refusal is shown, a commit
-   containing code without a SpecTag is refused, and the commit reviewer runs through Codex. Once `codex plugin remove`
-   has run, and no tools of the plugin for Claude Code are on the machine either, a commit goes through with a notice
-   that no SpecSheriff check ran, while the hooks stay enabled. For each of the two agents, the user is asked for the
-   reviewer's settings once. Claude Code shows the plugin's options, through which the user gives those settings, when
-   the plugin is installed with `/plugin install` in a session. `claude plugin install`, run in a terminal, does not
-   show the options and says that they are not yet set. The hook that runs at the start of a Claude Code session writes
-   into the user's global git configuration the values that the user set as the plugin's options. In the first Codex
-   session in the project, the agent asks the user for those settings. A review that runs with an unconfirmed setting
-   says that the setting is unconfirmed.
-4. A project is also set up on Windows, by the `sheriff init` of the release in the stand-in, as
-   `spec-init` runs it, and its setup committed there; cloned on the clean machine, with the plugin
-   installed, a session started and a commit of code without a SpecTag made, the commit must be refused —
-   git on Windows records no executable bit of its own, so only this shows that the hooks reach a
-   clone able to run.
-5. A copy of the worked example, cloned into a folder of its own, is upgraded to the release being
-   rehearsed. The settings that the copy's specification needs are chosen with `sheriff settings`, then
-   the release's `sheriff reindex` is run, and the changes are committed through the release's git hooks.
-   The copy's tests are then run with the command that `testCommand` names in its `sheriff.config.json`.
-   Code that the release's tools generate can fail when it is run, and only the tests show such a failure.
-   The worked example was written for the previous release and uses every extension. This step therefore
-   shows whether a project can upgrade to the new release. Every node must keep its approval, except a node
-   that the guides say becomes a draft when a project upgrades. A refusal of the commit, or a test that
-   fails, has one of two causes:
-   - a fault in the release, which is fixed on `main`;
-   - a change that the new release's rules require of the worked example, which is made in the worked
-     example once the release is published.
-6. An agent that took no part in making the release compares both guides, `skills/claude-code/README.md`
-   and `skills/codex/README.md`, with the release's tools and the SpecSheriff guidelines. It reports each
-   statement of a guide that contradicts the tools or the guidelines. Each statement it reports is
-   checked against the tools' code, and the guide is corrected on `main` where the statement is false.
-   The steps above run what the guides tell a user to run, but they do not check what the guides merely
-   state.
-7. Once every step has passed, the commits made in the rehearsal are fetched into this repository and
-   pushed to GitHub as they are. `main` is pushed so that it points to the first parent of the release commit, and
-   `release` and the tag `v<project version>` so that they point to the release commit. The marketplace declared in
-   the project on the clean machine is then switched from the stand-in to GitHub by the commands in the guide for
-   Claude Code. The plugin for Claude Code is installed in that project again, and one commit is made there.
-8. When a step reveals a fault, the fault is fixed on `main`, and the stand-in for GitHub and the clones made from it
-   are deleted. The rehearsal is then run again, repeating only the steps that the fix can affect. `npm run release`
-   computes the versions again, taking the fix into account. No version number is used up, since the tags made in
-   the rehearsal are deleted with the stand-in and its clones.
+The tests are kept in `internal/plugin-tests/`. Each test drives a real Claude Code or Codex CLI, of the version
+that is installed on this machine, and sets up the following for it:
 
-Every command run on the clean machine starts in a folder of its own, such as `cd ~`: a `wsl`
-command starts in the Windows folder it is run from, and `claude plugin` commands run from this
-repository rewrite its `.claude/settings.json` and `.claude/settings.local.json`.
+- A profile of its own: its own configuration folder for the agent, its own home folder and its own global git
+  configuration. No test reads or changes the configuration of the user who runs the tests.
+- A stand-in for GitHub. The profile's git configuration redirects every github.com URL to it, so the guides' commands
+  run unchanged and install the plugins from the release under test.
+- A stand-in for the model. It answers each request as Anthropic's API or OpenAI's API would, following the test's
+  script, and it also gives the commit reviewer's verdict. No test reaches the network.
+
+The tests cover these cases:
+
+- the plugin for Claude Code installed with the commands in its guide, and the start of a session, which turns the
+  project's git hooks on and writes the reviewer's settings into the git configuration;
+- the guard, and the checks that the agent's hook runs after an edit;
+- commits: the git hooks, the commit reviewer and the recipe for CI in the guide for Claude Code;
+- approvals given by the owner, and approvals that the reviewer gives at the agent's request;
+- the update from the previous release to the release under test, made with the commands in the guide for Claude Code;
+- a copy of the worked example upgraded to the release under test: every node keeps its approval, a commit passes the
+  git hooks, and the worked example's tests pass;
+- time limits for the start of a session, the checks after an edit, `sheriff view` and a commit, on a project of 2,700
+  nodes and 900 commits;
+- the plugin for Claude Code removed with the commands in its guide;
+- the plugin for Codex CLI, from its installation to its removal;
+- a project set up on Windows and cloned on Linux, where the git hooks refuse a commit of code without a SpecTag.
+
+`internal/plugin-tests/run.mjs` runs the tests on this machine and in a Linux container at the same time. It builds the
+container's image from `internal/plugin-tests/Dockerfile`, with the versions of Claude Code and Codex CLI installed on
+this machine. The container has no network, and it mounts this repository and the clone of the worked example
+read-only. The tests need Docker, Claude Code and Codex CLI on this machine. They also need a clone of the worked
+example, in `../specsheriff-saloon` or in the folder that `PLUGIN_TESTS_SALOON` names.
+
+`internal/plugin-tests/saloon.json` names the commit of the worked example from which the upgrade test starts, and that
+commit uses the previous release. Once the worked example has been upgraded to a new release, `saloon.json` is changed
+to name the worked example's new commit.
+
+The plugin tests do not cover the following:
+
+- how the screens of an interactive session look to a person, for example the plugin's options that `/plugin install`
+  shows;
+- the update that Claude Code installs in the background during an interactive session. Neither `claude -p` nor a short
+  interactive session starts that update, so the update test immediately runs the commands in the guide for Claude Code
+  that install a new release;
+- what an agent does when it interprets a skill on its own, such as asking the user for the reviewer's settings in the
+  first Codex session, since the stand-in for the model follows a script;
+- the plugin for pytest installed with pip from the `release` branch;
+- the plugins on macOS;
+- the quality of the skills, which the skill tests measure.
+
+The plugin tests run what the guides tell a user to run, but they do not check what the guides merely state. So, before
+each release, an agent that took no part in making the release compares both guides, `skills/claude-code/README.md`
+and `skills/codex/README.md`, with the tools and the SpecSheriff guidelines on `main`. It reports each statement of a
+guide that contradicts the tools or the guidelines. The agent that makes the release checks each statement that the
+other agent reports against the tools' code, and corrects the guide on `main` where the statement is false.
