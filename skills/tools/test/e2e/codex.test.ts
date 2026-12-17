@@ -337,7 +337,38 @@ test("@spec s-n76wt2bkqdmh78x before a shell command that approves a node, the h
   assert.match(hookSpecificOutput.permissionDecisionReason, /the user to run it themselves/);
 });
 
-test("@spec s-bv6sfnm7q65pwk2 in Codex CLI, the hook that runs before a shell command denies a command that approves a node, with a reason that asks the user to run the command themselves, and gives no permission decision for any other command", () => {
+test("@spec s-n76wt2bkqdmh78x the hook refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, with a reason that tells the agent to ask the user to run the command themselves", () => {
+  const root = setUpForCodex();
+  const run = codexHook("PreToolUse", codexHome(), root, shellCommand("git push --no-verify"));
+  assert.equal(run.status, 0, run.stderr);
+  const { hookSpecificOutput } = JSON.parse(run.stdout);
+  assert.equal(hookSpecificOutput.hookEventName, "PreToolUse");
+  assert.equal(hookSpecificOutput.permissionDecision, "deny");
+  assert.match(hookSpecificOutput.permissionDecisionReason, /the user to run it themselves/);
+});
+
+test("@spec s-jgn5784wyv78tg7 in Codex CLI, the hook that runs before a shell command denies a command whose text contains a call to git with arguments that tell it to bypass the git hooks, with a reason that names the command and tells the agent to ask the user to run it themselves", () => {
+  const root = setUpForCodex();
+  const codex = codexHome();
+  for (const command of ["git commit -n -m x", "git -c core.hooksPath=/dev/null commit -m x", "git config --unset core.hooksPath"]) {
+    const run = codexHook("PreToolUse", codex, root, shellCommand(command));
+    assert.equal(run.status, 0, run.stderr);
+    const { hookSpecificOutput } = JSON.parse(run.stdout);
+    assert.equal(hookSpecificOutput.permissionDecision, "deny", command);
+    assert.ok(hookSpecificOutput.permissionDecisionReason.endsWith(`Ask the user to run it themselves: ${command}`), command);
+  }
+});
+
+test("@spec s-wmzzwuqkjwdjx7m in Codex CLI, the hook that runs before a shell command parses the command with the grammar of PowerShell on Windows, and with the grammar of Bash elsewhere", () => {
+  const root = setUpForCodex();
+  const codex = codexHome();
+  const denied = (command: string) => codexHook("PreToolUse", codex, root, shellCommand(command)).stdout.includes('"deny"');
+  // A backtick escapes the next character in PowerShell, and a backslash escapes it only in Bash.
+  assert.equal(denied("git commit --no-`verify"), process.platform === "win32");
+  assert.equal(denied("git commit --no-\\verify"), process.platform !== "win32");
+});
+
+test("@spec s-bv6sfnm7q65pwk2 in Codex CLI, the hook that runs before a shell command denies a command that approves a node, with a reason that asks the user to run the command themselves, and gives no permission decision for a command that neither approves a node nor contains a call to git with arguments that tell it to bypass the git hooks", () => {
   const root = setUpForCodex();
   const codex = codexHome();
   const denied = JSON.parse(codexHook("PreToolUse", codex, root, shellCommand("npx sheriff approve s-1")).stdout).hookSpecificOutput;

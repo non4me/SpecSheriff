@@ -68,17 +68,24 @@ test("@spec s-477gtdrkw34dzxw before a shell command that approves a node, the a
   assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "ask");
 });
 
-test("@spec s-477gtdrkw34dzxw the agent's hook that runs before a shell command gives no permission decision on a shell command whose text contains no call to sheriff approve", () => {
+test("@spec s-477gtdrkw34dzxw the agent's hook refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, before the command runs", () => {
+  const root = gitRepo(true);
+  const run = pluginHook("before-command.sh", plugins(), root, shellCommand("git commit --no-verify -m x"));
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "deny");
+});
+
+test("@spec s-477gtdrkw34dzxw the agent's hook that runs before a shell command gives no permission decision on a shell command whose text contains neither a call to sheriff approve nor a call to git with arguments that tell it to bypass the git hooks", () => {
   const root = gitRepo(true);
   const p = plugins();
-  for (const command of ["npx sheriff request-approval s-1 --replacement", "node approve-all.mjs s-1"]) {
+  for (const command of ["npx sheriff request-approval s-1 --replacement", "node approve-all.mjs s-1", 'git commit -m "Refuse --no-verify"']) {
     const run = pluginHook("before-command.sh", p, root, shellCommand(command));
     assert.equal(run.status, 0, run.stderr);
     assert.equal(run.stdout + run.stderr, "", command);
   }
 });
 
-test("@spec s-bv6sfnm7q65pwk2 in Claude Code, in a session whose input names no permission mode, the hook that runs before a shell command asks the user to confirm a command that approves a node, and gives no permission decision for any other command", () => {
+test("@spec s-bv6sfnm7q65pwk2 in Claude Code, in a session whose input names no permission mode, the hook that runs before a shell command asks the user to confirm a command that approves a node, and gives no permission decision for a command that neither approves a node nor contains a call to git with arguments that tell it to bypass the git hooks", () => {
   const root = gitRepo(true);
   const p = plugins();
   for (const tool of ["Bash", "PowerShell"]) {
@@ -112,6 +119,51 @@ test("@spec s-bv6sfnm7q65pwk2 in Claude Code, in the permission mode bypassPermi
     assert.equal(/sheriff request-approval/.test(denied.permissionDecisionReason), !on, denied.permissionDecisionReason);
     assert.equal(decide("default").permissionDecision, "ask");
   }
+});
+
+test("@spec s-bv6sfnm7q65pwk2 in Claude Code, whatever the session's permission mode, the hook that runs before a shell command denies a command that approves a node and also contains a call to git with arguments that tell it to bypass the git hooks, with the reason prescribed for a command that bypasses the git hooks", () => {
+  const root = gitRepo(true);
+  const p = plugins();
+  const command = "npx sheriff approve s-1 && git commit --no-verify -m x";
+  for (const mode of ["default", "bypassPermissions"]) {
+    const run = pluginHook("before-command.sh", p, root, JSON.stringify({ tool_name: "Bash", tool_input: { command }, permission_mode: mode }));
+    assert.equal(run.status, 0, run.stderr);
+    const { hookSpecificOutput } = JSON.parse(run.stdout);
+    assert.equal(hookSpecificOutput.permissionDecision, "deny", mode);
+    assert.match(hookSpecificOutput.permissionDecisionReason, /bypass the git hooks/, mode);
+    assert.ok(hookSpecificOutput.permissionDecisionReason.endsWith(`run it themselves: ${command}`), mode);
+  }
+});
+
+test("@spec s-jgn5784wyv78tg7 in Claude Code, whatever the session's permission mode, the hook that runs before a shell command denies a command whose text contains a call to git with arguments that tell it to bypass the git hooks, with a reason that names the command and tells the agent to ask the user to run it themselves", () => {
+  const root = gitRepo(true);
+  const p = plugins();
+  const command = 'npm test && git commit -anm "Fix the parser"';
+  for (const tool of ["Bash", "PowerShell"]) {
+    for (const mode of ["default", "acceptEdits", "plan", "bypassPermissions", ""]) {
+      const run = pluginHook("before-command.sh", p, root, JSON.stringify({ tool_name: tool, tool_input: { command }, ...(mode ? { permission_mode: mode } : {}) }));
+      assert.equal(run.status, 0, run.stderr);
+      const { hookSpecificOutput } = JSON.parse(run.stdout);
+      assert.equal(hookSpecificOutput.hookEventName, "PreToolUse");
+      assert.equal(hookSpecificOutput.permissionDecision, "deny", `${tool} ${mode}`);
+      assert.match(hookSpecificOutput.permissionDecisionReason, /Ask the user to run it themselves: npm test && git commit -anm "Fix the parser"$/, `${tool} ${mode}`);
+    }
+  }
+});
+
+test("@spec s-wmzzwuqkjwdjx7m in Claude Code, the hook that runs before a shell command parses a command of the PowerShell tool with the grammar of PowerShell, and a command of any other tool with the grammar of Bash", () => {
+  const root = gitRepo(true);
+  const p = plugins();
+  const decision = (tool: string, command: string) => {
+    const run = pluginHook("before-command.sh", p, root, shellCommand(command, tool));
+    assert.equal(run.status, 0, run.stderr);
+    return run.stdout ? JSON.parse(run.stdout).hookSpecificOutput.permissionDecision : undefined;
+  };
+  // A backtick escapes the next character in PowerShell and starts a command substitution in Bash; a backslash escapes it only in Bash.
+  assert.equal(decision("PowerShell", "git commit --no-`verify"), "deny");
+  assert.equal(decision("Bash", "git commit --no-`verify"), undefined);
+  assert.equal(decision("Bash", "git commit --no-\\verify"), "deny");
+  assert.equal(decision("PowerShell", "git commit --no-\\verify"), undefined);
 });
 
 test("@spec s-st6td4mua9uqt9z the hook that runs before an edit refuses the edit, giving the error as the reason, where sheriff guard stops with an error, in Claude Code and in Codex CLI", () => {

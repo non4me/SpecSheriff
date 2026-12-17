@@ -3832,13 +3832,17 @@
           "title": "The hooks",
           "status": "approved",
           "approval": {
-            "fingerprint": "4a79fb91a781fce66c6fb297c0c4ec50fc01be7f7ffea3756e735563ec5833d9",
+            "fingerprint": "ab10239187fa043dda59f14102a30867679db191706b1b13f388aa2236b93f1f",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-11T18:21:41Z"
+            "updatedAt": "2026-12-17T12:32:10Z"
           },
-          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs). It runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) and which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - names each hook that holds what an earlier release of `sheriff init` wrote (§s-4mej6ccn7xu3d3p);\n    - names each extension of the guidelines that the project has chosen and that the installed SpecSheriff plugin does not deliver (§s-eajb9dhnynmz77u);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-p29yawkkkgk7kxb);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools, a hook that runs `sheriff guard` (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - writes what is generated from the nodes;\n    - runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command whose text contains a call to the command that records an owner's own approval of a node, a hook that has the user decide whether that shell command runs (§s-bv6sfnm7q65pwk2).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
+          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit or shell command, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs). It runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) and which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - names each hook that holds what an earlier release of `sheriff init` wrote (§s-4mej6ccn7xu3d3p);\n    - names each extension of the guidelines that the project has chosen and that the installed SpecSheriff plugin does not deliver (§s-eajb9dhnynmz77u);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-p29yawkkkgk7kxb);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools, a hook that runs `sheriff guard` (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - writes what is generated from the nodes;\n    - runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command, a hook that does the following:\n    - has the user decide whether a shell command runs, where its text contains a call to the command that records an owner's own approval of a node (§s-bv6sfnm7q65pwk2);\n    - refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks (§s-jgn5784wyv78tg7).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
           "refs": [
+            {
+              "type": "cites",
+              "to": "s-jgn5784wyv78tg7"
+            },
             {
               "type": "implements",
               "to": "s-epaw9sgyaajzn8g"
@@ -4010,9 +4014,17 @@
             {
               "type": "cites",
               "from": "s-n76wt2bkqdmh78x"
+            },
+            {
+              "type": "cites",
+              "from": "s-wmzzwuqkjwdjx7m"
+            },
+            {
+              "type": "cites",
+              "from": "s-jgn5784wyv78tg7"
             }
           ],
-          "reason": "A check that someone has to remember to run is sometimes skipped. A check that reads the working tree may judge changes that are not in the commit being made. The hooks remove both of these risks in every clone, whoever makes the change (§s-epaw9sgyaajzn8g).",
+          "reason": "The hooks run the checks in every clone without anyone having to remember them, and on exactly the commit being made (§s-epaw9sgyaajzn8g).",
           "examples": [
             "A developer stages a change to rule R and leaves a second change to R unstaged. On the commit, `sheriff validate` reads R as it is staged. The most likely mistake is to run the checks on the working tree, so that they judge the second change, which the commit does not hold."
           ],
@@ -4023,7 +4035,8 @@
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the commit-msg hook refuses a message that leaves out a node the changed code serves",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the pre-commit hook places the files that git ignores outside specs/ in its copies of what is staged, so that a project's generator finds a library installed for the project",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw before a shell command that approves a node, the agent's hook has the user decide whether the command runs",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw the agent's hook that runs before a shell command gives no permission decision on a shell command whose text contains no call to sheriff approve",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw the agent's hook refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, before the command runs",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw the agent's hook that runs before a shell command gives no permission decision on a shell command whose text contains neither a call to sheriff approve nor a call to git with arguments that tell it to bypass the git hooks",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw when a session starts, the agent's hook has the agent tell the user which settings of each runner differ from their defaults, and how to reset them"
             ],
             "todos": [
@@ -10098,19 +10111,23 @@
               "title": "An agent's command that records an owner's own approval",
               "status": "approved",
               "approval": {
-                "fingerprint": "bd40ff0556fb422340116f54f55333be2017dcc9ac493abb16a1e13b74c4584d",
+                "fingerprint": "778751a8e20506e55ab104e17372cd88a221932597bd5376164faea9484084d1",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-11T00:46:29Z"
+                "updatedAt": "2026-12-17T12:32:10Z"
               },
-              "text": "Before an agent runs a shell command that approves a node with `sheriff approve` (§s-upkur92ry6332y5), the agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) has the user decide whether the command runs:\n- in Claude Code, unless the session's permission mode is `bypassPermissions`, the hook answers with the permission decision `ask`, so that Claude Code runs the command only after the user confirms it;\n- in Claude Code in the permission mode `bypassPermissions`, and in Codex CLI, the hook answers with the permission decision `deny` and a reason that asks the user to run the command themselves.\n\nWhile the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is off, the reason that the hook returns with `deny` in Claude Code also names `sheriff request-approval` (§s-tq39ewyqr8u2wnt). With that command, the agent can ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve, on an owner's behalf, the nodes that the denied command names.\n\nThe hook reads the session's permission mode from the field `permission_mode` of the input that Claude Code gives it.\n\nA command is considered to approve a node where one of its parts contains `sheriff`, `sheriff.cmd`, `sheriff.ps1`, `specsheriff-tools` or `cli.js`, followed, after any quotation marks and whitespace, by the word `approve`, unless the word after `approve` is `--withdraw`. The parts of a command are the pieces of its text separated by `;`, `&`, `|` or a line break.\n\nFor any other command, the hook gives no permission decision.",
-              "reason": "A skill can only tell the agent which approvals the agent may record, whereas the user's decision stops the agent from recording an approval by mistake (§s-ctkr3q6j9fpf4sw). In every harness and every permission mode, the hook makes a `sheriff approve` command run by the agent depend on that decision. The hook also saves the user from typing the command whenever the independent reviewer can give the approval instead.",
+              "text": "Before an agent runs a shell command that approves a node with `sheriff approve` (§s-upkur92ry6332y5), the agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) has the user decide whether the command runs:\n- in Claude Code, unless the session's permission mode is `bypassPermissions`, the hook answers with the permission decision `ask`, so that Claude Code runs the command only after the user confirms it;\n- in Claude Code in the permission mode `bypassPermissions`, and in Codex CLI, the hook answers with the permission decision `deny` and a reason that asks the user to run the command themselves.\n\nWhile the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is off, the reason that the hook returns with `deny` in Claude Code also names `sheriff request-approval` (§s-tq39ewyqr8u2wnt). With that command, the agent can ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve, on an owner's behalf, the nodes that the denied command names.\n\nThe hook reads the session's permission mode from the field `permission_mode` of the input that Claude Code gives it.\n\nA command is considered to approve a node where one of its parts contains `sheriff`, `sheriff.cmd`, `sheriff.ps1`, `specsheriff-tools` or `cli.js`, followed, after any quotation marks, whitespace, backslashes and backticks, by the word `approve`, unless the word after `approve` is `--withdraw`. The parts of a command are the pieces of its text separated by `;`, `&`, `|` or a line break, except a line break right after a backslash or a backtick.\n\nWhere the text of a command that approves a node also contains a call to git with arguments that tell it to bypass the git hooks, the hook answers with the permission decision `deny` and the reason that the node on such a command prescribes (§s-jgn5784wyv78tg7).",
+              "reason": "A skill can only tell the agent which approvals the agent may record, whereas the user's decision stops the agent from recording an approval by mistake (§s-ctkr3q6j9fpf4sw).",
               "examples": [
                 "Asked to write the test and the code for a new rule, an agent runs `sheriff approve` for that rule. In Claude Code, outside the permission mode `bypassPermissions`, the user is asked to confirm the command, refuses it, and the rule stays a draft. The most likely mistake is to have the hook deny the command in every permission mode of Claude Code, which leaves the agent unable to record an approval that the owner gave in the conversation.",
                 "An agent runs `sort -u sids.txt | xargs sheriff approve`. The last part of the command ends with `approve`, since `xargs` adds the sids only when the command runs. The command is considered to approve a node. The most likely mistake is to require a word after `approve`, which lets such a command record approvals without the user's confirmation.",
                 "An agent in a Claude Code session whose permission mode is `bypassPermissions` runs `sheriff approve` for a rule that the owner has agreed to in the conversation. The specification's `strict` flag is off. The hook denies the command, and the reason that it returns names `sheriff request-approval`. The agent then asks the independent reviewer to approve the rule and quotes the owner's agreement in its request. The most likely mistake is to answer `ask` in this mode. Claude Code ignores that answer, so the approval is recorded without the user's confirmation."
               ],
               "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-jgn5784wyv78tg7"
+                },
                 {
                   "type": "cites",
                   "to": "s-477gtdrkw34dzxw"
@@ -10150,12 +10167,14 @@
               ],
               "meta": {
                 "tests": [
-                  "skills/tools/test/e2e/codex.test.ts::@spec s-bv6sfnm7q65pwk2 in Codex CLI, the hook that runs before a shell command denies a command that approves a node, with a reason that asks the user to run the command themselves, and gives no permission decision for any other command",
-                  "skills/tools/test/e2e/plugin.test.ts::@spec s-bv6sfnm7q65pwk2 in Claude Code, in a session whose input names no permission mode, the hook that runs before a shell command asks the user to confirm a command that approves a node, and gives no permission decision for any other command",
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-bv6sfnm7q65pwk2 in Codex CLI, the hook that runs before a shell command denies a command that approves a node, with a reason that asks the user to run the command themselves, and gives no permission decision for a command that neither approves a node nor contains a call to git with arguments that tell it to bypass the git hooks",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-bv6sfnm7q65pwk2 in Claude Code, in a session whose input names no permission mode, the hook that runs before a shell command asks the user to confirm a command that approves a node, and gives no permission decision for a command that neither approves a node nor contains a call to git with arguments that tell it to bypass the git hooks",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-bv6sfnm7q65pwk2 in Claude Code, in the permission mode bypassPermissions, the hook that runs before a shell command denies a command that approves a node and asks the user to run the denied command themselves; its reason names the command sheriff request-approval only while the strict flag is off",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-bv6sfnm7q65pwk2 in Claude Code, whatever the session's permission mode, the hook that runs before a shell command denies a command that approves a node and also contains a call to git with arguments that tell it to bypass the git hooks, with the reason prescribed for a command that bypasses the git hooks",
                   "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 counts a command as approving a node where one of its parts names the SpecSheriff tools, followed by the word approve, unless the word after approve is --withdraw",
                   "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 counts neither a call to sheriff request-approval nor a command that only starts a program, such as node approve-all.mjs, as approving a node",
-                  "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 counts no other command as approving a node"
+                  "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 counts no other command as approving a node",
+                  "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 skips backslashes and backticks between the name of the SpecSheriff tools and the word approve, and does not split the command into parts at a line break right after a backslash or a backtick"
                 ]
               }
             },
@@ -11579,11 +11598,17 @@
           "title": "The agent's hooks for Codex CLI",
           "status": "approved",
           "approval": {
-            "fingerprint": "d3a11c56631b8359d23a85c1d21a8c0e9db3fd2019e9e7d3b322139db8786b80",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "a5f4bc2dcc97fc5fc1cce489ce721c0ac47a3ecbdb2cbbf42da5c59918758070",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-17T12:32:10Z"
           },
-          "text": "The agent's hooks for Codex are in the project's `.codex/hooks.json`, where `sheriff init --agent codex` writes them (§s-7unxytshhc4md54). They are the following:\n- one that runs when a session starts;\n- one that runs before an edit made with `apply_patch`;\n- one that runs after such an edit or a shell command;\n- one that runs before a shell command.\n\nEach hook does only two things: it looks for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4) in Codex's cache (§s-4mej6ccn7xu3d3p), and it calls the plugin's script for that hook (one of `hooks/session-start.sh`, `hooks/guard.sh`, `hooks/after-edit.sh` or `hooks/before-command.sh`), only where it finds the plugin.\n\nEach script runs what the list of the hooks specifies for its hook (§s-477gtdrkw34dzxw) only in a repository whose root holds `sheriff.config.json`.\n\nWhere the file `agent` in the folder of the plugin's SpecSheriff tools (§s-xr5xxa9cxf2mq5u) contains `codex`, the scripts answer Codex with JSON written to their standard output and exit with code 0:\n- before an edit that `sheriff guard` (§s-st6td4mua9uqt9z) refuses: `{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": <the refusal>}}`;\n- before a shell command that approves a node (§s-bv6sfnm7q65pwk2): the JSON of a denial, as before an edit, with a reason that asks the user to run the command themselves;\n- after an edit or a shell command for which the hook has something to hand the agent (§s-hcmpjmwtgfwzncu): `{\"decision\": \"block\", \"reason\": <what it hands the agent>}`.\n\nBefore an edit, `sheriff guard` does the following:\n- it takes from the patch the path of each file that the patch adds, updates, deletes or moves, and the new path of each moved file, each relative to the session's working directory, and reads from disk each of those files that exists;\n- it applies the patch to those files in memory, treating a moved file as deleted at its old path and added at its new one;\n- it judges each of those files as it judges an edit made with the file-editing tools (§s-st6td4mua9uqt9z).\n\n`sheriff guard` refuses the whole patch in either of the following cases:\n- it refuses one of the patch's files;\n- it cannot read or apply the patch.",
+          "text": "The agent's hooks for Codex are in the project's `.codex/hooks.json`, where `sheriff init --agent codex` writes them (§s-7unxytshhc4md54). They are the following:\n- one that runs when a session starts;\n- one that runs before an edit made with `apply_patch`;\n- one that runs after such an edit or a shell command;\n- one that runs before a shell command.\n\nEach hook only looks for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4) in Codex's cache (§s-4mej6ccn7xu3d3p) and, where it finds the plugin, calls the plugin's script for that hook (one of `hooks/session-start.sh`, `hooks/guard.sh`, `hooks/after-edit.sh` or `hooks/before-command.sh`).\n\nEach script runs what the list of the hooks specifies for its hook (§s-477gtdrkw34dzxw) only in a repository whose root holds `sheriff.config.json`.\n\nWhere the file `agent` in the folder of the plugin's SpecSheriff tools (§s-xr5xxa9cxf2mq5u) contains `codex`, the scripts answer Codex with JSON written to their standard output and exit with code 0:\n- before an edit that `sheriff guard` (§s-st6td4mua9uqt9z) refuses: `{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": <the refusal>}}`;\n- before a shell command that approves a node (§s-bv6sfnm7q65pwk2) or whose text contains a call to git with arguments that tell it to bypass the git hooks (§s-jgn5784wyv78tg7): the JSON of a denial, as before an edit, with a reason that asks the user to run the command themselves;\n- after an edit or a shell command for which the hook has something to hand the agent (§s-hcmpjmwtgfwzncu): `{\"decision\": \"block\", \"reason\": <what it hands the agent>}`.\n\nBefore an edit, `sheriff guard` does the following:\n- it takes from the patch the path of each file that the patch adds, updates, deletes or moves, and the new path of each moved file, each relative to the session's working directory, and reads from disk each of those files that exists;\n- it applies the patch to those files in memory, treating a moved file as deleted at its old path and added at its new one;\n- it judges each of those files as it judges an edit made with the file-editing tools (§s-st6td4mua9uqt9z).\n\n`sheriff guard` refuses the whole patch in either of the following cases:\n- it refuses one of the patch's files;\n- it cannot read or apply the patch.",
           "refs": [
+            {
+              "type": "cites",
+              "to": "s-jgn5784wyv78tg7"
+            },
             {
               "type": "implements",
               "to": "s-83ev4wwesbwnhnp"
@@ -11645,7 +11670,7 @@
               "from": "s-2pdy9gw2jrjvfb4"
             }
           ],
-          "reason": "The agent's hooks for Codex hold an agent working in Codex to the same checks, before and after each edit, as an agent in Claude Code. Codex's public plugin directory admits no plugin that contains hooks, so the agent's hooks for Codex are in the project. Codex runs a project's hook only after its user has trusted the hook as it is written. So a hook that only finds the plugin and calls its scripts does not have to be trusted again when a release of the plugin changes what the scripts do.",
+          "reason": "The hooks hold an agent in Codex to the same checks as in Claude Code, within what Codex allows: its public plugin directory admits no plugin with hooks, and Codex runs a project's hook only after the user has trusted the hook as written.",
           "examples": [
             "A patch adds `src/new.ts` and changes the `approval` of a node. `sheriff guard` refuses the patch, and `hooks/guard.sh` writes the denial as JSON with the refusal in `permissionDecisionReason`, so Codex applies no part of the patch. The most likely mistake is to write the refusal to standard output as plain text, which Codex ignores before a tool call, so the patch is applied."
           ],
@@ -11655,6 +11680,7 @@
               "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x before a shell command that approves a node, the hook answers with the JSON of a denial whose reason asks the user to run the command themselves",
               "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x before an edit made with apply_patch, the hook refuses the whole patch where sheriff guard refuses one of its files",
               "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x each of the agent's hooks for Codex holds only the lookup of the plugin in Codex's cache and a call to its script, and does nothing where it finds no plugin",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x the hook refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, with a reason that tells the agent to ask the user to run the command themselves",
               "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x the scripts the agent's hooks for Codex call do nothing in a repository holding no sheriff.config.json",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x applies each part of a patch that updates a file to that file as the preceding parts leave it",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x judges each file a patch adds, updates, deletes or moves as an edit made with the file tools",
@@ -11702,6 +11728,105 @@
           "meta": {
             "tests": [
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ja2ktbsdvk7svbx in each plugin, each node of the specification, including a node in a cell of a TableRule, has no `meta` and otherwise holds every property that it holds in this repository's specs/"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/46",
+          "sid": "s-wmzzwuqkjwdjx7m",
+          "kind": "TextRule",
+          "title": "The simple commands in an agent's shell command",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "47631e427c4e529dc1027c044ba1fe59ed19e3661ac6edda56e14e6564dfacc8",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-17T12:32:10Z"
+          },
+          "text": "The agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) parses the command's text with a tree-sitter grammar. For a command of Claude Code's `PowerShell` tool, or of Codex CLI on Windows, the hook uses the grammar of PowerShell, and for any other command the grammar of Bash. The hook finds in the parse every simple command, called a command in PowerShell, including one inside a list of commands, a pipeline, a subshell or a command substitution. Where the text does not parse in full, the hook reads the simple commands that the parse finds.\n\nThe words of a simple command are its name and its arguments, each with its quotation marks and escape characters resolved as the shell resolves them. A word that holds an expansion, such as `$NAME`, keeps the text of the expansion as it is written. The body of a here-document and the target of a redirection are not words of the command.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-pq2c9y7b69ttjsg"
+            },
+            {
+              "type": "cites",
+              "to": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "from": "s-jgn5784wyv78tg7"
+            }
+          ],
+          "reason": "The hook judges each command that a shell command runs, with its arguments as the shell will pass them. A shell's grammar gives both, whereas a reading of the text by other rules would take a word inside a message in quotation marks for an argument of its own.",
+          "meta": {
+            "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-wmzzwuqkjwdjx7m in Codex CLI, the hook that runs before a shell command parses the command with the grammar of PowerShell on Windows, and with the grammar of Bash elsewhere",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-wmzzwuqkjwdjx7m in Claude Code, the hook that runs before a shell command parses a command of the PowerShell tool with the grammar of PowerShell, and a command of any other tool with the grammar of Bash",
+              "skills/tools/test/unit/shell-commands.test.ts::@spec s-wmzzwuqkjwdjx7m finds every simple command, including one inside a list of commands, a pipeline, a subshell or a command substitution",
+              "skills/tools/test/unit/shell-commands.test.ts::@spec s-wmzzwuqkjwdjx7m keeps the text of an expansion in a word as it is written",
+              "skills/tools/test/unit/shell-commands.test.ts::@spec s-wmzzwuqkjwdjx7m reads the simple commands that the parser finds when the text cannot be parsed completely",
+              "skills/tools/test/unit/shell-commands.test.ts::@spec s-wmzzwuqkjwdjx7m resolves the quotation marks and escape characters of each word as the shell resolves them",
+              "skills/tools/test/unit/shell-commands.test.ts::@spec s-wmzzwuqkjwdjx7m treats neither the body of a here-document nor the target of a redirection as a word of the command"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/47",
+          "sid": "s-jgn5784wyv78tg7",
+          "kind": "TextRule",
+          "title": "An agent's command that bypasses the git hooks",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "12263d26fcf9e862bafa00c4e5798279ada265253d59ea8ad02bfdff8db03d4b",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-17T12:32:10Z"
+          },
+          "text": "Before an agent runs a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks (§s-pq2c9y7b69ttjsg), the agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) answers with the permission decision `deny`. It gives that answer in Claude Code, whatever the session's permission mode, and in Codex CLI. The reason that the hook gives names the command and tells the agent to ask the user to run the command themselves.\n\nThe text of a shell command contains a call to git with arguments that tell it to bypass the git hooks where one of the simple commands that the hook finds in that text (§s-wmzzwuqkjwdjx7m) runs git with any of the following arguments:\n- `--no-verify`, or any abbreviation of it at least as long as `--no-v`;\n- after the subcommand `commit`, a word that begins with one `-` and a letter, such as `-n` or `-an`, and in which `n` comes before every one of `m`, `F`, `C`, `c`, `t`, `u` and `S` that the word holds;\n- the option `-c`, followed by a word that begins with `core.hooksPath` and differs from `core.hooksPath=.githooks`;\n- the option `--config-env`, with a value that begins with `core.hooksPath`, in the next word or after `=`;\n- the subcommand `config` with the key `core.hooksPath`, followed by a word other than `.githooks` or accompanied by `--unset`, `--unset-all` or `unset`;\n- the subcommand `config` with `--remove-section`, `remove-section`, `--rename-section` or `rename-section`, followed by the section `core`.\n\nA simple command runs git where one of its words names git, that is, where the word's last piece after any `/` or `\\` is `git` or `git.exe`, in any letter case. The words after that word are git's arguments. Git's options before its subcommand are the arguments that begin with `-`. Each of `-C`, `-c`, `--git-dir`, `--work-tree`, `--namespace`, `--config-env` and `--attr-source` also takes the next argument as its value. The subcommand is the first argument after those options and their values. The key `core.hooksPath` and the section `core` are matched in any letter case.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-pq2c9y7b69ttjsg"
+            },
+            {
+              "type": "cites",
+              "to": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "to": "s-wmzzwuqkjwdjx7m"
+            },
+            {
+              "type": "cites",
+              "from": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "from": "s-bv6sfnm7q65pwk2"
+            },
+            {
+              "type": "cites",
+              "from": "s-n76wt2bkqdmh78x"
+            }
+          ],
+          "reason": "The hook is given only the text of a shell command, so it carries out the rule on an agent's command that bypasses the git hooks (§s-pq2c9y7b69ttjsg) by recognising, in that text, the forms in which git is told to bypass them.",
+          "examples": [
+            "An agent runs `git commit -anm \"Fix the parser\"`: in the word `-anm`, `n` comes before `m`, so the hook denies the command. An agent runs `git commit -m \"Refuse --no-verify\"`: the argument after `-m` is the whole message, `Refuse --no-verify`, so the hook gives no permission decision. The most likely mistake is to search the text for `--no-verify`, which reverses both answers."
+          ],
+          "meta": {
+            "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-jgn5784wyv78tg7 in Codex CLI, the hook that runs before a shell command denies a command whose text contains a call to git with arguments that tell it to bypass the git hooks, with a reason that names the command and tells the agent to ask the user to run it themselves",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-jgn5784wyv78tg7 in Claude Code, whatever the session's permission mode, the hook that runs before a shell command denies a command whose text contains a call to git with arguments that tell it to bypass the git hooks, with a reason that names the command and tells the agent to ask the user to run it themselves",
+              "skills/tools/test/unit/bypass-command.test.ts::@spec s-jgn5784wyv78tg7 treats --no-verify, and each abbreviation of it that is at least as long as --no-v, as an instruction to git to bypass the git hooks",
+              "skills/tools/test/unit/bypass-command.test.ts::@spec s-jgn5784wyv78tg7 treats a word as git when its last path component, after any / or \\\\, is git or git.exe, regardless of letter case, and treats the words after it as git's arguments",
+              "skills/tools/test/unit/bypass-command.test.ts::@spec s-jgn5784wyv78tg7 treats as a bypass a word after the subcommand commit that begins with a single - followed by a letter and in which n comes before each of the letters m, F, C, c, t, u and S that the word contains",
+              "skills/tools/test/unit/bypass-command.test.ts::@spec s-jgn5784wyv78tg7 treats as a bypass the option --config-env with a value that begins with core.hooksPath, whether the value is in the next word or follows =",
+              "skills/tools/test/unit/bypass-command.test.ts::@spec s-jgn5784wyv78tg7 treats as a bypass the option -c followed by a word that begins with core.hooksPath, regardless of letter case, and differs from core.hooksPath=.githooks",
+              "skills/tools/test/unit/bypass-command.test.ts::@spec s-jgn5784wyv78tg7 treats as a bypass the subcommand config with --remove-section, remove-section, --rename-section or rename-section followed by the section named core, regardless of letter case",
+              "skills/tools/test/unit/bypass-command.test.ts::@spec s-jgn5784wyv78tg7 treats as a bypass the subcommand config with the key core.hooksPath where the key is followed by a word other than .githooks or where the command also contains --unset, --unset-all or unset",
+              "skills/tools/test/unit/bypass-command.test.ts::@spec s-jgn5784wyv78tg7 treats as git's subcommand the first argument after git's options and after the values that the options -C, -c, --git-dir, --work-tree, --namespace, --config-env and --attr-source take",
+              "skills/tools/test/unit/bypass-command.test.ts::@spec s-jgn5784wyv78tg7 treats no other call to git as a bypass, and judges each simple command on its own"
             ]
           }
         }

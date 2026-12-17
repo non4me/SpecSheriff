@@ -22,6 +22,18 @@ test("@spec s-bv6sfnm7q65pwk2 counts a command as approving a node where one of 
   ]) assert.ok(approvesNode(command), command);
 });
 
+test("@spec s-bv6sfnm7q65pwk2 skips backslashes and backticks between the name of the SpecSheriff tools and the word approve, and does not split the command into parts at a line break right after a backslash or a backtick", () => {
+  for (const command of [
+    "npx sheriff \\\n  approve s-1",
+    "npx sheriff `\n  approve s-1",
+    "npx sheriff \\\r\n  approve s-1",
+    "npx sheriff \\approve s-1",
+    "npx sheriff `approve s-1",
+    "npx sheriff approve \\\n  s-1",
+  ]) assert.ok(approvesNode(command), JSON.stringify(command));
+  assert.ok(!approvesNode("npx sheriff approve \\\n  --withdraw s-1"));
+});
+
 test("@spec s-bv6sfnm7q65pwk2 counts no other command as approving a node", () => {
   for (const command of [
     "npx sheriff approve --withdraw s-1",

@@ -8016,12 +8016,17 @@
               "title": "When the checks run",
               "status": "approved",
               "approval": {
-                "fingerprint": "85ca23adfdc0c418fbc2d98019c8f541b2c2a23a57365f8c2a5b1fce36de93f5",
+                "fingerprint": "b3baee649d7270cd062f16736c9c25bd142e8d147009c192be9a91a4496be812",
                 "by": "vladimir.troyanenko@gmail.com",
-                "updatedAt": "2026-12-06T17:37:24Z"
+                "byReviewer": true,
+                "updatedAt": "2026-12-17T12:32:10Z"
               },
-              "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a shell command whose text contains a call to the command that records an owner's own approval of a node: the check that lets the shell command run only after the person that the agent is working with confirms it, and that refuses the shell command where the agent's harness cannot ask for that confirmation (§s-ctkr3q6j9fpf4sw);\n- when an agent requests an approval on an owner's behalf (§s-m76xuqwahcmak4r): the checks that can refuse the request before the reviewer judges it;\n- once an agent's request for an approval on an owner's behalf has passed the checks that can refuse it: the review of the request, in which an independent reviewer makes the judgement that the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names for such a request;\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension;\n- on a commit: every check in those tables except the tests and the review;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
+              "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a shell command whose text contains a call to the command that records an owner's own approval of a node: the check that lets the shell command run only after the person that the agent is working with confirms it, and that refuses the shell command where the agent's harness cannot ask for that confirmation (§s-ctkr3q6j9fpf4sw);\n- before an agent runs a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks: the check that refuses the shell command (§s-pq2c9y7b69ttjsg);\n- when an agent requests an approval on an owner's behalf (§s-m76xuqwahcmak4r): the checks that can refuse the request before the reviewer judges it;\n- once an agent's request for an approval on an owner's behalf has passed the checks that can refuse it: the review of the request, in which an independent reviewer makes the judgement that the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names for such a request;\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension;\n- on a commit: every check in those tables except the tests and the review;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
               "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-pq2c9y7b69ttjsg"
+                },
                 {
                   "type": "cites",
                   "to": "s-2fau85dfyyeq66m"
@@ -8057,6 +8062,10 @@
                 {
                   "type": "cites",
                   "to": "s-yn5tdx2bp4f5rq7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-pq2c9y7b69ttjsg"
                 },
                 {
                   "type": "implements",
@@ -9450,6 +9459,49 @@
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of an owner's decision, refuses every node for which the quoted message is not one that the person that the agent is working with typed, and a node whose last approval was recorded after that person typed the message",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r refuses a node whose owners do not include the person that the agent is working with, and one whose last approval someone has withdrawn",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r refuses every node while the specification's strict flag is on"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/10.21",
+              "sid": "s-pq2c9y7b69ttjsg",
+              "kind": "TextRule",
+              "title": "An agent's command that bypasses the git hooks",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "cb5fd72c002f115939ed869e1c1d7a64e87625a0a4c6eebcccead30ebba50578",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-17T12:32:10Z"
+              },
+              "text": "When an agent is about to run a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, the SpecSheriff tools refuse the shell command. The refusal tells the agent to ask the person that the agent is working with to run the shell command themselves.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-epaw9sgyaajzn8g"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-epaw9sgyaajzn8g"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-wmzzwuqkjwdjx7m"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-jgn5784wyv78tg7"
+                }
+              ],
+              "reason": "The checks that run on a commit and on a push (§s-epaw9sgyaajzn8g) are the last checks on the machine that can refuse the commit or the push. An agent whose commit or push they refuse could repeat it with the git hooks bypassed. A commit that no check has read would then enter the repository's history.",
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-17",
+                    "problem": "Git also creates a commit without running the pre-commit and commit-msg hooks when it cherry-picks, reverts or rebases commits, and when `git commit-tree` and `git update-ref` write one. A setting given in an environment variable, a script that runs git, a command passed as a string to another shell or to `eval`, and a git alias can bypass the git hooks too. Of these ways, three can be seen in the text of a shell command: an environment variable that the shell command itself sets, a command that it hands to another shell or to `eval`, and an alias that it defines. What a script does can be seen only in the script. The SpecSheriff tools cannot always tell from the text of a shell command which repository the command runs in. By the time of this decision, no agent had bypassed the git hooks after they had refused its commit. Every bypass that an agent ran was run in a throwaway repository.",
+                    "ruling": "The owner ruled that this rule covers only three forms: `--no-verify` in any spelling, quoted or abbreviated; the option `-n` of `git commit`; and a change to `core.hooksPath`. A bypass through cherry-picks, rebases, `commit-tree`, environment variables or scripts remains possible. A command passed as a string to another shell or to `eval`, and a git alias that a shell command defines, are considered scripts.",
+                    "type": "textual"
+                  }
                 ]
               }
             }
