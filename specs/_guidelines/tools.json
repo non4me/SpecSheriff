@@ -2902,8 +2902,10 @@
           ],
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init --agent codex names each entry in .codex/hooks.json that calls the plugin and differs from what sheriff init writes, and leaves that entry unchanged",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init --agent codex writes the agent's hooks for Codex beside every other hook there, and declares nothing to Claude Code",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init declares the marketplace and the plugin beside every other key of the agent's settings",
+              "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init names each declaration in .claude/settings.json that differs from what sheriff init writes, and leaves that declaration unchanged",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init names each hook of a hooks folder core.hooksPath names by an absolute path, and of a linked worktree's repository",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init names each hook the repository ran from elsewhere before, and sheriff remove each folder of the project's own tools it leaves",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init names which of the globs for the code, the globs for the tests and the testCommand an existing sheriff.config.json lacks",
@@ -2921,6 +2923,7 @@
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init, where it cannot stage a hook, names it and says how to stage it executable",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init, where it records the choice of the Views extension, says so and names sheriff view and the command that withdraws the choice",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff remove keeps every other key and hook, and each hook and declaration that differs, naming it",
+              "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff remove names each entry in .codex/hooks.json that calls the plugin and differs from what sheriff init writes, and leaves that entry unchanged",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff remove removes what sheriff init writes for each agent, keeps specs/ and sheriff.bindings.json and names each, stages nothing, and changes nothing when run again",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out a hook an earlier release of sheriff init wrote",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out each line of .gitattributes that releases of sheriff init before 0.8.0 appended, keeping every other line, and the file left holding nothing but blank lines",

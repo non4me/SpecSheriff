@@ -15,9 +15,9 @@ export type Agent = (typeof AGENTS)[number];
 
 export interface InitReport {
   written: string[];
-  /** Hooks and declarations an earlier release of sheriff init wrote, replaced. */
+  /** The hooks, and the declarations in an agent's settings, that an earlier release of sheriff init wrote and that init replaced. */
   replaced: string[];
-  /** Files that differ from what init would write, left as they are. */
+  /** The files, and the declarations in an agent's settings, that differ from what init would write and that init left as they are. */
   left: string[];
   notes: string[];
 }
@@ -76,13 +76,20 @@ const codexEntry = ({ matcher, script }: (typeof CODEX_HOOKS)[number]): CodexEnt
   ...(matcher ? { matcher } : {}),
   hooks: [{ type: "command", command: codexCommand(script) }],
 });
-/** The entries of `.codex/hooks.json` that sheriff init writes for the event. */
+/** The entries in `.codex/hooks.json` that sheriff init writes for the event. */
 const codexEntries = (event: string) => CODEX_HOOKS.filter((h) => h.event === event).map(codexEntry);
 const sameEntry = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-/** Whether an entry of `.codex/hooks.json` is one an earlier release of sheriff init wrote for the event. */
+/** Whether an entry in `.codex/hooks.json` is one an earlier release of sheriff init wrote for the event. */
 const codexEntryBefore = (event: string, entry: unknown) => writtenBefore(`codex-${event}`, JSON.stringify(entry));
-/** Whether an entry of `.codex/hooks.json` calls the plugin for Codex CLI, as every entry sheriff init writes does. */
+/** Whether an entry in `.codex/hooks.json` calls the plugin for Codex CLI, as every entry sheriff init writes does. */
 const callsPlugin = (entry: unknown) => JSON.stringify(entry).includes("plugins/cache/specsheriff-marketplace/specsheriff/");
+/** How sheriff init and sheriff remove name a declaration in `.claude/settings.json`: by its name and the key that holds it. */
+const claudeDeclaration = (key: string, name: string) => `the declaration "${name}" under ${key} in .claude/settings.json`;
+/** How sheriff init and sheriff remove name an entry in `.codex/hooks.json`: by its event and its matcher. The matcher names the agent's tools for which Codex runs the entry. */
+const codexHook = (event: string, entry: unknown) => {
+  const matcher = (entry as { matcher?: unknown } | null)?.matcher;
+  return `the ${event} hook${typeof matcher === "string" ? ` for ${matcher}` : ""} in .codex/hooks.json`;
+};
 
 /** Reads a JSON file of settings: its object, none where it is missing, or null where it is not JSON, noted. */
 function readSettings(root: string, path: string, notes: string[], left: string[]): Record<string, any> | null {
@@ -209,54 +216,65 @@ function chooseViews(root: string, report: InitReport): void {
   report.notes.push(`the Views extension has been chosen on behalf of ${me}: run sheriff view to see the specification in the viewer, or sheriff settings extension views off to withdraw the choice`);
 }
 
-/** The marketplace and the plugin added to `.claude/settings.json` beside every other key; one an earlier release declared is replaced. */
+/**
+ * The marketplace and the plugin are added to `.claude/settings.json` alongside every other key, and a declaration that an
+ * earlier release wrote is replaced. Each declaration that is replaced, and each that is left as it is because it differs from
+ * what init would write, is named.
+ */
 function declareToClaude(root: string, report: InitReport): void {
   const path = ".claude/settings.json";
   const settings = readSettings(root, path, report.notes, report.left);
   if (!settings) return;
   let changed = false;
-  let replaced = false;
-  let differs = false;
+  const replaced: string[] = [];
   for (const [key, entries] of Object.entries(DECLARED)) {
     const held = (settings[key] ??= {}) as Record<string, unknown>;
     for (const [name, value] of Object.entries(entries)) {
       if (!(name in held)) (held[name] = value), (changed = true);
       else if (JSON.stringify(held[name]) === JSON.stringify(value)) continue;
-      else if (writtenBefore(`claude-${key}`, JSON.stringify(held[name]))) (held[name] = value), (replaced = true);
-      else differs = true;
+      else if (writtenBefore(`claude-${key}`, JSON.stringify(held[name]))) (held[name] = value), replaced.push(claudeDeclaration(key, name));
+      else report.left.push(claudeDeclaration(key, name));
     }
   }
-  if (differs) report.left.push(path);
-  if (replaced) report.replaced.push(path);
-  else if (changed) report.written.push(path);
-  if (changed || replaced) writeSettings(root, path, settings);
+  report.replaced.push(...replaced);
+  if (!replaced.length && changed) report.written.push(path);
+  if (changed || replaced.length) writeSettings(root, path, settings);
 }
 
-/** The agent's hooks for Codex added to `.codex/hooks.json` beside every other hook; one an earlier release wrote is replaced. */
+/**
+ * The agent's hooks for Codex are added to `.codex/hooks.json` alongside every other hook, and an entry that an earlier release
+ * wrote is replaced. Each entry that is replaced, and each that is left as it is because it differs from what init would write,
+ * is named.
+ */
 function writeCodexHooks(root: string, report: InitReport): void {
   const path = ".codex/hooks.json";
   const settings = readSettings(root, path, report.notes, report.left);
   if (!settings) return;
   const hooks = (settings.hooks ??= {}) as Record<string, CodexEntry[]>;
   let changed = false;
-  let replaced = false;
-  let differs = false;
+  const replaced: string[] = [];
+  const differing = new Set<string>();
   for (const event of CODEX_EVENTS) {
     const entries = (hooks[event] ??= []);
     const all = codexEntries(event);
     for (const ours of all) {
       if (entries.some((e) => sameEntry(e, ours))) continue;
       const before = entries.findIndex((e) => codexEntryBefore(event, e));
-      if (before >= 0) (entries[before] = ours), (replaced = true);
+      if (before >= 0) {
+        entries[before] = ours;
+        replaced.push(codexHook(event, ours));
+        continue;
+      }
       // An entry that calls the plugin and is not one of those written now is one that the project changed.
-      else if (entries.some((e) => callsPlugin(e) && !all.some((o) => sameEntry(e, o)))) differs = true;
-      else entries.push(ours), (changed = true);
+      const theirs = entries.filter((e) => callsPlugin(e) && !all.some((o) => sameEntry(e, o)));
+      for (const e of theirs) differing.add(codexHook(event, e));
+      if (!theirs.length) entries.push(ours), (changed = true);
     }
   }
-  if (differs) report.left.push(path);
-  if (replaced) report.replaced.push(path);
-  else if (changed) report.written.push(path);
-  if (changed || replaced) writeSettings(root, path, settings);
+  report.left.push(...differing);
+  report.replaced.push(...replaced);
+  if (!replaced.length && changed) report.written.push(path);
+  if (changed || replaced.length) writeSettings(root, path, settings);
 }
 
 /**
@@ -282,7 +300,6 @@ export function remove(root: string): RemoveReport {
   const claude = existsSync(join(root, claudePath)) ? readSettings(root, claudePath, report.notes, report.left) : null;
   if (claude) {
     let took = false;
-    let differs = false;
     for (const [key, entries] of Object.entries(DECLARED)) {
       const held = claude[key];
       if (!held || typeof held !== "object") continue;
@@ -290,11 +307,10 @@ export function remove(root: string): RemoveReport {
         if (!(name in held)) continue;
         const text = JSON.stringify(held[name]);
         if (text === JSON.stringify(value) || writtenBefore(`claude-${key}`, text)) delete held[name], (took = true);
-        else differs = true;
+        else report.left.push(`${claudeDeclaration(key, name)}, which differs from what sheriff init writes`);
       }
       if (!Object.keys(held).length) delete claude[key];
     }
-    if (differs) report.left.push(`${claudePath}, which differs from what sheriff init writes`);
     if (took) settle(root, claudePath, claude, report);
   }
 
@@ -302,19 +318,17 @@ export function remove(root: string): RemoveReport {
   const codex = existsSync(join(root, codexPath)) ? readSettings(root, codexPath, report.notes, report.left) : null;
   if (codex?.hooks && typeof codex.hooks === "object") {
     let took = false;
-    let differs = false;
     for (const event of CODEX_EVENTS) {
       const entries = codex.hooks[event];
       if (!Array.isArray(entries)) continue;
       const kept = entries.filter((e) => !codexEntries(event).some((o) => sameEntry(e, o)) && !codexEntryBefore(event, e));
-      if (kept.some(callsPlugin)) differs = true;
+      for (const e of kept.filter(callsPlugin)) report.left.push(`${codexHook(event, e)}, which differs from what sheriff init writes`);
       if (kept.length === entries.length) continue;
       took = true;
       if (kept.length) codex.hooks[event] = kept;
       else delete codex.hooks[event];
     }
     if (!Object.keys(codex.hooks).length) delete codex.hooks;
-    if (differs) report.left.push(`${codexPath}, which differs from what sheriff init writes`);
     if (took) settle(root, codexPath, codex, report);
   }
 

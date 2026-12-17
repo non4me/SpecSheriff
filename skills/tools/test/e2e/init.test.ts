@@ -262,13 +262,24 @@ test("@spec s-7unxytshhc4md54 sheriff remove keeps every other key and hook, and
   assert.equal(readFileSync(join(root, ".githooks", "pre-push"), "utf8"), "ours\n");
   assert.ok(!existsSync(join(root, ".githooks", "pre-commit")));
   assert.match(run.stdout, /left as it is: \.githooks\/pre-push/);
-  assert.match(run.stdout, /left as it is: \.claude\/settings\.json/);
+  assert.match(run.stdout, /left as it is: the declaration "specsheriff@specsheriff-marketplace" under enabledPlugins in \.claude\/settings\.json, which differs from what sheriff init writes/);
   assert.deepEqual(JSON.parse(readFileSync(join(root, ".claude", "settings.json"), "utf8")), {
     ...claude,
     enabledPlugins: { "other@other": true, "specsheriff@specsheriff-marketplace": false },
   });
   assert.deepEqual(codexHooksOf(root), codex);
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "elsewhere");
+});
+
+test("@spec s-7unxytshhc4md54 sheriff remove names each entry in .codex/hooks.json that calls the plugin and differs from what sheriff init writes, and leaves that entry unchanged", () => {
+  const { root } = setUpForBoth();
+  const file = codexHooksOf(root);
+  file.hooks.SessionStart[0].hooks[0].command += " --theirs";
+  writeFileSync(join(root, ".codex", "hooks.json"), JSON.stringify(file, null, 2) + "\n");
+  const run = sheriff(root, "remove");
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(codexHooksOf(root).hooks.SessionStart, file.hooks.SessionStart);
+  assert.match(run.stdout, /left as it is: the SessionStart hook in \.codex\/hooks\.json, which differs from what sheriff init writes/);
 });
 
 test("@spec s-7unxytshhc4md54 sheriff remove takes out a hook an earlier release of sheriff init wrote", () => {
@@ -299,6 +310,35 @@ test("@spec s-7unxytshhc4md54 sheriff init replaces no file that differs from wh
   const run = sheriff(root, "init");
   assert.equal(readFileSync(join(root, ".githooks", "pre-commit"), "utf8"), "ours\n");
   assert.match(run.stdout, /left as it is: \.githooks\/pre-commit/);
+});
+
+test("@spec s-7unxytshhc4md54 sheriff init names each declaration in .claude/settings.json that differs from what sheriff init writes, and leaves that declaration unchanged", () => {
+  const root = fresh();
+  mkdirSync(join(root, ".claude"));
+  const theirs = {
+    extraKnownMarketplaces: { "specsheriff-marketplace": { source: { source: "directory", path: "../SpecSheriff" } } },
+    enabledPlugins: { "specsheriff@specsheriff-marketplace": false },
+  };
+  writeFileSync(join(root, ".claude", "settings.json"), JSON.stringify(theirs, null, 2) + "\n");
+  const run = sheriff(root, "init");
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(settingsOf(root), theirs);
+  assert.match(run.stdout, /left as it is: the declaration "specsheriff-marketplace" under extraKnownMarketplaces in \.claude\/settings\.json differs/);
+  assert.match(run.stdout, /left as it is: the declaration "specsheriff@specsheriff-marketplace" under enabledPlugins in \.claude\/settings\.json differs/);
+});
+
+test("@spec s-7unxytshhc4md54 sheriff init --agent codex names each entry in .codex/hooks.json that calls the plugin and differs from what sheriff init writes, and leaves that entry unchanged", () => {
+  const root = fresh();
+  sheriff(root, "init", "--agent", "codex");
+  const file = codexHooksOf(root);
+  for (const event of ["SessionStart", "PostToolUse"]) for (const entry of file.hooks[event]) entry.hooks[0].command += " --theirs";
+  writeFileSync(join(root, ".codex", "hooks.json"), JSON.stringify(file, null, 2) + "\n");
+  const run = sheriff(root, "init", "--agent", "codex");
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(codexHooksOf(root), file);
+  assert.match(run.stdout, /left as it is: the SessionStart hook in \.codex\/hooks\.json differs/);
+  assert.match(run.stdout, /left as it is: the PostToolUse hook for Edit\|Write\|Bash in \.codex\/hooks\.json differs/);
+  assert.doesNotMatch(run.stdout, /PreToolUse/);
 });
 
 test("@spec s-7unxytshhc4md54 sheriff init declares the marketplace and the plugin beside every other key of the agent's settings", () => {
