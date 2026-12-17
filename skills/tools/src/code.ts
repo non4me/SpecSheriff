@@ -131,7 +131,8 @@ function language(grammar: string): Promise<Language> {
   return languages.get(grammar)!;
 }
 
-async function parse(grammar: string, text: string) {
+/** The syntax tree that the grammar `grammar`, one of the files in the package's `grammars/`, builds from `text`. */
+export async function parse(grammar: string, text: string) {
   ready ??= Parser.init();
   await ready;
   const parser = new Parser();
