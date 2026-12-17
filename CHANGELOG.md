@@ -2,6 +2,49 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.0] - 2026-12-17
+
+Guidelines 1.6.0 · Tools 1.6.0 · Plugin 1.6.0
+
+### Guidelines 1.6.0
+
+#### Added
+- An agent's command that bypasses the git hooks
+
+#### Changed
+- When the checks run
+
+### Tools 1.6.0
+
+Carries Guidelines 1.6.0.
+
+#### Added
+- The simple commands in an agent's shell command
+- An agent's command that bypasses the git hooks
+
+#### Changed
+- The hooks
+- An agent's command that records an owner's own approval
+- The agent's hooks for Codex CLI
+
+#### Fixed
+- SpecSheriff tools: the hook that runs before a shell command refuses a command that tells git to bypass the git hooks
+- SpecSheriff tools: a node's last approved wording is read from the latest commit that holds it, without reading older commits
+- SpecSheriff tools: sheriff init and sheriff remove name each declaration in an agent's settings that they replace or leave unchanged
+
+### Plugin 1.6.0
+
+Carries Tools 1.6.0.
+
+#### Fixed
+- SpecSheriff plugins: the guides describe the refusal of a command that tells git to bypass the git hooks
+- SpecSheriff plugins: the guides say where Codex sends a commit for review, which files the hooks rewrite, and what the CI recipe needs
+
+### Other files
+
+- Skill tests: the background run of tier 3 no longer opens console windows on Windows
+- Skill tests: the tier 3 error now names the exit status of tier3.py or the signal that ended it
+
 ## [1.5.0] - 2026-12-13
 
 Guidelines 1.5.0 · Tools 1.5.0 · Plugin 1.5.0
