@@ -23,31 +23,38 @@ export interface ApprovedWordings {
  */
 export function approvedWordings(root: string, spec: Specification): ApprovedWordings {
   const named: string[] = [];
-  const history = new Map<string, Array<{ node: SpecNode; cell?: CellPlace }>>();
+  // For each node, the wordings read so far from the commits that change `specs/`, the latest first, and how many of those commits have been read.
+  const history = new Map<string, { found: Array<{ node: SpecNode; cell?: CellPlace }>; commits: number }>();
   const cache = new Map<string, SpecNode | undefined>();
   // The commit that HEAD names when the wording or the links of any node are first requested. Its full hash lets each search
   // of git's history reuse what earlier runs of the SpecSheriff tools read from that history.
   let head: string | undefined;
   const headRef = () => (head ??= git(root, "rev-parse", "-q", "--verify", "HEAD^{commit}").out.trim()) || "HEAD";
 
-  /** Every wording of the node on the current branch, the latest commit first. */
-  const versions = (sid: string) => {
-    if (!history.has(sid)) {
-      const found: Array<{ node: SpecNode; cell?: CellPlace }> = [];
-      const commits = commitsOf(root, headRef());
-      for (const commit of commits) {
-        const at = nodeAt(root, commit, sid);
-        if (at) found.push(at);
+  /**
+   * Yields every wording of the node on the current branch, starting with the latest commit. A commit is read from git only
+   * when the caller has taken every wording found so far and asks for the next one. A caller that stops at the first wording
+   * it needs therefore reads no older commit.
+   */
+  function* versions(sid: string): Generator<{ node: SpecNode; cell?: CellPlace }> {
+    let read = history.get(sid);
+    if (!read) history.set(sid, (read = { found: [], commits: 0 }));
+    const commits = commitsOf(root, headRef());
+    for (let i = 0; ; i++) {
+      while (i >= read.found.length && read.commits < commits.length) {
+        const at = nodeAt(root, commits[read.commits++]!, sid);
+        if (at) read.found.push(at);
       }
-      history.set(sid, found);
+      if (i >= read.found.length) return;
+      yield read.found[i]!;
     }
-    return history.get(sid)!;
-  };
+  }
   /** The wording of the node that has the given fingerprint: from the files or, failing that, from the latest commit on the branch that holds it. */
   const held = (sid: string, print: string): SpecNode | undefined => {
     const now = spec.nodes.get(sid);
     if (now && fingerprint(now.node, now.cell) === print) return now.node;
-    return versions(sid).find((v) => fingerprint(v.node, v.cell) === print)?.node;
+    for (const v of versions(sid)) if (fingerprint(v.node, v.cell) === print) return v.node;
+    return undefined;
   };
 
   const wording = (sid: string): SpecNode | undefined => {
@@ -56,7 +63,7 @@ export function approvedWordings(root: string, spec: Specification): ApprovedWor
     let found = last ? held(sid, last.fingerprint) : undefined;
     if (last && !found) {
       // The wordings whose fingerprints the node's approval recorded in the commits of the branch, starting with the latest commit.
-      const earlier = [...new Set(versions(sid).flatMap((v) => (v.node.approval ? [v.node.approval.fingerprint] : [])))].filter((p) => p !== last.fingerprint);
+      const earlier = [...new Set([...versions(sid)].flatMap((v) => (v.node.approval ? [v.node.approval.fingerprint] : [])))].filter((p) => p !== last.fingerprint);
       for (const print of earlier) if ((found = held(sid, print))) break;
       named.push(sid);
     }
