@@ -249,6 +249,17 @@ date. Each of these steps runs only when it reads a file that has changed. The g
 where the project has chosen the Views extension, the readable export and the map. Then `sheriff validate`, `binding`
 and `citations` run, and the agent is shown what they refuse, and then fixes it.
 
+**Before every shell command the agent runs.** The hook refuses a command whose text contains a call to git with any of
+these arguments, which tell git to bypass the git hooks:
+
+- `--no-verify`, quoted or abbreviated;
+- the option `-n` of `git commit`;
+- a change to `core.hooksPath`.
+
+The reason that the hook gives tells the agent to ask you to run the command yourself. The hook parses a command given to the
+`PowerShell` tool as PowerShell, and any other command as Bash. It does not see a bypass that a script makes. Nor does it see a bypass made through `git cherry-pick`, `git rebase`, `git commit-tree`,
+an environment variable, a git alias, or a command passed as a string to another shell or to `eval`.
+
 **At every commit, whoever makes it.**
 
 - `pre-commit` checks the commit being made. First, the project's own tools that rewrite files are run,
@@ -462,7 +473,9 @@ It sends them through Claude Code and under your account.
   command yourself. While the specification's strict flag is off, the reason also names `sheriff request-approval`,
   with which the agent asks the independent reviewer to approve the node on your behalf. The hook does not see a call
   to `sheriff approve` that a script makes when the command runs the script.
-  The skill `spec-review` therefore tells the agent to write the call in the text of the command itself.
+  The skill `spec-review` therefore tells the agent to write the call in the text of the command itself. The same hook
+  refuses a command whose text tells git to bypass the git hooks, as [What the checks refuse](#what-the-checks-refuse)
+  says.
 - **The git hooks.** In a repository set up with `spec-init`, on every commit and every push, git runs the hooks
   that `sheriff init` writes into `.githooks/`. Each hook runs the project's own tools from `.githooks/<hook>.d/`.
   `pre-commit` and `commit-msg` also run the checks of SpecSheriff, and `commit-msg` runs the reviewer. `pre-push` also runs the

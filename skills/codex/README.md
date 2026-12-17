@@ -64,7 +64,9 @@ trusted that hook in `/hooks`. Until then, Codex skips the hook, and each time C
 tells you to open `/hooks`. You trust each hook once. You need to trust a hook again only if `sheriff init` from a later
 release has changed that hook in `.codex/hooks.json` since you trusted it. A hook that `sheriff init` adds must be
 trusted too, just as the hook that release 0.8.0 added had to be trusted. That hook runs before a shell command. Where
-the plugin is not installed, the hooks do nothing.
+the plugin is not installed, the hooks do nothing. On Windows, Codex runs a shell command in PowerShell, so the hook that
+runs before a shell command parses the command as PowerShell. On other operating systems, the hook parses the command as
+Bash.
 
 **For everyone else.** A teammate who clones the repository installs the plugin, opens Codex in the repository
 and trusts the project and its hooks. The hook that runs when a session starts turns the git hooks on in the first
