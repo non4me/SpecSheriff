@@ -488,16 +488,21 @@ It sends them through Claude Code and under your account.
   for each such command unless your settings allow it.
 
 Besides what `spec-init` writes into the repository, the plugin writes the following:
-- the files of the specification and the files generated from it. After an edit or a shell command in a repository
-  set up with `spec-init`, the agent's hooks run the commands below, each only when a file that it reads has changed
-  since the hooks last ran their checks:
-  - `sheriff reindex`, which rewrites the files of the specification into their canonical form. It reads the files of
-    the specification, `sheriff.config.json` and the files in which it looks for SpecTags.
+- the files of the specification, the files generated from it and some test files. After an edit or a shell command
+  in a repository set up with `spec-init`, the agent's hooks run the commands below, each only when a file that it reads
+  has changed since the hooks last ran their checks:
+  - `sheriff reindex`, which rewrites the files of the specification into their canonical form. It also rewrites the
+    test files that hold a test in the form that release 0.4.0 used. In that form, a sid without `@spec` opens the
+    test's name or stands in its pytest mark. `sheriff reindex` puts `@spec` before each such sid. It reads the files of the specification, `sheriff.config.json` and the files in which it looks for
+    SpecTags.
   - `sheriff types`, which reads the specification, `sheriff.config.json` and the project's own code generators;
   - where the project has chosen the Views extension, `sheriff markdown` and `sheriff map`, which read the
     specification and `sheriff.config.json`.
 
-  Each of `sheriff types`, `sheriff markdown` and `sheriff map` rewrites the files that it generates.
+  Each of `sheriff types`, `sheriff markdown` and `sheriff map` rewrites the files that it generates. The pre-commit
+  hook also runs `sheriff types` on a copy of what is staged. The hook copies each file that `sheriff types` writes
+  in that copy into the working tree, for you to stage. Where the project has chosen the Views extension, the pre-commit hook also runs
+  `sheriff markdown` and `sheriff map` in the working tree.
 - files in the repository's git directory. The agent's hooks record, in `.git/sheriff-noted.json` and
   `.git/sheriff-snapshot.json`, the state that the files were in when the hooks last checked them. In
   `.git/specsheriff/viewer/`, the viewer records the port and the process of its server, and the agent sessions that
@@ -597,8 +602,10 @@ sh -c "$(node -p "require('./sheriff.config.json').testCommand")"
 ```
 
 The job's checkout of the project contains the history of the branch and of `main`, and the branch's commit messages
-are joined into the message of that one commit. The reviewer runs Claude Code, so the job needs it
-installed and signed in. The release is pinned by its tag, which you change when the project moves to a newer release.
+are combined into one commit message. The reviewer runs Claude Code, or Codex CLI where `review.runner` in
+`sheriff.config.json` is set to `codex`, so the job must install that CLI and sign in to it. The recipe's last line runs
+the command set as `testCommand` in `sheriff.config.json`: leave that line out if the file has no `testCommand`. The
+clone is pinned to the release's tag, which you change when the project moves to a newer release.
 
 ## Support
 

@@ -100,9 +100,11 @@ changed a node to carry out a decision that you made in a Codex session, you app
 `sheriff approve`.
 
 The reviewer is given what the guide to the plugin for Claude Code lists under the heading [What it
-sends](../claude-code/README.md#what-it-sends). Codex sends all of this to OpenAI, under the account that you
-are signed in to with those credentials and at your expense. The reviewer's Codex home holds none of your
-settings, so a model provider that you have configured in them is not used for the review.
+sends](../claude-code/README.md#what-it-sends). Codex sends all of this to OpenAI, under the account to which your
+sign-in credentials belong and at your expense. The reviewer is also given every `OPENAI_*` variable of the environment
+in which you commit. Where one of them, such as `OPENAI_BASE_URL`, points Codex to an endpoint other than OpenAI's, Codex
+sends all of this to that endpoint instead. The reviewer's Codex home contains none of your settings, so a model provider that you have
+configured only in them is not used for the review.
 
 The skills work in your session, with the model and the reasoning effort you choose there. The
 reviewer runs outside it, at your expense, with the settings in your git configuration:
