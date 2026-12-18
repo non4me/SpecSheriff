@@ -8,6 +8,19 @@ description: Setting a repository up for SpecSheriff — its git hooks, the plug
 `sheriff` here is the command of the SpecSheriff tools this plugin carries:
 `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
+First, run the following command with the Bash tool, exactly as it is written here. The command compares
+the version of Node.js on the `PATH` with the version that the SpecSheriff tools need. The plugin's hook
+makes the same comparison when a session starts.
+
+```sh
+sh "${CLAUDE_PLUGIN_ROOT}/tools/install-node.sh" --check
+```
+
+If the command prints nothing, continue with this skill. If it prints anything, do what its output says.
+Then tell the user to run `spec-init` again from a new terminal once the version of Node.js that the
+SpecSheriff tools need, or a later version, is installed. Stop there, without carrying out the other
+steps of this skill.
+
 Before step 1, run the following command with the Bash tool, exactly as it is written here. The command
 does the work that the plugin's hook does in every repository when a session starts. If the plugin was
 installed during this session, that hook has not run in this session. The command brings the plugin's

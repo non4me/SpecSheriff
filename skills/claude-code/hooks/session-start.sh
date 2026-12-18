@@ -4,8 +4,9 @@
 # the reviewer's settings the user gave as its options
 # where the git hooks read them, recording that the user has been asked about them where the user gave every
 # one of them; the plugin for Codex CLI keeps no copy, its tools standing in Codex's
-# cache. A repository taking the method has its git hooks turned on, each hook that git skips or that an
-# earlier release of sheriff init wrote named, the reviewer's settings the user has not confirmed asked for
+# cache. A repository taking the method has its git hooks turned on, a Node.js that is missing or older than
+# the version that the SpecSheriff tools need named, with an offer to install Node.js where it is missing, each
+# hook that git skips or that an earlier release of sheriff init wrote named, the reviewer's settings the user has not confirmed asked for
 # once on each machine, and those that differ from their defaults named once on each machine. The plugin is
 # the directory Claude Code names, or for Codex the one above this script. With --plugin-only, as the skill
 # spec-init runs it, only the plugin's own work is done: the copy of the tools and the options. A value that
@@ -80,6 +81,9 @@ if [ -z "$path" ]; then
 elif [ "$path" != ".githooks" ]; then
   echo "SpecSheriff: core.hooksPath is $path, not .githooks, so the git hooks sheriff init writes do not run"
 fi
+# A Node.js that is missing or older than the version that the SpecSheriff tools need, named for the user, with an offer
+# to install Node.js where it is missing (s-3pn9jcjwsuhs649).
+sh "$tools/install-node.sh" --check
 # A git hook not executable is skipped where files keep that bit: named, with how to make it executable on
 # every system, the file and the index left to the author. The project's own tools in .githooks/<hook>.d/ are run
 # by the interpreter their first line names, so they need no such bit and are not named.

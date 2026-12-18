@@ -74,7 +74,7 @@ function without(env: NodeJS.ProcessEnv, ...names: string[]): NodeJS.ProcessEnv 
  * the user's login shell, set by `shell`. It also has the fake Node.js that the fake winget and the fake nvm install, and a log
  * of what the fake programs were asked to do. `fakes` names the other fake programs, which are put at the front of the PATH.
  */
-function machine(system: string, shell: string, fakes: { curl?: string; bash?: boolean; winget?: boolean; node?: string; installed?: string | null } = {}) {
+function machine(system: string, shell: string, fakes: { curl?: string; bash?: boolean; winget?: boolean; wingetApp?: boolean; node?: string; installed?: string | null } = {}) {
   const dir = slashed(mkdtempSync(join(tmpdir(), "sheriff-install-node-")));
   const bin = `${dir}/bin`;
   const home = `${dir}/home`;
@@ -87,6 +87,11 @@ function machine(system: string, shell: string, fakes: { curl?: string; bash?: b
   if (fakes.curl) writeFileSync(`${bin}/curl`, FAKE_CURL, { mode: 0o755 });
   if (fakes.bash) writeFileSync(`${bin}/bash`, FAKE_BASH, { mode: 0o755 });
   if (fakes.winget) writeFileSync(`${bin}/winget`, FAKE_WINGET, { mode: 0o755 });
+  // Windows installs winget as an app in %LOCALAPPDATA%/Microsoft/WindowsApps.
+  if (fakes.wingetApp) {
+    mkdirSync(`${dir}/localappdata/Microsoft/WindowsApps`, { recursive: true });
+    writeFileSync(`${dir}/localappdata/Microsoft/WindowsApps/winget.exe`, FAKE_WINGET, { mode: 0o755 });
+  }
   if (fakes.node) writeFileSync(`${bin}/node`, fakeNode(fakes.node), { mode: 0o755 });
   const env = {
     // On Windows, the shell sets PROGRAMFILES from ProgramW6432 where the environment has ProgramW6432.
@@ -126,6 +131,14 @@ test("@spec s-stpqhcxcs6svsvk on Windows, the installer installs the winget pack
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(m.log(), /^winget install .*--id OpenJS\.NodeJS\.LTS\b/m);
   assert.match(m.log(), /--scope machine/);
+  assert.match(run.stdout, /26\.15\.1/);
+});
+
+test("@spec s-stpqhcxcs6svsvk on Windows, where winget is not on the PATH, the installer runs winget.exe from %LOCALAPPDATA%/Microsoft/WindowsApps", () => {
+  const m = machine("MINGW64_NT-10.0-26100", "/usr/bin/bash", { wingetApp: true });
+  const run = m.run();
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(m.log(), /^winget install .*--id OpenJS\.NodeJS\.LTS\b/m);
   assert.match(run.stdout, /26\.15\.1/);
 });
 

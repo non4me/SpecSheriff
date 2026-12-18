@@ -459,8 +459,8 @@ test("@spec s-ttsc8tpnu46q53s before anything else, spec-init runs the command t
   assert.ok(block, "spec-init holds the command that checks Node.js");
   assert.ok(text.indexOf("install-node.sh") < text.indexOf("--plugin-only"), "the check comes before the work of the plugin's session start");
   assert.ok(text.indexOf("install-node.sh") < text.indexOf("Run `sheriff init`"), "the check comes before sheriff init");
-  assert.match(text, /stop there, before the other steps of this skill/);
-  assert.match(text, /run `spec-init` again from a new terminal once Node\.js/);
+  assert.match(text, /Stop there, without carrying out the other\ssteps of this skill/);
+  assert.match(text, /run `spec-init` again from a new terminal once the version of Node\.js/);
   const command = block[1]!.replaceAll("${CLAUDE_PLUGIN_ROOT}", PLUGIN);
   const missing = spawnSync("sh", ["-c", command], { encoding: "utf8", env: { ...process.env, PATH: pathWithoutNode() } });
   assert.match(missing.stdout, /Node\.js is missing/);

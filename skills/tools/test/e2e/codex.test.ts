@@ -485,5 +485,5 @@ test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI compares the
   assert.match(init, /```sh\nsh "<plugin>\/tools\/install-node\.sh" --check\n```/);
   assert.doesNotMatch(init, /CLAUDE_PLUGIN_ROOT/);
   assert.ok(init.indexOf("install-node.sh") < init.indexOf("Run `sheriff init --agent codex`"), "the check comes before sheriff init");
-  assert.match(init, /run `spec-init` again from a new terminal once Node\.js/);
+  assert.match(init, /run `spec-init` again from a new terminal once the version of Node\.js/);
 });
