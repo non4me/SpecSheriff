@@ -272,7 +272,8 @@ an environment variable, a git alias, or a command passed as a string to another
   that no check can make (`sheriff review`). The reviewer is Claude Code, run with no tools and no
   settings and given only the change and the rules that bear on it; with the plugin for Codex CLI, it is
   Codex, run the same way. It judges whether the code does what its rules say and nothing that they do
-  not say, and whether each comment that the commit adds or changes agrees with the code and its rules.
+  not say, whether the tests of each rule whose code the commit changes check everything that the rule
+  requires, and whether each comment that the commit adds or changes agrees with the code and its rules.
   It also judges a commit message's statement that a rule's implementation needs no change, and a node
   of the technical appendix that the commit approves. A finding about a comment is only a warning.
 - `pre-push` runs the project's own tools for that hook. Where the project's own guidelines name a

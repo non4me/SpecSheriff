@@ -34,13 +34,16 @@ that can refuse the commit (§s-83ev4wwesbwnhnp, §s-jau82aq9juv9zzh). An indepe
 which sees only the change and the rules that bear on it, makes the judgements that no such check can
 make (§s-m4h279nbaqkpa3t, §s-nyh9yk22ba6g77q):
 - on every commit that changes code, whether that code does only what its rules say;
+- on every commit that changes code, whether the tests of each rule whose code it changes check
+  everything that the rule requires;
 - on every commit that adds or changes a comment in the code, whether the comment is consistent with
   the code and with its rules;
 - on a commit whose message states that a rule's implementation needs no change, whether that is true;
 - on a commit that approves a node of the technical appendix, whether the node refines the rules of the
   base specification that it implements and contradicts none of them.
 
-A finding about a comment is only a warning. Where the reviewer refuses a commit, it names the rule and the line.
+A finding about a comment is only a warning. Where the reviewer refuses a commit, it names the rule and, where the
+problem lies in a particular piece of code, the line.
 
 The base specification names no technology; a technical appendix beside it says how the system is
 built, so that the same rules can be implemented again on another stack (§s-5x737t9nee4zgaa,

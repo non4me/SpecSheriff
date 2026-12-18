@@ -1465,6 +1465,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-swwa85yvjyb4zpf"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-7vpsdsy8dpqdy6r"
                     },
                     {
@@ -1540,11 +1544,12 @@
                   "title": "What the independent reviewer judges",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "0db69c7c709e6c1f79620ef85712175efd7876a79411f09b7c70900185b2b4c6",
+                    "fingerprint": "aa9fc36edb89e40490ab2f79a43eb8d9bdd6fe65d801f1a89627a799b13e8bb9",
                     "by": "vladimir.troyanenko@gmail.com",
-                    "updatedAt": "2026-12-06T15:50:02Z"
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-18T01:17:10Z"
                   },
-                  "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it (§s-nyh9yk22ba6g77q):\n- for every commit that changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3): whether that code does what the rules named in the commit say and does nothing that they do not say;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether each node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.",
+                  "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it (§s-nyh9yk22ba6g77q):\n- for every commit that changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3): whether that code does what the rules named in the commit say and does nothing that they do not say;\n- for every commit that changes the system's code outside the files generated from the specification: whether, for each rule to which that code is bound before or after the commit, the tests bound to the rule check everything that the rule requires;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether each node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.",
                   "refs": [
                     {
                       "type": "cites",
@@ -1608,6 +1613,10 @@
                     },
                     {
                       "type": "checks",
+                      "from": "s-eqqzhb7tu4cmsg7"
+                    },
+                    {
+                      "type": "checks",
                       "from": "s-nudrdn5xvcg262k"
                     },
                     {
@@ -1649,6 +1658,10 @@
                     {
                       "type": "cites",
                       "from": "s-rd9nftptjuz6bwv"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-swwa85yvjyb4zpf"
                     },
                     {
                       "type": "cites",
@@ -1717,7 +1730,16 @@
                   ],
                   "reason": "Each judgement that this rule lists turns on what code, a comment or the wording of a node means, which no script can determine. So an independent reviewer makes these judgements. Code generated from the specification only restates the specification, so the reviewer has nothing to judge there.",
                   "meta": {
+                    "decisions": [
+                      {
+                        "date": "2026-12-17",
+                        "problem": "The reviewer refused a commit whose test checks something that its rule does not state, but no check refused a commit whose tests leave out something that their rule states. A measurement of the tests of rules drawn at random from three projects found that the tests of nearly every rule left out at least one condition or case that the rule states, and that the tests of one rule did not check its main requirement.",
+                        "ruling": "The owner decided that the reviewer judges tests as strictly as it judges code: it refuses a commit where the tests of a rule whose code the commit changes leave out anything that the rule requires.",
+                        "type": "textual"
+                      }
+                    ],
                     "tests": [
+                      "skills/tools/test/unit/gates.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer, on a commit that changes code, to judge whether the tests of each rule bound to that code check everything that the rule requires",
                       "skills/tools/test/unit/request-approval.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer to judge, for each node that a request names, whether the node falls under the case that the request names"
                     ]
                   }
@@ -3616,6 +3638,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-eqqzhb7tu4cmsg7"
+                },
+                {
+                  "type": "cites",
                   "from": "s-nudrdn5xvcg262k"
                 },
                 {
@@ -5283,6 +5309,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-eqqzhb7tu4cmsg7"
+                },
+                {
+                  "type": "cites",
                   "from": "s-83ev4wwesbwnhnp"
                 },
                 {
@@ -5498,6 +5528,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-swwa85yvjyb4zpf"
+                },
+                {
+                  "type": "cites",
                   "from": "s-kgqxg4gunzynwsv"
                 }
               ],
@@ -5616,6 +5650,10 @@
                 {
                   "type": "cites",
                   "from": "s-rd9nftptjuz6bwv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-swwa85yvjyb4zpf"
                 },
                 {
                   "type": "cites",
@@ -5897,8 +5935,10 @@
               "title": "The main table of checks",
               "status": "approved",
               "approval": {
-                "fingerprint": "7ef70e34725e3a53371a0f6d79bed8306b7ca70bdbd99653e49c9c78568b47ef",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "752d5bdaae5ea236c70ed6eae2c084b033e8b7b899c3e7b5464e3df85008990e",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-18T01:17:10Z"
               },
               "text": "This table contains the complete list of the checks of the SpecSheriff guidelines that run after an edit to the specification or to the code, including its tests.",
               "refs": [
@@ -7858,16 +7898,7 @@
                                 "type": "implements",
                                 "from": "s-rd9nftptjuz6bwv"
                               }
-                            ],
-                            "meta": {
-                              "todos": [
-                                {
-                                  "date": "2026-11-20",
-                                  "by": "agent",
-                                  "text": "In the step that changes the SpecSheriff tools, the reviewer is also given the changed tests that are part of the system's code, not only the changed symbols outside the tests. In this check, \"code\" includes the tests. A test that checks something the rule does not say is also a defect."
-                                }
-                              ]
-                            }
+                            ]
                           }
                         },
                         "cost": {
@@ -7880,6 +7911,55 @@
                         "check": {
                           "node": {
                             "location": "_guidelines/spec/10.1.53",
+                            "sid": "s-eqqzhb7tu4cmsg7",
+                            "kind": "TextRule",
+                            "status": "approved",
+                            "approval": {
+                              "fingerprint": "89195eb7433e18cf3567a2daf2d2a5ee150a636af3f5dde4fb0127a6a4ca893a",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-18T01:17:10Z"
+                            },
+                            "text": "Where a commit changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3), the tests of each rule to which that code is bound before or after the commit, including the tests bound to the rule through a chain of `implements` links (§s-sn6au3vcr9uy5pm), check everything that the rule requires",
+                            "refs": [
+                              {
+                                "type": "checks",
+                                "to": "s-m4h279nbaqkpa3t"
+                              },
+                              {
+                                "type": "checks",
+                                "to": "s-nyh9yk22ba6g77q"
+                              },
+                              {
+                                "type": "cites",
+                                "to": "s-hheus6f395ynqvc"
+                              },
+                              {
+                                "type": "cites",
+                                "to": "s-qyjw8xez6t6adc3"
+                              },
+                              {
+                                "type": "cites",
+                                "to": "s-sn6au3vcr9uy5pm"
+                              },
+                              {
+                                "type": "implements",
+                                "from": "s-swwa85yvjyb4zpf"
+                              }
+                            ],
+                            "reason": "A requirement that none of a rule's tests checks can be broken while every test passes."
+                          }
+                        },
+                        "cost": {
+                          "text": "refused, naming the rule and what its tests leave out"
+                        }
+                      }
+                    },
+                    {
+                      "cells": {
+                        "check": {
+                          "node": {
+                            "location": "_guidelines/spec/10.1.54",
                             "sid": "s-nudrdn5xvcg262k",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7922,7 +8002,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.54",
+                            "location": "_guidelines/spec/10.1.55",
                             "sid": "s-td4e3rdga6azav9",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7960,7 +8040,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.55",
+                            "location": "_guidelines/spec/10.1.56",
                             "sid": "s-aufnqn6t7y2me7a",
                             "kind": "TextRule",
                             "status": "approved",
@@ -8187,11 +8267,12 @@
               "title": "What the reviewer is given",
               "status": "approved",
               "approval": {
-                "fingerprint": "ddc48905c3ff7421d75f1aaad40f05b6cd3d6074f92415e0650fcfb328f8803d",
+                "fingerprint": "dece1e7a210632d34539e203916e6ddbb3ca3315ebfb4fe11108d5482184652f",
                 "by": "vladimir.troyanenko@gmail.com",
-                "updatedAt": "2026-12-06T16:54:15Z"
+                "byReviewer": true,
+                "updatedAt": "2026-12-18T01:17:10Z"
               },
-              "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds to code or a test that the commit adds or changes, or that is described by a comment that the commit adds or changes;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording as it was before the commit and as it is after it, and the tests and the code bound to the rule, directly or through a chain of `implements` links (§s-sn6au3vcr9uy5pm), as they are after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nFor an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r), the SpecSheriff tools give the reviewer the request and the wording of each node that the request names. Depending on the case that the request names, they also give the reviewer:\n- where the request names the case of an owner's decision:\n  - the owner's message that the request quotes, as it appears in the transcript of the session in which the owner typed it;\n  - the messages that the agent in that session wrote to the owner between the owner's preceding message and the quoted one;\n  - what the owner and the agent in that session wrote to each other after the quoted message;\n  - each message that reached that session through a channel, such as a Telegram chat, after the owner typed the quoted message, with the sender that the channel names;\n  - for each node that was approved before the request, its wording as it was at its last approval;\n- where the request names the case that applies to a node of the technical appendix: the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule;\n- where the request names the case that applies to a replacement that keeps the node's meaning: the node's wording as it was at its last approval.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe only content of the project's sessions that the SpecSheriff tools give the reviewer is what this rule lists for a request that names the case of an owner's decision. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
+              "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to code or a test that the commit adds, changes or removes, and of each rule that a SpecTag binds to code or a test that a comment added or changed by the commit describes;\n- for each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes outside the files generated from the specification: the tests bound to the rule, directly or through a chain of `implements` links (§s-sn6au3vcr9uy5pm), as they are after the commit;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording as it was before the commit and as it is after it, and the tests and the code bound to the rule, directly or through a chain of `implements` links (§s-sn6au3vcr9uy5pm), as they are after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nFor an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r), the SpecSheriff tools give the reviewer the request and the wording of each node that the request names. Depending on the case that the request names, they also give the reviewer:\n- where the request names the case of an owner's decision:\n  - the owner's message that the request quotes, as it appears in the transcript of the session in which the owner typed it;\n  - the messages that the agent in that session wrote to the owner between the owner's preceding message and the quoted one;\n  - what the owner and the agent in that session wrote to each other after the quoted message;\n  - each message that reached that session through a channel, such as a Telegram chat, after the owner typed the quoted message, with the sender that the channel names;\n  - for each node that was approved before the request, its wording as it was at its last approval;\n- where the request names the case that applies to a node of the technical appendix: the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule;\n- where the request names the case that applies to a replacement that keeps the node's meaning: the node's wording as it was at its last approval.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe only content of the project's sessions that the SpecSheriff tools give the reviewer is what this rule lists for a request that names the case of an owner's decision. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
               "refs": [
                 {
                   "type": "refines",
@@ -8243,6 +8324,10 @@
                 },
                 {
                   "type": "checks",
+                  "from": "s-eqqzhb7tu4cmsg7"
+                },
+                {
+                  "type": "checks",
                   "from": "s-nudrdn5xvcg262k"
                 },
                 {
@@ -8291,6 +8376,7 @@
                   }
                 ],
                 "tests": [
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording and the tests of each rule whose test the commit removes or binds to another rule, with the tests as the commit leaves them",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q tells the reviewer that each file left out of the change is generated from the specification, and that it is to treat what a rule requires of generated code as implemented by that code",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specification that bear on a node of the technical appendix, and a node's wording at its last approval for a replacement",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner between the owner's preceding message and the quoted message, what the owner and the agent wrote after the quoted message, the messages that reached the session through a channel after the quoted message, with their senders, and each approved node's wording at its last approval"
@@ -9249,6 +9335,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-eqqzhb7tu4cmsg7"
+                },
+                {
+                  "type": "cites",
                   "from": "s-td4e3rdga6azav9"
                 },
                 {
@@ -9282,6 +9372,10 @@
                 {
                   "type": "cites",
                   "from": "s-rd9nftptjuz6bwv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-swwa85yvjyb4zpf"
                 },
                 {
                   "type": "cites",

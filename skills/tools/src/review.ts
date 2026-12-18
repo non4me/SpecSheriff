@@ -68,6 +68,8 @@ The judgement on code, "code". Judge each changed symbol, file and test given un
 - a changed symbol or file carries \`@spec none\` whose text does not say what the technology that the system is built with requires of it.
 A finding on code that carries \`@spec none\` names s-kgbzk2ph9e6jfb4, the rule on how code is bound to its rules, as the rule that it concerns.
 
+The judgement on the tests of a rule, "tests". For each rule under "The tests of the rules whose code the commit changes", you are given every test bound to it, directly or through a chain of implements links, as the commit leaves it, and its wording is under "The nodes that the message and the SpecTags name". Refuse the commit unless, for each requirement that the rule states, including each condition, each exception and each case, at least one of those tests would fail if the system's code broke that requirement. This also holds for a requirement that code generated from the specification carries out. The finding names the rule and, as its problem, what its tests leave out.
+
 The judgement on comments, "comments". Each comment under "The comments the commit adds or changes" is followed by the code that it describes. Judge the comment's text, except its SpecTags. Find a problem only where the comment states something that the code it describes does not do, or contradicts a rule that a SpecTag on that code names. In a file given whole whose comments the input does not list, tell the comments apart from the code yourself, and judge each comment that the commit adds or changes. A finding on a comment names each rule that the comment contradicts, if any. It is only a warning and refuses nothing, so a verdict whose findings are all on comments passes the commit.
 
 The judgement on a statement that a rule's implementation needs no change, "statement". For each rule under "The rules whose implementation, as the message states, needs no change", you are given its wording before and after the commit and the code and the tests bound to it. Refuse the commit where that code and those tests do not implement the rule as it reads after the commit. The finding names the rule.
@@ -77,8 +79,8 @@ The judgement on a node of the technical appendix, "appendix". For each node und
 The files generated from the specification are left out of the change, and the input names those that the commit changes. They contain what a project's generator wrote, and another check compares them with what the nodes produce. Count what a rule requires of generated code as carried out by that code, and never refuse a commit because those files are not in the change.
 
 Answer with one JSON object and nothing around it:
-{"verdict": "pass" | "refuse", "findings": [{"nodes": ["<sid>"], "problem": "<what is wrong>", "judgement": "code" | "comments" | "statement" | "appendix", "file": "<path>" | null, "line": <line in the file as the commit leaves it> | null}]}
-A refusal lists at least one finding whose judgement is not "comments". A pass lists only findings on comments, if any. A finding that concerns code names its file, and the line where the problem lies on one line. Any other finding gives null for both.`;
+{"verdict": "pass" | "refuse", "findings": [{"nodes": ["<sid>"], "problem": "<what is wrong>", "judgement": "code" | "tests" | "comments" | "statement" | "appendix", "file": "<path>" | null, "line": <line in the file as the commit leaves it> | null}]}
+A refusal lists at least one finding whose judgement is not "comments". A pass lists only findings on comments, if any. A finding that concerns a particular piece of code names its file, and the line where the problem lies on one line. Any other finding, such as one on what a rule's tests leave out, gives null for both.`;
 
 /** A piece of code as it is given to the reviewer: its file, its lines, its kind (a symbol, a test or a whole file), its SpecTags and its text. */
 interface Piece {
@@ -208,6 +210,41 @@ function boundPieces(root: string, spec: Specification, commit: Commit, generate
   return pieces;
 }
 
+/**
+ * The rules that a SpecTag binds, before or after the commit, to a symbol, a file bound as a whole or a test that the commit adds,
+ * changes or removes outside the files generated from the specification (s-swwa85yvjyb4zpf).
+ */
+function touchedRules(commit: Commit, generated: Set<string>): string[] {
+  const rules = new Set<string>();
+  const add = (tags: Tag[] = []) => tags.forEach((t) => t.sid && rules.add(t.sid));
+  for (const [path, symbols] of commit.changedSymbols) if (!generated.has(path)) for (const s of symbols) (add(s.tags), add(commit.earlier.get(s)));
+  for (const file of commit.testFiles) {
+    if (generated.has(file.path)) continue;
+    for (const t of file.tests) {
+      if (!commit.changedTests.get(file.path)?.has(t.name)) continue;
+      if (t.sid) rules.add(t.sid);
+      add(commit.earlier.get(`test:${file.path}::${t.name}`));
+    }
+  }
+  for (const file of commit.codeFiles) if (commit.changedFiles.has(file.path) && !generated.has(file.path)) (add(file.fileTags), add(commit.earlier.get(`file:${file.path}`)));
+  for (const r of commit.removed) if (!generated.has(r.path)) add(r.tags);
+  return [...rules];
+}
+
+/** Each test bound to a rule directly or through a chain of `implements` links, with its whole text as the commit leaves it (s-swwa85yvjyb4zpf). */
+function boundTests(root: string, spec: Specification, commit: Commit, generated: Set<string>, sid: string): Piece[] {
+  const chain = implementing(spec, sid);
+  const pieces: Piece[] = [];
+  for (const file of commit.testFiles) {
+    if (generated.has(file.path)) continue;
+    const tests = file.tests.filter((c) => !!c.sid && chain.has(c.sid));
+    if (!tests.length) continue;
+    const at = piecesOf(file, readFileSync(join(root, file.path), "utf8"));
+    pieces.push(...tests.map(at.test));
+  }
+  return pieces;
+}
+
 /** The parts that hold no rule of the base specification: the guidelines, the technical appendix and the archive. */
 const NOT_BASE = ["_guidelines", "tech", "_archive"];
 /** Whether a node is a rule of the base specification: a node other than a section or a domain's header, in a part of the base specification. */
@@ -267,9 +304,11 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
   });
   const due = pieces.length > 0 || removes || comments.length > 0 || statements.length > 0 || appendix.length > 0;
 
-  // The wording of each node that the message names (s-nyh9yk22ba6g77q), and of each rule named by a SpecTag on code that the
-  // commit adds or changes or on code that a comment added or changed by the commit describes.
-  const named = new Set([...(messageText(text).match(SIDS) ?? []), ...[...pieces, ...comments.map((c) => c.described)].flatMap((p) => p.tags)]);
+  // The wording of each node that the message names (s-nyh9yk22ba6g77q), of each rule that a SpecTag binds, before or after the
+  // commit, to code or a test that the commit adds, changes or removes, and of each rule that a SpecTag binds to code or a test
+  // that a comment added or changed by the commit describes.
+  const touched = touchedRules(commit, generated).filter((sid) => spec.nodes.has(sid));
+  const named = new Set([...(messageText(text).match(SIDS) ?? []), ...[...pieces, ...comments.map((c) => c.described)].flatMap((p) => p.tags), ...touched]);
   const nodes = [...named].flatMap((sid) => {
     const node = spec.nodes.get(sid)?.node;
     return node ? [wordingOf(spec, node)] : [];
@@ -277,6 +316,10 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
   const sections = [`# The commit's message\n\n${messageText(text).trim()}`, `# The nodes that the message and the SpecTags name\n\n${nodes.join("\n\n") || "(none)"}`];
   if (pieces.length || removes) {
     sections.push(`# The code the commit adds or changes\n\n${pieces.map((piece) => shown(piece)).join("\n\n") || "(none: the commit only removes code, which the change shows)"}`);
+  }
+  if (touched.length) {
+    const each = touched.map((sid) => `## ${sid}\n\n${boundTests(root, spec, commit, generated, sid).map((piece) => shown(piece, "###")).join("\n\n") || "(none)"}`);
+    sections.push(`# The tests of the rules whose code the commit changes\n\n${each.join("\n\n")}`);
   }
   if (comments.length) {
     const each = comments.map(({ path, comment, described }) => `## ${path}:${span(comment.start, comment.end)}\n\n\`\`\`\n${comment.text}\n\`\`\`\n\nThe code that it describes:\n\n${shown(described, "###")}`);
@@ -440,8 +483,11 @@ export const claudeRunner: Runner = (input, settings, task = REVIEW_TASK) => {
   }
 };
 
-/** The judgements that a finding belongs to (s-vp24dqydygztqbt): on code, on comments, on a statement that an implementation needs no change, and on a node of the technical appendix. */
-export const JUDGEMENTS = ["code", "comments", "statement", "appendix"] as const;
+/**
+ * The judgements that a finding belongs to (s-vp24dqydygztqbt): on code, on the tests of a rule, on comments, on a statement that an
+ * implementation needs no change, and on a node of the technical appendix.
+ */
+export const JUDGEMENTS = ["code", "tests", "comments", "statement", "appendix"] as const;
 
 /**
  * The schema of the verdict (s-68ds99w8wd67aae). Each finding names the sids of its nodes, the problem, the judgement it falls under, and

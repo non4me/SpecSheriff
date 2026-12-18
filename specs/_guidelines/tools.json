@@ -6759,6 +6759,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-swwa85yvjyb4zpf"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-7vpsdsy8dpqdy6r"
                     }
                   ],
@@ -8170,10 +8174,12 @@
                   "title": "The review of a commit",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "94382c59c9be670f95910064c12170c48857c44f9fdeaf7f4af194639a54524a",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "b842be044bf45f7fb673298256c3a5a5096eae640af4bada19b326cf60b5dad6",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-18T01:17:10Z"
                   },
-                  "text": "`sheriff review` refuses a commit where the verdict of the independent reviewer (§s-m4h279nbaqkpa3t) refuses it. The refusal lists each finding of the verdict (§s-68ds99w8wd67aae). Where the commit leaves the specification a draft, `sheriff review` disregards each finding on a statement that a rule's implementation needs no change (§s-kgqxg4gunzynwsv). In that case, it refuses the commit only where the verdict lists a finding on code or on a node that the commit approves.\n\n`sheriff review` asks for a verdict only on a commit for which the reviewer must make at least one of the following judgements (§s-epaw9sgyaajzn8g):\n- the judgement on the code that the commit adds or changes (§s-rd9nftptjuz6bwv);\n- the judgement on each comment that the commit adds or changes (§s-7vpsdsy8dpqdy6r);\n- the judgement on each statement in the commit's message that a rule's implementation needs no change (§s-kgqxg4gunzynwsv);\n- the judgement on each node of the technical appendix (§s-tj38pvm38nepaf5) that the commit approves and that implements a rule of the base specification (§s-5x737t9nee4zgaa, §s-4bwa4zepd4nwcv8).\n\nWhere `sheriff review` asks for a verdict, it gives the reviewer everything that the rule on what the reviewer is given lists for the commit (§s-nyh9yk22ba6g77q). The files generated from the specification, which `sheriff review` leaves out of the commit's change, are the files that `sheriff types` generates (§s-a8fn72xa782wvbk). `sheriff review` tells the reviewer which of those files the commit changes.",
+                  "text": "`sheriff review` refuses a commit where the verdict of the independent reviewer (§s-m4h279nbaqkpa3t) refuses it. The refusal lists each finding of the verdict (§s-68ds99w8wd67aae). Where the commit leaves the specification a draft, `sheriff review` disregards each finding on a statement that a rule's implementation needs no change (§s-kgqxg4gunzynwsv). In that case, it refuses the commit only where the verdict lists a finding on code, on the tests of a rule or on a node that the commit approves.\n\n`sheriff review` asks for a verdict only on a commit for which the reviewer must make at least one of the following judgements (§s-epaw9sgyaajzn8g):\n- the judgement on the code that the commit adds or changes (§s-rd9nftptjuz6bwv);\n- the judgement on the tests of each rule bound, before or after the commit, to code or a test that the commit adds, changes or removes (§s-swwa85yvjyb4zpf);\n- the judgement on each comment that the commit adds or changes (§s-7vpsdsy8dpqdy6r);\n- the judgement on each statement in the commit's message that a rule's implementation needs no change (§s-kgqxg4gunzynwsv);\n- the judgement on each node of the technical appendix (§s-tj38pvm38nepaf5) that the commit approves and that implements a rule of the base specification (§s-5x737t9nee4zgaa, §s-4bwa4zepd4nwcv8).\n\nWhere `sheriff review` asks for a verdict, it gives the reviewer everything that the rule on what the reviewer is given lists for the commit (§s-nyh9yk22ba6g77q). The files generated from the specification, which `sheriff review` leaves out of the commit's change, are the files that `sheriff types` generates (§s-a8fn72xa782wvbk). `sheriff review` tells the reviewer which of those files the commit changes.",
                   "refs": [
                     {
                       "type": "implements",
@@ -8194,6 +8200,10 @@
                     {
                       "type": "cites",
                       "to": "s-rd9nftptjuz6bwv"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-swwa85yvjyb4zpf"
                     },
                     {
                       "type": "cites",
@@ -8248,7 +8258,8 @@
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt gives the reviewer the change and the wording of the nodes that its message and its SpecTags name, and nothing else",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt gives the reviewer the whole change that the commit makes, including its changes to the specification, the documents and the settings",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt gives the reviewer the wording of a node in a cell with the headings of its column and its group and the text cells of its row, and with no title",
-                      "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt leaves out every file that `sheriff types` writes, including those of a project's generator, names those of them that the commit changes, and keeps the bindings file"
+                      "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt leaves out every file that `sheriff types` writes, including those of a project's generator, names those of them that the commit changes, and keeps the bindings file",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt refuses a commit for a finding on the tests of a rule while the commit leaves the specification a draft"
                     ],
                     "todos": [
                       {
@@ -8342,6 +8353,73 @@
                 },
                 {
                   "location": "_guidelines/tools/26.3.7",
+                  "sid": "s-swwa85yvjyb4zpf",
+                  "kind": "TextRule",
+                  "title": "The judgement on the tests of a rule",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "81846dfa136e590de0d5874458b38928aff5ea32c5149aaffc82f4fc294f70be",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-18T01:17:10Z"
+                  },
+                  "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it because the tests of a rule leave out something that the rule requires (§s-eqqzhb7tu4cmsg7). Each finding names the rule and what its tests leave out.\n\nThe reviewer judges the tests of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to a symbol (§s-kgbzk2ph9e6jfb4), a file bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft) or a test that the commit adds, changes or removes (§s-2x58az67bm6cxq2) outside the files generated from the specification (§s-qyjw8xez6t6adc3).\n\nFor each such rule, `sheriff review` gives the reviewer the rule's wording and each test bound to the rule, directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf). It gives each test in full, as the commit leaves it, with its file, its lines and its SpecTags.\n\nThe reviewer refuses the commit unless, for each requirement that each such rule states, including each condition, each exception and each case, at least one test bound to the rule would fail if the system's code broke that requirement. This also holds for a requirement that code generated from the specification carries out.",
+                  "refs": [
+                    {
+                      "type": "implements",
+                      "to": "s-eqqzhb7tu4cmsg7"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-m4h279nbaqkpa3t"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-8xw4mgvpexyvw5q"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-kgbzk2ph9e6jfb4"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-5qdjyf6t898rsd4"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-trwczfskj5zmuft"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-2x58az67bm6cxq2"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-qyjw8xez6t6adc3"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-6fw72j65jkqrfpf"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-vp24dqydygztqbt"
+                    }
+                  ],
+                  "reason": "A SpecTag on a test shows only which rule the test is meant to check. Whether the tests of a rule check everything that the rule requires can be judged only by reading the rule and all of its tests together, including the tests that the commit leaves as they were.",
+                  "examples": [
+                    "A rule says that a refund is paid only for an order paid within the last thirty days, and only once for each order. A commit changes the function `refund`, whose SpecTag names that rule. The rule's tests, which the commit leaves as they were, check that an order paid a week ago is refunded and that one paid two months ago is not. No test checks that a second refund of the same order is refused. `sheriff review` refuses the commit, naming the rule and the second refund. The most likely mistake is to give the reviewer only the tests that the commit changes, so that a requirement left out by the tests that it leaves unchanged goes unnoticed."
+                  ],
+                  "meta": {
+                    "tests": [
+                      "skills/tools/test/unit/gates.test.ts::@spec s-swwa85yvjyb4zpf asks the reviewer to refuse the commit unless every requirement of the rule has a test that would fail if the code broke that requirement, including each condition, each exception, each case and each requirement that generated code carries out",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-swwa85yvjyb4zpf gives the reviewer, for each rule bound to the code that the commit changes, every test bound to the rule directly or through implements links, including the tests that the commit leaves unchanged",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-swwa85yvjyb4zpf leaves out the tests of a rule bound only to code in the files generated from the specification"
+                    ]
+                  }
+                },
+                {
+                  "location": "_guidelines/tools/26.3.8",
                   "sid": "s-kgqxg4gunzynwsv",
                   "kind": "TextRule",
                   "title": "The judgement on a statement that a rule's implementation needs no change",
@@ -8392,7 +8470,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/26.3.8",
+                  "location": "_guidelines/tools/26.3.9",
                   "sid": "s-4bwa4zepd4nwcv8",
                   "kind": "TextRule",
                   "title": "The judgement on a node of the technical appendix that a commit approves",
@@ -8463,7 +8541,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/26.3.9",
+                  "location": "_guidelines/tools/26.3.10",
                   "sid": "s-7vpsdsy8dpqdy6r",
                   "kind": "TextRule",
                   "title": "The judgement on a comment that a commit adds or changes",
@@ -8539,7 +8617,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/26.3.10",
+                  "location": "_guidelines/tools/26.3.11",
                   "sid": "s-b6qdtghnyha3fhk",
                   "kind": "TextRule",
                   "title": "Running the tests before a push",
@@ -8944,6 +9022,10 @@
                 {
                   "type": "cites",
                   "from": "s-rd9nftptjuz6bwv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-swwa85yvjyb4zpf"
                 }
               ],
               "reason": "The lines before a file's content can be identified in any language without parsing. So the SpecTags of a file that the SpecSheriff tools cannot parse are kept there.",
@@ -9036,6 +9118,10 @@
                 {
                   "type": "cites",
                   "from": "s-rd9nftptjuz6bwv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-swwa85yvjyb4zpf"
                 },
                 {
                   "type": "cites",
@@ -9314,10 +9400,12 @@
               "title": "The reviewer's verdict",
               "status": "approved",
               "approval": {
-                "fingerprint": "afb2fdeb8f37d4f041400ae10bf0b4a57e7f3e0651efe0d0ab9bafe08e665ea5",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "b987b1a0ac263beb39f5cb607405561cf0d5a29ffea3993ca1e608ede0f600d5",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-18T01:17:10Z"
               },
-              "text": "`sheriff review` refuses a commit for which the reviewer must make a judgement other than the one on comments (§s-vp24dqydygztqbt) unless the runner (§s-xr5xxa9cxf2mq5u) gives a verdict that `sheriff review` can read (§s-94k7b6r5kf65udf). Where the commit needs only the judgement on comments (§s-7vpsdsy8dpqdy6r), `sheriff review` instead issues a warning that says why it could not read a verdict.\n\n`sheriff review` gives the runner's CLI the schema of the verdict. The runner's CLI answers with a JSON object that conforms to that schema. The verdict passes or refuses the commit. It lists its findings. Each finding names the sids of the nodes that it concerns and the problem. A finding that concerns code also names the file and, where the problem lies on a particular line, that line. Each finding also names the judgement that it belongs to (§s-vp24dqydygztqbt).\n\n`sheriff review` reads a verdict only from an answer that conforms to the schema of the verdict and that does one of the following:\n- passes the commit and lists only findings that belong to the judgement on comments (§s-7vpsdsy8dpqdy6r), if it lists any;\n- refuses the commit and lists at least one finding that belongs to a judgement other than the one on comments.",
+              "text": "`sheriff review` refuses a commit for which the reviewer must make a judgement other than the one on comments (§s-vp24dqydygztqbt) unless the runner (§s-xr5xxa9cxf2mq5u) gives a verdict that `sheriff review` can read (§s-94k7b6r5kf65udf). Where the commit needs only the judgement on comments (§s-7vpsdsy8dpqdy6r), `sheriff review` instead issues a warning that says why it could not read a verdict.\n\n`sheriff review` gives the runner's CLI the schema of the verdict. The runner's CLI answers with a JSON object that conforms to that schema. The verdict passes or refuses the commit. It lists its findings. Each finding names the sids of the nodes that it concerns and the problem. A finding that concerns a particular piece of code also names the file and, where the problem lies on a particular line, that line. Each finding also names the judgement that it belongs to (§s-vp24dqydygztqbt).\n\n`sheriff review` reads a verdict only from an answer that conforms to the schema of the verdict and that does one of the following:\n- passes the commit and lists only findings that belong to the judgement on comments (§s-7vpsdsy8dpqdy6r), if it lists any;\n- refuses the commit and lists at least one finding that belongs to a judgement other than the one on comments.",
               "refs": [
                 {
                   "type": "implements",
@@ -9350,6 +9438,7 @@
               ],
               "meta": {
                 "tests": [
+                  "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae allows a finding on the tests of a rule to name neither a file nor a line, since such a finding concerns no particular piece of code",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae holds the Claude Code CLI's answer to the schema of the verdict",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae passes where the reviewer passes, and refuses, naming the nodes, the file and the line of each finding",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae reads a verdict that passes with findings on comments alone, each a warning, and one that refuses with a finding under a judgement other than the one on comments",

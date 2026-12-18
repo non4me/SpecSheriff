@@ -936,6 +936,87 @@ test("@spec s-kgqxg4gunzynwsv gives the reviewer, for each rule that a trailer n
   assert.match(SYSTEM_PROMPT, /"statement"/);
 });
 
+const TESTS_SECTION = "The tests of the rules whose code the commit changes";
+
+test("@spec s-m4h279nbaqkpa3t asks the reviewer, on a commit that changes code, to judge whether the tests of each rule bound to that code check everything that the rule requires", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  assert.ok(sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), TESTS_SECTION));
+  assert.match(SYSTEM_PROMPT, /The judgement on the tests of a rule, "tests"/);
+  const docs = codeProject();
+  put(docs, "README.md", "Opening keeps the amount.\n");
+  assert.equal(sectionOf(await reviewInput(docs, "Docs\n"), TESTS_SECTION), undefined);
+});
+
+test("@spec s-swwa85yvjyb4zpf gives the reviewer, for each rule bound to the code that the commit changes, every test bound to the rule directly or through implements links, including the tests that the commit leaves unchanged", async () => {
+  const root = codeProject();
+  withAppendix(root);
+  put(root, "test/opening.test.ts", `test("@spec ${sid("opening")} builds the opening", () => {\n  open(1);\n});\n`);
+  put(root, "test/states.test.ts", `test("@spec ${sid("states")} lists the states", () => {});\n`);
+  reindex(root);
+  commitAll(root);
+  put(root, "src/open.ts", CHANGED_OPEN);
+  const input = await reviewInput(root, `Accounts (${sid("open")})\n`);
+  const section = sectionOf(input, TESTS_SECTION)!;
+  assert.ok(section, input);
+  for (const expected of [`## ${sid("open")}`, `test/open.test.ts:1 the test "@spec ${sid("open")} opens an account"`, `test/opening.test.ts:1-3 the test "@spec ${sid("opening")} builds the opening"`, "open(1);"]) {
+    assert.ok(section.includes(expected), `${expected}\n${section}`);
+  }
+  assert.ok(!section.includes("lists the states"), section);
+  assert.ok(sectionOf(input, "The nodes that the message and the SpecTags name")!.includes("What open requires."), input);
+});
+
+test("@spec s-swwa85yvjyb4zpf leaves out the tests of a rule bound only to code in the files generated from the specification", async () => {
+  const root = codeProject();
+  withGenerator(root);
+  writeTypes(root);
+  commitAll(root, "generator");
+  editSpec(root, (d) => (nodeIn(d, "open").title = "Opening"));
+  approve(root, [sid("open")], { me: OWNER });
+  writeTypes(root);
+  git(root, "add", "-A");
+  assert.equal(sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), TESTS_SECTION), undefined);
+  put(root, "src/open.ts", CHANGED_OPEN);
+  assert.ok(sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), TESTS_SECTION));
+});
+
+test("@spec s-swwa85yvjyb4zpf asks the reviewer to refuse the commit unless every requirement of the rule has a test that would fail if the code broke that requirement, including each condition, each exception, each case and each requirement that generated code carries out", () => {
+  assert.match(SYSTEM_PROMPT, /including each condition, each exception and each case, at least one of those tests would fail if the system's code broke that requirement/);
+  assert.match(SYSTEM_PROMPT, /also holds for a requirement that code generated from the specification carries out/);
+  assert.match(SYSTEM_PROMPT, /names the rule and, as its problem, what its tests leave out/);
+});
+
+test("@spec s-nyh9yk22ba6g77q gives the reviewer the wording and the tests of each rule whose test the commit removes or binds to another rule, with the tests as the commit leaves them", async () => {
+  const root = codeProject();
+  put(root, "test/open.test.ts", `${OPEN_TEST}test("@spec ${sid("open")} opens an account twice", () => {});\n`);
+  reindex(root);
+  commitAll(root);
+  put(root, "test/open.test.ts", `${OPEN_TEST}test("@spec ${sid("states")} opens an account twice", () => {});\n`);
+  reindex(root);
+  const input = await reviewInput(root, "Accounts\n");
+  const nodes = sectionOf(input, "The nodes that the message and the SpecTags name")!;
+  assert.ok(nodes.includes("What open requires.") && nodes.includes("What states requires."), nodes);
+  const tests = sectionOf(input, TESTS_SECTION)!;
+  for (const expected of [`## ${sid("open")}`, `## ${sid("states")}`, `the test "@spec ${sid("open")} opens an account"`, `the test "@spec ${sid("states")} opens an account twice"`]) {
+    assert.ok(tests.includes(expected), `${expected}\n${tests}`);
+  }
+  assert.ok(!tests.includes(`@spec ${sid("open")} opens an account twice`), tests);
+});
+
+test("@spec s-vp24dqydygztqbt refuses a commit for a finding on the tests of a rule while the commit leaves the specification a draft", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  const finding = { nodes: [sid("open")], judgement: "tests", file: null, line: null, problem: "no test checks that a doubled amount is refused" };
+  assert.deepEqual(texts(await review(root, `Accounts (${sid("open")})\n`, { run: answer("refuse", [finding]) })), [`the review: ${sid("open")}: no test checks that a doubled amount is refused`]);
+});
+
+test("@spec s-68ds99w8wd67aae allows a finding on the tests of a rule to name neither a file nor a line, since such a finding concerns no particular piece of code", () => {
+  const judgement = JSON.parse(VERDICT_SCHEMA).properties.findings.items.properties.judgement;
+  assert.ok(judgement.enum.includes("tests"), JSON.stringify(judgement));
+  assert.match(SYSTEM_PROMPT, /A finding that concerns a particular piece of code names its file/);
+  assert.match(SYSTEM_PROMPT, /Any other finding, such as one on what a rule's tests leave out, gives null for both/);
+});
+
 test("@spec s-4bwa4zepd4nwcv8 gives the reviewer each node of the technical appendix whose approval the commit adds and that implements a rule of the base specification, with the rules of the base specification that bear on it", async () => {
   const root = codeProject();
   editSpec(root, (d) => d.nodes.push(node("billing", { kind: "section", text: "Billing.", children: [

@@ -53,6 +53,8 @@ A team that needs the git hooks' checks to apply to everyone also runs them in C
 An independent reviewer makes the judgements that are not deterministic:
 
 - for every commit in which code is changed: whether the code does only what its rules say;
+- for every commit in which code is changed: whether the tests of each rule whose code is changed check everything that
+  the rule requires;
 - for every commit that adds or changes a comment in the code: whether each such comment is consistent with the
   code that it describes and with the rules that this code implements;
 - for a commit whose message states that a rule's implementation needs no change: whether that statement is

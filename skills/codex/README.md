@@ -83,7 +83,7 @@ session that sends the request. `review.runner` in `sheriff.config.json` can nam
 ## The reviewer
 
 At each commit that changes code, the commit-msg hook asks an independent reviewer whether the code
-does only what its rules say. With this plugin it runs `codex exec` in an empty folder, with its own
+does only what its rules say and whether the tests of those rules check everything that the rules require. With this plugin it runs `codex exec` in an empty folder, with its own
 Codex home made for the run. That home contains only a copy of your sign-in credentials. None of your settings,
 instructions, skills or hooks reach the reviewer. Its tools are turned off, and it cannot write to any file.
 If Codex refreshes that copy during the run, `sheriff review` overwrites your own credentials with it, so that
