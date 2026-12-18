@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
-import { CODEX_PLUGIN, codexCache, codexHome, current, nodesIn, PLUGIN, pluginHook, plugins, withoutMeta } from "../plugin.ts";
+import { CODEX_PLUGIN, codexCache, codexHome, current, nodesIn, PLUGIN, pluginHook, plugins, slashed, withoutMeta } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -394,6 +394,80 @@ test("@spec s-4mej6ccn7xu3d3p a git hook that finds Node.js missing or older tha
   const failed = spawnSync("git", ["commit", "-q", "--allow-empty", "-m", "a failing tool"], { cwd: root, encoding: "utf8", env: { ...p.env, PATH: cases[0]![0] } });
   assert.notEqual(failed.status, 0);
   assert.match(failed.stderr, /20-fail\.sh failed/);
+});
+
+/** The PATH without the directories that hold Node.js, so that a hook finds no Node.js on it. */
+const pathWithoutNode = () => (process.env.PATH ?? "").split(delimiter).filter((d) => !existsSync(join(d, "node")) && !existsSync(join(d, "node.exe"))).join(delimiter);
+/** A PATH with a fake Node.js at the front. The fake Node.js reports the value of `version` as its version. */
+function pathWithNode(version: string): string {
+  const fake = slashed(mkdtempSync(join(tmpdir(), "sheriff-node-")));
+  writeFileSync(join(fake, "node"), `#!/bin/sh\necho ${version}\n`, { mode: 0o755 });
+  return [fake, process.env.PATH].join(delimiter);
+}
+const withPath = (p: ReturnType<typeof plugins>, path: string) => ({ ...p, env: { ...p.env, PATH: path } });
+const needed = () => json(`${PLUGIN}/tools/package.json`).engines.node.replace(/^>=\s*/, "") as string;
+
+test("@spec s-3pn9jcjwsuhs649 in a repository that uses SpecSheriff on a machine without Node.js, the hook that runs when a session starts has the agent tell the user that the SpecSheriff tools cannot run until Node.js is installed, and offer the installer, giving its command, what the installation changes and what to do after the installer has run", () => {
+  const root = initialised();
+  const start = pluginHook("session-start.sh", withPath(plugins(), pathWithoutNode()), root);
+  assert.equal(start.status, 0, start.stderr);
+  assert.match(start.stdout, /Node\.js is missing, so the SpecSheriff tools cannot run on this machine until Node\.js is installed/);
+  assert.ok(start.stdout.includes(`sh "${PLUGIN}/tools/install-node.sh"`), start.stdout);
+  assert.match(start.stdout, /the latest LTS release of Node\.js/);
+  assert.match(start.stdout, /What the installation changes on this machine: \S/);
+  assert.match(start.stdout, /tell the user what the installation changes/);
+  assert.match(start.stdout, /Run the command only after the user agrees/);
+  assert.match(start.stdout, /start the agent again from a new terminal/);
+  assert.match(start.stdout, /could not install Node\.js, or that the Node\.js it installed does not run, tell the user what the script said/);
+});
+
+test("@spec s-3pn9jcjwsuhs649 on a machine whose Node.js is older than the version that the SpecSheriff tools need, the hook that runs when a session starts has the agent tell the user so, naming both versions, and offer no installation", () => {
+  const root = initialised();
+  const start = pluginHook("session-start.sh", withPath(plugins(), pathWithNode("18.0.0")), root);
+  assert.equal(start.status, 0, start.stderr);
+  assert.ok(start.stdout.includes(`the SpecSheriff tools cannot run on this machine: they need Node.js ${needed()} or later, and this machine runs Node.js 18.0.0`), start.stdout);
+  assert.match(start.stdout, /Tell the user so, naming both versions\. Offer no installation/);
+  assert.doesNotMatch(start.stdout, /install-node\.sh/);
+});
+
+test("@spec s-3pn9jcjwsuhs649 the hook that runs when a session starts compares the two versions of Node.js number by number, and says nothing about Node.js where the version of Node.js on the PATH is at least the version that the SpecSheriff tools need, or outside a repository that uses SpecSheriff", () => {
+  const root = initialised();
+  // Compared as text, 100.0.0 would come before any version whose first number is below 100.
+  for (const path of [process.env.PATH ?? "", pathWithNode("100.0.0")]) {
+    const start = pluginHook("session-start.sh", withPath(plugins(), path), root);
+    assert.equal(start.status, 0, start.stderr);
+    assert.doesNotMatch(start.stdout, /Node\.js/);
+  }
+  const outside = pluginHook("session-start.sh", withPath(plugins(), pathWithoutNode()), gitRepo(false));
+  assert.equal(outside.status, 0, outside.stderr);
+  assert.doesNotMatch(outside.stdout, /Node\.js/);
+});
+
+test("@spec s-477gtdrkw34dzxw when a session starts in a repository that uses SpecSheriff on a machine without Node.js, the agent's hook turns the git hooks on and has the agent offer to install Node.js", () => {
+  const root = initialised();
+  git(root, "config", "--unset", "core.hooksPath");
+  const start = pluginHook("session-start.sh", withPath(plugins(), pathWithoutNode()), root);
+  assert.equal(start.status, 0, start.stderr);
+  assert.match(start.stdout, /the git hooks are turned on/);
+  assert.match(start.stdout, /Node\.js is missing/);
+  assert.match(start.stdout, /install-node\.sh/);
+});
+
+test("@spec s-ttsc8tpnu46q53s before anything else, spec-init runs the command that compares the version of Node.js on the PATH with the version that the SpecSheriff tools need, and where the command prints anything, stops and tells the user to run spec-init again from a new terminal once Node.js is installed", () => {
+  const text = read(`${PLUGIN}/skills/spec-init/SKILL.md`);
+  const block = /```sh\n(sh "\$\{CLAUDE_PLUGIN_ROOT\}\/tools\/install-node\.sh" --check)\n```/.exec(text);
+  assert.ok(block, "spec-init holds the command that checks Node.js");
+  assert.ok(text.indexOf("install-node.sh") < text.indexOf("--plugin-only"), "the check comes before the work of the plugin's session start");
+  assert.ok(text.indexOf("install-node.sh") < text.indexOf("Run `sheriff init`"), "the check comes before sheriff init");
+  assert.match(text, /stop there, before the other steps of this skill/);
+  assert.match(text, /run `spec-init` again from a new terminal once Node\.js/);
+  const command = block[1]!.replaceAll("${CLAUDE_PLUGIN_ROOT}", PLUGIN);
+  const missing = spawnSync("sh", ["-c", command], { encoding: "utf8", env: { ...process.env, PATH: pathWithoutNode() } });
+  assert.match(missing.stdout, /Node\.js is missing/);
+  assert.ok(missing.stdout.includes(`sh "${PLUGIN}/tools/install-node.sh"`), missing.stdout);
+  const met = spawnSync("sh", ["-c", command], { encoding: "utf8" });
+  assert.equal(met.status, 0, met.stderr);
+  assert.equal(met.stdout, "", "where Node.js meets the version, the command prints nothing");
 });
 
 test("@spec s-jgcveum8dwdnyzr the plugin's session start names each git hook that is not executable, says how to make it executable, and changes neither the file nor the index", () => {
