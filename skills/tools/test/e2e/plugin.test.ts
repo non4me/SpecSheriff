@@ -224,19 +224,29 @@ test("@spec s-zh2vcr3xjumppg5 the plugin's skills and the agent's hooks run sher
   }
 });
 
-test("@spec s-4mej6ccn7xu3d3p when a session starts, the plugin copies its tools into its data directory where the copy there is of another release or missing", () => {
+test("@spec s-4mej6ccn7xu3d3p when a session starts, the plugin copies its SpecSheriff tools into its data directory where the copy there is missing or of a lower version than the plugin's own, and keeps a copy of the same or a higher version, the versions compared as semantic versions", () => {
   const root = gitRepo(false);
   const p = plugins();
+  const own = read(`${PLUGIN}/tools/release`);
+  const version = own.split(" ")[0]!;
+  const [major, minor] = version.split(".").map(Number);
   pluginHook("session-start.sh", p, root);
-  assert.equal(read(`${p.data}/release`), read(`${PLUGIN}/tools/release`));
+  assert.equal(read(`${p.data}/release`), own);
   for (const path of ["hooks/pre-commit", "hooks/commit-msg", "hooks/pre-push", "dist/cli.js", "guidelines/spec.json"]) assert.ok(existsSync(`${p.data}/${path}`), path);
   writeFileSync(`${p.data}/kept`, "");
   pluginHook("session-start.sh", p, root);
   assert.ok(existsSync(`${p.data}/kept`), "the same release is not copied again");
-  writeFileSync(`${p.data}/release`, "0.0.0 an older release\n");
+  // A copy that is kept is left exactly as it is, its release file included.
+  for (const release of [`${version} built 2000-01-01T00:00:00.000Z\n`, "99.0.0 a later release\n", `${major}.${minor! + 10}.0 a later release, though lower as text\n`]) {
+    writeFileSync(`${p.data}/release`, release);
+    pluginHook("session-start.sh", p, root);
+    assert.ok(existsSync(`${p.data}/kept`), `a copy of ${release.trim()} is kept`);
+    assert.equal(read(`${p.data}/release`), release);
+  }
+  writeFileSync(`${p.data}/release`, "0.0.0 an earlier release\n");
   pluginHook("session-start.sh", p, root);
-  assert.ok(!existsSync(`${p.data}/kept`), "another release is replaced whole");
-  assert.equal(read(`${p.data}/release`), read(`${PLUGIN}/tools/release`));
+  assert.ok(!existsSync(`${p.data}/kept`), "a copy of an earlier release is replaced whole");
+  assert.equal(read(`${p.data}/release`), own);
 });
 
 /** A repository taking the method, set up by the sheriff init the plugin for Claude Code carries. */

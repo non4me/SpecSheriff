@@ -1,6 +1,7 @@
 #!/bin/sh
-# When a session starts: the plugin for Claude Code keeps the SpecSheriff tools it carries in its data
-# directory, where the git hooks find them, and writes the reviewer's settings the user gave as its options
+# When a session starts: the plugin for Claude Code copies the SpecSheriff tools it carries into its data
+# directory, where the git hooks find them, unless the copy there is of the same or a higher release, and writes
+# the reviewer's settings the user gave as its options
 # where the git hooks read them, recording that the user has been asked about them where the user gave every
 # one of them; the plugin for Codex CLI keeps no copy, its tools standing in Codex's
 # cache. A repository taking the method has its git hooks turned on, each hook that git skips or that an
@@ -13,7 +14,23 @@ plugin="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 tools="$plugin/tools"
 data="${CLAUDE_PLUGIN_DATA:-}"
 case $data in '${'*) data= ;; esac
-if [ -n "$data" ] && ! cmp -s "$tools/release" "$data/release"; then
+# Whether the version $1 is higher than the version $2, the two compared as semantic versions, number by number.
+newer() {
+  a=$1 b=$2
+  while [ -n "$a$b" ]; do
+    x=${a%%.*} y=${b%%.*}
+    x=${x%%[!0-9]*} y=${y%%[!0-9]*}
+    [ "${x:-0}" -gt "${y:-0}" ] && return 0
+    [ "${x:-0}" -lt "${y:-0}" ] && return 1
+    case $a in *.*) a=${a#*.} ;; *) a= ;; esac
+    case $b in *.*) b=${b#*.} ;; *) b= ;; esac
+  done
+  return 1
+}
+# The copy is made only where the data directory holds none or holds one of an earlier release. A session of an
+# earlier release, such as one in a Claude Code process started before the plugin was updated, then never takes the
+# git hooks of every project back to that release.
+if [ -n "$data" ] && { [ ! -f "$data/release" ] || newer "$(sed -n '1s/ .*//p' "$tools/release")" "$(sed -n '1s/ .*//p' "$data/release")"; }; then
   mkdir -p "$(dirname "$data")" && rm -rf "$data.new.$$" && cp -R "$tools" "$data.new.$$" && rm -rf "$data" && mv "$data.new.$$" "$data" || exit 1
 fi
 # The path of the data directory, in the user's git configuration, where the git hooks find it whatever their environment.
@@ -93,18 +110,6 @@ done
 # sheriff init writes find them.
 runner=$(cd "$root" && node -e "try { process.stdout.write(String(require('./sheriff.config.json').review?.runner ?? '')) } catch {}" 2>/dev/null)
 if [ -z "$runner" ]; then
-  newer() {
-    a=$1 b=$2
-    while [ -n "$a$b" ]; do
-      x=${a%%.*} y=${b%%.*}
-      x=${x%%[!0-9]*} y=${y%%[!0-9]*}
-      [ "${x:-0}" -gt "${y:-0}" ] && return 0
-      [ "${x:-0}" -lt "${y:-0}" ] && return 1
-      case $a in *.*) a=${a#*.} ;; *) a= ;; esac
-      case $b in *.*) b=${b#*.} ;; *) b= ;; esac
-    done
-    return 1
-  }
   codex=${CODEX_HOME:-$HOME/.codex}
   case $codex in *\\*) codex=$(printf '%s' "$codex" | tr '\\' /) ;; esac
   recorded=$(git config --global --get specsheriff.claudePluginData 2>/dev/null)
