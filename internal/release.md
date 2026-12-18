@@ -152,27 +152,32 @@ Versioning 2.0.0 requires.
 2. It builds the tools and runs `sheriff binding`. It stops if `sheriff binding` reports an error or reports an
    approved rule that is not implemented (s-6fw72j65jkqrfpf). Every rule of the guidelines that a release ships must
    be implemented.
-3. It runs tiers 1 and 2 of the skill tests on both plugins, as the section "Testing the skills" describes. It stops if
+3. It runs the unit and end-to-end tests of the SpecSheriff tools on the lowest version of Node.js that the `engines`
+   field of their `package.json` allows. It downloads that version from nodejs.org into `.git/specsheriff/node/` and
+   checks the archive against the SHA-256 checksum that nodejs.org publishes for it. That version cannot run
+   TypeScript, so every Node.js process that the tests start loads tsx. That version of Node.js comes first on the
+   tests' `PATH`, so the git hooks and the tools that the tests start also run on it. It stops if a test fails. `node scripts/oldest-node.mjs` runs these tests at any time.
+4. It runs tiers 1 and 2 of the skill tests on both plugins, as the section "Testing the skills" describes. It stops if
    a check of either tier fails or does not complete.
-4. It writes each version into the files that the table above lists. It writes the tag's name, `v<project version>`,
+5. It writes each version into the files that the table above lists. It writes the tag's name, `v<project version>`,
    into the guide's recipe for CI, in `skills/claude-code/README.md`. When the recipe runs in a project's CI, it clones
-   the tools from the same release as the plugin that the project uses. `npm run release` writes the changelog entry
-   into `CHANGELOG.md`. It commits these changes on `main` as `Release: <project version>`, with the git hooks running,
-   as for any commit. The commit's message names the versions of the guidelines, the tools and the plugins.
-5. It builds the tools. The build writes the file `tools/release` into each plugin. The file's first line is
+   the tools from the same release as the plugin that the project uses. It writes the changelog entry into
+   `CHANGELOG.md`. It commits these changes on `main` as `Release: <project version>`, with the git hooks running, as
+   they do for any other commit. The commit's message names the versions of the guidelines, the tools and the plugins.
+6. It builds the tools. The build writes the file `tools/release` into each plugin. The file's first line is
    `<tools version> built <time>`. The git hooks and the hook that runs at the start of a session read that line. The
    second line names the versions of the project, the guidelines, the tools and the plugins.
-6. It makes the release commit. Its tree is the tree of the commit made in step 4, with `skills/claude-code/tools/`,
+7. It makes the release commit. Its tree is the tree of the commit made in step 5, with `skills/claude-code/tools/`,
    `skills/codex/skills/`, `skills/codex/hooks/` and `skills/codex/tools/` added. Its parents are that commit and the
    last commit on `release`, if there is one. Its message names the versions of the guidelines, the tools and the
    plugins, and says that tiers 1 and 2 of the skill tests passed.
-7. It tags the release commit `v<project version>` and moves `release` to it.
-8. It runs the plugin tests on the tagged release, as the section "Testing the plugins" describes. If they fail, it
+8. It tags the release commit `v<project version>` and moves `release` to it.
+9. It runs the plugin tests on the tagged release, as the section "Testing the plugins" describes. If they fail, it
    pushes nothing and stops, and its error message names the commands that undo the release.
-9. It pushes `main`, `release` and the tag in one atomic push. The pre-push hook first runs the checks that SpecSheriff
-   runs before a push.
-10. It starts tier 3 of the skill tests in the background, as the section "Testing the skills" describes. It prints
-    where the run's report and its log will be.
+10. It pushes `main`, `release` and the tag in one atomic push. The pre-push hook first runs the checks that SpecSheriff
+    runs before a push.
+11. It starts tier 3 of the skill tests in the background, as the section "Testing the skills" describes. It prints
+    where the run will write its report and its log.
 
 The `release` branch holds only releases, so a project's marketplace never reads the work in progress on `main`. Claude
 Code offers the new release once the version in `plugin.json` has changed. When the marketplace's `autoUpdate` is on,
@@ -217,8 +222,8 @@ names a version other than the one that it computed.
 
 How to recover from a release that stopped partway depends on the point at which it stopped:
 
-- **Before the commit `Release: <version>`.** The files that step 4 of "The steps of a release" writes may have
-  changed. `git restore .` undoes the changes. If git does not track `CHANGELOG.md` yet, delete that file as well.
+- **Before the commit `Release: <version>`.** Step 5 of "The steps of a release" may already have
+  changed the files that it writes. `git restore .` undoes the changes. If git does not track `CHANGELOG.md` yet, delete that file as well.
 - **After the commit `Release: <version>` and before the tag.** `npm run release` refuses to start until
   `git reset --hard HEAD^` has removed that commit.
 - **After the tag, when the plugin tests failed.** Nothing has been pushed, and `npm run release` refuses to start while

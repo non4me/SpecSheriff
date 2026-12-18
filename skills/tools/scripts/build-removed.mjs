@@ -13,6 +13,8 @@ import { brotliDecompressSync } from "node:zlib";
 import { buildSync } from "esbuild";
 
 const sources = fileURLToPath(new URL("../removed-src/", import.meta.url));
+// A generator runs on the lowest version of Node.js that the engines field of the tools' package.json allows.
+const nodeTarget = `node${JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).engines.node.replace(/^>=\s*/, "")}`;
 const into = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../removed/", import.meta.url));
 // removed/ contains only what this script writes, so nothing is left there of a manifest whose source has been deleted.
 if (!process.argv[2]) rmSync(into, { recursive: true, force: true });
@@ -32,7 +34,7 @@ for (const name of names) {
     bundle: true,
     format: "esm",
     platform: "node",
-    target: "node24",
+    target: nodeTarget,
     logLevel: "warning",
   });
 }

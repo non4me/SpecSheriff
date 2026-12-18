@@ -12,10 +12,11 @@ this one says what differs for Codex.
 
 - Codex CLI 0.166 or later.
 - git, with your email in `git config user.email`: the tools identify the specification's owner by it.
-- Node.js 24 or later on the `PATH`, and `sh`, which Git for Windows provides. On an older
-  version of Node.js, the git hooks run none of SpecSheriff's checks, and say so when you commit and
-  when you push. Where Node.js cannot run `sheriff guard` at all, every edit that the agent makes with
-  `apply_patch` is refused.
+- Node.js 18.19 or later on the `PATH`, and `sh`, which Git for Windows provides. When a session
+  starts, the agent tells you if Node.js is missing or older than 18.19. If it is missing, the agent
+  offers to install the latest LTS release of Node.js. On an older version of Node.js, the git hooks
+  run none of SpecSheriff's checks, and say so when you commit and when you push. If Node.js cannot
+  run `sheriff guard` at all, every edit that the agent makes with `apply_patch` is refused.
 
 ## Installing it
 

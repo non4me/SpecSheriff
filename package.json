@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@lydell/node-pty": "1.2.0-beta.18",
-    "@xterm/headless": "6.0.0"
+    "@xterm/headless": "6.0.0",
+    "tsx": "4.23.16"
   }
 }

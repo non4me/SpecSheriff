@@ -97,7 +97,9 @@ const pkg = fileURLToPath(new URL("..", import.meta.url));
 const claude = fileURLToPath(new URL("../../claude-code/", import.meta.url));
 const codex = fileURLToPath(new URL("../../codex/", import.meta.url));
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
-const { version } = json(join(pkg, "package.json"));
+const { version, engines } = json(join(pkg, "package.json"));
+// The bundled tools run on the lowest version of Node.js that the engines field allows, so esbuild compiles for it.
+const nodeTarget = `node${engines.node.replace(/^>=\s*/, "")}`;
 const project = json(join(pkg, "../../package.json"));
 const plugin = json(join(claude, ".claude-plugin/plugin.json")).version;
 // The hooks read the tools' version from the first line of tools/release. The second line names the versions of the
@@ -146,7 +148,7 @@ function layOut(plugin, agent) {
     splitting: true,
     format: "esm",
     platform: "node",
-    target: "node24",
+    target: nodeTarget,
     metafile: true,
     logLevel: "warning",
     // A package written as CommonJS loads Node's built-in modules with `require`, which an ES module lacks.

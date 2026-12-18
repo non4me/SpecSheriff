@@ -81,6 +81,11 @@ if (checked.status !== 0) throw new Error(`sheriff binding refuses:\n${checked.s
 const unimplemented = checked.stdout.split("\n").filter((l) => l.includes("reported: not implemented"));
 if (unimplemented.length) throw new Error(`a release carries out every rule it states, and these are not implemented:\n${unimplemented.join("\n")}`);
 
+// The SpecSheriff tools run on every version of Node.js that their engines field allows, so their tests run on the
+// lowest of those versions before this script writes the release's versions into the files.
+const { testOnOldestNode } = await import("./oldest-node.mjs");
+await testOnOldestNode(process.cwd());
+
 // Tiers 1 and 2 test the skills of both plugins before the versions are written, so that a failure does not use up a
 // version number. The line that says they passed goes into the message of the release commit that this script makes on
 // the `release` branch.
