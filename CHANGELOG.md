@@ -2,6 +2,36 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.7.0] - 2026-12-18
+
+Guidelines 1.7.0 · Tools 1.7.0 · Plugin 1.7.0
+
+### Guidelines 1.7.0
+
+#### Added
+- The main table of checks: Where a commit changes the system's code outside the files generated from the specification, the tests of each rule to which that code is bound before or after the commit, including the tests bound to the rule through a chain of `implements` links, check everything that the rule requires
+
+#### Changed
+- What the independent reviewer judges
+- The main table of checks
+- What the reviewer is given
+
+### Tools 1.7.0
+
+Carries Guidelines 1.7.0.
+
+#### Added
+- The judgement on the tests of a rule
+
+#### Changed
+- The review of a commit
+- The reviewer's verdict
+- A git hook runs the SpecSheriff tools that a plugin keeps on the machine
+
+### Plugin 1.7.0
+
+Carries Tools 1.7.0.
+
 ## [1.6.0] - 2026-12-17
 
 Guidelines 1.6.0 · Tools 1.6.0 · Plugin 1.6.0
