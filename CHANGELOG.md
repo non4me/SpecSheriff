@@ -2,6 +2,38 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.8.0] - 2026-12-18
+
+Guidelines 1.8.0 · Tools 1.8.0 · Plugin 1.8.0
+
+### Guidelines 1.8.0
+
+Rules of the appendix of the tools changed; they are listed under Tools.
+
+### Tools 1.8.0
+
+Carries Guidelines 1.8.0.
+
+#### Added
+- Node.js missing or too old when a session starts
+- The Node.js installer
+
+#### Changed
+- The hooks
+- The skill `spec-init`
+
+#### Fixed
+- SpecSheriff tools: match glob patterns with minimatch instead of Node's path.matchesGlob
+- SpecSheriff tools: the session-start hook and spec-init check the version of Node.js, and each plugin contains an installer of Node.js
+- SpecSheriff tools: they run on Node.js 18.19 or later, and every release runs their tests on Node.js 18.19
+
+### Plugin 1.8.0
+
+Carries Tools 1.8.0.
+
+#### Fixed
+- SpecSheriff plugins: the guides describe the Node.js check, the Node.js installer and the tests that the reviewer is given
+
 ## [1.7.0] - 2026-12-18
 
 Guidelines 1.7.0 · Tools 1.7.0 · Plugin 1.7.0
