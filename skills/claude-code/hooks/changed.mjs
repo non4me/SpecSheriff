@@ -11,7 +11,8 @@
 // in the clone's git directory.
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join, posix } from "node:path";
+import { join } from "node:path";
+import { matchesGlob } from "../tools/dist/glob.js";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
 const dir = git("rev-parse", "--absolute-git-dir").trim();
@@ -75,8 +76,8 @@ if (process.argv[2] === "snapshot") {
     } catch {}
     const kinds = [
       [...changed].some((p) => p.startsWith("specs/") || p === "sheriff.config.json") && "spec",
-      [...changed].some((p) => p === "sheriff.bindings.json" || read.some((g) => posix.matchesGlob(p, g))) && "tags",
-      [...changed].some((p) => generators.some((g) => posix.matchesGlob(p, g))) && "generator",
+      [...changed].some((p) => p === "sheriff.bindings.json" || read.some((g) => matchesGlob(p, g))) && "tags",
+      [...changed].some((p) => generators.some((g) => matchesGlob(p, g))) && "generator",
     ].filter(Boolean);
     process.stdout.write(!changed.size ? "none" : kinds.length ? kinds.join(" ") : "checks");
   }

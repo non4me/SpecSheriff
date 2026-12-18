@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { join, posix } from "node:path";
+import { join } from "node:path";
+import { matchesGlob } from "./glob.ts";
 import { schemaDir, type Specification } from "./spec-files.ts";
 
 /** The runners the reviewer's input can be handed to: the Claude Code CLI and the Codex CLI. */
@@ -183,7 +184,7 @@ function readReview(raw: unknown, agent: string | null): ReviewSettings {
 
 /** How a file, by its path from the root with forward slashes, is read: a test wins over code where both name it. */
 export function readsAs(config: Pick<Config, "code" | "tests">, path: string): "code" | "tests" | null {
-  const matches = (globs: string[]) => globs.some((glob) => posix.matchesGlob(path, glob));
+  const matches = (globs: string[]) => globs.some((glob) => matchesGlob(path, glob));
   if (matches(config.tests)) return "tests";
   if (matches(config.code)) return "code";
   return null;

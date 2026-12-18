@@ -1,9 +1,10 @@
 import { randomInt } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, posix } from "node:path";
+import { dirname, join } from "node:path";
 import { readCode } from "./code.ts";
 import { loadConfig, readsAs } from "./config.ts";
 import { trackedFiles } from "./diff.ts";
+import { matchesGlob } from "./glob.ts";
 import { APPROVALS, CONFIRMATIONS, inForce, isUnionLine, journal, moveApprovals } from "./approvals.ts";
 import { mergeKeys, type KeyTwice } from "./json-text.ts";
 import { APPROVAL_RULE, builtStatuses, fingerprint, incoming, isContainer, locations, partOf, PROJECT, SID, statusNow, TESTS_PASS_RULE, testsRunRule } from "./model.ts";
@@ -475,7 +476,7 @@ export async function writeLists(root: string): Promise<string[]> {
 export async function rewriteTests(root: string): Promise<string[]> {
   const config = loadConfig(root);
   const own = [...config.checks, ...config.generators].flatMap((t) => t.tests);
-  const isTests = (p: string) => readsAs(config, p) === "tests" || own.some((g) => posix.matchesGlob(p, g));
+  const isTests = (p: string) => readsAs(config, p) === "tests" || own.some((g) => matchesGlob(p, g));
   const renamed = new Map<string, string>();
   const rewritten: string[] = [];
   for (const path of trackedFiles(root).filter((p) => isTests(p) && existsSync(join(root, p)))) {

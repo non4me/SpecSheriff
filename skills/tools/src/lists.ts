@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join, posix } from "node:path";
+import { join } from "node:path";
 import { approvedWordings } from "./approved-wording.ts";
 import { readBindings, type Bindings } from "./bindings.ts";
 import { readCode, type CodeFile, type CodeSymbol } from "./code.ts";
 import { readsAs, type Config } from "./config.ts";
 import { trackedFiles } from "./diff.ts";
+import { matchesGlob } from "./glob.ts";
 import { noCommentGlobs } from "./model.ts";
 import type { Specification } from "./spec-files.ts";
 /** Reads a file with the given text for its symbols, its tests and their SpecTags, as the project's settings call for. */
@@ -29,7 +30,7 @@ export function codeReader(root: string, spec: Specification, bindings: Bindings
 /** Whether a file's format allows no comments: a JSON file, or a file that the project's own guidelines list as allowing none (s-trwczfskj5zmuft). */
 export function noCommentFormats(root: string, spec: Specification): (path: string) => boolean {
   const globs = noCommentGlobs(spec, approvedWordings(root, spec));
-  return (path) => path.endsWith(".json") || globs.some((g) => posix.matchesGlob(path, g));
+  return (path) => path.endsWith(".json") || globs.some((g) => matchesGlob(path, g));
 }
 
 /** The files at the given paths, each read for its symbols, its tests and their SpecTags. */
@@ -52,7 +53,7 @@ export const allSymbols = (symbols: CodeSymbol[]): CodeSymbol[] => symbols.flatM
 export async function readOwnTools(root: string, config: Config, spec: Specification, read = codeReader(root, spec)): Promise<{ codeFiles: CodeFile[]; testFiles: CodeFile[] }> {
   const reads = (path: string) => readsAs(config, path);
   const tools = [...config.checks, ...config.generators];
-  const matches = (globs: string[], path: string) => globs.some((g) => posix.matchesGlob(path, g));
+  const matches = (globs: string[], path: string) => globs.some((g) => matchesGlob(path, g));
   const tracked = trackedFiles(root).filter((p) => existsSync(join(root, p)) && reads(p) === null);
   const tests = tracked.filter((p) => tools.some((t) => matches(t.tests, p)));
   const code = tracked.filter((p) => !tests.includes(p) && tools.some((t) => matches(t.code, p)));

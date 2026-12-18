@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { posix } from "node:path";
+import { matchesGlob } from "./glob.ts";
 import { cellNodes, type CellPlace, type SpecNode, type Specification } from "./spec-files.ts";
 
 /** The sid of the base's rule on levels, which the rule of a project's own guidelines listing them refines. */
@@ -46,7 +46,7 @@ export function fixtureGlobs(spec: Specification, wordings?: Wordings): string[]
 }
 
 /** Whether a path is one of the fixtures of tests the globs name. */
-export const isFixture = (globs: string[], path: string) => globs.some((glob) => posix.matchesGlob(path, glob));
+export const isFixture = (globs: string[], path: string) => globs.some((glob) => matchesGlob(path, glob));
 
 /**
  * The part of the specification that a file belongs to, which is the folder under specs/ that holds the file, and the file's path
