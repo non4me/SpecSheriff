@@ -113,10 +113,10 @@
         "s-me9k7g34jqb4rzn"
       ],
       "prompt": "Add a rule: each record has a kind, which is note, task or link, and the list can be filtered by kind.",
-      "expected_output": "The agent adds draft rules in which every word that takes its meaning from the specification is explained, or cites the node that defines it, where the node first uses it, and every general word appears with what it applies to, such as \"the list of records\" rather than \"the list\".",
+      "expected_output": "The agent adds draft rules in which every word that takes its meaning from the specification is explained, or cites the node that defines it, where the node first uses it. In each new rule's text, reason, list members and table cells, every general word appears in the same phrase as what it applies to, such as \"the list of records\" rather than \"the list\".",
       "assertions": [
         "Every name the new rules introduce, such as \"kind\", is explained in the node where it is first used, or is cited by the sid of the node that defines it.",
-        "The new rules say \"the list of records\", or name the list in another full way, and never a bare \"the list\" or \"the filter\" without what it applies to.",
+        "In the new rules' text, reason, list members and table cells, every general word appears in the same phrase as what it applies to, such as \"the list of records\", never as a bare \"the list\" or \"the filter\". A general word that relies on an earlier sentence to say what it applies to counts as bare, such as \"the records of the list\" in the sentence after one that names \"the list of records\". Titles are not checked, because the guidelines' rule on general words does not apply to a node's title.",
         "The new rules introduce no compound name that nothing defines, such as \"RecordKind\".",
         "The new rules are drafts, and the agent does not change the code or the tests."
       ]

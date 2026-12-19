@@ -52,8 +52,8 @@ Carries Tools 1.9.0.
 ### Other files
 
 - Skill tests: the release skips tier 2 when NVIDIA Build's embedding service is unavailable
-- Skill tests: before tier 2, the release step checks with one short request that NVIDIA Build's embedding service is available
-- Plugin tests: the limits of the scale test measured again since the session startup runs sheriff validate
+- Skill tests: before tier 2, the release step sends one short request to check that NVIDIA Build's embedding service is available
+- Plugin tests: the limits of the scale test are measured again, because the session startup now runs sheriff validate
 
 ## [1.8.0] - 2026-12-18
 
