@@ -117,6 +117,10 @@
             },
             {
               "type": "cites",
+              "from": "s-z9f8jwrp7w9vp4z"
+            },
+            {
+              "type": "cites",
               "from": "s-tjsv2wv4j2cuapa"
             },
             {
@@ -287,7 +291,6 @@
               "skills/tools/test/unit/config.test.ts::@spec s-zefk589ykh37b8u accepts the setting writesSpecSheriffGuidelines that an earlier release wrote, and ignores it",
               "skills/tools/test/unit/config.test.ts::@spec s-zefk589ykh37b8u reads each of the project's own checks and generators: the rule listing it, its name there, its command and the globs of its code and tests",
               "skills/tools/test/unit/config.test.ts::@spec s-zefk589ykh37b8u reads the code for tags, the tests for sids, and a file neither names for neither",
-              "skills/tools/test/unit/config.test.ts::@spec s-zefk589ykh37b8u reads the globs naming where the system's code and its tests live",
               "skills/tools/test/unit/config.test.ts::@spec s-zefk589ykh37b8u reads this repository's settings, whose tests are the tools' own",
               "skills/tools/test/unit/config.test.ts::@spec s-zefk589ykh37b8u refuses a model or an effort in the project's settings, naming the key of the user's git configuration that holds it",
               "skills/tools/test/unit/config.test.ts::@spec s-zefk589ykh37b8u refuses settings that are missing, not JSON, or hold a key nobody declared",
@@ -303,17 +306,54 @@
         },
         {
           "location": "_guidelines/tools/2",
+          "sid": "s-z9f8jwrp7w9vp4z",
+          "kind": "TextRule",
+          "title": "Instruction files for agents",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "c0fcb80a9104d09d4ea6b087a5cbf0e8507e6fbcf56a31ad47767f650a902e90",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-19T01:03:55Z"
+          },
+          "text": "The SpecSheriff tools treat as an instruction file for agents each file of the repository that git does not ignore and that is one of the following:\n- a file named `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules` or `.windsurfrules`, in any directory;\n- a file at any depth inside a `.claude/rules/`, `.cursor/rules/` or `.windsurf/rules/` directory anywhere in the repository;\n- `.github/copilot-instructions.md` at the repository's root;\n- a file at any depth inside `.github/instructions/` at the repository's root;\n- a file that matches one of the glob patterns in the key `instructionFiles` of `sheriff.config.json` (§s-tjsv2wv4j2cuapa).\n\nAn instruction file for agents written in Markdown outside `specs/` is also documentation (§s-zefk589ykh37b8u).",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-xqs2e24mx5253ye"
+            },
+            {
+              "type": "cites",
+              "to": "s-tjsv2wv4j2cuapa"
+            },
+            {
+              "type": "cites",
+              "to": "s-zefk589ykh37b8u"
+            },
+            {
+              "type": "cites",
+              "from": "s-tjsv2wv4j2cuapa"
+            },
+            {
+              "type": "cites",
+              "from": "s-b9ed8rbg3zt5vxa"
+            }
+          ],
+          "reason": "In every session, an agent follows the instruction files that its harness loads. A procedure that handled such a file as it handles the rest of the documentation, for example by deleting it once its content is in nodes, would change how the agent works without anyone noticing. One list lets every procedure of the SpecSheriff tools tell these files apart from other files in the same way."
+        },
+        {
+          "location": "_guidelines/tools/3",
           "sid": "s-tjsv2wv4j2cuapa",
           "kind": "TextRule",
           "title": "Project-wide settings",
           "status": "approved",
           "approval": {
-            "fingerprint": "329617d5fb4a9bb1ac20d3a85360d8c99ba534c6dee8a7f9213cb4f1046790b0",
+            "fingerprint": "a8f912c19cc2b1b35fd927260c4fd8cdd097dfb76f52ea3130f25b3cacd61dbf",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-10T22:00:02Z"
+            "updatedAt": "2026-12-19T01:03:55Z"
           },
-          "text": "`sheriff.config.json` (§s-zefk589ykh37b8u) holds the project-wide settings of the SpecSheriff tools:\n- the glob patterns that match the files holding the system's code (§s-hheus6f395ynqvc) and those holding its tests;\n- for each check and each generator that the project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze): the rule that lists it, its name in that rule, the command that runs it, and the glob patterns that match the files holding its code and its tests (§s-utf4mbt7ref8g9c);\n- the entries that set the specification's approval status (§s-qzthyh7yqvfhsa2) and its `strict` flag (§s-q3pfzyaxvpr2zj2), and those that record which extensions of the guidelines (§s-mbmnsnxenmavu3z) the project has chosen (§s-9ttvcwpqkehm58g);\n- the command that runs the tests of the system's code and of the project's own checks and generators (§s-477gtdrkw34dzxw);\n- the project-wide settings of the reviewer (§s-xr5xxa9cxf2mq5u);\n- the key `viewerAutostart`, which says whether the agent's hook that runs when a session starts runs `sheriff view` (§s-8hp4kz9xthqc6u8), and whose default is `false`.\n\nThe SpecSheriff tools refuse a `sheriff.config.json` that is not valid JSON or does not conform to its schema (§s-zefk589ykh37b8u).\n\nTo find the SpecTags (§s-8xw4mgvpexyvw5q) that bind code and tests to their rules, the SpecSheriff tools read only the following files:\n- the files that match the glob patterns for code or for tests in `sheriff.config.json`;\n- the bindings file (§s-trwczfskj5zmuft).\n\nA file that matches both a pattern for code and a pattern for tests is treated as a test.",
+          "text": "`sheriff.config.json` (§s-zefk589ykh37b8u) holds the project-wide settings of the SpecSheriff tools:\n- the glob patterns that match the files holding the system's code (§s-hheus6f395ynqvc) and those holding its tests;\n- for each check and each generator that the project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze): the rule that lists it, its name in that rule, the command that runs it, and the glob patterns that match the files holding its code and its tests (§s-utf4mbt7ref8g9c);\n- the entries that set the specification's approval status (§s-qzthyh7yqvfhsa2) and its `strict` flag (§s-q3pfzyaxvpr2zj2), and those that record which extensions of the guidelines (§s-mbmnsnxenmavu3z) the project has chosen (§s-9ttvcwpqkehm58g);\n- the command that runs the tests of the system's code and of the project's own checks and generators (§s-477gtdrkw34dzxw);\n- the project-wide settings of the reviewer (§s-xr5xxa9cxf2mq5u);\n- the key `viewerAutostart`, which says whether the agent's hook that runs when a session starts runs `sheriff view` (§s-8hp4kz9xthqc6u8), and whose default is `false`;\n- the key `instructionFiles`, whose glob patterns match the files that the project adds to the instruction files for agents (§s-z9f8jwrp7w9vp4z), and whose default is an empty list.\n\nThe SpecSheriff tools refuse a `sheriff.config.json` that is not valid JSON or does not conform to its schema (§s-zefk589ykh37b8u).\n\nTo find the SpecTags (§s-8xw4mgvpexyvw5q) that bind code and tests to their rules, the SpecSheriff tools read only the following files:\n- the files that match the glob patterns for code or for tests in `sheriff.config.json`;\n- the bindings file (§s-trwczfskj5zmuft).\n\nA file that matches both a pattern for code and a pattern for tests is treated as a test.",
           "refs": [
             {
               "type": "implements",
@@ -373,6 +413,14 @@
             },
             {
               "type": "cites",
+              "to": "s-z9f8jwrp7w9vp4z"
+            },
+            {
+              "type": "cites",
+              "from": "s-z9f8jwrp7w9vp4z"
+            },
+            {
+              "type": "cites",
               "from": "s-6v94ked34hvkb7n"
             },
             {
@@ -395,12 +443,14 @@
           "reason": "A setting kept in the repository is the same in every clone, so the SpecSheriff tools behave alike for everyone who works on the project.",
           "meta": {
             "tests": [
+              "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads the glob patterns for the system's code and for its tests, and gives every other project-wide setting its default when sheriff.config.json contains nothing else",
+              "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads the key instructionFiles as an empty list where the key is absent, and refuses a value that is not a list of glob patterns",
               "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads the key viewerAutostart as false where the key is absent, and refuses a value that is neither true nor false"
             ]
           }
         },
         {
-          "location": "_guidelines/tools/3",
+          "location": "_guidelines/tools/4",
           "sid": "s-t9j29hppag2nren",
           "kind": "TextRule",
           "title": "What the SpecSheriff tools read in the project's own guidelines",
@@ -552,7 +602,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/4",
+          "location": "_guidelines/tools/5",
           "sid": "s-qk8ezwujq95er7x",
           "kind": "section",
           "title": "The commands",
@@ -561,7 +611,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/4.1",
+              "location": "_guidelines/tools/5.1",
               "sid": "s-f5rz6b7dhxejjts",
               "kind": "TextRule",
               "title": "The commands that `sheriff` accepts",
@@ -740,7 +790,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.2",
+              "location": "_guidelines/tools/5.2",
               "sid": "s-ztseyetus7np6br",
               "kind": "TextRule",
               "title": "What `sheriff reindex` writes",
@@ -880,7 +930,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.3",
+              "location": "_guidelines/tools/5.3",
               "sid": "s-gb8s9657a65hqmv",
               "kind": "TextRule",
               "title": "What `sheriff reindex` changes in what an earlier release wrote",
@@ -1077,7 +1127,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.4",
+              "location": "_guidelines/tools/5.4",
               "sid": "s-w4dgedsxjrq9fdh",
               "kind": "TextRule",
               "title": "The version of the structure of a file",
@@ -1153,7 +1203,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.5",
+              "location": "_guidelines/tools/5.5",
               "sid": "s-w5wg69pvvhedsws",
               "kind": "TextRule",
               "title": "Keys written more than once",
@@ -1205,7 +1255,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.6",
+              "location": "_guidelines/tools/5.6",
               "sid": "s-a8fn72xa782wvbk",
               "kind": "TextRule",
               "title": "What `sheriff types` generates",
@@ -1317,7 +1367,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.7",
+              "location": "_guidelines/tools/5.7",
               "sid": "s-y5yk7eu6h4zrjpr",
               "kind": "TextRule",
               "title": "How a project's own code generator is run",
@@ -1383,7 +1433,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.8",
+              "location": "_guidelines/tools/5.8",
               "sid": "s-w6gybeqn2ttydqx",
               "kind": "TextRule",
               "title": "The model of the specification",
@@ -1502,7 +1552,7 @@
               "reason": "Given the model instead of reading the files itself, a project's check or code generator finds nodes by their location, finds owners and follows links as the SpecSheriff tools do, in whatever programming language the project writes that check or generator. The approval status and the `strict` flag are in the model because they affect what a project's check requires."
             },
             {
-              "location": "_guidelines/tools/4.9",
+              "location": "_guidelines/tools/5.9",
               "sid": "s-fprt8xysafzjqv9",
               "kind": "TextRule",
               "title": "The list of todos",
@@ -1530,7 +1580,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.10",
+              "location": "_guidelines/tools/5.10",
               "sid": "s-jk8v3srrved7ram",
               "kind": "TextRule",
               "title": "The guidelines that a project follows, printed in one place",
@@ -1611,7 +1661,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.11",
+              "location": "_guidelines/tools/5.11",
               "sid": "s-chsfpkgpmfk4fft",
               "kind": "TextRule",
               "title": "The settings that only an owner of the specification changes",
@@ -1731,7 +1781,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.12",
+              "location": "_guidelines/tools/5.12",
               "sid": "s-d3nkw9b6mn98vuw",
               "kind": "TextRule",
               "title": "The entries of the settings that only an owner changes",
@@ -1814,7 +1864,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.13",
+              "location": "_guidelines/tools/5.13",
               "sid": "s-m59dqwkw2e96wne",
               "kind": "TextRule",
               "title": "Approving the specification",
@@ -1925,7 +1975,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.14",
+              "location": "_guidelines/tools/5.14",
               "sid": "s-nxgkp988mej79eg",
               "kind": "TextRule",
               "title": "Turning the `strict` flag on",
@@ -1999,7 +2049,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.15",
+              "location": "_guidelines/tools/5.15",
               "sid": "s-n4ny597qdv9c9bu",
               "kind": "TextRule",
               "title": "Withdrawing the choice of an extension",
@@ -2139,7 +2189,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.16",
+              "location": "_guidelines/tools/5.16",
               "sid": "s-tp6yqmw7mzcp6dd",
               "kind": "TextRule",
               "title": "The uses of an extension in a project",
@@ -2222,7 +2272,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.17",
+              "location": "_guidelines/tools/5.17",
               "sid": "s-u5z2bkz75s42eqs",
               "kind": "TextRule",
               "title": "The questions that `sheriff settings` asks when it withdraws the choice of an extension",
@@ -2301,7 +2351,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.18",
+              "location": "_guidelines/tools/5.18",
               "sid": "s-uaxjwt95syhebmw",
               "kind": "TextRule",
               "title": "How an owner answers the questions about withdrawing the choice of an extension",
@@ -2356,7 +2406,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.19",
+              "location": "_guidelines/tools/5.19",
               "sid": "s-se34aku98z34rcw",
               "kind": "TextRule",
               "title": "The removal manifest of an extension",
@@ -2430,7 +2480,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.20",
+              "location": "_guidelines/tools/5.20",
               "sid": "s-mrhytjapdgd9esz",
               "kind": "TextRule",
               "title": "What `sheriff settings` declares as the project's own when it withdraws the choice of an extension",
@@ -2504,7 +2554,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.21",
+              "location": "_guidelines/tools/5.21",
               "sid": "s-ffx7sr4aqdjszwp",
               "kind": "TextRule",
               "title": "The links to an extension's nodes",
@@ -2566,7 +2616,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.22",
+              "location": "_guidelines/tools/5.22",
               "sid": "s-6v94ked34hvkb7n",
               "kind": "TextRule",
               "title": "Taking over an extension's generator",
@@ -2637,7 +2687,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.23",
+              "location": "_guidelines/tools/5.23",
               "sid": "s-3vae4cvszzyq6xt",
               "kind": "TextRule",
               "title": "Converting the domains of a project that stops using the Domains extension",
@@ -2698,7 +2748,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/4.24",
+              "location": "_guidelines/tools/5.24",
               "sid": "s-weuyx98r7c923ab",
               "kind": "TextRule",
               "title": "The list of code that no SpecTag binds",
@@ -2756,7 +2806,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/5",
+          "location": "_guidelines/tools/6",
           "sid": "s-7unxytshhc4md54",
           "kind": "TextRule",
           "title": "Setting a repository up and taking SpecSheriff out of it",
@@ -2867,6 +2917,10 @@
             },
             {
               "type": "cites",
+              "from": "s-b9ed8rbg3zt5vxa"
+            },
+            {
+              "type": "cites",
               "from": "s-477gtdrkw34dzxw"
             },
             {
@@ -2944,7 +2998,43 @@
           }
         },
         {
-          "location": "_guidelines/tools/6",
+          "location": "_guidelines/tools/7",
+          "sid": "s-b9ed8rbg3zt5vxa",
+          "kind": "TextRule",
+          "title": "SpecSheriff's block of instructions",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "ee32e275332eaedd908d6b67074c1766813cb0bb8ebcd903e32946c6684762bc",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-19T01:03:55Z"
+          },
+          "text": "SpecSheriff's block of instructions consists of the following lines, which `sheriff init` (§s-7unxytshhc4md54) writes into an instruction file for agents (§s-z9f8jwrp7w9vp4z):\n\n```\n<!-- specsheriff:begin, rewritten by sheriff init -->\nThis project keeps its specification in `specs/`.\nThe specification is the single source of truth about the system, so a rule about the system is written there, never in this file.\nBefore writing or changing code, a test or a node of the specification, load the skill `spec` of the SpecSheriff plugin.\n<!-- specsheriff:end -->\n```\n\nThe first and the last of these lines are the block's markers. Every release of `sheriff init` writes the same markers. A line counts as a marker only where it holds the marker and nothing else, whitespace aside.\n\n`sheriff init` writes the block into one file, chosen for the agent that its option `--agent` names:\n- for `codex`, `AGENTS.override.md` at the repository's root where that file holds any text, and `AGENTS.md` at the root otherwise;\n- for `claude`, the first of the following files that exists, or else `CLAUDE.md` at the root:\n  - `CLAUDE.md` at the repository's root;\n  - `.claude/CLAUDE.md`;\n  - `AGENTS.md` at the root.\n\n`sheriff init` creates the chosen file where it is missing. It appends the block at the end of a file that holds neither marker, separated by a blank line from any text before it. Where the file holds a block that an earlier release of `sheriff init` wrote, `sheriff init` replaces that block where it stands. `sheriff init` names each file into which it writes the block.\n\n`sheriff init` and `sheriff remove` each leave a file as it is, and name it, in each of these cases:\n- git ignores the file;\n- the lines between the markers differ from every text of the block that `sheriff init` writes now or wrote in an earlier release;\n- the file holds either marker more than once, holds one marker without the other, or holds the end marker before the begin marker.\n\nThe SpecSheriff tools store each text of the block that a release of `sheriff init` wrote. They compare texts with line endings aside. `sheriff init` writes the block with the line ending of the file's first line, and with LF into a file that has no line ending.\n\n`sheriff remove` takes the block, with its markers and the blank line that separates it from the text before it, out of `AGENTS.md`, `AGENTS.override.md` and `CLAUDE.md` at the repository's root and out of `.claude/CLAUDE.md`. It deletes such a file where the file is then left holding nothing but blank lines.\n\nSo `sheriff init` and `sheriff remove`, run again, change nothing.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-57g82ucqz3g834p"
+            },
+            {
+              "type": "implements",
+              "to": "s-xqs2e24mx5253ye"
+            },
+            {
+              "type": "cites",
+              "to": "s-7unxytshhc4md54"
+            },
+            {
+              "type": "cites",
+              "to": "s-z9f8jwrp7w9vp4z"
+            }
+          ],
+          "reason": "An agent follows its instruction file in every session, so a few lines there send it to the specification before it writes a rule about the system anywhere else. Keeping those lines between markers lets each release replace them, and `sheriff remove` take them out, without touching what the project wrote.",
+          "examples": [
+            "A repository holds `AGENTS.md` and no `CLAUDE.md`. `sheriff init --agent claude` writes the block into `AGENTS.md`, which Claude Code reads where the repository has no `CLAUDE.md`. `sheriff init --agent codex` then finds the block there and changes nothing. The most likely mistake is to create `CLAUDE.md` for the block: Claude Code would then stop reading `AGENTS.md`."
+          ]
+        },
+        {
+          "location": "_guidelines/tools/8",
           "sid": "s-rpv4fkdqqguptqd",
           "kind": "TextRule",
           "title": "Building the map",
@@ -3070,7 +3160,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/7",
+          "location": "_guidelines/tools/9",
           "sid": "s-jzm6qw992j3bnxt",
           "kind": "TextRule",
           "title": "Drawing the diagram of the domains",
@@ -3139,7 +3229,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/8",
+          "location": "_guidelines/tools/10",
           "sid": "s-282zba8mtxvxnm5",
           "kind": "TextRule",
           "title": "Serving the viewer",
@@ -3271,7 +3361,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/9",
+          "location": "_guidelines/tools/11",
           "sid": "s-wyy7j3cmte47wag",
           "kind": "TextRule",
           "title": "How long the `sheriff view` process runs",
@@ -3334,7 +3424,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/10",
+          "location": "_guidelines/tools/12",
           "sid": "s-ecbzxstef64ddzu",
           "kind": "TextRule",
           "title": "How the `sheriff view` process starts programs",
@@ -3365,7 +3455,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/11",
+          "location": "_guidelines/tools/13",
           "sid": "s-exgg4vm4ds7t9jg",
           "kind": "TextRule",
           "title": "The top of the web page that `sheriff view` serves",
@@ -3461,7 +3551,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/12",
+          "location": "_guidelines/tools/14",
           "sid": "s-4s3aru64yudz4kh",
           "kind": "TextRule",
           "title": "The nodes drawn on the web page that `sheriff view` serves",
@@ -3542,7 +3632,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/13",
+          "location": "_guidelines/tools/15",
           "sid": "s-9e5cqpw3fpqs3qa",
           "kind": "TextRule",
           "title": "Escaping on the web page that `sheriff view` serves",
@@ -3577,7 +3667,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/14",
+          "location": "_guidelines/tools/16",
           "sid": "s-k4nqjr96ux7a5m7",
           "kind": "TextRule",
           "title": "How a node is written in Markdown",
@@ -3681,7 +3771,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/15",
+          "location": "_guidelines/tools/17",
           "sid": "s-e3495enbc5h75c3",
           "kind": "TextRule",
           "title": "Writing the human-readable export",
@@ -3759,7 +3849,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/16",
+          "location": "_guidelines/tools/18",
           "sid": "s-2dhbqy43tcm6qj2",
           "kind": "TextRule",
           "title": "Printing one node",
@@ -3833,7 +3923,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/17",
+          "location": "_guidelines/tools/19",
           "sid": "s-477gtdrkw34dzxw",
           "kind": "TextRule",
           "title": "The hooks",
@@ -4065,7 +4155,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/18",
+          "location": "_guidelines/tools/20",
           "sid": "s-6xq3kzr8wfm2n7p",
           "kind": "TextRule",
           "title": "What git ignores, in a directory where the SpecSheriff tools run checks",
@@ -4132,7 +4222,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/19",
+          "location": "_guidelines/tools/21",
           "sid": "s-npnmwyt6s3gypwe",
           "kind": "TextRule",
           "title": "The pre-commit hook",
@@ -4239,7 +4329,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/20",
+          "location": "_guidelines/tools/22",
           "sid": "s-8a5eyy5n5hnsgrs",
           "kind": "TextRule",
           "title": "The working tree compared with what a push sends",
@@ -4275,7 +4365,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/21",
+          "location": "_guidelines/tools/23",
           "sid": "s-jgcveum8dwdnyzr",
           "kind": "TextRule",
           "title": "Turning the git hooks on when a session starts",
@@ -4321,7 +4411,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/22",
+          "location": "_guidelines/tools/24",
           "sid": "s-eajb9dhnynmz77u",
           "kind": "TextRule",
           "title": "A chosen extension that the plugin does not deliver, when a session starts",
@@ -4371,7 +4461,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/23",
+          "location": "_guidelines/tools/25",
           "sid": "s-p29yawkkkgk7kxb",
           "kind": "TextRule",
           "title": "The settings of each runner when a session starts",
@@ -4455,7 +4545,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/24",
+          "location": "_guidelines/tools/26",
           "sid": "s-3pn9jcjwsuhs649",
           "kind": "TextRule",
           "title": "Node.js missing or too old when a session starts",
@@ -4520,7 +4610,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/25",
+          "location": "_guidelines/tools/27",
           "sid": "s-stpqhcxcs6svsvk",
           "kind": "TextRule",
           "title": "The Node.js installer",
@@ -4571,7 +4661,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/26",
+          "location": "_guidelines/tools/28",
           "sid": "s-8hp4kz9xthqc6u8",
           "kind": "TextRule",
           "title": "`sheriff view` and the agent's sessions",
@@ -4636,7 +4726,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/27",
+          "location": "_guidelines/tools/29",
           "sid": "s-hcmpjmwtgfwzncu",
           "kind": "TextRule",
           "title": "The agent's hook after an edit",
@@ -4768,7 +4858,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/28",
+          "location": "_guidelines/tools/30",
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
@@ -4798,7 +4888,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/28.1",
+              "location": "_guidelines/tools/30.1",
               "sid": "s-6uqu6vn5fnp7fwb",
               "kind": "section",
               "title": "Checks run by `sheriff validate`",
@@ -4820,7 +4910,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/28.1.1",
+                  "location": "_guidelines/tools/30.1.1",
                   "sid": "s-7zqsstgnuc772ba",
                   "kind": "TextRule",
                   "title": "A key written more than once in one object",
@@ -4876,7 +4966,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.2",
+                  "location": "_guidelines/tools/30.1.2",
                   "sid": "s-xzcw3hv4hmxz7h7",
                   "kind": "TextRule",
                   "title": "How the schema of the specification is composed",
@@ -4976,7 +5066,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.3",
+                  "location": "_guidelines/tools/30.1.3",
                   "sid": "s-mhsb6fjsq5xn6c9",
                   "kind": "TextRule",
                   "title": "The chosen extensions and the installed plugin",
@@ -5059,7 +5149,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.4",
+                  "location": "_guidelines/tools/30.1.4",
                   "sid": "s-ynqb8zt3fy28asp",
                   "kind": "TextRule",
                   "title": "Validation against the schema before a command works on the files",
@@ -5108,7 +5198,7 @@
                   "reason": "Each command relies on the structure that the schema defines for a file. Only validation against the schema shows where a file departs from that structure and what is wrong there. `sheriff reindex` builds each file from all the files, so writing only some of them would leave the files inconsistent with one another."
                 },
                 {
-                  "location": "_guidelines/tools/28.1.5",
+                  "location": "_guidelines/tools/30.1.5",
                   "sid": "s-vke5hakwf3uyrjs",
                   "kind": "TextRule",
                   "title": "Duplicate sids and terms",
@@ -5163,7 +5253,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.6",
+                  "location": "_guidelines/tools/30.1.6",
                   "sid": "s-yauyedny2yzvs4c",
                   "kind": "TextRule",
                   "title": "Term nodes outside the contracts section",
@@ -5220,7 +5310,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.7",
+                  "location": "_guidelines/tools/30.1.7",
                   "sid": "s-76becsjwmasc2r2",
                   "kind": "TextRule",
                   "title": "Terms defined in a domain",
@@ -5284,7 +5374,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.8",
+                  "location": "_guidelines/tools/30.1.8",
                   "sid": "s-stxmhq3hgfndvn6",
                   "kind": "TextRule",
                   "title": "A location that differs from the computed one",
@@ -5329,7 +5419,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.9",
+                  "location": "_guidelines/tools/30.1.9",
                   "sid": "s-ygg5kpcxgzq3m7w",
                   "kind": "TextRule",
                   "title": "How a node's location is computed",
@@ -5434,7 +5524,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.10",
+                  "location": "_guidelines/tools/30.1.10",
                   "sid": "s-95w92rnjuv3sst8",
                   "kind": "TextRule",
                   "title": "An approved node with no approval in force",
@@ -5496,7 +5586,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.11",
+                  "location": "_guidelines/tools/30.1.11",
                   "sid": "s-75ue25v6r23jkk8",
                   "kind": "TextRule",
                   "title": "Who an added approval names",
@@ -5579,7 +5669,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.12",
+                  "location": "_guidelines/tools/30.1.12",
                   "sid": "s-j4webte36gkraju",
                   "kind": "TextRule",
                   "title": "A removed node and the archive",
@@ -5641,7 +5731,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.13",
+                  "location": "_guidelines/tools/30.1.13",
                   "sid": "s-hw84ynkvhgzcnpr",
                   "kind": "TextRule",
                   "title": "Validation of a file of the archive",
@@ -5689,7 +5779,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.14",
+                  "location": "_guidelines/tools/30.1.14",
                   "sid": "s-c4rn9fj4czk768b",
                   "kind": "TextRule",
                   "title": "The target of a link",
@@ -5733,7 +5823,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.15",
+                  "location": "_guidelines/tools/30.1.15",
                   "sid": "s-qzyacnqwvaeaps4",
                   "kind": "TextRule",
                   "title": "Citations and the links that match them",
@@ -5787,7 +5877,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.16",
+                  "location": "_guidelines/tools/30.1.16",
                   "sid": "s-pvnnr844f3y964m",
                   "kind": "TextRule",
                   "title": "Link types reserved for terms",
@@ -5839,7 +5929,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.17",
+                  "location": "_guidelines/tools/30.1.17",
                   "sid": "s-68zhvb5vfprznmd",
                   "kind": "TextRule",
                   "title": "The bounds of a range in a ratio",
@@ -5878,7 +5968,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.18",
+                  "location": "_guidelines/tools/30.1.18",
                   "sid": "s-agc6fb3vx46pc23",
                   "kind": "TextRule",
                   "title": "Values built from other nodes",
@@ -5955,7 +6045,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.19",
+                  "location": "_guidelines/tools/30.1.19",
                   "sid": "s-8esbyvaj2yx5eqf",
                   "kind": "TextRule",
                   "title": "One header for each domain",
@@ -5999,7 +6089,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.20",
+                  "location": "_guidelines/tools/30.1.20",
                   "sid": "s-e2vdhfsndy5stq9",
                   "kind": "TextRule",
                   "title": "A run of words in capitals",
@@ -6048,7 +6138,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.21",
+                  "location": "_guidelines/tools/30.1.21",
                   "sid": "s-zhen42p6mnaxu7w",
                   "kind": "TextRule",
                   "title": "A section with a rule in it",
@@ -6102,7 +6192,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.22",
+                  "location": "_guidelines/tools/30.1.22",
                   "sid": "s-qvgzubkrafadqgf",
                   "kind": "TextRule",
                   "title": "`exempts` links",
@@ -6164,7 +6254,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.23",
+                  "location": "_guidelines/tools/30.1.23",
                   "sid": "s-p3n666zfjdrrw6a",
                   "kind": "TextRule",
                   "title": "`consumes` links",
@@ -6219,7 +6309,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.24",
+                  "location": "_guidelines/tools/30.1.24",
                   "sid": "s-75r4pg4wdqu3gw5",
                   "kind": "TextRule",
                   "title": "A link from the SpecSheriff guidelines to an extension of the guidelines",
@@ -6266,7 +6356,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.25",
+                  "location": "_guidelines/tools/30.1.25",
                   "sid": "s-vuujweu57sxsa58",
                   "kind": "TextRule",
                   "title": "Domains that use one another in a cycle",
@@ -6306,7 +6396,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.26",
+                  "location": "_guidelines/tools/30.1.26",
                   "sid": "s-uxmkwbnpgtjzkgv",
                   "kind": "TextRule",
                   "title": "The level in a domain's header",
@@ -6366,7 +6456,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.27",
+                  "location": "_guidelines/tools/30.1.27",
                   "sid": "s-cdachayybfvg4na",
                   "kind": "TextRule",
                   "title": "An object in a list",
@@ -6417,7 +6507,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.28",
+                  "location": "_guidelines/tools/30.1.28",
                   "sid": "s-6bmnsbskg6en4nf",
                   "kind": "TextRule",
                   "title": "Copies of the files that the SpecSheriff plugin delivers",
@@ -6460,7 +6550,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.29",
+                  "location": "_guidelines/tools/30.1.29",
                   "sid": "s-yprj7d6tnvauggr",
                   "kind": "TextRule",
                   "title": "`implements` and `refines` links in the appendices and in a project's own guidelines",
@@ -6551,7 +6641,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.30",
+                  "location": "_guidelines/tools/30.1.30",
                   "sid": "s-gvafe6bnstwab8b",
                   "kind": "TextRule",
                   "title": "Files of the technical appendix named after the domains",
@@ -6592,7 +6682,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.31",
+                  "location": "_guidelines/tools/30.1.31",
                   "sid": "s-g7auhqvzzbkw644",
                   "kind": "TextRule",
                   "title": "Sections of the technical appendix matched to the base specification",
@@ -6656,7 +6746,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.1.32",
+                  "location": "_guidelines/tools/30.1.32",
                   "sid": "s-7pk89t8z6wymmj9",
                   "kind": "TextRule",
                   "title": "How a project's own check is run",
@@ -6765,7 +6855,7 @@
               ]
             },
             {
-              "location": "_guidelines/tools/28.2",
+              "location": "_guidelines/tools/30.2",
               "sid": "s-p34692nwceaxq2p",
               "kind": "section",
               "title": "Checks run by `sheriff binding`",
@@ -6787,7 +6877,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/28.2.1",
+                  "location": "_guidelines/tools/30.2.1",
                   "sid": "s-2x58az67bm6cxq2",
                   "kind": "TextRule",
                   "title": "What a commit adds, changes and removes in the code and the tests",
@@ -6924,7 +7014,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.2",
+                  "location": "_guidelines/tools/30.2.2",
                   "sid": "s-u6mj5yv8ngnz79v",
                   "kind": "TextRule",
                   "title": "How two versions of code are compared",
@@ -6986,7 +7076,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.3",
+                  "location": "_guidelines/tools/30.2.3",
                   "sid": "s-9rtrj24myzjvshu",
                   "kind": "TextRule",
                   "title": "SpecTags on the system's code other than tests",
@@ -7057,7 +7147,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.4",
+                  "location": "_guidelines/tools/30.2.4",
                   "sid": "s-36x8amvunmv2kp5",
                   "kind": "TextRule",
                   "title": "A SpecTag that names no node",
@@ -7105,7 +7195,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.5",
+                  "location": "_guidelines/tools/30.2.5",
                   "sid": "s-3xx2eukc8gtd2tx",
                   "kind": "TextRule",
                   "title": "Code and tests outside the commit that no SpecTag binds",
@@ -7200,7 +7290,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.6",
+                  "location": "_guidelines/tools/30.2.6",
                   "sid": "s-w93jfnqynfa47pf",
                   "kind": "TextRule",
                   "title": "The code and the tests of a draft rule",
@@ -7253,7 +7343,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.7",
+                  "location": "_guidelines/tools/30.2.7",
                   "sid": "s-j9r8z4xdrfkfs47",
                   "kind": "TextRule",
                   "title": "Entries that only an owner of the specification records",
@@ -7323,7 +7413,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.8",
+                  "location": "_guidelines/tools/30.2.8",
                   "sid": "s-utf4mbt7ref8g9c",
                   "kind": "TextRule",
                   "title": "The SpecTags the tests carry",
@@ -7398,7 +7488,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.9",
+                  "location": "_guidelines/tools/30.2.9",
                   "sid": "s-8wp7xm7g3u8gscq",
                   "kind": "TextRule",
                   "title": "A test for each rule whose code a commit changes",
@@ -7461,7 +7551,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.10",
+                  "location": "_guidelines/tools/30.2.10",
                   "sid": "s-t383grkn3q68dpf",
                   "kind": "TextRule",
                   "title": "A node's `meta.code` and `meta.tests`",
@@ -7514,7 +7604,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.11",
+                  "location": "_guidelines/tools/30.2.11",
                   "sid": "s-5hb9k2e34dgn284",
                   "kind": "TextRule",
                   "title": "A list and its declaration",
@@ -7579,7 +7669,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.12",
+                  "location": "_guidelines/tools/30.2.12",
                   "sid": "s-czxaqvaesmu3gru",
                   "kind": "TextRule",
                   "title": "The list of a project's own kinds of node",
@@ -7642,7 +7732,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.13",
+                  "location": "_guidelines/tools/30.2.13",
                   "sid": "s-nh8b2hjvzasdxmd",
                   "kind": "TextRule",
                   "title": "A node's location outside the specification",
@@ -7716,7 +7806,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.14",
+                  "location": "_guidelines/tools/30.2.14",
                   "sid": "s-dbk2vyeg8z5jxna",
                   "kind": "TextRule",
                   "title": "Generated copies checked against their nodes",
@@ -7785,7 +7875,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.2.15",
+                  "location": "_guidelines/tools/30.2.15",
                   "sid": "s-jgejd5rpd9d43pd",
                   "kind": "TextRule",
                   "title": "An approved rule without code or a test",
@@ -7890,7 +7980,7 @@
               ]
             },
             {
-              "location": "_guidelines/tools/28.3",
+              "location": "_guidelines/tools/30.3",
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
@@ -7908,7 +7998,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/28.3.1",
+                  "location": "_guidelines/tools/30.3.1",
                   "sid": "s-m8nmfsxkcfu7cjp",
                   "kind": "TextRule",
                   "title": "A citation or a SpecTag outside the specification",
@@ -7991,7 +8081,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.3.2",
+                  "location": "_guidelines/tools/30.3.2",
                   "sid": "s-st6td4mua9uqt9z",
                   "kind": "TextRule",
                   "title": "An edit judged before it is made",
@@ -8150,7 +8240,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.3.3",
+                  "location": "_guidelines/tools/30.3.3",
                   "sid": "s-qqs2svksmjct753",
                   "kind": "TextRule",
                   "title": "The nodes that a commit message must name",
@@ -8219,7 +8309,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.3.4",
+                  "location": "_guidelines/tools/30.3.4",
                   "sid": "s-txbwsthdqhvyzd2",
                   "kind": "TextRule",
                   "title": "An approved rule whose tests or code lag behind it",
@@ -8301,7 +8391,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.3.5",
+                  "location": "_guidelines/tools/30.3.5",
                   "sid": "s-vp24dqydygztqbt",
                   "kind": "TextRule",
                   "title": "The review of a commit",
@@ -8404,7 +8494,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.3.6",
+                  "location": "_guidelines/tools/30.3.6",
                   "sid": "s-rd9nftptjuz6bwv",
                   "kind": "TextRule",
                   "title": "The judgement on the code that a commit changes",
@@ -8485,7 +8575,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.3.7",
+                  "location": "_guidelines/tools/30.3.7",
                   "sid": "s-swwa85yvjyb4zpf",
                   "kind": "TextRule",
                   "title": "The judgement on the tests of a rule",
@@ -8552,7 +8642,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.3.8",
+                  "location": "_guidelines/tools/30.3.8",
                   "sid": "s-kgqxg4gunzynwsv",
                   "kind": "TextRule",
                   "title": "The judgement on a statement that a rule's implementation needs no change",
@@ -8603,7 +8693,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.3.9",
+                  "location": "_guidelines/tools/30.3.9",
                   "sid": "s-4bwa4zepd4nwcv8",
                   "kind": "TextRule",
                   "title": "The judgement on a node of the technical appendix that a commit approves",
@@ -8674,7 +8764,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.3.10",
+                  "location": "_guidelines/tools/30.3.10",
                   "sid": "s-7vpsdsy8dpqdy6r",
                   "kind": "TextRule",
                   "title": "The judgement on a comment that a commit adds or changes",
@@ -8750,7 +8840,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/28.3.11",
+                  "location": "_guidelines/tools/30.3.11",
                   "sid": "s-b6qdtghnyha3fhk",
                   "kind": "TextRule",
                   "title": "Running the tests before a push",
@@ -8863,7 +8953,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/29",
+          "location": "_guidelines/tools/31",
           "sid": "s-6c4hyyrnprekk32",
           "kind": "section",
           "title": "SpecTags in the code and the tests",
@@ -8881,7 +8971,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/29.1",
+              "location": "_guidelines/tools/31.1",
               "sid": "s-5z5gnu7pahr82xp",
               "kind": "TextRule",
               "title": "The form of a SpecTag",
@@ -9009,7 +9099,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/29.2",
+              "location": "_guidelines/tools/31.2",
               "sid": "s-33fw3ga4ctd94dq",
               "kind": "TextRule",
               "title": "SpecTags in a file whose language is described",
@@ -9097,7 +9187,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/29.3",
+              "location": "_guidelines/tools/31.3",
               "sid": "s-5qdjyf6t898rsd4",
               "kind": "TextRule",
               "title": "SpecTags at the start of a file",
@@ -9173,7 +9263,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/29.4",
+              "location": "_guidelines/tools/31.4",
               "sid": "s-trwczfskj5zmuft",
               "kind": "TextRule",
               "title": "The bindings file",
@@ -9273,7 +9363,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/29.5",
+              "location": "_guidelines/tools/31.5",
               "sid": "s-zrsc6asgmhv8tnc",
               "kind": "TextRule",
               "title": "How a test declares the rule it is written from",
@@ -9360,7 +9450,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/30",
+          "location": "_guidelines/tools/32",
           "sid": "s-7gab4ptjt2khfr5",
           "kind": "TextRule",
           "title": "How a commit message states that a rule's implementation needs no change",
@@ -9403,7 +9493,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/31",
+          "location": "_guidelines/tools/33",
           "sid": "s-v36s7dm8s3yewtr",
           "kind": "section",
           "title": "Who runs the reviewer",
@@ -9417,7 +9507,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/31.1",
+              "location": "_guidelines/tools/33.1",
               "sid": "s-xr5xxa9cxf2mq5u",
               "kind": "TextRule",
               "title": "Which runner runs the reviewer",
@@ -9527,7 +9617,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/31.2",
+              "location": "_guidelines/tools/33.2",
               "sid": "s-68ds99w8wd67aae",
               "kind": "TextRule",
               "title": "The reviewer's verdict",
@@ -9591,7 +9681,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/31.3",
+              "location": "_guidelines/tools/33.3",
               "sid": "s-avvnasjhsfkgajh",
               "kind": "TextRule",
               "title": "How a runner is started",
@@ -9703,7 +9793,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/31.4",
+              "location": "_guidelines/tools/33.4",
               "sid": "s-wgedv32rdaqca9k",
               "kind": "TextRule",
               "title": "The time limit of a run",
@@ -9749,7 +9839,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/31.5",
+              "location": "_guidelines/tools/33.5",
               "sid": "s-3wh8uhgn9jr2k74",
               "kind": "TextRule",
               "title": "The runner `claude`",
@@ -9789,7 +9879,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/31.6",
+              "location": "_guidelines/tools/33.6",
               "sid": "s-u2n5hwwqkb6zk4z",
               "kind": "TextRule",
               "title": "The runner `codex`",
@@ -9838,7 +9928,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/31.7",
+              "location": "_guidelines/tools/33.7",
               "sid": "s-tnz9zgqx8c629a7",
               "kind": "TextRule",
               "title": "The settings of each runner",
@@ -9932,7 +10022,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/32",
+          "location": "_guidelines/tools/34",
           "sid": "s-e75g25ajrm2kqj5",
           "kind": "section",
           "title": "The approvals of nodes",
@@ -9950,7 +10040,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/32.1",
+              "location": "_guidelines/tools/34.1",
               "sid": "s-v4qus7raqnwzneb",
               "kind": "TextRule",
               "title": "How an approval is recorded",
@@ -10081,7 +10171,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/32.2",
+              "location": "_guidelines/tools/34.2",
               "sid": "s-f5brvuuu6xmkj6t",
               "kind": "TextRule",
               "title": "The fingerprint of a node's wording",
@@ -10161,7 +10251,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/32.3",
+              "location": "_guidelines/tools/34.3",
               "sid": "s-upkur92ry6332y5",
               "kind": "TextRule",
               "title": "Approving a node",
@@ -10258,7 +10348,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/32.4",
+              "location": "_guidelines/tools/34.4",
               "sid": "s-xybjqp2rxh8gszf",
               "kind": "TextRule",
               "title": "Withdrawing the approval of a node",
@@ -10330,7 +10420,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/32.5",
+              "location": "_guidelines/tools/34.5",
               "sid": "s-bv6sfnm7q65pwk2",
               "kind": "TextRule",
               "title": "An agent's command that records an owner's own approval",
@@ -10404,7 +10494,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/32.6",
+              "location": "_guidelines/tools/34.6",
               "sid": "s-tq39ewyqr8u2wnt",
               "kind": "TextRule",
               "title": "Asking the independent reviewer for an approval",
@@ -10489,7 +10579,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/32.7",
+              "location": "_guidelines/tools/34.7",
               "sid": "s-kjb577kk334zqaa",
               "kind": "TextRule",
               "title": "Finding the owner's message",
@@ -10550,7 +10640,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/32.8",
+              "location": "_guidelines/tools/34.8",
               "sid": "s-29zm96b52k276p3",
               "kind": "TextRule",
               "title": "The messages that the reviewer of a request is given",
@@ -10592,7 +10682,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/32.9",
+              "location": "_guidelines/tools/34.9",
               "sid": "s-xh3pb9bhmkugvys",
               "kind": "TextRule",
               "title": "The reviewer's verdict on a request",
@@ -10669,7 +10759,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/33",
+          "location": "_guidelines/tools/35",
           "sid": "s-4mej6ccn7xu3d3p",
           "kind": "TextRule",
           "title": "A git hook runs the SpecSheriff tools that a plugin keeps on the machine",
@@ -10790,7 +10880,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/34",
+          "location": "_guidelines/tools/36",
           "sid": "s-n4m5zvh96yb299p",
           "kind": "TextRule",
           "title": "The project's own tools in a git hook",
@@ -10867,7 +10957,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/35",
+          "location": "_guidelines/tools/37",
           "sid": "s-zh2vcr3xjumppg5",
           "kind": "TextRule",
           "title": "The plugin for Claude Code",
@@ -10983,7 +11073,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/36",
+          "location": "_guidelines/tools/38",
           "sid": "s-zbetn7hsz4cp2xn",
           "kind": "TextRule",
           "title": "The options of the plugin for Claude Code",
@@ -11047,7 +11137,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/37",
+          "location": "_guidelines/tools/39",
           "sid": "s-nu2cspnmzvkbfdd",
           "kind": "TextRule",
           "title": "How a project declares the plugin for Claude Code",
@@ -11108,7 +11198,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/38",
+          "location": "_guidelines/tools/40",
           "sid": "s-2pdy9gw2jrjvfb4",
           "kind": "TextRule",
           "title": "The plugin for Codex CLI",
@@ -11196,7 +11286,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/39",
+          "location": "_guidelines/tools/41",
           "sid": "s-kq6wmdud9c7j2k9",
           "kind": "TextRule",
           "title": "The skills of the SpecSheriff plugins",
@@ -11260,7 +11350,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/40",
+          "location": "_guidelines/tools/42",
           "sid": "s-napfbkb4dv28vg7",
           "kind": "TextRule",
           "title": "The skill `spec`",
@@ -11324,7 +11414,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/41",
+          "location": "_guidelines/tools/43",
           "sid": "s-49tybqcw5ruk76e",
           "kind": "section",
           "title": "The skill `spec-review`",
@@ -11349,7 +11439,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/41.1",
+              "location": "_guidelines/tools/43.1",
               "sid": "s-66um223fcxhhyrf",
               "kind": "TextRule",
               "title": "When `spec-review` is loaded",
@@ -11377,7 +11467,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.2",
+              "location": "_guidelines/tools/43.2",
               "sid": "s-5sv8d7uh259gkz2",
               "kind": "TextRule",
               "title": "Before a node is shown",
@@ -11421,7 +11511,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.3",
+              "location": "_guidelines/tools/43.3",
               "sid": "s-27htacsbfafr6sy",
               "kind": "TextRule",
               "title": "A proposed name",
@@ -11449,7 +11539,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.4",
+              "location": "_guidelines/tools/43.4",
               "sid": "s-x23exz5n43avevw",
               "kind": "TextRule",
               "title": "How nodes are shown and how a part of the specification is reread",
@@ -11489,7 +11579,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.5",
+              "location": "_guidelines/tools/43.5",
               "sid": "s-4e6arzc3gk582z9",
               "kind": "TextRule",
               "title": "Recording an approval",
@@ -11541,7 +11631,7 @@
           "status": "approved"
         },
         {
-          "location": "_guidelines/tools/42",
+          "location": "_guidelines/tools/44",
           "sid": "s-qd9fprmeg8pe6n6",
           "kind": "TextRule",
           "title": "The skill `spec-adopt`",
@@ -11647,7 +11737,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/43",
+          "location": "_guidelines/tools/45",
           "sid": "s-ttsc8tpnu46q53s",
           "kind": "TextRule",
           "title": "The skill `spec-init`",
@@ -11751,7 +11841,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/44",
+          "location": "_guidelines/tools/46",
           "sid": "s-jn3rauw6a8zeefn",
           "kind": "TextRule",
           "title": "The skill `spec-remove`",
@@ -11793,7 +11883,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/45",
+          "location": "_guidelines/tools/47",
           "sid": "s-h343yq2mua648eg",
           "kind": "TextRule",
           "title": "The skill `spec-settings`",
@@ -11843,7 +11933,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/46",
+          "location": "_guidelines/tools/48",
           "sid": "s-n76wt2bkqdmh78x",
           "kind": "TextRule",
           "title": "The agent's hooks for Codex CLI",
@@ -11942,7 +12032,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/47",
+          "location": "_guidelines/tools/49",
           "sid": "s-ja2ktbsdvk7svbx",
           "kind": "TextRule",
           "title": "The nodes in the files of a SpecSheriff plugin",
@@ -11983,7 +12073,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/48",
+          "location": "_guidelines/tools/50",
           "sid": "s-wmzzwuqkjwdjx7m",
           "kind": "TextRule",
           "title": "The simple commands in an agent's shell command",
@@ -12023,7 +12113,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/49",
+          "location": "_guidelines/tools/51",
           "sid": "s-jgn5784wyv78tg7",
           "kind": "TextRule",
           "title": "An agent's command that bypasses the git hooks",

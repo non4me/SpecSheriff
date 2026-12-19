@@ -54,6 +54,8 @@ export interface Config {
   extensions: Array<{ name: string; chosen: boolean; by: string }>;
   /** Whether the agent's hook that runs when a session starts runs `sheriff view` (s-8hp4kz9xthqc6u8); false by default. */
   viewerAutostart: boolean;
+  /** Globs that match the files that the project adds to the instruction files for agents (s-tjsv2wv4j2cuapa); none by default. */
+  instructionFiles: string[];
 }
 
 const FILE = "sheriff.config.json";
@@ -73,7 +75,7 @@ export function loadConfig(root: string, agent: string | null = AGENT): Config {
     throw new Error(`${FILE}: ${(error as Error).message}`);
   }
   for (const key of Object.keys(raw)) {
-    if (![...KEYS, "writesSpecSheriffGuidelines", "testCommand", "review", "checks", "generators", "viewerAutostart", ...Object.keys(ENTRIES)].includes(key)) throw new Error(`${FILE}: ${key} is no setting of the SpecSheriff tools`);
+    if (![...KEYS, "writesSpecSheriffGuidelines", "testCommand", "review", "checks", "generators", "viewerAutostart", "instructionFiles", ...Object.keys(ENTRIES)].includes(key)) throw new Error(`${FILE}: ${key} is no setting of the SpecSheriff tools`);
   }
   for (const key of KEYS) {
     const value = raw[key];
@@ -84,6 +86,9 @@ export function loadConfig(root: string, agent: string | null = AGENT): Config {
   // `writesSpecSheriffGuidelines`, which an earlier release wrote, is ignored: `sheriff reindex` removes it (s-gb8s9657a65hqmv).
   if (raw.testCommand !== undefined && typeof raw.testCommand !== "string") throw new Error(`${FILE}: testCommand must be a command`);
   if (raw.viewerAutostart !== undefined && typeof raw.viewerAutostart !== "boolean") throw new Error(`${FILE}: viewerAutostart must be true or false`);
+  if (raw.instructionFiles !== undefined && (!Array.isArray(raw.instructionFiles) || !raw.instructionFiles.every((g) => typeof g === "string"))) {
+    throw new Error(`${FILE}: instructionFiles must be a list of glob patterns`);
+  }
   const review = readReview(raw.review ?? {}, agent);
   return {
     code: raw.code as string[],
@@ -97,6 +102,7 @@ export function loadConfig(root: string, agent: string | null = AGENT): Config {
     strict: readEntries(raw.strict, "strict") as Config["strict"],
     extensions: readEntries(raw.extensions, "extensions") as Config["extensions"],
     viewerAutostart: raw.viewerAutostart === true,
+    instructionFiles: (raw.instructionFiles as string[] | undefined) ?? [],
   };
 }
 

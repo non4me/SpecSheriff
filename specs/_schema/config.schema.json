@@ -32,6 +32,14 @@
       "type": "boolean",
       "default": false
     },
+    "instructionFiles": {
+      "$comment": "Glob patterns that match the files that the project adds to the instruction files for agents (s-tjsv2wv4j2cuapa).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
     "review": {
       "type": "object",
       "properties": {

@@ -12,11 +12,11 @@ function withConfig(text: string): string {
   return root;
 }
 
-test("@spec s-zefk589ykh37b8u reads the globs naming where the system's code and its tests live", () => {
-  const { viewerAutostart: _, ...config } = loadConfig(withConfig('{ "code": ["src/**/*.ts"], "tests": ["test/**/*.test.ts"] }'));
+test("@spec s-tjsv2wv4j2cuapa reads the glob patterns for the system's code and for its tests, and gives every other project-wide setting its default when sheriff.config.json contains nothing else", () => {
+  const { review: _, ...config } = loadConfig(withConfig('{ "code": ["src/**/*.ts"], "tests": ["test/**/*.test.ts"] }'));
   assert.deepEqual(config, {
     code: ["src/**/*.ts"], tests: ["test/**/*.test.ts"], testCommand: null,
-    review: { runner: "claude", minutes: 20 }, checks: [], generators: [], approvalStatus: [], strict: [], extensions: [],
+    checks: [], generators: [], approvalStatus: [], strict: [], extensions: [], viewerAutostart: false, instructionFiles: [],
   });
 });
 
@@ -125,4 +125,11 @@ test("@spec s-tjsv2wv4j2cuapa reads the key viewerAutostart as false where the k
   assert.equal(loadConfig(withConfig(JSON.stringify({ code: [], tests: [] }))).viewerAutostart, false);
   assert.equal(loadConfig(withConfig(JSON.stringify({ code: [], tests: [], viewerAutostart: true }))).viewerAutostart, true);
   assert.throws(() => loadConfig(withConfig(JSON.stringify({ code: [], tests: [], viewerAutostart: "yes" }))), /viewerAutostart/);
+});
+
+test("@spec s-tjsv2wv4j2cuapa reads the key instructionFiles as an empty list where the key is absent, and refuses a value that is not a list of glob patterns", () => {
+  assert.deepEqual(loadConfig(withConfig(JSON.stringify({ code: [], tests: [] }))).instructionFiles, []);
+  assert.deepEqual(loadConfig(withConfig(JSON.stringify({ code: [], tests: [], instructionFiles: ["docs/agents/*.md"] }))).instructionFiles, ["docs/agents/*.md"]);
+  assert.throws(() => loadConfig(withConfig(JSON.stringify({ code: [], tests: [], instructionFiles: "AGENTS.md" }))), /instructionFiles/);
+  assert.throws(() => loadConfig(withConfig(JSON.stringify({ code: [], tests: [], instructionFiles: [1] }))), /instructionFiles/);
 });
