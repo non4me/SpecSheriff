@@ -443,9 +443,14 @@
           "reason": "A setting kept in the repository is the same in every clone, so the SpecSheriff tools behave alike for everyone who works on the project.",
           "meta": {
             "tests": [
+              "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads SpecTags only from the files that match a pattern for code or for tests, and from the bindings file",
+              "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads each project-wide setting that sheriff.config.json defines: the approval status, the strict flag, the extensions, the test command and the reviewer's settings",
               "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads the glob patterns for the system's code and for its tests, and gives every other project-wide setting its default when sheriff.config.json contains nothing else",
               "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads the key instructionFiles as an empty list where the key is absent, and refuses a value that is not a list of glob patterns",
-              "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads the key viewerAutostart as false where the key is absent, and refuses a value that is neither true nor false"
+              "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads the key viewerAutostart as false where the key is absent, and refuses a value that is neither true nor false",
+              "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads, for each of the project's own checks and generators, the rule that lists it, its name in that rule, its command and the globs of its code and tests",
+              "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa refuses a sheriff.config.json file that is not valid JSON or does not conform to its schema",
+              "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa treats a file as a test if it matches a pattern for tests, even if it also matches a pattern for code, as code if it matches only a pattern for code, and as neither if it matches no pattern"
             ]
           }
         },

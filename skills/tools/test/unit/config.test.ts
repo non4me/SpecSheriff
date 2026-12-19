@@ -4,6 +4,10 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadConfig, ownerSettings, readsAs, strictDefault } from "../../src/config.ts";
+import { writeLists } from "../../src/reindex.ts";
+import { loadSpecification } from "../../src/spec-files.ts";
+import { codeProject, put } from "../code-project.ts";
+import { sid } from "../fixture.ts";
 import { REPO } from "../repo.ts";
 
 function withConfig(text: string): string {
@@ -132,4 +136,50 @@ test("@spec s-tjsv2wv4j2cuapa reads the key instructionFiles as an empty list wh
   assert.deepEqual(loadConfig(withConfig(JSON.stringify({ code: [], tests: [], instructionFiles: ["docs/agents/*.md"] }))).instructionFiles, ["docs/agents/*.md"]);
   assert.throws(() => loadConfig(withConfig(JSON.stringify({ code: [], tests: [], instructionFiles: "AGENTS.md" }))), /instructionFiles/);
   assert.throws(() => loadConfig(withConfig(JSON.stringify({ code: [], tests: [], instructionFiles: [1] }))), /instructionFiles/);
+});
+
+test("@spec s-tjsv2wv4j2cuapa reads each project-wide setting that sheriff.config.json defines: the approval status, the strict flag, the extensions, the test command and the reviewer's settings", () => {
+  const by = "a@example.com";
+  const settings = {
+    code: ["src/**"], tests: ["test/**"], testCommand: "npm test", review: { runner: "codex", minutes: 7 },
+    approvalStatus: [{ status: "approved", by }], strict: [{ on: true, by }], extensions: [{ name: "views", chosen: true, by }],
+    viewerAutostart: true, instructionFiles: ["docs/agents/*.md"],
+  };
+  assert.deepEqual(loadConfig(withConfig(JSON.stringify(settings)), null), { ...settings, checks: [], generators: [] });
+});
+
+test("@spec s-tjsv2wv4j2cuapa reads, for each of the project's own checks and generators, the rule that lists it, its name in that rule, its command and the globs of its code and tests", () => {
+  const check = { rule: "s-" + "b".repeat(15), name: "no secrets", command: "node tools/secrets.mjs", code: ["tools/secrets.mjs"], tests: ["tools/secrets.test.mjs"] };
+  const generator = { ...check, name: "routes", command: "node tools/routes.mjs" };
+  const config = loadConfig(withConfig(JSON.stringify({ code: [], tests: [], checks: [check], generators: [generator] })));
+  assert.deepEqual(config.checks, [check]);
+  assert.deepEqual(config.generators, [generator]);
+});
+
+test("@spec s-tjsv2wv4j2cuapa refuses a sheriff.config.json file that is not valid JSON or does not conform to its schema", () => {
+  assert.throws(() => loadConfig(withConfig("{ nope")), /sheriff\.config\.json/);
+  assert.throws(() => loadConfig(withConfig('{ "code": [], "tests": [], "colour": 1 }')), /colour/);
+  assert.throws(() => loadConfig(withConfig('{ "code": [], "tests": "test/**" }')), /tests/);
+  assert.throws(() => loadConfig(withConfig('{ "code": [], "tests": [], "testCommand": 1 }')), /testCommand/);
+});
+
+test("@spec s-tjsv2wv4j2cuapa treats a file as a test if it matches a pattern for tests, even if it also matches a pattern for code, as code if it matches only a pattern for code, and as neither if it matches no pattern", () => {
+  const config = { code: ["src/**"], tests: ["src/**/*.spec.ts", "test/**"] };
+  assert.equal(readsAs(config, "src/a.spec.ts"), "tests");
+  assert.equal(readsAs(config, "test/a.ts"), "tests");
+  assert.equal(readsAs(config, "src/a.ts"), "code");
+  assert.equal(readsAs(config, "docs/a.ts"), null);
+});
+
+test("@spec s-tjsv2wv4j2cuapa reads SpecTags only from the files that match a pattern for code or for tests, and from the bindings file", async () => {
+  const root = codeProject();
+  put(root, "test/states.test.ts", `test("@spec ${sid("states")} lists the states", () => {});\n`);
+  put(root, "tools/build.ts", `/** @spec ${sid("states")} */\nexport const build = 1;\n`);
+  put(root, "tools/build.test.ts", `test("@spec ${sid("states")} builds", () => {});\n`);
+  put(root, "src/texts.json", `{ "greeting": "hello" }\n`);
+  put(root, "sheriff.bindings.json", JSON.stringify({ "src/texts.json": [`@spec ${sid("states")}`] }));
+  await writeLists(root);
+  const meta = loadSpecification(root).nodes.get(sid("states"))!.node.meta as { code: Array<{ file: string }>; tests: string[] };
+  assert.deepEqual(meta.code.map((c) => c.file), ["src/states.ts", "src/texts.json"]);
+  assert.deepEqual(meta.tests, [`test/states.test.ts::@spec ${sid("states")} lists the states`]);
 });
