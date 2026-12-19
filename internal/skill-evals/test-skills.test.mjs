@@ -14,7 +14,7 @@ const KEYS = {
 };
 
 /** A repository with two skills in each plugin, and a fake SkillEvaluator whose verdicts the test sets. */
-function setup(t, { tier1 = {}, loads = {}, tier2 = {}, env = KEYS, version = "1.0.1" } = {}) {
+function setup(t, { tier1 = {}, loads = {}, tier2 = {}, catalog = null, env = KEYS, version = "1.0.1" } = {}) {
   const base = mkdtempSync(join(tmpdir(), "test-skills-"));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const root = join(base, "repo");
@@ -28,10 +28,15 @@ function setup(t, { tier1 = {}, loads = {}, tier2 = {}, env = KEYS, version = "1
   const evaluator = (args, { env: childEnv }) => {
     calls.push({ tool: "skillevaluator", args, env: childEnv });
     if (args[0] === "--version") return { status: 0, stdout: `skillevaluator ${version}\n`, stderr: "" };
+    if (args[0] === "similarity-check" && catalog) return catalog;
     const skill = args[1].split(/[\\/]/).slice(-3).join("/");
     const out = args[args.indexOf("-o") + 1];
     if (args[0] === "tier1") write(join(out, "skillevaluator-tier1.json"), { overall_status: tier1[skill] ?? "passed" });
-    if (args[0] === "tier2") write(join(out, "skillevaluator-tier2.json"), { overall_status: tier2[skill] ?? "passed" });
+    if (args[0] === "tier2") {
+      const verdict = tier2[skill] ?? "passed";
+      if (typeof verdict !== "string") return verdict;
+      write(join(out, "skillevaluator-tier2.json"), { overall_status: verdict });
+    }
     if (args[0] === "harness-check") {
       // SkillEvaluator 1.0.1 writes harness-check's report only into a folder that already exists.
       const json = args[args.indexOf("--json") + 1];
@@ -111,4 +116,33 @@ test("runs tiers 1 and 2 only, and its summary says that both passed", async (t)
   const { summary } = await run();
   assert.deepEqual([...new Set(calls.map((c) => c.args[0]))].sort(), ["--version", "harness-check", "similarity-check", "tier1", "tier2"]);
   assert.equal(summary, "Skill tests (SkillEvaluator 1.0.1): tiers 1 and 2 passed for the 4 skills of the two plugins.");
+});
+
+// What SkillEvaluator 1.0.1 printed on 2026-12-19, when NVIDIA Build answered "DEGRADED function cannot be invoked".
+const PROVIDER_DOWN = {
+  status: 1,
+  stdout: "[INCOMPLETE] embedding-provider did not complete\nExecution errors:\n  • Embedding provider error: Embedding request failed (HTTP 400).\n",
+  stderr: "",
+};
+
+test("skips tier 2 where NVIDIA Build's embedding service is unavailable, and its summary says that tier 2 was skipped", async (t) => {
+  const { run, calls } = setup(t, { catalog: PROVIDER_DOWN });
+  const { summary } = await run();
+  assert.equal(calls.filter((c) => c.args[0] === "tier2").length, 0);
+  assert.equal(
+    summary,
+    "Skill tests (SkillEvaluator 1.0.1): tier 1 passed for the 4 skills of the two plugins; tier 2 was skipped, because NVIDIA Build's embedding service was unavailable.",
+  );
+});
+
+test("skips tier 2 where NVIDIA Build's embedding service becomes unavailable while tier 2 checks a skill", async (t) => {
+  const { run, calls } = setup(t, { tier2: { "claude-code/skills/spec-init": PROVIDER_DOWN } });
+  const { summary } = await run();
+  assert.match(summary, /tier 2 was skipped, because NVIDIA Build's embedding service was unavailable\.$/);
+  assert.equal(calls.filter((c) => c.args[0] === "similarity-check").length, 1);
+});
+
+test("stops the release where the search for overlapping skills fails for any other reason", async (t) => {
+  const { run } = setup(t, { catalog: { status: 1, stdout: "Traceback: KeyError 'catalog'\n", stderr: "" } });
+  await assert.rejects(run(), /the catalog of skills\/claude-code\/skills failed.*KeyError/s);
 });

@@ -4,8 +4,9 @@
 //   skill;
 // - tier 2 on every skill: the search for skills that overlap so much that an agent may confuse them, with
 //   embeddings from NVIDIA Build.
-// A failure in tier 1 or tier 2, or a check of either tier that does not complete, stops the release. Tier 3, the live
-// run, takes hours and runs separately from the release (live-run.mjs).
+// A failure in tier 1 or tier 2, or a check of either tier that does not complete, stops the release. Tier 2 is skipped
+// instead when NVIDIA Build's embedding service is unavailable, since it may stay down for an unknown length of time
+// (the owner, 2026-12-19). Tier 3, the live run, takes hours and runs separately from the release (live-run.mjs).
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,6 +20,8 @@ const HARNESSES = "codex,claude-code";
 const EMBEDDING_MODEL = "nvidia/nemotron-3.5-embed-1b";
 // The keys of the providers SkillEvaluator can use, which no tier is handed unless it needs one.
 const PROVIDER_KEYS = ["NVIDIA_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "SKILL_EVAL_LLM_PROVIDER", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_FORCE_OAUTH"];
+// What SkillEvaluator 1.0.1 prints when the embedding service is unavailable.
+const PROVIDER_DOWN = /Embedding provider error|embedding-provider did not complete/i;
 
 /**
  * A copy of the environment passed in, without the variables that store a provider's key or select a provider, and
@@ -78,14 +81,25 @@ export async function testSkills({ root, env, evaluator, outDir, log }) {
   const nvidia = env.SKILLEVAL_NVIDIA_API_KEY;
   if (!nvidia) throw new Error("tier 2 needs the key of NVIDIA Build in the environment variable SKILLEVAL_NVIDIA_API_KEY");
   const tier2Env = { ...clean(env), SKILL_EVAL_LLM_PROVIDER: "nv_build", SKILL_EVAL_EMBEDDING_MODEL: EMBEDDING_MODEL, NVIDIA_API_KEY: nvidia };
+  const down = (text) => PROVIDER_DOWN.test(text);
+  const skipped = () => {
+    log("tier 2 skipped: NVIDIA Build's embedding service was unavailable");
+    return {
+      summary: `Skill tests (SkillEvaluator ${VERSION}): tier 1 passed for the ${skills.length} skills of the two plugins; tier 2 was skipped, because NVIDIA Build's embedding service was unavailable.`,
+    };
+  };
   for (const plugin of PLUGINS.filter((p) => skills.some((s) => s.startsWith(`${p}/`)))) {
     const catalog = join(outDir, "tier2", plugin, "catalog.json");
     log(`tier 2: the catalog of ${plugin}`);
-    ran(`the catalog of ${plugin}`, evaluator(["similarity-check", join(root, plugin), "--save-catalog", catalog], { env: tier2Env }));
+    const searched = evaluator(["similarity-check", join(root, plugin), "--save-catalog", catalog], { env: tier2Env });
+    if (searched.status !== 0 && down(`${searched.stdout ?? ""}${searched.stderr ?? ""}`)) return skipped();
+    ran(`the catalog of ${plugin}`, searched);
     for (const skill of skills.filter((s) => s.startsWith(`${plugin}/`))) {
       log(`tier 2: ${skill}`);
       const out = join(outDir, "tier2", skill);
-      ran(`tier 2 of ${skill}`, evaluator(["tier2", join(root, skill), "--catalog", catalog, "-r", "json", "-o", out], { env: tier2Env }));
+      const graded = evaluator(["tier2", join(root, skill), "--catalog", catalog, "-r", "json", "-o", out], { env: tier2Env });
+      if (graded.status !== 0 && down(`${graded.stdout ?? ""}${graded.stderr ?? ""}`)) return skipped();
+      ran(`tier 2 of ${skill}`, graded);
       const status = readJson(join(out, "skillevaluator-tier2.json")).overall_status;
       if (status !== "passed") throw new Error(`tier 2 of ${skill}: ${status}; the reports are in ${out}`);
     }

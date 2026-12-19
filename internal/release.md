@@ -158,7 +158,8 @@ Versioning 2.0.0 requires.
    TypeScript, so every Node.js process that the tests start loads tsx. That version of Node.js comes first on the
    tests' `PATH`, so the git hooks and the tools that the tests start also run on it. It stops if a test fails. `node scripts/oldest-node.mjs` runs these tests at any time.
 4. It runs tiers 1 and 2 of the skill tests on both plugins, as the section "Testing the skills" describes. It stops if
-   a check of either tier fails or does not complete.
+   a check of either tier fails or does not complete. When NVIDIA Build's embedding service is unavailable, it skips tier 2
+   instead of stopping.
 5. It writes each version into the files that the table above lists. It writes the tag's name, `v<project version>`,
    into the guide's recipe for CI, in `skills/claude-code/README.md`. When the recipe runs in a project's CI, it clones
    the tools from the same release as the plugin that the project uses. It writes the changelog entry into
@@ -170,7 +171,7 @@ Versioning 2.0.0 requires.
 7. It makes the release commit. Its tree is the tree of the commit made in step 5, with `skills/claude-code/tools/`,
    `skills/codex/skills/`, `skills/codex/hooks/` and `skills/codex/tools/` added. Its parents are that commit and the
    last commit on `release`, if there is one. Its message names the versions of the guidelines, the tools and the
-   plugins, and says that tiers 1 and 2 of the skill tests passed.
+   plugins, and says which tiers of the skill tests passed and whether tier 2 was skipped.
 8. It tags the release commit `v<project version>` and moves `release` to it.
 9. It runs the plugin tests on the tagged release, as the section "Testing the plugins" describes. If they fail, it
    pushes nothing and stops, and its error message names the commands that undo the release.
@@ -256,9 +257,12 @@ tiers 1 and 2, which `internal/skill-evals/test-skills.mjs` implements. Tier 3 r
    without the plugin. An LLM judge scores each run.
 
 A failure in tier 1 or tier 2 stops the release, and so does a check of either tier that does not
-complete. Only a check whose result is the same on every run is allowed to stop a release. The scores of tier 3 differ
-from run to run, and a live run takes hours, so tier 3 runs separately from the release. A release can therefore be
-published before the scores of its skills are known.
+complete. Tier 2 has one exception. When NVIDIA Build's embedding service is unavailable, SkillEvaluator reports an
+error from its embedding provider. The release then skips tier 2 and proceeds, because the service may stay down for
+an unknown length of time. The release commit's message says that tier 2 was skipped. Only a check whose result is the same on
+every run is allowed to stop a release. The scores of tier 3 differ from run to run, and a live run takes hours, so
+tier 3 runs separately from the release. A release can therefore be published before the scores of its skills are
+known.
 
 `npm run skill-evals` runs tier 3. It builds the tools and carries out the live run on the skills, the guidelines and
 the test cases as they are at HEAD. It then prints each test case's mean score with and without the plugin, next to the
