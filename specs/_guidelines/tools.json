@@ -3152,7 +3152,28 @@
           "reason": "An agent follows its instruction file in every session. A few lines in that file therefore direct the agent to the specification before it writes a rule about the system anywhere else. Keeping those lines between markers lets each release replace them and lets `sheriff remove` take them out, without touching what the project wrote.",
           "examples": [
             "A repository contains `AGENTS.md` and no `CLAUDE.md`. `sheriff init --agent claude` writes the block into `AGENTS.md`, which Claude Code reads when the repository has no `CLAUDE.md`. `sheriff init --agent codex` then finds the block there and changes nothing. The most likely mistake is to create `CLAUDE.md` for the block: Claude Code would then stop reading `AGENTS.md`."
-          ]
+          ],
+          "meta": {
+            "tests": [
+              "skills/tools/test/e2e/init.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff init writes SpecSheriff's block of instructions into CLAUDE.md for Claude Code and into AGENTS.md for Codex CLI, naming each file, and sheriff remove deletes each of the two files where it contains nothing but the block",
+              "skills/tools/test/e2e/init.test.ts::@spec s-b9ed8rbg3zt5vxa where a repository has AGENTS.md and no CLAUDE.md, sheriff init writes the block into AGENTS.md for both agents, and sheriff remove leaves in AGENTS.md only the text that it contained before",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa a line counts as a marker only where it contains nothing but the marker and whitespace",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa for --agent claude, writeBlock writes into the first file that exists among CLAUDE.md at the root, .claude/CLAUDE.md and AGENTS.md at the root",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa for --agent codex, writeBlock writes into AGENTS.override.md at the root where that file contains any text, and into AGENTS.md at the root otherwise, creating AGENTS.md where it is missing",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa removeBlock reads the earlier versions of the block's text from the subfolder earlier/ of the assets folder, and removes a block that an earlier release wrote",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff init and sheriff remove each leave a file unchanged and name it where git ignores the file",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff init and sheriff remove each leave a file unchanged and name it where the block in the file matches no version of the block's text",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff init and sheriff remove each leave a file unchanged and name it where the file contains either marker more than once, one marker without the other, or the end marker before the start marker",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff remove takes the block, its markers and the blank line before it out of AGENTS.md, AGENTS.override.md and CLAUDE.md at the root and out of .claude/CLAUDE.md, deletes a file that is then left with nothing but blank lines, and changes nothing when run again",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa when run again, writeBlock changes nothing and names no file",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa withBlock replaces in place a block that an earlier release wrote, ignoring differences in line endings and keeping the text around the block, and changes nothing when run again",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa withoutBlock takes out a block that an earlier release wrote",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa writeBlock appends the block at the end of a file that contains neither marker, with a blank line between the block and the text before it, and names the file",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa writeBlock creates CLAUDE.md containing nothing but SpecSheriff's block of instructions where no instruction file that it looks for exists, and names the file",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa writeBlock reads the earlier versions of the block's text from the subfolder earlier/ of the assets folder, replaces in place a block that an earlier release wrote, and names the file",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa writeBlock writes the block with the same line ending as the file's first line, and with LF where the file has no line endings"
+            ]
+          }
         },
         {
           "location": "_guidelines/tools/8",

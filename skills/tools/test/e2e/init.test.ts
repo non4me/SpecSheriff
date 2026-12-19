@@ -366,6 +366,41 @@ test("@spec s-7unxytshhc4md54 this repository holds what sheriff init writes, so
   assert.doesNotMatch(run.stdout, /written|replaced|left as it is/, run.stdout);
 });
 
+/** The first line of SpecSheriff's block of instructions, its start marker. */
+const BLOCK_BEGIN = "<!-- specsheriff:begin, rewritten by sheriff init -->";
+
+test("@spec s-b9ed8rbg3zt5vxa sheriff init writes SpecSheriff's block of instructions into CLAUDE.md for Claude Code and into AGENTS.md for Codex CLI, naming each file, and sheriff remove deletes each of the two files where it contains nothing but the block", () => {
+  const root = fresh();
+  const claude = sheriff(root, "init");
+  assert.equal(claude.status, 0, claude.stderr);
+  assert.match(claude.stdout, /^written: CLAUDE\.md$/m);
+  const codex = sheriff(root, "init", "--agent", "codex");
+  assert.match(codex.stdout, /^written: AGENTS\.md$/m);
+  for (const path of ["CLAUDE.md", "AGENTS.md"]) assert.ok(readFileSync(join(root, path), "utf8").startsWith(`${BLOCK_BEGIN}\n`), path);
+  const run = sheriff(root, "remove");
+  assert.equal(run.status, 0, run.stderr);
+  for (const path of ["CLAUDE.md", "AGENTS.md"]) {
+    assert.ok(!existsSync(join(root, path)), path);
+    assert.match(run.stdout, new RegExp(`^removed: ${path.replace(".", "\\.")}$`, "m"), path);
+  }
+});
+
+test("@spec s-b9ed8rbg3zt5vxa where a repository has AGENTS.md and no CLAUDE.md, sheriff init writes the block into AGENTS.md for both agents, and sheriff remove leaves in AGENTS.md only the text that it contained before", () => {
+  const root = fresh();
+  writeFileSync(join(root, "AGENTS.md"), "# Agents\n\nRun the tests before a commit.\n");
+  const claude = sheriff(root, "init");
+  assert.match(claude.stdout, /^written: SpecSheriff's block of instructions in AGENTS\.md$/m);
+  assert.ok(!existsSync(join(root, "CLAUDE.md")));
+  const held = readFileSync(join(root, "AGENTS.md"), "utf8");
+  assert.ok(held.startsWith(`# Agents\n\nRun the tests before a commit.\n\n${BLOCK_BEGIN}\n`), held);
+  const codex = sheriff(root, "init", "--agent", "codex");
+  assert.doesNotMatch(codex.stdout, /AGENTS\.md/);
+  assert.equal(readFileSync(join(root, "AGENTS.md"), "utf8"), held);
+  const run = sheriff(root, "remove");
+  assert.match(run.stdout, /^removed: from AGENTS\.md, SpecSheriff's block of instructions$/m);
+  assert.equal(readFileSync(join(root, "AGENTS.md"), "utf8"), "# Agents\n\nRun the tests before a commit.\n");
+});
+
 test("@spec s-7unxytshhc4md54 sheriff init writes, as a draft and under the section that names the owner, the rule on when the tests run, whatever code the repository keeps", () => {
   const rules = (root: string) => JSON.parse(readFileSync(join(root, "specs", "_guidelines", "project.json"), "utf8")).nodes[0].children ?? [];
   const empty = fresh();

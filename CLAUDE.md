@@ -16,8 +16,9 @@ the tools again and runs their unit and end-to-end tests and those of `skills/py
 repository where the SpecSheriff guidelines are written: the environment variable `SPECSHERIFF_GUIDELINES_REPO`, whose value is
 the path to this repository's root (§s-zefk589ykh37b8u). Because the tools treat this repository as the one where the SpecSheriff guidelines are written, the nodes of the
 SpecSheriff guidelines are approved by the
-owners named in `specs/_guidelines/project.json`. Each node's approval is recorded in the node itself (§s-v4qus7raqnwzneb). `.githooks/` and `.claude/settings.json`
-contain what `sheriff init` writes, as in any project, and a test fails if they differ from it. `internal/release.md`
+owners named in `specs/_guidelines/project.json`. Each node's approval is recorded in the node itself (§s-v4qus7raqnwzneb). `.githooks/`, `.claude/settings.json`
+and the block of instructions at the end of this file contain what `sheriff init` writes, as in any project. A test fails if any of them
+differs from what `sheriff init` writes. `internal/release.md`
 describes how a release is made and which release of the plugin this repository runs: the latest, as in any other project. A
 change to `skills/tools/src/` is checked by `npm test`, and again by the checks that are run before a release is published.
 The change reaches the agent's hooks and the git hooks in this repository only after the release that contains it has been
@@ -138,3 +139,9 @@ that changes code names every approved node that its changed symbols implement. 
 and carry no SpecTags, because of where they are kept (§s-hheus6f395ynqvc). In this repository, though, the tools' own tests are not exempt from carrying SpecTags, by the owner's
 choice (2026-10-28): each carries the SpecTag of the node it is written from, in `spec.json` or `tools.json`, and is
 written before the code it tests, so that this repository follows the method it offers.
+
+<!-- specsheriff:begin, rewritten by sheriff init -->
+This project keeps its specification in `specs/`.
+The specification is the single source of truth about the system, so a rule about the system is written there, never in this file.
+Before writing or changing code, a test or a node of the specification, load the skill `spec` of the SpecSheriff plugin.
+<!-- specsheriff:end -->

@@ -1,0 +1,3 @@
+This project keeps its specification in `specs/`.
+The specification is the single source of truth about the system, so a rule about the system is written there, never in this file.
+Before writing or changing code, a test or a node of the specification, load the skill `spec` of the SpecSheriff plugin.

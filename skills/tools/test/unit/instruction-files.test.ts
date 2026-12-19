@@ -9,7 +9,7 @@ import { codeProject, git, put } from "../code-project.ts";
 import { NONE } from "../fixture.ts";
 
 
-/** A repository holding the given files, all committed except those under `untracked/`, which are left untracked. */
+/** A repository that contains the given files. Each given file that git does not ignore is committed, except those under `untracked/`, which stay untracked. */
 function repository(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), "sheriff-instructions-"));
   git(root, "init", "-q");

@@ -3,6 +3,7 @@ import { dirname, isAbsolute, join } from "node:path";
 import { isUnionLine } from "./approvals.ts";
 import { loadConfig } from "./config.ts";
 import { git } from "./diff.ts";
+import { removeBlock, writeBlock } from "./instructions-block.ts";
 import { specificationOwners, testsRunRule } from "./model.ts";
 import { newSid } from "./reindex.ts";
 import { append } from "./settings.ts";
@@ -143,6 +144,7 @@ export function init(root: string, agent: string = "claude"): InitReport {
 
   if (agent === "claude") declareToClaude(root, report);
   else writeCodexHooks(root, report);
+  writeBlock(root, agent as Agent, report);
 
   // Taking up the method moves where git looks for hooks, so a hook the repository ran before stops running: each is
   // named, with where to move it to keep it running (s-n4m5zvh96yb299p).
@@ -354,6 +356,7 @@ export function remove(root: string): RemoveReport {
       report.notes.push(`.githooks/${name} is left, and the project's own tools in it no longer run`);
     }
   }
+  removeBlock(root, report);
   if (existsSync(join(root, "sheriff.config.json"))) drop("sheriff.config.json");
   for (const dir of [".githooks", ".claude", ".codex"]) {
     if (existsSync(join(root, dir)) && !readdirSync(join(root, dir)).length) rmdirSync(join(root, dir));
