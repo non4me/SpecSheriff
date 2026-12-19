@@ -355,7 +355,17 @@
               "from": "s-4xhnj5v8nd5vgb5"
             }
           ],
-          "reason": "In every session, an agent follows the instruction files that its harness loads. A procedure might treat such a file like the rest of the documentation, for example by deleting the file once its content has been moved into nodes. That procedure would change how the agent works without anyone noticing. A single list lets every procedure of the SpecSheriff tools tell these files apart from other files in the same way."
+          "reason": "In every session, an agent follows the instruction files that its harness loads. A procedure might treat such a file like the rest of the documentation, for example by deleting the file once its content has been moved into nodes. That procedure would change how the agent works without anyone noticing. A single list lets every procedure of the SpecSheriff tools tell these files apart from other files in the same way.",
+          "meta": {
+            "tests": [
+              "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z an instruction file for agents written in Markdown outside specs/ is documentation, so the check of citations outside the specification reads it",
+              "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists .github/copilot-instructions.md and each file at any depth inside .github/instructions/ only where .github/ is at the repository's root",
+              "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists a file that git does not ignore though it is not yet committed, and no file that git ignores",
+              "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file at any depth inside a .claude/rules/, .cursor/rules/ or .windsurf/rules/ directory anywhere in the repository, and no other file in .claude/ or in a rules/ directory",
+              "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file named AGENTS.md, AGENTS.override.md, CLAUDE.md, GEMINI.md, .cursorrules or .windsurfrules, in any directory, and no file with another name",
+              "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file that matches one of the glob patterns listed under the key instructionFiles in sheriff.config.json"
+            ]
+          }
         },
         {
           "location": "_guidelines/tools/3",
