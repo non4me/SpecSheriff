@@ -109,6 +109,9 @@ way every time.
 - **spec-init** — laying out what the checks depend on: the git hooks, the plugin declared for every
   clone so that the agent's hooks and the skills come with it, the settings and the owner. A check
   nobody installed holds nothing.
+- **spec-doctor** — finding why the checks no longer run in a repository, and finding the rules about the system
+  that its instruction files for agents state outside the specification: a check that has stopped running catches
+  nothing, and a rule kept outside the specification is a second source of truth.
 
 How to use them, and which to take when, is the practitioner's guide, kept with the skills.
 

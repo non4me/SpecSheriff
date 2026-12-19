@@ -46,6 +46,13 @@ it. The specification itself is a draft until an owner approves it with `sheriff
 `spec-settings`. The owner is shown the problems that the checks find. Where they find any, the approval is
 recorded only once the owner confirms it.
 
+`sheriff init --agent codex` also writes SpecSheriff's block of instructions into `AGENTS.override.md` at the
+repository's root where that file contains any text, and into `AGENTS.md` at the root otherwise. It creates
+`AGENTS.md` where that file is missing. The block is three lines between two markers. It says that `specs/`
+contains the specification, which is the single source of truth about the system, and it tells every agent to load
+the skill `spec` before writing or changing code, a test or a node. `sheriff init` appends the block at the end of the file
+and leaves the rest of the file as it is.
+
 `sheriff init --agent codex` also chooses the Views extension on your behalf, so that `sheriff view` can show you the
 specification immediately. It does so only where all of the following are true:
 - `sheriff.config.json` is missing or is a file that the SpecSheriff tools accept;
@@ -103,7 +110,8 @@ request on your decision only where you made the decision in a session of Claude
 changed a node to carry out a decision that you made in a Codex session, you approve the node yourself, with
 `sheriff approve`.
 
-The reviewer is given what the guide to the plugin for Claude Code lists under the heading [What it
+The reviewer, and the reader of instruction files for agents that `sheriff doctor --read` runs in the same way, are
+given what the guide to the plugin for Claude Code lists for each of them under the heading [What it
 sends](../claude-code/README.md#what-it-sends). Codex sends all of this to OpenAI, under the account to which your
 sign-in credentials belong and at your expense. The reviewer is also given every `OPENAI_*` variable of the environment
 in which you commit. Where one of them, such as `OPENAI_BASE_URL`, points Codex to an endpoint other than OpenAI's, Codex
@@ -126,6 +134,17 @@ example with `git config --global specsheriff.review.codexEffort high`. Once on 
 session in a project that adopts the method, the plugin's hook also names each of these settings whose value
 differs from its default. The agent then tells you the `git config --global` command that resets each of them
 to its default.
+
+## Checking the setup: the skill `spec-doctor`
+
+Ask the agent to check the repository's setup when you suspect that SpecSheriff no longer checks the repository,
+or when the hook that runs when a session starts reports that a check of the setup fails. The skill `spec-doctor`
+has the agent run `sheriff doctor --read`. That command runs the checks of the repository's setup, and has the reader
+of instruction files for agents read each line of `AGENTS.md` and the other instruction files for agents that has
+been added or changed since the last check. Where running `sheriff init --agent codex` again would make a failing
+check pass, the agent runs that command once. The agent then goes over the reader's items with you, one at a time, and changes only what you
+agree to. The guide to the plugin for Claude Code describes
+[the skill](../claude-code/README.md#spec-doctor--checking-the-setup-and-the-instruction-files-for-agents) in full.
 
 ## Taking SpecSheriff out: the skill `spec-remove`
 

@@ -44,6 +44,8 @@ Ask the agent in your own words. For example:
   described below.
 - "Turn the requirements in `docs/requirements.md` into rules of the specification." The agent turns that document into
   draft rules with the skill `spec-adopt`, then goes over them with you.
+- "Check that SpecSheriff still checks this repository." The agent runs `sheriff doctor` with the skill
+  `spec-doctor`, described below, and goes over its findings with you.
 - "Add a rule: an account is locked for ten minutes after three wrong passwords in a row." The agent drafts the
   rule with the skill `spec-review`. It then asks you to approve the rule, or asks the independent reviewer to
   approve it on your behalf. The section on [`spec-review`](#spec-review--working-on-the-specification-with-its-owners)
@@ -75,6 +77,14 @@ tests run", which says that the tests run before every push. The git hook `pre-p
 only once an owner has approved it. The specification itself is a draft until an owner approves it with
 `sheriff settings` or the skill `spec-settings`. The owner is shown the problems that the checks find. Where they
 find any, the approval is recorded only once the owner confirms it.
+
+`sheriff init` also writes SpecSheriff's block of instructions into the instruction file for agents that Claude Code
+reads. That file is the first that exists, in this order: `CLAUDE.md` at the repository's root, `.claude/CLAUDE.md`
+and `AGENTS.md` at the root. Where none of them exists, `sheriff init` creates `CLAUDE.md` at the root. The block is three
+lines between two markers. It says that `specs/` contains the specification, which is the single source of truth
+about the system, and it tells every agent to load the skill `spec` before writing or changing code, a test or a
+node. `sheriff init` appends the block at the end of
+the file and leaves the rest of the file as it is.
 
 `sheriff init` also chooses the Views extension on your behalf, so that `sheriff view` can show you the
 specification immediately (see "`sheriff` in a terminal" below). It does so only where all of the following are true:
@@ -156,7 +166,7 @@ request for approval is run by the agent in the session that sends the request. 
 ## Taking SpecSheriff out: the skill `spec-remove`
 
 `sheriff remove` removes from the repository what `sheriff init` writes, for either agent: the git
-hooks, the declarations, the line in `.gitattributes` that was written by releases before 0.8.0, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which belongs to the
+hooks, the declarations, SpecSheriff's block of instructions in the instruction files for agents, the line in `.gitattributes` that was written by releases before 0.8.0, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which belongs to the
 project, and each hook or declaration that differs from what init writes, naming each. It stages
 nothing, so commit the result, or ask the agent to do so. After `sheriff remove` has run, the agent offers to
 remove the plugin from the machine with two commands, run in the repository's folder:
@@ -223,17 +233,47 @@ that node's todos.
 **When.** When a project adopts the method and already has a specification, requirements or design
 notes.
 
-**What it asks.** Where the documentation is. It lists every file there and marks each file that is
-not readable as text. Then it asks which documents to bring in, and into which part of the
-specification: the base specification or one of its domains, the contracts section, the technical appendix,
-or the project's own guidelines.
+**What it asks.** Where the documentation is, and whether agents read any other file as instructions, besides the
+usual instruction files for agents, such as `AGENTS.md` and `CLAUDE.md`. It adds a pattern for each such file under
+`instructionFiles` in `sheriff.config.json`. It lists every file in the documentation's directory, marks each file
+that is not readable as text, and marks each instruction file for agents. Then it asks which of the other documents
+to bring into the specification, and into which part of it: the base specification or one of its domains, the contracts
+section, the technical appendix, or the project's own guidelines.
 
 **What it changes.** It turns each document into draft nodes exactly as the document is worded. It
 deletes the originals in the commit that adds the nodes, so that no second version of the rules
-remains. Where the schema or `sheriff validate` refuses a node brought in this way, it changes the
+remains. It keeps the instruction files for agents, since agents follow them in every session, and, with the skill
+`spec-doctor`, goes over them with you. Where the schema or `sheriff validate` refuses a node brought in this way, it changes the
 node only as far as the refusal requires: it adds a title or a link, changes the title of a section or moves
 the node. Each such change is listed for you. It replaces every citation by number or heading with a citation by sid. Then it goes over the nodes with you using `spec-review`, and once a part is
 approved, binds its code and tests to its rules: a SpecTag on every symbol and on every test.
+
+### `spec-doctor` — checking the setup and the instruction files for agents
+
+**When.** When you suspect that SpecSheriff no longer checks the repository, or when the hook that runs when a
+session starts reports that a check of the repository's setup fails. Ask the agent to check the repository's setup.
+
+**What it asks.** The agent runs `sheriff doctor --read`. That command runs the checks of the repository's setup: for
+example, whether git runs the hooks in `.githooks/`, whether those hooks are executable and up to date, and whether
+`sheriff validate` accepts the specification. Where running `sheriff init` again would make a failing check pass, the
+agent runs `sheriff init` once. Where git's `core.hooksPath` names a directory other than `.githooks`, the agent first asks you, since
+`sheriff init` would stop the git hooks in that directory from running.
+
+`sheriff doctor --read` also starts a second agent, the reader of instruction files for agents. The reader reads each
+line of `CLAUDE.md`, `AGENTS.md` and the other instruction files for agents that has been added or changed since the
+last check. It is run in the same way as the reviewer, with the reviewer's model and reasoning effort, under your
+account. It
+sorts each item of those files into one of the three categories below, and the agent goes over the items with you,
+one at a time:
+- a rule about the system: you decide whether the agent moves it into the specification as a draft rule, word for
+  word, in the place that you choose. The instruction file then cites the rule by its sid.
+- an instruction that contradicts the guidelines: the agent tells you what following it would break, and you
+  decide whether to delete it, reword it or leave it.
+- an instruction to an agent, such as a command to run: it stays as it is, and the agent asks you nothing about it.
+
+**What it changes.** Only what you agree to. Once every item has been resolved, `sheriff doctor --snapshot` records
+the instruction files as they now are. The hook that runs when a session starts then reports any later change to
+them.
 
 ## What the checks refuse
 
@@ -471,7 +511,9 @@ have agreed, downloads Node.js, as [What it fetches](#what-it-fetches) says.
 - **The agent's hooks.** The plugin registers four hooks with Claude Code. Each is a shell script that runs the
   SpecSheriff tools with Node.js. They run when a session starts, before an edit made with `Edit`, `MultiEdit` or
   `Write`, after such an edit or a shell command, and before a shell command. [What the checks
-  refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs before a shell command lets a
+  refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs when a session starts also runs
+  the checks of the repository's setup, as `sheriff doctor` does, and has the agent tell you about each check that
+  fails. The hook that runs before a shell command lets a
   command whose text contains a call to `sheriff approve` that approves a node run only after you confirm the
   command. In a session whose permission mode is `bypassPermissions`, Claude Code runs a command without asking you,
   so the hook refuses such a command instead. The reason that the hook gives tells the agent to ask you to run the
@@ -516,7 +558,9 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
   `.git/sheriff-snapshot.json`, the state that the files were in when the hooks last checked them. In
   `.git/specsheriff/viewer/`, the viewer records the port and the process of its server, and the agent sessions that
   use it. In `.git/specsheriff/history.json`, the SpecSheriff tools keep what they have read from the git history, and
-  later commands take it from that file instead of from git.
+  later commands take it from that file instead of from git. The snapshot of the instruction files for agents,
+  `.git/specsheriff/instruction-files.json`, contains their text outside SpecSheriff's block of instructions, so that
+  a later change to that text is reported.
 - a copy of its SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
   find them;
 - keys under `specsheriff.` in your global git configuration, which contain:
@@ -567,6 +611,15 @@ command in the same way, and gives it only the following:
 
 `sheriff request-approval` reads the messages listed above in the transcripts that Claude Code keeps of the project's sessions,
 under `projects` in its configuration directory.
+
+`sheriff doctor --read`, whether you or the agent run it, runs your `claude` command as `sheriff review` does, and
+gives that command only the following:
+- the instructions of the reader of instruction files for agents;
+- the text of each instruction file for agents outside SpecSheriff's block of instructions, with the file's path, the
+  number of each line, and a mark on each line that has been added or changed;
+- the guidelines that the project follows, as `sheriff guide` prints them;
+- the sid, the location and the title of each section of the base specification and of the technical appendix, and
+  of each domain's header.
 
 Claude Code sends all of this to Anthropic, under your account and at your expense. You may select another provider of
 the model, such as Amazon Bedrock or Google Vertex AI, by setting Claude Code's environment variables in the
