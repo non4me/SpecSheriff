@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { readCode, readsForTags, type CodeComment, type CodeFile, type CodeSymbol, type Tag } from "./code.ts";
@@ -203,10 +204,12 @@ export function parentSpecification(root: string, ref = "HEAD"): Specification |
   const listed = git(root, "ls-tree", "-r", "-z", "--name-only", ref, "specs");
   if (!listed.ok) return null;
   const files: SpecFile[] = [];
-  for (const path of listed.out.split("\0").filter((p) => p.endsWith(".json") && !/^specs\/_(schema|viewer)\//.test(p))) {
-    const shown = git(root, "show", `${ref}:${path}`);
+  const paths = listed.out.split("\0").filter((p) => p.endsWith(".json") && !/^specs\/_(schema|viewer)\//.test(p));
+  const texts = shownAll(root, ref, paths);
+  for (const path of paths) {
     try {
-      if (shown.ok) files.push({ path, data: JSON.parse(shown.out) });
+      const text = texts.get(path);
+      if (text !== undefined) files.push({ path, data: JSON.parse(text) });
     } catch {
       // A file that the parent cannot parse holds no node to compare with.
     }
@@ -215,6 +218,38 @@ export function parentSpecification(root: string, ref = "HEAD"): Specification |
   // Each node is given the approval that `sheriff reindex` would move into it from the approvals file of a release before 0.8.0 (s-gb8s9657a65hqmv).
   moveApprovals(spec, journal(root, ref));
   return spec;
+}
+
+/**
+ * The text of each of the given files as it is in the commit that `ref` names. A single `git cat-file --batch` call reads all
+ * of them, because running git once for each file takes more than a second on a large project. A file that the commit lacks
+ * is absent from the result. A path that contains a line break cannot be written in a line of the input of `git cat-file
+ * --batch`, so `git show` reads such a file.
+ */
+function shownAll(root: string, ref: string, paths: string[]): Map<string, string> {
+  const texts = new Map<string, string>();
+  const batched = paths.filter((p) => !/[\r\n]/.test(p));
+  for (const path of paths.filter((p) => /[\r\n]/.test(p))) {
+    const shown = git(root, "show", `${ref}:${path}`);
+    if (shown.ok) texts.set(path, shown.out);
+  }
+  if (!batched.length) return texts;
+  const run = spawnSync("git", ["cat-file", "--batch"], { cwd: root, input: batched.map((p) => `${ref}:${p}\n`).join(""), maxBuffer: 1 << 28, windowsHide: true });
+  if (run.status !== 0 || !run.stdout) return texts;
+  const out = run.stdout;
+  let at = 0;
+  for (const path of batched) {
+    const end = out.indexOf(0x0a, at);
+    if (end < 0) break;
+    // The header is "<object name> <type> <size>" for an object that exists, and "<input> missing" or "<input> ambiguous" otherwise.
+    const header = out.toString("utf8", at, end).split(" ");
+    at = end + 1;
+    const size = Number(header[2]);
+    if (header.length !== 3 || !Number.isInteger(size)) continue;
+    if (header[1] === "blob") texts.set(path, out.toString("utf8", at, at + size));
+    at += size + 1;
+  }
+  return texts;
 }
 
 /**
