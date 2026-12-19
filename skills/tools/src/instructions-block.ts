@@ -85,9 +85,25 @@ export function withoutBlock(held: string, versions: string[]): { text: string |
   if (found === null) return { text: held, outcome: "none" };
   if (found === "malformed") return { text: held, outcome: "malformed" };
   if (!known(lines.slice(found.begin + 1, found.end).join(""), versions)) return { text: held, outcome: "differs" };
-  const start = found.begin > 0 && !lines[found.begin - 1]!.trim() ? found.begin - 1 : found.begin;
-  const text = lines.slice(0, start).join("") + lines.slice(found.end + 1).join("");
+  const text = cut(lines, found);
   return { text: text.trim() ? text : null, outcome: "removed" };
+}
+
+/** The text of the given lines without the block, its markers and the blank line before the block. */
+function cut(lines: string[], found: { begin: number; end: number }): string {
+  const start = found.begin > 0 && !lines[found.begin - 1]!.trim() ? found.begin - 1 : found.begin;
+  return lines.slice(0, start).join("") + lines.slice(found.end + 1).join("");
+}
+
+/**
+ * The text of an instruction file outside the block, as the snapshot of the instruction files holds it (s-8yyzc75w6d8j5mz). If
+ * the markers form exactly one pair, it is the text without the block, its markers and the blank line before the block. The lines
+ * between the markers do not affect the result. If the markers do not form exactly one pair, it is the file's whole text.
+ */
+export function outsideBlock(text: string): string {
+  const lines = linesOf(text);
+  const found = markers(lines);
+  return found === null || found === "malformed" ? text : cut(lines, found);
 }
 
 const ignored = (root: string, path: string) => git(root, "check-ignore", "-q", "--", path).ok;

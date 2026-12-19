@@ -3329,6 +3329,15 @@
                 "ruling": "The agent decided that the snapshot says whether `sheriff doctor --snapshot` wrote it, and that `sheriff doctor` gives the reader of instruction files for agents every line as changed until it has.",
                 "type": "textual"
               }
+            ],
+            "tests": [
+              "skills/tools/test/unit/instruction-snapshot.test.ts::@spec s-8yyzc75w6d8j5mz a file whose text outside the block contains nothing but blank lines is left out of the snapshot",
+              "skills/tools/test/unit/instruction-snapshot.test.ts::@spec s-8yyzc75w6d8j5mz each working tree keeps its own snapshot, in the git directory that git rev-parse --git-dir prints for it",
+              "skills/tools/test/unit/instruction-snapshot.test.ts::@spec s-8yyzc75w6d8j5mz if the markers do not form exactly one pair, the text outside the block is the file's whole text",
+              "skills/tools/test/unit/instruction-snapshot.test.ts::@spec s-8yyzc75w6d8j5mz if the markers form exactly one pair, the text outside the block is what remains once the block is taken out together with its markers and the blank line before it, whatever the lines between the markers contain",
+              "skills/tools/test/unit/instruction-snapshot.test.ts::@spec s-8yyzc75w6d8j5mz readSnapshot returns null if the working tree has no snapshot",
+              "skills/tools/test/unit/instruction-snapshot.test.ts::@spec s-8yyzc75w6d8j5mz the snapshot contains the path of each instruction file for agents relative to the root of the working tree, the file's text outside SpecSheriff's block of instructions, and a record of whether sheriff doctor --snapshot wrote the snapshot",
+              "skills/tools/test/unit/instruction-snapshot.test.ts::@spec s-8yyzc75w6d8j5mz the snapshot of the instruction files is specsheriff/instruction-files.json in the git directory that git rev-parse --git-dir prints, which is .git/ in a clone's main working tree"
             ]
           }
         },
