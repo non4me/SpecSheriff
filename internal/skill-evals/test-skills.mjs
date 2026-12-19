@@ -48,11 +48,13 @@ function skillFolders(root) {
 }
 
 /**
- * Tests the skills and returns the line that says that tiers 1 and 2 passed, for the release commit's message.
+ * Tests the skills and returns the line, for the release commit's message, that reports which tiers passed and whether
+ * tier 2 was skipped.
  * The parameter `evaluator` is a function that runs SkillEvaluator with the arguments and the environment that it is
- * given.
+ * given. The parameter `probe` is a function that says whether NVIDIA Build's embedding service responds to a request
+ * made with the key that it is given.
  */
-export async function testSkills({ root, env, evaluator, outDir, log }) {
+export async function testSkills({ root, env, evaluator, probe, outDir, log }) {
   const ran = (what, r) => {
     if (r.status !== 0) throw new Error(`${what} failed:\n${r.stdout ?? ""}${r.stderr ?? ""}`);
     return r;
@@ -88,6 +90,8 @@ export async function testSkills({ root, env, evaluator, outDir, log }) {
       summary: `Skill tests (SkillEvaluator ${VERSION}): tier 1 passed for the ${skills.length} skills of the two plugins; tier 2 was skipped, because NVIDIA Build's embedding service was unavailable.`,
     };
   };
+  // SkillEvaluator retries a failed request for minutes, so one short request first decides whether tier 2 runs at all.
+  if (!(await probe(nvidia))) return skipped();
   for (const plugin of PLUGINS.filter((p) => skills.some((s) => s.startsWith(`${p}/`)))) {
     const catalog = join(outDir, "tier2", plugin, "catalog.json");
     log(`tier 2: the catalog of ${plugin}`);
@@ -107,6 +111,21 @@ export async function testSkills({ root, env, evaluator, outDir, log }) {
   return { summary: `Skill tests (SkillEvaluator ${VERSION}): tiers 1 and 2 passed for the ${skills.length} skills of the two plugins.` };
 }
 
+/** Returns whether NVIDIA Build's embedding service responds within 20 seconds to one short request made with the given key. */
+export async function embeddingsAvailable(key) {
+  try {
+    const res = await fetch("https://integrate.api.nvidia.com/v1/embeddings", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: EMBEDDING_MODEL, input: ["a short test sentence"], input_type: "passage" }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** Runs the step in the repository at `root` with the real SkillEvaluator. */
 export function testSkillsHere(root, log = (line) => console.log(`skill tests: ${line}`)) {
   const spawn = (command) => (args, { env }) => {
@@ -117,6 +136,7 @@ export function testSkillsHere(root, log = (line) => console.log(`skill tests: $
     root,
     env: process.env,
     evaluator: spawn("skillevaluator"),
+    probe: embeddingsAvailable,
     outDir: mkdtempSync(join(tmpdir(), "skill-evals-")),
     log,
   });

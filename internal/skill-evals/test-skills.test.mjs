@@ -14,7 +14,7 @@ const KEYS = {
 };
 
 /** A repository with two skills in each plugin, and a fake SkillEvaluator whose verdicts the test sets. */
-function setup(t, { tier1 = {}, loads = {}, tier2 = {}, catalog = null, env = KEYS, version = "1.0.1" } = {}) {
+function setup(t, { tier1 = {}, loads = {}, tier2 = {}, catalog = null, available = true, env = KEYS, version = "1.0.1" } = {}) {
   const base = mkdtempSync(join(tmpdir(), "test-skills-"));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const root = join(base, "repo");
@@ -46,8 +46,13 @@ function setup(t, { tier1 = {}, loads = {}, tier2 = {}, catalog = null, env = KE
     }
     return { status: 0, stdout: "", stderr: "" };
   };
-  const run = () => testSkills({ root, env, evaluator, outDir: join(base, "out"), log: () => {} });
-  return { run, calls };
+  const probes = [];
+  const probe = async (key) => {
+    probes.push(key);
+    return available;
+  };
+  const run = () => testSkills({ root, env, evaluator, probe, outDir: join(base, "out"), log: () => {} });
+  return { run, calls, probes };
 }
 
 function write(path, data) {
@@ -133,6 +138,14 @@ test("skips tier 2 where NVIDIA Build's embedding service is unavailable, and it
     summary,
     "Skill tests (SkillEvaluator 1.0.1): tier 1 passed for the 4 skills of the two plugins; tier 2 was skipped, because NVIDIA Build's embedding service was unavailable.",
   );
+});
+
+test("skips tier 2 at once, without running SkillEvaluator's tier 2, where one request to NVIDIA Build's embedding service fails", async (t) => {
+  const { run, calls, probes } = setup(t, { available: false });
+  const { summary } = await run();
+  assert.deepEqual(probes, ["nvapi-test"]);
+  assert.equal(calls.filter((c) => c.args[0] === "similarity-check" || c.args[0] === "tier2").length, 0);
+  assert.match(summary, /tier 1 passed for the 4 skills of the two plugins; tier 2 was skipped, because NVIDIA Build's embedding service was unavailable\.$/);
 });
 
 test("skips tier 2 where NVIDIA Build's embedding service becomes unavailable while tier 2 checks a skill", async (t) => {

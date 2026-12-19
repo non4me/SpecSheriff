@@ -257,12 +257,14 @@ tiers 1 and 2, which `internal/skill-evals/test-skills.mjs` implements. Tier 3 r
    without the plugin. An LLM judge scores each run.
 
 A failure in tier 1 or tier 2 stops the release, and so does a check of either tier that does not
-complete. Tier 2 has one exception. When NVIDIA Build's embedding service is unavailable, SkillEvaluator reports an
-error from its embedding provider. The release then skips tier 2 and proceeds, because the service may stay down for
-an unknown length of time. The release commit's message says that tier 2 was skipped. Only a check whose result is the same on
-every run is allowed to stop a release. The scores of tier 3 differ from run to run, and a live run takes hours, so
-tier 3 runs separately from the release. A release can therefore be published before the scores of its skills are
-known.
+complete. Tier 2 has one exception: the release skips tier 2 and proceeds when NVIDIA Build's embedding service is
+unavailable, because the service may stay down for an unknown length of time. Before tier 2, the release sends the
+service one short request. When the request fails or gets no answer within 20 seconds, the release skips tier 2
+immediately, because SkillEvaluator would otherwise retry its failed requests for several minutes. When SkillEvaluator reports an error
+from its embedding provider while tier 2 is running, the release stops tier 2 and proceeds without the results of tier 2. The release commit's message says that
+tier 2 was skipped. Only a check whose result is the same on every run is allowed to stop a release. The scores of
+tier 3 differ from run to run, and a live run takes hours, so tier 3 runs separately from the release. A release can
+therefore be published before the scores of its skills are known.
 
 `npm run skill-evals` runs tier 3. It builds the tools and carries out the live run on the skills, the guidelines and
 the test cases as they are at HEAD. It then prints each test case's mean score with and without the plugin, next to the
