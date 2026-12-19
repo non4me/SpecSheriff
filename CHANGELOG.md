@@ -2,6 +2,59 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.9.0] - 2026-12-19
+
+Guidelines 1.9.0 · Tools 1.9.0 · Plugin 1.9.0
+
+### Guidelines 1.9.0
+
+Rules of the appendix of the tools changed; they are listed under Tools.
+
+#### Fixed
+- SpecSheriff guidelines: a todo on the example in the rule about what is generated from the nodes
+
+### Tools 1.9.0
+
+Carries Guidelines 1.9.0.
+
+#### Added
+- Instruction files for agents
+- Checking a repository's setup on request
+- SpecSheriff's block of instructions
+- The checks of a repository's setup
+- The snapshot of the instruction files
+- The reader of instruction files for agents
+- The skill `spec-doctor`
+
+#### Changed
+- Project-wide settings
+- The commands that `sheriff` accepts
+- The hooks
+- Turning the git hooks on when a session starts
+- A git hook runs the SpecSheriff tools that a plugin keeps on the machine
+- The skills of the SpecSheriff plugins
+- The skill `spec-adopt`
+
+#### Fixed
+- SpecSheriff tools: the tests of the rule about project-wide settings check each of its requirements
+- SpecSheriff tools: the list of instruction files for agents
+- SpecSheriff tools: sheriff init writes SpecSheriff's block of instructions, and sheriff remove takes it out
+- SpecSheriff tools: the snapshot of the instruction files
+- SpecSheriff tools: the specification in the last commit is read with a single git cat-file call
+
+### Plugin 1.9.0
+
+Carries Tools 1.9.0.
+
+#### Fixed
+- SpecSheriff plugins: the guides describe sheriff doctor, spec-doctor and SpecSheriff's block of instructions
+
+### Other files
+
+- Skill tests: the release skips tier 2 when NVIDIA Build's embedding service is unavailable
+- Skill tests: before tier 2, the release step checks with one short request that NVIDIA Build's embedding service is available
+- Plugin tests: the limits of the scale test measured again since the session startup runs sheriff validate
+
 ## [1.8.0] - 2026-12-18
 
 Guidelines 1.8.0 · Tools 1.8.0 · Plugin 1.8.0
