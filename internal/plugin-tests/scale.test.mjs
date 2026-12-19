@@ -16,10 +16,10 @@ keepRealConfig();
 
 /** The limits in milliseconds. Each is about three times the time stated in the comment on its line or above it. */
 const LIMITS = {
-  sessionStart: 8000, // 2.4 s
-  // 11.4 s for the session with the edit. That time includes the startup of Claude Code and the first run of the
-  // SpecSheriff tools in the project. That first run populates the tools' cache.
-  edit: 35000,
+  // 5.8 s. That time includes the first run of the SpecSheriff tools in the project, since the checks of the repository's
+  // setup run sheriff validate. That first run populates the tools' cache.
+  sessionStart: 18000,
+  edit: 15000, // 4.5 s for the session with the edit, including the startup of Claude Code
   view: 5000, // 1.5 s
   commit: 27000, // 9 s
 };
