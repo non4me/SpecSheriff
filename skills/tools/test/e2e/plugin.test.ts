@@ -360,13 +360,59 @@ test("@spec s-4mej6ccn7xu3d3p a git hook that finds the tools of neither plugin 
   assert.equal(git(root, "log", "--oneline").stdout.trim().split("\n").length, 2);
 });
 
-test("@spec s-4mej6ccn7xu3d3p the session start names each git hook an earlier release of sheriff init wrote, saying that sheriff init replaces it", () => {
+test("@spec s-477gtdrkw34dzxw the hook that runs when a session starts runs the checks of the repository's setup, and has the agent tell the user about each check that fails", () => {
   const root = initialised();
   writeFileSync(join(root, ".githooks", "pre-commit"), git(REPO, "show", "v0.2.2:skills/tools/assets/githook").stdout.replaceAll("\n", "\r\n"));
   const start = pluginHook("session-start.sh", plugins(), root);
   assert.equal(start.status, 0, start.stderr);
-  assert.match(start.stdout, /\.githooks\/pre-commit.*earlier release.*sheriff init replaces it/);
+  assert.match(start.stdout, /found the faults below\. Tell the user about each of them\./);
+  assert.match(start.stdout, /\.githooks\/pre-commit contains what an earlier release of sheriff init wrote\. Running sheriff init again replaces it/);
   assert.doesNotMatch(start.stdout, /\.githooks\/(commit-msg|pre-push).*earlier/);
+});
+
+test("@spec s-y8rg2exffxayph4 in a repository that sheriff init has set up, the hook that runs when a session starts reports no fault, and writes the missing snapshot of the instruction files without reporting a change to the instruction files", () => {
+  const root = initialised();
+  const start = pluginHook("session-start.sh", plugins(), root);
+  assert.equal(start.status, 0, start.stderr);
+  assert.doesNotMatch(start.stdout, /faults below/);
+  assert.ok(existsSync(join(root, ".git", "specsheriff", "instruction-files.json")));
+  writeFileSync(join(root, "CLAUDE.md"), `# Our instructions\n\n${read(join(root, "CLAUDE.md"))}`);
+  const changed = pluginHook("session-start.sh", plugins(), root);
+  assert.match(changed.stdout, /the instruction files for agents have changed since the snapshot of the instruction files was written: CLAUDE\.md/);
+  assert.match(changed.stdout, /sheriff doctor --read/);
+});
+
+test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts runs the checks of the repository's setup for the agent named in the file `agent` in the folder of its plugin's SpecSheriff tools", () => {
+  const root = initialised();
+  assert.equal(read(`${PLUGIN}/tools/agent`).trim(), "claude");
+  assert.equal(read(`${CODEX_PLUGIN}/tools/agent`).trim(), "codex");
+  const claude = pluginHook("session-start.sh", plugins(), root);
+  assert.doesNotMatch(claude.stdout, /\.codex\/hooks\.json/);
+  const codex = spawnSync("sh", [`${CODEX_PLUGIN}/hooks/session-start.sh`], { cwd: root, encoding: "utf8", env: { ...current(codexHome().env), CLAUDE_PROJECT_DIR: slashed(root) } });
+  assert.equal(codex.status, 0, codex.stderr);
+  assert.match(codex.stdout, /the SessionStart hook in \.codex\/hooks\.json is missing\. Running sheriff init again writes it/);
+  assert.match(codex.stdout, /AGENTS\.md lacks SpecSheriff's block of instructions/);
+});
+
+test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts runs the checks of the repository's setup only where Node.js is at least the version that the SpecSheriff tools need", () => {
+  const root = initialised();
+  rmSync(join(root, ".githooks", "commit-msg"));
+  const p = plugins();
+  const old = pluginHook("session-start.sh", { ...p, env: { ...p.env, PATH: pathWithNode("18.0.0") } }, root);
+  assert.equal(old.status, 0, old.stderr);
+  assert.match(old.stdout, /this machine runs Node\.js 18\.0\.0/);
+  assert.doesNotMatch(old.stdout, /commit-msg/);
+  assert.match(pluginHook("session-start.sh", plugins(), root).stdout, /\.githooks\/commit-msg, which sheriff init writes, is missing/);
+});
+
+test("@spec s-y8rg2exffxayph4 in Claude Code, the hook that runs when a session starts runs the checks of the repository's setup only after the plugin has brought its copy of the SpecSheriff tools up to date", () => {
+  const root = initialised();
+  const p = plugins();
+  assert.ok(!existsSync(`${p.data}/release`));
+  const start = pluginHook("session-start.sh", p, root);
+  assert.equal(start.status, 0, start.stderr);
+  assert.ok(existsSync(`${p.data}/release`));
+  assert.doesNotMatch(start.stdout, /find no SpecSheriff tools/, "the checks find the copy that the plugin has just made");
 });
 
 test("@spec s-4mej6ccn7xu3d3p a git hook that finds Node.js missing or older than the version the tools need runs the project's own tools, lets the commit through unless one of them fails, and says why no SpecSheriff check ran", () => {
@@ -470,7 +516,7 @@ test("@spec s-ttsc8tpnu46q53s before anything else, spec-init runs the command t
   assert.equal(met.stdout, "", "where Node.js meets the version, the command prints nothing");
 });
 
-test("@spec s-jgcveum8dwdnyzr the plugin's session start names each git hook that is not executable, says how to make it executable, and changes neither the file nor the index", () => {
+test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts reports each git hook that is not executable, says how to make it executable, and changes neither the hook's file nor git's index", () => {
   const root = gitRepo(true);
   mkdirSync(join(root, ".githooks"));
   for (const hook of ["pre-commit", "commit-msg"]) writeFileSync(join(root, ".githooks", hook), "#!/bin/sh\nexit 0\n");
@@ -491,17 +537,50 @@ test("@spec s-jgcveum8dwdnyzr the plugin's session start names each git hook tha
   }
 });
 
-test("@spec s-jgcveum8dwdnyzr the plugin's session start turns the git hooks on where core.hooksPath is unset, saying so, and reports a different directory that core.hooksPath names", () => {
-  const root = gitRepo(true);
+test("@spec s-jgcveum8dwdnyzr the hook that runs when a session starts sets git's core.hooksPath to .githooks where core.hooksPath is unset, and reports the change, before it runs the checks of the repository's setup", () => {
+  const root = initialised();
+  git(root, "config", "--unset", "core.hooksPath");
   const p = plugins();
   const first = pluginHook("session-start.sh", p, root);
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
-  assert.match(first.stdout, /core\.hooksPath/);
+  assert.match(first.stdout, /^SpecSheriff: the git hooks are turned on: core\.hooksPath is \.githooks$/m);
+  assert.doesNotMatch(first.stdout, /core\.hooksPath (is unset|names)/, "the checks find core.hooksPath already set");
   assert.equal(pluginHook("session-start.sh", p, root).stdout, "");
+});
+
+test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts reports a directory other than .githooks that git's core.hooksPath names, and leaves core.hooksPath as it is", () => {
+  const root = initialised();
   git(root, "config", "core.hooksPath", "elsewhere");
-  const other = pluginHook("session-start.sh", p, root);
+  const other = pluginHook("session-start.sh", plugins(), root);
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "elsewhere");
-  assert.match(other.stdout, /elsewhere/);
+  assert.match(other.stdout, /core\.hooksPath names elsewhere, not \.githooks/);
+});
+
+test("@spec s-jgcveum8dwdnyzr the hook that runs when a session starts leaves git's core.hooksPath unchanged where it names a directory other than .githooks", () => {
+  const root = initialised();
+  git(root, "config", "core.hooksPath", "elsewhere");
+  const start = pluginHook("session-start.sh", plugins(), root);
+  assert.equal(start.status, 0, start.stderr);
+  assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "elsewhere");
+  assert.doesNotMatch(start.stdout, /the git hooks are turned on/);
+});
+
+test("@spec s-y8rg2exffxayph4 in a repository whose root contains no sheriff.config.json, the hook that runs when a session starts runs no check of the repository's setup", () => {
+  const root = initialised();
+  rmSync(join(root, "sheriff.config.json"));
+  rmSync(join(root, ".githooks", "commit-msg"));
+  const start = pluginHook("session-start.sh", plugins(), root);
+  assert.equal(start.status, 0, start.stderr);
+  assert.equal(start.stdout, "");
+  assert.ok(!existsSync(join(root, ".git", "specsheriff", "instruction-files.json")), "the checks write no snapshot of the instruction files");
+});
+
+test("@spec s-jgcveum8dwdnyzr in a repository whose root contains no sheriff.config.json, the hook that runs when a session starts leaves git's core.hooksPath unset", () => {
+  const root = gitRepo(false);
+  const start = pluginHook("session-start.sh", plugins(), root);
+  assert.equal(start.status, 0, start.stderr);
+  assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "");
+  assert.doesNotMatch(start.stdout, /core\.hooksPath/);
 });
 
 /** A machine whose user's global git configuration is a file of its own, holding `settings` of the reviewer. */
@@ -731,7 +810,7 @@ test("@spec s-ttsc8tpnu46q53s the command that spec-init runs writes no option t
   assert.equal(unfilled.setting("claudeModel"), "opus");
 });
 
-test("@spec s-jgcveum8dwdnyzr the plugin's session start names no file of the project's own tools, which run with the interpreter that their first line names", () => {
+test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts does not report any file of the project's own tools in .githooks/<hook>.d/ as not executable, since a git hook is a file directly in .githooks/", () => {
   const root = gitRepo(true);
   mkdirSync(join(root, ".githooks", "pre-commit.d"), { recursive: true });
   writeFileSync(join(root, ".githooks", "pre-commit"), "#!/bin/sh\nexit 0\n");

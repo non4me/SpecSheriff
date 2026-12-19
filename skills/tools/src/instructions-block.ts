@@ -89,10 +89,25 @@ export function withoutBlock(held: string, versions: string[]): { text: string |
   return { text: text.trim() ? text : null, outcome: "removed" };
 }
 
+/** The indexes of the first line of the block, counting the blank line before it, and of the first line after the block. */
+const span = (lines: string[], found: { begin: number; end: number }) =>
+  [found.begin > 0 && !lines[found.begin - 1]!.trim() ? found.begin - 1 : found.begin, found.end + 1] as const;
+
 /** The text of the given lines without the block, its markers and the blank line before the block. */
 function cut(lines: string[], found: { begin: number; end: number }): string {
-  const start = found.begin > 0 && !lines[found.begin - 1]!.trim() ? found.begin - 1 : found.begin;
-  return lines.slice(0, start).join("") + lines.slice(found.end + 1).join("");
+  const [start, after] = span(lines, found);
+  return lines.slice(0, start).join("") + lines.slice(after).join("");
+}
+
+/**
+ * The lines of the text outside the block, as `outsideBlock` gives that text. Each line is given without its line ending, together
+ * with its number in the file, counted from 1.
+ */
+export function outsideLines(text: string): Array<{ number: number; text: string }> {
+  const lines = linesOf(text);
+  const found = markers(lines);
+  const [start, after] = found === null || found === "malformed" ? [lines.length, lines.length] : span(lines, found);
+  return lines.flatMap((line, i) => (i < start || i >= after ? [{ number: i + 1, text: line.replace(/\r?\n$/, "") }] : []));
 }
 
 /**
@@ -116,8 +131,26 @@ function chosen(root: string, agent: Agent): string {
 }
 
 /**
+ * The fault that the checks of a repository's setup (s-y8rg2exffxayph4) find in the file into which sheriff init writes the block for
+ * the agent, or null where they find none. They find none where git ignores the file. Otherwise they find a fault where the file
+ * lacks a block whose markers form one pair, or contains a block that an earlier release wrote. The earlier versions of the block's
+ * text are read from the assets folder passed as an argument, which defaults to the SpecSheriff tools' own assets folder.
+ */
+export function blockFault(root: string, agent: Agent, assets: URL = ASSETS): string | null {
+  const path = chosen(root, agent);
+  if (ignored(root, path)) return null;
+  const lines = linesOf(read(root, path) ?? "");
+  const found = markers(lines);
+  if (found === null) return `${path} lacks ${NAME}. Running sheriff init again writes it.`;
+  if (found === "malformed") return `${path} lacks one pair of markers of ${NAME}: a marker is repeated, unpaired or out of order.`;
+  const between = lines.slice(found.begin + 1, found.end).join("");
+  if (lf(between) === lf(TEXT) || !earlier(assets).some((v) => lf(v) === lf(between))) return null;
+  return `${path} contains ${NAME} as an earlier release of sheriff init wrote it. Running sheriff init again replaces it.`;
+}
+
+/**
  * Writes the block into the instruction file chosen for the agent, as `sheriff init` does, and names the file. The earlier versions
- * of the block's text are read from the assets folder passed as an argument, which defaults to the tools' own assets folder.
+ * of the block's text are read from the assets folder passed as an argument, which defaults to the SpecSheriff tools' own assets folder.
  */
 export function writeBlock(root: string, agent: Agent, report: InitReport, assets: URL = ASSETS): void {
   const path = chosen(root, agent);

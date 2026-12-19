@@ -1,0 +1,312 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { init, type Agent } from "../../src/init.ts";
+import { readSnapshot, snapshotPath } from "../../src/instruction-snapshot.ts";
+import { setupChecks, type SetupOptions } from "../../src/setup-checks.ts";
+import { git, put } from "../code-project.ts";
+import { gitConfig } from "../repo.ts";
+
+const BEGIN = "<!-- specsheriff:begin, rewritten by sheriff init -->";
+const END = "<!-- specsheriff:end -->";
+const INIT_FIXES = /Running sheriff init again/;
+
+/** The SpecSheriff tools as a plugin keeps them in `dir`: of the release `version`, which needs Node.js `node` or later. */
+function toolsAt(dir: string, version: string, node: string): void {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "release"), `${version} a test release\n`);
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ engines: { node: `>=${node}` } }));
+}
+
+/** The environment of an isolated machine: its git configuration, Claude Code's plugins, Claude Code's configuration and Codex's home, all empty. */
+function machine(): { env: NodeJS.ProcessEnv; plugins: string; codex: string; config: string } {
+  const dir = mkdtempSync(join(tmpdir(), "sheriff-machine-"));
+  const plugins = join(dir, "plugins");
+  const codex = join(dir, "codex");
+  const config = gitConfig();
+  return { plugins, codex, config, env: { ...process.env, GIT_CONFIG_GLOBAL: config, CLAUDE_CODE_PLUGIN_CACHE_DIR: plugins, CLAUDE_CONFIG_DIR: join(dir, "claude"), CODEX_HOME: codex } };
+}
+
+/** A machine on which the git hooks find the SpecSheriff tools in the default data directory of the plugin for Claude Code. */
+function equipped(): NodeJS.ProcessEnv {
+  const m = machine();
+  toolsAt(join(m.plugins, "data", "specsheriff-specsheriff-marketplace"), "1.0.0", "18.0.0");
+  return m.env;
+}
+
+/** A repository that sheriff init has set up for the agent, with everything committed. */
+function setUp(agent: Agent = "claude"): string {
+  const root = mkdtempSync(join(tmpdir(), "sheriff-setup-"));
+  git(root, "init", "-q");
+  git(root, "config", "user.email", "owner@example.org");
+  git(root, "config", "user.name", "Owner");
+  init(root, agent);
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "set up");
+  return root;
+}
+
+/** The faults that the checks of the repository's setup find, on a machine on which the git hooks find the SpecSheriff tools, unless the options name another environment. */
+function faults(root: string, agent: Agent = "claude", options: SetupOptions = {}): string[] {
+  return setupChecks(root, agent, { env: equipped(), ...options }).flatMap((c) => c.faults);
+}
+
+/** An assets folder whose subfolder `earlier/` contains the given files. */
+function assetsWith(files: Record<string, string>): URL {
+  const dir = mkdtempSync(join(tmpdir(), "sheriff-assets-"));
+  for (const [name, text] of Object.entries(files)) put(dir, `earlier/${name}`, text);
+  return pathToFileURL(dir + "/");
+}
+
+const matching = (all: string[], pattern: RegExp) => all.filter((f) => pattern.test(f));
+
+test("@spec s-y8rg2exffxayph4 in a repository that sheriff init has set up, every check of the repository's setup passes, for Claude Code and for Codex CLI, and each check has a name", () => {
+  for (const agent of ["claude", "codex"] as const) {
+    const checks = setupChecks(setUp(agent), agent, { env: equipped() });
+    assert.ok(checks.length >= 9, agent);
+    assert.ok(checks.every((c) => c.name), agent);
+    assert.deepEqual(checks.flatMap((c) => c.faults), [], agent);
+  }
+});
+
+test("@spec s-y8rg2exffxayph4 a check fails where git's core.hooksPath is unset or names a directory other than .githooks, and says that running sheriff init again fixes the fault", () => {
+  const root = setUp();
+  git(root, "config", "--unset", "core.hooksPath");
+  const unset = matching(faults(root), /core\.hooksPath/);
+  assert.equal(unset.length, 1);
+  assert.match(unset[0]!, /unset/);
+  assert.match(unset[0]!, INIT_FIXES);
+  git(root, "config", "core.hooksPath", "elsewhere");
+  const other = matching(faults(root), /core\.hooksPath/);
+  assert.equal(other.length, 1);
+  assert.match(other[0]!, /elsewhere/);
+  assert.match(other[0]!, INIT_FIXES);
+});
+
+test("@spec s-y8rg2exffxayph4 a check fails where a git hook that sheriff init writes is missing from .githooks/ or contains what an earlier release of sheriff init wrote, and says that running sheriff init again fixes the fault", () => {
+  const root = setUp();
+  rmSync(join(root, ".githooks", "commit-msg"));
+  const earlier = readFileSync(new URL("../../assets/earlier/githook-0.4.0", import.meta.url), "utf8");
+  writeFileSync(join(root, ".githooks", "pre-push"), earlier.replaceAll("\n", "\r\n"));
+  const found = faults(root);
+  const missing = matching(found, /\.githooks\/commit-msg/);
+  assert.equal(missing.length, 1);
+  assert.match(missing[0]!, /missing/);
+  assert.match(missing[0]!, INIT_FIXES);
+  const replaced = matching(found, /\.githooks\/pre-push/);
+  assert.equal(replaced.length, 1);
+  assert.match(replaced[0]!, /earlier release of sheriff init/);
+  assert.match(replaced[0]!, INIT_FIXES);
+  assert.deepEqual(matching(found, /\.githooks\/pre-commit/), []);
+});
+
+test("@spec s-y8rg2exffxayph4 a git hook that the project has changed passes the check of the git hooks that sheriff init writes", () => {
+  const root = setUp();
+  writeFileSync(join(root, ".githooks", "pre-commit"), "#!/bin/sh\necho our own\n");
+  assert.deepEqual(matching(faults(root), /\.githooks\/pre-commit/), []);
+});
+
+test("@spec s-y8rg2exffxayph4 a check fails where git's index contains a git hook in .githooks/ without the executable mode, and says how to make it executable on every system and then to commit the change", () => {
+  const root = setUp();
+  put(root, ".githooks/post-merge", "#!/bin/sh\nexit 0\n");
+  git(root, "add", "--chmod=-x", "--", ".githooks/post-merge");
+  git(root, "update-index", "--chmod=-x", "--", ".githooks/pre-commit");
+  const found = faults(root);
+  for (const hook of ["post-merge", "pre-commit"]) {
+    const named = matching(found, new RegExp(`\\.githooks/${hook} `));
+    assert.equal(named.length, 1, hook);
+    assert.match(named[0]!, new RegExp(`chmod \\+x \\.githooks/${hook}`));
+    assert.match(named[0]!, new RegExp(`git update-index --chmod=\\+x \\.githooks/${hook}`));
+    assert.match(named[0]!, /commit/);
+  }
+});
+
+test("@spec s-y8rg2exffxayph4 the check of executable git hooks reports only files directly in .githooks/ whose names are those of hooks that git runs", () => {
+  const root = setUp();
+  put(root, ".githooks/pre-commit.d/10-own.sh", "#!/bin/sh\nexit 0\n");
+  put(root, ".githooks/README", "Our hooks.\n");
+  git(root, "add", "--chmod=-x", "--", ".githooks/pre-commit.d/10-own.sh", ".githooks/README");
+  assert.deepEqual(matching(faults(root), /not executable/), []);
+});
+
+test("@spec s-y8rg2exffxayph4 on a file system that keeps the executable bit, a check fails where the file of a git hook lacks that bit", { skip: process.platform === "win32" }, () => {
+  const root = setUp();
+  chmodSync(join(root, ".githooks", "commit-msg"), 0o644);
+  const named = matching(faults(root), /\.githooks\/commit-msg /);
+  assert.equal(named.length, 1);
+  assert.match(named[0]!, /chmod \+x \.githooks\/commit-msg/);
+});
+
+test("@spec s-y8rg2exffxayph4 for the agent `claude`, a check fails where .claude/settings.json lacks the marketplace or the plugin that sheriff init declares, and says that running sheriff init again fixes the fault", () => {
+  const root = setUp("claude");
+  const settings = JSON.parse(readFileSync(join(root, ".claude", "settings.json"), "utf8"));
+  delete settings.enabledPlugins;
+  delete settings.extraKnownMarketplaces["specsheriff-marketplace"];
+  writeFileSync(join(root, ".claude", "settings.json"), JSON.stringify(settings, null, 2) + "\n");
+  const found = matching(faults(root), /\.claude\/settings\.json/);
+  assert.equal(found.length, 2);
+  assert.ok(found.some((f) => f.includes('"specsheriff@specsheriff-marketplace"')));
+  assert.ok(found.some((f) => f.includes('"specsheriff-marketplace"')));
+  assert.ok(found.every((f) => /missing/.test(f) && INIT_FIXES.test(f)));
+  assert.deepEqual(matching(faults(root, "codex"), /\.claude\/settings\.json/), [], "the declaration for Claude Code is not checked for codex");
+});
+
+test("@spec s-y8rg2exffxayph4 for the agent `codex`, a check fails where .codex/hooks.json lacks one of the agent's hooks that sheriff init writes, and says that running sheriff init again fixes the fault", () => {
+  const root = setUp("codex");
+  const settings = JSON.parse(readFileSync(join(root, ".codex", "hooks.json"), "utf8"));
+  delete settings.hooks.SessionStart;
+  writeFileSync(join(root, ".codex", "hooks.json"), JSON.stringify(settings, null, 2) + "\n");
+  const found = matching(faults(root, "codex"), /\.codex\/hooks\.json/);
+  assert.equal(found.length, 1);
+  assert.match(found[0]!, /SessionStart/);
+  assert.match(found[0]!, /missing/);
+  assert.match(found[0]!, INIT_FIXES);
+  assert.deepEqual(matching(faults(root, "claude"), /\.codex\/hooks\.json/), [], "the hooks for Codex are not checked for claude");
+});
+
+test("@spec s-y8rg2exffxayph4 whichever agent the checks are run for, a check fails where .claude/settings.json or .codex/hooks.json contains what an earlier release of sheriff init wrote, and says that running sheriff init again fixes the fault", () => {
+  const root = setUp("claude");
+  init(root, "codex");
+  const oldPlugin = false;
+  const oldEntry = { hooks: [{ type: "command", command: "sh an-earlier-session-start.sh" }] };
+  const settings = JSON.parse(readFileSync(join(root, ".claude", "settings.json"), "utf8"));
+  settings.enabledPlugins["specsheriff@specsheriff-marketplace"] = oldPlugin;
+  writeFileSync(join(root, ".claude", "settings.json"), JSON.stringify(settings, null, 2) + "\n");
+  const hooks = JSON.parse(readFileSync(join(root, ".codex", "hooks.json"), "utf8"));
+  hooks.hooks.SessionStart = [oldEntry];
+  writeFileSync(join(root, ".codex", "hooks.json"), JSON.stringify(hooks, null, 2) + "\n");
+  const assets = assetsWith({ "claude-enabledPlugins-0.1.0": JSON.stringify(oldPlugin), "codex-SessionStart-0.1.0": JSON.stringify(oldEntry) });
+  for (const agent of ["claude", "codex"] as const) {
+    const found = matching(faults(root, agent, { assets }), /earlier release/);
+    assert.equal(found.length, 2, agent);
+    assert.ok(found.some((f) => f.includes(".claude/settings.json")), agent);
+    assert.ok(found.some((f) => f.includes("SessionStart") && f.includes(".codex/hooks.json")), agent);
+    assert.ok(found.every((f) => INIT_FIXES.test(f)), agent);
+  }
+});
+
+test("@spec s-y8rg2exffxayph4 a check fails where the git hooks would find no SpecSheriff tools, in the directories where they look for them, and the check passes where they find the tools of either of the two plugins", () => {
+  const root = setUp();
+  const bare = machine();
+  const none = matching(faults(root, "claude", { env: bare.env }), /SpecSheriff tools/);
+  assert.equal(none.length, 1);
+  assert.match(none[0]!, /no SpecSheriff tools/);
+  const codex = machine();
+  toolsAt(join(codex.codex, "plugins", "cache", "specsheriff-marketplace", "specsheriff", "1.0.0", "tools"), "1.0.0", "18.0.0");
+  assert.deepEqual(matching(faults(root, "claude", { env: codex.env }), /SpecSheriff tools/), []);
+  const recorded = machine();
+  const dir = mkdtempSync(join(tmpdir(), "sheriff-recorded-"));
+  toolsAt(dir, "1.0.0", "18.0.0");
+  git(root, "config", "--file", recorded.config, "specsheriff.claudePluginData", dir.replaceAll("\\", "/"));
+  assert.deepEqual(matching(faults(root, "claude", { env: recorded.env }), /SpecSheriff tools/), []);
+});
+
+test("@spec s-y8rg2exffxayph4 a check fails where Node.js is older than the version needed by the SpecSheriff tools of the highest release that the git hooks find", () => {
+  const root = setUp();
+  const m = machine();
+  toolsAt(join(m.plugins, "data", "specsheriff-specsheriff-marketplace"), "2.0.0", "99.0.0");
+  toolsAt(join(m.codex, "plugins", "cache", "specsheriff-marketplace", "specsheriff", "1.0.0", "tools"), "1.0.0", "18.0.0");
+  const old = matching(faults(root, "claude", { env: m.env, node: "20.0.0" }), /Node\.js/);
+  assert.equal(old.length, 1);
+  assert.match(old[0]!, /99\.0\.0/);
+  assert.match(old[0]!, /20\.0\.0/);
+  assert.deepEqual(matching(faults(root, "claude", { env: m.env, node: "99.1.0" }), /Node\.js/), []);
+});
+
+test("@spec s-y8rg2exffxayph4 a check fails where sheriff validate refuses the specification", () => {
+  const root = setUp();
+  put(root, "specs/broken.json", "{ not JSON\n");
+  const found = matching(faults(root), /sheriff validate/);
+  assert.equal(found.length, 1);
+  assert.match(found[0]!, /refuses the specification/);
+});
+
+test("@spec s-y8rg2exffxayph4 a check fails where the file into which sheriff init writes SpecSheriff's block of instructions for the agent lacks the block, and says that running sheriff init again writes it", () => {
+  const root = setUp("claude");
+  writeFileSync(join(root, "CLAUDE.md"), "# Ours\n");
+  const found = matching(faults(root), /SpecSheriff's block of instructions/);
+  assert.equal(found.length, 1);
+  assert.match(found[0]!, /CLAUDE\.md/);
+  assert.match(found[0]!, INIT_FIXES);
+  const codex = setUp("codex");
+  rmSync(join(codex, "AGENTS.md"));
+  const lacking = matching(faults(codex, "codex"), /SpecSheriff's block of instructions/);
+  assert.equal(lacking.length, 1);
+  assert.match(lacking[0]!, /AGENTS\.md/);
+});
+
+test("@spec s-y8rg2exffxayph4 a check fails where the markers of SpecSheriff's block of instructions do not form one pair in the file into which sheriff init writes the block, and in that case does not say that sheriff init fixes the fault", () => {
+  const root = setUp("claude");
+  writeFileSync(join(root, "CLAUDE.md"), `# Ours\n\n${BEGIN}\nText.\n${END}\n${END}\n`);
+  const found = matching(faults(root), /SpecSheriff's block of instructions/);
+  assert.equal(found.length, 1);
+  assert.match(found[0]!, /CLAUDE\.md/);
+  assert.doesNotMatch(found[0]!, INIT_FIXES);
+});
+
+test("@spec s-y8rg2exffxayph4 a check fails where the file into which sheriff init writes SpecSheriff's block of instructions contains a block that an earlier release of sheriff init wrote, and passes where the block differs from every version that sheriff init has written", () => {
+  const root = setUp("claude");
+  const earlier = "Text that release 0.9.0 wrote.\n";
+  writeFileSync(join(root, "CLAUDE.md"), `# Ours\n\n${BEGIN}\n${earlier}${END}\n`);
+  const assets = assetsWith({ "instructions-block-0.9.0": earlier });
+  const found = matching(faults(root, "claude", { assets }), /SpecSheriff's block of instructions/);
+  assert.equal(found.length, 1);
+  assert.match(found[0]!, /earlier release/);
+  assert.match(found[0]!, INIT_FIXES);
+  writeFileSync(join(root, "CLAUDE.md"), `# Ours\n\n${BEGIN}\nOur own words.\n${END}\n`);
+  assert.deepEqual(matching(faults(root, "claude", { assets }), /SpecSheriff's block of instructions/), []);
+});
+
+test("@spec s-y8rg2exffxayph4 the check of SpecSheriff's block of instructions passes where git ignores the file into which sheriff init writes the block", () => {
+  const root = setUp("claude");
+  git(root, "rm", "-q", "--cached", "CLAUDE.md");
+  put(root, ".gitignore", "CLAUDE.md\n");
+  writeFileSync(join(root, "CLAUDE.md"), "# Ours, ignored\n");
+  assert.deepEqual(matching(faults(root), /SpecSheriff's block of instructions/), []);
+});
+
+test("@spec s-y8rg2exffxayph4 where the snapshot of the instruction files is missing, the checks write it and report no change to the instruction files", () => {
+  const root = setUp("codex");
+  put(root, "AGENTS.md", `# Agents\n\nBuild with make.\n\n${readFileSync(join(root, "AGENTS.md"), "utf8")}`);
+  assert.equal(readSnapshot(root), null);
+  assert.deepEqual(matching(faults(root, "codex"), /instruction files/), []);
+  const written = readSnapshot(root);
+  assert.equal(written?.byDoctor, false);
+  assert.deepEqual(Object.keys(written!.files), ["AGENTS.md"]);
+});
+
+test("@spec s-y8rg2exffxayph4 a check fails where the paths or the texts that the snapshot would contain differ from those that it contains, and says that sheriff doctor --read has the reader of instruction files for agents read the change, and that sheriff doctor --snapshot then writes the snapshot anew", () => {
+  const root = setUp("claude");
+  put(root, "docs/AGENTS.md", "# Docs\n");
+  faults(root);
+  const kept = readFileSync(snapshotPath(root), "utf8");
+  const block = readFileSync(join(root, "CLAUDE.md"), "utf8");
+  writeFileSync(join(root, "CLAUDE.md"), block.replace(/(rewritten by sheriff init -->\r?\n)[^]*?(<!-- specsheriff:end)/, "$1Other lines.\n$2"));
+  assert.deepEqual(matching(faults(root), /instruction files/), [], "lines rewritten inside the block are no change");
+  writeFileSync(join(root, "CLAUDE.md"), `# Added\n\n${block}`);
+  put(root, "GEMINI.md", "# New\n");
+  rmSync(join(root, "docs", "AGENTS.md"));
+  const found = matching(faults(root), /instruction files/);
+  assert.equal(found.length, 1);
+  for (const path of ["CLAUDE.md", "GEMINI.md", "docs/AGENTS.md"]) assert.ok(found[0]!.includes(path), path);
+  assert.match(found[0]!, /sheriff doctor --read/);
+  assert.match(found[0]!, /sheriff doctor --snapshot/);
+  assert.equal(readFileSync(snapshotPath(root), "utf8"), kept, "the checks leave a snapshot that exists as it is");
+});
+
+test("@spec s-y8rg2exffxayph4 the checks of a repository's setup leave the repository's files, its git configuration and git's index as they are, and write only the snapshot of the instruction files", () => {
+  const root = setUp("claude");
+  git(root, "config", "--unset", "core.hooksPath");
+  rmSync(join(root, ".githooks", "commit-msg"));
+  writeFileSync(join(root, "CLAUDE.md"), "# Ours\n");
+  git(root, "update-index", "--chmod=-x", "--", ".githooks/pre-commit");
+  const state = () => [git(root, "status", "--porcelain").stdout, git(root, "config", "--local", "--list").stdout, git(root, "ls-files", "-s").stdout,
+    readFileSync(join(root, "CLAUDE.md"), "utf8")];
+  const before = state();
+  assert.ok(faults(root).length >= 4);
+  assert.deepEqual(state(), before);
+  assert.ok(existsSync(snapshotPath(root)));
+});

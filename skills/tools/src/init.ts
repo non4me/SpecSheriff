@@ -36,15 +36,18 @@ const HOOKS = ["pre-commit", "commit-msg", "pre-push"];
 /** Every git hook init writes: the lookup of the tools a plugin keeps on the machine and a call to the script for that hook. */
 const HOOK = readFileSync(new URL("githook", ASSETS), "utf8");
 
-/** The texts earlier releases of sheriff init wrote of one kind, kept as `earlier/<kind>-<the release that first wrote it>`. */
-function earlier(kind: string): string[] {
-  const dir = new URL("earlier/", ASSETS);
+/**
+ * The texts of one kind that earlier releases of sheriff init wrote, each kept in the assets folder as
+ * `earlier/<kind>-<the release that first wrote it>`. The assets folder defaults to the SpecSheriff tools' own assets folder.
+ */
+function earlier(kind: string, assets: URL = ASSETS): string[] {
+  const dir = new URL("earlier/", assets);
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((f) => f.startsWith(`${kind}-`)).map((f) => readFileSync(new URL(f, dir), "utf8"));
 }
 const lf = (text: string) => text.replaceAll("\r\n", "\n");
 /** Whether a text is one an earlier release wrote, line endings aside. */
-const writtenBefore = (kind: string, text: string) => earlier(kind).some((e) => lf(e) === lf(text));
+const writtenBefore = (kind: string, text: string, assets: URL = ASSETS) => earlier(kind, assets).some((e) => lf(e) === lf(text));
 
 /** What a project declares to Claude Code: the marketplace, read from the branch release, and the plugin. */
 const DECLARED: Record<string, Record<string, unknown>> = {
@@ -81,7 +84,7 @@ const codexEntry = ({ matcher, script }: (typeof CODEX_HOOKS)[number]): CodexEnt
 const codexEntries = (event: string) => CODEX_HOOKS.filter((h) => h.event === event).map(codexEntry);
 const sameEntry = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** Whether an entry in `.codex/hooks.json` is one an earlier release of sheriff init wrote for the event. */
-const codexEntryBefore = (event: string, entry: unknown) => writtenBefore(`codex-${event}`, JSON.stringify(entry));
+const codexEntryBefore = (event: string, entry: unknown, assets: URL = ASSETS) => writtenBefore(`codex-${event}`, JSON.stringify(entry), assets);
 /** Whether an entry in `.codex/hooks.json` calls the plugin for Codex CLI, as every entry sheriff init writes does. */
 const callsPlugin = (entry: unknown) => JSON.stringify(entry).includes("plugins/cache/specsheriff-marketplace/specsheriff/");
 /** How sheriff init and sheriff remove name a declaration in `.claude/settings.json`: by its name and the key that holds it. */
@@ -277,6 +280,62 @@ function writeCodexHooks(root: string, report: InitReport): void {
   report.replaced.push(...replaced);
   if (!replaced.length && changed) report.written.push(path);
   if (changed || replaced.length) writeSettings(root, path, settings);
+}
+
+/**
+ * The faults that the checks of a repository's setup (s-y8rg2exffxayph4) find in the git hooks that sheriff init writes: each such
+ * git hook that is missing from `.githooks/` or contains what an earlier release of sheriff init wrote.
+ */
+export function hookFaults(root: string, assets: URL = ASSETS): string[] {
+  return HOOKS.flatMap((hook) => {
+    const path = join(root, ".githooks", hook);
+    if (!existsSync(path)) return [`the git hook .githooks/${hook}, which sheriff init writes, is missing. Running sheriff init again writes it.`];
+    const held = readFileSync(path, "utf8");
+    if (lf(held) === lf(HOOK) || !writtenBefore("githook", held, assets)) return [];
+    return [`the git hook .githooks/${hook} contains what an earlier release of sheriff init wrote. Running sheriff init again replaces it.`];
+  });
+}
+
+/**
+ * The faults that the checks of a repository's setup find in the declarations of the agent's plugin: each declaration that sheriff
+ * init writes for the agent and that is missing. A declaration that the project has changed is not missing.
+ */
+export function missingDeclarations(root: string, agent: Agent): string[] {
+  const path = agent === "claude" ? ".claude/settings.json" : ".codex/hooks.json";
+  const settings = readSettings(root, path, [], []);
+  if (!settings) return [`${path} is not JSON, so it holds none of the declarations that sheriff init writes.`];
+  const missing = (what: string) => `${what} is missing. Running sheriff init again writes it.`;
+  if (agent === "claude") {
+    return Object.entries(DECLARED).flatMap(([key, entries]) =>
+      Object.keys(entries).filter((name) => !(name in (settings[key] ?? {}))).map((name) => missing(claudeDeclaration(key, name))));
+  }
+  return CODEX_EVENTS.flatMap((event) => {
+    const entries: unknown[] = settings.hooks?.[event] ?? [];
+    const all = codexEntries(event);
+    // As sheriff init does, an entry that an earlier release wrote, or one that calls the plugin and that the project changed, stands for the event's entries.
+    if (entries.some((e) => codexEntryBefore(event, e) || (callsPlugin(e) && !all.some((o) => sameEntry(e, o))))) return [];
+    return all.filter((ours) => !entries.some((e) => sameEntry(e, ours))).map((ours) => missing(codexHook(event, ours)));
+  });
+}
+
+/**
+ * The faults that the checks of a repository's setup find in the agents' settings, whichever agent the checks are run for: each
+ * declaration in `.claude/settings.json` and each hook in `.codex/hooks.json` that contains what an earlier release of sheriff init
+ * wrote. The earlier releases' texts are read from the assets folder passed as an argument, which defaults to the SpecSheriff tools' own assets folder.
+ */
+export function earlierDeclarations(root: string, assets: URL = ASSETS): string[] {
+  const replaced = (what: string) => `${what} contains what an earlier release of sheriff init wrote. Running sheriff init again replaces it.`;
+  const claude = readSettings(root, ".claude/settings.json", [], []) ?? {};
+  const codex = readSettings(root, ".codex/hooks.json", [], []) ?? {};
+  return [
+    ...Object.entries(DECLARED).flatMap(([key, entries]) => Object.entries(entries).flatMap(([name, value]) => {
+      const held = claude[key]?.[name];
+      if (held === undefined || JSON.stringify(held) === JSON.stringify(value)) return [];
+      return writtenBefore(`claude-${key}`, JSON.stringify(held), assets) ? [replaced(claudeDeclaration(key, name))] : [];
+    })),
+    ...CODEX_EVENTS.flatMap((event) => ((codex.hooks?.[event] ?? []) as unknown[])
+      .filter((e) => codexEntryBefore(event, e, assets)).map((e) => replaced(codexHook(event, e)))),
+  ];
 }
 
 /**

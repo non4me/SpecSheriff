@@ -1,0 +1,384 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { delimiter, join } from "node:path";
+import { file, node, OWNER, repo, sid, writing } from "../fixture.ts";
+import { reindex } from "../../src/reindex.ts";
+import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
+import { approveSpecification, codeProject, OPEN, OWN_GENERATORS, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
+import { current, PLUGIN, plugins, slashed } from "../plugin.ts";
+
+// Each test runs a hook as it is installed: an agent's hook by the command that the hooks file of the plugin for Claude Code
+// declares, and a git hook as git runs the hook that sheriff init writes into .githooks/.
+
+const machine = plugins();
+const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", env: current(machine.env) });
+const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, ...args], { cwd: root, encoding: "utf8" });
+const commit = (root: string, message: string) => git(root, "commit", "-qm", message);
+
+/**
+ * Runs the agent's hook that the hooks file of the plugin for Claude Code declares for the event `event`. The hook runs as Claude
+ * Code runs it in the project at `cwd`: its command runs with CLAUDE_PLUGIN_ROOT set to the plugin's directory. Where the input names a
+ * tool, the hook that runs is the one whose matcher matches that tool.
+ */
+function claudeHook(event: string, p: ReturnType<typeof plugins>, cwd: string, input = "") {
+  const { hooks } = JSON.parse(readFileSync(`${PLUGIN}/hooks/hooks.json`, "utf8"));
+  let tool: string | undefined;
+  try {
+    tool = JSON.parse(input).tool_name;
+  } catch {}
+  const commands = hooks[event]
+    .filter((e: { matcher?: string }) => !e.matcher || (tool !== undefined && new RegExp(`^(${e.matcher})$`).test(tool)))
+    .flatMap((e: { hooks: Array<{ command: string }> }) => e.hooks.map((h) => h.command));
+  assert.equal(commands.length, 1, `${event} ${tool ?? ""}: ${commands.join(", ")}`);
+  return spawnSync("sh", ["-c", commands[0]], {
+    cwd, input, encoding: "utf8",
+    env: { ...current(p.env), CLAUDE_PLUGIN_ROOT: PLUGIN, CLAUDE_PLUGIN_DATA: p.data, CLAUDE_PROJECT_DIR: slashed(cwd) },
+  });
+}
+
+/** What Claude Code passes to a hook for a call to the tool `tool` with the input `toolInput`, in the session `session`. */
+const call = (tool: string, toolInput: Record<string, unknown>, session = "a-session") => JSON.stringify({ session_id: session, tool_name: tool, tool_input: toolInput });
+
+/** A git repository that uses SpecSheriff, whose sheriff.config.json contains the given settings. */
+function project(settings: Record<string, unknown> = {}): string {
+  const root = mkdtempSync(join(tmpdir(), "sheriff-project-"));
+  git(root, "init", "-q");
+  writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ code: [], tests: [], ...settings }, null, 2) + "\n");
+  return root;
+}
+
+/**
+ * A project that sheriff init has set up, on a machine where a Claude Code session has started. The project is marked as the
+ * repository where the SpecSheriff guidelines are written. Its copy of the guidelines contains no Views extension, so its settings
+ * state that the Views extension is not chosen before sheriff init runs.
+ */
+function hooked(): string {
+  const root = codeProject();
+  const settings = join(root, "sheriff.config.json");
+  const withdrawn = { ...JSON.parse(readFileSync(settings, "utf8")), extensions: [{ name: "views", chosen: false, by: OWNER }] };
+  writeFileSync(settings, JSON.stringify(withdrawn, null, 2) + "\n");
+  sheriff(root, "init");
+  claudeHook("SessionStart", machine, root);
+  writeFileSync(join(root, ".gitignore"), "md-version/\nspecs/_map/\n");
+  git(root, "add", "-A");
+  return root;
+}
+
+/** Sets, in the project's settings, the command that runs the tests, and commits the change through the git hooks. */
+function testCommand(root: string, command: string): void {
+  const path = join(root, "sheriff.config.json");
+  writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, "utf8")), testCommand: command }, null, 2) + "\n");
+  git(root, "add", "sheriff.config.json");
+  const run = commit(root, "Tests");
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+}
+
+/**
+ * A project that sheriff init has set up, with a bare repository on disk as its origin. Its specification is approved. It takes
+ * the SpecSheriff guidelines from the plugin, and its own approved rule on when the tests run includes a push.
+ */
+function pushing(): string {
+  const root = hooked();
+  writing(null);
+  rmSync(join(root, "specs", "_schema"), { recursive: true, force: true });
+  rmSync(join(root, "specs", "_guidelines", "spec.json"), { force: true });
+  approveSpecification(root);
+  sheriff(root, "approve", sid("tests run"));
+  git(root, "add", "-A");
+  const setUp = commit(root, "Hooks in");
+  assert.equal(setUp.status, 0, setUp.stdout + setUp.stderr);
+  const remote = mkdtempSync(join(tmpdir(), "sheriff-remote-"));
+  git(remote, "init", "-q", "--bare");
+  git(root, "remote", "add", "origin", remote);
+  return root;
+}
+
+/** A project that has chosen the Views extension, in a git repository, with the settings `settings` added. */
+function viewsProject(settings: Record<string, unknown> = {}): string {
+  const root = repo({
+    "sheriff.config.json": { code: [], tests: [], extensions: [{ name: "views", chosen: true, by: OWNER }], ...settings },
+    "specs/_guidelines/spec.json": file("_guidelines", "spec", node("base", { kind: "section", text: "The base.", children: [node("base rule")] })),
+  });
+  reindex(root);
+  git(root, "init", "-q");
+  return root;
+}
+
+/** Ends the `sheriff view` process that serves the project, which runs for as long as the test's own processes run. */
+function endViewer(root: string): void {
+  const server = readServer(recordsDir(root));
+  if (server?.pid) {
+    try {
+      process.kill(server.pid);
+    } catch {
+      // The process has already exited.
+    }
+  }
+}
+
+/** Writes the file `server` of the project at `root`, naming the test's own process as a running `sheriff view` process, and returns the folder that contains the records of the processes. */
+function serving(root: string): string {
+  const dir = recordsDir(root);
+  mkdirSync(dir, { recursive: true });
+  const self = processTable().get(process.pid)!;
+  writeFileSync(join(dir, "server"), JSON.stringify({ port: 41996, pid: self.pid, started: self.started }));
+  return dir;
+}
+
+/** The sessions that the records of the processes in the folder `dir` list. */
+const sessionsIn = (dir: string): string[] =>
+  readdirSync(dir).filter((name) => /^\d+$/.test(name)).flatMap((name) => JSON.parse(readFileSync(join(dir, name), "utf8")).sessions ?? []);
+
+test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook replaces the copy of the SpecSheriff tools of an earlier release in the data directory of the plugin for Claude Code with the tools that the plugin carries", () => {
+  const p = plugins();
+  mkdirSync(p.data, { recursive: true });
+  writeFileSync(`${p.data}/release`, "0.0.0 an earlier release\n");
+  const start = claudeHook("SessionStart", p, project());
+  assert.equal(start.status, 0, start.stderr);
+  assert.equal(readFileSync(`${p.data}/release`, "utf8"), readFileSync(`${PLUGIN}/tools/release`, "utf8"));
+  assert.ok(existsSync(`${p.data}/dist/cli.js`));
+});
+
+test("@spec s-477gtdrkw34dzxw when a session starts in a repository that uses SpecSheriff, the agent's hook has the agent ask the user to confirm or replace each setting of the reviewer's runner that the user has not confirmed, for the runner claude and for the runner codex", () => {
+  const settings = { claude: ["claudeModel", "claudeFallbackModel", "claudeEffort"], codex: ["codexModel", "codexEffort"] };
+  for (const [runner, keys] of Object.entries(settings)) {
+    const start = claudeHook("SessionStart", plugins(), project({ review: { runner } }));
+    assert.equal(start.status, 0, start.stderr);
+    assert.match(start.stdout, new RegExp(`These settings of its runner ${runner} are not confirmed on this machine`), runner);
+    for (const key of keys) assert.match(start.stdout, new RegExp(`specsheriff\\.review\\.${key}: default`), key);
+    assert.match(start.stdout, /Offer the user each default to confirm or replace/, runner);
+  }
+});
+
+test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook starts the sheriff view process where viewerAutostart is true, and otherwise records the session's harness for the sheriff view process that is running", () => {
+  const autostart = viewsProject({ viewerAutostart: true });
+  try {
+    const run = claudeHook("SessionStart", machine, autostart);
+    assert.equal(run.status, 0, run.stderr);
+    const address = /SpecSheriff: the viewer of the specification: (http:\/\/127\.0\.0\.1:\d+\/)/.exec(run.stdout);
+    assert.ok(address, run.stdout);
+    assert.equal(`http://127.0.0.1:${readServer(recordsDir(autostart))?.port}/`, address[1]);
+  } finally {
+    endViewer(autostart);
+  }
+  const root = viewsProject();
+  const dir = serving(root);
+  const run = claudeHook("SessionStart", machine, root, JSON.stringify({ session_id: "a-started-session" }));
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(sessionsIn(dir).includes("a-started-session"), JSON.stringify(sessionsIn(dir)));
+});
+
+test("@spec s-477gtdrkw34dzxw before an edit made with each of the file-editing tools, the agent's hook runs sheriff guard, which refuses an edit that would leave a node approved over a wording for which no approval is in force", () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "c.json");
+  const [before, after] = ["What open requires.", "What open requires, reworded."];
+  const edits = {
+    Edit: { file_path: path, old_string: before, new_string: after },
+    MultiEdit: { file_path: path, edits: [{ old_string: before, new_string: after }] },
+    Write: { file_path: path, content: readFileSync(path, "utf8").replace(before, after) },
+  };
+  for (const [tool, toolInput] of Object.entries(edits)) {
+    const run = claudeHook("PreToolUse", machine, root, call(tool, toolInput));
+    assert.equal(run.status, 2, `${tool}: ${run.stdout}${run.stderr}`);
+    assert.match(run.stderr, new RegExp(`${sid("open")}.*would stand approved over a wording for which no approval is in force`), tool);
+  }
+});
+
+test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or a shell command, the agent's hook writes the files that a project's generator produces from the nodes, runs the checks, and reports to the agent what the checks find wrong", () => {
+  const root = hooked();
+  withGenerator(root);
+  claudeHook("PostToolUse", machine, root, call("Write", { file_path: join(root, "gen.mjs"), content: readFileSync(join(root, "gen.mjs"), "utf8") }));
+  assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open"));
+  put(root, "src/open.ts", OPEN + "export function close() {}\n");
+  const refused = claudeHook("PostToolUse", machine, root, call("Bash", { command: "npm run build" }));
+  assert.equal(refused.status, 2, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /close carries no SpecTag/);
+});
+
+test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or a shell command, the agent's hook records the session's harness for the sheriff view process that is running", () => {
+  const root = viewsProject();
+  const dir = serving(root);
+  claudeHook("PostToolUse", machine, root, call("Write", { file_path: join(root, "notes.md"), content: "A note.\n" }, "an-editing-session"));
+  claudeHook("PostToolUse", machine, root, call("Bash", { command: "ls" }, "a-commanding-session"));
+  const sessions = sessionsIn(dir);
+  assert.ok(sessions.includes("an-editing-session"), JSON.stringify(sessions));
+  assert.ok(sessions.includes("a-commanding-session"), JSON.stringify(sessions));
+});
+
+test("@spec s-477gtdrkw34dzxw the pre-push hook refuses a push, and runs no test, while the working tree differs from the commit that the push would send, and runs the tests once the two match", () => {
+  const root = pushing();
+  const ran = slashed(join(mkdtempSync(join(tmpdir(), "sheriff-ran-")), "ran"));
+  testCommand(root, `node -e "require('fs').writeFileSync('${ran}', '')"`);
+  put(root, "notes.txt", "a draft\n");
+  const refused = git(root, "push", "-q", "origin", "HEAD");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /notes\.txt/);
+  assert.ok(!existsSync(ran), "no test runs where the comparison refuses the push");
+  rmSync(join(root, "notes.txt"));
+  const pushed = git(root, "push", "-q", "origin", "HEAD");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.ok(existsSync(ran), "the tests run where the comparison gives no reason to refuse the push");
+});
+
+/** A file in a directory of its own, outside every repository, to which the programs that a test sets up append lines. */
+const logFile = () => slashed(join(mkdtempSync(join(tmpdir(), "sheriff-log-")), "log"));
+
+/** The lines of the file `log`, or none where the file does not exist. */
+const linesOf = (log: string): string[] => (existsSync(log) ? readFileSync(log, "utf8").split(/\r?\n/).filter(Boolean) : []);
+
+/** Puts into `.githooks/<hook>.d/` one of the project's own tools, which appends the hook's name to the file `log`. */
+const loggingTool = (root: string, hook: string, log: string) => put(root, `.githooks/${hook}.d/log.sh`, `#!/bin/sh\necho ${hook} >> '${log}'\n`);
+
+/** The environment `env` with the directory `dir` at the front of its PATH, regardless of the letter case of that variable's name. */
+function withPath(env: NodeJS.ProcessEnv, dir: string): NodeJS.ProcessEnv {
+  const rest = Object.fromEntries(Object.entries(env).filter(([key]) => key.toUpperCase() !== "PATH"));
+  return { ...rest, PATH: [dir, env.PATH ?? env.Path ?? ""].join(delimiter) };
+}
+
+/**
+ * A fake Claude Code CLI, which the reviewer's runner claude starts, at the front of a separate PATH. It appends a line to the
+ * file `log` each time it is run, and answers with a verdict that passes the commit. On Windows, sheriff review starts the program
+ * that an npm command shim (a .cmd file) points to. On other systems, it starts the program `claude` on the PATH.
+ */
+function fakeReviewer(): { env: NodeJS.ProcessEnv; log: string } {
+  const bin = slashed(mkdtempSync(join(tmpdir(), "sheriff-reviewer-")));
+  const log = `${bin}/runs`;
+  writeFileSync(join(bin, "reviewer.js"), [
+    `require("fs").appendFileSync(${JSON.stringify(log)}, "review\\n");`,
+    "process.stdin.resume();",
+    'process.stdin.on("end", () => process.stdout.write(JSON.stringify({ verdict: "pass", findings: [] })));',
+  ].join("\n") + "\n");
+  writeFileSync(join(bin, "claude.cmd"), '@node "%~dp0\\reviewer.js" %*\r\n');
+  writeFileSync(join(bin, "claude"), `#!/bin/sh\nexec node "${bin}/reviewer.js" "$@"\n`, { mode: 0o755 });
+  return { env: withPath(current(machine.env), bin), log };
+}
+
+test("@spec s-477gtdrkw34dzxw where the SpecSheriff tools can run, each of the pre-commit, commit-msg and pre-push hooks runs the project's own tools for that hook", () => {
+  const root = hooked();
+  const log = logFile();
+  for (const hook of ["pre-commit", "commit-msg", "pre-push"]) loggingTool(root, hook, log);
+  git(root, "add", "-A");
+  const committed = commit(root, "Set up, with the project's own tools");
+  assert.equal(committed.status, 0, committed.stdout + committed.stderr);
+  assert.doesNotMatch(committed.stderr, /no check of SpecSheriff ran/);
+  const remote = mkdtempSync(join(tmpdir(), "sheriff-remote-"));
+  git(remote, "init", "-q", "--bare");
+  git(root, "remote", "add", "origin", remote);
+  const pushed = git(root, "push", "-q", "origin", "HEAD");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.doesNotMatch(pushed.stderr, /no check of SpecSheriff ran/);
+  assert.deepEqual(linesOf(log), ["pre-commit", "commit-msg", "pre-push"]);
+});
+
+test("@spec s-477gtdrkw34dzxw the commit-msg hook runs sheriff review only after sheriff commit-message has passed", () => {
+  const root = hooked();
+  assert.equal(commit(root, "Set up").status, 0);
+  const reviewer = fakeReviewer();
+  const commitWith = (message: string) => spawnSync("git", ["commit", "-qm", message], { cwd: root, encoding: "utf8", env: reviewer.env });
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 2;"));
+  git(root, "add", "-A");
+  const refused = commitWith("Accounts: opening doubles the amount");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stdout + refused.stderr, new RegExp(`code bound to ${sid("open")} .*does not name it`));
+  assert.deepEqual(linesOf(reviewer.log), [], "no review runs after sheriff commit-message refuses the message");
+  const passed = commitWith(`Accounts: opening doubles the amount (${sid("open")})`);
+  assert.equal(passed.status, 0, passed.stdout + passed.stderr);
+  assert.deepEqual(linesOf(reviewer.log), ["review"], "the review runs once sheriff commit-message has passed");
+});
+
+test("@spec s-477gtdrkw34dzxw the commit-msg hook copies what is staged into a separate directory, together with the files outside specs/ that git ignores, so that a project's generator, run there by sheriff review, finds a library installed for the project", () => {
+  const root = hooked();
+  withGenerator(root);
+  // The fixture's guidelines lack the rule that the generator's rule refines, which the checks of the commit need.
+  const path = join(root, "specs", "_guidelines", "spec.json");
+  const base = JSON.parse(readFileSync(path, "utf8"));
+  base.nodes[0].children.push({ ...node("a project's own generators"), sid: OWN_GENERATORS });
+  writeFileSync(path, JSON.stringify(base, null, 2) + "\n");
+  sheriff(root, "reindex");
+  sheriff(root, "approve", OWN_GENERATORS);
+  // The generator imports a library that git ignores, so it runs only where that library is present. It records whether its
+  // directory contains notes.txt, a file of the working tree that is not staged.
+  withLibrary(root);
+  const log = logFile();
+  const gen = join(root, "gen.mjs");
+  writeFileSync(gen, `import { appendFileSync, existsSync } from "node:fs";\nappendFileSync(${JSON.stringify(log)}, "generator, notes.txt " + (existsSync("notes.txt") ? "present" : "absent") + "\\n");\n${readFileSync(gen, "utf8")}`);
+  sheriff(root, "types");
+  sheriff(root, "reindex");
+  git(root, "add", "-A");
+  assert.equal(git(root, "commit", "-qnm", "Set up, with a generator").status, 0);
+  // The project's own tool for the commit-msg hook marks where the lines that the hook's later steps append begin.
+  loggingTool(root, "commit-msg", log);
+  put(root, "notes.txt", "Not staged.\n");
+  put(root, "README.md", "Reworded.\n");
+  git(root, "add", "README.md", ".githooks");
+  const run = commit(root, "Docs: the readme reworded");
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const lines = linesOf(log);
+  const after = lines.slice(lines.indexOf("commit-msg") + 1);
+  assert.ok(lines.includes("commit-msg") && after.length > 0, lines.join("\n"));
+  assert.ok(after.every((line) => line === "generator, notes.txt absent"), lines.join("\n"));
+});
+
+/** The PATH without the directories that hold Node.js, so that a hook finds no Node.js on it. */
+const pathWithoutNode = () => (process.env.PATH ?? "").split(delimiter).filter((d) => !existsSync(join(d, "node")) && !existsSync(join(d, "node.exe"))).join(delimiter);
+
+/** A PATH with a fake Node.js at the front. The fake Node.js reports the value of `version` as its version. */
+function pathWithNode(version: string): string {
+  const fake = slashed(mkdtempSync(join(tmpdir(), "sheriff-node-")));
+  writeFileSync(join(fake, "node"), `#!/bin/sh\necho ${version}\n`, { mode: 0o755 });
+  return [fake, process.env.PATH].join(delimiter);
+}
+
+test("@spec s-4mej6ccn7xu3d3p where the SpecSheriff tools cannot run, the pre-push hook lets the push through, says that the SpecSheriff tools ran no check and gives the reason", () => {
+  const root = project();
+  git(root, "config", "user.email", OWNER);
+  git(root, "config", "user.name", "Owner");
+  sheriff(root, "init");
+  git(root, "add", "-A");
+  assert.equal(git(root, "commit", "-qnm", "Set up").status, 0);
+  const remote = mkdtempSync(join(tmpdir(), "sheriff-remote-"));
+  git(remote, "init", "-q", "--bare");
+  git(root, "remote", "add", "origin", remote);
+  // A machine whose plugin for Claude Code keeps its copy of the SpecSheriff tools, which the Node.js on the PATH may not run.
+  const p = plugins();
+  claudeHook("SessionStart", p, root);
+  const need = JSON.parse(readFileSync(`${PLUGIN}/tools/package.json`, "utf8")).engines.node.replace(/^>=\s*/, "").replaceAll(".", "\\.");
+  const cases: Array<[NodeJS.ProcessEnv, RegExp]> = [
+    [plugins().env, /the hook found no plugin's SpecSheriff tools in the directories where it looks for them/],
+    [{ ...p.env, PATH: pathWithNode("18.0.0") }, new RegExp(`the SpecSheriff tools need Node\\.js ${need} or later, and this machine runs Node\\.js 18\\.0\\.0`)],
+    [{ ...p.env, PATH: pathWithoutNode() }, new RegExp(`Node\\.js is missing, and the SpecSheriff tools need Node\\.js ${need} or later`)],
+  ];
+  cases.forEach(([env, why], i) => {
+    const pushed = spawnSync("git", ["push", "-q", "origin", `HEAD:refs/heads/case-${i}`], { cwd: root, encoding: "utf8", env });
+    assert.equal(pushed.status, 0, pushed.stderr);
+    assert.match(pushed.stderr, new RegExp(`sheriff: no check of SpecSheriff ran: ${why.source}`), `case ${i}`);
+  });
+});
+
+test("@spec s-477gtdrkw34dzxw the pre-commit hook runs sheriff types and then the checks: sheriff types writes the files that a project's generator produces into the working tree, and the checks refuse a staged change that breaks a rule", () => {
+  // The environment of each commit is taken after its project is made, since making a project marks it as the repository where
+  // the SpecSheriff guidelines are written.
+  let reviewer = fakeReviewer();
+  const commitWith = (root: string, message: string) => spawnSync("git", ["commit", "-qm", message], { cwd: root, encoding: "utf8", env: reviewer.env });
+  const generating = hooked();
+  reviewer = fakeReviewer();
+  withGenerator(generating);
+  assert.ok(!existsSync(join(generating, "gen", "titles.txt")), "no sheriff types has run before the commit");
+  git(generating, "add", "-A");
+  const run = commitWith(generating, "Set up, with a generator");
+  assert.match(run.stdout + run.stderr, /^written: gen\/titles\.txt, to be staged$/m);
+  assert.equal(readFileSync(join(generating, "gen", "titles.txt"), "utf8"), titlesOf("open"));
+  const checked = hooked();
+  reviewer = fakeReviewer();
+  const setUp = commitWith(checked, "Set up");
+  assert.equal(setUp.status, 0, setUp.stdout + setUp.stderr);
+  put(checked, "src/open.ts", OPEN + "export function close() {}\n");
+  git(checked, "add", "-A");
+  const refused = commitWith(checked, `Accounts: closing (${sid("open")})`);
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stdout + refused.stderr, /close carries no SpecTag/);
+  assert.deepEqual(linesOf(reviewer.log), [], "the pre-commit hook refuses the commit before the commit-msg hook runs the review");
+});

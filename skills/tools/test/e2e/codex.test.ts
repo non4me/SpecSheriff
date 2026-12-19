@@ -400,6 +400,15 @@ test("@spec s-jgcveum8dwdnyzr the session start of the agent's hooks for Codex t
   assert.match(run.stdout, /core\.hooksPath/);
 });
 
+test("@spec s-jgcveum8dwdnyzr the agent's hook for Codex that runs when a session starts leaves core.hooksPath unchanged where it names a directory other than .githooks", () => {
+  const root = setUpForCodex();
+  git(root, "config", "core.hooksPath", "elsewhere");
+  const run = codexHook("SessionStart", codexHome(), root, "{}");
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "elsewhere");
+  assert.doesNotMatch(run.stdout, /the git hooks are turned on/);
+});
+
 /** The PATH without the directories that hold Node.js, so that a hook finds no Node.js on it. */
 const pathWithoutNode = () => (process.env.PATH ?? "").split(delimiter).filter((d) => !existsSync(join(d, "node")) && !existsSync(join(d, "node.exe"))).join(delimiter);
 
@@ -412,12 +421,12 @@ test("@spec s-3pn9jcjwsuhs649 on a machine without Node.js, the agent's hook for
   assert.match(run.stdout, /sh "[^"]*\/plugins\/cache\/specsheriff-marketplace\/specsheriff\/[^"]*\/tools\/install-node\.sh"/);
 });
 
-test("@spec s-4mej6ccn7xu3d3p the session start of the agent's hooks for Codex names each git hook an earlier release of sheriff init wrote", () => {
+test("@spec s-y8rg2exffxayph4 the agent's hook for Codex that runs when a session starts runs the checks of the repository's setup, and these checks report each git hook that an earlier release of sheriff init wrote", () => {
   const root = setUpForCodex();
   writeFileSync(join(root, ".githooks", "pre-push"), git(REPO, "show", "v0.2.2:skills/tools/assets/githook").stdout);
   const run = codexHook("SessionStart", codexHome(), root, "{}");
   assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, /\.githooks\/pre-push.*earlier release.*sheriff init replaces it/);
+  assert.match(run.stdout, /\.githooks\/pre-push contains what an earlier release of sheriff init wrote\. Running sheriff init again replaces it/);
 });
 
 test("@spec s-477gtdrkw34dzxw the agent's hook for Codex that runs when a session starts names each extension of the guidelines that the project has chosen and that the plugin does not deliver", () => {

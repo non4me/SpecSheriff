@@ -45,14 +45,17 @@ export function runnerSettings(root: string, runner: ReviewSettings["runner"]): 
   return { values, defaulted };
 }
 
-/** What is said with a review held at a default: each setting taken so, and how the user confirms it. */
-export function defaultsNotice(runner: ReviewSettings["runner"], defaulted: string[], command = "sheriff review"): string {
+/**
+ * What is said after a run with settings left at their defaults: each such setting, and how the user confirms it. Unless the command
+ * and the agent that ran are given, they are those of the review.
+ */
+export function defaultsNotice(runner: ReviewSettings["runner"], defaulted: string[], command = "sheriff review", who = "the reviewer"): string {
   const commands = defaulted.map((key) => {
     const value = RUNNER_DEFAULTS[runner][key]!;
     return `  git config --global specsheriff.review.${key} ${value === "" ? '""' : value}${value === "" ? "   (the model Codex chooses for your account)" : ""}`;
   });
   const where = runner === "claude" ? "as the plugin's options in /config of Claude Code, or " : "";
-  return `${command}: the reviewer ran, at your cost, at settings you have not confirmed on this machine: ${defaulted.map((k) => `specsheriff.review.${k}`).join(", ")}. Confirm them, or name others, ${where}by:\n${commands.join("\n")}\n`;
+  return `${command}: ${who} ran, at your cost, at settings you have not confirmed on this machine: ${defaulted.map((k) => `specsheriff.review.${k}`).join(", ")}. Confirm them, or name others, ${where}by:\n${commands.join("\n")}\n`;
 }
 
 const SIDS = /\bs-[2-9a-hjkmnp-z]{15}\b/g;

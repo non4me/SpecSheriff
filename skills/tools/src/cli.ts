@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { approve } from "./approvals.ts";
 import { binding, citationsOutside, parentSpecification, untagged } from "./binding.ts";
+import { doctor } from "./doctor.ts";
 import { exportMarkdown, guide, render } from "./generated.ts";
 import { guard } from "./guard.ts";
 import { init, remove } from "./init.ts";
@@ -61,6 +62,10 @@ Commands:
                               extension <name> off takes --answer <question>=<answer> and --defaults
   init [--agent claude|codex] set the repository up: the git hooks, the agent's plugin or hooks, settings
   remove                      take out of the repository what init writes, leaving specs/ as it is
+  doctor [--agent claude|codex] [--read | --snapshot]
+                              run the checks of the repository's setup; --read has the reader of
+                              instruction files for agents read those files, and --snapshot writes the
+                              snapshot of the instruction files anew before the checks
 
 Options:
   --version  print the version of the SpecSheriff tools
@@ -273,6 +278,8 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       for (const n of report.notes) process.stdout.write(`${n}\n`);
       return 0;
     }
+    case "doctor":
+      return doctor(root, args, { out: (t) => process.stdout.write(t), err: (t) => process.stderr.write(t) });
     case "remove": {
       const report = remove(root);
       for (const p of report.removed) process.stdout.write(`removed: ${p}\n`);

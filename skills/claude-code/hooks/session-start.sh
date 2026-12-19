@@ -5,8 +5,8 @@
 # where the git hooks read them, recording that the user has been asked about them where the user gave every
 # one of them; the plugin for Codex CLI keeps no copy, its tools standing in Codex's
 # cache. A repository taking the method has its git hooks turned on, a Node.js that is missing or older than
-# the version that the SpecSheriff tools need named, with an offer to install Node.js where it is missing, each
-# hook that git skips or that an earlier release of sheriff init wrote named, the reviewer's settings the user has not confirmed asked for
+# the version that the SpecSheriff tools need named, with an offer to install Node.js where it is missing, the checks
+# of the repository's setup made and each fault they find named, the reviewer's settings the user has not confirmed asked for
 # once on each machine, and those that differ from their defaults named once on each machine. The plugin is
 # the directory Claude Code names, or for Codex the one above this script. With --plugin-only, as the skill
 # spec-init runs it, only the plugin's own work is done: the copy of the tools and the options. A value that
@@ -75,40 +75,17 @@ fi
 [ "${1:-}" = --plugin-only ] && exit 0
 root=$(git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$root/sheriff.config.json" ] || exit 0
-path=$(git -C "$root" config core.hooksPath)
-if [ -z "$path" ]; then
+# The git hooks turned on where git's core.hooksPath is unset, before the checks of the repository's setup (s-jgcveum8dwdnyzr).
+if [ -z "$(git -C "$root" config core.hooksPath)" ]; then
   git -C "$root" config core.hooksPath .githooks && echo "SpecSheriff: the git hooks are turned on: core.hooksPath is .githooks"
-elif [ "$path" != ".githooks" ]; then
-  echo "SpecSheriff: core.hooksPath is $path, not .githooks, so the git hooks sheriff init writes do not run"
 fi
 # A Node.js that is missing or older than the version that the SpecSheriff tools need, named for the user, with an offer
 # to install Node.js where it is missing (s-3pn9jcjwsuhs649).
-sh "$tools/install-node.sh" --check
-# A git hook not executable is skipped where files keep that bit: named, with how to make it executable on
-# every system, the file and the index left to the author. The project's own tools in .githooks/<hook>.d/ are run
-# by the interpreter their first line names, so they need no such bit and are not named.
-filemode=$(git -C "$root" config --bool core.fileMode)
-git -C "$root" ls-files -s -- .githooks | while read -r mode object stage file; do
-  case $file in .githooks/*/*) continue ;; esac
-  if [ "$mode" != 100755 ] || { [ "$filemode" != false ] && [ ! -x "$root/$file" ]; }; then
-    echo "SpecSheriff: the git hook $file is not executable, so git skips it where files keep that bit: chmod +x $file && git update-index --chmod=+x $file, then commit it"
-  fi
-done
-# A hook an earlier release of sheriff init wrote keeps that release's lookup until sheriff init replaces it.
-for earlier in "$tools"/assets/earlier/githook-*; do
-  [ -f "$earlier" ] || continue
-  for hook in pre-commit commit-msg pre-push; do
-    if [ -f "$root/.githooks/$hook" ] && tr -d '\r' < "$root/.githooks/$hook" | cmp -s - "$earlier"; then
-      echo "SpecSheriff: the git hook .githooks/$hook holds what an earlier release of sheriff init wrote; sheriff init replaces it"
-    fi
-  done
-done
-for earlier in "$tools"/assets/earlier/codex-*; do
-  [ -f "$earlier" ] && [ -f "$root/.codex/hooks.json" ] || continue
-  if grep -qF -- "$(sed -n 's/.*"command": *"\(.*\)".*/\1/p' "$earlier" | head -n 1)" "$root/.codex/hooks.json"; then
-    echo "SpecSheriff: .codex/hooks.json holds a hook an earlier release of sheriff init wrote, $(basename "$earlier"); sheriff init replaces it"
-  fi
-done
+notice=$(sh "$tools/install-node.sh" --check)
+[ -n "$notice" ] && printf '%s\n' "$notice"
+# The checks of the repository's setup, made only where Node.js meets that version, for the agent that the file agent of the
+# plugin's SpecSheriff tools names, each fault named for the user (s-y8rg2exffxayph4).
+[ -z "$notice" ] && node "$tools/dist/session-checks.js" "$root" "$(cat "$tools/agent" 2>/dev/null)" 2>/dev/null
 # The runner sheriff review would take at a commit here: the project's review.runner, or the agent of the
 # tools the git hooks take, those of the higher release where both plugins keep theirs, as the git hooks
 # sheriff init writes find them.
