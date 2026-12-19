@@ -9305,6 +9305,13 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/types.test.ts::@spec s-kh8qcd5kxgh9z3j each generated file waits only for the approval of the nodes it is generated from: a generator's file for the approval of its nodes and of its rule"
+                ],
+                "todos": [
+                  {
+                    "date": "2026-12-19",
+                    "by": "the agent, from the review of the nodes about instruction files for agents in the appendix of the tools",
+                    "text": "The example in this node says that the instructions an agent reads are regenerated after every change to the nodes. A project writes its own instruction files for agents. The SpecSheriff tools write only their block of instructions into those files. A reader may therefore take the example to mean that those files are generated. Proposed wording for the next change to this node: \"…and any instructions for agents that a project generates from the nodes are regenerated after every change to the nodes.\""
+                  }
                 ]
               }
             },
