@@ -11851,12 +11851,12 @@
           "title": "The skills of the SpecSheriff plugins",
           "status": "approved",
           "approval": {
-            "fingerprint": "20d29168699bab430171a2d2f7c079a46fdaadfbcc5ca40164d73682dda83b07",
+            "fingerprint": "76d8a97c5d23fcdb293b7cac274a9c577f1bd69b761ae90f7ae682377cd38966",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-19T15:44:37Z"
+            "updatedAt": "2026-12-19T19:21:41Z"
           },
-          "text": "Each SpecSheriff plugin, the plugin for Claude Code (§s-zh2vcr3xjumppg5) and the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4), holds the skills `spec` (§s-napfbkb4dv28vg7), `spec-review` (§s-49tybqcw5ruk76e), `spec-adopt` (§s-qd9fprmeg8pe6n6), `spec-init` (§s-ttsc8tpnu46q53s), `spec-remove` (§s-jn3rauw6a8zeefn) `spec-settings` (§s-h343yq2mua648eg) and `spec-doctor` (§s-4xhnj5v8nd5vgb5).\n\nThe skills, and any agent that they start, run with the model and the reasoning effort that the user has chosen in the session.",
+          "text": "Each SpecSheriff plugin, the plugin for Claude Code (§s-zh2vcr3xjumppg5) and the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4), contains the skills `spec` (§s-napfbkb4dv28vg7), `spec-review` (§s-49tybqcw5ruk76e), `spec-adopt` (§s-qd9fprmeg8pe6n6), `spec-init` (§s-ttsc8tpnu46q53s), `spec-remove` (§s-jn3rauw6a8zeefn), `spec-settings` (§s-h343yq2mua648eg) and `spec-doctor` (§s-4xhnj5v8nd5vgb5).\n\nThe skills, and any agent that they start, run with the model and the reasoning effort that the user has chosen in the session.",
           "refs": [
             {
               "type": "cites",
