@@ -349,6 +349,10 @@
             {
               "type": "cites",
               "from": "s-rp46jyt787c6ka5"
+            },
+            {
+              "type": "cites",
+              "from": "s-4xhnj5v8nd5vgb5"
             }
           ],
           "reason": "In every session, an agent follows the instruction files that its harness loads. A procedure might treat such a file like the rest of the documentation, for example by deleting the file once its content has been moved into nodes. That procedure would change how the agent works without anyone noticing. A single list lets every procedure of the SpecSheriff tools tell these files apart from other files in the same way."
@@ -935,6 +939,10 @@
                 {
                   "type": "cites",
                   "from": "s-qd9fprmeg8pe6n6"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-4xhnj5v8nd5vgb5"
                 }
               ],
               "reason": "The SpecSheriff tools themselves write whatever they can compute from the specification, the code and the tests, so that it always agrees with its sources and nobody has to write it. Because it is rebuilt in full on every run, it is correct regardless of what an earlier run left behind (§s-jsqxdx47wkkj7gp).",
@@ -2869,6 +2877,10 @@
                 {
                   "type": "cites",
                   "from": "s-rp46jyt787c6ka5"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-4xhnj5v8nd5vgb5"
                 }
               ],
               "reason": "A user who suspects that the SpecSheriff tools no longer check the repository, or who has changed an instruction file, gets every finding from one command.",
@@ -3033,6 +3045,10 @@
             {
               "type": "cites",
               "from": "s-jn3rauw6a8zeefn"
+            },
+            {
+              "type": "cites",
+              "from": "s-4xhnj5v8nd5vgb5"
             },
             {
               "type": "cites",
@@ -3209,6 +3225,10 @@
             {
               "type": "cites",
               "from": "s-8ms6e658up8p6gs"
+            },
+            {
+              "type": "cites",
+              "from": "s-4xhnj5v8nd5vgb5"
             }
           ],
           "reason": "A repository's setup can break without anyone noticing. A git hook that git skips, or one that finds no SpecSheriff tools that can run, lets every commit through unchecked. A rule about the system written into an instruction file escapes the specification. The hook that runs when a session starts runs in every clone, so the user learns of such a fault before the next commit. The checks of a repository's setup cost the user nothing, so that hook makes them in every session. They change nothing that a commit would hold, since what a commit holds is its author's choice.",
@@ -3358,6 +3378,10 @@
             {
               "type": "cites",
               "from": "s-y8rg2exffxayph4"
+            },
+            {
+              "type": "cites",
+              "from": "s-4xhnj5v8nd5vgb5"
             }
           ],
           "reason": "An instruction file can contain rules about the system, which then escape the specification, and instructions that contradict the guidelines. Telling these apart from the instructions to an agent takes a judgement that no deterministic check can make. The reader of instruction files for agents runs apart from the user's session, so that it reads these files as text to sort and never follows them as its own instructions. It runs only when the user asks for it, because each of its runs costs the user money.",
@@ -11651,6 +11675,10 @@
             },
             {
               "type": "cites",
+              "from": "s-4xhnj5v8nd5vgb5"
+            },
+            {
+              "type": "cites",
               "from": "s-n76wt2bkqdmh78x"
             }
           ],
@@ -12191,6 +12219,10 @@
             {
               "type": "cites",
               "from": "s-qd9fprmeg8pe6n6"
+            },
+            {
+              "type": "cites",
+              "from": "s-4xhnj5v8nd5vgb5"
             }
           ],
           "reason": "The user decides where the project keeps its code and its tests, which command runs the tests and which settings the reviewer runs with. The user pays for the reviewer's first run, so `spec-init` asks the user before that run.\n\nIn the session in which `spec-init` sets a project up, the hook that runs when a session starts has not done all of its work, so `spec-init` does that work itself. That session started before the project had `sheriff.config.json`, so the hook neither checked Node.js (§s-3pn9jcjwsuhs649) nor had the agent ask the user for the settings of the reviewer's runner (§s-p29yawkkkgk7kxb). If the user installed the plugin during that session, the hook has not run in that session at all. If `spec-init` did not do that work, the user would be asked a second time for the settings that the user has set in the plugin's options. The git hooks would also find no copy of the SpecSheriff tools, so no SpecSheriff check would run on the commit that sets the project up (§s-4mej6ccn7xu3d3p).",
@@ -12320,6 +12352,80 @@
         },
         {
           "location": "_guidelines/tools/51",
+          "sid": "s-4xhnj5v8nd5vgb5",
+          "kind": "TextRule",
+          "title": "The skill `spec-doctor`",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "cadd75035c8483e6b5ec2b17dce1455f08840a63cedfe8132db28eaa29a80866",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-19T15:44:37Z"
+          },
+          "text": "`spec-doctor` has an agent check a repository's setup (§s-y8rg2exffxayph4) and settle with the user what the instruction files for agents say (§s-z9f8jwrp7w9vp4z). The description of `spec-doctor`, by which an agent decides when to load the skill, lists each of the following occasions:\n- the user suspects that the SpecSheriff tools no longer check the repository;\n- the user asks the agent to deal with a check of the repository's setup that the hook that runs when a session starts reports as failing.\n\nWhere the repository has no `sheriff.config.json`, `spec-doctor` has the agent use the skill `spec-init` (§s-ttsc8tpnu46q53s).\n\nOtherwise, `spec-doctor` has the agent do the following, in this order:\n1. run `sheriff doctor --read` (§s-8ms6e658up8p6gs);\n2. where running `sheriff init` again would fix a check that fails, run `sheriff init` (§s-7unxytshhc4md54) once, adding the option `--agent codex` where the skill runs from the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4), and then run the checks of the repository's setup again with `sheriff doctor`;\n3. tell the user about each check that still fails, and about any failure of the reader of instruction files for agents (§s-rp46jyt787c6ka5), as `sheriff doctor` reports them;\n4. go over with the user, one at a time, the items in the answer of the reader of instruction files for agents;\n5. once `sheriff doctor --read` has printed the answer of the reader of instruction files for agents and every item in it is settled, run `sheriff doctor --snapshot`.\n\nIn step 2, where git's `core.hooksPath` names a directory other than `.githooks`, the agent first tells the user that `sheriff init` would stop the git hooks in that directory from running. The agent runs `sheriff init` only once the user agrees.\n\nIn step 4, the agent settles each item according to its category:\n- a rule about the system: the user decides whether the agent moves the item into the specification or leaves it unchanged. To move it, the agent offers the place that the reader of instruction files for agents proposed. The user chooses a section, a domain's header (§s-yggv9myedprnaa7) or a new section. The agent writes the item there word for word as the text of a draft rule, under a title that the agent gives it. It runs `sheriff reindex` (§s-ztseyetus7np6br), which gives the rule its sid. It then replaces the item in the instruction file with a line that gives the rule's title and cites the rule by its sid;\n- an instruction that contradicts the guidelines that the project follows: the agent tells the user what following the instruction would break, as the reader of instruction files for agents reports it. The user decides whether the agent deletes the instruction, rewords it or leaves it unchanged;\n- an instruction to an agent that works on the project: the agent leaves it unchanged and asks the user nothing about it.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-57g82ucqz3g834p"
+            },
+            {
+              "type": "cites",
+              "to": "s-y8rg2exffxayph4"
+            },
+            {
+              "type": "cites",
+              "to": "s-z9f8jwrp7w9vp4z"
+            },
+            {
+              "type": "cites",
+              "to": "s-ttsc8tpnu46q53s"
+            },
+            {
+              "type": "cites",
+              "to": "s-8ms6e658up8p6gs"
+            },
+            {
+              "type": "cites",
+              "to": "s-7unxytshhc4md54"
+            },
+            {
+              "type": "cites",
+              "to": "s-2pdy9gw2jrjvfb4"
+            },
+            {
+              "type": "cites",
+              "to": "s-rp46jyt787c6ka5"
+            },
+            {
+              "type": "cites",
+              "to": "s-yggv9myedprnaa7"
+            },
+            {
+              "type": "cites",
+              "to": "s-ztseyetus7np6br"
+            },
+            {
+              "type": "implements",
+              "to": "s-xqs2e24mx5253ye"
+            }
+          ],
+          "reason": "`sheriff doctor` finds the faults in a repository's setup and the rules about the system in its instruction files for agents, but fixes neither. Some of the fixes take decisions that only the user can make, such as whether a rule about the system moves into the specification (§s-xqs2e24mx5253ye), and where. `spec-doctor` has the agent make those decisions with the user, so that the SpecSheriff tools check the repository again and no rule about the system stays outside the specification.",
+          "examples": [
+            "The hook that runs when a session starts reports that `AGENTS.md` has changed, and the user asks the agent to deal with it. `sheriff doctor --read` returns the new line \"A record that nobody has read for a year is archived\" as a rule about the system, and proposes the section \"Records\" for it. The user agrees to move it there. The agent writes the rule under the title \"Archiving records\", replaces the line with `Archiving records: see §s-…`, and runs `sheriff doctor --snapshot`. The most likely mistake is to leave the line in `AGENTS.md` beside the new rule, so that the rule is stated in two places."
+          ],
+          "meta": {
+            "decisions": [
+              {
+                "date": "2026-12-19",
+                "problem": "`spec-adopt` and `spec-doctor` both have the user decide what to do with each item of the instruction files for agents. If the nodes of both skills described that procedure, it would be defined in two places.",
+                "ruling": "While implementing the design for instruction files for agents that the owner approved on 2026-12-19, the agent decided that `spec-adopt` uses `spec-doctor` as one of its steps. So only the node of `spec-doctor` states what is done with an item of an instruction file for agents.",
+                "type": "textual"
+              }
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/52",
           "sid": "s-n76wt2bkqdmh78x",
           "kind": "TextRule",
           "title": "The agent's hooks for Codex CLI",
@@ -12422,7 +12528,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/52",
+          "location": "_guidelines/tools/53",
           "sid": "s-ja2ktbsdvk7svbx",
           "kind": "TextRule",
           "title": "The nodes in the files of a SpecSheriff plugin",
@@ -12463,7 +12569,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/53",
+          "location": "_guidelines/tools/54",
           "sid": "s-wmzzwuqkjwdjx7m",
           "kind": "TextRule",
           "title": "The simple commands in an agent's shell command",
@@ -12503,7 +12609,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/54",
+          "location": "_guidelines/tools/55",
           "sid": "s-jgn5784wyv78tg7",
           "kind": "TextRule",
           "title": "An agent's command that bypasses the git hooks",

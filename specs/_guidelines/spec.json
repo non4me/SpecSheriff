@@ -564,6 +564,10 @@
                     {
                       "type": "implements",
                       "from": "s-qd9fprmeg8pe6n6"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-4xhnj5v8nd5vgb5"
                     }
                   ],
                   "reason": "Two sources of truth sooner or later disagree, and then nobody knows which of them is right. The code cannot be the source, since code cannot be checked against itself. Content that another team maintains would become a second source if it were copied into the specification, so a node of the technical appendix names that content with its version, and each new version needs the approval of the node's owners.",
@@ -9281,6 +9285,10 @@
                 {
                   "type": "implements",
                   "from": "s-jn3rauw6a8zeefn"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-4xhnj5v8nd5vgb5"
                 }
               ],
               "reason": "A project can take up SpecSheriff or stop using it without knowing which files and settings the SpecSheriff tools need, and keeps its specification, which states what its system does, either way."

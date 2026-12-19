@@ -271,6 +271,10 @@
                 {
                   "type": "cites",
                   "from": "s-g7auhqvzzbkw644"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-4xhnj5v8nd5vgb5"
                 }
               ],
               "reason": "Whoever works on one domain loads its header and learns from it alone, without loading the rest:\n\n- what the domain is responsible for;\n- who is responsible for its wording;\n- how it is divided;\n- what it uses from other domains.\n\nA domain cannot work without the domains it uses, so domains that use one another cyclically cannot be built one after another.",
