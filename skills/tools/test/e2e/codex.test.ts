@@ -71,10 +71,10 @@ test("@spec s-2pdy9gw2jrjvfb4 the skills run sheriff from the tools beside them,
   }
 });
 
-test("@spec s-kq6wmdud9c7j2k9 each SpecSheriff plugin holds the skills spec, spec-review, spec-adopt, spec-init, spec-remove and spec-settings, none of which sets a model or a reasoning effort", () => {
+test("@spec s-kq6wmdud9c7j2k9 each SpecSheriff plugin contains the skills spec, spec-review, spec-adopt, spec-init, spec-remove, spec-settings and spec-doctor, none of which sets a model or a reasoning effort", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const skills = readdirSync(`${plugin}/skills`);
-    for (const skill of ["spec", "spec-review", "spec-adopt", "spec-init", "spec-remove", "spec-settings"]) {
+    for (const skill of ["spec", "spec-review", "spec-adopt", "spec-init", "spec-remove", "spec-settings", "spec-doctor"]) {
       assert.ok(skills.includes(skill) && existsSync(`${plugin}/skills/${skill}/SKILL.md`), `${plugin}: ${skill}`);
     }
     for (const skill of skills) {
@@ -229,6 +229,125 @@ test("@spec s-qd9fprmeg8pe6n6 spec-adopt lists every file in the documentation d
       /Every new node is a draft/,
       /change\s+that node only as far as the refusal requires/,
       /can be approved with the skill `spec-settings`/,
+    ]) assert.match(body, phrase, `${plugin}: ${phrase}`);
+  }
+});
+
+test("@spec s-qd9fprmeg8pe6n6 spec-adopt adds a pattern under instructionFiles for each other file that agents read as instructions, marks each instruction file for agents instead of proposing a part for it, brings none of them into the nodes, keeps them, and uses spec-doctor before the review with the owner", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec-adopt").body.replace(/\s+/g, " ");
+    for (const phrase of [
+      /Ask the owner whether agents read any other file as instructions, besides the instruction files for agents/,
+      /Add a glob pattern for each such file under the key `instructionFiles` in `sheriff\.config\.json`/,
+      /Instead of proposing a part for an instruction file for agents, mark the file as an instruction file for agents/,
+      /Ask the owner which of the listed files to bring in, other than the instruction files for agents, and into which parts/,
+      /Use the skill `spec-doctor`. With this skill, the owner decides what to do with each rule about the system in the instruction files for agents, and with each instruction in those files that contradicts the guidelines/,
+      /Agents follow the instruction files for agents in every session, so those files are kept/,
+    ]) assert.match(body, phrase, `${plugin}: ${phrase}`);
+    // The steps keep the node's order: the instruction files are settled before the nodes are reviewed with the owner.
+    assert.ok(body.indexOf("`spec-doctor`") < body.indexOf("using the skill `spec-review`"), plugin);
+  }
+});
+
+test("@spec s-qd9fprmeg8pe6n6 spec-adopt has the agent load the skill spec first, use spec-init where the repository has no sheriff.config.json, and then carry out every step of its rule in order", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec-adopt").body.replace(/\s+/g, " ");
+    const parts = [
+      /Load the skill `spec` first/,
+      /Where the repository has no `sheriff\.config\.json`, use the skill `spec-init` before the steps below/,
+      /1\. Ask the owner which directory of the repository holds the project's current documentation/,
+      /2\. Ask the owner whether agents read any other file as instructions/,
+      /3\. List every file in that directory, at any depth, with its first heading and the part of the specification where you propose to place it/,
+      /4\. Ask the owner which of the listed files to bring in/,
+      /5\. Turn each file that the owner has chosen into nodes, in the part that the owner has chosen for it/,
+      /6\. Run `sheriff reindex`, which gives each new node its sid and its location/,
+      /7\. Wherever a node, the code, the tests or the rest of the documentation refers, by number, identifier or heading, to a place in a file that has been turned into nodes, replace the reference with a citation `§<sid>` of the node that now holds that place's content/,
+      /Give each citing node a link to the cited node/,
+      /8\. Once every file that the owner has chosen has been turned into nodes and `sheriff validate` passes, delete those files in the commit that adds the nodes/,
+      /9\. Use the skill `spec-doctor`/,
+      /10\. Go over the nodes with the owner, using the skill `spec-review`/,
+      /11\. Once the rules of a part are approved, bind to those rules the code that implements them and the tests written from them, guided by what `sheriff binding` reports as missing/,
+    ];
+    let from = 0;
+    for (const part of parts) {
+      const at = body.slice(from).search(part);
+      assert.ok(at >= 0, `${plugin}: ${part} in its place`);
+      from += at;
+    }
+  }
+});
+
+test("@spec s-qd9fprmeg8pe6n6 spec-adopt turns a file into nodes according to every rule of its step 5, lists, for the review in step 10, each change that a refusal made necessary, shows the owner the system's code that implements no rule, unless that code is technical code, and says that the specification can be approved only once SpecTags bind all of the system's code", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec-adopt").body.replace(/\s+/g, " ");
+    for (const phrase of [
+      /A heading that has a requirement or another heading under it becomes a section\. The section's text is whatever the file holds under the heading before the first requirement or heading under it/,
+      /A heading that has neither a requirement nor another heading under it becomes a rule, with that heading as its title and everything that the file holds under it as its text/,
+      /Each requirement, numbered or otherwise identified, becomes a rule\. The paragraphs, tables and code blocks that continue it become part of the rule's text/,
+      /A reason that the file gives for a requirement, such as a paragraph headed "Rationale", becomes the rule's reason/,
+      /Each definition of a word, such as an entry in a glossary, becomes a term in the contracts section/,
+      /Every word stays as it is in the file, and nothing is dropped, merged or reordered, except that each definition of a word goes to the contracts section/,
+      /Every new node is a draft/,
+      /add a title or a link, change the title of a section, or move the node\. List each change so that it can be reviewed with the owner in step 10/,
+      /Where some of the system's code, other than technical code \(s-2jcmb9xe9d64t2t\), implements no rule, show that code to the owner, who decides whether a rule is missing or the code should be removed/,
+      /Use the specification file that the appendix of the tools names for that part \(s-zefk589ykh37b8u\)\. Where the appendix names a directory for that part, create a new file in that directory, named after the file that is brought in/,
+      /Once SpecTags bind all of the system's code, its tests included, tell the owner that the specification can be approved with the skill `spec-settings`/,
+    ]) assert.match(body, phrase, `${plugin}: ${phrase}`);
+  }
+});
+
+test("@spec s-4xhnj5v8nd5vgb5 spec-doctor's description names the case where the user suspects that the SpecSheriff tools no longer check the repository and the case where the user asks the agent to deal with a check that the hook that runs when a session starts reports as failing, and the skill uses spec-init where the repository has no sheriff.config.json", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const { description, body } = skill(plugin, "spec-doctor");
+    assert.match(description, /the user suspects that the SpecSheriff tools no longer check the repository/, plugin);
+    assert.match(description, /a check of the repository's setup that the hook that runs when a session starts reports as failing/, plugin);
+    assert.match(body, /Where the repository has no `sheriff\.config\.json`, use the skill `spec-init`/, plugin);
+  }
+});
+
+test("@spec s-4xhnj5v8nd5vgb5 spec-doctor runs sheriff doctor --read, runs sheriff init once where that fixes a failing check (with --agent codex for Codex) and then runs the checks again, reports each check that still fails, goes over the items in the reader's answer one at a time and runs sheriff doctor --snapshot last", () => {
+  assert.match(read(`${PLUGIN}/skills/spec-doctor/SKILL.md`), /run `sheriff init` once\./);
+  assert.match(read(`${CODEX_PLUGIN}/skills/spec-doctor/SKILL.md`), /run `sheriff init --agent codex` once\./);
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec-doctor").body.replace(/\s+/g, " ");
+    const steps = [
+      /1\. Run `sheriff doctor --read`/,
+      /2\. Where `sheriff doctor` says that running `sheriff init` again would fix a check that fails/,
+      /Then run the checks of the repository's setup again with `sheriff doctor`/,
+      /3\. Tell the user about each check that still fails, and about any failure of the reader of instruction files for agents, as `sheriff doctor` reports them/,
+      /4\. Go over the items in the reader's answer one at a time, with the user/,
+      /5\. Once `sheriff doctor --read` has printed the reader's answer and every item in it has been resolved, run `sheriff doctor --snapshot`/,
+    ];
+    let from = 0;
+    for (const step of steps) {
+      const at = body.slice(from).search(step);
+      assert.ok(at >= 0, `${plugin}: ${step} in its place`);
+      from += at;
+    }
+  }
+});
+
+test("@spec s-4xhnj5v8nd5vgb5 where core.hooksPath names a directory other than .githooks, spec-doctor first tells the user that sheriff init would stop the git hooks in that directory from running, and runs sheriff init only after the user agrees", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec-doctor").body.replace(/\s+/g, " ");
+    assert.match(body, /Where git's `core\.hooksPath` names a directory other than `\.githooks`, first tell the user that `sheriff init` would stop the git hooks in that directory from running/, plugin);
+    assert.match(body, /Run `sheriff init` only after the user agrees/, plugin);
+  }
+});
+
+test("@spec s-4xhnj5v8nd5vgb5 spec-doctor moves a rule about the system into the specification only if the user wants it there, word for word as a draft rule in the place the user chooses, and cites it from the instruction file; for an instruction that contradicts the guidelines it tells the user what following the instruction would break and lets the user decide; and it leaves an instruction to an agent unchanged", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec-doctor").body.replace(/\s+/g, " ");
+    for (const phrase of [
+      /the user decides whether you move the item into the specification or leave it unchanged/,
+      /offer the place that the reader of instruction files for agents proposed/,
+      /The user chooses a section, a domain's header or a new section/,
+      /Write the item there word for word as the text of a draft rule, under a title that you give it/,
+      /Run `sheriff reindex`, which gives the rule its sid/,
+      /replace the item in the instruction file with a line that states the rule's title and cites the rule by its sid/,
+      /tell the user what following the instruction would break, as the reader of instruction files for agents reports it/,
+      /The user decides whether you delete the instruction, reword it or leave it unchanged/,
+      /leave it unchanged, and do not ask the user about it/,
     ]) assert.match(body, phrase, `${plugin}: ${phrase}`);
   }
 });

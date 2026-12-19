@@ -352,6 +352,10 @@
             },
             {
               "type": "cites",
+              "from": "s-qd9fprmeg8pe6n6"
+            },
+            {
+              "type": "cites",
               "from": "s-4xhnj5v8nd5vgb5"
             }
           ],
@@ -464,6 +468,10 @@
             {
               "type": "cites",
               "from": "s-st6td4mua9uqt9z"
+            },
+            {
+              "type": "cites",
+              "from": "s-qd9fprmeg8pe6n6"
             }
           ],
           "reason": "A setting kept in the repository is the same in every clone, so the SpecSheriff tools behave alike for everyone who works on the project.",
@@ -11843,10 +11851,12 @@
           "title": "The skills of the SpecSheriff plugins",
           "status": "approved",
           "approval": {
-            "fingerprint": "d50e6658e3df48a56266e1983a20f45c4d825f8cdf21ae83389a4e6246ad8f32",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "20d29168699bab430171a2d2f7c079a46fdaadfbcc5ca40164d73682dda83b07",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-19T15:44:37Z"
           },
-          "text": "Each SpecSheriff plugin, the plugin for Claude Code (§s-zh2vcr3xjumppg5) and the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4), holds the skills `spec` (§s-napfbkb4dv28vg7), `spec-review` (§s-49tybqcw5ruk76e), `spec-adopt` (§s-qd9fprmeg8pe6n6), `spec-init` (§s-ttsc8tpnu46q53s), `spec-remove` (§s-jn3rauw6a8zeefn) and `spec-settings` (§s-h343yq2mua648eg).\n\nThe skills, and any agent that they start, run with the model and the reasoning effort that the user has chosen in the session.",
+          "text": "Each SpecSheriff plugin, the plugin for Claude Code (§s-zh2vcr3xjumppg5) and the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4), holds the skills `spec` (§s-napfbkb4dv28vg7), `spec-review` (§s-49tybqcw5ruk76e), `spec-adopt` (§s-qd9fprmeg8pe6n6), `spec-init` (§s-ttsc8tpnu46q53s), `spec-remove` (§s-jn3rauw6a8zeefn) `spec-settings` (§s-h343yq2mua648eg) and `spec-doctor` (§s-4xhnj5v8nd5vgb5).\n\nThe skills, and any agent that they start, run with the model and the reasoning effort that the user has chosen in the session.",
           "refs": [
             {
               "type": "cites",
@@ -11886,6 +11896,10 @@
             },
             {
               "type": "cites",
+              "to": "s-4xhnj5v8nd5vgb5"
+            },
+            {
+              "type": "cites",
               "from": "s-zh2vcr3xjumppg5"
             },
             {
@@ -11896,7 +11910,7 @@
           "reason": "The skills give the same procedures to the agent that each SpecSheriff plugin is written for, at a cost that only the user who pays for the session chooses.",
           "meta": {
             "tests": [
-              "skills/tools/test/e2e/codex.test.ts::@spec s-kq6wmdud9c7j2k9 each SpecSheriff plugin holds the skills spec, spec-review, spec-adopt, spec-init, spec-remove and spec-settings, none of which sets a model or a reasoning effort"
+              "skills/tools/test/e2e/codex.test.ts::@spec s-kq6wmdud9c7j2k9 each SpecSheriff plugin contains the skills spec, spec-review, spec-adopt, spec-init, spec-remove, spec-settings and spec-doctor, none of which sets a model or a reasoning effort"
             ]
           }
         },
@@ -12188,10 +12202,12 @@
           "title": "The skill `spec-adopt`",
           "status": "approved",
           "approval": {
-            "fingerprint": "8ef99bd4a3786051c4ef08a449beca3fa2925e7e27c09584bcc30f88d2dc472f",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "236e4ba8afae9b07e57e446250a76ba52cddb079b44483d6a8abb2393b44e1ed",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-19T15:44:37Z"
           },
-          "text": "`spec-adopt` has an agent bring a project's existing documents into the nodes of its specification, and bind the project's existing code and tests to its rules with SpecTags (§s-8xw4mgvpexyvw5q). The description of `spec-adopt`, by which an agent decides when to load the skill, names one occasion: a project that already has documents or code adopts SpecSheriff.\n\n`spec-adopt` has the agent load `spec` (§s-napfbkb4dv28vg7) first. Where the repository has no `sheriff.config.json`, the agent then uses the skill `spec-init` (§s-ttsc8tpnu46q53s).\n\n`spec-adopt` has the agent do the following, in this order:\n1. ask the owner for the directory in the repository that holds the project's current documentation;\n2. list every file in that directory, at any depth, with its first heading and the part of the specification where the agent proposes to place it, marking each file that is not readable as text;\n3. ask the owner which of the listed files to bring into which parts;\n4. write each file that the owner has chosen into nodes, in the part that the owner has chosen for it: in the specification file that the rule on where a project's files are kept specifies for that part (§s-zefk589ykh37b8u) or, where that rule specifies a directory, in a new file in that directory named after the file that is brought in;\n5. run `sheriff reindex` (§s-ztseyetus7np6br), which gives each new node its sid and its location;\n6. wherever a node, the code, the tests or the rest of the documentation refers, by number, identifier or heading, to a place in a file brought into the nodes, cite instead, by its sid, the node that now holds the content of that place, and give each citing node a link to the cited node (§s-cxtt6jvhqcey2k9);\n7. once every file that the owner has chosen has been written into nodes and `sheriff validate` (§s-6uqu6vn5fnp7fwb) passes, delete those files in the commit that adds the nodes;\n8. go over the nodes with the owner using `spec-review` (§s-49tybqcw5ruk76e);\n9. once the rules of a part are approved, bind that part's code and tests to their rules, guided by what `sheriff binding` (§s-p34692nwceaxq2p) reports they lack.\n\nIn step 4, the agent writes each file into nodes exactly as the file is worded:\n- each heading that has a requirement or another heading under it becomes a section, whose text is whatever the file holds under the heading before the first requirement or heading under it;\n- each heading that has neither a requirement nor another heading under it becomes a rule with that heading as its title and all that the file holds under the heading as its text;\n- each requirement, numbered or otherwise identified, becomes a rule, and the paragraphs, tables and code blocks that continue it become part of the rule's text;\n- a reason that the file gives for a requirement, such as a paragraph headed \"Rationale\", becomes the rule's reason;\n- each definition of a word, such as an entry in a glossary, becomes a term (§s-khqsmy6mhejkrhg) in the contracts section (§s-z6tq6a3btnvvwx7);\n- the wording is kept word for word as it is in the file, and nothing is dropped, merged or reordered, except that each definition of a word goes to the contracts section;\n- every new node is a draft.\n\nAs an exception to the way in which the agent writes a file into nodes in step 4, where the schema of the specification (§s-eferktypcj7njt5) or `sheriff validate` refuses a node brought in from a file, the agent changes that node only as far as the refusal requires: by adding a title or a link, by changing the title of a section or by moving the node. The agent lists each change for the review in step 8.\n\nWhere any of the system's code (§s-hheus6f395ynqvc), other than technical code (§s-2jcmb9xe9d64t2t), implements no rule, `spec-adopt` has the agent show that code to the owner, who decides whether a rule is missing or the code should be removed.\n\nOnce SpecTags bind all of the system's code, its tests included (§s-kgbzk2ph9e6jfb4), `spec-adopt` has the agent tell the owner that the specification can be approved with the skill `spec-settings` (§s-h343yq2mua648eg).",
+          "text": "`spec-adopt` has an agent bring a project's existing documents into the nodes of its specification, and bind the project's existing code and tests to its rules with SpecTags (§s-8xw4mgvpexyvw5q). The description of `spec-adopt`, by which an agent decides when to load the skill, names one occasion: a project that already has documents or code adopts SpecSheriff.\n\n`spec-adopt` has the agent load `spec` (§s-napfbkb4dv28vg7) first. Where the repository has no `sheriff.config.json`, the agent then uses the skill `spec-init` (§s-ttsc8tpnu46q53s).\n\n`spec-adopt` has the agent do the following, in this order:\n1. ask the owner for the directory in the repository that holds the project's current documentation;\n2. ask the owner whether agents read as instructions any file other than the instruction files for agents (§s-z9f8jwrp7w9vp4z), and add a glob pattern for each such file under the key `instructionFiles` in `sheriff.config.json` (§s-tjsv2wv4j2cuapa);\n3. list every file in the directory that the owner named, at any depth, with its first heading and the part of the specification where the agent proposes to place it, marking each file that is not readable as text. In place of a part, the agent marks each instruction file for agents as such;\n4. ask the owner which of the listed files, other than the instruction files for agents, to bring into which parts;\n5. write each file that the owner has chosen into nodes, in the part that the owner has chosen for it: in the specification file that the rule on where a project's files are kept specifies for that part (§s-zefk589ykh37b8u) or, where that rule specifies a directory, in a new file in that directory named after the file that is brought in;\n6. run `sheriff reindex` (§s-ztseyetus7np6br), which gives each new node its sid and its location;\n7. wherever a node, the code, the tests or the rest of the documentation refers, by number, identifier or heading, to a place in a file brought into the nodes, cite instead, by its sid, the node that now holds the content of that place, and give each citing node a link to the cited node (§s-cxtt6jvhqcey2k9);\n8. once every file that the owner has chosen has been written into nodes and `sheriff validate` (§s-6uqu6vn5fnp7fwb) passes, delete those files in the commit that adds the nodes;\n9. use the skill `spec-doctor` (§s-4xhnj5v8nd5vgb5), which has the owner settle what the instruction files for agents say;\n10. go over the nodes with the owner using `spec-review` (§s-49tybqcw5ruk76e);\n11. once the rules of a part are approved, bind that part's code and tests to their rules, guided by what `sheriff binding` (§s-p34692nwceaxq2p) reports they lack.\n\nIn step 5, the agent writes each file into nodes exactly as the file is worded:\n- each heading that has a requirement or another heading under it becomes a section, whose text is whatever the file holds under the heading before the first requirement or heading under it;\n- each heading that has neither a requirement nor another heading under it becomes a rule with that heading as its title and all that the file holds under the heading as its text;\n- each requirement, numbered or otherwise identified, becomes a rule, and the paragraphs, tables and code blocks that continue it become part of the rule's text;\n- a reason that the file gives for a requirement, such as a paragraph headed \"Rationale\", becomes the rule's reason;\n- each definition of a word, such as an entry in a glossary, becomes a term (§s-khqsmy6mhejkrhg) in the contracts section (§s-z6tq6a3btnvvwx7);\n- the wording is kept word for word as it is in the file, and nothing is dropped, merged or reordered, except that each definition of a word goes to the contracts section;\n- every new node is a draft.\n\nAs an exception to the way in which the agent writes a file into nodes in step 5, where the schema of the specification (§s-eferktypcj7njt5) or `sheriff validate` refuses a node brought in from a file, the agent changes that node only as far as the refusal requires: by adding a title or a link, by changing the title of a section or by moving the node. The agent lists each change for the review in step 10.\n\nWhere any of the system's code (§s-hheus6f395ynqvc), other than technical code (§s-2jcmb9xe9d64t2t), implements no rule, `spec-adopt` has the agent show that code to the owner, who decides whether a rule is missing or the code should be removed.\n\nOnce SpecTags bind all of the system's code, its tests included (§s-kgbzk2ph9e6jfb4, §s-nrjxfvpkq3m8hzm), `spec-adopt` has the agent tell the owner that the specification can be approved with the skill `spec-settings` (§s-h343yq2mua648eg).",
           "refs": [
             {
               "type": "implements",
@@ -12263,6 +12279,22 @@
             },
             {
               "type": "cites",
+              "to": "s-z9f8jwrp7w9vp4z"
+            },
+            {
+              "type": "cites",
+              "to": "s-tjsv2wv4j2cuapa"
+            },
+            {
+              "type": "cites",
+              "to": "s-4xhnj5v8nd5vgb5"
+            },
+            {
+              "type": "cites",
+              "to": "s-nrjxfvpkq3m8hzm"
+            },
+            {
+              "type": "cites",
               "from": "s-kq6wmdud9c7j2k9"
             },
             {
@@ -12270,21 +12302,18 @@
               "from": "s-napfbkb4dv28vg7"
             }
           ],
-          "reason": "A document reworded while it is brought into nodes can lose content without anyone noticing. So the nodes take the document's wording unchanged, and that wording is changed only in the review with the owner. Kept alongside the nodes, the original documents would be a second source of truth (§s-xqs2e24mx5253ye).",
+          "reason": "A document reworded while it is brought into nodes can lose content without anyone noticing. So the nodes take the document's wording unchanged, and that wording is changed only in the review with the owner. Kept alongside the nodes, the original documents would be a second source of truth (§s-xqs2e24mx5253ye). Agents follow the instruction files for agents in every session, so those files are kept.",
           "meta": {
             "tests": [
-              "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt lists every file in the documentation directory, turns the files that the owner chose into draft nodes word for word, changes a node only as far as a refusal requires, deletes the originals in the commit that adds the nodes, and binds the code, guided by what sheriff binding reports as missing"
-            ],
-            "todos": [
-              {
-                "date": "2026-11-30",
-                "by": "agent",
-                "text": "The rule cited after \"its tests included\", s-kgbzk2ph9e6jfb4, covers only the system's code other than tests. When the node next changes, also cite the rule requiring a test to contain a reference to a rule of the specification (s-nrjxfvpkq3m8hzm)."
-              }
+              "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt adds a pattern under instructionFiles for each other file that agents read as instructions, marks each instruction file for agents instead of proposing a part for it, brings none of them into the nodes, keeps them, and uses spec-doctor before the review with the owner",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt has the agent load the skill spec first, use spec-init where the repository has no sheriff.config.json, and then carry out every step of its rule in order",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt lists every file in the documentation directory, turns the files that the owner chose into draft nodes word for word, changes a node only as far as a refusal requires, deletes the originals in the commit that adds the nodes, and binds the code, guided by what sheriff binding reports as missing",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt turns a file into nodes according to every rule of its step 5, lists, for the review in step 10, each change that a refusal made necessary, shows the owner the system's code that implements no rule, unless that code is technical code, and says that the specification can be approved only once SpecTags bind all of the system's code"
             ]
           },
           "examples": [
-            "A file holds the heading \"Requests\", a paragraph under it and requirement 4.2: \"A request with no answer for 30 days is closed. Rationale: open requests hide the real length of the queue.\" The agent writes a section titled \"Requests\" whose text is that paragraph, and under it a draft rule whose text is the requirement word for word and whose reason is the rationale. The most likely mistake is to tighten the wording while writing it, for example to \"Unanswered requests expire after 30 days\", which the owner would then approve without seeing what the file said."
+            "A file holds the heading \"Requests\", a paragraph under it and requirement 4.2: \"A request with no answer for 30 days is closed. Rationale: open requests hide the real length of the queue.\" The agent writes a section titled \"Requests\" whose text is that paragraph, and under it a draft rule whose text is the requirement word for word and whose reason is the rationale. The most likely mistake is to tighten the wording while writing it, for example to \"Unanswered requests expire after 30 days\", which the owner would then approve without seeing what the file said.",
+            "The documentation directory `docs/` holds `requirements.md` and `AGENTS.md`. The agent proposes a part for `requirements.md` and marks `AGENTS.md` as an instruction file for agents. Once `requirements.md` has been written into nodes and deleted, `spec-doctor` has the owner settle each item of `AGENTS.md`. The most likely mistake is to bring `AGENTS.md` into nodes whole and delete it, so that agents lose the instructions that they followed."
           ]
         },
         {
@@ -12544,6 +12573,14 @@
             {
               "type": "implements",
               "to": "s-xqs2e24mx5253ye"
+            },
+            {
+              "type": "cites",
+              "from": "s-kq6wmdud9c7j2k9"
+            },
+            {
+              "type": "cites",
+              "from": "s-qd9fprmeg8pe6n6"
             }
           ],
           "reason": "`sheriff doctor` finds the faults in a repository's setup and the rules about the system in its instruction files for agents, but fixes neither. Some of the fixes take decisions that only the user can make, such as whether a rule about the system moves into the specification (§s-xqs2e24mx5253ye), and where. `spec-doctor` has the agent make those decisions with the user, so that the SpecSheriff tools check the repository again and no rule about the system stays outside the specification.",
@@ -12558,6 +12595,12 @@
                 "ruling": "While implementing the design for instruction files for agents that the owner approved on 2026-12-19, the agent decided that `spec-adopt` uses `spec-doctor` as one of its steps. So only the node of `spec-doctor` states what is done with an item of an instruction file for agents.",
                 "type": "textual"
               }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-4xhnj5v8nd5vgb5 spec-doctor moves a rule about the system into the specification only if the user wants it there, word for word as a draft rule in the place the user chooses, and cites it from the instruction file; for an instruction that contradicts the guidelines it tells the user what following the instruction would break and lets the user decide; and it leaves an instruction to an agent unchanged",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-4xhnj5v8nd5vgb5 spec-doctor runs sheriff doctor --read, runs sheriff init once where that fixes a failing check (with --agent codex for Codex) and then runs the checks again, reports each check that still fails, goes over the items in the reader's answer one at a time and runs sheriff doctor --snapshot last",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-4xhnj5v8nd5vgb5 spec-doctor's description names the case where the user suspects that the SpecSheriff tools no longer check the repository and the case where the user asks the agent to deal with a check that the hook that runs when a session starts reports as failing, and the skill uses spec-init where the repository has no sheriff.config.json",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-4xhnj5v8nd5vgb5 where core.hooksPath names a directory other than .githooks, spec-doctor first tells the user that sheriff init would stop the git hooks in that directory from running, and runs sheriff init only after the user agrees"
             ]
           }
         },

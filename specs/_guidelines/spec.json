@@ -1337,6 +1337,10 @@
                     {
                       "type": "implements",
                       "from": "s-zrsc6asgmhv8tnc"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-qd9fprmeg8pe6n6"
                     }
                   ],
                   "reason": "A test without a reference to its rule tests something nobody can name. A test names a rule's behaviour, which survives refactoring that moves and renames the code underneath it. So a test's reference to its rule is stable."
