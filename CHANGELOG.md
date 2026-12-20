@@ -2,6 +2,44 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.10.0] - 2026-12-20
+
+Guidelines 1.10.0 · Tools 1.10.0 · Plugin 1.10.0
+
+### Guidelines 1.10.0
+
+#### Changed
+- General words
+
+### Tools 1.10.0
+
+Carries Guidelines 1.10.0.
+
+#### Changed
+- The hooks
+- Node.js missing or too old when a session starts
+- The command that installs Node.js
+- The skill `spec-init`
+
+#### Fixed
+- SpecSheriff tools: the test of spec-init checks how it offers the settings of the runner claude
+- SpecSheriff tools: the command that installs nvm downloads its install script into a private directory
+- SpecSheriff plugins: the session-start hook is written so that the plugin directory can read each of its commands
+
+### Plugin 1.10.0
+
+Carries Tools 1.10.0.
+
+#### Fixed
+- SpecSheriff plugins: the guide for Claude Code links to GitHub, and both guides read more naturally
+- SpecSheriff plugins: the manifest of the plugin for Claude Code no longer declares network hosts
+- SpecSheriff plugins: the session-start hook runs only code that is written out in it
+
+### Other files
+
+- Skill tests: the test case for the rule on general words checks only the parts of a node that the rule covers
+- Skill tests: the runs with the plugin start in the project as sheriff init leaves it, and the runs without the plugin lack SpecSheriff's instructions
+
 ## [1.9.0] - 2026-12-19
 
 Guidelines 1.9.0 · Tools 1.9.0 · Plugin 1.9.0
