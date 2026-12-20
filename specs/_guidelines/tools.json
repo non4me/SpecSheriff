@@ -7564,10 +7564,12 @@
                   "title": "How two versions of code are compared",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "f4a313f95f908e7573083c3c5a161939676ffa86111ceabe34b166d54bd2a1ad",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "e6f8141958b0fd1ccf4e4b2aa0c870a81cf098c0fdf98915cbed2d880e5d8900",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-20T20:27:56Z"
                   },
-                  "text": "Where the SpecSheriff tools have a grammar for a file's language, they compare two versions of a symbol or a file bound as a whole (§s-kgbzk2ph9e6jfb4), or of a test (§s-zrsc6asgmhv8tnc), by their syntax trees. They parse each version with the tree-sitter grammar of that language. Two versions differ where their trees differ once the following are left out of both:\n- each comment, other than the file's first line when that line starts with `#!`;\n- in a JSON Schema file (§s-33fw3ga4ctd94dq), each `$comment`, other than the SpecTags in it;\n- in a test, the test's name, other than its SpecTag (§s-8xw4mgvpexyvw5q).\n\nA syntax tree holds the kind of each construct of the code, how the constructs nest, and the text of each token, such as an identifier or a literal. So renaming an identifier changes the tree, and so does any edit inside a string literal. A change to whitespace changes the tree only where the grammar makes whitespace part of the syntax, such as the indentation of a line in Python or YAML.\n\nThe SpecSheriff tools parse the following files with a grammar:\n- a file whose language a description covers (§s-33fw3ga4ctd94dq), with the grammar of its language;\n- a file bound as a whole (§s-kgbzk2ph9e6jfb4) whose name ends in `.yaml` or `.yml`, in `.css`, in `.sql`, in `.sh` or in `.json`, with the grammar of YAML, CSS, SQL, Bash or JSON respectively.\n\nWhere the grammar finds a syntax error in either version, the two versions differ where their text differs.\n\nIn any other file, two versions differ where their text differs.",
+                  "text": "Where the SpecSheriff tools have a grammar for a file's language, they compare two versions of a symbol or a file bound as a whole (§s-kgbzk2ph9e6jfb4), or of a test (§s-zrsc6asgmhv8tnc), by their syntax trees. They parse each version with the tree-sitter grammar of that language. Two versions differ where their trees differ once the following are left out of both:\n- each comment, other than the file's first line when that line starts with `#!`;\n- in a JSON Schema file (§s-33fw3ga4ctd94dq), each `$comment`, other than the SpecTags in it;\n- in a test, the test's name, other than its SpecTag (§s-8xw4mgvpexyvw5q).\n\nA syntax tree holds the kind of each construct of the code, how the constructs nest, and the text of each token, such as an identifier or a literal. So renaming an identifier changes the tree, and so does any edit inside a string literal. A change to whitespace changes the tree only where the grammar makes whitespace part of the syntax, such as the indentation of a line in Python or YAML.\n\nThe SpecSheriff tools parse the following files with a grammar:\n- a file whose language a description covers (§s-33fw3ga4ctd94dq), with the grammar of its language;\n- a file bound as a whole (§s-kgbzk2ph9e6jfb4) whose name ends in `.yaml` or `.yml`, in `.css`, in `.sh` or in `.json`, with the grammar of YAML, CSS, Bash or JSON respectively.\n\nWhere the grammar finds a syntax error in either version, the two versions differ where their text differs.\n\nIn any other file, two versions differ where their text differs.",
                   "refs": [
                     {
                       "type": "implements",
@@ -7611,11 +7613,19 @@
                       "skills/tools/test/unit/binding.test.ts::@spec s-u6mj5yv8ngnz79v counts as changed a symbol in which a name is replaced",
                       "skills/tools/test/unit/binding.test.ts::@spec s-u6mj5yv8ngnz79v counts as unchanged a symbol whose only change is a comment, a citation's sid in it, or its spacing",
                       "skills/tools/test/unit/binding.test.ts::@spec s-u6mj5yv8ngnz79v counts as unchanged a symbol whose only change is a line inside a comment of several lines",
-                      "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v compares a file bound as a whole in YAML, CSS, SQL or Bash by its syntax tree, comments and spacing left out",
                       "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v compares by their text two versions of a file in a language with no grammar, or where the grammar finds a syntax error in either",
+                      "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v compares two versions of a file bound as a whole and written in YAML, CSS, Bash or JSON by their syntax trees, with comments and spacing left out",
                       "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v counts as unchanged a call re-wrapped onto several lines with a comment added above it, and as changed a renamed identifier",
-                      "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v counts as unchanged a test renamed with its SpecTag kept, and as changed a test whose body changes",
-                      "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v leaves each $comment of a JSON Schema file out of its tree, other than the SpecTags in it"
+                      "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v leaves each $comment of a JSON Schema file out of its tree, other than the SpecTags in it",
+                      "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v treats a test that is renamed and keeps its SpecTag as unchanged, and a test whose body or SpecTag changes as changed"
+                    ],
+                    "decisions": [
+                      {
+                        "date": "2026-12-20",
+                        "problem": "The SQL grammar was the largest file that the SpecSheriff tools shipped. Its npm package ships no WebAssembly file, so the grammar could not be installed from npm with the other grammars.",
+                        "ruling": "The owner ruled that the SpecSheriff tools ship no SQL grammar. They compare two versions of a file written in SQL by its text, as they compare a file in any other language for which they have no grammar.",
+                        "type": "textual"
+                      }
                     ]
                   }
                 },

@@ -20,27 +20,37 @@ test("@spec s-u6mj5yv8ngnz79v counts as unchanged a call re-wrapped onto several
   assert.deepEqual(await compare("src/mail.ts", was, was.replace("subject", "title")), { ...NOTHING, changed: ["mail"] });
 });
 
-test("@spec s-u6mj5yv8ngnz79v counts as unchanged a test renamed with its SpecTag kept, and as changed a test whose body changes", async () => {
+test("@spec s-u6mj5yv8ngnz79v treats a test that is renamed and keeps its SpecTag as unchanged, and a test whose body or SpecTag changes as changed", async () => {
   const was = `test("@spec ${A} refuses an empty name", () => {\n  check("");\n});\n`;
   assert.deepEqual(await compare("test/a.test.ts", was, was.replace("an empty", "a blank")), NOTHING);
   assert.deepEqual(await compare("test/a.test.ts", was, was.replace(`check("")`, `check(" ")`)), { ...NOTHING, changed: [`test:@spec ${A} refuses an empty name`] });
+  assert.deepEqual(await compare("test/a.test.ts", was, was.replace(`@spec ${A}`, `@spec ${B}`)), { added: [`test:@spec ${B} refuses an empty name`], changed: [], removed: [`test:@spec ${A} refuses an empty name`] });
   assert.deepEqual(await compare("tests/test_a.py", `import pytest\n\n@pytest.mark.spec("@spec ${A}")\ndef test_empty():\n    check("")\n`, `import pytest\n\n@pytest.mark.spec("@spec ${A}")\ndef test_blank():\n    check("")\n`), NOTHING);
 });
 
-test("@spec s-u6mj5yv8ngnz79v compares a file bound as a whole in YAML, CSS, SQL or Bash by its syntax tree, comments and spacing left out", async () => {
+test("@spec s-u6mj5yv8ngnz79v compares two versions of a file bound as a whole and written in YAML, CSS, Bash or JSON by their syntax trees, with comments and spacing left out", async () => {
   assert.deepEqual(await compare("conf/app.yml", "# @spec none the settings\na:\n  b: 1\nretries: 2\n", "# @spec none the settings\n# Retries.\na:\n  b: 1\nretries:   2\n"), NOTHING);
   assert.deepEqual(await compare("conf/app.yml", "a:\n  b: 1\nretries: 2\n", "a:\n  b: 1\n  retries: 2\n"), { ...NOTHING, changed: [""] });
+  assert.deepEqual(await compare("conf/app.yaml", "# @spec none the settings\nretries: 2\n", "# @spec none the settings\n# Retries.\nretries:   2\n"), NOTHING);
+  assert.deepEqual(await compare("conf/app.yaml", "retries: 2\n", "retries: 3\n"), { ...NOTHING, changed: [""] });
   assert.deepEqual(await compare("src/page.css", "/* The page. */\na:hover { color: red; }\n", "/* The whole page. */\na:hover {\n  color: red;\n}\n"), NOTHING);
   assert.deepEqual(await compare("src/page.css", "a:hover { color: red; }\n", "a :hover { color: red; }\n"), { ...NOTHING, changed: [""] });
-  assert.deepEqual(await compare("db/schema.sql", "-- The accounts.\ncreate table account (id int);\n", "-- Every account.\ncreate table account (\n  id int\n);\n"), NOTHING);
   assert.deepEqual(await compare("bin/run.sh", "#!/bin/sh\n# Runs it.\nx=1\n", "#!/bin/sh\n# Runs the server.\nx=1\n"), NOTHING);
   assert.deepEqual(await compare("bin/run.sh", "#!/bin/sh\nx=1\n", "#!/bin/sh\nx = 1\n"), { ...NOTHING, changed: [""] });
   assert.deepEqual(await compare("bin/run.sh", "#!/bin/sh\nx=1\n", "#!/bin/bash\nx=1\n"), { ...NOTHING, changed: [""] });
+  assert.deepEqual(await compare("conf/settings.json", '{"retries": 2, "mode": "fast"}\n', '{\n  "retries": 2,\n  "mode": "fast"\n}\n'), NOTHING);
+  assert.deepEqual(await compare("conf/settings.json", '{"retries": 2}\n', '{"retries": 3}\n'), { ...NOTHING, changed: [""] });
 });
 
 test("@spec s-u6mj5yv8ngnz79v compares by their text two versions of a file in a language with no grammar, or where the grammar finds a syntax error in either", async () => {
   assert.deepEqual(await compare("docs/page.txt", "one\n", "one \n"), { ...NOTHING, changed: [""] });
+  assert.deepEqual(await compare("db/schema.sql", "-- The accounts.\ncreate table account (id int);\n", "-- Every account.\ncreate table account (id int);\n"), { ...NOTHING, changed: [""] });
   assert.deepEqual(await compare("src/page.css", "a { color: red; }\n/* x */\n", "a { color: red;\n/* y */\n"), { ...NOTHING, changed: [""] });
+  // Both versions hold the same syntax error and differ only in a comment, which a comparison of their trees would leave out.
+  assert.deepEqual(await compare("src/page.css", "a { color: red;\n/* x */\n", "a { color: red;\n/* y */\n"), { ...NOTHING, changed: [""] });
+  assert.deepEqual(await compare("bin/run.sh", "#!/bin/sh\nif true; then\n# x\n", "#!/bin/sh\nif true; then\n# y\n"), { ...NOTHING, changed: [""] });
+  // Only the earlier version holds the syntax error.
+  assert.deepEqual(await compare("src/page.css", "a { color: red;\n/* x */\n", "a { color: red; }\n/* x */\n"), { ...NOTHING, changed: [""] });
 });
 
 test("@spec s-u6mj5yv8ngnz79v leaves each $comment of a JSON Schema file out of its tree, other than the SpecTags in it", async () => {

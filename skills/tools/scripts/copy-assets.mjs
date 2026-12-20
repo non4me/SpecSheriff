@@ -40,7 +40,6 @@ rmSync(new URL("_schema/extensions/", guidelines), { recursive: true, force: tru
 cpSync(new URL("../../../specs/_schema/extensions/", import.meta.url), new URL("_schema/extensions/", guidelines), { recursive: true });
 
 // Each grammar is stored compressed with Brotli, because the official plugin directory run by Anthropic rejects a plugin that holds a file of 5 MiB or more.
-// The SQL grammar is 12.75 MiB uncompressed and 0.49 MiB compressed.
 const grammars = new URL("../grammars/", import.meta.url);
 rmSync(grammars, { recursive: true, force: true });
 mkdirSync(grammars, { recursive: true });

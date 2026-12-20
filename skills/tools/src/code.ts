@@ -111,12 +111,11 @@ const WHOLE_GRAMMARS: Record<string, string> = {
   ".yaml": "tree-sitter-yaml.wasm",
   ".yml": "tree-sitter-yaml.wasm",
   ".css": "tree-sitter-css.wasm",
-  ".sql": "tree-sitter-sql.wasm",
   ".sh": "tree-sitter-bash.wasm",
   ".json": "tree-sitter-json.wasm",
 };
-/** The kinds of node that are comments in those grammars: `marginalia` is a block comment in SQL. */
-const WHOLE_COMMENTS = new Set(["comment", "marginalia", "js_comment"]);
+/** The kinds of syntax-tree node that stand for a comment in the grammars above. In CSS, `js_comment` stands for a line comment. */
+const WHOLE_COMMENTS = new Set(["comment", "js_comment"]);
 
 const descriptions: Description[] = readdirSync(new URL("../languages/", import.meta.url))
   .filter((n) => n.endsWith(".json"))
