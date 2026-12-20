@@ -506,8 +506,9 @@ from `sheriff json` must from then on read `owners`, a list.
 
 Everything the plugin does happens on your machine, with one exception. The independent reviewer sends Claude
 the changes that a commit makes, and what Claude needs to judge the agent's request for approval on your behalf.
-It sends them through Claude Code and under your account. If Node.js is missing, the agent gives you a command that
-installs it. That command downloads Node.js when you run it, as [What it fetches](#what-it-fetches) says.
+It sends them through Claude Code and under your account. Where `review.runner` in the project's `sheriff.config.json`
+is set to `codex`, the reviewer sends the same data to OpenAI instead, through Codex CLI and under the account with
+which you signed in to Codex CLI. If Node.js is missing, the agent gives you a command that installs it. That command downloads Node.js when you run it, as [What it fetches](#what-it-fetches) says.
 
 ### What it runs
 
@@ -641,9 +642,15 @@ project's settings declare the marketplace `specsheriff-marketplace` with automa
 ### Privacy
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a
-commit or a request only so that Claude can judge it. Claude Code does not save the review as a session on your machine. Anthropic,
-or the provider of the model if it is not Anthropic, keeps what Claude Code sends for as long as the terms that
-apply to your account say.
+commit or a request only so that Claude, or OpenAI's model where the runner is `codex`, can judge it. Neither Claude
+Code nor Codex CLI saves the review as a session on your machine. Anthropic keeps what Claude Code sends for as long as
+the terms that apply to your account say. Where the model's provider is not Anthropic, that provider keeps what Claude Code sends.
+OpenAI keeps what Codex CLI sends for as long as the terms that apply to your OpenAI account say.
+
+The SpecSheriff tools read the email address that git holds for you, `git config user.email`, when you approve a node
+or set up a repository with `spec-init`. They write it into the files of the specification in your repository. There,
+the address shows who approved a node, and names an owner of the project's own guidelines. The address leaves your
+machine only as part of the changes that the reviewer sends.
 
 ## The plugin for pytest
 
