@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
-import { CODEX_PLUGIN, codexHome, codexHook, PLUGIN, withoutMeta } from "../plugin.ts";
+import { CODEX_PLUGIN, codexHome, codexHook, PLUGIN, withoutMeta, withoutNode } from "../plugin.ts";
 import { SCHEMA_VERSION } from "../fixture.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -85,10 +85,20 @@ test("@spec s-kq6wmdud9c7j2k9 each SpecSheriff plugin contains the skills spec, 
   }
 });
 
-test("@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, for Codex with --agent codex, and asks only for what sheriff.config.json lacks", () => {
+test("@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, and in the plugin for Codex CLI it adds --agent codex. Then it asks the user for each item that sheriff.config.json lacks. The items are the glob patterns that match the code, the glob patterns that match the tests and the command that runs the tests. It writes each answer under its key in sheriff.config.json and warns that a pattern naming only a folder matches no file in it", () => {
   assert.match(read(`${PLUGIN}/skills/spec-init/SKILL.md`), /Run `sheriff init`/);
   assert.match(read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`), /Run `sheriff init --agent codex`/);
-  for (const plugin of [PLUGIN, CODEX_PLUGIN]) assert.match(read(`${plugin}/skills/spec-init/SKILL.md`), /that `sheriff\.config\.json` lacks/, plugin);
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const init = read(`${plugin}/skills/spec-init/SKILL.md`);
+    const step = /^2\. Ask the owner for each of the following that `sheriff\.config\.json` lacks, and write each answer\s+there:([\s\S]*?)^3\. /m.exec(init);
+    assert.ok(step, plugin);
+    assert.ok(init.indexOf("Run `sheriff init") < step.index, `${plugin}: the questions come after sheriff init`);
+    for (const key of ["code", "tests", "testCommand"]) assert.match(step[1]!, new RegExp(`under the key\\s+\`${key}\``), `${plugin}: ${key}`);
+    assert.match(step[1]!, /the glob patterns that match the files holding the system's code/);
+    assert.match(step[1]!, /the command that runs the tests/);
+    assert.match(step[1]!, /`src\/\*\*\/\*\.ts`/);
+    assert.match(step[1]!, /A pattern that is only a folder's\s+name matches none of the files inside that folder/);
+  }
 });
 
 test("@spec s-jn3rauw6a8zeefn spec-remove runs sheriff remove and then offers to remove its own plugin from the machine", () => {
@@ -528,16 +538,13 @@ test("@spec s-jgcveum8dwdnyzr the agent's hook for Codex that runs when a sessio
   assert.doesNotMatch(run.stdout, /the git hooks are turned on/);
 });
 
-/** The PATH without the directories that hold Node.js, so that a hook finds no Node.js on it. */
-const pathWithoutNode = () => (process.env.PATH ?? "").split(delimiter).filter((d) => !existsSync(join(d, "node")) && !existsSync(join(d, "node.exe"))).join(delimiter);
-
-test("@spec s-3pn9jcjwsuhs649 on a machine without Node.js, the agent's hook for Codex that runs when a session starts has the agent tell the user that the SpecSheriff tools cannot run until Node.js is installed, and offer the installer that the plugin for Codex CLI contains", () => {
+test("@spec s-3pn9jcjwsuhs649 on a machine without Node.js, the agent's hook for Codex that runs when a session starts has the agent tell the user that the SpecSheriff tools cannot run until Node.js is installed, and give the user the command that installs Node.js", () => {
   const root = setUpForCodex();
   const codex = codexHome();
-  const run = codexHook("SessionStart", { ...codex, env: { ...codex.env, PATH: pathWithoutNode() } }, root, "{}");
+  const run = codexHook("SessionStart", { ...codex, env: withoutNode(codex.env) }, root, "{}");
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /Node\.js is missing, so the SpecSheriff tools cannot run on this machine until Node\.js is installed/);
-  assert.match(run.stdout, /sh "[^"]*\/plugins\/cache\/specsheriff-marketplace\/specsheriff\/[^"]*\/tools\/install-node\.sh"/);
+  assert.match(run.stdout, /give the user this command, which installs the latest LTS release of Node\.js, to run in a terminal of their own:\n[^\n]*nvm install --lts\n/);
 });
 
 test("@spec s-y8rg2exffxayph4 the agent's hook for Codex that runs when a session starts runs the checks of the repository's setup, and these checks report each git hook that an earlier release of sheriff init wrote", () => {
@@ -599,7 +606,10 @@ test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the codex runner 
   const init = read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`);
   for (const key of ["codexModel", "codexEffort", "codexAsked"]) assert.match(init, new RegExp(`specsheriff\\.review\\.${key}`), key);
   assert.doesNotMatch(init, /specsheriff\.review\.claude/);
-  assert.match(init, /git config --global/);
+  assert.match(init, /`specsheriff\.review\.codexEffort` \(default `high`\)/);
+  assert.match(init, /Where one\s+is missing and the flag is not `true`, show the user the default of each missing setting and ask\s+them to confirm it or name another/);
+  assert.match(init, /Write each value they give, including a default that they confirm, with\s+`git config --global specsheriff\.review\.<setting> <value>`/);
+  assert.match(init, /Then set the flag to `true` with `git config --global`/);
 });
 
 test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no SpecSheriff tools and writes no plugin options before it runs sheriff init", () => {
@@ -608,10 +618,10 @@ test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no Sp
   assert.match(init, /^1\. Run `sheriff init --agent codex`/m);
 });
 
-test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI compares the version of Node.js on the PATH with the version that the SpecSheriff tools need before anything else, using the installer that the plugin contains", () => {
+test("@spec s-ttsc8tpnu46q53s before anything else, spec-init in the plugin for Codex CLI runs the script that the plugin contains to compare the version of Node.js on the PATH with the version that the SpecSheriff tools need", () => {
   const init = read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`);
-  assert.match(init, /```sh\nsh "<plugin>\/tools\/install-node\.sh" --check\n```/);
+  assert.match(init, /```sh\nsh "<plugin>\/tools\/check-node\.sh"\n```/);
   assert.doesNotMatch(init, /CLAUDE_PLUGIN_ROOT/);
-  assert.ok(init.indexOf("install-node.sh") < init.indexOf("Run `sheriff init --agent codex`"), "the check comes before sheriff init");
+  assert.ok(init.indexOf("check-node.sh") < init.indexOf("Run `sheriff init --agent codex`"), "the check comes before sheriff init");
   assert.match(init, /run `spec-init` again from a new terminal once the version of Node\.js/);
 });

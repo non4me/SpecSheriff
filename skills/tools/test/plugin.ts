@@ -1,11 +1,26 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { gitConfig, REPO } from "./repo.ts";
 
 /** A path as Claude Code hands it to a hook, with forward slashes. */
 export const slashed = (path: string) => path.replaceAll("\\", "/");
+
+/**
+ * The environment `env`, changed so that it describes a machine without Node.js whose `uname` prints `system`. The command
+ * that installs Node.js must not depend on the machine that runs the test. So on the machine that `env` describes, the user's shell is bash,
+ * the home directory is new and empty, and NVM_DIR is not set.
+ */
+export function withoutNode(env: NodeJS.ProcessEnv, system = "Linux"): NodeJS.ProcessEnv {
+  const dir = slashed(mkdtempSync(join(tmpdir(), "sheriff-without-node-")));
+  mkdirSync(`${dir}/bin`);
+  mkdirSync(`${dir}/home`);
+  writeFileSync(`${dir}/bin/uname`, `#!/bin/sh\necho ${system}\n`, { mode: 0o755 });
+  const path = (env.PATH ?? "").split(delimiter).filter((d) => !existsSync(join(d, "node")) && !existsSync(join(d, "node.exe")));
+  const rest = Object.fromEntries(Object.entries(env).filter(([key]) => !["PATH", "HOME", "SHELL", "NVM_DIR"].includes(key.toUpperCase())));
+  return { ...rest, PATH: [`${dir}/bin`, ...path].join(delimiter), HOME: `${dir}/home`, SHELL: "/bin/bash" };
+}
 
 /** The plugin for Claude Code, as this repository builds it. */
 export const PLUGIN = slashed(join(REPO, "skills", "claude-code"));

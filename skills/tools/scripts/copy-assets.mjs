@@ -134,7 +134,7 @@ function licences(metafile) {
 function layOut(plugin, agent) {
   const tools = join(plugin, "tools");
   rmSync(tools, { recursive: true, force: true });
-  for (const part of ["package.json", "install-node.sh", "grammars", "languages", "guidelines", "assets", "hooks", "map", "removed"]) if (existsSync(join(pkg, part))) cpSync(join(pkg, part), join(tools, part), { recursive: true });
+  for (const part of ["package.json", "check-node.sh", "grammars", "languages", "guidelines", "assets", "hooks", "map", "removed"]) if (existsSync(join(pkg, part))) cpSync(join(pkg, part), join(tools, part), { recursive: true });
 
   // The tools are bundled together with the packages they need at runtime. Without bundling, a plugin would contain
   // hundreds of files from those packages, and the official plugin directory run by Anthropic flags such a plugin for
@@ -178,7 +178,7 @@ const OVERLAYS = [
     to: '`node "<plugin>/tools/dist/cli.js"`, `<plugin>` being the directory\nof this plugin, which holds this skill as `<plugin>/skills/<skill>/SKILL.md`',
   },
   { skills: ["spec-init"], from: "its git hooks, the plugin declared for every clone,", to: "its git hooks, the agent's hooks for Codex," },
-  { skills: ["spec-init"], from: 'sh "${CLAUDE_PLUGIN_ROOT}/tools/install-node.sh" --check', to: 'sh "<plugin>/tools/install-node.sh" --check' },
+  { skills: ["spec-init"], from: 'sh "${CLAUDE_PLUGIN_ROOT}/tools/check-node.sh"', to: 'sh "<plugin>/tools/check-node.sh"' },
   {
     // The plugin for Codex CLI keeps no copy of the SpecSheriff tools and has no options.
     skills: ["spec-init"],

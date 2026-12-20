@@ -15,9 +15,10 @@ this guide says what differs for Codex.
 - Node.js 18.19 or later on the `PATH`, and `sh`, which Git for Windows provides. When `spec-init`
   runs, and when a session starts in a repository set up with `spec-init`, once you have trusted the
   repository's hooks, the agent tells you if Node.js is missing or older than 18.19. If it is missing, the agent
-  offers to install the latest LTS release of Node.js, as the guide to the plugin for Claude Code says
-  under [What it fetches](../claude-code/README.md#what-it-fetches). On an older version of Node.js,
-  the git hooks run none of SpecSheriff's checks, and say so when you commit and when you push. In a
+  gives you a command that installs the latest LTS release of Node.js. You run that command in your own terminal.
+  The guide to the plugin for Claude Code says what that command downloads,
+  under [What it fetches](../claude-code/README.md#what-it-fetches). With a version of Node.js older than 18.19,
+  the git hooks run none of SpecSheriff's checks and say so when you commit and when you push. In a
   repository set up with `spec-init`, if Node.js cannot run `sheriff guard` at all, every edit that the
   agent makes with `apply_patch` is refused.
 

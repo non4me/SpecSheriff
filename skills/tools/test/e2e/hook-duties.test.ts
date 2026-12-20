@@ -239,22 +239,74 @@ function withPath(env: NodeJS.ProcessEnv, dir: string): NodeJS.ProcessEnv {
 }
 
 /**
- * A fake Claude Code CLI, which the reviewer's runner claude starts, at the front of a separate PATH. It appends a line to the
- * file `log` each time it is run, and answers with a verdict that passes the commit. On Windows, sheriff review starts the program
+ * A fake Claude Code CLI that the reviewer's runner, claude, starts. It is placed first on a separate PATH. Each time it runs, it
+ * appends a line to the file `log` and a line with its arguments to the file `args`. It answers with a verdict that passes the commit. On Windows, sheriff review starts the program
  * that an npm command shim (a .cmd file) points to. On other systems, it starts the program `claude` on the PATH.
  */
-function fakeReviewer(): { env: NodeJS.ProcessEnv; log: string } {
+function fakeReviewer(): { env: NodeJS.ProcessEnv; log: string; args: string } {
   const bin = slashed(mkdtempSync(join(tmpdir(), "sheriff-reviewer-")));
   const log = `${bin}/runs`;
+  const args = `${bin}/args`;
   writeFileSync(join(bin, "reviewer.js"), [
     `require("fs").appendFileSync(${JSON.stringify(log)}, "review\\n");`,
+    `require("fs").appendFileSync(${JSON.stringify(args)}, process.argv.slice(2).join(" ") + "\\n");`,
     "process.stdin.resume();",
     'process.stdin.on("end", () => process.stdout.write(JSON.stringify({ verdict: "pass", findings: [] })));',
   ].join("\n") + "\n");
   writeFileSync(join(bin, "claude.cmd"), '@node "%~dp0\\reviewer.js" %*\r\n');
   writeFileSync(join(bin, "claude"), `#!/bin/sh\nexec node "${bin}/reviewer.js" "$@"\n`, { mode: 0o755 });
-  return { env: withPath(current(machine.env), bin), log };
+  return { env: withPath(current(machine.env), bin), log, args };
 }
+
+test("@spec s-477gtdrkw34dzxw the checks run on a commit read the guidelines delivered with the SpecSheriff tools that run those checks", () => {
+  const root = hooked();
+  writing(null);
+  rmSync(join(root, "specs", "_schema"), { recursive: true, force: true });
+  rmSync(join(root, "specs", "_guidelines", "spec.json"), { force: true });
+  git(root, "add", "-A");
+  const setUp = commit(root, "Set up, with no copy of the guidelines");
+  assert.equal(setUp.status, 0, setUp.stdout + setUp.stderr);
+  /** Adds to the project a node that cites the node `cited`, and stages the change. */
+  const citing = (cited: string) => {
+    const path = join(root, "specs", "contracts", "c.json");
+    const data = JSON.parse(readFileSync(path, "utf8"));
+    data.nodes[0].children = data.nodes[0].children.filter((n: { sid: string }) => n.sid !== sid("cites the guidelines"));
+    data.nodes[0].children.push(node("cites the guidelines", { text: `See §${cited}.`, refs: [{ type: "cites", to: cited }] }));
+    writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+    sheriff(root, "reindex");
+    git(root, "add", "-A");
+  };
+  // A node that neither the project nor the guidelines hold.
+  citing(sid("held nowhere"));
+  const refused = commit(root, "Contracts: a node cites a node that does not exist");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stdout + refused.stderr, new RegExp(sid("held nowhere")));
+  // The appendix of the tools, which the project does not hold, is delivered with the SpecSheriff tools.
+  citing("s-477gtdrkw34dzxw");
+  const passed = commit(root, "Contracts: a node cites the appendix of the tools");
+  assert.equal(passed.status, 0, passed.stdout + passed.stderr);
+});
+
+test("@spec s-477gtdrkw34dzxw the review that the commit-msg hook runs reads the runner's settings from the committing user's git configuration", () => {
+  const root = hooked();
+  assert.equal(commit(root, "Set up").status, 0);
+  const reviewer = fakeReviewer();
+  // A global git configuration of the user who commits, separate from the one that the other tests share.
+  const global = slashed(join(mkdtempSync(join(tmpdir(), "sheriff-committer-")), "gitconfig"));
+  writeFileSync(global, readFileSync(machine.env.GIT_CONFIG_GLOBAL!, "utf8"));
+  const env = { ...reviewer.env, GIT_CONFIG_GLOBAL: global };
+  for (const [key, value] of [["claudeModel", "the-committer-s-model"], ["claudeFallbackModel", "the-committer-s-fallback"], ["claudeEffort", "low"]]) {
+    spawnSync("git", ["config", "--global", `specsheriff.review.${key}`, value!], { cwd: root, encoding: "utf8", env });
+  }
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 2;"));
+  git(root, "add", "-A");
+  const run = spawnSync("git", ["commit", "-qm", `Accounts: opening doubles the amount (${sid("open")})`], { cwd: root, encoding: "utf8", env });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const args = linesOf(reviewer.args).join("\n");
+  assert.match(args, /--model the-committer-s-model/);
+  assert.match(args, /--fallback-model the-committer-s-fallback/);
+  assert.match(args, /--effort low/);
+});
 
 test("@spec s-477gtdrkw34dzxw where the SpecSheriff tools can run, each of the pre-commit, commit-msg and pre-push hooks runs the project's own tools for that hook", () => {
   const root = hooked();

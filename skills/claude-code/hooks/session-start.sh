@@ -5,7 +5,7 @@
 # where the git hooks read them, recording that the user has been asked about them where the user gave every
 # one of them; the plugin for Codex CLI keeps no copy, its tools standing in Codex's
 # cache. A repository taking the method has its git hooks turned on, a Node.js that is missing or older than
-# the version that the SpecSheriff tools need named, with an offer to install Node.js where it is missing, the checks
+# the version that the SpecSheriff tools need named, with the command that installs Node.js where it is missing, the checks
 # of the repository's setup made and each fault they find named, the reviewer's settings the user has not confirmed asked for
 # once on each machine, and those that differ from their defaults named once on each machine. The plugin is
 # the directory Claude Code names, or for Codex the one above this script. With --plugin-only, as the skill
@@ -79,9 +79,9 @@ root=$(git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --show-toplevel 2>/dev/null) 
 if [ -z "$(git -C "$root" config core.hooksPath)" ]; then
   git -C "$root" config core.hooksPath .githooks && echo "SpecSheriff: the git hooks are turned on: core.hooksPath is .githooks"
 fi
-# A Node.js that is missing or older than the version that the SpecSheriff tools need, named for the user, with an offer
-# to install Node.js where it is missing (s-3pn9jcjwsuhs649).
-notice=$(sh "$tools/install-node.sh" --check)
+# A Node.js that is missing or older than the version that the SpecSheriff tools need, named for the user, with the command
+# that installs Node.js where it is missing (s-3pn9jcjwsuhs649).
+notice=$(sh "$tools/check-node.sh")
 [ -n "$notice" ] && printf '%s\n' "$notice"
 # The checks of the repository's setup, made only where Node.js meets that version, for the agent that the file agent of the
 # plugin's SpecSheriff tools names, each fault named for the user (s-y8rg2exffxayph4).

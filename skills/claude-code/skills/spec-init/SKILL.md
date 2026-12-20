@@ -13,7 +13,7 @@ the version of Node.js on the `PATH` with the version that the SpecSheriff tools
 makes the same comparison when a session starts.
 
 ```sh
-sh "${CLAUDE_PLUGIN_ROOT}/tools/install-node.sh" --check
+sh "${CLAUDE_PLUGIN_ROOT}/tools/check-node.sh"
 ```
 
 If the command prints nothing, continue with this skill. If it prints anything, do what its output says.

@@ -13,8 +13,9 @@ up and built with SpecSheriff from the start.
 - git, with your email in `git config user.email`: the tools identify the specification's owner by it.
 - Node.js 18.19 or later on the `PATH`. When a session starts in a repository set up with `spec-init`, and
   when `spec-init` runs, the agent tells you if Node.js is missing or older than 18.19. If it is missing, the
-  agent offers to install the latest LTS release of Node.js, as [What it fetches](#what-it-fetches) says. On
-  an older version of Node.js, the git hooks run none of SpecSheriff's checks, and say so when you commit and
+  agent gives you a command that installs the latest LTS release of Node.js. You run that command in your own
+  terminal, and [What it fetches](#what-it-fetches) says what it downloads. With
+  a version of Node.js older than 18.19, the git hooks run none of SpecSheriff's checks and say so when you commit and
   when you push. In a repository set up with `spec-init`, if Node.js cannot run `sheriff guard` at all, every
   edit that the agent makes with `Edit`, `MultiEdit` or `Write` is refused.
 
@@ -503,10 +504,10 @@ from `sheriff json` must from then on read `owners`, a list.
 
 ## What the plugin runs, sends and fetches
 
-Everything the plugin does happens on your machine, with two exceptions. The independent reviewer sends Claude
+Everything the plugin does happens on your machine, with one exception. The independent reviewer sends Claude
 the changes that a commit makes, and what Claude needs to judge the agent's request for approval on your behalf.
-It sends them through Claude Code and under your account. The Node.js installer, which the agent runs only after you
-have agreed, downloads Node.js, as [What it fetches](#what-it-fetches) says.
+It sends them through Claude Code and under your account. If Node.js is missing, the agent gives you a command that
+installs it. That command downloads Node.js when you run it, as [What it fetches](#what-it-fetches) says.
 
 ### What it runs
 
@@ -534,11 +535,11 @@ have agreed, downloads Node.js, as [What it fetches](#what-it-fetches) says.
   machine can reach it. It runs only when you or the agent start it, or in every session where
   `sheriff.config.json` sets `"viewerAutostart": true`.
 - **The skills.** They have the agent run `sheriff` and `git` in your session. `spec-init` also tells the agent to run
-  `sh install-node.sh --check`, which compares the version of Node.js on the `PATH` with the version that the
+  `sh check-node.sh`, which compares the version of Node.js on the `PATH` with the version that the
   SpecSheriff tools need. Claude Code asks your permission for each such command unless your settings allow it.
-- **The Node.js installer.** Where Node.js is missing, the agent offers to run the plugin's `tools/install-node.sh`,
-  and runs it only after you have agreed. The section [What it fetches](#what-it-fetches) says what the installer
-  downloads.
+- **Node.js.** If Node.js is missing, the agent gives you a command that installs it. You run that command in your
+  own terminal, and the plugin installs nothing itself. The section [What it fetches](#what-it-fetches) says what that
+  command downloads.
 
 Besides what `spec-init` writes into the repository, the plugin writes the following:
 - the files of the specification, the files generated from it and some test files. After an edit or a shell command
@@ -570,11 +571,7 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
   - the reviewer's settings, once you have set them;
   - a record of the fact that you have been asked about the reviewer's settings and told which of them differ from
     their defaults;
-- `core.hooksPath` in the repository's own git configuration, set to `.githooks` to turn the git hooks on;
-- Node.js, if you have agreed to install it. On Windows, winget installs Node.js into the Program Files folder for
-  every user of the machine. On macOS and Linux, nvm is installed into `~/.nvm`, with Node.js under it, and nvm's
-  install script adds the lines that load nvm to your shell's startup file. The installer creates that file first if
-  it is missing.
+- `core.hooksPath` in the repository's own git configuration, set to `.githooks` to turn the git hooks on.
 
 ### What it sends
 
@@ -631,12 +628,12 @@ nothing else, and it has no server of its own.
 
 ### What it fetches
 
-Apart from the Node.js installer, the SpecSheriff tools fetch nothing from the network. The installer,
-`tools/install-node.sh`, runs only after you have agreed to install Node.js. On Windows, it uses winget to install the package `OpenJS.NodeJS.LTS`, which
-winget downloads. On macOS and Linux, it downloads, from `raw.githubusercontent.com`, the install script of the nvm release that is
-named in the installer. It runs that script only if the script's SHA-256 checksum matches the checksum stored
-in the installer. That script then downloads nvm from GitHub, and nvm downloads the latest LTS release of Node.js
-from nodejs.org. Claude Code fetches the plugin from the `release`
+The SpecSheriff tools fetch nothing from the network. If Node.js is missing, the agent gives you a command that
+installs it. That command fetches the following, and only when you run it. On Windows, it uses winget to install the
+package `OpenJS.NodeJS.LTS`, which winget downloads. On macOS and Linux, it downloads, from `raw.githubusercontent.com`,
+the install script of the nvm release that is named in the plugin's `tools/check-node.sh`. It runs that script only if
+the script's SHA-256 checksum matches the checksum stored in `check-node.sh`. That script then downloads nvm from
+GitHub, and nvm downloads the latest LTS release of Node.js from nodejs.org. Claude Code fetches the plugin from the `release`
 branch of `non4me/SpecSheriff` on GitHub. It also fetches each update from there automatically, because the
 project's settings declare the marketplace `specsheriff-marketplace` with automatic updates on, as
 [Updates](#updates) says.
