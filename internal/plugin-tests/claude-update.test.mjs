@@ -1,6 +1,7 @@
 // Updating the plugin for Claude Code from the previous release to the release under test, as the plugin's guide says.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { keepRealConfig } from "./harness/profile.mjs";
@@ -24,19 +25,39 @@ function updateCommands() {
 /** A version's numbers. */
 const numbers = (version) => version.split(/[.+-]/).slice(0, 3).map(Number);
 
+/** Whether version `a` is higher than version `b`, comparing their major, minor and patch numbers in that order. */
+function higher(a, b) {
+  const [x, y] = [numbers(a), numbers(b)];
+  const at = x.findIndex((value, i) => value !== y[i]);
+  return at >= 0 && x[at] > y[at];
+}
+
+/** The version produced by incrementing the patch number of `version`. */
+const nextPatch = (version) => {
+  const [major, minor, patch] = numbers(version);
+  return `${major}.${minor}.${patch + 1}`;
+};
+
 /**
- * Changes the release in `dir` so that it looks like a release that follows the release whose tag is `previous`:
- * - its plugin for Claude Code declares a version higher than that of `previous`, since Claude Code installs a release only if
- *   its version is higher than that of the installed release;
+ * Changes the release in `dir` so that it looks like a release made after the release tagged `previous`:
+ * - its plugin for Claude Code declares a version higher than that of `previous`. Claude Code installs a release only if the
+ *   release's version is higher than that of the installed release.
+ * - its SpecSheriff tools have a version higher than that of the tools of `previous`. At each session start, the plugin copies
+ *   its tools into its data directory only if the copy already there has a lower version. A release that changes
+ *   only the plugins keeps the version of the tools.
  * - its pre-commit hook prints `MARKER`.
  */
 function followPrevious(dir, previous) {
   const file = join(dir, "skills", "claude-code", ".claude-plugin", "plugin.json");
   const plugin = JSON.parse(readFileSync(file, "utf8"));
-  const [major, minor, patch] = numbers(previous.replace(/^v/, ""));
-  const [m, n, p] = numbers(plugin.version);
-  if (m < major || (m === major && (n < minor || (n === minor && p <= patch)))) plugin.version = `${major}.${minor}.${patch + 1}`;
+  const before = previous.replace(/^v/, "");
+  if (!higher(plugin.version, before)) plugin.version = nextPatch(before);
   writeFileSync(file, JSON.stringify(plugin, null, 2) + "\n");
+  const release = join(dir, "skills", "claude-code", "tools", "release");
+  const [first, ...rest] = readFileSync(release, "utf8").split("\n");
+  const tools = first.split(" ")[0];
+  const kept = execFileSync("git", ["show", `${previous}:skills/claude-code/tools/release`], { cwd: ROOT, encoding: "utf8", windowsHide: true }).split(" ")[0];
+  if (!higher(tools, kept)) writeFileSync(release, [first.replace(tools, nextPatch(kept)), ...rest].join("\n"));
   const hook = join(dir, "skills", "claude-code", "tools", "hooks", "pre-commit");
   writeFileSync(hook, readFileSync(hook, "utf8").replace("#!/bin/sh\n", `#!/bin/sh\necho "${MARKER}" >&2\n`));
 }
