@@ -66,9 +66,10 @@ case $system in
       changes="the nvm in $nvm_dir installs the latest LTS release of Node.js into $nvm_dir/versions/node, for this user only."
     else
       if [ "$system" = macOS ]; then sum="shasum -a 256 -c"; else sum="sha256sum -c"; fi
-      # Left for the user's own shell to expand, since the agent's temporary directory may not exist in the user's terminal.
-      script="\${TMPDIR:-/tmp}/nvm-install-$nvm_release.sh"
-      command="mkdir -p \"$nvm_dir\" && curl -fsSL -o \"$script\" $nvm_url && echo \"$nvm_sha256  $script\" | $sum && touch \"$profile\" && PROFILE=\"$profile\" NVM_DIR=\"$nvm_dir\" bash \"$script\" && . \"$nvm_dir/nvm.sh\" && nvm install --lts"
+      # A directory that mktemp creates in the user's own terminal, which only the user can write to. In a shared temporary
+      # directory, another user could replace the install script after its checksum is verified and before it runs.
+      script="\$nvm_tmp/nvm-install-$nvm_release.sh"
+      command="mkdir -p \"$nvm_dir\" && nvm_tmp=\$(mktemp -d) && curl -fsSL -o \"$script\" $nvm_url && echo \"$nvm_sha256  $script\" | $sum && touch \"$profile\" && PROFILE=\"$profile\" NVM_DIR=\"$nvm_dir\" bash \"$script\" && . \"$nvm_dir/nvm.sh\" && nvm install --lts"
       changes="nvm $nvm_release is installed into $nvm_dir, once the SHA-256 checksum of its install script has been verified. nvm's install script adds the lines that load nvm to $profile, which the command creates where it is missing. nvm then installs the latest LTS release of Node.js into $nvm_dir/versions/node, for this user only."
     fi ;;
   *) why="such a command is given only for Windows, macOS and Linux, and this machine runs $system." ;;

@@ -147,10 +147,12 @@ test("@spec s-stpqhcxcs6svsvk on Linux without nvm, the command that the script 
   assert.equal(m.log(), "", "the script downloads and installs nothing");
   assert.ok(!existsSync(`${m.home}/.bashrc`), "the script creates no startup file");
   assert.ok(check.stdout.includes(`What the command changes on this machine: nvm v0.42.0 is installed into ${m.shellHome}/.nvm,`), check.stdout);
-  // The user runs the command in their own terminal, whose shell expands the path to the temporary directory.
-  assert.ok(m.command(check.stdout).includes('curl -fsSL -o "${TMPDIR:-/tmp}/nvm-install-v0.42.0.sh"'), m.command(check.stdout));
+  // The command downloads nvm's install script into a directory that it creates with mktemp, which only the user can write to.
+  // In a shared temporary directory, another user could replace the script after its checksum is verified and before it runs.
+  assert.ok(m.command(check.stdout).includes('nvm_tmp=$(mktemp -d) && curl -fsSL -o "$nvm_tmp/nvm-install-v0.42.0.sh"'), m.command(check.stdout));
   const run = m.run(check.stdout);
   assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.ok(!existsSync(`${m.dir}/tmp/nvm-install-v0.42.0.sh`), "the command downloads nothing straight into the temporary directory");
   const log = m.log();
   assert.match(log, new RegExp(`^curl ${NVM_URL.replaceAll(".", "\\.")}$`, "m"));
   assert.match(log, new RegExp(`^installer ${NVM_SHA256} PROFILE=${m.shellHome}/\\.bashrc existed=yes$`, "m"));
@@ -173,7 +175,9 @@ test("@spec s-stpqhcxcs6svsvk where nvm is already installed, the command that t
   const m = machine("Linux", "/bin/bash", { curl: NVM_INSTALL });
   mkdirSync(`${m.home}/.nvm`);
   writeFileSync(`${m.home}/.nvm/nvm.sh`, 'nvm() { echo "nvm $*" >> "$LOG"; }\n');
-  const run = m.run(m.check().stdout);
+  const check = m.check();
+  assert.ok(check.stdout.includes(`What the command changes on this machine: the nvm in ${m.shellHome}/.nvm installs the latest LTS release of Node.js into ${m.shellHome}/.nvm/versions/node, for this user only.`), check.stdout);
+  const run = m.run(check.stdout);
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.doesNotMatch(m.log(), /^(curl|installer) /m);
   assert.match(m.log(), /^nvm install --lts$/m);
