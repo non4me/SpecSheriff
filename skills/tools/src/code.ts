@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { extname } from "node:path";
-import { brotliDecompressSync } from "node:zlib";
+import { extname, join } from "node:path";
 import { Language, Parser, type Node } from "web-tree-sitter";
+import { installedPackage } from "./packages.ts";
 
 /** A description of a language: what counts as a symbol, an import and a test in it. */
 interface Description {
@@ -124,13 +124,27 @@ const descriptions: Description[] = readdirSync(new URL("../languages/", import.
 let ready: Promise<void> | null = null;
 const languages = new Map<string, Promise<Language>>();
 
+/** For each grammar, the npm package that contains it, keyed by the name of the grammar's file (s-9acdarufnkp3wkk). */
+const GRAMMAR_PACKAGES: Record<string, string> = {
+  "tree-sitter-typescript.wasm": "tree-sitter-typescript",
+  "tree-sitter-tsx.wasm": "tree-sitter-typescript",
+  "tree-sitter-javascript.wasm": "tree-sitter-javascript",
+  "tree-sitter-python.wasm": "tree-sitter-python",
+  "tree-sitter-json.wasm": "tree-sitter-json",
+  "tree-sitter-yaml.wasm": "@tree-sitter-grammars/tree-sitter-yaml",
+  "tree-sitter-css.wasm": "tree-sitter-css",
+  "tree-sitter-bash.wasm": "tree-sitter-bash",
+  "tree-sitter-powershell.wasm": "tree-sitter-powershell",
+};
+
 function language(grammar: string): Promise<Language> {
-  // The build stores each grammar compressed with Brotli (scripts/copy-assets.mjs).
-  if (!languages.has(grammar)) languages.set(grammar, Language.load(brotliDecompressSync(readFileSync(new URL(`../grammars/${grammar}.br`, import.meta.url)))));
+  const pkg = GRAMMAR_PACKAGES[grammar];
+  if (!pkg) throw new Error(`no package that the SpecSheriff tools need contains the grammar ${grammar}`);
+  if (!languages.has(grammar)) languages.set(grammar, Language.load(readFileSync(join(installedPackage(pkg), grammar))));
   return languages.get(grammar)!;
 }
 
-/** The syntax tree that the grammar `grammar`, one of the files in the package's `grammars/`, builds from `text`. */
+/** The syntax tree that a grammar builds from `text`. `grammar` is the name of the grammar's file in its npm package. */
 export async function parse(grammar: string, text: string) {
   ready ??= Parser.init();
   await ready;

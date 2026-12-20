@@ -5,8 +5,11 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-/** The folders that the build writes into the two plugins, which git ignores on main. */
-const BUILT = ["skills/claude-code/tools", "skills/codex/skills", "skills/codex/hooks", "skills/codex/tools", "skills/codex/assets"];
+/** The folders and files that the build writes into the two plugins, which git ignores on main. */
+const BUILT = [
+  "skills/claude-code/tools", "skills/claude-code/package.json", "skills/claude-code/package-lock.json",
+  "skills/codex/skills", "skills/codex/hooks", "skills/codex/tools", "skills/codex/assets", "skills/codex/package.json", "skills/codex/package-lock.json",
+];
 
 /**
  * Publishes the release of version `version` from the repository at `root`. The last commit on the branch `main` of

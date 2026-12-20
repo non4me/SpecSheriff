@@ -1,15 +1,17 @@
 #!/bin/sh
-# When a session starts: the plugin for Claude Code copies the SpecSheriff tools it carries into its data
-# directory, where the git hooks find them, unless the copy there is of the same or a higher release, and writes
-# the reviewer's settings the user gave as its options
+# When a session starts: where Node.js meets the version that the SpecSheriff tools need, the packages that they need
+# are installed at the plugin's root wherever it lacks any of them. Once they are installed, the plugin for Claude Code
+# copies the SpecSheriff tools it carries into its data directory, with those packages, where the git hooks find them,
+# unless the copy there is of the same or a higher release. It writes the reviewer's settings the user gave as its options
 # where the git hooks read them, recording that the user has been asked about them where the user gave every
 # one of them; the plugin for Codex CLI keeps no copy, its tools standing in Codex's
 # cache. A repository taking the method has its git hooks turned on, a Node.js that is missing or older than
-# the version that the SpecSheriff tools need named, with the command that installs Node.js where it is missing, the checks
+# the version that the SpecSheriff tools need named, with the command that installs Node.js where it is missing, a failed
+# installation of the packages explained, the checks
 # of the repository's setup made and each fault they find named, the reviewer's settings the user has not confirmed asked for
 # once on each machine, and those that differ from their defaults named once on each machine. The plugin is
 # the directory Claude Code names, or for Codex the one above this script. With --plugin-only, as the skill
-# spec-init runs it, only the plugin's own work is done: the copy of the tools and the options. A path to the data
+# spec-init runs it, only the plugin's own work is done: the packages, the copy of the tools and the options. A path to the data
 # directory that begins with ${ is one Claude Code left unfilled in the skill's text, and counts as not given.
 # Each command stands on its own line, and the output of a command is assigned to a variable before it is used, so
 # that the Claude plugin directory can read every command that the script runs.
@@ -34,21 +36,34 @@ newer() {
   done
   return 1
 }
-# The copy is made only where the data directory holds none or holds one of an earlier release. A session of an
+# Whether Node.js is missing or older than the version that the SpecSheriff tools need (s-3pn9jcjwsuhs649). The user is told
+# only in a repository that uses the method, below.
+notice=$(sh "$tools/check-node.sh")
+# The packages that the SpecSheriff tools need, installed into node_modules/ at the plugin's root wherever that root lacks any
+# of them at the version that its package-lock.json names, only where Node.js meets that version (s-9acdarufnkp3wkk). The
+# reason why they could not be installed is kept for the agent, which is told it only in a repository that uses the method.
+installed=no
+failure=
+if [ -z "$notice" ]; then
+  failure=$(node "$plugin/hooks/packages.mjs" "$plugin")
+  [ $? -eq 0 ] && installed=yes
+fi
+# The copy is made only once the packages are installed, with the packages in node_modules/ beside the copy's dist/, and
+# only where the data directory holds no copy or one of an earlier release (s-4mej6ccn7xu3d3p). A session of an
 # earlier release, such as one in a Claude Code process started before the plugin was updated, then never takes the
 # git hooks of every project back to that release.
 # The path of the data directory is then recorded in the user's git configuration, where the git hooks find it whatever
 # their environment.
 if [ -n "$data" ]; then
-  copy=yes
-  if [ -f "$data/release" ]; then
+  copy=$installed
+  if [ "$copy" = yes ] && [ -f "$data/release" ]; then
     carried=$(sed -n '1s/ .*//p' "$tools/release")
     kept=$(sed -n '1s/ .*//p' "$data/release")
     newer "$carried" "$kept" || copy=no
   fi
   if [ "$copy" = yes ]; then
     parent=$(dirname "$data")
-    mkdir -p "$parent" && rm -rf "$data.new.$$" && cp -R "$tools" "$data.new.$$" && rm -rf "$data" && mv "$data.new.$$" "$data" || exit 1
+    mkdir -p "$parent" && rm -rf "$data.new.$$" && cp -R "$tools" "$data.new.$$" && cp -R "$plugin/node_modules" "$data.new.$$/node_modules" && rm -rf "$data" && mv "$data.new.$$" "$data" || exit 1
   fi
   known=$(git config --global --get specsheriff.claudePluginData)
   [ "$known" = "$data" ] || git config --global specsheriff.claudePluginData "$data"
@@ -95,12 +110,17 @@ if [ -z "$hooks" ]; then
 fi
 # A Node.js that is missing or older than the version that the SpecSheriff tools need, named for the user, with the command
 # that installs Node.js where it is missing (s-3pn9jcjwsuhs649).
-notice=$(sh "$tools/check-node.sh")
 [ -n "$notice" ] && printf '%s\n' "$notice"
-# The checks of the repository's setup, made only where Node.js meets that version, for the agent that the file agent of the
-# plugin's SpecSheriff tools names, each fault named for the user (s-y8rg2exffxayph4).
+# Where Node.js meets that version but the packages could not be installed, the agent tells the user what that means and
+# why (s-9acdarufnkp3wkk).
+if [ -z "$notice" ] && [ "$installed" != yes ]; then
+  echo "SpecSheriff: the agent's hooks and skills cannot run the SpecSheriff tools of this release, because the packages that the SpecSheriff tools need could not be installed into $plugin. So the hook that runs before an edit refuses every edit. Why: $failure"
+  echo "Tell the user all of this, quoting why, and tell the user that this hook tries the installation again when each new session starts."
+fi
+# The checks of the repository's setup, made only where the packages are installed, which needs Node.js of that version, for
+# the agent that the file agent of the plugin's SpecSheriff tools names, each fault named for the user (s-y8rg2exffxayph4).
 agent=$(cat "$tools/agent" 2>/dev/null)
-[ -z "$notice" ] && node "$tools/dist/session-checks.js" "$root" "$agent" 2>/dev/null
+[ "$installed" = yes ] && node "$tools/dist/session-checks.js" "$root" "$agent" 2>/dev/null
 # The runner sheriff review would take at a commit here: the project's review.runner, or the agent of the
 # tools the git hooks take, those of the higher release where both plugins keep theirs, as the git hooks
 # sheriff init writes find them.
@@ -112,11 +132,23 @@ if [ -z "$runner" ]; then
   recorded=$(printf '%s' "$recorded" | tr '\\' /)
   cache=${CLAUDE_CODE_PLUGIN_CACHE_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins}
   found= version=
-  for dir in "$recorded" "$cache/data/specsheriff-specsheriff-marketplace" "$codex"/plugins/cache/*/specsheriff/*/tools; do
-    [ -n "$dir" ] || continue
-    [ -f "$dir/release" ] || continue
-    release=$(sed -n '1s/ .*//p' "$dir/release")
-    if [ -z "$found" ] || newer "$release" "$version"; then found=$dir version=$release; fi
+  have=$(node -p process.versions.node 2>/dev/null)
+  # Takes the set of SpecSheriff tools in $1, whose packages are installed in $2, where it can run as the git hooks judge it
+  # and its release is the highest so far. A release earlier than 1.11.0 carries its packages in its own code.
+  consider() {
+    [ -f "$1/release" ] || return 0
+    release=$(sed -n '1s/ .*//p' "$1/release")
+    need=$(sed -n 's/.*"node": *">=\([0-9][0-9.]*\).*/\1/p' "$1/package.json" 2>/dev/null)
+    [ -n "$have" ] || return 0
+    newer "$need" "$have" && return 0
+    newer 1.11.0 "$release" || [ -d "$2" ] || return 0
+    if [ -z "$found" ] || newer "$release" "$version"; then found=$1 version=$release; fi
+  }
+  for dir in "$recorded" "$cache/data/specsheriff-specsheriff-marketplace"; do
+    [ -n "$dir" ] && consider "$dir" "$dir/node_modules"
+  done
+  for dir in "$codex"/plugins/cache/*/specsheriff/*; do
+    consider "$dir/tools" "$dir/node_modules"
   done
   runner=$(cat "${found:-$tools}/agent" 2>/dev/null)
 fi
@@ -179,6 +211,8 @@ if [ "$compared" != true ]; then
   fi
   git config --global "specsheriff.review.${runner}ComparedWithDefaults" true
 fi
+# The rest runs the SpecSheriff tools, which need their packages.
+[ "$installed" = yes ] || exit 0
 # Each chosen extension of the guidelines that the installed SpecSheriff plugin does not deliver, with what can be done about it (s-eajb9dhnynmz77u).
 node "$tools/dist/missing-extensions.js" "$root" 2>/dev/null
 # The viewer of the specification: started where the settings turn that on, and told about this session (s-8hp4kz9xthqc6u8).

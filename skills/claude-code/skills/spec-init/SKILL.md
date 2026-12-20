@@ -21,6 +21,18 @@ Then tell the user to run `spec-init` again from a new terminal once the version
 SpecSheriff tools need, or a later version, is installed. Stop there, without carrying out the other
 steps of this skill.
 
+Then run the following command with the Bash tool, exactly as it is written here. The command installs
+the packages that the SpecSheriff tools need into the plugin's root, if the root lacks any of them.
+The plugin's hook does the same when a session starts. The command prints nothing once the packages are installed.
+
+```sh
+node "${CLAUDE_PLUGIN_ROOT}/hooks/packages.mjs" "${CLAUDE_PLUGIN_ROOT}"
+```
+
+If the command prints anything, tell the user what it printed: that npm is missing, or the error that
+npm reported. Then tell the user to run `spec-init` again once the problem is fixed. Stop there, without
+carrying out the other steps of this skill.
+
 Before step 1, run the following command with the Bash tool, exactly as it is written here. The command
 does the work that the plugin's hook does in every repository when a session starts. If the plugin was
 installed during this session, that hook has not run in this session. The command brings the plugin's

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { gitConfig, REPO } from "./repo.ts";
@@ -52,12 +52,57 @@ export function current(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return repo ? { ...rest, SPECSHERIFF_GUIDELINES_REPO: repo } : rest;
 }
 
-/** Runs one of the plugin's hooks as Claude Code does, in the project at `cwd`. */
-export function pluginHook(name: string, p: ReturnType<typeof plugins>, cwd: string, input = "") {
-  return spawnSync("sh", [`${PLUGIN}/hooks/${name}`], {
+/** Runs one of the hooks of the plugin for Claude Code at `plugin` as Claude Code does, in the project at `cwd`. */
+export function pluginHook(name: string, p: ReturnType<typeof plugins>, cwd: string, input = "", plugin = PLUGIN) {
+  return spawnSync("sh", [`${plugin}/hooks/${name}`], {
     cwd, input, encoding: "utf8",
-    env: { ...current(p.env), CLAUDE_PLUGIN_ROOT: PLUGIN, CLAUDE_PLUGIN_DATA: p.data, CLAUDE_PROJECT_DIR: slashed(cwd) },
+    env: { ...current(p.env), CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_PLUGIN_DATA: p.data, CLAUDE_PROJECT_DIR: slashed(cwd) },
   });
+}
+
+/**
+ * A copy of the plugin `from`, as this repository builds it, in a separate directory. The copy lacks the packages that the
+ * SpecSheriff tools need: its root has no node_modules/.
+ */
+export function pluginCopy(from = PLUGIN): string {
+  const dir = slashed(join(mkdtempSync(join(tmpdir(), "sheriff-plugin-")), "plugin"));
+  cpSync(from, dir, { recursive: true, filter: (path) => slashed(path) !== `${from}/node_modules` });
+  return dir;
+}
+
+/**
+ * A directory that contains a fake npm, to be put first on a test's PATH. `npm --version` prints a version. `npm ci` copies
+ * node_modules/ from the plugin for Claude Code, as this repository builds it, into its working directory. Where `fails` is
+ * given, `npm ci` instead writes part of node_modules/, prints `fails` and exits with 1. `calls` lists each call with its
+ * arguments and its working directory.
+ */
+export function fakeNpm(fails?: string): { dir: string; calls: () => Array<{ args: string; cwd: string }> } {
+  const dir = slashed(mkdtempSync(join(tmpdir(), "sheriff-npm-")));
+  const log = `${dir}/calls.jsonl`;
+  writeFileSync(`${dir}/npm.mjs`, [
+    'import { appendFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";',
+    `appendFileSync(${JSON.stringify(log)}, JSON.stringify({ args: process.argv.slice(2).join(" "), cwd: process.cwd().replaceAll("\\\\", "/") }) + "\\n");`,
+    'if (process.argv[2] === "--version") { console.log("10.9.0"); process.exit(0); }',
+    fails === undefined
+      ? `cpSync(${JSON.stringify(`${PLUGIN}/node_modules`)}, "node_modules", { recursive: true });`
+      : `mkdirSync("node_modules/ajv", { recursive: true }); writeFileSync("node_modules/ajv/package.json", "{}"); console.error(${JSON.stringify(fails)}); process.exit(1);`,
+    "",
+  ].join("\n"));
+  writeFileSync(`${dir}/npm`, `#!/bin/sh\nexec "${slashed(process.execPath)}" "${dir}/npm.mjs" "$@"\n`, { mode: 0o755 });
+  writeFileSync(`${dir}/npm.cmd`, `@"${process.execPath}" "${dir}/npm.mjs" %*\r\n`);
+  const calls = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : []);
+  return { dir, calls };
+}
+
+/**
+ * A PATH on which npm is missing and Node.js can be found: the test's PATH without each directory that contains npm, after a
+ * directory whose `node` runs this test's Node.js.
+ */
+export function pathWithoutNpm(): string {
+  const dir = slashed(mkdtempSync(join(tmpdir(), "sheriff-no-npm-")));
+  writeFileSync(`${dir}/node`, `#!/bin/sh\nexec "${slashed(process.execPath)}" "$@"\n`, { mode: 0o755 });
+  const rest = (process.env.PATH ?? "").split(delimiter).filter((d) => !["npm", "npm.cmd"].some((name) => existsSync(join(d, name))));
+  return [dir, ...rest].join(delimiter);
 }
 
 /** Where Codex keeps the installed version of the plugin for Codex CLI, in the Codex home `home`. */

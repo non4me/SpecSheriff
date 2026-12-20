@@ -21,6 +21,12 @@ this guide says what differs for Codex.
   the git hooks run none of SpecSheriff's checks and say so when you commit and when you push. In a
   repository set up with `spec-init`, if Node.js cannot run `sheriff guard` at all, every edit that the
   agent makes with `apply_patch` is refused.
+- npm, which comes with Node.js, and access to the npm registry. The SpecSheriff tools need packages from the npm
+  registry, which the guide to the plugin for Claude Code lists under
+  [What it fetches](../claude-code/README.md#what-it-fetches). They are installed once per release of the plugin,
+  into the directory of that release in Codex's cache. `spec-init` installs them, and so does the start of a session in
+  a repository set up with `spec-init`. If the packages cannot be installed, the agent tells you why. Until they are
+  installed, every edit that the agent makes with `apply_patch` in such a repository is refused.
 
 ## Installing it
 

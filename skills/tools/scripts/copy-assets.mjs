@@ -1,16 +1,12 @@
 // Copies into the package what it carries beside its code — the SpecSheriff guidelines and their
-// schema, and the grammars it reads code with — and then lays the built tools out in the two plugins,
-// with the packages they need at runtime, so that installing a plugin builds nothing. The plugin for
+// schema — and then lays the built tools out in the two plugins, with a package.json and a
+// package-lock.json at each plugin's root that name the packages the tools need at runtime. The plugin for
 // Claude Code is the source of the skills and the agent hooks' scripts; the plugin for Codex CLI takes
 // them from it, each skill with what Codex needs of its own.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { brotliCompressSync, constants } from "node:zlib";
-import { buildSync } from "esbuild";
 
-const require = createRequire(import.meta.url);
 const guidelines = new URL("../guidelines/", import.meta.url);
 mkdirSync(guidelines, { recursive: true });
 // Each node of these files of the specification, including a node in a cell of a TableRule, is copied without its `meta` (s-ja2ktbsdvk7svbx).
@@ -39,25 +35,6 @@ for (const name of ["node.schema.json", "section-file.schema.json", "archive-fil
 rmSync(new URL("_schema/extensions/", guidelines), { recursive: true, force: true });
 cpSync(new URL("../../../specs/_schema/extensions/", import.meta.url), new URL("_schema/extensions/", guidelines), { recursive: true });
 
-// Each grammar is stored compressed with Brotli, because the official plugin directory run by Anthropic rejects a plugin that holds a file of 5 MiB or more.
-const grammars = new URL("../grammars/", import.meta.url);
-rmSync(grammars, { recursive: true, force: true });
-mkdirSync(grammars, { recursive: true });
-const compress = (from, name) =>
-  writeFileSync(new URL(`${name}.br`, grammars), brotliCompressSync(readFileSync(from), { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }));
-for (const wasm of [
-  "tree-sitter-typescript/tree-sitter-typescript.wasm",
-  "tree-sitter-typescript/tree-sitter-tsx.wasm",
-  "tree-sitter-javascript/tree-sitter-javascript.wasm",
-  "tree-sitter-python/tree-sitter-python.wasm",
-  "tree-sitter-json/tree-sitter-json.wasm",
-]) {
-  compress(require.resolve(wasm), basename(wasm));
-}
-// The grammars whose npm packages cannot be installed alongside the others are kept in the repository (vendor/grammars/README.md).
-const vendored = new URL("../vendor/grammars/", import.meta.url);
-for (const wasm of readdirSync(vendored).filter((n) => n.endsWith(".wasm"))) compress(new URL(wasm, vendored), wasm);
-
 /** The directory a package is installed in, found as Node finds it, since a package's exports may hide its own files. */
 function installedAt(name) {
   for (let at = fileURLToPath(new URL("..", import.meta.url)); ; at = dirname(at)) {
@@ -66,9 +43,12 @@ function installedAt(name) {
   }
 }
 
-// The libraries the map's web page carries, so that it loads nothing from the network: each file starts with the
-// licence notice of every library it holds. markmap-view's file holds two libraries no package installs, whose
-// notices are kept beside this script; the build stops where the file holds another release of them.
+// The libraries that the map's web page includes, so that the page loads nothing from the network. Each library is a file of
+// an npm package that the SpecSheriff tools need, and the tools read that file from the installed package when they write the
+// page. The build writes the licence notice of every library that each file contains, and the tools put the notice before the
+// file. markmap-view's file contains two libraries that no package installs, and their notices are kept beside this script.
+// The build stops where the file contains another release of either library. A plugin installs the release of each package
+// that this repository's package-lock.json names, so the build checks the files that the plugin's tools read.
 const map = new URL("../map/", import.meta.url);
 rmSync(map, { recursive: true, force: true });
 mkdirSync(map, { recursive: true });
@@ -82,87 +62,112 @@ const notices = (libraries) =>
 const view = readFileSync(join(installedAt("markmap-view"), "dist", "browser", "index.js"), "utf8");
 if (!view.includes("@gera2ld/jsx-dom v2.2.2")) throw new Error("markmap-view holds another release of @gera2ld/jsx-dom: keep its notice in scripts/bundled-licences/");
 if (!/const version\$?\d* = "2\.1\.2";[^]{0,1000}?function flextree\(/.test(view)) throw new Error("markmap-view holds another release of d3-flextree: keep its notice in scripts/bundled-licences/");
-const carried = {
-  "d3.js": notices(["d3", "internmap", "delaunator", "robust-predicates"].map(installed)) + readFileSync(join(installedAt("d3"), "dist", "d3.min.js"), "utf8"),
-  "markmap-view.js": notices([installed("markmap-view"), kept("@gera2ld/jsx-dom", "2.2.2"), kept("d3-flextree", "2.1.2")]) + view,
-};
-for (const [name, text] of Object.entries(carried)) {
+const carried = [
+  { notice: "d3-notice.txt", text: notices(["d3", "internmap", "delaunator", "robust-predicates"].map(installed)), file: readFileSync(join(installedAt("d3"), "dist", "d3.min.js"), "utf8") },
+  { notice: "markmap-view-notice.txt", text: notices([installed("markmap-view"), kept("@gera2ld/jsx-dom", "2.2.2"), kept("d3-flextree", "2.1.2")]), file: view },
+];
+for (const { notice, text, file } of carried) {
   // A script ends at the first `</script` the page holds, whatever the script's own syntax.
-  if (/<\/script/i.test(text)) throw new Error(`${name} holds </script and cannot be carried inside the map's web page`);
-  writeFileSync(new URL(name, map), text);
+  if (/<\/script/i.test(text + file)) throw new Error(`the library whose notice is ${notice} contains </script and cannot be included in the map's web page`);
+  writeFileSync(new URL(notice, map), text);
 }
 
 const pkg = fileURLToPath(new URL("..", import.meta.url));
+const repo = join(pkg, "../..");
 const claude = fileURLToPath(new URL("../../claude-code/", import.meta.url));
 const codex = fileURLToPath(new URL("../../codex/", import.meta.url));
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
-const { version, engines } = json(join(pkg, "package.json"));
-// The bundled tools run on the lowest version of Node.js that the engines field allows, so esbuild compiles for it.
-const nodeTarget = `node${engines.node.replace(/^>=\s*/, "")}`;
-const project = json(join(pkg, "../../package.json"));
+const { version } = json(join(pkg, "package.json"));
+const project = json(join(repo, "package.json"));
 const plugin = json(join(claude, ".claude-plugin/plugin.json")).version;
 // The hooks read the tools' version from the first line of tools/release. The second line names the versions of the
 // project and of each of its parts.
 const built = `${version} built ${new Date().toISOString()}\nproject ${project.version}, guidelines ${project.guidelinesVersion}, tools ${version}, plugin ${plugin}\n`;
 
-/** The modules that a plugin's hooks and skills run: each becomes a bundle of its own in the plugin's `tools/dist/`. */
-const ENTRY_POINTS = ["cli.js", "glob.js", "viewer-session.js", "before-command.js", "own-tools.js", "push-mode.js", "place-ignored.js", "missing-extensions.js", "session-checks.js"];
-
-/** The licences of the packages that a bundle includes: each such licence requires its text to be shipped with the bundle. */
-function licences(metafile) {
-  // Each input path in esbuild's metafile is relative to the build's working directory. In the path of a file inside a
-  // package, the segment right after the last node_modules/ names the package's folder. For a scoped package, the
-  // two segments after the last node_modules/ name the folder: the scope and the name.
-  const dirs = new Set();
-  for (const input of Object.keys(metafile.inputs)) {
-    const dir = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input.replaceAll("\\", "/"))?.[1];
-    if (dir) dirs.add(resolve(dir));
-  }
-  return [...dirs]
-    .map((dir) => ({ dir, pkg: json(join(dir, "package.json")) }))
-    .sort((a, b) => a.pkg.name.localeCompare(b.pkg.name))
-    .map(({ dir, pkg }) => {
-      const file = readdirSync(dir).find((n) => /^licen[cs]e/i.test(n));
-      if (!file) throw new Error(`${pkg.name}: no licence file to ship with the bundle`);
-      return `${pkg.name} ${pkg.version}\n\n${readFileSync(join(dir, file), "utf8").trimEnd()}\n`;
-    })
-    .join("\n----------------------------------------\n\n");
-}
-
 /** Lays the built tools out in a plugin's `tools/`, naming beside the release the agent whose runner they take. */
 function layOut(plugin, agent) {
   const tools = join(plugin, "tools");
   rmSync(tools, { recursive: true, force: true });
-  for (const part of ["package.json", "check-node.sh", "grammars", "languages", "guidelines", "assets", "hooks", "map", "removed"]) if (existsSync(join(pkg, part))) cpSync(join(pkg, part), join(tools, part), { recursive: true });
-
-  // The tools are bundled together with the packages they need at runtime. Without bundling, a plugin would contain
-  // hundreds of files from those packages, and the official plugin directory run by Anthropic flags such a plugin for
-  // review. Each bundle is written to the plugin's tools/dist/, where the compiled modules used to be. So every path
-  // that the tools resolve relative to their own location is unchanged.
-  const dist = join(tools, "dist");
-  const { metafile } = buildSync({
-    entryPoints: ENTRY_POINTS.map((name) => join(pkg, "dist", name)),
-    outdir: dist,
-    bundle: true,
-    splitting: true,
-    format: "esm",
-    platform: "node",
-    target: nodeTarget,
-    metafile: true,
-    logLevel: "warning",
-    // A package written as CommonJS loads Node's built-in modules with `require`, which an ES module lacks.
-    banner: { js: 'import { createRequire as __createRequire } from "node:module"; const require = __createRequire(import.meta.url);' },
-  });
-  // web-tree-sitter loads web-tree-sitter.wasm from the directory of the script that contains its code.
-  cpSync(join(installedAt("web-tree-sitter"), "web-tree-sitter.wasm"), join(dist, "web-tree-sitter.wasm"));
-  writeFileSync(join(dist, "LICENSES.txt"), licences(metafile));
-
+  for (const part of ["package.json", "check-node.sh", "dist", "languages", "guidelines", "assets", "hooks", "map", "removed"]) if (existsSync(join(pkg, part))) cpSync(join(pkg, part), join(tools, part), { recursive: true });
   // The release the session start and the git hooks compare, and the agent whose runner the tools take.
   writeFileSync(join(tools, "release"), built);
   writeFileSync(join(tools, "agent"), `${agent}\n`);
 }
 layOut(claude, "claude");
 layOut(codex, "codex");
+
+/**
+ * The packages that the SpecSheriff tools need when they run, as this repository's package-lock.json pins them. They are the
+ * dependencies of the tools' package.json and each package that one of those needs in turn, except optional peer dependencies.
+ * The map is keyed by each package's path relative to a plugin's root, and each value is the path relative to this
+ * repository's root at which npm installed that package.
+ */
+function runtimePackages() {
+  const { packages } = json(join(repo, "package-lock.json"));
+  const workspace = "skills/tools";
+  // Node looks for a package that the code in the folder `from` imports in node_modules/ of `from` and of each folder above it.
+  const find = (from, name) => {
+    for (let at = from; ; ) {
+      const path = at ? `${at}/node_modules/${name}` : `node_modules/${name}`;
+      if (packages[path]) return path;
+      if (!at) return null;
+      at = at.replace(/(^|\/)(?:node_modules\/)?(?:@[^/]+\/)?[^/]+$/, "");
+    }
+  };
+  const found = new Map();
+  const queue = Object.keys(packages[workspace].dependencies).map((name) => [workspace, name]);
+  while (queue.length) {
+    const [from, name] = queue.shift();
+    const path = find(from, name);
+    if (!path) throw new Error(`${name}, which ${from} needs, is not in package-lock.json: run npm install`);
+    const key = path.startsWith(`${workspace}/`) ? path.slice(workspace.length + 1) : path;
+    if (found.has(key)) {
+      if (found.get(key) !== path) throw new Error(`${key} is installed both at ${found.get(key)} and at ${path}`);
+      continue;
+    }
+    found.set(key, path);
+    const entry = packages[path];
+    const optionalPeers = Object.entries(entry.peerDependenciesMeta ?? {}).filter(([, meta]) => meta.optional).map(([peer]) => peer);
+    for (const dependency of Object.keys({ ...entry.dependencies, ...entry.peerDependencies })) if (!optionalPeers.includes(dependency)) queue.push([path, dependency]);
+    for (const dependency of Object.keys(entry.optionalDependencies ?? {})) if (find(path, dependency)) queue.push([path, dependency]);
+  }
+  return { packages, found };
+}
+
+// Each plugin's package.json and package-lock.json name each package that the SpecSheriff tools need at an exact version
+// (s-9acdarufnkp3wkk). In this repository the build also installs those packages into each plugin's node_modules/, copied
+// from this repository's node_modules/, so that the tests can run the plugins' tools. The copy leaves out the native code
+// and the sources of the grammars, which the tools never load: they read each grammar's WebAssembly file.
+const { packages, found } = runtimePackages();
+const dependencies = Object.fromEntries(Object.keys(packages["skills/tools"].dependencies).sort().map((name) => [name, packages[found.get(`node_modules/${name}`)].version]));
+const manifest = { name: "specsheriff", version: plugin, private: true, license: "Apache-2.0", dependencies };
+const lock = {
+  name: manifest.name, version: plugin, lockfileVersion: 3, requires: true,
+  packages: {
+    "": { name: manifest.name, version: plugin, license: manifest.license, dependencies },
+    ...Object.fromEntries([...found.keys()].sort().map((key) => {
+      const { dev, devOptional, ...entry } = packages[found.get(key)];
+      return [key, entry];
+    })),
+  },
+};
+const UNUSED = new Set(["prebuilds", "src", "bindings", "build", "debug"]);
+for (const root of [claude, codex]) {
+  writeFileSync(join(root, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
+  writeFileSync(join(root, "package-lock.json"), JSON.stringify(lock, null, 2) + "\n");
+  rmSync(join(root, "node_modules"), { recursive: true, force: true });
+  for (const [key, path] of found) {
+    const from = join(repo, path);
+    const grammar = /^tree-sitter-|^@tree-sitter-grammars\//.test(key.replace(/^.*node_modules\//, ""));
+    cpSync(from, join(root, key), {
+      recursive: true,
+      filter: (source) => {
+        const inside = relative(from, source).split(sep);
+        return inside[0] !== "node_modules" && !(grammar && inside.some((part) => UNUSED.has(part)));
+      },
+    });
+  }
+}
 
 /**
  * What a skill of the plugin for Codex CLI holds in place of what the same skill of the plugin for Claude Code holds.
@@ -178,6 +183,7 @@ const OVERLAYS = [
   },
   { skills: ["spec-init"], from: "its git hooks, the plugin declared for every clone,", to: "its git hooks, the agent's hooks for Codex," },
   { skills: ["spec-init"], from: 'sh "${CLAUDE_PLUGIN_ROOT}/tools/check-node.sh"', to: 'sh "<plugin>/tools/check-node.sh"' },
+  { skills: ["spec-init"], from: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/packages.mjs" "${CLAUDE_PLUGIN_ROOT}"', to: 'node "<plugin>/hooks/packages.mjs" "<plugin>"' },
   {
     // The plugin for Codex CLI keeps no copy of the SpecSheriff tools and has no options.
     skills: ["spec-init"],
@@ -230,7 +236,7 @@ for (const skill of readdirSync(join(claude, "skills"))) {
 // The scripts the agent's hooks for Codex call; Codex reads its hooks from the project, never from the plugin.
 rmSync(join(codex, "hooks"), { recursive: true, force: true });
 mkdirSync(join(codex, "hooks"));
-for (const script of ["session-start.sh", "guard.sh", "before-command.sh", "after-edit.sh", "changed.mjs", "settings.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));
+for (const script of ["session-start.sh", "guard.sh", "before-command.sh", "after-edit.sh", "changed.mjs", "settings.mjs", "packages.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));
 
 // The plugin's icon in OpenAI's plugin directory, which its manifest names: the SpecSheriff mark that README.md shows.
 rmSync(join(codex, "assets"), { recursive: true, force: true });

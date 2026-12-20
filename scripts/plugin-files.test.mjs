@@ -10,10 +10,16 @@ import { fileURLToPath } from "node:url";
 
 const plugin = fileURLToPath(new URL("../skills/claude-code/", import.meta.url));
 
-function files(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)],
-  );
+/**
+ * The files of a plugin as a plugin directory receives them. On the user's machine, the packages that the SpecSheriff tools
+ * need are installed into node_modules/ at the plugin's root, so these files do not include the plugin's node_modules/. In
+ * this repository the build fills that folder so that the tests can run the plugins' tools, and git ignores it.
+ */
+function files(dir, root = dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    if (e.isDirectory()) return dir === root && e.name === "node_modules" ? [] : files(join(dir, e.name), root);
+    return [join(dir, e.name)];
+  });
 }
 
 test("the plugin for Claude Code holds no node_modules folder and no source map", () => {
@@ -23,11 +29,21 @@ test("the plugin for Claude Code holds no node_modules folder and no source map"
   assert.deepEqual(found, []);
 });
 
+// Anthropic's automatic check of a plugin flagged the WebAssembly files and the minified scripts that release 1.10.1 held.
+for (const [name, dir] of [["Claude Code", plugin], ["Codex CLI", fileURLToPath(new URL("../skills/codex/", import.meta.url))]]) {
+  test(`the plugin for ${name} holds no WebAssembly file and no script with a line of more than 5,000 characters`, () => {
+    const found = files(dir)
+      .filter((f) => f.endsWith(".wasm") || (/\.(c|m)?js$/.test(f) && readFileSync(f, "utf8").split("\n").some((line) => line.length > 5000)))
+      .map((f) => relative(dir, f).replaceAll("\\", "/"));
+    assert.deepEqual(found, []);
+  });
+}
+
 test("tools/dist/ of the plugin for Claude Code contains every module that a hook or a skill of the plugin runs", () => {
-  const bundled = ["tools/dist/", "tools/grammars/", "tools/map/"];
+  const built = ["tools/dist/", "tools/map/"];
   const named = new Set(
     files(plugin)
-      .filter((f) => !bundled.some((dir) => relative(plugin, f).replaceAll("\\", "/").startsWith(dir)))
+      .filter((f) => !built.some((dir) => relative(plugin, f).replaceAll("\\", "/").startsWith(dir)))
       .flatMap((f) => [...readFileSync(f, "utf8").matchAll(/\bdist\/([\w-]+\.js)\b/g)].map((m) => m[1])),
   );
   assert.ok(named.has("cli.js"), "the hooks run dist/cli.js");
@@ -35,16 +51,16 @@ test("tools/dist/ of the plugin for Claude Code contains every module that a hoo
   assert.deepEqual(missing, []);
 });
 
-test("the bundled tools of the plugin for Claude Code check this repository as the built tools do", () => {
+test("the tools of the plugin for Claude Code, with the packages installed at its root, check this repository as the built tools do", () => {
   for (const entry of ["cli.js", "viewer-session.js", "before-command.js", "own-tools.js", "push-mode.js", "place-ignored.js"]) {
     assert.ok(existsSync(join(plugin, "tools", "dist", entry)), `tools/dist/${entry}`);
   }
   const root = fileURLToPath(new URL("..", import.meta.url));
   const env = { ...process.env, SPECSHERIFF_GUIDELINES_REPO: root };
   for (const command of ["validate", "binding"]) {
-    const bundled = spawnSync(process.execPath, [join(plugin, "tools", "dist", "cli.js"), command], { cwd: root, env, encoding: "utf8" });
+    const shipped = spawnSync(process.execPath, [join(plugin, "tools", "dist", "cli.js"), command], { cwd: root, env, encoding: "utf8" });
     const built = spawnSync(process.execPath, [join(root, "skills", "tools", "dist", "cli.js"), command], { cwd: root, env, encoding: "utf8" });
-    assert.deepEqual([bundled.status, bundled.stdout], [built.status, built.stdout], `sheriff ${command}: ${bundled.stderr}`);
+    assert.deepEqual([shipped.status, shipped.stdout], [built.status, built.stdout], `sheriff ${command}: ${shipped.stderr}`);
   }
 });
 

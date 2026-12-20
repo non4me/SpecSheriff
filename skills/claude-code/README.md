@@ -18,6 +18,10 @@ up and built with SpecSheriff from the start.
   a version of Node.js older than 18.19, the git hooks run none of SpecSheriff's checks and say so when you commit and
   when you push. In a repository set up with `spec-init`, if Node.js cannot run `sheriff guard` at all, every
   edit that the agent makes with `Edit`, `MultiEdit` or `Write` is refused.
+- npm, which comes with Node.js, and access to the npm registry. The SpecSheriff tools need packages from npm,
+  which [What it fetches](#what-it-fetches) lists. If the packages cannot be installed, the agent tells you why. Until
+  they are installed, every edit that the agent makes with `Edit`, `MultiEdit` or `Write` in a repository set up with
+  `spec-init` is refused.
 
 ## Installing it
 
@@ -629,7 +633,14 @@ nothing else, and it has no server of its own.
 
 ### What it fetches
 
-The SpecSheriff tools fetch nothing from the network. If Node.js is missing, the agent gives you a command that
+The SpecSheriff tools themselves fetch nothing from the network. The packages that they need come from the npm registry,
+`registry.npmjs.org`, at the exact versions that the plugin's `package-lock.json` names. These packages are
+web-tree-sitter, ajv, minimatch, d3, markmap-view and the grammars with which the tools parse code, together with the
+packages that those packages need in turn. d3 and markmap-view draw the map of the specification. Claude Code installs the
+packages when it installs or updates the plugin. Where any of them is missing, the hook that runs when a session starts
+installs them with `npm ci --ignore-scripts`, which runs no script of any package, and so does `spec-init`.
+
+If Node.js is missing, the agent gives you a command that
 installs it. That command fetches the following, and only when you run it. On Windows, it uses winget to install the
 package `OpenJS.NodeJS.LTS`, which winget downloads. On macOS and Linux, it downloads, from `raw.githubusercontent.com`,
 the install script of the nvm release that is named in the plugin's `tools/check-node.sh`. It runs that script only if

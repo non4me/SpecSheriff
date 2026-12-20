@@ -3,13 +3,23 @@ import { dirname, join } from "node:path";
 import { approvedWordings } from "./approved-wording.ts";
 import { domainDiagram, isDomain, levelsOf, partOf, PROJECT, statusNow, type Wordings } from "./model.ts";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
+import { installedPackage } from "./packages.ts";
 import { nodeMarkdown } from "./show.ts";
 import { cellNodes, loadSpecification, type SpecNode, type Specification } from "./spec-files.ts";
 
 const EXPORT = "md-version";
 
-/** The libraries the map's web page carries, in the order it runs them, each with its licence notice; the build writes them. */
-const LIBRARIES = ["d3.js", "markmap-view.js"].map((name) => new URL(`../map/${name}`, import.meta.url));
+/**
+ * The libraries that the map's web page includes, in the order in which it runs them. Each is a file of an npm package that
+ * the SpecSheriff tools need (s-9acdarufnkp3wkk). The page puts before each file the licence notice of every library that the
+ * file contains, and the build writes these notices into map/.
+ */
+const LIBRARIES = [
+  { notice: "d3-notice.txt", pkg: "d3", file: "dist/d3.min.js" },
+  { notice: "markmap-view-notice.txt", pkg: "markmap-view", file: "dist/browser/index.js" },
+];
+const library = ({ notice, pkg, file }: (typeof LIBRARIES)[number]) =>
+  readFileSync(new URL(`../map/${notice}`, import.meta.url), "utf8") + readFileSync(join(installedPackage(pkg), file), "utf8");
 
 /**
  * The page's own script: it reads the outline into the tree markmap draws, one node a line nested by its indent,
@@ -152,7 +162,7 @@ export function render(root: string): string {
 <body>
 <svg class="markmap"></svg>
 <script>const OUTLINE = ${carried};</script>
-${LIBRARIES.map((library) => `<script>\n${readFileSync(library, "utf8")}</script>`).join("\n")}
+${LIBRARIES.map((each) => `<script>\n${library(each)}</script>`).join("\n")}
 <script>\n${DRAW}\n</script>
 </body>
 </html>

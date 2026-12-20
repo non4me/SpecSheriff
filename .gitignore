@@ -4,7 +4,10 @@ md-version/
 specs/_map/
 skills/tools/guidelines/
 skills/tools/removed/
-skills/tools/grammars/
+skills/claude-code/package.json
+skills/claude-code/package-lock.json
+skills/codex/package.json
+skills/codex/package-lock.json
 skills/tools/map/
 __pycache__/
 .pytest_cache/

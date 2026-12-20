@@ -361,13 +361,16 @@ function readyToPublish(t) {
   git(dir, "push", "-q", "origin", "main", "release", "v0.9.0");
   write(dir, "skills/codex/README.md", "The guide, corrected.\n");
   // On main, as in this repository, git ignores what the build writes into the plugins.
-  write(dir, ".gitignore", "skills/claude-code/tools/\nskills/codex/skills/\nskills/codex/hooks/\nskills/codex/tools/\nskills/codex/assets/\n");
+  write(dir, ".gitignore", "skills/claude-code/tools/\nskills/claude-code/package.json\nskills/claude-code/package-lock.json\nskills/codex/skills/\nskills/codex/hooks/\nskills/codex/tools/\nskills/codex/assets/\nskills/codex/package.json\nskills/codex/package-lock.json\n");
   commitAll(dir, "Guides: a sentence corrected");
   write(dir, "CHANGELOG.md", "# Changelog\n");
   commitAll(dir, "Release: 0.9.1");
   return { dir, origin };
 }
-const BUILT = ["skills/claude-code/tools/sheriff.js", "skills/codex/skills/spec/SKILL.md", "skills/codex/hooks/hooks.json", "skills/codex/tools/sheriff.js", "skills/codex/assets/specsheriff.svg"];
+const BUILT = [
+  "skills/claude-code/tools/sheriff.js", "skills/claude-code/package.json", "skills/claude-code/package-lock.json",
+  "skills/codex/skills/spec/SKILL.md", "skills/codex/hooks/hooks.json", "skills/codex/tools/sheriff.js", "skills/codex/assets/specsheriff.svg", "skills/codex/package.json", "skills/codex/package-lock.json",
+];
 const build = (dir) => () => { for (const path of BUILT) write(dir, path, `built ${path}\n`); };
 const MESSAGE = ["Release 0.9.1: the plugins", "Guidelines 0.9.0, tools 0.9.0, plugin 0.9.1."];
 

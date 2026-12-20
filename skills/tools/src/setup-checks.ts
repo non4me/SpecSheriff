@@ -91,9 +91,14 @@ function higher(a: number[], b: number[]): boolean {
   return false;
 }
 
+/** The first release of the SpecSheriff tools whose packages are installed from npm rather than carried in their own code. */
+const PACKAGES_INSTALLED_FROM = versionOf("1.11.0");
+
 /**
  * Whether the git hooks would find SpecSheriff tools that can run. The directories searched are those in which the git hooks that
- * sheriff init writes look (s-4mej6ccn7xu3d3p). Of the copies found, the one whose `release` file begins with the highest version is taken.
+ * sheriff init writes look (s-4mej6ccn7xu3d3p). Whether a set of SpecSheriff tools can run is decided in the same
+ * way as those git hooks decide it. Where no set can run, the fault that this check reports gives the reason why the set whose `release` file begins with the
+ * highest version cannot run.
  */
 function toolsFaults(env: NodeJS.ProcessEnv, node: string): string[] {
   const slashed = (path: string) => path.replaceAll("\\", "/");
@@ -101,27 +106,36 @@ function toolsFaults(env: NodeJS.ProcessEnv, node: string): string[] {
   const recorded = spawnSync("git", ["config", "--global", "--get", "specsheriff.claudePluginData"], { env, encoding: "utf8", windowsHide: true }).stdout?.trim();
   const plugins = env.CLAUDE_CODE_PLUGIN_CACHE_DIR || `${env.CLAUDE_CONFIG_DIR || `${home}/.claude`}/plugins`;
   const cache = `${slashed(env.CODEX_HOME || `${home}/.codex`)}/plugins/cache`;
-  // The copies of the plugin for Codex CLI under every marketplace in Codex's cache.
+  // Each set of SpecSheriff tools with the directory in which its packages are installed: node_modules/ beside dist/ in a data
+  // directory of the plugin for Claude Code, and node_modules/ at the root of each release of the plugin for Codex CLI under every
+  // marketplace in Codex's cache.
+  const claude = [...(recorded ? [slashed(recorded)] : []), `${plugins}/data/specsheriff-specsheriff-marketplace`].map((dir) => ({ dir, packages: `${dir}/node_modules` }));
   const codex = (existsSync(cache) ? readdirSync(cache) : []).flatMap((marketplace) => {
     const plugin = `${cache}/${marketplace}/specsheriff`;
-    return existsSync(plugin) ? readdirSync(plugin).map((version) => `${plugin}/${version}/tools`) : [];
+    return existsSync(plugin) ? readdirSync(plugin).map((version) => ({ dir: `${plugin}/${version}/tools`, packages: `${plugin}/${version}/node_modules` })) : [];
   });
-  const dirs = [...(recorded ? [slashed(recorded)] : []), `${plugins}/data/specsheriff-specsheriff-marketplace`, ...codex];
-  let found: { dir: string; version: number[] } | null = null;
-  for (const dir of dirs) {
+  let runs: number[] | null = null;
+  let blocked: { version: number[]; why: string } | null = null;
+  for (const { dir, packages } of [...claude, ...codex]) {
     if (!existsSync(join(dir, "release"))) continue;
     const version = versionOf(readFileSync(join(dir, "release"), "utf8").split(/\s/)[0] ?? "");
-    if (!found || higher(version, found.version)) found = { dir, version };
+    let need = "0";
+    try {
+      need = String(JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).engines?.node ?? "0");
+    } catch {
+      // A set of SpecSheriff tools without a readable package.json names no version of Node.js that it needs.
+    }
+    let why: string | null = null;
+    if (higher(versionOf(need), versionOf(node))) {
+      why = `the SpecSheriff tools that the git hooks find, in ${dir}, need Node.js ${versionOf(need).join(".")} or later, and this machine runs Node.js ${node}, so the git hooks run no check of SpecSheriff.`;
+    } else if (!higher(PACKAGES_INSTALLED_FROM, version) && !existsSync(packages)) {
+      why = `the packages that the SpecSheriff tools in ${dir} need are not installed, so the git hooks run no check of SpecSheriff. The agent's next session installs them.`;
+    }
+    if (!why) runs = !runs || higher(version, runs) ? version : runs;
+    else if (!blocked || higher(version, blocked.version)) blocked = { version, why };
   }
-  if (!found) return ["the git hooks find no SpecSheriff tools in the directories where they look for them, so they run no check of SpecSheriff."];
-  let need = "0";
-  try {
-    need = String(JSON.parse(readFileSync(join(found.dir, "package.json"), "utf8")).engines?.node ?? "0");
-  } catch {
-    // A set of SpecSheriff tools without a readable package.json names no version of Node.js that it needs.
-  }
-  if (!higher(versionOf(need), versionOf(node))) return [];
-  return [`the SpecSheriff tools that the git hooks find, in ${found.dir}, need Node.js ${versionOf(need).join(".")} or later, and this machine runs Node.js ${node}, so the git hooks run no check of SpecSheriff.`];
+  if (runs) return [];
+  return [blocked?.why ?? "the git hooks find no SpecSheriff tools in the directories where they look for them, so they run no check of SpecSheriff."];
 }
 
 function validateFaults(root: string): string[] {

@@ -188,7 +188,7 @@ test("@spec s-y8rg2exffxayph4 whichever agent the checks are run for, a check fa
   }
 });
 
-test("@spec s-y8rg2exffxayph4 a check fails where the git hooks would find no SpecSheriff tools, in the directories where they look for them, and the check passes where they find the tools of either of the two plugins", () => {
+test("@spec s-y8rg2exffxayph4 a check fails where the git hooks would find, in the directories where they look, no SpecSheriff tools that can run: where they find none, or where the packages that a set of release 1.11.0 or later needs are not installed. The check passes where they find the tools of either of the two plugins, and those tools can run", () => {
   const root = setUp();
   const bare = machine();
   const none = matching(faults(root, "claude", { env: bare.env }), /SpecSheriff tools/);
@@ -206,17 +206,34 @@ test("@spec s-y8rg2exffxayph4 a check fails where the git hooks would find no Sp
   toolsAt(dir, "1.0.0", "18.0.0");
   git(root, "config", "--file", recorded.config, "specsheriff.claudePluginData", dir.replaceAll("\\", "/"));
   assert.deepEqual(matching(faults(root, "claude", { env: recorded.env }), /SpecSheriff tools/), []);
+  // A set of release 1.11.0 or later can run only where its packages are installed, in node_modules/ beside dist/ in a data
+  // directory of the plugin for Claude Code, or at the root of the plugin's release in Codex's cache.
+  const lacking = machine();
+  const data = join(lacking.plugins, "data", "specsheriff-specsheriff-marketplace");
+  toolsAt(data, "1.11.0", "18.0.0");
+  const release = join(lacking.codex, "plugins", "cache", "specsheriff-marketplace", "specsheriff", "1.12.0");
+  toolsAt(join(release, "tools"), "1.12.0", "18.0.0");
+  const uninstalled = matching(faults(root, "claude", { env: lacking.env }), /SpecSheriff tools/);
+  assert.equal(uninstalled.length, 1);
+  assert.match(uninstalled[0]!, /the packages that the SpecSheriff tools in \S+1\.12\.0\/tools need are not installed/);
+  assert.match(uninstalled[0]!, /The agent's next session installs them/);
+  mkdirSync(join(data, "node_modules"));
+  assert.deepEqual(matching(faults(root, "claude", { env: lacking.env }), /SpecSheriff tools/), []);
+  rmSync(data, { recursive: true });
+  mkdirSync(join(release, "node_modules"));
+  assert.deepEqual(matching(faults(root, "claude", { env: lacking.env }), /SpecSheriff tools/), []);
 });
 
-test("@spec s-y8rg2exffxayph4 a check fails where Node.js is older than the version needed by the SpecSheriff tools of the highest release that the git hooks find", () => {
+test("@spec s-y8rg2exffxayph4 a check fails where no set of SpecSheriff tools that the git hooks find can run on the machine's version of Node.js, and names the version that the set of the highest release needs. The check passes where a set of a lower release can run", () => {
   const root = setUp();
   const m = machine();
   toolsAt(join(m.plugins, "data", "specsheriff-specsheriff-marketplace"), "2.0.0", "99.0.0");
   toolsAt(join(m.codex, "plugins", "cache", "specsheriff-marketplace", "specsheriff", "1.0.0", "tools"), "1.0.0", "18.0.0");
-  const old = matching(faults(root, "claude", { env: m.env, node: "20.0.0" }), /Node\.js/);
+  const old = matching(faults(root, "claude", { env: m.env, node: "17.0.0" }), /Node\.js/);
   assert.equal(old.length, 1);
   assert.match(old[0]!, /99\.0\.0/);
-  assert.match(old[0]!, /20\.0\.0/);
+  assert.match(old[0]!, /17\.0\.0/);
+  assert.deepEqual(matching(faults(root, "claude", { env: m.env, node: "20.0.0" }), /SpecSheriff tools/), [], "the set of the lower release can run");
   assert.deepEqual(matching(faults(root, "claude", { env: m.env, node: "99.1.0" }), /Node\.js/), []);
 });
 

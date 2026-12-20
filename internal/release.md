@@ -13,18 +13,24 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   first adds the text that it replaces to that folder, under the name `<kind>-<the release that first wrote it>`: `githook-…`,
   `claude-<key>-…` for a declaration, `codex-<event>-…` for an entry in `.codex/hooks.json`.
   `npm run build -w specsheriff-tools` compiles them into `dist/`, copies the SpecSheriff guidelines and
-  their schema into `guidelines/`, compresses the grammars with Brotli into `grammars/`, then lays all of it out in each
-  plugin as `tools/`. In `tools/`, `dist/` contains the tools bundled by esbuild with the packages they need at runtime, and
-  `dist/LICENSES.txt` contains the licences of those packages. Beside `dist/` are `release`, the version and the time
-  of the build, and `agent`, naming the plugin's agent. `npm install` at the root runs the build.
+  their schema into `guidelines/`, writes into `map/` the licence notices of the libraries that the map's web page
+  carries, then lays all of it out in each plugin as `tools/`. Beside `dist/` are `release`, the version and the time
+  of the build, and `agent`, naming the plugin's agent. At each plugin's root the build writes `package.json` and
+  `package-lock.json`, which name each package that the tools need at runtime, at the exact version that the root
+  `package-lock.json` pins. The packages are installed from npm on the user's machine (s-9acdarufnkp3wkk). In this
+  repository the build also copies them into each plugin's `node_modules/`, which git ignores, so that the tests can run
+  the plugins' tools. `npm install` at the root runs the build.
 - `skills/claude-code/` — the plugin for Claude Code: its manifest, the skills, `hooks/hooks.json` and
-  the scripts it names, and `tools/`, which `.gitignore` keeps out of `main` and only a release
-  commits. Its skills and its hooks' scripts are the source of the plugin for Codex CLI's too.
+  the scripts it names, and `tools/`, `package.json` and `package-lock.json`, which `.gitignore` keeps out
+  of `main` and only a release commits. Its skills and its hooks' scripts are the source of the plugin for
+  Codex CLI's too.
 - `skills/codex/` — the plugin for Codex CLI: its manifest `.codex-plugin/plugin.json`, its guide and
-  licence. The build writes its `skills/`, each skill of the plugin for Claude Code with what Codex
-  needs of its own (the overlays in `skills/tools/scripts/copy-assets.mjs`, each of which must find
-  its text once), its `hooks/`, the scripts the agent's hooks for Codex call, and its `tools/`; all
-  three are kept out of `main` and committed by a release.
+  licence. The build writes the following into it, all of which are kept out of `main` and committed only by a release:
+  - `skills/`, each skill of the plugin for Claude Code, adapted for Codex by the overlays in
+    `skills/tools/scripts/copy-assets.mjs`, each of which must find its text exactly once;
+  - `hooks/`, the scripts that the agent's hooks for Codex call;
+  - `tools/`;
+  - `package.json` and `package-lock.json`.
 - `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` — the marketplace, for
   Claude Code and for Codex CLI, each listing its plugin by its relative path.
 - `skills/pytest-specsheriff/` — the plugin for pytest, installed by pip from the branch `release`.
