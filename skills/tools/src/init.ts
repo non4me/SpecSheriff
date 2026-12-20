@@ -349,9 +349,9 @@ export function earlierDeclarations(root: string, assets: URL = ASSETS): string[
 
 /**
  * Removes from a repository what sheriff init writes outside `specs/` for each of the two agents, Claude Code and Codex
- * CLI. It removes each file, key or hook whose content is exactly what sheriff init writes now or wrote in an earlier
- * release. It leaves in place the specification and whatever differs from that content, and names each of them. It
- * stages nothing. Like sheriff init, it reads the texts written by earlier releases from the folder passed as `assets`.
+ * CLI, as s-7unxytshhc4md54 lists it. It leaves in place the specification and each hook or declaration that differs
+ * from what sheriff init writes now or wrote in an earlier release, and names each of them. It stages nothing. Like
+ * sheriff init, it reads the texts written by earlier releases from the folder passed as `assets`.
  */
 export function remove(root: string, assets: URL = ASSETS): RemoveReport {
   const report: RemoveReport = { removed: [], left: [], notes: [] };
