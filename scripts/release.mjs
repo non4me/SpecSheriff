@@ -99,14 +99,15 @@ const partVersions = `Guidelines ${versions.guidelines}, tools ${versions.tools}
 git("commit", "-qm", `Release: ${versions.project}`, "-m", partVersions);
 
 // The steps that publish the release: the release commit, its tag, the plugin tests of the tagged release on this
-// machine and in the Linux container, and the push.
-publish({
+// machine and in the Linux container, the push, and the ZIP of the plugin for Codex CLI.
+const zip = publish({
   root: process.cwd(),
   version: versions.project,
   message: [`Release ${versions.project}: the plugins for Claude Code and Codex CLI with the files that the build writes into them`, partVersions, skillTests],
   build: () => npm("run build -w specsheriff-tools"),
   pluginTests: (tag) => spawnSync(process.execPath, ["internal/plugin-tests/run.mjs"], { stdio: "inherit", env: { ...process.env, PLUGIN_TESTS_RELEASE: tag } }).status,
 });
+console.log(`The plugin for Codex CLI, ready for upload to OpenAI's plugin directory: ${zip}`);
 
 // Tier 3, the live run of the skills' test cases, takes hours, so this script starts it in the background once the push
 // has succeeded.

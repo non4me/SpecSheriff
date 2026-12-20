@@ -361,13 +361,13 @@ function readyToPublish(t) {
   git(dir, "push", "-q", "origin", "main", "release", "v0.9.0");
   write(dir, "skills/codex/README.md", "The guide, corrected.\n");
   // On main, as in this repository, git ignores what the build writes into the plugins.
-  write(dir, ".gitignore", "skills/claude-code/tools/\nskills/codex/skills/\nskills/codex/hooks/\nskills/codex/tools/\n");
+  write(dir, ".gitignore", "skills/claude-code/tools/\nskills/codex/skills/\nskills/codex/hooks/\nskills/codex/tools/\nskills/codex/assets/\n");
   commitAll(dir, "Guides: a sentence corrected");
   write(dir, "CHANGELOG.md", "# Changelog\n");
   commitAll(dir, "Release: 0.9.1");
   return { dir, origin };
 }
-const BUILT = ["skills/claude-code/tools/sheriff.js", "skills/codex/skills/spec/SKILL.md", "skills/codex/hooks/hooks.json", "skills/codex/tools/sheriff.js"];
+const BUILT = ["skills/claude-code/tools/sheriff.js", "skills/codex/skills/spec/SKILL.md", "skills/codex/hooks/hooks.json", "skills/codex/tools/sheriff.js", "skills/codex/assets/specsheriff.svg"];
 const build = (dir) => () => { for (const path of BUILT) write(dir, path, `built ${path}\n`); };
 const MESSAGE = ["Release 0.9.1: the plugins", "Guidelines 0.9.0, tools 0.9.0, plugin 0.9.1."];
 
@@ -390,6 +390,25 @@ test("the release runs the plugin tests on its tag before it pushes, and pushes 
   assert.equal(git(origin, "rev-parse", "main"), main);
   assert.deepEqual(git(origin, "rev-list", "--parents", "-n", "1", released).split(" ").slice(1), [main, git(origin, "rev-parse", "v0.9.0^{commit}")]);
   for (const path of BUILT) assert.equal(git(origin, "show", `${released}:${path}`), `built ${path}`);
+});
+
+test("after the push, the release writes the ZIP of the plugin for Codex CLI from its tag, with the plugin's root at the root of the archive", async (t) => {
+  const { publish } = await import("./release-publish.mjs");
+  const { dir } = readyToPublish(t);
+  const zip = publish({ root: dir, version: "0.9.1", message: MESSAGE, build: build(dir), pluginTests: () => 0 });
+  assert.equal(zip, join(dir, "dist", "specsheriff-codex-0.9.1.zip"));
+  const expected = join(dir, "expected.zip");
+  git(dir, "archive", "--format=zip", "-o", expected, "v0.9.1:skills/codex");
+  const bytes = readFileSync(zip);
+  assert.ok(bytes.equals(readFileSync(expected)));
+  // The names of the archive's entries, read from its central directory: each record starts with the signature
+  // 0x02014b50, holds the length of the name at offset 28 and the name at offset 46.
+  const names = [];
+  for (let at = bytes.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02])); at >= 0; at = bytes.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]), at + 46)) {
+    names.push(bytes.toString("utf8", at + 46, at + 46 + bytes.readUInt16LE(at + 28)));
+  }
+  for (const path of [".codex-plugin/plugin.json", "assets/specsheriff.svg", "skills/spec/SKILL.md", "tools/sheriff.js"]) assert.ok(names.includes(path), `the archive lacks ${path}`);
+  assert.deepEqual(names.filter((name) => name.startsWith("skills/codex/")), []);
 });
 
 test("a failure of the plugin tests pushes nothing and names the commands that undo the release", async (t) => {

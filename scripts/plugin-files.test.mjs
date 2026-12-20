@@ -1,5 +1,6 @@
-// This file tests the limits that the official plugin directory run by Anthropic sets on the files in a plugin. It
-// checks the plugin for Claude Code in the form in which the build (`npm run build -w specsheriff-tools`) lays it out.
+// This file tests the limits that the official plugin directories run by Anthropic and by OpenAI set on the files in a
+// plugin. It checks the plugin for Claude Code and the plugin for Codex CLI in the form in which the build
+// (`npm run build -w specsheriff-tools`) lays them out.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -52,4 +53,54 @@ test("no file in the plugin for Claude Code is 5 MiB or larger", () => {
     .filter((f) => statSync(f).size >= 5 * 1024 * 1024)
     .map((f) => relative(plugin, f).replaceAll("\\", "/"));
   assert.deepEqual(large, []);
+});
+
+// OpenAI's plugin directory, which serves ChatGPT and Codex, sets the limits below on a plugin's ZIP file and its
+// manifest (https://developers.openai.com/plugins/deploy/submission, read on 2026-12-20). The release writes that ZIP
+// from the plugin for Codex CLI as the build lays it out.
+const codex = fileURLToPath(new URL("../skills/codex/", import.meta.url));
+const CATEGORIES = ["Productivity", "Creativity", "Developer Tools", "Business & Operations", "Data & Analytics", "Communication", "Education & Research", "Security", "Finance", "Healthcare", "Travel", "Entertainment", "Other"];
+
+test("the plugin for Codex CLI holds at most 5,000 files, 512 MiB in all, and no path of more than 20 segments", () => {
+  const all = files(codex);
+  assert.ok(all.length <= 5000, `${all.length} files`);
+  assert.ok(all.reduce((sum, f) => sum + statSync(f).size, 0) <= 512 * 1024 * 1024);
+  assert.deepEqual(all.map((f) => relative(codex, f).replaceAll("\\", "/")).filter((f) => f.split("/").length > 20), []);
+});
+
+test("the plugin for Codex CLI holds no lifecycle hooks and no app references, which OpenAI's plugin directory refuses", () => {
+  const manifest = JSON.parse(readFileSync(join(codex, ".codex-plugin", "plugin.json"), "utf8"));
+  assert.equal("hooks" in manifest, false);
+  assert.equal("apps" in manifest, false);
+  for (const path of ["hooks/hooks.json", "hooks.json", ".app.json"]) assert.equal(existsSync(join(codex, path)), false, path);
+});
+
+test("the manifest of the plugin for Codex CLI holds every field that OpenAI's plugin directory requires, within its limits", () => {
+  const manifest = JSON.parse(readFileSync(join(codex, ".codex-plugin", "plugin.json"), "utf8"));
+  assert.match(manifest.name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+  assert.ok(manifest.name.length <= 64);
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  assert.ok(manifest.description.length <= 4000);
+  assert.ok(manifest.keywords.length <= 25);
+  assert.equal(manifest.requires_local_executor, true);
+  const ui = manifest.interface;
+  assert.ok(ui.displayName.length > 0 && ui.displayName.length <= 30, ui.displayName);
+  assert.ok(ui.shortDescription.length > 0 && ui.shortDescription.length <= 30, ui.shortDescription);
+  assert.ok(ui.longDescription.length > 0 && ui.longDescription.length <= 4000);
+  assert.ok(ui.developerName.length > 0);
+  assert.ok(CATEGORIES.includes(ui.category), ui.category);
+  assert.ok(ui.capabilities.length <= 20 && ui.capabilities.every((c) => c.length > 0 && c.length <= 120 && !c.includes("\n")));
+  for (const url of [manifest.homepage, ui.websiteURL, ui.supportURL, ui.privacyPolicyURL]) assert.match(url, /^https:\/\//);
+});
+
+test("the icons that the manifest of the plugin for Codex CLI names are square SVG files of the plugin, at most 5 MiB each", () => {
+  const ui = JSON.parse(readFileSync(join(codex, ".codex-plugin", "plugin.json"), "utf8")).interface;
+  for (const icon of [ui.logo, ui.composerIcon]) {
+    assert.match(icon, /^\.\/.+\.svg$/);
+    const path = join(codex, icon);
+    assert.ok(statSync(path).size <= 5 * 1024 * 1024, icon);
+    const [, width, height] = readFileSync(path, "utf8").match(/<svg[^>]*\bviewBox="0 0 ([\d.]+) ([\d.]+)"/) ?? [];
+    assert.ok(width && width === height, `${icon} is not square`);
+    assert.ok(Number(width) >= 48, icon);
+  }
 });

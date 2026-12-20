@@ -10,12 +10,13 @@ Guidelines 1.10.0 · Tools 1.10.0 · Plugin 1.10.1
 
 #### Fixed
 - SpecSheriff plugins: the manifest of the plugin for Claude Code gives it the display name SpecSheriff and links to its site and its privacy policy
-- SpecSheriff plugins: the guide for Claude Code discloses where the reviewer sends data under the runner codex, and the email address that the tools store
+- SpecSheriff plugins: the guide for Claude Code says where the reviewer sends data when the runner is `codex`
+- SpecSheriff plugins: the guide for Claude Code says that the SpecSheriff tools store the user's email address
 
 ### Other files
 
-- Changelog: the entry of release 1.10.0 reads as its readers understand it
-- Plugin tests: the update test makes the release under test a later release of the SpecSheriff tools as well as of the plugin
+- Changelog: the entry of release 1.10.0 is reworded where its readers misread it
+- Plugin tests: the update test gives the release under test higher version numbers of the SpecSheriff tools and the plugin than those of the installed release
 
 ## [1.10.0] - 2026-12-20
 

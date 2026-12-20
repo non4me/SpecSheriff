@@ -39,7 +39,9 @@ test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the S
   assert.ok(skills.length > 0, "the plugin for Claude Code holds skills");
   assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/skills`).sort(), skills);
   for (const skill of skills) assert.ok(existsSync(`${CODEX_PLUGIN}/skills/${skill}/SKILL.md`), skill);
-  assert.deepEqual(manifest.hooks, {});
+  // The manifest names no hooks, and Codex finds none where it looks when a manifest names none: OpenAI's plugin
+  // directory refuses a plugin that contains lifecycle hooks.
+  assert.equal("hooks" in manifest, false);
   assert.ok(!existsSync(`${CODEX_PLUGIN}/hooks/hooks.json`));
   // The scripts the agent's hooks for Codex call, each as the plugin for Claude Code holds it.
   assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "changed.mjs", "guard.sh", "session-start.sh", "settings.mjs"]);
@@ -115,7 +117,23 @@ test("@spec s-jn3rauw6a8zeefn spec-remove runs sheriff remove and then offers to
   assert.match(claude, /the id that `claude plugin list` shows for the plugin\s+`specsheriff`/);
   const codex = read(`${CODEX_PLUGIN}/skills/spec-remove/SKILL.md`);
   assert.match(codex, /Run `sheriff remove`/);
-  assert.match(codex, /codex plugin remove specsheriff@specsheriff-marketplace/);
+  // The plugin for Codex CLI may also come from a marketplace other than its own, such as OpenAI's plugin directory.
+  // So the skill takes the marketplace from the folder in Codex's cache that holds the plugin.
+  assert.match(codex, /codex plugin remove specsheriff@<marketplace>/);
+  assert.match(codex, /the name of the folder that holds `specsheriff\/` in `plugins\/cache\/` of Codex's\s+home/);
+  // Each skill runs sheriff remove first, then only offers to remove the plugin, which it removes only if the user
+  // agrees: the user may still need the plugin in other repositories on the same machine.
+  for (const [skill, offer, consent, command] of [
+    [claude, /^2\. Also offer to remove the plugin from this machine\./, /If the user agrees, run these commands/, /claude plugin uninstall/],
+    [codex, /^2\. Offer to remove the plugin from this machine as well/, /run that command only if the\s+user agrees/, /codex plugin remove/],
+  ] as const) {
+    const steps = skill.split(/\n(?=\d+\. )/).slice(1);
+    assert.match(steps[0]!, /^1\. Run `sheriff remove`/);
+    assert.match(steps[1]!, offer);
+    assert.match(steps[1]!, consent);
+    // The command that removes the plugin appears only in the step that offers the removal.
+    assert.deepEqual(steps.flatMap((step, i) => (command.test(step) ? [i] : [])), [1]);
+  }
 });
 
 test("@spec s-h343yq2mua648eg spec-settings shows the settings as sheriff settings prints them, offers a terminal window only where it finds a graphical desktop, and otherwise changes them through questions in the chat", () => {

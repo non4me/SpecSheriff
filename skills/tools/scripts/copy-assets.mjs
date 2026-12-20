@@ -212,7 +212,7 @@ const OVERLAYS = [
   {
     skills: ["spec-remove"],
     from: "2. Also offer to remove the plugin from this machine. If the user agrees, run these commands at the root of\n   the repository:\n   - `claude plugin uninstall <id> --scope project`, which removes the plugin from this project's scope. Claude\n     Code installs it there when a session starts in this project if the plugin is installed in the user scope;\n   - `claude plugin uninstall <id>`, which removes the plugin from the user scope.\n\n   `<id>` is the id that `claude plugin list` shows for the plugin `specsheriff`. That id is\n   `specsheriff@specsheriff-marketplace`, unless the plugin was installed from another marketplace, such as\n   Anthropic's plugin directory. Any other project whose Claude Code settings declare the plugin keeps the plugin\n   installed in its own scope, and the git hooks of such a project keep running the SpecSheriff tools.",
-    to: "2. Offer to remove the plugin from this machine as well, with\n   `codex plugin remove specsheriff@specsheriff-marketplace`, and run that command only if the\n   user agrees. The plugin is installed for the user, not\n   only for this project, so uninstalling it also takes it away from every other project that uses\n   SpecSheriff on this machine.",
+    to: "2. Offer to remove the plugin from this machine as well, with `codex plugin remove specsheriff@<marketplace>`,\n   and run that command only if the user agrees. `<marketplace>` is the name of the marketplace from which the\n   plugin was installed. That name is the name of the folder that holds `specsheriff/` in `plugins/cache/` of Codex's\n   home, `$CODEX_HOME` or `~/.codex`. It is `specsheriff-marketplace`, unless the plugin was installed from another\n   marketplace, such as OpenAI's plugin directory. The plugin is installed for the user, not only for this project,\n   so uninstalling it also takes it away from every other project that uses SpecSheriff on this machine.",
   },
 ];
 
@@ -232,3 +232,8 @@ for (const skill of readdirSync(join(claude, "skills"))) {
 rmSync(join(codex, "hooks"), { recursive: true, force: true });
 mkdirSync(join(codex, "hooks"));
 for (const script of ["session-start.sh", "guard.sh", "before-command.sh", "after-edit.sh", "changed.mjs", "settings.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));
+
+// The plugin's icon in OpenAI's plugin directory, which its manifest names: the SpecSheriff mark that README.md shows.
+rmSync(join(codex, "assets"), { recursive: true, force: true });
+mkdirSync(join(codex, "assets"));
+cpSync(join(pkg, "../../.github/coin-dark.svg"), join(codex, "assets", "specsheriff.svg"));

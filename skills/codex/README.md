@@ -115,7 +115,7 @@ The reviewer, and the reader of instruction files for agents that `sheriff docto
 given what the guide to the plugin for Claude Code lists for each of them under the heading [What it
 sends](../claude-code/README.md#what-it-sends). Codex sends all of this to OpenAI, under the account to which your
 sign-in credentials belong and at your expense. The reviewer is also given every `OPENAI_*` variable of the environment
-in which you commit. Where one of them, such as `OPENAI_BASE_URL`, points Codex to an endpoint other than OpenAI's, Codex
+in which you make the commit. Where one of them, such as `OPENAI_BASE_URL`, points Codex to an endpoint other than OpenAI's, Codex
 sends all of this to that endpoint instead. The reviewer's Codex home contains none of your settings, so a model provider that you have
 configured only in them is not used for the review.
 
@@ -135,6 +135,20 @@ example with `git config --global specsheriff.review.codexEffort high`. Once on 
 session in a project that adopts the method, the plugin's hook also names each of these settings whose value
 differs from its default. The agent then tells you the `git config --global` command that resets each of them
 to its default.
+
+## Privacy
+
+SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a commit
+or a request only so that a model can judge it. That model is OpenAI's, or Claude where `review.runner` in the
+project's `sheriff.config.json` is `claude`. Neither Codex CLI nor Claude Code saves the review as a session on your machine. OpenAI keeps
+what Codex CLI sends for as long as the terms that apply to your OpenAI account say. Where an `OPENAI_*` variable
+points Codex to an endpoint other than OpenAI's, the provider of that endpoint keeps what Codex CLI sends. Anthropic
+keeps what Claude Code sends for as long as the terms that apply to your account say.
+
+The SpecSheriff tools read the email address that git holds for you, `git config user.email`, when you approve a node
+or set up a repository with `spec-init`. They write it into the files of the specification in your repository. There,
+the address shows who approved a node, and names an owner of the project's own guidelines. The address leaves your
+machine only as part of the changes that the reviewer sends.
 
 ## Checking the setup: the skill `spec-doctor`
 
@@ -156,17 +170,22 @@ agree to. The guide to the plugin for Claude Code describes
 codex plugin remove specsheriff@specsheriff-marketplace
 ```
 
+Where the plugin was installed from another marketplace, such as OpenAI's plugin directory, write the name of that
+marketplace after `@` in the command above. That name is the name of the folder in `~/.codex/plugins/cache/` that
+holds `specsheriff/`.
+
 Removing the plugin alone does not cause any hook to fail: the agent's hooks do nothing without it, and
 a git hook that finds no SpecSheriff tools still runs the project's own tools, lets the commit through
 unless one of them fails, and says that no SpecSheriff check ran; the hooks stay on.
 
 ## `sheriff` in a terminal
 
-The skills and the hooks run `sheriff` themselves. In a terminal it runs from the plugin in Codex's
-cache, `<version>` being the one installed:
+The skills and the hooks run `sheriff` on their own. In a terminal, you run it from the plugin in Codex's cache. In
+the command below, `<marketplace>` is the name of the marketplace from which the plugin was installed, and
+`<version>` is the installed version:
 
 ```sh
-node ~/.codex/plugins/cache/specsheriff-marketplace/specsheriff/<version>/tools/dist/cli.js <command>
+node ~/.codex/plugins/cache/<marketplace>/specsheriff/<version>/tools/dist/cli.js <command>
 ```
 
 ## Updates
@@ -263,3 +282,12 @@ As of 0.6.0, a node's approval status is `draft` or `approved`, a section or a d
 earlier release wrote — `""` and `checked`, `owner`, `specs/_confirmations.jsonl` — and keeps every
 approval; it names each file it writes, for you to commit. A project's own check that reads `owner`
 from `sheriff json` must from then on read `owners`, a list.
+
+## Support
+
+Ask a question, or report a problem that is not a vulnerability, by opening [an issue in the SpecSheriff
+repository](https://github.com/non4me/SpecSheriff/issues) on GitHub.
+
+Report a vulnerability privately, through [GitHub's private vulnerability
+reporting](https://github.com/non4me/SpecSheriff/security/advisories/new). Only the maintainers can read such a report.
+[The security policy](https://github.com/non4me/SpecSheriff/blob/main/SECURITY.md) says what a useful report includes.

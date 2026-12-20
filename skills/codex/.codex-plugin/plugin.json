@@ -6,8 +6,23 @@
     "name": "non4me",
     "url": "https://github.com/non4me"
   },
+  "homepage": "https://specsheriff.com",
   "license": "Apache-2.0",
   "repository": "https://github.com/non4me/SpecSheriff",
+  "keywords": ["specification", "spec-anchored-development", "requirements", "traceability", "testing", "code-review"],
   "skills": "./skills/",
-  "hooks": {}
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "SpecSheriff",
+    "shortDescription": "Spec-anchored development",
+    "longDescription": "SpecSheriff keeps a project's specification as rules, each with a permanent identifier, and binds every test and every piece of code to the rule it implements. Its checks run on the user's machine: the agent's hooks before and after each edit, and the git hooks on each commit and push. A rule is implemented only after one of its owners has approved it, and an independent reviewer judges whether the code of each commit does only what its rules say. The plugin's skills set a repository up, help the agent write rules with their owners, and bring a project's existing documents into the specification.",
+    "developerName": "non4me",
+    "category": "Developer Tools",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://specsheriff.com",
+    "supportURL": "https://github.com/non4me/SpecSheriff/blob/release/skills/codex/README.md#support",
+    "privacyPolicyURL": "https://github.com/non4me/SpecSheriff/blob/release/skills/codex/README.md#privacy",
+    "composerIcon": "./assets/specsheriff.svg",
+    "logo": "./assets/specsheriff.svg"
+  }
 }

@@ -1,12 +1,12 @@
 // The last steps of a release, as internal/release.md describes: the release commit on the `release` branch, its tag,
 // the plugin tests on that tag, and the push.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 /** The folders that the build writes into the two plugins, which git ignores on main. */
-const BUILT = ["skills/claude-code/tools", "skills/codex/skills", "skills/codex/hooks", "skills/codex/tools"];
+const BUILT = ["skills/claude-code/tools", "skills/codex/skills", "skills/codex/hooks", "skills/codex/tools", "skills/codex/assets"];
 
 /**
  * Publishes the release of version `version` from the repository at `root`. The last commit on the branch `main` of
@@ -16,7 +16,8 @@ const BUILT = ["skills/claude-code/tools", "skills/codex/skills", "skills/codex/
  * v<version>, and the branch `release` is moved to it. The parameter `pluginTests` is a function that runs the plugin
  * tests on the tagged commit and returns their exit code. The branches `main` and `release` and the tag are pushed to
  * origin in one atomic push, only if the tests pass. If they fail, nothing is pushed, and the error message names the
- * commands that undo the release.
+ * commands that undo the release. After the push, the plugin for Codex CLI from the tagged commit is packed into a ZIP
+ * file whose root is the plugin's root, for upload to OpenAI's plugin directory. The function returns the path to that file.
  */
 export function publish({ root, version, message, build, pluginTests }) {
   const git = (args, env = process.env) => execFileSync("git", args, { cwd: root, encoding: "utf8", env, stdio: ["ignore", "pipe", "inherit"] }).trim();
@@ -41,4 +42,8 @@ export function publish({ root, version, message, build, pluginTests }) {
     throw new Error(`the plugin tests failed on ${tag}, so nothing was pushed. To undo the release, run \`git tag -d ${tag}\`, \`git reset --hard HEAD^\` and \`git branch -f release origin/release\`. Then fix the defect and make the release again.`);
   }
   execFileSync("git", ["push", "--atomic", "origin", "main", "release", tag], { cwd: root, stdio: "inherit" });
+  const zip = join(root, "dist", `specsheriff-codex-${version}.zip`);
+  mkdirSync(join(root, "dist"), { recursive: true });
+  git(["archive", "--format=zip", "-o", zip, `${tag}:skills/codex`]);
+  return zip;
 }

@@ -169,15 +169,19 @@ Versioning 2.0.0 requires.
    `<tools version> built <time>`. The git hooks and the hook that runs at the start of a session read that line. The
    second line names the versions of the project, the guidelines, the tools and the plugins.
 7. It makes the release commit. Its tree is the tree of the commit made in step 5, with `skills/claude-code/tools/`,
-   `skills/codex/skills/`, `skills/codex/hooks/` and `skills/codex/tools/` added. Its parents are that commit and the
-   last commit on `release`, if there is one. Its message names the versions of the guidelines, the tools and the
-   plugins, and says which tiers of the skill tests passed and whether tier 2 was skipped.
+   `skills/codex/skills/`, `skills/codex/hooks/`, `skills/codex/tools/` and `skills/codex/assets/` added. Its parents are that commit and the
+   last commit on the `release` branch, if there is one. Its message names the versions of the guidelines, the tools and the
+   plugins. It also says which tiers of the skill tests passed and whether tier 2 was skipped.
 8. It tags the release commit `v<project version>` and moves `release` to it.
 9. It runs the plugin tests on the tagged release, as the section "Testing the plugins" describes. If they fail, it
    pushes nothing and stops, and its error message names the commands that undo the release.
 10. It pushes `main`, `release` and the tag in one atomic push. The pre-push hook first runs the checks that SpecSheriff
     runs before a push.
-11. It starts tier 3 of the skill tests in the background, as the section "Testing the skills" describes. It prints
+11. It packs the plugin for Codex CLI from the tagged release into the ZIP file
+    `dist/specsheriff-codex-<project version>.zip`, whose root is the plugin's root. It prints the file's path. The owner
+    uploads that file to OpenAI's plugin directory at https://platform.openai.com/plugins. `scripts/plugin-files.test.mjs`
+    checks the plugin against the limits that the directory sets on a plugin's files and manifest.
+12. It starts tier 3 of the skill tests in the background, as the section "Testing the skills" describes. It prints
     where the run will write its report and its log.
 
 The `release` branch holds only releases, so a project's marketplace never reads the work in progress on `main`. Claude
