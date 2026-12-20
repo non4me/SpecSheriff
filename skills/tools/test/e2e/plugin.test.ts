@@ -766,15 +766,20 @@ test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner
 
 /**
  * The command that spec-init runs before sheriff init, as the agent receives it from Claude Code.
- * Claude Code replaces `${CLAUDE_PLUGIN_ROOT}` with the path to the plugin, and `${CLAUDE_PLUGIN_DATA}` with `data` unless `data` is null.
- * It replaces each `${user_config.<option>}` with the value that `options` holds for that option. It leaves unchanged each placeholder for which `options` holds no value.
+ * Claude Code replaces `${CLAUDE_PLUGIN_ROOT}` with the path to the plugin and `${CLAUDE_PLUGIN_DATA}` with `data`.
+ * Where `data` is null, the placeholder `${CLAUDE_PLUGIN_DATA}` stays in the command.
  */
-function specInitCommand(data: string | null, options: Record<string, string>): string {
+function specInitCommand(data: string | null): string {
   const block = /```sh\n([^`]*--plugin-only[^`]*)```/.exec(read(`${PLUGIN}/skills/spec-init/SKILL.md`));
   assert.ok(block, "spec-init holds the command that does the work of the plugin's session start");
   let command = block[1]!.replaceAll("${CLAUDE_PLUGIN_ROOT}", PLUGIN);
   if (data !== null) command = command.replaceAll("${CLAUDE_PLUGIN_DATA}", data);
-  return command.replace(/\$\{user_config\.(\w+)\}/g, (literal, key: string) => options[key] ?? literal);
+  return command;
+}
+
+/** Writes `options` into Claude Code's settings file as the options of `specsheriff@specsheriff-marketplace`, in the form that Claude Code writes when the user saves them. */
+function storedOptions(m: ReturnType<typeof userMachine>, options: Record<string, string>): void {
+  writeFileSync(join(m.env.CLAUDE_CONFIG_DIR!, "settings.json"), JSON.stringify({ pluginConfigs: { "specsheriff@specsheriff-marketplace": { options } } }));
 }
 
 /** Runs the spec-init command in the agent's shell, to which Claude Code passes none of the plugin's environment variables. */
@@ -788,12 +793,15 @@ const globalSetting = (m: ReturnType<typeof userMachine>, key: string) => {
   return read.status === 0 ? read.stdout.replace(/\n$/, "") : null;
 };
 
-test("@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, before sheriff init, spec-init runs a command that does only this: it brings the plugin's copy of the SpecSheriff tools up to date, records the copy's path in the user's git configuration, writes there each option the user set and, where the user set all of them, records there that the user has been asked about the reviewer's settings", () => {
+test("@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, spec-init runs a command before sheriff init. The command does only this: it updates the plugin's copy of the SpecSheriff tools and records the copy's path in the user's git configuration. It reads from Claude Code's settings file each option that the user set, and writes the option into the user's git configuration. Where the user set all of the options, it records in that configuration that the user has been asked about the reviewer's settings", () => {
   const text = read(`${PLUGIN}/skills/spec-init/SKILL.md`);
   assert.ok(text.indexOf("--plugin-only") < text.indexOf("Run `sheriff init`"), "the command comes before sheriff init");
+  // spec-init takes from its content only the paths that Claude Code puts there, and reads the settings from Claude Code's settings file.
+  assert.doesNotMatch(text, /user_config/);
   const root = gitRepo(true);
   const m = userMachine({ claudeModel: "sonnet" });
-  const run = runSpecInitCommand(specInitCommand(m.data, { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" }), m, root);
+  storedOptions(m, { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" });
+  const run = runSpecInitCommand(specInitCommand(m.data), m, root);
   assert.equal(run.status, 0, run.stderr);
   assert.equal(read(`${m.data}/release`), read(`${PLUGIN}/tools/release`));
   assert.ok(existsSync(`${m.data}/dist/cli.js`), "the copy holds the SpecSheriff tools");
@@ -811,21 +819,21 @@ test("@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, before sheriff init
 test("@spec s-ttsc8tpnu46q53s the command that spec-init runs writes no option that the user has not set, and copies nothing where Claude Code did not replace the placeholder for the path to the data directory", () => {
   const root = gitRepo(true);
   const m = userMachine({ claudeEffort: "low" });
-  const some = runSpecInitCommand(specInitCommand(m.data, { claudeModel: "opus" }), m, root);
+  storedOptions(m, { claudeModel: "opus" });
+  const some = runSpecInitCommand(specInitCommand(m.data), m, root);
   assert.equal(some.status, 0, some.stderr);
   assert.equal(m.setting("claudeModel"), "opus");
-  assert.equal(m.setting("claudeFallbackModel"), null, "an option left as ${user_config.claudeFallbackModel} is not written");
-  assert.equal(m.setting("claudeEffort"), "low", "an option left as ${user_config.claudeEffort} leaves the configuration as it was");
+  assert.equal(m.setting("claudeFallbackModel"), null, "an option that the user has not set is not written");
+  assert.equal(m.setting("claudeEffort"), "low", "an option that the user has not set leaves the configuration as it was");
   assert.equal(m.setting("claudeAsked"), null, "the user has not set every option");
 
   const elsewhere = gitRepo(true);
   const unfilled = userMachine();
-  const none = runSpecInitCommand(specInitCommand(null, { claudeModel: "opus" }), unfilled, elsewhere);
+  const none = runSpecInitCommand(specInitCommand(null), unfilled, elsewhere);
   assert.equal(none.status, 0, none.stderr);
   assert.ok(!existsSync(unfilled.data), "no copy where the path is unknown");
   assert.deepEqual(readdirSync(elsewhere).sort(), [".git", "sheriff.config.json"], "no copy at a path made of the literal ${CLAUDE_PLUGIN_DATA}");
   assert.equal(globalSetting(unfilled, "specsheriff.claudePluginData"), null);
-  assert.equal(unfilled.setting("claudeModel"), "opus");
 });
 
 test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts does not report any file of the project's own tools in .githooks/<hook>.d/ as not executable, since a git hook is a file directly in .githooks/", () => {
