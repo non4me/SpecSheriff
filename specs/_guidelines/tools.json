@@ -12625,6 +12625,13 @@
                 "ruling": "`spec-init` no longer puts the values of the plugin's options into its command. The command reads them from Claude Code's settings file. Claude Code writes them there when the user saves the options in its dialog. The options keep their lists of values, so that the dialog opens with the default values selected (§s-zbetn7hsz4cp2xn). This ruling replaces the part of the ruling of 2026-12-04 under which `spec-init` took the values of the plugin's options from the content of its `SKILL.md`.",
                 "type": "textual"
               }
+            ],
+            "todos": [
+              {
+                "date": "2026-12-20",
+                "by": "the agent, from EngStickler's reading of the English text of the rule and from the independent reviewer's verdict",
+                "text": "In the paragraph on the version of Node.js, the sentence \"`spec-init` stops without carrying out its other steps.\" does not say in which cases `spec-init` stops. It can be read either as stopping only where Node.js is missing, or as stopping even where the version of Node.js is at least the one that the SpecSheriff tools need. Proposed: \"If Node.js is missing or older than that version, `spec-init` stops without carrying out its other steps.\" The reviewer judged that this wording chooses one of the two readings and so changes the rule's meaning. The owner is therefore asked to agree to it the next time the rule changes."
+              }
             ]
           }
         },
