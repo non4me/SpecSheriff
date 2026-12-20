@@ -9726,6 +9726,11 @@
                     "date": "2026-12-11",
                     "by": "the agent, from EngStickler's reading of the rule's English",
                     "text": "\"the code outside every symbol\" reads as code that lies outside all symbols at once, which is the intended meaning, but a reader may stumble over it. Proposed: \"the code outside any symbol\"."
+                  },
+                  {
+                    "date": "2026-12-20",
+                    "by": "the owner",
+                    "text": "Support Go and Java through an extension of the guidelines for each language, and other languages later in the same way. Each such extension names the language's tree-sitter grammar. It also describes the language: what is considered a symbol, an import and a test in it, and how a test declares the rule it is written from."
                   }
                 ]
               }
