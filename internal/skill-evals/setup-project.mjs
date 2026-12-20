@@ -7,13 +7,15 @@
 // - runs `sheriff validate`, `sheriff binding`, `sheriff citations` and the project's tests;
 // - stops if any of them fails, and otherwise makes the first commit.
 //
-//   node internal/skill-evals/setup-project.mjs <tools> <target>
+//   node internal/skill-evals/setup-project.mjs <tools> <target> [<target without the plugin>]
 //
 // <tools> is the folder of the built SpecSheriff tools that the plugin for Claude Code delivers, such as
-// skills/claude-code/tools. <target> is an empty folder or one that does not exist yet. The project's settings do not
-// declare the plugin, so that each run of a test case either loads the plugin or leaves it out.
+// skills/claude-code/tools. Each target is an empty folder or one that does not exist yet. The project in <target> is as
+// `sheriff init` leaves it, including the plugin's declarations and SpecSheriff's block of instructions. The checks of the
+// repository's setup therefore report no faults in the arm with the plugin. The copy in <target without the plugin>, for the
+// arm without the plugin, lacks both.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -56,13 +58,6 @@ export function setupProject(tools, target) {
   run(target, "git", ["config", "user.email", OWNER]);
   run(target, "git", ["config", "user.name", "Owner"]);
   sheriff("init", "--agent", "claude");
-  const settings = join(target, ".claude", "settings.json");
-  if (existsSync(settings)) {
-    const data = JSON.parse(readFileSync(settings, "utf8"));
-    delete data.extraKnownMarketplaces;
-    delete data.enabledPlugins;
-    writeFileSync(settings, JSON.stringify(data, null, 2) + "\n");
-  }
   sheriff("reindex");
   const sids = sidsByTitle(target);
   for (const path of [...files(target, "src"), ...files(target, "test")].map((p) => join(target, p))) {
@@ -94,11 +89,34 @@ export function setupProject(tools, target) {
   return { sids: Object.fromEntries(sids), rules };
 }
 
+/**
+ * Copies the neutral project at `source` into `target`, the folder of the arm without the plugin. In the copy, it removes
+ * what `sheriff init` writes for an agent:
+ * - the plugin's declarations in `.claude/settings.json`;
+ * - `CLAUDE.md`, which holds only SpecSheriff's block of instructions.
+ * That block tells the agent to load a skill of the plugin, so an agent without the plugin could not carry it out. The project's
+ * only commit is amended, so that the copy's history and working tree are as clean as the original's.
+ */
+export function withoutPlugin(source, target) {
+  if (existsSync(target) && readdirSync(target).length) throw new Error(`${target} is not empty`);
+  cpSync(source, target, { recursive: true });
+  const settings = join(target, ".claude", "settings.json");
+  const data = JSON.parse(readFileSync(settings, "utf8"));
+  delete data.extraKnownMarketplaces;
+  delete data.enabledPlugins;
+  writeFileSync(settings, JSON.stringify(data, null, 2) + "\n");
+  rmSync(join(target, "CLAUDE.md"));
+  run(target, "git", ["add", "-A"]);
+  run(target, "git", ["commit", "-q", "--amend", "--no-verify", "--no-edit"]);
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [tools, target] = process.argv.slice(2);
+  const [tools, target, bare] = process.argv.slice(2);
   if (!tools || !target) {
-    console.error("usage: node internal/skill-evals/setup-project.mjs <tools> <target>");
+    console.error("usage: node internal/skill-evals/setup-project.mjs <tools> <target> [<target without the plugin>]");
     process.exit(2);
   }
-  console.log(JSON.stringify(setupProject(tools, target), null, 2));
+  const result = setupProject(tools, target);
+  if (bare) withoutPlugin(target, bare);
+  console.log(JSON.stringify(result, null, 2));
 }

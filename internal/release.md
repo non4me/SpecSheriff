@@ -272,7 +272,11 @@ scores in the previous report. After the release has been pushed, `npm run relea
 the same way. The agent reports the scores to the owner once the run has finished.
 
 The test cases of tier 3 run in a small neutral project, which `internal/skill-evals/setup-project.mjs`
-sets up with the tools of the release under test. Each test case is adapted from an incident in this
+sets up with the tools of the release under test. The runs with the plugin start in the project as `sheriff init`
+leaves it, so that the checks of the repository's setup report no faults when a session starts. The runs without the
+plugin start in a copy of that project that has neither the plugin's declarations in `.claude/settings.json` nor
+SpecSheriff's block of instructions in CLAUDE.md. That block tells the agent to load a skill of the plugin, and an
+agent without the plugin could not carry out that instruction. Each test case is adapted from an incident in this
 repository's history, and names the rules of the SpecSheriff guidelines that its judge applies.
 `internal/skill-evals/tier3.py` runs them with SkillEvaluator's Python interpreter. SkillEvaluator's command
 line cannot load a plugin as Claude Code does, with the plugin's skills and hooks together. For this

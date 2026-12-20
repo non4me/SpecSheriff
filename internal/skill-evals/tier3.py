@@ -1,8 +1,12 @@
 """Runs the test cases of the SpecSheriff skills live (tier 3) with NVIDIA SkillEvaluator 1.0.1.
 
 Each case runs in Docker in two arms. The with-plugin arm loads the SpecSheriff plugin for Claude Code as Claude Code
-loads it, with `--plugin-dir`, so its skills and its hooks are active. The baseline arm runs without the plugin. Both
-arms start in the root of the neutral project that setup-project.mjs creates. The report gives, for each case, the
+loads it, with `--plugin-dir`, so its skills and its hooks are active. The baseline arm runs without the plugin. Each
+arm starts in the root of a copy of the neutral project that setup-project.mjs creates. The with-plugin arm's copy is
+as `sheriff init` leaves it, so that the checks of the repository's setup that the plugin runs when a session starts
+report no faults. The baseline arm's copy has neither the plugin's declarations in `.claude/settings.json` nor
+SpecSheriff's block of instructions in CLAUDE.md, which tells the agent to load a skill of the plugin. The report
+gives, for each case, the
 score of each attempt in each arm: the share of the case's assertions that the judge found met (SkillEvaluator's
 behavior_check). SkillEvaluator's overall score is not used, because it also counts the metrics of the skill itself,
 which only the with-plugin arm has.
@@ -176,9 +180,11 @@ def build_inputs(root: Path, cases: Path, only: list[str], temp: Path) -> tuple[
     environment = temp / "environment"
     environment.mkdir()
     (environment / "Dockerfile").write_text(DOCKERFILE, encoding="utf-8", newline="\n")
+    # The baseline arm's copy is the project of the environment that both arms are given. complete_with_arm puts the
+    # with-plugin arm's copy in its place in that arm's tasks.
     project = environment / "project"
     setup = subprocess.run(
-        ["node", str(root / "internal" / "skill-evals" / "setup-project.mjs"), str(tools(root)), str(project)],
+        ["node", str(root / "internal" / "skill-evals" / "setup-project.mjs"), str(tools(root)), str(with_plugin(environment)), str(project)],
         env={k: v for k, v in os.environ.items() if k != "SPECSHERIFF_GUIDELINES_REPO"},
         capture_output=True,
         text=True,
@@ -186,7 +192,7 @@ def build_inputs(root: Path, cases: Path, only: list[str], temp: Path) -> tuple[
     if setup.returncode != 0:
         fail(f"setup-project.mjs failed:\n{setup.stdout}{setup.stderr}")
     # On Windows, SkillEvaluator cannot delete its copies of git's read-only object files.
-    for path in project.rglob("*"):
+    for path in [*project.rglob("*"), *with_plugin(environment).rglob("*")]:
         path.chmod(path.stat().st_mode | stat.S_IWRITE)
     config = temp / "config.yml"
     config.write_text(CONFIG, encoding="utf-8")
@@ -195,6 +201,11 @@ def build_inputs(root: Path, cases: Path, only: list[str], temp: Path) -> tuple[
 
 def tools(root: Path) -> Path:
     return root / "skills" / "claude-code" / "tools"
+
+
+def with_plugin(environment: Path) -> Path:
+    """The with-plugin arm's copy of the neutral project, kept next to the environment that both arms are given."""
+    return environment.parent / "project-with-plugin"
 
 
 def evaluate_with(environment: Path, config: Path):
@@ -211,7 +222,7 @@ def evaluate_with(environment: Path, config: Path):
         def stage(agent, task_dirs):
             stage_with_arm(agent, task_dirs)
             for task in task_dirs:
-                complete_with_arm(task / "environment")
+                complete_with_arm(task / "environment", with_plugin(environment))
 
         hooks.stage_with_arm = stage
         return EvaluationService().evaluate(options, progress_reporter=PlainProgressReporter())
@@ -219,13 +230,16 @@ def evaluate_with(environment: Path, config: Path):
     return evaluate
 
 
-def complete_with_arm(env_dir: Path) -> None:
+def complete_with_arm(env_dir: Path, project: Path) -> None:
     """Prepare the with-plugin arm's image:
+    - put the with-plugin arm's copy of the neutral project, at `project`, in place of the baseline arm's copy;
     - convert SkillEvaluator's generated scripts to LF line endings;
     - write the reviewer's settings into the global git configuration;
     - put claude-wrapper.sh in place of claude, so that the reviewer that a git hook starts uses the Claude
       subscription token that the agent uses.
     """
+    shutil.rmtree(env_dir / "project")
+    shutil.copytree(project, env_dir / "project")
     for script in (env_dir / "skilleval").rglob("*.sh"):
         script.write_bytes(script.read_bytes().replace(b"\r\n", b"\n"))
     wrapper = (Path(__file__).parent / "claude-wrapper.sh").read_bytes().replace(b"\r\n", b"\n")
