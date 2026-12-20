@@ -4083,10 +4083,10 @@
                   "title": "General words",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "dc095db8e83b1cf9770ef658715bb13f4ffd04cc26450b56adb745bd0ca7292b",
+                    "fingerprint": "71632151110a66c7ec82d2faf416d41b8fe009a21a9303ab82a4e9508157e555",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-20T02:26:56Z"
+                    "updatedAt": "2026-12-20T02:32:44Z"
                   },
                   "text": "A general word appears in the same phrase as what it applies to. So a rule that names a structure, a check or a model also says:\n- which record the structure describes;\n- when the check is made and what it compares with what;\n- what the model represents.\n\nWhere a rule refers to a specific thing, it uses the name of that thing.\n\nThis rule applies to a node's text, reason, list members and table cells.",
                   "refs": [
@@ -4102,7 +4102,7 @@
                   "reason": "A rule has no context to show what a general word applies to. Each reader decides this for themselves, and the rule then binds each of them to the meaning they chose. Nothing in the word itself looks wrong, so each reader takes their own meaning to be the only one.",
                   "examples": [
                     "A rule does not say “a limit on how many records a listing shows”, which would also let an export drop records. It says “a limit on how many records a user interface shows”.",
-                    "A rule says: “The service shows an operator the queue of requests that wait for an answer. Once an operator has answered a request, the service removes that request from the queue of requests that wait for an answer.” The most likely mistake is to end the second sentence at “from the queue”, or to write a bare “the queue” in the rule's reason: either phrase relies on the rule's first sentence to say which queue is meant."
+                    "A rule says: “The service shows an operator the queue of requests that wait for an answer. Once an operator has answered a request, the service removes that request from the queue of requests that wait for an answer.” The most likely mistake is to end the second sentence with “from the queue”, or to write the bare phrase “the queue” in the rule's reason: either phrase relies on the rule's first sentence to say which queue is meant."
                   ]
                 },
                 {
