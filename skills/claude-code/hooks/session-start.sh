@@ -61,7 +61,11 @@ written() {
 }
 given=0
 for key in claudeModel claudeFallbackModel claudeEffort; do
-  eval "value=\${CLAUDE_PLUGIN_OPTION_$(printf %s "$key" | tr '[:lower:]' '[:upper:]'):-}"
+  case $key in
+    claudeModel) value=${CLAUDE_PLUGIN_OPTION_CLAUDEMODEL:-} ;;
+    claudeFallbackModel) value=${CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL:-} ;;
+    claudeEffort) value=${CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT:-} ;;
+  esac
   case $value in '' | '${'*) value=$(written "$key") ;; esac
   case $value in '' | '${'*) continue ;; esac
   given=$((given + 1))
@@ -89,7 +93,11 @@ notice=$(sh "$tools/check-node.sh")
 # The runner sheriff review would take at a commit here: the project's review.runner, or the agent of the
 # tools the git hooks take, those of the higher release where both plugins keep theirs, as the git hooks
 # sheriff init writes find them.
-runner=$(cd "$root" && node -e "try { process.stdout.write(String(require('./sheriff.config.json').review?.runner ?? '')) } catch {}" 2>/dev/null)
+runner=$(node -e '
+  try {
+    const config = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8").replace(/^\uFEFF/, ""));
+    process.stdout.write(String(config.review?.runner ?? ""));
+  } catch {}' "$root/sheriff.config.json" 2>/dev/null)
 if [ -z "$runner" ]; then
   codex=${CODEX_HOME:-$HOME/.codex}
   case $codex in *\\*) codex=$(printf '%s' "$codex" | tr '\\' /) ;; esac
