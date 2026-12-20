@@ -131,7 +131,7 @@ test("@spec s-stpqhcxcs6svsvk on Windows, the script prints the command that ins
   }
 });
 
-test("@spec s-stpqhcxcs6svsvk on a Windows machine without winget, the script prints no command, says why and gives the address of the Node.js download page", () => {
+test("@spec s-stpqhcxcs6svsvk on a Windows machine without winget, the script prints no command, says why and gives the URL of the Node.js download page", () => {
   const m = machine("MINGW64_NT-10.0-26100", "/usr/bin/bash");
   const check = m.check();
   assert.notEqual(check.status, 0);
@@ -140,7 +140,7 @@ test("@spec s-stpqhcxcs6svsvk on a Windows machine without winget, the script pr
   assert.ok(check.stdout.includes(DOWNLOAD), check.stdout);
 });
 
-test("@spec s-stpqhcxcs6svsvk on Linux without nvm, the command that the script prints verifies the checksum of nvm's install script, creates bash's startup file where it is missing, has nvm added to it and installs the latest LTS release with nvm, while the script itself downloads and installs nothing", () => {
+test("@spec s-stpqhcxcs6svsvk on Linux without nvm, the command that the script prints verifies the checksum of nvm's install script, creates bash's startup file where it is missing, has nvm's install script add nvm to it and installs the latest LTS release with nvm, while the script itself downloads and installs nothing", () => {
   const m = machine("Linux", "/bin/bash", { curl: NVM_INSTALL });
   const check = m.check();
   assert.notEqual(check.status, 0);
@@ -193,7 +193,7 @@ test("@spec s-stpqhcxcs6svsvk the command that the script prints runs no nvm ins
   assert.doesNotMatch(m.log(), /^(installer|nvm) /m, "neither the install script nor nvm runs");
 });
 
-test("@spec s-stpqhcxcs6svsvk where the user's shell is neither zsh nor bash, the script prints no command, says why and gives the address of the Node.js download page", () => {
+test("@spec s-stpqhcxcs6svsvk where the user's shell is neither zsh nor bash, the script prints no command, says why and gives the URL of the Node.js download page", () => {
   const m = machine("Linux", "/usr/bin/fish", { curl: NVM_INSTALL });
   const check = m.check();
   assert.notEqual(check.status, 0);

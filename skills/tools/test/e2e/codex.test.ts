@@ -544,7 +544,7 @@ test("@spec s-3pn9jcjwsuhs649 on a machine without Node.js, the agent's hook for
   const run = codexHook("SessionStart", { ...codex, env: withoutNode(codex.env) }, root, "{}");
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /Node\.js is missing, so the SpecSheriff tools cannot run on this machine until Node\.js is installed/);
-  assert.match(run.stdout, /give the user this command, which installs the latest LTS release of Node\.js, to run in a terminal of their own:\n[^\n]*nvm install --lts\n/);
+  assert.match(run.stdout, /give the user this command, which installs the latest LTS release of Node\.js, to run in their own terminal:\n[^\n]*nvm install --lts\n/);
 });
 
 test("@spec s-y8rg2exffxayph4 the agent's hook for Codex that runs when a session starts runs the checks of the repository's setup, and these checks report each git hook that an earlier release of sheriff init wrote", () => {

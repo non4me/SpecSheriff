@@ -2,7 +2,7 @@
 # Compares the version of Node.js on the PATH with the version that the engines field of the package.json beside this script
 # names, and prints what the agent is to tell the user where that Node.js is missing or older (s-3pn9jcjwsuhs649). Where it is
 # missing, the script prints the command that installs the latest LTS release of Node.js on this machine, for the user to run
-# in a terminal of their own, and what that command changes (s-stpqhcxcs6svsvk). It prints nothing where that Node.js is of
+# in their own terminal, and what that command changes (s-stpqhcxcs6svsvk). It prints nothing where that Node.js is of
 # that version or a later one. It installs nothing.
 download=https://nodejs.org/en/download
 nvm_release=v0.42.0
@@ -76,11 +76,11 @@ case $system in
 esac
 
 if [ -n "$command" ]; then
-  echo "SpecSheriff: Node.js is missing, so the SpecSheriff tools cannot run on this machine until Node.js is installed. Tell the user so, and give the user this command, which installs the latest LTS release of Node.js, to run in a terminal of their own:"
+  echo "SpecSheriff: Node.js is missing, so the SpecSheriff tools cannot run on this machine until Node.js is installed. Tell the user so, and give the user this command, which installs the latest LTS release of Node.js, to run in their own terminal:"
   echo "$command"
   echo "What the command changes on this machine: $changes"
   echo "Tell the user what the command changes. Do not run the command yourself. Tell the user to start the agent again from a new terminal once the command has finished, so that the agent's hooks find Node.js."
 else
-  echo "SpecSheriff: Node.js is missing, so the SpecSheriff tools cannot run on this machine until Node.js is installed. No command that installs Node.js can be given for this machine: $why Tell the user so and why, and give the user the address of the Node.js download page: $download"
+  echo "SpecSheriff: Node.js is missing, so the SpecSheriff tools cannot run on this machine until Node.js is installed. No command that installs Node.js can be given for this machine: $why Tell the user so and why, and give the user the URL of the Node.js download page: $download"
 fi
 exit 1

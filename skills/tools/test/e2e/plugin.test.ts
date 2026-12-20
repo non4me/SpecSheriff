@@ -461,20 +461,20 @@ test("@spec s-3pn9jcjwsuhs649 in a repository that uses SpecSheriff on a machine
   const start = pluginHook("session-start.sh", onMachineWithoutNode(), root);
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /Node\.js is missing, so the SpecSheriff tools cannot run on this machine until Node\.js is installed\. Tell the user so/);
-  assert.match(start.stdout, /give the user this command, which installs the latest LTS release of Node\.js, to run in a terminal of their own:\n[^\n]*nvm install --lts\n/);
+  assert.match(start.stdout, /give the user this command, which installs the latest LTS release of Node\.js, to run in their own terminal:\n[^\n]*nvm install --lts\n/);
   assert.match(start.stdout, /What the command changes on this machine: \S/);
   assert.match(start.stdout, /Tell the user what the command changes/);
   assert.match(start.stdout, /Do not run the command yourself/);
   assert.match(start.stdout, /start the agent again from a new terminal once the command has finished/);
 });
 
-test("@spec s-3pn9jcjwsuhs649 where no command that installs Node.js exists for the user's machine, the hook that runs when a session starts has the agent tell the user why and give the address of the Node.js download page", () => {
+test("@spec s-3pn9jcjwsuhs649 where no command that installs Node.js exists for the user's machine, the hook that runs when a session starts has the agent tell the user why and give the URL of the Node.js download page", () => {
   const root = initialised();
   const start = pluginHook("session-start.sh", onMachineWithoutNode("FreeBSD"), root);
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /Node\.js is missing, so the SpecSheriff tools cannot run on this machine until Node\.js is installed/);
   assert.match(start.stdout, /No command that installs Node\.js can be given for this machine: \S[^\n]*FreeBSD/);
-  assert.ok(start.stdout.includes("give the user the address of the Node.js download page: https://nodejs.org/en/download"), start.stdout);
+  assert.ok(start.stdout.includes("give the user the URL of the Node.js download page: https://nodejs.org/en/download"), start.stdout);
   assert.doesNotMatch(start.stdout, /give the user this command/);
 });
 
