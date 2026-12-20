@@ -1,12 +1,12 @@
 # SpecSheriff for Codex CLI
 
-The plugin `specsheriff` carries the method into a project worked on with Codex CLI: the skills an
+The plugin `specsheriff` brings the method into a project worked on with Codex CLI: the skills an
 agent uses, the SpecSheriff guidelines, and the SpecSheriff tools with their command `sheriff`.
 The agent's hooks that check every edit live in the project, where `spec-init` writes them; the git
-hooks it sets up check every commit, whether the agent or a person makes it. What the method is and
-why it exists: [the method on one page](../../docs/README.md). The skills, the checks and what they
+hooks that `spec-init` sets up check every commit, whether the agent or a person makes it. [The overview of the
+method](../../docs/README.md) says what the method is and why it exists. The skills, the checks and what the checks
 refuse are those of the plugin for Claude Code, whose [guide](../claude-code/README.md) describes them;
-this one says what differs for Codex.
+this guide says what differs for Codex.
 
 ## What it needs
 
@@ -85,9 +85,9 @@ session that starts after the teammate has trusted that hook.
 
 ## Moving between Claude Code and Codex
 
-A project set up for one agent is set up for the other by running `spec-init` in it: the git hooks
-are the same, and each agent's own declarations are added beside the other's. Where a machine has
-both plugins, the git hooks run the tools of the newer release. The reviewer at each commit is run by
+A project set up for one agent is set up for the other by running `spec-init` in the other agent: the git hooks
+are the same, and each agent's own declarations are added alongside the other agent's. Where a machine has
+both plugins, the git hooks run the tools of the newer release. The reviewer of each commit is run by
 the agent whose plugin supplies the tools that the git hooks run. The reviewer that judges a request for approval is run by the agent in the
 session that sends the request. `review.runner` in `sheriff.config.json` can name one agent for both reviewers.
 

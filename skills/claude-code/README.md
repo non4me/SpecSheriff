@@ -1,10 +1,11 @@
 # SpecSheriff for Claude Code
 
-The plugin `specsheriff` carries the method into a project: the skills an agent uses, the
+The plugin `specsheriff` brings the method into a project: the skills an agent uses, the
 agent's hooks that check every edit, the SpecSheriff guidelines, and the SpecSheriff tools with
 their command `sheriff`. The git hooks it sets up check every commit, whether the agent or a person
-makes it. What the method is and why it exists: [the method on one page](../../docs/README.md). A project set
-up and built with it from the start: [the saloon](https://github.com/non4me/specsheriff-saloon).
+makes it. [The overview of the method](https://github.com/non4me/SpecSheriff/blob/main/docs/README.md) says what the
+method is and why it exists. [The saloon](https://github.com/non4me/specsheriff-saloon) is a project that was set
+up and built with SpecSheriff from the start.
 
 ## What it needs
 
@@ -155,11 +156,12 @@ selection takes effect when the next session starts. You reset any other setting
 
 ## Moving between Claude Code and Codex CLI
 
-The method has a plugin for each agent, each installed and updated by its own agent; the plugin for
-Codex CLI has [its own guide](../codex/README.md). A project set up for one agent is set up for the
-other by running `spec-init` there: the git hooks are the same, and each agent's declarations are
-added beside the other's. Where a machine has both plugins, the git hooks run the tools of the newer
-release. The reviewer at each commit is run by the agent whose plugin runs the git hooks. The reviewer that judges a
+The method has a plugin for each agent, and each plugin is installed and updated by the agent that it is made for.
+The plugin for Codex CLI has [its own guide](https://github.com/non4me/SpecSheriff/blob/main/skills/codex/README.md).
+A project set up for one agent is set up for the other by running `spec-init` in the other agent: the git hooks are the
+same, and each agent's declarations are added alongside the other agent's. Where a machine has both plugins, the git
+hooks run the tools of the newer release. The reviewer of each commit is run by the agent whose plugin supplies the tools
+that the git hooks run. The reviewer that judges a
 request for approval is run by the agent in the session that sends the request. `review.runner` in
 `sheriff.config.json` can name one agent for both reviewers.
 
@@ -688,4 +690,4 @@ repository](https://github.com/non4me/SpecSheriff/issues) on GitHub.
 
 Report a vulnerability privately, through [GitHub's private vulnerability
 reporting](https://github.com/non4me/SpecSheriff/security/advisories/new). Only the maintainers can read such a report.
-[The security policy](../../SECURITY.md) says what a useful report includes.
+[The security policy](https://github.com/non4me/SpecSheriff/blob/main/SECURITY.md) says what a useful report includes.
