@@ -193,6 +193,14 @@ node ~/.codex/plugins/cache/<marketplace>/specsheriff/<version>/tools/dist/cli.j
 `codex plugin marketplace upgrade specsheriff-marketplace` installs the latest release; Codex keeps only the
 most recently installed version.
 
+As of 1.11.0, the agent's hooks for Codex and the git hooks look for the plugin under every marketplace in Codex's
+cache. So they also find a copy installed from OpenAI's plugin directory. The hooks that `sheriff init` wrote into a
+project before 1.11.0 look for the plugin only under `specsheriff-marketplace`. If you installed the plugin from another
+marketplace, run the skill `spec-init` again in each such project. Then commit the changes that the skill makes. Until
+then, the agent's hooks in such a project do nothing. The git hooks of such a project still find the SpecSheriff tools
+of the plugin for Claude Code, if that plugin is installed on the machine. Otherwise they run none of SpecSheriff's
+checks.
+
 As of 1.3.0, each file of the specification and of its archive states version 2 of its structure in the key
 `schemaVersion`. Run `sheriff reindex` once after the upgrade to 1.3.0, and commit what it changes before you commit
 anything else. Until the files are converted, every command of the SpecSheriff tools that reads the specification
