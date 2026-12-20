@@ -618,10 +618,12 @@ test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no Sp
   assert.match(init, /^1\. Run `sheriff init --agent codex`/m);
 });
 
-test("@spec s-ttsc8tpnu46q53s before anything else, spec-init in the plugin for Codex CLI runs the script that the plugin contains to compare the version of Node.js on the PATH with the version that the SpecSheriff tools need", () => {
+test("@spec s-ttsc8tpnu46q53s before anything else, spec-init in the plugin for Codex CLI runs the script that the plugin contains to compare the version of Node.js on the PATH with the version that the SpecSheriff tools need. Where the script prints anything, spec-init does what the output says and stops before its other steps", () => {
   const init = read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`);
   assert.match(init, /```sh\nsh "<plugin>\/tools\/check-node\.sh"\n```/);
   assert.doesNotMatch(init, /CLAUDE_PLUGIN_ROOT/);
   assert.ok(init.indexOf("check-node.sh") < init.indexOf("Run `sheriff init --agent codex`"), "the check comes before sheriff init");
   assert.match(init, /run `spec-init` again from a new terminal once the version of Node\.js/);
+  assert.match(init, /If it prints anything, do what its output says/);
+  assert.match(init, /Stop there, without carrying out the other\s+steps of this skill/);
 });

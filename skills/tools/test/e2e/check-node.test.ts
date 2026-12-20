@@ -53,10 +53,11 @@ function without(env: NodeJS.ProcessEnv, ...names: string[]): NodeJS.ProcessEnv 
 }
 
 /**
- * A simulated machine without Node.js. It has its own home directory and temporary directory, a fake `uname` that prints the
- * value of `system`, and the user's login shell, set by `shell`. `fakes` names the fake programs that are put at the front of
- * the PATH, and a log records how they were called. `check` runs the script; `run` runs, on the same machine, the
- * command that the script printed.
+ * A simulated machine with its own home directory and temporary directory. Its user's login shell is `shell`. A fake `uname`,
+ * which prints the value of `system`, and a fake bash are always first on its PATH. `fakes` names what else the machine has:
+ * a fake curl, a fake winget or a fake Node.js, each put first on the PATH, or the winget app, put in LOCALAPPDATA. The
+ * machine has Node.js only where `fakes.node` names the version of a fake Node.js. A log records how the fakes were called.
+ * `check` runs the script; `run` runs, on the same machine, the command that the script printed.
  */
 function machine(system: string, shell: string, fakes: { curl?: string; winget?: boolean; wingetApp?: boolean; node?: string } = {}) {
   const dir = slashed(mkdtempSync(join(tmpdir(), "sheriff-check-node-")));

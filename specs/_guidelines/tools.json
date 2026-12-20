@@ -12405,7 +12405,7 @@
           ],
           "meta": {
             "tests": [
-              "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s before anything else, spec-init in the plugin for Codex CLI runs the script that the plugin contains to compare the version of Node.js on the PATH with the version that the SpecSheriff tools need",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s before anything else, spec-init in the plugin for Codex CLI runs the script that the plugin contains to compare the version of Node.js on the PATH with the version that the SpecSheriff tools need. Where the script prints anything, spec-init does what the output says and stops before its other steps",
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no SpecSheriff tools and writes no plugin options before it runs sheriff init",
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init offers each setting of the codex runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about",
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, and in the plugin for Codex CLI it adds --agent codex. Then it asks the user for each item that sheriff.config.json lacks. The items are the glob patterns that match the code, the glob patterns that match the tests and the command that runs the tests. It writes each answer under its key in sheriff.config.json and warns that a pattern naming only a folder matches no file in it",

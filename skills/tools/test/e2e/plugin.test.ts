@@ -758,7 +758,10 @@ test("@spec s-p29yawkkkgk7kxb the session start compares the settings of the run
 test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about", () => {
   const init = read(`${PLUGIN}/skills/spec-init/SKILL.md`);
   for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "claudeAsked"]) assert.match(init, new RegExp(`specsheriff\\.review\\.${key}`), key);
-  assert.match(init, /git config --global/);
+  for (const [key, value] of [["claudeModel", "opus"], ["claudeFallbackModel", "sonnet"], ["claudeEffort", "high"]]) assert.match(init, new RegExp(`\`specsheriff\\.review\\.${key}\`\\s+\\(default \`${value}\`\\)`), key);
+  assert.match(init, /Where one\s+is missing and the flag is not `true`, show the user the default of each missing setting and ask\s+them to confirm it or name another/);
+  assert.match(init, /Write each value they give, including a default that they confirm, with\s+`git config --global specsheriff\.review\.<setting> <value>`/);
+  assert.match(init, /Then set the flag to `true` with `git config --global`/);
 });
 
 /**
