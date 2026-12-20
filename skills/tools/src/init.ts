@@ -58,14 +58,18 @@ const DECLARED: Record<string, Record<string, unknown>> = {
 };
 
 /**
- * The command of each agent's hook for Codex: the lookup of the plugin for Codex CLI in Codex's cache and
- * a call to its script for the hook, nothing where there is no plugin. Codex hands the command to a shell
- * whole, so it is one call of sh, whatever shell Codex runs it with.
+ * The command of each of the agent's hooks for Codex. It looks for the plugin for Codex CLI in Codex's cache and calls
+ * the plugin's script for the hook. Where there is no plugin, it does nothing. Codex passes the whole command to a
+ * shell, so the command is a single invocation of sh, whatever shell Codex runs it with. The lookup reads the manifest of each copy of
+ * the plugin under every marketplace in that cache. awk then takes the copy whose manifest gives the highest version,
+ * comparing the three numbers of each version.
  */
 const codexCommand = (script: string) =>
   "sh -c 'h=${CODEX_HOME:-$HOME/.codex}; case $h in *\\\\*) h=$(printf %s \"$h\" | tr \"\\\\\\\\\" /) ;; esac; " +
-  "for p in \"$h\"/plugins/cache/specsheriff-marketplace/specsheriff/*/; do :; done; " +
-  `if [ -f "\${p}hooks/${script}" ]; then exec sh "\${p}hooks/${script}"; fi'`;
+  String.raw`p=$(awk -F\" "{ for (i = 2; i + 2 <= NF; i++) if (!(FILENAME in s) && \$i == \"version\" && \$(i + 1) ~ /^[ \t]*:[ \t]*\$/) ` +
+  String.raw`{ s[FILENAME]; split(\$(i + 2), v, \".\"); k = sprintf(\"%09d%09d%09d\", v[1], v[2], v[3]); if (k > m) { m = k; f = FILENAME } } } ` +
+  String.raw`END { sub(\"[.]codex-plugin/plugin[.]json\$\", \"\", f); print f }" "$h"/plugins/cache/*/specsheriff/*/.codex-plugin/plugin.json 2>/dev/null); ` +
+  `if [ -n "$p" ] && [ -f "\${p}hooks/${script}" ]; then exec sh "\${p}hooks/${script}"; fi'`;
 
 /** The agent's hooks for Codex: the event each is run on, the matcher of the tools it is run for, and the script it calls. */
 const CODEX_HOOKS: Array<{ event: string; matcher?: string; script: string }> = [
@@ -85,8 +89,11 @@ const codexEntries = (event: string) => CODEX_HOOKS.filter((h) => h.event === ev
 const sameEntry = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** Whether an entry in `.codex/hooks.json` is one an earlier release of sheriff init wrote for the event. */
 const codexEntryBefore = (event: string, entry: unknown, assets: URL = ASSETS) => writtenBefore(`codex-${event}`, JSON.stringify(entry), assets);
-/** Whether an entry in `.codex/hooks.json` calls the plugin for Codex CLI, as every entry sheriff init writes does. */
-const callsPlugin = (entry: unknown) => JSON.stringify(entry).includes("plugins/cache/specsheriff-marketplace/specsheriff/");
+/**
+ * Whether an entry in `.codex/hooks.json` calls the plugin for Codex CLI, as every entry that sheriff init writes does. Such an entry
+ * names the plugin's directory in Codex's cache, under one marketplace or under any of them.
+ */
+const callsPlugin = (entry: unknown) => /plugins\/cache\/[^/"]+\/specsheriff\//.test(JSON.stringify(entry));
 /** How sheriff init and sheriff remove name a declaration in `.claude/settings.json`: by its name and the key that holds it. */
 const claudeDeclaration = (key: string, name: string) => `the declaration "${name}" under ${key} in .claude/settings.json`;
 /** How sheriff init and sheriff remove name an entry in `.codex/hooks.json`: by its event and its matcher. The matcher names the agent's tools for which Codex runs the entry. */
@@ -115,10 +122,12 @@ const writeSettings = (root: string, path: string, settings: object) => {
 const ATTRIBUTES = ".gitattributes";
 
 /**
- * Sets a repository up for the SpecSheriff tools and the agent named: replaces a hook or a declaration an
- * earlier release of it wrote, and no other file that differs from what it would write.
+ * Sets a repository up for the SpecSheriff tools and for the agent passed as `agent`. It replaces a hook or a
+ * declaration that an earlier release of sheriff init wrote. It replaces no other file that differs from what it would
+ * write. The texts that earlier releases wrote are read from the subfolder `earlier/` of the folder passed as `assets`.
+ * By default, that folder is the SpecSheriff tools' own assets folder.
  */
-export function init(root: string, agent: string = "claude"): InitReport {
+export function init(root: string, agent: string = "claude", assets: URL = ASSETS): InitReport {
   if (!(AGENTS as readonly string[]).includes(agent)) throw new Error(`sheriff init sets a repository up for the agent ${AGENTS.join(" or ")}, not ${agent}`);
   const report: InitReport = { written: [], replaced: [], left: [], notes: [] };
   const write = (path: string, text: string, executable = false, kind?: string) => {
@@ -126,7 +135,7 @@ export function init(root: string, agent: string = "claude"): InitReport {
     if (existsSync(full)) {
       const held = readFileSync(full, "utf8");
       if (lf(held) === lf(text)) return;
-      if (!kind || !writtenBefore(kind, held)) return void report.left.push(path);
+      if (!kind || !writtenBefore(kind, held, assets)) return void report.left.push(path);
       report.replaced.push(path);
     } else report.written.push(path);
     mkdirSync(dirname(full), { recursive: true });
@@ -145,8 +154,8 @@ export function init(root: string, agent: string = "claude"): InitReport {
     else report.notes.push(`${path} is not staged executable: git add --chmod=+x ${path} once git can stage it`);
   }
 
-  if (agent === "claude") declareToClaude(root, report);
-  else writeCodexHooks(root, report);
+  if (agent === "claude") declareToClaude(root, report, assets);
+  else writeCodexHooks(root, report, assets);
   writeBlock(root, agent as Agent, report);
 
   // Taking up the method moves where git looks for hooks, so a hook the repository ran before stops running: each is
@@ -226,7 +235,7 @@ function chooseViews(root: string, report: InitReport): void {
  * earlier release wrote is replaced. Each declaration that is replaced, and each that is left as it is because it differs from
  * what init would write, is named.
  */
-function declareToClaude(root: string, report: InitReport): void {
+function declareToClaude(root: string, report: InitReport, assets: URL): void {
   const path = ".claude/settings.json";
   const settings = readSettings(root, path, report.notes, report.left);
   if (!settings) return;
@@ -237,7 +246,7 @@ function declareToClaude(root: string, report: InitReport): void {
     for (const [name, value] of Object.entries(entries)) {
       if (!(name in held)) (held[name] = value), (changed = true);
       else if (JSON.stringify(held[name]) === JSON.stringify(value)) continue;
-      else if (writtenBefore(`claude-${key}`, JSON.stringify(held[name]))) (held[name] = value), replaced.push(claudeDeclaration(key, name));
+      else if (writtenBefore(`claude-${key}`, JSON.stringify(held[name]), assets)) (held[name] = value), replaced.push(claudeDeclaration(key, name));
       else report.left.push(claudeDeclaration(key, name));
     }
   }
@@ -251,7 +260,7 @@ function declareToClaude(root: string, report: InitReport): void {
  * wrote is replaced. Each entry that is replaced, and each that is left as it is because it differs from what init would write,
  * is named.
  */
-function writeCodexHooks(root: string, report: InitReport): void {
+function writeCodexHooks(root: string, report: InitReport, assets: URL): void {
   const path = ".codex/hooks.json";
   const settings = readSettings(root, path, report.notes, report.left);
   if (!settings) return;
@@ -264,7 +273,7 @@ function writeCodexHooks(root: string, report: InitReport): void {
     const all = codexEntries(event);
     for (const ours of all) {
       if (entries.some((e) => sameEntry(e, ours))) continue;
-      const before = entries.findIndex((e) => codexEntryBefore(event, e));
+      const before = entries.findIndex((e) => codexEntryBefore(event, e, assets));
       if (before >= 0) {
         entries[before] = ours;
         replaced.push(codexHook(event, ours));
@@ -339,11 +348,12 @@ export function earlierDeclarations(root: string, assets: URL = ASSETS): string[
 }
 
 /**
- * Takes out of a repository what sheriff init writes outside `specs/`, for both agents, where each holds
- * what it writes now or wrote in an earlier release; leaves what differs and the specification, naming
- * each, and stages nothing.
+ * Removes from a repository what sheriff init writes outside `specs/` for each of the two agents, Claude Code and Codex
+ * CLI. It removes each file, key or hook whose content is exactly what sheriff init writes now or wrote in an earlier
+ * release. It leaves in place the specification and whatever differs from that content, and names each of them. It
+ * stages nothing. Like sheriff init, it reads the texts written by earlier releases from the folder passed as `assets`.
  */
-export function remove(root: string): RemoveReport {
+export function remove(root: string, assets: URL = ASSETS): RemoveReport {
   const report: RemoveReport = { removed: [], left: [], notes: [] };
   const drop = (path: string) => {
     rmSync(join(root, path));
@@ -353,7 +363,7 @@ export function remove(root: string): RemoveReport {
     const path = `.githooks/${hook}`;
     if (!existsSync(join(root, path))) continue;
     const text = readFileSync(join(root, path), "utf8");
-    if (lf(text) === lf(HOOK) || writtenBefore("githook", text)) drop(path);
+    if (lf(text) === lf(HOOK) || writtenBefore("githook", text, assets)) drop(path);
     else report.left.push(`${path}, which differs from what sheriff init writes`);
   }
 
@@ -367,7 +377,7 @@ export function remove(root: string): RemoveReport {
       for (const [name, value] of Object.entries(entries)) {
         if (!(name in held)) continue;
         const text = JSON.stringify(held[name]);
-        if (text === JSON.stringify(value) || writtenBefore(`claude-${key}`, text)) delete held[name], (took = true);
+        if (text === JSON.stringify(value) || writtenBefore(`claude-${key}`, text, assets)) delete held[name], (took = true);
         else report.left.push(`${claudeDeclaration(key, name)}, which differs from what sheriff init writes`);
       }
       if (!Object.keys(held).length) delete claude[key];
@@ -382,7 +392,7 @@ export function remove(root: string): RemoveReport {
     for (const event of CODEX_EVENTS) {
       const entries = codex.hooks[event];
       if (!Array.isArray(entries)) continue;
-      const kept = entries.filter((e) => !codexEntries(event).some((o) => sameEntry(e, o)) && !codexEntryBefore(event, e));
+      const kept = entries.filter((e) => !codexEntries(event).some((o) => sameEntry(e, o)) && !codexEntryBefore(event, e, assets));
       for (const e of kept.filter(callsPlugin)) report.left.push(`${codexHook(event, e)}, which differs from what sheriff init writes`);
       if (kept.length === entries.length) continue;
       took = true;

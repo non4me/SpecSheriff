@@ -1,12 +1,12 @@
 #!/bin/sh
-# Written by sheriff init: runs this hook's script from the SpecSheriff tools that a plugin keeps on this machine. It looks for
-# the copy of the plugin for Claude Code in the directory that the user's git configuration names in
-# specsheriff.claudePluginData and in that plugin's default data directory, and for the tools of the plugin for Codex CLI in
-# Codex's cache, taking those of the highest release that it finds. That script runs the checks and the project's own tools
-# for this hook. Where the SpecSheriff tools cannot run, because the hook found no plugin's tools or Node.js is missing or
-# older than they need, the hook runs the project's own tools for this hook, the files of .githooks/<hook>.d/ whose first
-# line names their interpreter, in the byte order of their names. It then lets the commit or the push through unless one of
-# them fails, and says why no check of SpecSheriff ran.
+# Written by sheriff init: runs this hook's script from the SpecSheriff tools that a plugin keeps on this machine. It looks
+# for the copy of the plugin for Claude Code in the directory that the user's git configuration names in
+# specsheriff.claudePluginData and in that plugin's default data directory, and for the tools of the plugin for Codex CLI
+# under every marketplace in Codex's cache, taking those of the highest release that it finds. That script runs the checks
+# and the project's own tools for this hook. Where the SpecSheriff tools cannot run, because the hook found no plugin's
+# tools or Node.js is missing or older than they need, the hook runs the project's own tools for this hook, the files of
+# .githooks/<hook>.d/ whose first line names their interpreter, in the byte order of their names. It then lets the commit or
+# the push through unless one of them fails, and says why no check of SpecSheriff ran.
 newer() {
   a=$1 b=$2
   while [ -n "$a$b" ]; do
@@ -34,7 +34,7 @@ case $recorded in *\\*) recorded=$(printf '%s' "$recorded" | tr '\\' /) ;; esac
 tools= version=
 for dir in ${recorded:+"$recorded"} \
   "${CLAUDE_CODE_PLUGIN_CACHE_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins}/data/specsheriff-specsheriff-marketplace" \
-  "$codex"/plugins/cache/specsheriff-marketplace/specsheriff/*/tools; do
+  "$codex"/plugins/cache/*/specsheriff/*/tools; do
   [ -f "$dir/release" ] || continue
   release=$(sed -n '1s/ .*//p' "$dir/release")
   if [ -z "$tools" ] || newer "$release" "$version"; then tools=$dir version=$release; fi

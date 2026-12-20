@@ -100,12 +100,13 @@ function toolsFaults(env: NodeJS.ProcessEnv, node: string): string[] {
   const home = env.HOME || env.USERPROFILE || homedir();
   const recorded = spawnSync("git", ["config", "--global", "--get", "specsheriff.claudePluginData"], { env, encoding: "utf8", windowsHide: true }).stdout?.trim();
   const plugins = env.CLAUDE_CODE_PLUGIN_CACHE_DIR || `${env.CLAUDE_CONFIG_DIR || `${home}/.claude`}/plugins`;
-  const cache = `${slashed(env.CODEX_HOME || `${home}/.codex`)}/plugins/cache/specsheriff-marketplace/specsheriff`;
-  const dirs = [
-    ...(recorded ? [slashed(recorded)] : []),
-    `${plugins}/data/specsheriff-specsheriff-marketplace`,
-    ...(existsSync(cache) ? readdirSync(cache).map((version) => `${cache}/${version}/tools`) : []),
-  ];
+  const cache = `${slashed(env.CODEX_HOME || `${home}/.codex`)}/plugins/cache`;
+  // The copies of the plugin for Codex CLI under every marketplace in Codex's cache.
+  const codex = (existsSync(cache) ? readdirSync(cache) : []).flatMap((marketplace) => {
+    const plugin = `${cache}/${marketplace}/specsheriff`;
+    return existsSync(plugin) ? readdirSync(plugin).map((version) => `${plugin}/${version}/tools`) : [];
+  });
+  const dirs = [...(recorded ? [slashed(recorded)] : []), `${plugins}/data/specsheriff-specsheriff-marketplace`, ...codex];
   let found: { dir: string; version: number[] } | null = null;
   for (const dir of dirs) {
     if (!existsSync(join(dir, "release"))) continue;

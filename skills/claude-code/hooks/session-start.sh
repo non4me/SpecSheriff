@@ -112,7 +112,7 @@ if [ -z "$runner" ]; then
   recorded=$(printf '%s' "$recorded" | tr '\\' /)
   cache=${CLAUDE_CODE_PLUGIN_CACHE_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins}
   found= version=
-  for dir in "$recorded" "$cache/data/specsheriff-specsheriff-marketplace" "$codex"/plugins/cache/specsheriff-marketplace/specsheriff/*/tools; do
+  for dir in "$recorded" "$cache/data/specsheriff-specsheriff-marketplace" "$codex"/plugins/cache/*/specsheriff/*/tools; do
     [ -n "$dir" ] || continue
     [ -f "$dir/release" ] || continue
     release=$(sed -n '1s/ .*//p' "$dir/release")

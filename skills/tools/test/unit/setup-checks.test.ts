@@ -197,6 +197,10 @@ test("@spec s-y8rg2exffxayph4 a check fails where the git hooks would find no Sp
   const codex = machine();
   toolsAt(join(codex.codex, "plugins", "cache", "specsheriff-marketplace", "specsheriff", "1.0.0", "tools"), "1.0.0", "18.0.0");
   assert.deepEqual(matching(faults(root, "claude", { env: codex.env }), /SpecSheriff tools/), []);
+  // The git hooks look for the plugin for Codex CLI under every marketplace in Codex's cache, such as that of OpenAI's plugin directory.
+  const directory = machine();
+  toolsAt(join(directory.codex, "plugins", "cache", "openai-curated-remote", "specsheriff", "1.0.0", "tools"), "1.0.0", "18.0.0");
+  assert.deepEqual(matching(faults(root, "claude", { env: directory.env }), /SpecSheriff tools/), []);
   const recorded = machine();
   const dir = mkdtempSync(join(tmpdir(), "sheriff-recorded-"));
   toolsAt(dir, "1.0.0", "18.0.0");

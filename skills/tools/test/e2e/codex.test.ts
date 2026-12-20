@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
@@ -425,7 +425,7 @@ test("@spec s-n76wt2bkqdmh78x each of the agent's hooks for Codex holds only the
     assert.equal(found.length, 1, `${event} ${tool}`);
     const [command] = found;
     assert.match(command, /\$\{CODEX_HOME:-\$HOME\/\.codex\}/, event);
-    assert.match(command, /\/plugins\/cache\/specsheriff-marketplace\/specsheriff\/\*\//, event);
+    assert.match(command, /\/plugins\/cache\/\*\/specsheriff\/\*\/\.codex-plugin\/plugin\.json/, event);
     assert.ok(command.includes(`hooks/${script}`), `${event} ${tool}`);
     assert.doesNotMatch(command, /sheriff (approve|guard|reindex|validate)/, event);
   }
@@ -438,6 +438,36 @@ test("@spec s-n76wt2bkqdmh78x each of the agent's hooks for Codex holds only the
     assert.equal(run.stdout + run.stderr, "", event);
   }
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "");
+});
+
+test("@spec s-n76wt2bkqdmh78x where the hook finds more than one copy of the plugin, under any marketplace in Codex's cache, it calls the script of the copy whose manifest gives the highest version, with the versions compared as semantic versions, and of any one of the copies that share that version", () => {
+  const root = setUpForCodex();
+  const home = mkdtempSync(join(tmpdir(), "sheriff-codex-")).replaceAll("\\", "/");
+  const codex = { home, env: { ...process.env, CODEX_HOME: home } };
+  /** A copy of the plugin in the directory `dir` under the marketplace. Its manifest states `version`, and is written on one line if `oneLine` is set. */
+  const copy = (marketplace: string, dir: string, version: string, oneLine = false) => {
+    const at = `${home}/plugins/cache/${marketplace}/specsheriff/${dir}`;
+    mkdirSync(`${at}/.codex-plugin`, { recursive: true });
+    mkdirSync(`${at}/hooks`, { recursive: true });
+    const manifest = { name: "specsheriff", version, interface: { displayName: "SpecSheriff" } };
+    writeFileSync(`${at}/.codex-plugin/plugin.json`, oneLine ? JSON.stringify(manifest) : JSON.stringify(manifest, null, 2) + "\n");
+    writeFileSync(`${at}/hooks/session-start.sh`, `echo "${marketplace} ${version}"\n`);
+  };
+  const ran = () => {
+    const run = codexHook("SessionStart", codex, root, "{}");
+    assert.equal(run.status, 0, run.stderr);
+    return run.stdout.trim();
+  };
+  copy("openai-curated-remote", "1.10.1", "1.10.1");
+  assert.equal(ran(), "openai-curated-remote 1.10.1", "a marketplace other than SpecSheriff's own");
+  copy("specsheriff-marketplace", "1.9.0", "1.9.0");
+  assert.equal(ran(), "openai-curated-remote 1.10.1", "compared as semantic versions, not as text");
+  copy("my-marketplace", "local", "1.10.2");
+  assert.equal(ran(), "my-marketplace 1.10.2", "the version that the manifest gives, whatever its directory is named");
+  copy("one-line", "1.0.0", "1.11.0", true);
+  assert.equal(ran(), "one-line 1.11.0", "a manifest written on one line");
+  copy("specsheriff-marketplace", "1.11.0", "1.11.0");
+  assert.ok(["one-line 1.11.0", "specsheriff-marketplace 1.11.0"].includes(ran()), "two copies with the highest version");
 });
 
 test("@spec s-n76wt2bkqdmh78x the scripts the agent's hooks for Codex call do nothing in a repository holding no sheriff.config.json", () => {

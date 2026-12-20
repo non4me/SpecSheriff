@@ -264,7 +264,7 @@ test("@spec s-4mej6ccn7xu3d3p each git hook that sheriff init writes contains th
   assert.match(hooks[0]!, /specsheriff\.claudePluginData/);
   assert.match(hooks[0]!, /CLAUDE_CODE_PLUGIN_CACHE_DIR:-\$\{CLAUDE_CONFIG_DIR:-\$HOME\/\.claude\}\/plugins\}\/data\/specsheriff-specsheriff-marketplace/);
   assert.match(hooks[0]!, /CODEX_HOME:-\$HOME\/\.codex\}/);
-  assert.match(hooks[0]!, /\/plugins\/cache\/specsheriff-marketplace\/specsheriff\/\*\/tools/);
+  assert.match(hooks[0]!, /\/plugins\/cache\/\*\/specsheriff\/\*\/tools/);
   assert.doesNotMatch(hooks[0]!, /sheriff (validate|binding|commit-message|review)/);
   assert.match(hooks[0]!, /engines field of their package\.json/);
   assert.match(hooks[0]!, /\$hook\.d/);
@@ -293,6 +293,19 @@ test("@spec s-4mej6ccn7xu3d3p a git hook that finds both plugins runs the tools 
   assert.equal(ran(), "claude pre-push");
   rmSync(p.data, { recursive: true });
   assert.equal(ran(), "codex pre-push");
+});
+
+test("@spec s-4mej6ccn7xu3d3p a git hook finds the tools of the plugin for Codex CLI under the directory of every marketplace in Codex's cache, such as that of OpenAI's plugin directory, and takes the tools of the highest release among the copies it finds", () => {
+  const root = initialised();
+  const codex = codexHome(false);
+  const env = { ...plugins().env, CODEX_HOME: codex.home };
+  const ran = () => spawnSync("sh", [join(root, ".githooks", "pre-push")], { cwd: root, encoding: "utf8", input: "", env }).stdout.trim();
+  toolsAt(`${codex.home}/plugins/cache/openai-curated-remote/specsheriff/1.10.1/tools`, "1.10.0", "openai");
+  assert.equal(ran(), "openai pre-push", "a marketplace other than SpecSheriff's own");
+  toolsAt(`${codexCache(codex.home)}/1.9.0/tools`, "1.9.0", "ours");
+  assert.equal(ran(), "openai pre-push", "compared as semantic versions");
+  toolsAt(`${codex.home}/plugins/cache/my-marketplace/specsheriff/local/tools`, "1.11.0", "mine");
+  assert.equal(ran(), "mine pre-push");
 });
 
 /** The value of `key` in the global git configuration that the environment of `p` names, or null. */
@@ -723,6 +736,42 @@ test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session 
   assert.equal(m.setting("claudeEffort"), "low", "the hook resets no setting itself");
   const second = pluginHook("session-start.sh", m, root);
   assert.doesNotMatch(second.stdout, /specsheriff\.review/);
+});
+
+/**
+ * A machine on which Codex's cache contains SpecSheriff tools whose release is later than that of the plugin for Claude Code.
+ * The tools are stored in the folder of the marketplace of OpenAI's plugin directory. Their file `agent` names the runner
+ * given in the parameter `agent`.
+ */
+function withToolsFromOpenAI(agent: string): ReturnType<typeof userMachine> {
+  const m = userMachine();
+  const codex = codexHome(false);
+  m.env.CODEX_HOME = codex.home;
+  const tools = `${codex.home}/plugins/cache/openai-curated-remote/specsheriff/99.0.0/tools`;
+  mkdirSync(tools, { recursive: true });
+  writeFileSync(`${tools}/release`, "99.0.0 built 2026-12-20T00:00:00.000Z\n");
+  writeFileSync(`${tools}/agent`, `${agent}\n`);
+  return m;
+}
+
+test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names a runner, the session-start hook reports the settings of that runner, whichever plugin's tools the git hooks would use", () => {
+  for (const [runner, other] of [["claude", "codex"], ["codex", "claude"]] as const) {
+    const m = withToolsFromOpenAI(other);
+    const root = gitRepo(false);
+    writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ code: [], tests: [], review: { runner } }) + "\n");
+    const start = pluginHook("session-start.sh", m, root);
+    assert.equal(start.status, 0, start.stderr);
+    assert.match(start.stdout, new RegExp(`These settings of its runner ${runner} are not confirmed on this machine`), runner);
+    assert.doesNotMatch(start.stdout, new RegExp(`its runner ${other}`), runner);
+  }
+});
+
+test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner, the session-start hook reports the settings of the runner of the plugin whose tools the git hooks would use, including the plugin for Codex CLI under any marketplace in Codex's cache", () => {
+  const m = withToolsFromOpenAI("codex");
+  const start = pluginHook("session-start.sh", m, gitRepo(true));
+  assert.equal(start.status, 0, start.stderr);
+  assert.match(start.stdout, /These settings of its runner codex are not confirmed on this machine/);
+  assert.doesNotMatch(start.stdout, /specsheriff\.review\.claude/);
 });
 
 test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook has the agent tell the user which settings of each runner differ from their defaults, and how to reset them", () => {

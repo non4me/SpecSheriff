@@ -107,6 +107,18 @@ test("@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extens
   assert.doesNotMatch(run.stdout, /Views extension/);
 });
 
+test("@spec s-7unxytshhc4md54 sheriff init does not write project.json when git's configuration contains no email address, and tells the user how to set that address", () => {
+  const home = mkdtempSync(join(tmpdir(), "sheriff-init-home-"));
+  writeFileSync(join(home, "gitconfig"), "");
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: join(home, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1" };
+  const nameless = mkdtempSync(join(tmpdir(), "sheriff-init-"));
+  spawnSync("git", ["init", "-q"], { cwd: nameless, env });
+  const run = spawnSync(process.execPath, [CLI, "init"], { cwd: nameless, env, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(!existsSync(join(nameless, "specs", "_guidelines", "project.json")));
+  assert.match(run.stdout, /project\.json was not written; set git config user\.email/);
+});
+
 const modes =(root: string) => git(root, "ls-files", "-s", "--", ".githooks").stdout.trim().split("\n").map((l) => `${l.split(/\s+/)[0]} ${l.split("\t")[1]}`);
 
 test("@spec s-7unxytshhc4md54 sheriff init stages each hook it holds with the executable mode, naming each, where files keep no such bit, and stages nothing else", () => {
@@ -207,6 +219,47 @@ test("@spec s-7unxytshhc4md54 sheriff init replaces a hook an earlier release of
   assert.doesNotMatch(run.stdout, /left as it is/);
 });
 
+/**
+ * The command of each of the agent's hooks for Codex as sheriff init wrote it up to release 1.10.1: from release 0.3.0, and from
+ * release 0.8.0 for the hook that runs before a shell command. That command looked for the plugin only under SpecSheriff's own
+ * marketplace.
+ */
+const earlierCodexCommand = (script: string) =>
+  "sh -c 'h=${CODEX_HOME:-$HOME/.codex}; case $h in *\\\\*) h=$(printf %s \"$h\" | tr \"\\\\\\\\\" /) ;; esac; " +
+  "for p in \"$h\"/plugins/cache/specsheriff-marketplace/specsheriff/*/; do :; done; " +
+  `if [ -f "\${p}hooks/${script}" ]; then exec sh "\${p}hooks/${script}"; fi'`;
+
+/** A repository whose .codex/hooks.json contains the agent's hooks for Codex exactly as release 1.10.1 of sheriff init wrote them. */
+function withEarlierCodexHooks(): string {
+  const root = fresh();
+  mkdirSync(join(root, ".codex"));
+  const entry = (script: string, matcher?: string) => ({ ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command: earlierCodexCommand(script) }] });
+  const earlier = {
+    hooks: {
+      SessionStart: [entry("session-start.sh")],
+      PreToolUse: [entry("guard.sh", "Edit|Write"), entry("before-command.sh", "Bash")],
+      PostToolUse: [entry("after-edit.sh", "Edit|Write|Bash")],
+    },
+  };
+  writeFileSync(join(root, ".codex", "hooks.json"), JSON.stringify(earlier, null, 2) + "\n");
+  return root;
+}
+
+test("@spec s-7unxytshhc4md54 sheriff init --agent codex replaces each of the agent's hooks for Codex that an earlier release of sheriff init wrote, and names each hook that it replaces", () => {
+  const root = withEarlierCodexHooks();
+  const run = sheriff(root, "init", "--agent", "codex");
+  assert.equal(run.status, 0, run.stderr);
+  const entries = Object.values(codexHooksOf(root).hooks as Record<string, Array<{ matcher?: string; hooks: Array<{ command: string }> }>>).flat();
+  assert.equal(entries.length, 4);
+  for (const { hooks } of entries) assert.doesNotMatch(hooks[0]!.command, /specsheriff-marketplace/);
+  for (const hook of ["SessionStart hook", "PreToolUse hook for Edit\\|Write", "PreToolUse hook for Bash", "PostToolUse hook for Edit\\|Write\\|Bash"]) {
+    assert.match(run.stdout, new RegExp(`replaced: the ${hook} in \\.codex/hooks\\.json`), hook);
+  }
+  assert.doesNotMatch(run.stdout, /left as it is/);
+  const again = sheriff(root, "init", "--agent", "codex");
+  assert.doesNotMatch(again.stdout, /written|replaced/);
+});
+
 /** A repository set up by sheriff init for both agents, beside settings and hooks of its own, and committed. */
 function setUpForBoth(): { root: string; claude: object; codex: object } {
   const root = fresh();
@@ -228,7 +281,9 @@ test("@spec s-7unxytshhc4md54 sheriff remove removes what sheriff init writes fo
   const root = fresh();
   sheriff(root, "init");
   sheriff(root, "init", "--agent", "codex");
-  writeFileSync(join(root, "sheriff.config.json"), '{ "code": ["src/**/*.ts"], "tests": [], "testCommand": "npm test" }\n');
+  // sheriff.config.json also contains the settings that only an owner changes. sheriff remove takes them out with the file.
+  const settings = { code: ["src/**/*.ts"], tests: [], testCommand: "npm test", extensions: [VIEWS], strict: [{ on: true, by: "owner@example.org" }] };
+  writeFileSync(join(root, "sheriff.config.json"), JSON.stringify(settings) + "\n");
   writeFileSync(join(root, "sheriff.bindings.json"), "{}\n");
   git(root, "config", "user.name", "Owner");
   git(root, "add", "-A");
@@ -293,12 +348,42 @@ test("@spec s-7unxytshhc4md54 sheriff remove takes out a hook an earlier release
   assert.match(run.stdout, /removed: \.githooks\/pre-commit/);
 });
 
+test("@spec s-7unxytshhc4md54 sheriff remove removes each of the agent's hooks for Codex that an earlier release of sheriff init wrote", () => {
+  const root = withEarlierCodexHooks();
+  writeFileSync(join(root, "sheriff.config.json"), '{ "code": [], "tests": [] }\n');
+  const run = sheriff(root, "remove");
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(!existsSync(join(root, ".codex", "hooks.json")), run.stdout);
+  assert.doesNotMatch(run.stdout, /differs from what sheriff init writes/);
+});
+
+test("@spec s-7unxytshhc4md54 sheriff init leaves a .claude/settings.json or a .codex/hooks.json that is not valid JSON unchanged, and names the file", () => {
+  for (const [agent, path] of [["claude", ".claude/settings.json"], ["codex", ".codex/hooks.json"]] as const) {
+    const root = fresh();
+    mkdirSync(join(root, path.split("/")[0]!));
+    writeFileSync(join(root, path), "{ not JSON\n");
+    const run = sheriff(root, "init", "--agent", agent);
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(readFileSync(join(root, path), "utf8"), "{ not JSON\n", agent);
+    assert.match(run.stdout, new RegExp(`${path.replaceAll(".", "\\.")} is not JSON: left as it is`), agent);
+  }
+});
+
+test("@spec s-7unxytshhc4md54 sheriff init, when it cannot set core.hooksPath, says how to set core.hooksPath", () => {
+  const root = mkdtempSync(join(tmpdir(), "sheriff-init-plain-"));
+  const run = sheriff(root, "init");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /turn the hooks on with git config core\.hooksPath \.githooks/);
+});
+
 test("@spec s-7unxytshhc4md54 sheriff init names which of the globs for the code, the globs for the tests and the testCommand an existing sheriff.config.json lacks", () => {
   const root = fresh();
   writeFileSync(join(root, "sheriff.config.json"), '{ "code": ["src/**"], "tests": [] }\n');
   const run = sheriff(root, "init");
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /sheriff\.config\.json names no glob pattern for the tests, and no testCommand/);
+  writeFileSync(join(root, "sheriff.config.json"), '{ "code": [], "tests": ["test/**"], "testCommand": "npm test" }\n');
+  assert.match(sheriff(root, "init").stdout, /sheriff\.config\.json names no glob pattern for the system's code/);
   writeFileSync(join(root, "sheriff.config.json"), '{ "code": ["src/**"], "tests": ["test/**"], "testCommand": "npm test" }\n');
   assert.doesNotMatch(sheriff(root, "init").stdout, /names no/);
 });
