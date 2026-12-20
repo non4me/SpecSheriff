@@ -34,10 +34,15 @@ test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the S
   assert.equal(manifest.name, "specsheriff");
   assert.equal(manifest.version, json(`${PLUGIN}/.claude-plugin/plugin.json`).version);
   assert.equal(manifest.skills, "./skills/");
+  // The skills of the SpecSheriff plugins: each skill of the plugin for Claude Code, adapted for Codex CLI, and no other.
+  const skills = readdirSync(`${PLUGIN}/skills`).sort();
+  assert.ok(skills.length > 0, "the plugin for Claude Code holds skills");
+  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/skills`).sort(), skills);
+  for (const skill of skills) assert.ok(existsSync(`${CODEX_PLUGIN}/skills/${skill}/SKILL.md`), skill);
   assert.deepEqual(manifest.hooks, {});
   assert.ok(!existsSync(`${CODEX_PLUGIN}/hooks/hooks.json`));
   // The scripts the agent's hooks for Codex call, each as the plugin for Claude Code holds it.
-  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "changed.mjs", "guard.sh", "session-start.sh"]);
+  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "changed.mjs", "guard.sh", "session-start.sh", "settings.mjs"]);
   for (const script of readdirSync(`${CODEX_PLUGIN}/hooks`)) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
   for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", name))), name);
   for (const name of readdirSync(join(REPO, "specs", "_guidelines", "extensions"))) {
