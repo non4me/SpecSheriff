@@ -22,23 +22,23 @@ Carries Guidelines 1.10.0.
 - The skill `spec-init`
 
 #### Fixed
-- SpecSheriff tools: the test of spec-init checks how it offers the settings of the runner claude
-- SpecSheriff tools: the command that installs nvm downloads its install script into a private directory
-- SpecSheriff plugins: the session-start hook is written so that the plugin directory can read each of its commands
+- SpecSheriff tools: the test of spec-init checks how spec-init offers the settings of the runner `claude`
+- SpecSheriff tools: the command that installs nvm downloads nvm's install script into a new directory that only the user can access
+- SpecSheriff plugins: the session-start hook is written so that the validator of Anthropic's plugin directory can read each of the hook's commands
 
 ### Plugin 1.10.0
 
 Carries Tools 1.10.0.
 
 #### Fixed
-- SpecSheriff plugins: the guide for Claude Code links to GitHub, and both guides read more naturally
+- SpecSheriff plugins: the guide for Claude Code links to the project's repository on GitHub, and the guides for Claude Code and for Codex CLI read more naturally
 - SpecSheriff plugins: the manifest of the plugin for Claude Code no longer declares network hosts
-- SpecSheriff plugins: the session-start hook runs only code that is written out in it
+- SpecSheriff plugins: the session-start hook runs only code that the hook itself contains
 
 ### Other files
 
 - Skill tests: the test case for the rule on general words checks only the parts of a node that the rule covers
-- Skill tests: the runs with the plugin start in the project as sheriff init leaves it, and the runs without the plugin lack SpecSheriff's instructions
+- Skill tests: the runs with the plugin start in the project in the state in which `sheriff init` leaves it. The runs without the plugin start in a project without SpecSheriff's instructions
 
 ## [1.9.0] - 2026-12-19
 
