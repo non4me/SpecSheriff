@@ -1,13 +1,17 @@
 {
   "name": "specsheriff",
+  "displayName": "SpecSheriff",
   "version": "1.10.0",
   "description": "Spec-anchored development: the skills, the SpecSheriff guidelines and the SpecSheriff tools that hold a specification, its tests and its code to one another.",
   "author": {
     "name": "non4me",
     "url": "https://github.com/non4me"
   },
-  "license": "Apache-2.0",
+  "homepage": "https://specsheriff.com",
   "repository": "https://github.com/non4me/SpecSheriff",
+  "license": "Apache-2.0",
+  "keywords": ["specification", "spec-anchored-development", "requirements", "traceability", "testing", "code-review"],
+  "privacyPolicyUrl": "https://github.com/non4me/SpecSheriff/blob/release/skills/claude-code/README.md#privacy",
   "userConfig": {
     "claudeModel": {
       "type": "string",
