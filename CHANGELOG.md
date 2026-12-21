@@ -2,6 +2,54 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.11.0] - 2026-12-21
+
+Guidelines 1.11.0 · Tools 1.11.0 · Plugin 1.11.0
+
+### Guidelines 1.11.0
+
+Rules of the appendix of the tools changed; they are listed under Tools.
+
+#### Fixed
+- SpecSheriff guidelines: a todo for supporting Go and Java, through an extension for each language
+- SpecSheriff guidelines: a todo on the rule for spec-init, to state in which cases spec-init stops
+
+### Tools 1.11.0
+
+Carries Guidelines 1.11.0.
+
+#### Added
+- The packages that the SpecSheriff tools need
+
+#### Changed
+- The checks of a repository's setup
+- The hooks
+- How two versions of code are compared
+- A git hook runs the SpecSheriff tools that a plugin keeps on the machine
+- The plugin for Claude Code
+- The plugin for Codex CLI
+- The skill `spec-init`
+- The agent's hooks for Codex CLI
+
+#### Fixed
+- SpecSheriff plugins: the plugin for Codex CLI meets the requirements of OpenAI's plugin directory, and the release builds a ZIP file of the plugin
+- SpecSheriff tools: the comment on sheriff remove no longer says that it removes only exact copies
+- SpecSheriff tools: they need Node.js 22.11 or later, the first LTS release of the oldest LTS line that is still supported
+- SpecSheriff tools: minimatch 11.0.19, which fixes two advisories against minimatch 10
+
+### Plugin 1.11.0
+
+Carries Tools 1.11.0.
+
+#### Fixed
+- Guide for Codex CLI: what changes in release 1.11.0 for a project whose plugin came from another marketplace
+- Guide of the plugin for Claude Code: the recipe for CI installs the packages that the SpecSheriff tools need
+
+### Other files
+
+- Release script and release guide: a release checks the engines field of the SpecSheriff tools against the schedule of Node.js
+- Plugin tests: the plugin under test installs its packages from npm, as a plugin installed by a user does
+
 ## [1.10.1] - 2026-12-20
 
 Guidelines 1.10.0 · Tools 1.10.0 · Plugin 1.10.1
