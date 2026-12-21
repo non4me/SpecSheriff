@@ -31,8 +31,9 @@ function version(program) {
 
 /**
  * Builds the image from the `Dockerfile`, with the same versions of the agents as those installed on this machine. Besides
- * the `Dockerfile`, the build context contains the saloon's package.json and package-lock.json as of the commit that
- * `saloon.json` names. The build puts the packages that these two files list into the image's npm cache.
+ * the `Dockerfile`, the build context contains the package.json and package-lock.json files of the saloon and of the plugin
+ * under test. The saloon's files are taken as of the commit that `saloon.json` names. The build puts the packages that
+ * these files list into the image's npm cache.
  */
 function buildImage() {
   const context = mkdtempSync(join(tmpdir(), "plugin-tests-image-"));
@@ -41,6 +42,14 @@ function buildImage() {
     mkdirSync(join(context, "saloon"));
     for (const file of ["package.json", "package-lock.json"]) {
       writeFileSync(join(context, "saloon", file), execFileSync("git", ["show", `${commit}:${file}`], { cwd: SALOON, windowsHide: true }));
+    }
+    // The plugin of the release under test installs from npm the packages that the SpecSheriff tools need. The release's
+    // package.json and package-lock.json come from its tag, or from the build in the working tree when no tag is named.
+    const release = process.env.PLUGIN_TESTS_RELEASE;
+    mkdirSync(join(context, "plugin"));
+    for (const file of ["package.json", "package-lock.json"]) {
+      const path = `skills/claude-code/${file}`;
+      writeFileSync(join(context, "plugin", file), release ? execFileSync("git", ["show", `${release}:${path}`], { cwd: ROOT, windowsHide: true }) : readFileSync(join(ROOT, path)));
     }
     const pty = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).devDependencies["@lydell/node-pty"];
     const args = {

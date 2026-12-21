@@ -1,7 +1,7 @@
 // A user profile of its own for each test: its home folder, the configurations of Claude Code and Codex CLI, and git's
 // global configuration. The plugins' hooks write into git's global configuration. A test that used the real one would
 // change the configuration of the person who runs the test.
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -29,6 +29,13 @@ export function keepRealConfig() {
  * makes the SpecSheriff tools treat a test's clone as the repository where the SpecSheriff guidelines are written.
  */
 const DROPPED = /^(ANTHROPIC_|CLAUDE_|CODEX_|OPENAI_|GIT_|SPECSHERIFF_|SKILLEVAL_)/i;
+
+/**
+ * The npm cache of the user who runs the tests. A profile's own home folder would give npm an empty cache. The Linux
+ * container has no network. There, the build of the image puts the plugin's packages into this cache, and npm installs them
+ * from it.
+ */
+const NPM_CACHE = execSync("npm config get cache", { encoding: "utf8", windowsHide: true }).trim();
 
 /** A profile in which the agents talk to the stand-in for the model at `modelUrl`. The name of the profile's folder contains a space, as the names of many users' folders do. */
 export function makeProfile(modelUrl) {
@@ -63,6 +70,7 @@ export function makeProfile(modelUrl) {
     ANTHROPIC_API_KEY: "sk-ant-stand-in",
     STAND_IN_KEY: "stand-in",
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+    npm_config_cache: NPM_CACHE,
   });
   return { dir, home, claude, codex, gitConfig, env };
 }

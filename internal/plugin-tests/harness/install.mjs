@@ -73,14 +73,22 @@ export function pluginData(profile, marketplace = "specsheriff-marketplace") {
 }
 
 /**
- * A new repository set up by the installed plugin's `sheriff init`, with the files that it wrote committed. The command is run as
- * the plugin's skill `spec-init` runs it: with `--agent codex` for the plugin for Codex CLI.
+ * A new repository set up by the installed plugin's `sheriff init`, with the files that `sheriff init` wrote committed. The
+ * commands are run in the order in which the plugin's skill `spec-init` runs them. The first is the script that installs the
+ * packages that the SpecSheriff tools need if the plugin does not have them. The second is `sheriff init`, which gets
+ * `--agent codex` when the installed plugin is the plugin for Codex CLI. A release before 1.11.0 carries its packages and has
+ * no such script, so for such a release only `sheriff init` is run.
  */
 export async function initProject(profile, name = "project") {
   const dir = join(profile.dir, name);
   mkdirSync(dir);
   await git(profile, dir, "init", "-q");
   const root = toolsRoot(profile);
+  const script = join(root, "hooks", "packages.mjs");
+  if (existsSync(script)) {
+    const packages = await run(process.execPath, [script, root], { cwd: dir, env: profile.env });
+    if (packages.status !== 0 || packages.stdout.trim()) throw new Error(`the plugin's packages could not be installed:\n${packages.stdout}${packages.stderr}`);
+  }
   const agent = readFileSync(join(root, "tools", "agent"), "utf8").trim();
   const r = await run(process.execPath, [join(root, "tools", "dist", "cli.js"), "init", ...(agent === "codex" ? ["--agent", "codex"] : [])], { cwd: dir, env: profile.env });
   if (r.status !== 0) throw new Error(`sheriff init failed:\n${r.stdout}${r.stderr}`);

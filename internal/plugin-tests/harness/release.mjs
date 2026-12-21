@@ -7,12 +7,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { git } from "./agent.mjs";
 import { startForge } from "./forge.mjs";
+// The files that the build writes into the two plugins and that a release commit adds to the tree of `main`.
+import { BUILT } from "../../../scripts/release-publish.mjs";
 
 /** The root of this repository. */
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-
-/** The files that the build writes into the two plugins and that a release commit adds to the tree of `main`, as `scripts/release.mjs` adds them. */
-const BUILT = ["skills/claude-code/tools", "skills/codex/skills", "skills/codex/hooks", "skills/codex/tools"];
 
 async function must(pending) {
   const r = await pending;

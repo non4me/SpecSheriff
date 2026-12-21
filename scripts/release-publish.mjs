@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 /** The folders and files that the build writes into the two plugins, which git ignores on main. */
-const BUILT = [
+export const BUILT = [
   "skills/claude-code/tools", "skills/claude-code/package.json", "skills/claude-code/package-lock.json",
   "skills/codex/skills", "skills/codex/hooks", "skills/codex/tools", "skills/codex/assets", "skills/codex/package.json", "skills/codex/package-lock.json",
 ];

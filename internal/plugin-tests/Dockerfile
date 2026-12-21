@@ -32,4 +32,9 @@ USER node
 COPY --chown=node saloon/ /home/node/saloon/
 RUN cd /home/node/saloon && npm ci --no-audit --no-fund && cd /home/node && rm -rf saloon
 
+# The plugin under test installs from npm the packages that the SpecSheriff tools need. With no network, npm installs them
+# from npm's cache, so the packages that the plugin's lockfile names are put into the cache here.
+COPY --chown=node plugin/ /home/node/plugin/
+RUN cd /home/node/plugin && npm ci --ignore-scripts --no-audit --no-fund && cd /home/node && rm -rf plugin
+
 WORKDIR /src
