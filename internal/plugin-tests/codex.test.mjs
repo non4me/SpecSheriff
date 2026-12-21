@@ -56,7 +56,7 @@ test("the guide's commands install the plugin for Codex CLI, and the plugin's ho
     const r = await session(profile, dir);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.ok(model.requests.some((q) => (q.body.tools ?? []).some((t) => t.name === "apply_patch")), "Codex offered the agent no apply_patch");
-    assert.match(toolOutputs(model), new RegExp(`sheriff guard: specs/base/records\\.json: ${sid} \\(base/1\\.1\\) would stand approved over a wording for which no approval is in force`));
+    assert.match(toolOutputs(model), new RegExp(`sheriff hook before-edit: specs/base/records\\.json: ${sid} \\(base/1\\.1\\) would stand approved over a wording for which no approval is in force`));
     assert.equal(readFileSync(file, "utf8"), before);
   });
 });

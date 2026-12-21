@@ -52,7 +52,7 @@ test("tools/dist/ of the plugin for Claude Code contains every module that a hoo
 });
 
 test("the tools of the plugin for Claude Code, with the packages installed at its root, check this repository as the built tools do", () => {
-  for (const entry of ["cli.js", "viewer-session.js", "before-command.js", "own-tools.js", "push-mode.js", "place-ignored.js"]) {
+  for (const entry of ["cli.js", "viewer-session.js", "own-tools.js", "push-mode.js", "place-ignored.js"]) {
     assert.ok(existsSync(join(plugin, "tools", "dist", entry)), `tools/dist/${entry}`);
   }
   const root = fileURLToPath(new URL("..", import.meta.url));

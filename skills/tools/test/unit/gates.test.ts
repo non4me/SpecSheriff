@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { guard } from "../../src/guard.ts";
@@ -10,7 +10,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { gitConfig } from "../repo.ts";
 import { loadConfig } from "../../src/config.ts";
 import { writeTypes } from "../../src/types.ts";
-import { file, node, NONE, OWNER, SCHEMA_VERSION, sid } from "../fixture.ts";
+import { file, node, NONE, OWNER, SCHEMA_VERSION, sid, table } from "../fixture.ts";
 import { approve } from "../../src/approvals.ts";
 import { fingerprint } from "../../src/model.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
@@ -1108,10 +1108,10 @@ test("@spec s-st6td4mua9uqt9z refuses an edit of sheriff.config.json that change
   assert.equal(await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: JSON.stringify(globs, null, 2) + "\n" } }), null);
 });
 
-test("@spec s-st6td4mua9uqt9z refuses an edit that changes a file bound as a whole to a rule whose SpecTag no test carries", async () => {
+test("@spec s-st6td4mua9uqt9z refuses an edit that changes a file bound as a whole to a rule whose SpecTag no test carries, and names the rule by its sid and its location", async () => {
   const root = codeProject();
   const refused = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "src", "run.sh"), content: `# @spec ${sid("states")}\necho running\n` } });
-  assert.match(refused ?? "", new RegExp(`no test carries the SpecTag of ${sid("states")}`));
+  assert.match(refused ?? "", new RegExp(`no test carries the SpecTag of ${sid("states")} \\(contracts/1\\.3\\)`));
 });
 
 test("@spec s-st6td4mua9uqt9z names the file and the location of a node that an edit would leave approved with a wording that no approval records", async () => {
@@ -1119,4 +1119,121 @@ test("@spec s-st6td4mua9uqt9z names the file and the location of a node that an 
   const path = join(root, "specs", "contracts", "c.json");
   const refused = await guard(root, edit(path, "What open requires.", "What open requires, reworded."));
   assert.match(refused ?? "", new RegExp(`specs/contracts/c\\.json: ${sid("open")} \\([^)]+\\) would stand approved`));
+});
+
+test("@spec s-st6td4mua9uqt9z refuses every edit while the installed SpecSheriff plugin lacks an extension of the guidelines that the project has chosen, and names the extension and the version of the SpecSheriff tools in the plugin", async () => {
+  const root = codeProject();
+  const version = JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "package.json"), "utf8")).version as string;
+  const settings = JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+  put(root, "sheriff.config.json", JSON.stringify({ ...settings, extensions: [{ name: "audit", chosen: true, by: OWNER }] }, null, 2) + "\n");
+  const refused = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "notes.md"), content: "Notes.\n" } });
+  assert.ok(refused?.includes('"audit"') && refused.includes(version), refused ?? "nothing refused");
+});
+
+test("@spec s-st6td4mua9uqt9z lets the editing tool refuse an Edit or a MultiEdit that cannot be applied, such as one whose text to replace is not in the file", async () => {
+  const root = codeProject();
+  // The function drafted is bound to a rule whose SpecTag no test carries, so an edit to that function that applies is refused.
+  put(root, "src/draft.ts", `/** @spec ${sid("draft")} */\nexport function drafted() {\n  return 1;\n}\n`);
+  const path = join(root, "src", "draft.ts");
+  assert.match((await guard(root, edit(path, "return 1;", "return 2;"))) ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
+  assert.equal(await guard(root, edit(path, "return 3;", "return 2;")), null);
+  assert.equal(await guard(root, { tool_name: "MultiEdit", tool_input: { file_path: path, edits: [{ old_string: "return 1;", new_string: "return 2;" }, { old_string: "return 3;", new_string: "return 4;" }] } }), null);
+});
+
+test("@spec s-st6td4mua9uqt9z refuses an edit of sheriff.config.json that changes an entry in one of the lists approvalStatus, strict or extensions without adding or removing any entry", async () => {
+  const root = codeProject();
+  const path = join(root, "sheriff.config.json");
+  const settings = JSON.parse(readFileSync(path, "utf8"));
+  const lists = { approvalStatus: [{ status: "approved", by: OWNER }], strict: [{ on: true, by: OWNER }], extensions: [{ name: "views", chosen: true, by: OWNER }] };
+  put(root, "sheriff.config.json", JSON.stringify({ ...settings, ...lists }, null, 2) + "\n");
+  const changes = [["approvalStatus", { status: "draft", by: OWNER }], ["approvalStatus", { status: "approved", by: "other@example.com" }], ["strict", { on: false, by: OWNER }], ["extensions", { name: "views", chosen: false, by: OWNER }]] as const;
+  for (const [key, entry] of changes) {
+    const content = JSON.stringify({ ...settings, ...lists, [key]: [entry] }, null, 2) + "\n";
+    const refused = await guard(root, { tool_name: "Write", tool_input: { file_path: path, content } });
+    assert.match(refused ?? "", new RegExp(`${key}.*sheriff settings`), JSON.stringify(entry));
+  }
+});
+
+test("@spec s-st6td4mua9uqt9z refuses in an approved specification every edit that it refuses in a draft specification", async () => {
+  const root = codeProject();
+  approveSpecification(root);
+  const spec = join(root, "specs", "contracts", "c.json");
+  const settings = JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+  const refusals: Array<[object, RegExp]> = [
+    [edit(spec, "What open requires.", "What open requires, reworded."), /would stand approved/],
+    [{ tool_name: "Write", tool_input: { file_path: join(root, "src", "run.sh"), content: `# @spec ${sid("states")}\necho running\n` } }, /no test carries the SpecTag/],
+    [edit(spec, `"by": "${OWNER}"`, `"by": "other@example.com"`), /approval.*sheriff approve.*sheriff request-approval/],
+    [{ tool_name: "Write", tool_input: { file_path: join(root, "specs", "_approvals.jsonl"), content: "forged\n" } }, /specs\/_approvals\.jsonl: .*sheriff approve/],
+    [{ tool_name: "Write", tool_input: { file_path: join(root, "sheriff.config.json"), content: JSON.stringify({ ...settings, strict: [{ on: true, by: OWNER }] }, null, 2) + "\n" } }, /strict.*sheriff settings/],
+  ];
+  for (const [input, reason] of refusals) assert.match((await guard(root, input)) ?? "", reason);
+});
+
+test("@spec s-st6td4mua9uqt9z leaves out a node whose approval status is derived from other nodes, such as a section", async () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "c.json");
+  const write = (change: (data: any) => void) => {
+    const data = JSON.parse(readFileSync(path, "utf8"));
+    change(data);
+    return guard(root, { tool_name: "Write", tool_input: { file_path: path, content: JSON.stringify(data, null, 2) + "\n" } });
+  };
+  assert.equal(JSON.parse(readFileSync(path, "utf8")).nodes[0].status, "draft");
+  // A section left approved with no approval of its own is let through; a rule left so is refused.
+  assert.equal(await write((data) => (data.nodes[0].status = "approved")), null);
+  assert.match((await write((data) => (nodeIn(data, "draft").status = "approved"))) ?? "", new RegExp(`${sid("draft")} \\([^)]+\\) would stand approved`));
+});
+
+test("@spec s-st6td4mua9uqt9z judges a node in a cell of a TableRule", async () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "t.json");
+  put(root, "specs/contracts/t.json", JSON.stringify(file("contracts", "t", node("checks", { kind: "section", text: "Checks.", children: [table("checks table", [["row check", "refused"]])] })), null, 2) + "\n");
+  reindex(root);
+  const text = readFileSync(path, "utf8");
+  const cell = text.indexOf(`"sid": "${sid("row check")}"`);
+  const status = text.indexOf('"status": "draft"', cell);
+  const approved = text.slice(0, status) + '"status": "approved"' + text.slice(status + '"status": "draft"'.length);
+  const refused = await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: approved } });
+  assert.match(refused ?? "", new RegExp(`specs/contracts/t\\.json: ${sid("row check")} \\([^)]+\\) would stand approved`));
+});
+
+test("@spec s-st6td4mua9uqt9z lets through an edit after which a file of the specification would not be valid JSON, since the checks that run after the edit judge that file", async () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "c.json");
+  // The same change, made as valid JSON, is refused, since it leaves an approved rule's wording without an approval.
+  assert.match((await guard(root, edit(path, "What open requires.", "What open requires, reworded."))) ?? "", /would stand approved/);
+  assert.equal(await guard(root, edit(path, "What open requires.", 'What open "requires, reworded.')), null);
+});
+
+test("@spec s-st6td4mua9uqt9z treats each of the lists approvalStatus, strict and extensions as empty where sheriff.config.json is missing or is not valid JSON", async () => {
+  const root = codeProject();
+  const path = join(root, "sheriff.config.json");
+  const settings = JSON.parse(readFileSync(path, "utf8"));
+  const entries: Record<string, unknown[]> = { approvalStatus: [{ status: "approved", by: OWNER }], strict: [{ on: true, by: OWNER }], extensions: [{ name: "views", chosen: true, by: OWNER }] };
+  const deleted = { tool_name: "apply_patch", tool_input: { command: "*** Begin Patch\n*** Delete File: sheriff.config.json\n*** End Patch" }, cwd: root };
+  for (const [key, entry] of Object.entries(entries)) {
+    const holding = JSON.stringify({ ...settings, [key]: entry }, null, 2) + "\n";
+    const refusal = new RegExp(`${key}.*sheriff settings`);
+    const write = { tool_name: "Write", tool_input: { file_path: path, content: holding } };
+    // After an edit that leaves sheriff.config.json not valid JSON, or that deletes it, the list is empty, so the edit removes its entry.
+    put(root, "sheriff.config.json", holding);
+    assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: "{ not json" } })) ?? "", refusal, key);
+    assert.match((await guard(root, deleted)) ?? "", refusal, key);
+    // Before an edit to a sheriff.config.json that is not valid JSON or is missing, the list is empty, so an edit that writes an entry into it adds the entry.
+    put(root, "sheriff.config.json", "{ not json");
+    assert.match((await guard(root, write)) ?? "", refusal, `${key}, not valid JSON before the edit`);
+    rmSync(path);
+    assert.match((await guard(root, write)) ?? "", refusal, `${key}, missing before the edit`);
+  }
+});
+
+test("@spec s-st6td4mua9uqt9z refuses an edit that adds a node with the status approved while no approval of its wording is in force", async () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "c.json");
+  const added = (status: string) => {
+    const data = JSON.parse(readFileSync(path, "utf8"));
+    data.nodes[0].children.push({ sid: "s-" + "x".repeat(15), kind: "TextRule", title: "added", status, text: "What the added rule requires.", refs: [] });
+    return { tool_name: "Write", tool_input: { file_path: path, content: JSON.stringify(data, null, 2) + "\n" } };
+  };
+  assert.equal(await guard(root, added("draft")), null);
+  assert.match((await guard(root, added("approved"))) ?? "", /specs\/contracts\/c\.json: s-x{15} \([^)]+\) would stand approved/);
 });

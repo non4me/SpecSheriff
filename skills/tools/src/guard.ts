@@ -30,6 +30,8 @@ interface Edit {
 export interface HookInput {
   tool_name?: string;
   cwd?: string;
+  /** The session's permission mode, which the check before a shell command reads. */
+  permission_mode?: string;
   tool_input?: { file_path?: string; content?: string; edits?: Edit[]; command?: string } & Partial<Edit>;
 }
 
@@ -168,7 +170,7 @@ async function judge(root: string, files: EditedFile[]): Promise<string | null> 
   }
 }
 
-/** A file that `sheriff guard` needs and cannot read, which keeps it from judging the edit. */
+/** Thrown when `sheriff hook before-edit` cannot read a file that it needs in order to judge the edit. */
 class Unjudged extends Error {}
 
 async function judgeAll(root: string, files: EditedFile[]): Promise<string | null> {
@@ -204,18 +206,18 @@ async function judgeAll(root: string, files: EditedFile[]): Promise<string | nul
   try {
     config = loadConfig(root);
   } catch (error) {
-    if (!settings) return `${(error as Error).message}: sheriff guard cannot read sheriff.config.json, which it needs to judge the edit`;
+    if (!settings) return `${(error as Error).message}: sheriff hook before-edit cannot read sheriff.config.json, which it needs to judge the edit`;
     // The edit writes the settings, which have been judged above by the lists that an owner changes.
     unreadable.add(settings.path);
     if (files.every((f) => unreadable.has(f.path))) return null;
-    return `${(error as Error).message}: sheriff guard cannot read sheriff.config.json, which it needs to judge the rest of the edit`;
+    return `${(error as Error).message}: sheriff hook before-edit cannot read sheriff.config.json, which it needs to judge the rest of the edit`;
   }
   files = files.filter((f) => !unreadable.has(f.path));
   const specification = (): Specification => {
     try {
       return loadSpecification(root, unreadable);
     } catch (error) {
-      throw new Unjudged(`${(error as Error).message}: sheriff guard cannot read this file of the specification, which it needs to judge the edit`);
+      throw new Unjudged(`${(error as Error).message}: sheriff hook before-edit cannot read this file of the specification, which it needs to judge the edit`);
     }
   };
   // Every edit is refused while a chosen extension of the guidelines is missing from the plugin (s-mhsb6fjsq5xn6c9).

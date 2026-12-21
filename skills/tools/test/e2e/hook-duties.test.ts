@@ -8,7 +8,7 @@ import { file, node, OWNER, repo, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
 import { approveSpecification, codeProject, OPEN, OWN_GENERATORS, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
-import { current, PLUGIN, plugins, slashed } from "../plugin.ts";
+import { CODEX_PLUGIN, codexHome, codexHook, current, PLUGIN, plugins, slashed } from "../plugin.ts";
 
 // Each test runs a hook as it is installed: an agent's hook by the command that the hooks file of the plugin for Claude Code
 // declares, and a git hook as git runs the hook that sheriff init writes into .githooks/.
@@ -41,6 +41,12 @@ function claudeHook(event: string, p: ReturnType<typeof plugins>, cwd: string, i
 
 /** What Claude Code passes to a hook for a call to the tool `tool` with the input `toolInput`, in the session `session`. */
 const call = (tool: string, toolInput: Record<string, unknown>, session = "a-session") => JSON.stringify({ session_id: session, tool_name: tool, tool_input: toolInput });
+
+/** Adds Codex CLI to the agents that the project at `root` is set up for. The project then contains the agent's hooks for Codex. */
+function codexInit(root: string): void {
+  const init = spawnSync(process.execPath, [`${CODEX_PLUGIN}/tools/dist/cli.js`, "init", "--agent", "codex"], { cwd: root, encoding: "utf8" });
+  assert.equal(init.status, 0, init.stderr);
+}
 
 /** A git repository that uses SpecSheriff, whose sheriff.config.json contains the given settings. */
 function project(settings: Record<string, unknown> = {}): string {
@@ -171,7 +177,7 @@ test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook starts the
   assert.ok(sessionsIn(dir).includes("a-started-session"), JSON.stringify(sessionsIn(dir)));
 });
 
-test("@spec s-477gtdrkw34dzxw before an edit made with each of the file-editing tools, the agent's hook runs sheriff guard, which refuses an edit that would leave a node approved over a wording for which no approval is in force", () => {
+test("@spec s-477gtdrkw34dzxw before an edit made with each of the file-editing tools, the agent's hook runs sheriff hook before-edit, which refuses an edit that would leave a node approved while no approval in force covers its wording", () => {
   const root = codeProject();
   const path = join(root, "specs", "contracts", "c.json");
   const [before, after] = ["What open requires.", "What open requires, reworded."];
@@ -183,7 +189,7 @@ test("@spec s-477gtdrkw34dzxw before an edit made with each of the file-editing 
   for (const [tool, toolInput] of Object.entries(edits)) {
     const run = claudeHook("PreToolUse", machine, root, call(tool, toolInput));
     assert.equal(run.status, 2, `${tool}: ${run.stdout}${run.stderr}`);
-    assert.match(run.stderr, new RegExp(`${sid("open")}.*would stand approved over a wording for which no approval is in force`), tool);
+    assert.match(run.stderr, new RegExp(`^sheriff hook before-edit: .*${sid("open")}.*would stand approved over a wording for which no approval is in force`), tool);
   }
 });
 
@@ -192,10 +198,25 @@ test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or 
   withGenerator(root);
   claudeHook("PostToolUse", machine, root, call("Write", { file_path: join(root, "gen.mjs"), content: readFileSync(join(root, "gen.mjs"), "utf8") }));
   assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open"));
+  // A shell command that changes the generator's code: the hook writes the generated files again.
+  const changeGenerator = () => writeFileSync(join(root, "gen.mjs"), readFileSync(join(root, "gen.mjs"), "utf8") + "\n// changed\n");
+  rmSync(join(root, "gen", "titles.txt"));
+  changeGenerator();
+  claudeHook("PostToolUse", machine, root, call("Bash", { command: "npm run build" }));
+  assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open"), "after a shell command");
   put(root, "src/open.ts", OPEN + "export function close() {}\n");
   const refused = claudeHook("PostToolUse", machine, root, call("Bash", { command: "npm run build" }));
   assert.equal(refused.status, 2, refused.stdout + refused.stderr);
   assert.match(refused.stderr, /close carries no SpecTag/);
+  // The agent's hook for Codex does the same after an edit made with apply_patch.
+  codexInit(root);
+  rmSync(join(root, "gen", "titles.txt"));
+  changeGenerator();
+  const patched = codexHook("PostToolUse", codexHome(), root, call("apply_patch", { command: "*** Begin Patch\n*** Add File: notes.md\n+A note.\n*** End Patch" }));
+  assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open"), "after apply_patch");
+  assert.equal(patched.status, 0, patched.stderr);
+  assert.equal(JSON.parse(patched.stdout).decision, "block");
+  assert.match(JSON.parse(patched.stdout).reason, /close carries no SpecTag/);
 });
 
 test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or a shell command, the agent's hook records the session's harness for the sheriff view process that is running", () => {
@@ -203,9 +224,12 @@ test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or 
   const dir = serving(root);
   claudeHook("PostToolUse", machine, root, call("Write", { file_path: join(root, "notes.md"), content: "A note.\n" }, "an-editing-session"));
   claudeHook("PostToolUse", machine, root, call("Bash", { command: "ls" }, "a-commanding-session"));
+  codexInit(root);
+  codexHook("PostToolUse", codexHome(), root, call("apply_patch", { command: "*** Begin Patch\n*** Add File: notes.md\n+A note.\n*** End Patch" }, "a-patching-session"));
   const sessions = sessionsIn(dir);
   assert.ok(sessions.includes("an-editing-session"), JSON.stringify(sessions));
   assert.ok(sessions.includes("a-commanding-session"), JSON.stringify(sessions));
+  assert.ok(sessions.includes("a-patching-session"), JSON.stringify(sessions));
 });
 
 test("@spec s-477gtdrkw34dzxw the pre-push hook refuses a push, and runs no test, while the working tree differs from the commit that the push would send, and runs the tests once the two match", () => {

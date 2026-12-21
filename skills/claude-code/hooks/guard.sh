@@ -1,21 +1,32 @@
 #!/bin/sh
-# Before an edit made with the file tools or with apply_patch, in a repository taking the method: sheriff
-# guard judges it. Claude Code blocks the edit on exit code 2 and hands standard error to the agent;
-# Codex blocks it on a denial written as JSON to standard output. The plugin is the directory Claude Code
-# names, or for Codex the one above this script, and its tools name its agent.
+# Before an edit made with the file tools or with apply_patch, in a repository taking the method: sheriff hook before-edit judges
+# the edit and answers in the hook protocol of the agent that the file agent of the plugin's tools names (s-gp5r2hrv4bdjpyu).
+# Where sheriff hook cannot start, or exits with a code that the protocol does not specify for any answer, the edit is refused
+# all the same, with the error as the reason (s-zgt989rnrc9nvhj). Claude Code blocks an edit on exit code 2 and hands standard
+# error to the agent; Codex blocks it on a denial written as JSON to standard output. The plugin is the directory Claude Code
+# names, or for Codex the one above this script.
 plugin="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$root/sheriff.config.json" ] || exit 0
-cd "$root" || exit 0
-reason=$(node "$plugin/tools/dist/cli.js" guard 2>&1)
+agent=$(cat "$plugin/tools/agent" 2>/dev/null)
+# The text of $1 as the inside of a JSON string: each backslash and quotation mark escaped, each line break written as \n, and
+# every other control character dropped.
+json() {
+  printf '%s' "$1" | tr -d '\000-\011\013-\037' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }'
+}
+# sheriff hook writes its standard output straight through; its standard error is kept, as the refusal or as the error.
+exec 3>&1
+error=$(node "$plugin/tools/dist/cli.js" hook before-edit --agent "$agent" 2>&1 1>&3 3>&-)
 code=$?
+exec 3>&-
 [ "$code" -eq 0 ] && exit 0
-# sheriff guard refuses an edit with exit code 2. Any other code means that it could not start or stopped with an
-# error, and the edit is refused all the same, with the error as the reason (s-st6td4mua9uqt9z).
-[ "$code" -eq 2 ] || reason="sheriff guard could not judge the edit, which is therefore refused: ${reason:-exit code $code}"
-if [ "$(cat "$plugin/tools/agent" 2>/dev/null)" = codex ]; then
-  node -e 'process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: process.argv[1] } }))' "$reason" ||
-    printf '%s' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"sheriff guard could not judge the edit, and Node.js could not run"}}'
+if [ "$agent" != codex ] && [ "$code" -eq 2 ]; then
+  printf '%s\n' "$error" >&2
+  exit 2
+fi
+reason="sheriff hook could not judge the edit, which is therefore refused: ${error:-exit code $code}"
+if [ "$agent" = codex ]; then
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}' "$(json "$reason")"
   exit 0
 fi
 printf '%s\n' "$reason" >&2

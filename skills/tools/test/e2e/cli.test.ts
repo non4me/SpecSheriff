@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,6 +29,12 @@ test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff doctor, whic
   assert.match(run.stdout, /run the checks of the repository's setup; --read has the reader of/);
 });
 
+test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff hook, which checks an agent's edit before it is made and an agent's shell command before it runs, and answers the agent's harness", () => {
+  const run = sheriff();
+  assert.match(run.stdout, /^ {2}hook <kind> --agent <name> {2}judge the edit \(before-edit\) or the shell command \(before-command\)/m);
+  assert.match(run.stdout, /and answer the harness of the agent named claude or codex$/m);
+});
+
 test("@spec s-8ms6e658up8p6gs sheriff doctor, run in a repository whose root contains no sheriff.config.json, says that sheriff init has not set the repository up, and exits with code 1", () => {
   const dir = mkdtempSync(join(tmpdir(), "sheriff-doctor-"));
   const run = spawnSync(process.execPath, [CLI, "doctor"], { cwd: dir, encoding: "utf8" });
@@ -45,7 +51,7 @@ test("@spec s-f5rz6b7dhxejjts given an unknown word in place of a command, sheri
 
 /** The commands that sheriff accepts, as the list of its commands names them. */
 const COMMANDS = [
-  "validate", "binding", "citations", "guard", "commit-message", "review", "init", "remove", "doctor", "approve", "request-approval",
+  "validate", "binding", "citations", "hook", "commit-message", "review", "init", "remove", "doctor", "approve", "request-approval",
   "reindex", "types", "json", "todos", "guide", "settings", "untagged", "show", "markdown", "map", "view",
 ];
 
@@ -62,4 +68,18 @@ test("@spec s-f5rz6b7dhxejjts sheriff accepts each command in the list of its co
     assert.notEqual(run.status, null, `${command} ended`);
     assert.doesNotMatch(run.stderr, /unknown command/, command);
   }
+});
+
+test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input from its standard input, and stops with an error, exiting with code 1, where it is given an option other than --agent", () => {
+  const root = mkdtempSync(join(tmpdir(), "sheriff-hook-"));
+  spawnSync("git", ["init", "-q"], { cwd: root });
+  writeFileSync(join(root, "sheriff.config.json"), '{ "code": [], "tests": [] }\n');
+  const hook = (args: string[], input: string) => spawnSync(process.execPath, [CLI, "hook", ...args], { cwd: root, encoding: "utf8", input });
+  const forged = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "specs", "_approvals.jsonl"), content: "forged\n" } });
+  const refused = hook(["before-edit", "--agent", "claude"], forged);
+  assert.equal(refused.status, 2, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /specs\/_approvals\.jsonl/);
+  const wrong = hook(["before-edit", "--harness", "claude"], forged);
+  assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
+  assert.match(wrong.stderr, /--agent/);
 });

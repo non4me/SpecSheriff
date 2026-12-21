@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { binding } from "../../src/binding.ts";
 import { guard } from "../../src/guard.ts";
@@ -15,6 +15,7 @@ const TOOLS = JSON.parse(readFileSync(join(REPO, "skills", "tools", "package.jso
 const WRITES = JSON.parse(readFileSync(join(REPO, "specs", "_schema", "section-file.schema.json"), "utf8")).properties.schemaVersion.const as number;
 const OWN = "specs/_guidelines/project.json";
 const CONTRACTS = "specs/contracts/c.json";
+const ARCHIVE = "specs/_archive/x.json";
 
 function project(): string {
   return taking({ [CONTRACTS]: file("contracts", "c", node("shared", { kind: "section", text: "Shared.", children: [node("term", { kind: "term", title: "user" })] })) });
@@ -43,7 +44,7 @@ function names(text: string, path: string, version: number): boolean {
 const later = (text: string, path: string) => names(text, path, WRITES + 1) && /a later release of the SpecSheriff plugin wrote/.test(text);
 const earlier = (text: string, path: string) => names(text, path, WRITES - 1) && text.includes("sheriff reindex");
 
-test("@spec s-w4dgedsxjrq9fdh sheriff validate, sheriff binding and sheriff guard refuse to run on a file that states a later version of the structure, naming the file, the version it states, the version that the release writes and the version of the SpecSheriff tools, and saying that a later release wrote it", async () => {
+test("@spec s-w4dgedsxjrq9fdh sheriff validate, sheriff binding and sheriff hook before-edit refuse to run on a file that states a later version of the structure, naming the file, the version it states, the version that the release writes and the version of the SpecSheriff tools, and saying that a later release wrote it", async () => {
   const root = project();
   setVersion(root, CONTRACTS, WRITES + 1);
   const found = validate(root);
@@ -56,19 +57,24 @@ test("@spec s-w4dgedsxjrq9fdh sheriff validate, sheriff binding and sheriff guar
   assert.ok(!found.some((f) => f.where.includes(OWN) || f.message.includes(OWN)), JSON.stringify(found));
 });
 
-test("@spec s-st6td4mua9uqt9z sheriff guard refuses every edit, to any file, while a file of the specification states a version of its structure other than the one that the installed release of the SpecSheriff plugin writes", async () => {
+test("@spec s-st6td4mua9uqt9z sheriff hook before-edit refuses every edit, whatever file it changes, while a file of the specification or of its archive states a version of its structure other than the one that the installed release of the SpecSheriff plugin writes", async () => {
   const root = project();
+  mkdirSync(join(root, "specs", "_archive"), { recursive: true });
+  writeFileSync(join(root, ARCHIVE), JSON.stringify(file("archive", "x"), null, 2) + "\n");
   const edits = [
     { tool_name: "Write", tool_input: { file_path: join(root, "src", "app.ts"), content: "export const x = 1;\n" } },
     { tool_name: "Write", tool_input: { file_path: join(root, "notes.md"), content: "x\n" } },
   ];
   for (const edit of edits) assert.equal(await guard(root, edit), null, `${edit.tool_input.file_path} is refused while every file states version ${WRITES}`);
-  for (const [version, refusal] of [[WRITES + 1, later], [WRITES - 1, earlier]] as const) {
-    setVersion(root, CONTRACTS, version);
-    for (const edit of edits) {
-      const refused = await guard(root, edit);
-      assert.ok(refused && refusal(refused, CONTRACTS), `${edit.tool_input.file_path}, version ${version}: ${String(refused)}`);
+  for (const path of [CONTRACTS, ARCHIVE]) {
+    for (const [version, refusal] of [[WRITES + 1, later], [WRITES - 1, earlier]] as const) {
+      setVersion(root, path, version);
+      for (const edit of edits) {
+        const refused = await guard(root, edit);
+        assert.ok(refused && refusal(refused, path), `${edit.tool_input.file_path}, ${path} at version ${version}: ${String(refused)}`);
+      }
     }
+    setVersion(root, path, WRITES);
   }
 });
 

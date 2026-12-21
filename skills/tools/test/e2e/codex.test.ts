@@ -483,7 +483,7 @@ test("@spec s-n76wt2bkqdmh78x the scripts the agent's hooks for Codex call do no
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "");
 });
 
-test("@spec s-n76wt2bkqdmh78x before an edit made with apply_patch, the hook refuses the whole patch where sheriff guard refuses one of its files", () => {
+test("@spec s-n76wt2bkqdmh78x before an edit made with apply_patch, the hook refuses the whole patch where sheriff hook before-edit refuses one of its files", () => {
   const root = setUpForCodex();
   const codex = codexHome();
   const allowed = patch("*** Add File: notes.txt", "+one");
@@ -506,7 +506,7 @@ test("@spec s-n76wt2bkqdmh78x before an edit made with apply_patch, the hook ref
   const { hookSpecificOutput } = JSON.parse(refused.stdout);
   assert.equal(hookSpecificOutput.hookEventName, "PreToolUse");
   assert.equal(hookSpecificOutput.permissionDecision, "deny");
-  assert.match(hookSpecificOutput.permissionDecisionReason, /specs\/contracts\/forged\.json: .*sheriff approve/);
+  assert.match(hookSpecificOutput.permissionDecisionReason, /^sheriff hook before-edit: specs\/contracts\/forged\.json: .*sheriff approve/s);
 });
 
 test("@spec s-n76wt2bkqdmh78x before a shell command that approves a node, the hook answers with the JSON of a denial whose reason asks the user to run the command themselves", () => {
@@ -563,7 +563,7 @@ test("@spec s-bv6sfnm7q65pwk2 in Codex CLI, the hook that runs before a shell co
   }
 });
 
-test("@spec s-n76wt2bkqdmh78x after an edit, the hook runs the checks over the working tree and reports to the agent what they refuse", () => {
+test("@spec s-n76wt2bkqdmh78x after an edit or a shell command, the hook runs the checks over the working tree and reports to the agent what they refuse", () => {
   const root = setUpForCodex();
   const codex = codexHome();
   writeFileSync(join(root, "specs", "_guidelines", "project.json"), "{ not json\n");
@@ -572,6 +572,20 @@ test("@spec s-n76wt2bkqdmh78x after an edit, the hook runs the checks over the w
   const answer = JSON.parse(run.stdout);
   assert.equal(answer.decision, "block");
   assert.match(answer.reason, /project\.json/);
+  // A shell command that leaves something the checks refuse is answered in the same form.
+  writeFileSync(join(root, "specs", "_guidelines", "project.json"), "{ still not json\n");
+  const commanded = codexHook("PostToolUse", codex, root, shellCommand("npm run build"));
+  assert.equal(commanded.status, 0, commanded.stderr);
+  assert.equal(JSON.parse(commanded.stdout).decision, "block");
+  assert.match(JSON.parse(commanded.stdout).reason, /project\.json/);
+});
+
+test("@spec s-n76wt2bkqdmh78x after an edit, the hook reports nothing to the agent when the checks refuse nothing", () => {
+  const root = setUpForCodex();
+  writeFileSync(join(root, "notes.txt"), "two\n");
+  const run = codexHook("PostToolUse", codexHome(), root, patch("*** Add File: notes.txt", "+two"));
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.stdout, "");
 });
 
 test("@spec s-jgcveum8dwdnyzr the session start of the agent's hooks for Codex turns the git hooks on where core.hooksPath is unset, saying so", () => {
@@ -606,6 +620,56 @@ test("@spec s-y8rg2exffxayph4 the agent's hook for Codex that runs when a sessio
   const run = codexHook("SessionStart", codexHome(), root, "{}");
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /\.githooks\/pre-push contains what an earlier release of sheriff init wrote\. Running sheriff init again replaces it/);
+});
+
+test("@spec s-477gtdrkw34dzxw before an edit made with apply_patch, the agent's hook for Codex runs sheriff hook before-edit, which refuses a patch that would add a node approved while no approval in force covers its wording", () => {
+  const root = setUpForCodex();
+  const codex = codexHome();
+  const draft = (status: string) => ({
+    schemaVersion: SCHEMA_VERSION,
+    scope: "contracts",
+    section: "added",
+    nodes: [{ location: "contracts/1", sid: "s-" + "w".repeat(15), kind: "section", title: "Added", status: "draft", text: "Added.", refs: [], children: [
+      { location: "contracts/1.1", sid: "s-" + "x".repeat(15), kind: "TextRule", title: "Added rule", status, text: "What it requires.", refs: [] },
+    ] }],
+  });
+  const adding = (status: string) => patch("*** Add File: specs/contracts/added.json", ...JSON.stringify(draft(status), null, 2).split("\n").map((l) => `+${l}`));
+  const allowed = codexHook("PreToolUse", codex, root, adding("draft"));
+  assert.equal(allowed.status, 0, allowed.stderr);
+  assert.equal(allowed.stdout, "");
+  const refused = codexHook("PreToolUse", codex, root, adding("approved"));
+  assert.equal(refused.status, 0, refused.stderr);
+  const { hookSpecificOutput } = JSON.parse(refused.stdout);
+  assert.equal(hookSpecificOutput.permissionDecision, "deny");
+  assert.match(hookSpecificOutput.permissionDecisionReason, /^sheriff hook before-edit: specs\/contracts\/added\.json: s-x{15} \([^)]+\) would stand approved/);
+});
+
+test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook for Codex has the agent tell the user which settings of the codex runner differ from their defaults", () => {
+  const root = setUpForCodex();
+  const codex = codexHome();
+  const file = gitConfig();
+  codex.env.GIT_CONFIG_GLOBAL = file;
+  for (const [key, value] of [["codexModel", "some-model"], ["codexEffort", "low"], ["codexAsked", "true"]] as const) spawnSync("git", ["config", "--file", file, `specsheriff.review.${key}`, value]);
+  const start = codexHook("SessionStart", codex, root, "{}");
+  assert.equal(start.status, 0, start.stderr);
+  assert.match(start.stdout, /specsheriff\.review\.codexEffort is low, and its default is high/);
+});
+
+test("@spec s-n76wt2bkqdmh78x before an edit made with apply_patch, sheriff hook before-edit judges each file that the patch deletes, and treats a moved file as deleted at its old path and added at its new one", () => {
+  const root = setUpForCodex();
+  const codex = codexHome();
+  mkdirSync(join(root, "specs"), { recursive: true });
+  writeFileSync(join(root, "specs", "_approvals.jsonl"), "forged\n");
+  writeFileSync(join(root, "notes.txt"), "one\n");
+  const reason = (input: string) => {
+    const run = codexHook("PreToolUse", codex, root, input);
+    assert.equal(run.status, 0, run.stderr);
+    return run.stdout ? (JSON.parse(run.stdout).hookSpecificOutput.permissionDecisionReason as string) : "";
+  };
+  assert.match(reason(patch("*** Delete File: specs/_approvals.jsonl")), /specs\/_approvals\.jsonl: /);
+  assert.match(reason(patch("*** Update File: specs/_approvals.jsonl", "*** Move to: old-approvals.txt", "@@", "-forged", "+kept")), /specs\/_approvals\.jsonl: /);
+  assert.match(reason(patch("*** Update File: notes.txt", "*** Move to: specs/_confirmations.jsonl", "@@", "-one", "+two")), /specs\/_confirmations\.jsonl: /);
+  assert.equal(reason(patch("*** Update File: notes.txt", "*** Move to: notes-moved.txt", "@@", "-one", "+two")), "");
 });
 
 test("@spec s-477gtdrkw34dzxw the agent's hook for Codex that runs when a session starts names each extension of the guidelines that the project has chosen and that the plugin does not deliver", () => {

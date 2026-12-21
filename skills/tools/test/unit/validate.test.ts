@@ -905,7 +905,7 @@ test("@spec s-xzcw3hv4hmxz7h7 refuses an extension that is no JSON, or whose kin
   }
 });
 
-test("@spec s-mhsb6fjsq5xn6c9 sheriff validate, sheriff binding, sheriff reindex and sheriff guard refuse to run where the plugin delivers no file for a chosen extension, naming the extension and the version of the SpecSheriff tools, and sheriff reindex writes nothing", async () => {
+test("@spec s-mhsb6fjsq5xn6c9 sheriff validate, sheriff binding, sheriff reindex and sheriff hook before-edit refuse to run where the plugin delivers no file for a chosen extension, whether the specification is approved or a draft, naming the extension and the version of the SpecSheriff tools, and sheriff reindex writes nothing", async () => {
   const version = JSON.parse(readFileSync(join(REPO, "skills", "tools", "package.json"), "utf8")).version as string;
   const missing = (text: string) => text.includes('"audit"') && text.includes(version) && !text.includes('"domains"');
   const contents = (root: string) =>
@@ -914,29 +914,32 @@ test("@spec s-mhsb6fjsq5xn6c9 sheriff validate, sheriff binding, sheriff reindex
       .filter((p) => statSync(join(root, p)).isFile())
       .sort()
       .map((p) => [p, readFileSync(join(root, p), "utf8")] as const);
-  for (const writes of [true, false]) {
-    const root = repo({ "sheriff.config.json": { code: [], tests: [], extensions: [...ALL_EXTENSIONS, { name: "audit", chosen: true, by: OWNER }] } }, { writes });
+  const approved = [{ status: "approved", by: OWNER }];
+  for (const [writes, approvalStatus] of [[true, []], [false, []], [true, approved], [false, approved]] as const) {
+    const root = repo({ "sheriff.config.json": { code: [], tests: [], approvalStatus, extensions: [...ALL_EXTENSIONS, { name: "audit", chosen: true, by: OWNER }] } }, { writes });
     if (writes) rmSync(join(root, "specs", "_guidelines", "extensions", "audit.json"));
     else rmSync(join(root, "specs", "_schema"), { recursive: true });
-    const where = writes ? "where the SpecSheriff guidelines are written" : "in a project";
+    const where = `${writes ? "where the SpecSheriff guidelines are written" : "in a project"}, ${approvalStatus.length ? "approved" : "a draft"}`;
     assert.ok(validate(root).some((f) => missing(f.message)), `sheriff validate, ${where}`);
     assert.ok((await binding(root)).some((f) => missing(f.message)), `sheriff binding, ${where}`);
     const before = contents(root);
     assert.throws(() => reindex(root), (e: Error) => missing(e.message), `sheriff reindex, ${where}`);
     assert.deepEqual(contents(root), before, `sheriff reindex writes nothing, ${where}`);
     const refused = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "notes.md"), content: "x\n" } });
-    assert.ok(refused && missing(refused), `sheriff guard, ${where}`);
+    assert.ok(refused && missing(refused), `sheriff hook before-edit, ${where}`);
   }
 });
 
-test("@spec s-mhsb6fjsq5xn6c9 sheriff commit-message, which reads the kinds that the schemas of the chosen extensions declare, refuses to run where the plugin delivers no file for a chosen extension, naming the extension and the version of the SpecSheriff tools", async () => {
+test("@spec s-mhsb6fjsq5xn6c9 sheriff commit-message, which reads the kinds that the schemas of the chosen extensions declare, refuses to run where the plugin delivers no file for a chosen extension, whether the specification is approved or a draft, naming the extension and the version of the SpecSheriff tools", async () => {
   const version = JSON.parse(readFileSync(join(REPO, "skills", "tools", "package.json"), "utf8")).version as string;
-  for (const writes of [true, false]) {
-    const root = repo({ "sheriff.config.json": { code: [], tests: [], extensions: [...ALL_EXTENSIONS, { name: "audit", chosen: true, by: OWNER }] } }, { writes });
+  const approved = [{ status: "approved", by: OWNER }];
+  for (const [writes, approvalStatus] of [[true, []], [false, []], [true, approved], [false, approved]] as const) {
+    const root = repo({ "sheriff.config.json": { code: [], tests: [], approvalStatus, extensions: [...ALL_EXTENSIONS, { name: "audit", chosen: true, by: OWNER }] } }, { writes });
     if (writes) rmSync(join(root, "specs", "_guidelines", "extensions", "audit.json"));
     else rmSync(join(root, "specs", "_schema"), { recursive: true });
     const findings = await message(root, "a change\n");
-    assert.ok(findings.some((f) => f.message.includes('"audit"') && f.message.includes(version)), `sheriff commit-message, ${writes ? "where the SpecSheriff guidelines are written" : "in a project"}: ${JSON.stringify(findings)}`);
+    const where = `${writes ? "where the SpecSheriff guidelines are written" : "in a project"}, ${approvalStatus.length ? "approved" : "a draft"}`;
+    assert.ok(findings.some((f) => f.message.includes('"audit"') && f.message.includes(version)), `sheriff commit-message, ${where}: ${JSON.stringify(findings)}`);
   }
 });
 

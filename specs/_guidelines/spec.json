@@ -8304,6 +8304,22 @@
                 {
                   "type": "implements",
                   "from": "s-n76wt2bkqdmh78x"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-hj5xnuvwub55mmz"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-ydsev4dacrnxrhe"
                 }
               ],
               "reason": "A check that runs later sees only the result: the approvals, which it takes as given, and a commit that contains a test together with the code it tests. So only a check made before an edit can keep an agent from making a decision that only the owners may make, or from writing code before its test.",
@@ -9526,6 +9542,22 @@
                 {
                   "type": "implements",
                   "from": "s-bv6sfnm7q65pwk2"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-hj5xnuvwub55mmz"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-ydsev4dacrnxrhe"
                 }
               ],
               "meta": {
@@ -9671,6 +9703,22 @@
                 {
                   "type": "implements",
                   "from": "s-jgn5784wyv78tg7"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-hj5xnuvwub55mmz"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-ydsev4dacrnxrhe"
                 }
               ],
               "reason": "The checks that run on a commit and on a push (§s-epaw9sgyaajzn8g) are the last checks on the machine that can refuse the commit or the push. An agent whose commit or push they refuse could repeat it with the git hooks bypassed. A commit that no check has read would then enter the repository's history.",

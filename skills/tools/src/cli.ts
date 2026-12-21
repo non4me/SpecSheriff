@@ -5,7 +5,7 @@ import { approve } from "./approvals.ts";
 import { binding, citationsOutside, parentSpecification, untagged } from "./binding.ts";
 import { doctor } from "./doctor.ts";
 import { exportMarkdown, guide, render } from "./generated.ts";
-import { guard } from "./guard.ts";
+import { runHook } from "./hooks/run.ts";
 import { init, remove } from "./init.ts";
 import { message } from "./message.ts";
 import { parseRequest, requestApproval } from "./request-approval.ts";
@@ -55,7 +55,8 @@ Commands:
   citations                   check the sids in the code, the tests and the documents
   commit-message <file>       check a commit's message against the code it changes
   review <file>               ask the independent reviewer for its verdict on the commit being made
-  guard                       judge the edit an agent's harness describes on standard input
+  hook <kind> --agent <name>  judge the edit (before-edit) or the shell command (before-command) that the hook's input on
+                              standard input describes, and answer the harness of the agent named claude or codex
   settings [<change>]         show the settings that only an owner of the specification changes, or make one change:
                               status approved [--confirm], status draft, strict on, strict off,
                               extension <name> on, extension <name> off; with no terminal attached,
@@ -151,7 +152,7 @@ async function chooseSettings(me: string): Promise<number> {
 
 /**
  * The commands that read the specification, other than the four named below, have the version of the structure of each file
- * checked at the start of `run`. `sheriff validate`, `sheriff binding`, `sheriff reindex` and `sheriff guard` make that check
+ * checked at the start of `run`. `sheriff validate`, `sheriff binding`, `sheriff reindex` and `sheriff hook before-edit` make that check
  * themselves (s-w4dgedsxjrq9fdh).
  */
 const GATED = new Set(["approve", "request-approval", "markdown", "map", "json", "guide", "types", "commit-message", "review", "init", "settings", "untagged", "citations", "show", "todos", "view"]);
@@ -263,11 +264,13 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       for (const f of findings) process.stdout.write(`${f.where}: ${f.reported ? "reported: " : ""}${f.message}\n`);
       return findings.some((f) => !f.reported) ? 1 : 0;
     }
-    case "guard": {
-      // The harness blocks the edit on exit code 2 and hands what is written to standard error to the agent.
-      const reason = await guard(root, JSON.parse(readFileSync(0, "utf8") || "{}"));
-      if (reason) process.stderr.write(`sheriff guard: ${reason}\n`);
-      return reason ? 2 : 0;
+    case "hook": {
+      const [kind, option, agent, ...rest] = args;
+      if ((option !== undefined && option !== "--agent") || rest.length) throw new Error("the only option is --agent claude or --agent codex");
+      const answer = await runHook(kind ?? "", option ? agent : undefined, () => readFileSync(0, "utf8"), process.cwd());
+      process.stdout.write(answer.stdout);
+      process.stderr.write(answer.stderr);
+      return answer.code;
     }
     case "init": {
       if (args.length && (args[0] !== "--agent" || args.length !== 2)) throw new Error("the only option is --agent claude or --agent codex");

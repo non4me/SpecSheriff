@@ -114,7 +114,7 @@ fi
 # Where Node.js meets that version but the packages could not be installed, the agent tells the user what that means and
 # why (s-9acdarufnkp3wkk).
 if [ -z "$notice" ] && [ "$installed" != yes ]; then
-  echo "SpecSheriff: the agent's hooks and skills cannot run the SpecSheriff tools of this release, because the packages that the SpecSheriff tools need could not be installed into $plugin. So the hook that runs before an edit refuses every edit. Why: $failure"
+  echo "SpecSheriff: the agent's hooks and skills cannot run the SpecSheriff tools of this release, because the packages that the SpecSheriff tools need could not be installed into $plugin. So the hooks that run before an edit and before a shell command refuse every edit and every shell command. Why: $failure"
   echo "Tell the user all of this, quoting why, and tell the user that this hook tries the installation again when each new session starts."
 fi
 # The checks of the repository's setup, made only where the packages are installed, which needs Node.js of that version, for

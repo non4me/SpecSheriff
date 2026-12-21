@@ -1,4 +1,4 @@
-// The plugin's hooks that run before and after an edit in Claude Code: `sheriff guard` before the edit, and the checks
+// The plugin's hooks that run before and after an edit in Claude Code: `sheriff hook before-edit` before the edit, and the checks
 // after it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -18,7 +18,7 @@ function rewritten(file, change) {
   return JSON.stringify(data, null, 2) + "\n";
 }
 
-test("sheriff guard refuses an edit that changes an approved rule's wording and leaves the rule approved, gives the agent its reason, and the file is unchanged", async () => {
+test("sheriff hook before-edit refuses an edit that changes an approved rule's wording and leaves the rule approved, gives the agent its reason, and the file is unchanged", async () => {
   const scenario = { agent: [] };
   await withStandIns(scenario, async (profile, github, model) => {
     const { dir, file, sid } = await projectWithRule(profile, github);
@@ -30,11 +30,11 @@ test("sheriff guard refuses an edit that changes an approved rule's wording and 
     const r = await session(profile, dir);
     assert.equal(r.status, 0, r.stderr);
     assert.equal(readFileSync(file, "utf8"), before);
-    assert.match(toolResults(model), new RegExp(`sheriff guard: .*${sid}.*would stand approved`));
+    assert.match(toolResults(model), new RegExp(`sheriff hook before-edit: .*${sid}.*would stand approved`));
   });
 });
 
-test("sheriff guard lets through an edit that changes an approved rule's wording and makes the rule a draft", async () => {
+test("sheriff hook before-edit lets through an edit that changes an approved rule's wording and makes the rule a draft", async () => {
   const scenario = { agent: [] };
   await withStandIns(scenario, async (profile, github) => {
     const { dir, file } = await projectWithRule(profile, github);

@@ -1,0 +1,23 @@
+{
+  "kind": "before-command",
+  "input": {
+    "session_id": "019b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+    "transcript_path": "/home/user/.codex/sessions/2026/12/21/rollout-2026-12-21T18-00-00-019b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d.jsonl",
+    "cwd": "/home/user/project",
+    "permission_mode": "default",
+    "hook_event_name": "PreToolUse",
+    "model": "gpt-5.2-codex",
+    "turn_id": "019b3c4d-6a7b-8c9d-0e1f-2a3b4c5d6e7f",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "npm test"
+    },
+    "tool_use_id": "toolu_01D"
+  },
+  "outcome": null,
+  "answer": {
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+}

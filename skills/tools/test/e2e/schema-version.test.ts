@@ -53,7 +53,7 @@ const COMMANDS: Array<{ args: string[]; input?: string }> = [
   { args: ["settings"] },
   { args: ["commit-message", "message.txt"] },
   { args: ["review", "message.txt"] },
-  { args: ["guard"], input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: "notes.md", content: "x\n" } }) },
+  { args: ["hook", "before-edit", "--agent", "claude"], input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: "notes.md", content: "x\n" } }) },
 ];
 
 test("@spec s-w4dgedsxjrq9fdh every command of the SpecSheriff tools that reads the specification refuses to run where a file states a later version of the structure, says that a later release wrote it, and writes nothing", () => {
