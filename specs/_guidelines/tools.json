@@ -13189,10 +13189,10 @@
               "title": "A hook whose core command fails",
               "status": "approved",
               "approval": {
-                "fingerprint": "716ecef94afaf7a903e672928d4b3cd4c634c8dfb8421e38f985f93cb9211412",
+                "fingerprint": "fc6d71b77129f76f678c1269eefe8251e819221351bbc883c486724005e06b42",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-21T20:15:18Z"
+                "updatedAt": "2026-12-21T20:18:43Z"
               },
               "text": "In a repository whose root contains `sheriff.config.json`, the script of the hook that runs before an edit or before a shell command refuses the edit or the shell command where either of the following holds:\n- the script cannot start `sheriff hook` (§s-gp5r2hrv4bdjpyu);\n- `sheriff hook` stops with an error: it exits with a code that the hook protocol (§s-gp5r2hrv4bdjpyu) does not specify for any answer.\n\nThe script answers in the form that the hook protocol specifies for refusing that edit, or for the permission decision `deny` for that shell command, and gives the error as the reason.",
               "refs": [
@@ -13221,7 +13221,7 @@
                   "from": "s-9acdarufnkp3wkk"
                 }
               ],
-              "reason": "Only the hooks that run before an edit and before a shell command keep an agent from changing an approval itself (§s-83ev4wwesbwnhnp), from recording an owner's own approval without the user's confirmation (§s-ctkr3q6j9fpf4sw) and from bypassing the git hooks (§s-pq2c9y7b69ttjsg). A hook that let the edit or the shell command through whenever it failed would give up all three of these safeguards.",
+              "reason": "Only the hooks that run before an edit and before a shell command keep an agent from changing an approval on its own (§s-83ev4wwesbwnhnp), from recording an owner's own approval without the user's confirmation (§s-ctkr3q6j9fpf4sw) and from bypassing the git hooks (§s-pq2c9y7b69ttjsg). A hook that let the edit or the shell command through whenever it failed would give up all three of these safeguards.",
               "meta": {
                 "tests": [
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-zgt989rnrc9nvhj the hook scripts that run before an edit and before a shell command refuse the edit or the shell command where sheriff hook stops with an error or cannot start, giving the error as the reason in the form that the hook protocol of Claude Code or of Codex CLI specifies, but only in a repository whose root contains sheriff.config.json"
