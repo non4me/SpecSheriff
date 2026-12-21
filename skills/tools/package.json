@@ -17,7 +17,7 @@
     "removed"
   ],
   "engines": {
-    "node": ">=18.19"
+    "node": ">=22.11"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/build-removed.mjs && node scripts/copy-assets.mjs",

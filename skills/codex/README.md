@@ -12,12 +12,12 @@ this guide says what differs for Codex.
 
 - Codex CLI 0.166 or later.
 - git, with your email in `git config user.email`: the tools identify the specification's owner by it.
-- Node.js 18.19 or later on the `PATH`, and `sh`, which Git for Windows provides. When `spec-init`
+- Node.js 22.11 or later on the `PATH`, and `sh`, which Git for Windows provides. When `spec-init`
   runs, and when a session starts in a repository set up with `spec-init`, once you have trusted the
-  repository's hooks, the agent tells you if Node.js is missing or older than 18.19. If it is missing, the agent
+  repository's hooks, the agent tells you when Node.js is missing or older than 22.11. If it is missing, the agent
   gives you a command that installs the latest LTS release of Node.js. You run that command in your own terminal.
   The guide to the plugin for Claude Code says what that command downloads,
-  under [What it fetches](../claude-code/README.md#what-it-fetches). With a version of Node.js older than 18.19,
+  under [What it fetches](../claude-code/README.md#what-it-fetches). With a version of Node.js older than 22.11,
   the git hooks run none of SpecSheriff's checks and say so when you commit and when you push. In a
   repository set up with `spec-init`, if Node.js cannot run `sheriff guard` at all, every edit that the
   agent makes with `apply_patch` is refused.
