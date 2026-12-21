@@ -683,7 +683,9 @@ branch as the commit being made:
 
 ```sh
 git clone --depth 1 --branch v1.10.1 https://github.com/non4me/SpecSheriff "$RUNNER_TEMP/specsheriff"
-hooks="$RUNNER_TEMP/specsheriff/skills/claude-code/tools/hooks"
+plugin="$RUNNER_TEMP/specsheriff/skills/claude-code"
+node "$plugin/hooks/packages.mjs" "$plugin"
+hooks="$plugin/tools/hooks"
 base=$(git merge-base HEAD origin/main)
 git log --format=%B "$base..HEAD" > "$RUNNER_TEMP/message"
 git reset --soft "$base"
@@ -692,11 +694,13 @@ sh "$hooks/commit-msg" "$RUNNER_TEMP/message"
 sh -c "$(node -p "require('./sheriff.config.json').testCommand")"
 ```
 
-The job's checkout of the project contains the history of the branch and of `main`, and the branch's commit messages
-are combined into one commit message. The reviewer runs Claude Code, or Codex CLI where `review.runner` in
-`sheriff.config.json` is set to `codex`, so the job must install that CLI and sign in to it. The recipe's last line runs
-the command set as `testCommand` in `sheriff.config.json`: leave that line out if the file has no `testCommand`. The
-clone is pinned to the release's tag, which you change when the project moves to a newer release.
+Running `packages.mjs` installs the npm packages that the SpecSheriff tools need, as `spec-init` does on a user's
+machine. The CI job's checkout of the project must contain the history of both the branch and `main`. The recipe
+combines the branch's commit messages into one commit message. The reviewer runs Claude Code, or Codex CLI where
+`review.runner` in `sheriff.config.json` is set to `codex`, so the job must install the CLI that the reviewer runs and
+sign in to it. The recipe's last line runs the command given in `testCommand` in `sheriff.config.json`: leave that line
+out if the file has no `testCommand`. The clone of SpecSheriff is pinned to the tag of a release. Change the tag when the
+project moves to a newer release of SpecSheriff.
 
 ## Support
 
