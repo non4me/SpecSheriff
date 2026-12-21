@@ -6,6 +6,11 @@ export const codex: HookProtocol = {
   root: gitRoot,
   // Codex passes the input in the form that the checks read; a patch of `apply_patch` arrives as its command.
   read: (input) => input as HookInput,
-  // Codex stops an edit or a shell command on a denial written as JSON; it ignores plain text written before a tool call.
-  write: (_kind, outcome) => (outcome?.decision === "deny" ? { stdout: decisionJson(outcome), stderr: "", code: 0 } : { ...NOTHING }),
+  write(kind, outcome) {
+    if (outcome?.decision !== "deny") return { ...NOTHING };
+    // After an edit or a shell command, Codex gives the agent the reason of a block in place of the tool's result.
+    if (kind === "after-edit") return { stdout: JSON.stringify({ decision: "block", reason: outcome.reason }), stderr: "", code: 0 };
+    // Codex stops an edit or a shell command on a denial written as JSON; it ignores plain text written before a tool call.
+    return { stdout: decisionJson(outcome), stderr: "", code: 0 };
+  },
 };

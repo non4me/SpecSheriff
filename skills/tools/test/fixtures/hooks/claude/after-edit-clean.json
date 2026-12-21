@@ -1,0 +1,27 @@
+{
+  "kind": "after-edit",
+  "input": {
+    "session_id": "3f6c2a9e-5b1d-4e7a-9c2f-8d0b1a2c3d4e",
+    "transcript_path": "/home/user/.claude/projects/-home-user-project/3f6c2a9e-5b1d-4e7a-9c2f-8d0b1a2c3d4e.jsonl",
+    "cwd": "/home/user/project",
+    "permission_mode": "default",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "npm run build"
+    },
+    "tool_response": {
+      "stdout": "built\n",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false
+    },
+    "tool_use_id": "toolu_01G"
+  },
+  "outcome": null,
+  "answer": {
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+}

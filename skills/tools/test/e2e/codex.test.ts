@@ -44,7 +44,7 @@ test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the S
   assert.equal("hooks" in manifest, false);
   assert.ok(!existsSync(`${CODEX_PLUGIN}/hooks/hooks.json`));
   // The scripts the agent's hooks for Codex call, each as the plugin for Claude Code holds it.
-  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "changed.mjs", "guard.sh", "packages.mjs", "session-start.sh", "settings.mjs"]);
+  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "guard.sh", "packages.mjs", "session-start.sh", "settings.mjs"]);
   for (const script of readdirSync(`${CODEX_PLUGIN}/hooks`)) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
   for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", name))), name);
   for (const name of readdirSync(join(REPO, "specs", "_guidelines", "extensions"))) {

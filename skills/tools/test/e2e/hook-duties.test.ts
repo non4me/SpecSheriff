@@ -193,7 +193,9 @@ test("@spec s-477gtdrkw34dzxw before an edit made with each of the file-editing 
   }
 });
 
-test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or a shell command, the agent's hook writes the files that a project's generator produces from the nodes, runs the checks, and reports to the agent what the checks find wrong", () => {
+test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or after a shell command, the agent's hook runs sheriff hook after-edit, which writes the files that a project's generator produces from the nodes, runs the checks, and reports to the agent the problems that the checks find", () => {
+  // The script of the hook leaves this work to sheriff hook after-edit, which the plugin's SpecSheriff tools carry.
+  assert.match(readFileSync(`${PLUGIN}/hooks/after-edit.sh`, "utf8"), /node "\$plugin\/tools\/dist\/cli\.js" hook after-edit --agent "\$agent"/);
   const root = hooked();
   withGenerator(root);
   claudeHook("PostToolUse", machine, root, call("Write", { file_path: join(root, "gen.mjs"), content: readFileSync(join(root, "gen.mjs"), "utf8") }));
@@ -219,7 +221,7 @@ test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or 
   assert.match(JSON.parse(patched.stdout).reason, /close carries no SpecTag/);
 });
 
-test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or a shell command, the agent's hook records the session's harness for the sheriff view process that is running", () => {
+test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or after a shell command, the agent's hook records the session's harness for the sheriff view process that is running", () => {
   const root = viewsProject();
   const dir = serving(root);
   claudeHook("PostToolUse", machine, root, call("Write", { file_path: join(root, "notes.md"), content: "A note.\n" }, "an-editing-session"));

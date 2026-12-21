@@ -8,8 +8,9 @@ export const claude: HookProtocol = {
   read: (input) => input as HookInput,
   write(kind, outcome) {
     if (!outcome) return { ...NOTHING };
-    // Claude Code stops an edit on exit code 2 and hands the agent what the hook writes to its standard error.
-    if (kind === "before-edit") return { stdout: "", stderr: `${outcome.reason}\n`, code: 2 };
-    return { stdout: decisionJson(outcome), stderr: "", code: 0 };
+    // Claude Code reads a permission decision for a shell command as JSON on standard output.
+    if (kind === "before-command") return { stdout: decisionJson(outcome), stderr: "", code: 0 };
+    // On exit code 2, Claude Code hands the agent what the hook writes to its standard error, and before an edit it also stops the edit.
+    return { stdout: "", stderr: `${outcome.reason}\n`, code: 2 };
   },
 };

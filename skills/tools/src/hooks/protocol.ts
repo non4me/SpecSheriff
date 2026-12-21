@@ -4,10 +4,13 @@ import { spawnSync } from "node:child_process";
 import type { HookInput } from "../guard.ts";
 
 /** The kinds of hook that `sheriff hook` handles. */
-export const KINDS = ["before-edit", "before-command"] as const;
+export const KINDS = ["before-edit", "after-edit", "before-command"] as const;
 export type HookKind = (typeof KINDS)[number];
 
-/** What a check decided: the refusal of an edit, or a permission decision for a shell command, each with its reason. */
+/**
+ * The decision of a check, with its reason. Before an edit it is a refusal, and before a shell command a permission decision. After an
+ * edit or a shell command it is the decision `deny`, whose reason holds the refusals that the hook hands the agent.
+ */
 export interface Outcome {
   decision: "deny" | "ask";
   reason: string;

@@ -167,14 +167,14 @@ test("@spec s-wmzzwuqkjwdjx7m in Claude Code, the hook that runs before a shell 
   assert.equal(decision("PowerShell", "git commit --no-\\verify"), undefined);
 });
 
-test("@spec s-zgt989rnrc9nvhj the hook scripts that run before an edit and before a shell command refuse the edit or the shell command where sheriff hook stops with an error or cannot start, giving the error as the reason in the form that the hook protocol of Claude Code or of Codex CLI specifies, but only in a repository whose root contains sheriff.config.json", () => {
+test("@spec s-zgt989rnrc9nvhj where sheriff hook stops with an error or cannot start, the hook scripts that run before an edit and before a shell command refuse the edit or the shell command, and the hook script that runs after an edit or a shell command hands the agent the error, each in the form that the hook protocol of Claude Code or of Codex CLI specifies, but only in a repository whose root contains sheriff.config.json", () => {
   const root = gitRepo(true);
   // A plugin whose SpecSheriff tools stop with an error before sheriff hook judges anything. The error holds quotation marks and a
   // backslash, which the JSON of a denial must escape.
   const plugin = mkdtempSync(join(tmpdir(), "sheriff-broken-plugin-"));
   mkdirSync(join(plugin, "hooks"));
   mkdirSync(join(plugin, "tools", "dist"), { recursive: true });
-  for (const hook of ["guard.sh", "before-command.sh"]) writeFileSync(join(plugin, "hooks", hook), read(`${PLUGIN}/hooks/${hook}`));
+  for (const hook of ["guard.sh", "before-command.sh", "after-edit.sh"]) writeFileSync(join(plugin, "hooks", hook), read(`${PLUGIN}/hooks/${hook}`));
   const broken = (code: number) =>
     writeFileSync(join(plugin, "tools", "dist", "cli.js"), String.raw`process.stderr.write('the "tools" are broken in C:\\tools\n'); process.exit(` + code + ");\n");
   const edit = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "a.ts"), content: "export const a = 1;\n" } });
@@ -203,6 +203,19 @@ test("@spec s-zgt989rnrc9nvhj the hook scripts that run before an edit and befor
       assert.equal(denial(commanded.stdout).permissionDecision, "deny", agent);
       assert.match(denial(commanded.stdout).permissionDecisionReason, /sheriff hook could not judge the shell command, which is therefore refused/, agent);
       assert.match(denial(commanded.stdout).permissionDecisionReason, error, agent);
+      // After an edit or a shell command, exit code 2 answers only Claude Code, whose agent is shown the standard error as it stands.
+      const after = run("after-edit.sh", JSON.stringify({ session_id: "a-session" }), env);
+      if (agent === "claude") {
+        assert.equal(after.status, 2, after.stdout + after.stderr);
+        assert.equal(after.stdout, "");
+        assert.match(after.stderr, error);
+        if (code !== 2) assert.match(after.stderr, /sheriff hook could not run the checks after the edit or the shell command/);
+      } else {
+        assert.equal(after.status, 0, after.stderr);
+        assert.equal(JSON.parse(after.stdout).decision, "block");
+        assert.match(JSON.parse(after.stdout).reason, /sheriff hook could not run the checks after the edit or the shell command/);
+        assert.match(JSON.parse(after.stdout).reason, error);
+      }
     }
   }
   // In a repository whose root contains no sheriff.config.json, the scripts refuse nothing, however sheriff hook fails.
@@ -212,7 +225,7 @@ test("@spec s-zgt989rnrc9nvhj the hook scripts that run before an edit and befor
     for (const agent of ["claude", "codex"]) {
       writeFileSync(join(plugin, "tools", "agent"), `${agent}\n`);
       const otherEdit = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(other, "a.ts"), content: "export const a = 1;\n" } });
-      for (const [hook, input] of [["guard.sh", otherEdit], ["before-command.sh", shellCommand("npm test")]]) {
+      for (const [hook, input] of [["guard.sh", otherEdit], ["before-command.sh", shellCommand("npm test")], ["after-edit.sh", ""]]) {
         const ran = spawnSync("sh", [join(plugin, "hooks", hook)], { cwd: other, input, encoding: "utf8", env: { ...env, CLAUDE_PLUGIN_ROOT: plugin } });
         assert.equal(ran.status, 0, `${agent}, ${hook}: ${ran.stderr}`);
         assert.equal(ran.stdout + ran.stderr, "", `${agent}, ${hook}`);
@@ -221,7 +234,7 @@ test("@spec s-zgt989rnrc9nvhj the hook scripts that run before an edit and befor
   }
 });
 
-test("@spec s-gp5r2hrv4bdjpyu the hook scripts that run before an edit and before a shell command call sheriff hook with the agent's name from the file named agent in the folder of the plugin's SpecSheriff tools", () => {
+test("@spec s-gp5r2hrv4bdjpyu the hook scripts that run before an edit, after an edit or a shell command, and before a shell command call sheriff hook with the agent's name from the file named agent in the folder of the plugin's SpecSheriff tools", () => {
   const root = gitRepo(true);
   const forged = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "specs", "_approvals.jsonl"), content: "forged\n" } });
   const run = (plugin: string, hook: string, input: string) =>
@@ -238,6 +251,17 @@ test("@spec s-gp5r2hrv4bdjpyu the hook scripts that run before an edit and befor
   assert.equal(decision(codexEdit.stdout), "deny");
   assert.equal(decision(run(PLUGIN, "before-command.sh", shellCommand("npx sheriff approve s-1")).stdout), "ask");
   assert.equal(decision(run(CODEX_PLUGIN, "before-command.sh", shellCommand("npx sheriff approve s-1")).stdout), "deny");
+  // A file of the specification that is not valid JSON makes sheriff reindex refuse after the edit, whatever else the checks find.
+  mkdirSync(join(root, "specs", "base"), { recursive: true });
+  writeFileSync(join(root, "specs", "base", "records.json"), "{ not json\n");
+  const claudeAfter = run(PLUGIN, "after-edit.sh", "");
+  assert.equal(claudeAfter.status, 2, claudeAfter.stdout + claudeAfter.stderr);
+  assert.match(claudeAfter.stderr, /records\.json/);
+  writeFileSync(join(root, "specs", "base", "records.json"), "{ still not json\n");
+  const codexAfter = run(CODEX_PLUGIN, "after-edit.sh", "");
+  assert.equal(codexAfter.status, 0, codexAfter.stderr);
+  assert.equal(JSON.parse(codexAfter.stdout).decision, "block");
+  assert.match(JSON.parse(codexAfter.stdout).reason, /records\.json/);
 });
 
 test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, the plugin's hooks do nothing but install the packages that the SpecSheriff tools need where the plugin's root lacks them, keep the plugin's copy of the tools up to date, record where that copy is, write the options the user set and record that the user has been asked about them", () => {

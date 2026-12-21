@@ -1,0 +1,31 @@
+{
+  "kind": "after-edit",
+  "input": {
+    "session_id": "3f6c2a9e-5b1d-4e7a-9c2f-8d0b1a2c3d4e",
+    "transcript_path": "/home/user/.claude/projects/-home-user-project/3f6c2a9e-5b1d-4e7a-9c2f-8d0b1a2c3d4e.jsonl",
+    "cwd": "/home/user/project",
+    "permission_mode": "default",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "/home/user/project/src/a.ts",
+      "content": "export const a = 1;\n"
+    },
+    "tool_response": {
+      "type": "create",
+      "filePath": "/home/user/project/src/a.ts",
+      "content": "export const a = 1;\n",
+      "structuredPatch": []
+    },
+    "tool_use_id": "toolu_01F"
+  },
+  "outcome": {
+    "decision": "deny",
+    "reason": "src/a.ts:1: a carries no SpecTag\nmade a draft: s-1"
+  },
+  "answer": {
+    "stdout": "",
+    "stderr": "src/a.ts:1: a carries no SpecTag\nmade a draft: s-1\n",
+    "code": 2
+  }
+}
