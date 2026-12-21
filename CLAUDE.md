@@ -70,16 +70,15 @@ A file is formatted exactly as `JSON.stringify(data, null, 2) + "\n"` writes it,
 
 ## Editing the specification
 
-The tools check every edit. The agent's hooks, which the plugin declares, run `sheriff guard` before an
-edit made with the file-editing tools. After an edit that changes a file, they run `sheriff reindex`, `types`,
+The SpecSheriff tools check every edit. The agent's hooks, which the plugin declares, run `sheriff hook before-edit` before an
+edit made with the file-editing tools, and `sheriff hook before-command` before a shell command. After an edit that changes a file, they run `sheriff reindex`, `types`,
 `validate`, `binding` and `citations`, and also `markdown` and `map` where the project has chosen the Views
-extension, and report to the agent what these commands find wrong. The git hooks in `.githooks/`, which the plugin enables when
-a session starts, check what is staged and the commit message. They also have the commit reviewed where the reviewer
-has something to judge. `npx sheriff validate`, `binding`, `citations` and `show <sid>` can be run by hand, and
+extension, and report to the agent the problems that these commands find. The git hooks in `.githooks/`, which the plugin enables when
+a session starts, check what is staged and the commit message. They also send the commit to the independent reviewer when it contains something for the reviewer to judge. `npx sheriff validate`, `binding`, `citations` and `show <sid>` can be run by hand, and
 `npm test` runs the tools' tests.
 
 - **Status.** Any change to a node's wording — title, text, reason, or the fields its kind adds,
-  such as `list` — requires its status to be set to `draft`: `sheriff guard` rejects an edit that leaves the node
+  such as `list` — requires its status to be set to `draft`: `sheriff hook before-edit` refuses an edit that leaves the node
   approved. Changing a node's links, metadata or owners, or moving the node, leaves its status as it is
   (§s-5ah25f6gy99panq). Nobody approves a section or a domain's header: `sheriff reindex` derives their
   status from the nodes under them (§s-9kfdycuq34beqvs). A node is approved with `npx sheriff approve <sid>`

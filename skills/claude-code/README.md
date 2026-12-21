@@ -16,8 +16,8 @@ up and built with SpecSheriff from the start.
   agent gives you a command that installs the latest LTS release of Node.js. You run that command in your own
   terminal, and [What it fetches](#what-it-fetches) says what it downloads. With
   a version of Node.js older than 22.11, the git hooks run none of SpecSheriff's checks and say so when you commit and
-  when you push. In a repository set up with `spec-init`, if Node.js cannot run `sheriff guard` at all, every
-  edit that the agent makes with `Edit`, `MultiEdit` or `Write` is refused.
+  when you push. In a repository set up with `spec-init`, if Node.js cannot run `sheriff hook` at all, every
+  edit that the agent makes with `Edit`, `MultiEdit` or `Write` is refused, and so is every shell command that it runs.
 - npm, which comes with Node.js, and access to the npm registry. The SpecSheriff tools need packages from npm,
   which [What it fetches](#what-it-fetches) lists. If the packages cannot be installed, the agent tells you why. Until
   they are installed, every edit that the agent makes with `Edit`, `MultiEdit` or `Write` in a repository set up with
@@ -284,7 +284,7 @@ them.
 
 ## What the checks refuse
 
-**At every edit the agent makes.** Before an edit made with `Edit`, `MultiEdit` or `Write`, `sheriff guard` judges it. It refuses:
+**At every edit the agent makes.** Before an edit made with `Edit`, `MultiEdit` or `Write`, `sheriff hook before-edit` judges it. It refuses:
 
 - an edit that adds code whose rule has no test yet, since the test is written first;
 - an edit that would leave a node approved with a wording that no approval records;

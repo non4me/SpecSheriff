@@ -35,7 +35,7 @@ Carries Guidelines 1.11.0.
 - SpecSheriff plugins: the plugin for Codex CLI meets the requirements of OpenAI's plugin directory, and the release builds a ZIP file of the plugin
 - SpecSheriff tools: the comment on sheriff remove no longer says that it removes only exact copies
 - SpecSheriff tools: they need Node.js 22.11 or later, the first LTS release of the oldest LTS line that is still supported
-- SpecSheriff tools: minimatch 11.0.19, which fixes two advisories against minimatch 10
+- SpecSheriff tools: minimatch 11.0.19, which fixes two advisories affecting minimatch 10
 
 ### Plugin 1.11.0
 
@@ -43,7 +43,7 @@ Carries Tools 1.11.0.
 
 #### Fixed
 - Guide for Codex CLI: what changes in release 1.11.0 for a project whose plugin came from another marketplace
-- Guide of the plugin for Claude Code: the recipe for CI installs the packages that the SpecSheriff tools need
+- Guide to the plugin for Claude Code: the recipe for CI installs the packages that the SpecSheriff tools need
 
 ### Other files
 
