@@ -149,6 +149,26 @@ Versioning 2.0.0 requires.
 - The changelog entry contains a sid or the number of a node. Outside `specs/`, `sheriff citations` refuses the number
   of a node, and it refuses a sid once the node that the sid names is removed.
 
+### The lowest version of Node.js that the tools need
+
+The `engines` field of `skills/tools/package.json` names the lowest version of Node.js on which the SpecSheriff tools
+run. It names the first LTS release of the oldest LTS line that the Node.js project supports when a release of
+SpecSheriff is made. A user who has any supported LTS release of Node.js thus needs no upgrade. To a user who has no
+Node.js, `check-node.sh` offers a command that installs the latest LTS release. That user can then stay on that release
+as long as possible (s-stpqhcxcs6svsvk).
+
+The tests of the tools may fail on the first LTS release of the oldest supported LTS line. The field then names the
+earliest later release of the same line on which the tests pass. The commit that changes the field says why.
+
+Step 3 of a release checks the field. The release stops at that step if the field names any of these:
+- a release of a line whose support has ended;
+- a release of a newer line, while an older LTS line is still supported;
+- a release of the oldest supported LTS line, published before that line's first LTS release.
+
+The check reads the schedule that the Node.js project publishes in its repository `nodejs/Release` on GitHub, and the list
+of releases on nodejs.org. When an LTS line reaches the end of its support, the next release of SpecSheriff therefore
+stops at that step until the field is raised.
+
 ### The steps of a release
 
 `npm run release` takes these steps:
@@ -158,11 +178,12 @@ Versioning 2.0.0 requires.
 2. It builds the tools and runs `sheriff binding`. It stops if `sheriff binding` reports an error or reports an
    approved rule that is not implemented (s-6fw72j65jkqrfpf). Every rule of the guidelines that a release ships must
    be implemented.
-3. It runs the unit and end-to-end tests of the SpecSheriff tools on the lowest version of Node.js that the `engines`
-   field of their `package.json` allows. It downloads that version from nodejs.org into `.git/specsheriff/node/` and
+3. It checks the `engines` field in the `package.json` of the SpecSheriff tools, as the section "The lowest version of Node.js that the
+   tools need" describes. It then runs the unit and end-to-end tests of the SpecSheriff tools on the lowest version of
+   Node.js that this field allows. It downloads that version from nodejs.org into `.git/specsheriff/node/` and
    checks the archive against the SHA-256 checksum that nodejs.org publishes for it. That version cannot run
-   TypeScript, so every Node.js process that the tests start loads tsx. That version of Node.js comes first on the
-   tests' `PATH`, so the git hooks and the tools that the tests start also run on it. It stops if a test fails. `node scripts/oldest-node.mjs` runs these tests at any time.
+   TypeScript by itself, so every Node.js process that the tests start loads tsx, a loader that lets Node.js run TypeScript. That version of Node.js comes first on
+   the tests' `PATH`, so the git hooks and the SpecSheriff tools that the tests start also run on it. It stops if a test fails. `node scripts/oldest-node.mjs` runs these tests at any time.
 4. It runs tiers 1 and 2 of the skill tests on both plugins, as the section "Testing the skills" describes. It stops if
    a check of either tier fails or does not complete. When NVIDIA Build's embedding service is unavailable, it skips tier 2
    instead of stopping.
