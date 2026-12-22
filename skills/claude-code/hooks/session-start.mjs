@@ -4,7 +4,8 @@
 // In every repository, it installs those packages at the plugin's root wherever that root lacks any of them. The plugin for
 // Claude Code then copies its SpecSheriff tools into its data directory, where the git hooks find them, and writes the
 // reviewer's settings that the user set in the plugin's options where the git hooks read them. The plugin for Codex CLI
-// keeps no copy, since its tools stay in Codex's cache. With --plugin-only, as the skill spec-init runs it, only this is done.
+// keeps no copy, since its tools stay in Codex's cache. With --plugin-only, as the skill spec-init runs it, only this is done, and
+// only in Claude Code. In any other harness, the script then only checks whether the git hooks have a copy to run.
 //
 // In a repository that uses the method, it also turns the git hooks on, checks the repository's setup, and has the agent
 // tell the user what is wrong and which of the reviewer's settings are not confirmed or differ from their defaults.
@@ -56,13 +57,28 @@ const git = (...args) => {
   const run = spawnSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
   return run.status === 0 ? run.stdout.replace(/\r?\n$/, "") : null;
 };
+/** Whether the skill spec-init runs this script. */
+const forSkill = process.argv.includes("--plugin-only");
 /**
- * The plugin's data directory. Cursor gives the plugin none, so there the plugin uses the directory that Claude Code gives it
- * (s-4mej6ccn7xu3d3p). A CLAUDE_PLUGIN_DATA that begins with ${ is a placeholder that Claude Code did not replace in the text of spec-init, so it is not a path.
+ * The path that spec-init passes as `--<name>=<path>`, or "" where the harness left the placeholder for that path in the skill's
+ * text. A shell replaces such a placeholder with nothing, or leaves it as it is.
+ */
+const passed = (name) => {
+  const path = process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? "";
+  return path.startsWith("${") ? "" : path;
+};
+/**
+ * The plugin's data directory. Cursor gives the plugin none, so in Cursor the plugin uses the directory that Claude Code gives the
+ * plugin (s-4mej6ccn7xu3d3p).
+ *
+ * Where spec-init runs this script, the data directory is the path that Claude Code put into the skill's text. In any other harness,
+ * it is "". Grok Build can also put a path into that text, but it then replaces ${GROK_PLUGIN_DATA} too, which Claude Code never does
+ * (s-ttsc8tpnu46q53s).
  */
 const data = (() => {
+  if (forSkill) return passed("grok-data") ? "" : passed("data");
   if (agent === "cursor") return git("config", "--global", "--get", "specsheriff.claudePluginData") || defaultData;
-  return env.CLAUDE_PLUGIN_DATA?.startsWith("${") ? "" : (env.CLAUDE_PLUGIN_DATA ?? "");
+  return env.CLAUDE_PLUGIN_DATA ?? "";
 })();
 /** Writes `value` to the user's git configuration, unless `key` holds it there already. */
 const remember = (key, value) => {
@@ -88,6 +104,14 @@ const releaseOf = (dir) => read(`${dir}/release`).split(/\s/)[0];
 const need = needed(tools);
 if (newer(need, process.versions.node)) throw new Error(`the SpecSheriff tools need Node.js ${need} or later, and this machine runs Node.js ${process.versions.node}`);
 
+if (forSkill && !data) {
+  // The hook makes the copy when a session starts, so in a session older than the plugin there may be none yet (s-ttsc8tpnu46q53s).
+  if (![...recorded(), defaultData].some((dir) => existsSync(`${dir}/dist/cli.js`))) {
+    process.stdout.write("SpecSheriff: the git hooks would find no copy of the SpecSheriff tools on this machine. The plugin's hook makes that copy when a session starts. Tell the user to start a new session of this agent and to run spec-init again there. Then stop, without carrying out the other steps of spec-init.\n");
+  }
+  process.exit(0);
+}
+
 // The packages that the SpecSheriff tools need (s-9acdarufnkp3wkk). The reason why they could not be installed is kept for
 // the agent, which is told it only in a repository that uses the method.
 const packages = spawnSync(process.execPath, [`${plugin}/hooks/packages.mjs`, plugin], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], windowsHide: true });
@@ -100,7 +124,7 @@ if (data) {
 }
 // Only Claude Code asks the user for the plugin's options (s-p29yawkkkgk7kxb).
 if (agent === "claude") writeOptions();
-if (!process.argv.includes("--plugin-only")) {
+if (!forSkill) {
   const root = git("-C", agent === madeFor ? env.CLAUDE_PROJECT_DIR || "." : project, "rev-parse", "--show-toplevel");
   if (root && existsSync(`${root}/sheriff.config.json`)) {
     let done = false;
@@ -204,11 +228,7 @@ function runnerOf(root) {
       if (!newer("1.11.0", release) && !existsSync(modules)) return;
       if (!version || newer(release, version)) [found, version] = [dir, release];
     };
-    // Each line that git prints holds a key in lower case, a space and the directory.
-    const recorded = (git("config", "--global", "--get-regexp", "^specsheriff[.][a-z0-9-]+plugindata$") ?? "").split(/\r?\n/).map((line) => line.slice(line.indexOf(" ") + 1));
-    for (const dir of [...recorded, defaultData]) {
-      if (dir) consider(dir, `${dir}/node_modules`);
-    }
+    for (const dir of [...recorded(), defaultData]) consider(dir, `${dir}/node_modules`);
     const cache = `${env.CODEX_HOME || `${home}/.codex`}/plugins/cache`;
     for (const market of entries(cache)) {
       for (const release of entries(`${cache}/${market}/specsheriff`)) {
@@ -219,6 +239,13 @@ function runnerOf(root) {
     runner = read(`${found}/agent`).trim();
   }
   return runner === "codex" ? "codex" : "claude";
+}
+
+/** The plugin's data directories that the user's git configuration names, one for each harness (s-4mej6ccn7xu3d3p). */
+function recorded() {
+  // Each line that git prints holds a key in lower case, a space and the directory.
+  const lines = (git("config", "--global", "--get-regexp", "^specsheriff[.][a-z0-9-]+plugindata$") ?? "").split(/\r?\n/);
+  return lines.map((line) => line.slice(line.indexOf(" ") + 1)).filter(Boolean);
 }
 
 /** The sorted names of what the directory `dir` contains, or none where it cannot be read. */

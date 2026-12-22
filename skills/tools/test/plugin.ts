@@ -138,13 +138,17 @@ export function harnessHook(harness: "cursor" | "grok", kind: string, env: NodeJ
   const own = harness === "cursor"
     ? { CURSOR_PROJECT_DIR: project }
     : { GROK_PLUGIN_ROOT: plugin, GROK_PLUGIN_DATA: more.CLAUDE_PLUGIN_DATA };
-  const args = shell === "sh" ? ["-c", command] : ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(command, "utf16le").toString("base64")];
-  // The shell is started by its full path, so that it starts even where `env` has no PATH on which to find it.
-  const program = shell === "sh" ? shellPath() : join(process.env.SystemRoot!, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  const [program, args] = inShell(shell, command);
   return spawnSync(program, args, {
     cwd: harness === "cursor" ? plugin : root, input, encoding: "utf8",
     env: { ...rest, CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_PROJECT_DIR: slashed(project), CURSOR_PLUGIN_ROOT: plugin, ...own, ...more },
   });
+}
+
+/** The program and the arguments that run `command` in `shell`. The program is given by its full path, so that it starts even where the environment has no PATH on which to find it. */
+export function inShell(shell: Shell, command: string): [string, string[]] {
+  if (shell === "sh") return [shellPath(), ["-c", command]];
+  return [join(process.env.SystemRoot!, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(command, "utf16le").toString("base64")]];
 }
 
 /** The full path to `sh`: on Windows, the one that is installed with git. That `sh` puts the commands installed with git, such as sed, on its own PATH. */

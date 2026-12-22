@@ -40,29 +40,29 @@ If the command prints anything, tell the user what it printed: that npm is missi
 npm reported. Then tell the user to run `spec-init` again once the problem is fixed. Stop there, without
 carrying out the other steps of this skill.
 
-Before step 1, look at the command just above step 1. If the value of `CLAUDE_PLUGIN_DATA` in it begins
-with `$`, you are running in GitHub Copilot. Do not run that command there: the plugin's hook makes the
-plugin's copy of the SpecSheriff tools when a session starts. Check that the hook has made it. Run
-`git config --global --get specsheriff.copilotPluginData`, which prints the path to a directory, and look
-there for the file `dist/cli.js`. If `git config` prints nothing or the file is missing, tell the user to
-start a new Copilot session and to run `spec-init` again there. Then stop, without carrying out the other
-steps of this skill. If the file is there, go on to step 1.
+Before step 1, run the command just above step 1 with the Bash tool, exactly as it is written here. If the
+command prints anything, do what its output says. Then stop, without carrying out the other steps of this
+skill. If the command prints nothing, go on to step 1.
 
-If the value of `CLAUDE_PLUGIN_DATA` does not begin with `$`, run the command just above step 1 with the
-Bash tool, exactly as it is written here. The command does the work that the plugin's hook does in every
-repository when a session starts. If the plugin was installed during this session, that hook has not run
-in this session. The command brings the plugin's copy of the SpecSheriff tools up to date and records the
-path to that copy in the user's git configuration. It also copies the reviewer's settings from the
-plugin's options into that configuration. Where the user has set all three of the plugin's options, the
-command also records in that configuration that the user has been asked about the reviewer's settings.
-Step 3 then does not ask the user about any of them. Otherwise, unless the user has already been asked
-about the reviewer's settings, step 3 asks about each of these settings that the user's git configuration
-still lacks. Claude Code inserts the path to the plugin's data directory into the command before you read
-it. The command reads the values of the plugin's options from Claude Code's settings file. Claude Code
-writes them there when the user saves the options.
+In Claude Code, the command does the work that the plugin's hook does in every repository when a session
+starts. If the plugin was installed during this session, that hook has not run in this session. The
+command brings the plugin's copy of the SpecSheriff tools up to date and records the path to that copy in
+the user's git configuration. It also copies the reviewer's settings from the plugin's options into that
+configuration. Where the user has set all three of the plugin's options, the command also records in that
+configuration that the user has been asked about the reviewer's settings. Step 3 then does not ask the
+user about any of them. Otherwise, unless the user has already been asked about the reviewer's settings,
+step 3 asks about each of these settings that the user's git configuration still lacks. Claude Code
+inserts the path to the plugin's data directory into the command before you read it. The command reads the
+values of the plugin's options from Claude Code's settings file. Claude Code writes them there when the
+user saves the options.
+
+In Copilot, Cursor and Grok Build, the plugin's hook makes the plugin's copy of the SpecSheriff tools when a
+session starts. There, the command only checks that such a copy exists. The command recognises these
+harnesses by the placeholders for the plugin's data directories, such as `${GROK_PLUGIN_DATA}`. So leave each
+of these placeholders that is still in the command as it is.
 
 ```sh
-CLAUDE_PLUGIN_DATA='${CLAUDE_PLUGIN_DATA}' node "${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs" session-start --plugin-only
+node "${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs" session-start --plugin-only "--data=${CLAUDE_PLUGIN_DATA}" "--grok-data=${GROK_PLUGIN_DATA}"
 ```
 
 1. Run `sheriff init` at the root of the repository and report what it prints: each file written,

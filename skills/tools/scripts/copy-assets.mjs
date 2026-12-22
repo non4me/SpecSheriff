@@ -193,7 +193,7 @@ const OVERLAYS = [
   {
     // The plugin for Codex CLI keeps no copy of the SpecSheriff tools and has no options.
     skills: ["spec-init"],
-    from: /\nBefore step 1, look at the command just above step 1[\s\S]*?--plugin-only\n```\n/,
+    from: /\nBefore step 1, run the command just above step 1[\s\S]*?--plugin-only[^\n]*\n```\n/,
     to: "",
   },
   { skills: ["spec-init"], from: "Run `sheriff init` at the root", to: "Run `sheriff init --agent codex` at the root" },

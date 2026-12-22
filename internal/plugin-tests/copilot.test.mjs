@@ -74,7 +74,7 @@ function loaded(model, skill) {
   return { text, folder: /^Base directory for this skill: (.+)$/m.exec(text)?.[1].trim() };
 }
 
-test("in Copilot CLI, the agent can run the commands of the plugin's skills as each skill tells it to: spec prints the guidelines, and spec-init finds the copy of the SpecSheriff tools that the plugin's hook made and sets the repository up", async () => {
+test("in Copilot CLI, the agent can run the commands of the plugin's skills as each skill tells it to: spec prints the guidelines, and spec-init finds that the plugin's hook has made a copy of the SpecSheriff tools and sets the repository up", async () => {
   const scenario = { agent: [] };
   await withStandIns(scenario, async (profile, github, model) => {
     await publishRelease(profile, github, { tags: [] });
@@ -93,7 +93,10 @@ test("in Copilot CLI, the agent can run the commands of the plugin's skills as e
     const shell = (command) => ({ tool: SHELL_TOOL, get input() { return { command: command(), description: "a command of the skill" }; } });
     scenario.agent.push(
       { tool: "skill", input: { skill: "spec-init" } },
-      shell(() => /`(git config --global --get [\w.]+)`/.exec(loaded(model, "spec-init").text)[1]),
+      shell(() => {
+        const { text, folder } = loaded(model, "spec-init");
+        return /```sh\n([^`]*--plugin-only[^`]*)\n```/.exec(text)[1].replace("${CLAUDE_PLUGIN_ROOT}", () => dirname(dirname(folder)));
+      }),
       shell(() => sheriff("spec-init", "init")),
       { tool: "skill", input: { skill: "spec" } },
       shell(() => sheriff("spec", "guide")),
@@ -102,8 +105,11 @@ test("in Copilot CLI, the agent can run the commands of the plugin's skills as e
     assert.equal(r.status, 0, r.stdout + r.stderr);
     // A new terminal on Windows often finds no sh, and spec-init runs a script that needs it.
     assert.match(loaded(model, "spec-init").text, /If your shell finds no `sh`[^]*?run\s+`check-node\.sh`\s+with\s+the\s+`bin\/sh\.exe`/);
-    const [, data, init, , guide] = toolOutputs(model);
-    assert.ok(existsSync(join(data.split(/\r?\n/)[0].trim(), "dist", "cli.js")), data);
+    const [, copy, init, , guide] = toolOutputs(model);
+    // The command prints nothing where there is a copy. Copilot CLI itself adds a line with the exit code.
+    assert.doesNotMatch(copy, /SpecSheriff|Error/);
+    const data = await setting(profile, "specsheriff.copilotPluginData");
+    assert.ok(existsSync(join(data, "dist", "cli.js")), `no SpecSheriff tools in ${data}`);
     assert.match(init, /written: sheriff\.config\.json/);
     assert.ok(existsSync(join(dir, "sheriff.config.json")));
     assert.match(guide, /# Where the specification stands/);
