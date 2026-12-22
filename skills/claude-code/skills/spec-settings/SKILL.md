@@ -8,6 +8,11 @@ description: Showing and changing the settings that only an owner of the specifi
 `sheriff` here is the command of the SpecSheriff tools this plugin carries:
 `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
+If the path in that command begins with `$`, your harness has not filled it in. In that case, put the path
+to the plugin's root in place of `$`, the braces after it and the name inside them. Do the same in every
+other command of this skill, and change nothing else in the commands. Derive that path from the path of
+this file, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.
+
 1. Run `sheriff settings` at the root of the repository with no arguments, and show the user in the
    chat what it prints. It prints the approval status, the `strict` flag and each extension that the
    plugin delivers. It also prints each chosen extension that the plugin no longer delivers, if the

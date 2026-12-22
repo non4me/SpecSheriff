@@ -11659,12 +11659,12 @@
           "title": "The plugin for Claude Code",
           "status": "approved",
           "approval": {
-            "fingerprint": "e3e64fee7aaee80d4c3e0805bd5bccae65b10d32fe19939da451ec2be49823c0",
+            "fingerprint": "3dde19cda487c1ab4c1c80cc3e2966bbed04ff9bd7b995d08cd7dec377fda683",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-20T20:22:18Z"
+            "updatedAt": "2026-12-22T15:20:46Z"
           },
-          "text": "The plugin for Claude Code, `specsheriff`, holds the following:\n- the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9);\n- the SpecSheriff tools, with each file common to every project, such as the SpecSheriff guidelines, each extension of the guidelines (§s-mbmnsnxenmavu3z) and the appendix of the tools (§s-a4rbry4hsu34hy8), at its path in the folder of the SpecSheriff tools (§s-zefk589ykh37b8u);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw);\n- a `package.json` and a `package-lock.json` at its root, which name the packages that the SpecSheriff tools need (§s-9acdarufnkp3wkk).\n\nThe plugin declares the following hooks of the agent to Claude Code:\n- the hook that runs when a session starts;\n- the hook that runs before an edit made with `Write`, `Edit` or `MultiEdit`;\n- the hook that runs after such an edit or after a shell command that the `Bash` or `PowerShell` tool runs;\n- the hook that runs before a shell command that the `Bash` or `PowerShell` tool runs.\n\nIn a repository without `sheriff.config.json` at its root, the plugin's hooks do only the following:\n- install the packages that the SpecSheriff tools need, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n- keep the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- record the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- write into the user's git configuration the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn, §s-p29yawkkkgk7kxb);\n- where the user has set every setting of the runner `claude` (§s-tnz9zgqx8c629a7) in the plugin's options, record in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nThe plugin's skills and the agent's hooks run `sheriff` from the SpecSheriff tools in the plugin, as `node \"${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js\"`.",
+          "text": "The plugin for Claude Code, `specsheriff`, holds the following:\n- the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9);\n- the SpecSheriff tools, with each file common to every project, such as the SpecSheriff guidelines, each extension of the guidelines (§s-mbmnsnxenmavu3z) and the appendix of the tools (§s-a4rbry4hsu34hy8), at its path in the folder of the SpecSheriff tools (§s-zefk589ykh37b8u);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw);\n- a `package.json` and a `package-lock.json` at its root, which name the packages that the SpecSheriff tools need (§s-9acdarufnkp3wkk).\n\nThe plugin declares the following hooks of the agent to Claude Code:\n- the hook that runs when a session starts;\n- the hook that runs before an edit made with `Write`, `Edit` or `MultiEdit`;\n- the hook that runs after such an edit or after a shell command that the `Bash` or `PowerShell` tool runs;\n- the hook that runs before a shell command that the `Bash` or `PowerShell` tool runs.\n\nIn a repository without `sheriff.config.json` at its root, the plugin's hooks do only the following:\n- install the packages that the SpecSheriff tools need, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n- keep the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- record the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- write into the user's git configuration the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn, §s-p29yawkkkgk7kxb);\n- where the user has set every setting of the runner `claude` (§s-tnz9zgqx8c629a7) in the plugin's options, record in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nThe plugin's skills and the agent's hooks run `sheriff` from the SpecSheriff tools in the plugin, as `node \"${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js\"`.\n\nClaude Code replaces `${CLAUDE_PLUGIN_ROOT}` in a skill's content with the path to the plugin's root. Copilot, which also runs the plugin for Claude Code (§s-4h648t7483wv67w), leaves `${CLAUDE_PLUGIN_ROOT}` in that content as it is. So each of the plugin's skills tells the agent to make that replacement wherever the agent's harness has not made it. The agent derives the path to the plugin's root from the path of the skill's `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.",
           "refs": [
             {
               "type": "implements",
@@ -11721,6 +11721,10 @@
             {
               "type": "cites",
               "to": "s-9acdarufnkp3wkk"
+            },
+            {
+              "type": "cites",
+              "to": "s-4h648t7483wv67w"
             },
             {
               "type": "cites",
@@ -11781,12 +11785,22 @@
           ],
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 each skill of the plugin for Claude Code tells the agent to put the path to the plugin's root into the skill's commands itself wherever the agent's harness has not done so, and to derive that path from the path of the skill's SKILL.md. The instruction contains no placeholder that Claude Code would replace",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, the plugin's hooks do not record that the user has been asked about the settings of the runner claude where the user has set none or only some of them in the plugin's options",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, the plugin's hooks do nothing but install the packages that the SpecSheriff tools need where the plugin's root lacks them, keep the plugin's copy of the tools up to date, record where that copy is, write the options the user set and record that the user has been asked about them",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin carries the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, and the SpecSheriff tools",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin declares the agent's hooks and the one run when a session starts",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin for Claude Code contains each skill of the SpecSheriff plugins",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin for Claude Code holds a package.json and a package-lock.json at its root, which name each package that the SpecSheriff tools need at an exact version",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin's skills and the agent's hooks run sheriff from the tools the plugin carries"
+            ],
+            "decisions": [
+              {
+                "date": "2026-12-22",
+                "problem": "In Copilot CLI, none of the commands in the plugin's skills ran. Copilot leaves `${CLAUDE_PLUGIN_ROOT}` in a skill's content, and the shell in which the agent runs its commands has no such variable.",
+                "ruling": "Each skill tells the agent how to derive the path to the plugin's root. Copilot gives the agent the path to a skill's folder when it loads the skill. The hook that runs when a session starts does not give the agent the path to the plugin's root: it says nothing in a repository without `sheriff.config.json`, where `spec-init` needs the path, and elsewhere the path would take up space in the agent's context in every session. The skills of the plugin for Claude Code keep `${CLAUDE_PLUGIN_ROOT}`, so that in Claude Code the path does not depend on the agent.",
+                "type": "textual"
+              }
             ]
           }
         },
@@ -12024,12 +12038,12 @@
           "title": "The packages that the SpecSheriff tools need",
           "status": "approved",
           "approval": {
-            "fingerprint": "e526408f8f56a452d4d7a2de0a472c6af7b230d5321357e7c9626ba60edae18e",
+            "fingerprint": "5f4baad2e4da96cd71be62ea7547a3c8c21e52d1bcf79773aa4c8e9cc48f2bc9",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-21T17:03:45Z"
+            "updatedAt": "2026-12-22T15:20:46Z"
           },
-          "text": "The packages that the SpecSheriff tools need when they run are installed from the npm registry into `node_modules/` at the root of the plugin. For the plugin for Claude Code, that root is the directory that Claude Code names in `CLAUDE_PLUGIN_ROOT`. For the plugin for Codex CLI, it is the directory of the plugin's release in Codex's cache (§s-4mej6ccn7xu3d3p). The `package.json` and the `package-lock.json` there name each such package at an exact version (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4). Each of the following installs the packages:\n- Claude Code, whenever it copies the plugin for Claude Code into its cache, such as when it installs or updates the plugin;\n- the hook that runs when a session starts (§s-477gtdrkw34dzxw), where the plugin's root lacks any of them at the version that its `package-lock.json` names;\n- `spec-init`, under the same condition as that hook, before it sets a repository up (§s-ttsc8tpnu46q53s).\n\nThe hook that runs when a session starts installs the packages only where the version of Node.js is at least the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649). It runs `npm ci --ignore-scripts` in a separate directory. It moves the resulting `node_modules/` into the plugin's root only after the installation has succeeded.\n\nIn a repository whose root holds `sheriff.config.json`, where npm is not on the `PATH` or the installation fails, the hook that runs when a session starts has the agent tell the user the following:\n- that the agent's hooks and skills cannot run the SpecSheriff tools of this release, so the hooks that run before an edit and before a shell command refuse every edit and every shell command (§s-zgt989rnrc9nvhj);\n- why: npm is missing, or npm reported an error, which the agent quotes;\n- that the hook tries the installation again when each new session starts.",
+          "text": "The packages that the SpecSheriff tools need when they run are installed from the npm registry into `node_modules/` at the root of the plugin. For the plugin for Claude Code, that root is the directory that Claude Code or Copilot (§s-4h648t7483wv67w) names in `CLAUDE_PLUGIN_ROOT`. For the plugin for Codex CLI, it is the directory of the plugin's release in Codex's cache (§s-4mej6ccn7xu3d3p). The `package.json` and the `package-lock.json` there name each such package at an exact version (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4). Each of the following installs the packages:\n- Claude Code, whenever it copies the plugin for Claude Code into its cache, such as when it installs or updates the plugin;\n- the hook that runs when a session starts (§s-477gtdrkw34dzxw), where the plugin's root lacks any of them at the version that its `package-lock.json` names;\n- `spec-init`, under the same condition as that hook, before it sets a repository up (§s-ttsc8tpnu46q53s).\n\nThe hook that runs when a session starts installs the packages only where the version of Node.js is at least the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649). It runs `npm ci --ignore-scripts` in a separate directory. It moves the resulting `node_modules/` into the plugin's root only after the installation has succeeded.\n\nIn a repository whose root holds `sheriff.config.json`, where npm is not on the `PATH` or the installation fails, the hook that runs when a session starts has the agent tell the user the following:\n- that the agent's hooks and skills cannot run the SpecSheriff tools of this release, so the hooks that run before an edit and before a shell command refuse every edit and every shell command (§s-zgt989rnrc9nvhj);\n- why: npm is missing, or npm reported an error, which the agent quotes;\n- that the hook tries the installation again when each new session starts.",
           "refs": [
             {
               "type": "implements",
@@ -12062,6 +12076,10 @@
             {
               "type": "cites",
               "to": "s-zgt989rnrc9nvhj"
+            },
+            {
+              "type": "cites",
+              "to": "s-4h648t7483wv67w"
             },
             {
               "type": "cites",
@@ -12102,6 +12120,7 @@
               }
             ],
             "tests": [
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk in Copilot, the hook that runs when a session starts installs the packages at the root of the plugin for Claude Code that Copilot names in CLAUDE_PLUGIN_ROOT",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk package.json and package-lock.json at the root of each plugin name, at an exact version, each package that the SpecSheriff tools need when they run, with the URL in the npm registry from which Claude Code installs that package when it copies the plugin into its cache",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk spec-init, before it sets a repository up, installs the packages where the plugin's root lacks any of them at the version that its package-lock.json names, and runs no npm where every package is installed at that version",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk the hook that runs when a session starts installs no package where Node.js is older than the version that the SpecSheriff tools need",
@@ -12590,12 +12609,12 @@
           "title": "The skill `spec-init`",
           "status": "approved",
           "approval": {
-            "fingerprint": "2e3e75aa1cb08ad9eabc68fea706dcb77bd88904756664a90695b7fa2dcb29c4",
+            "fingerprint": "7f56e296f3e4b31cd347d1b82fc5f021758f8843803333c04b7573278d509608",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-20T22:08:23Z"
+            "updatedAt": "2026-12-22T15:20:46Z"
           },
-          "text": "`spec-init` runs `sheriff init` (§s-7unxytshhc4md54), adding the option `--agent codex` where it runs from the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nBefore anything else, `spec-init` compares the version of Node.js on the `PATH` with the version that the SpecSheriff tools need, as the hook that runs when a session starts does (§s-3pn9jcjwsuhs649). Where Node.js is missing or older than that version, `spec-init` tells the user so, as that hook has the agent tell the user. Where Node.js is missing, `spec-init` also gives the user the command that installs it (§s-stpqhcxcs6svsvk), as that hook has the agent do. `spec-init` stops without carrying out its other steps. It tells the user to run `spec-init` again from a new terminal once that version of Node.js or a later one is installed.\n\n`spec-init` then installs the packages that the SpecSheriff tools need, where the plugin's root lacks them, as the hook that runs when a session starts does (§s-9acdarufnkp3wkk). Where npm is missing or the installation fails, `spec-init` tells the user why and stops without carrying out its other steps. It tells the user to run `spec-init` again once the problem is fixed.\n\nIn the plugin for Claude Code (§s-zh2vcr3xjumppg5), `spec-init` does the following before it runs `sheriff init`, just as the plugin's hook does in any repository when a session starts:\n- brings the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- records the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- writes into the user's git configuration the settings that the user has set in the plugin's options (§s-p29yawkkkgk7kxb);\n- where the plugin's options hold a value for every setting of the runner `claude`, records in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nBefore Claude Code gives the content of the `SKILL.md` of `spec-init` to the agent, it replaces `${CLAUDE_PLUGIN_DATA}` in that content with the path to the plugin's data directory. `spec-init` takes that path from that content. `spec-init` reads from Claude Code's settings file the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn). Claude Code writes those settings to that file when the user saves the options.\n\nAfter `sheriff init`, `spec-init` asks the user for each of the following that `sheriff.config.json` lacks (§s-7unxytshhc4md54), and writes each answer there:\n- the glob patterns that match the files holding the system's code (§s-hheus6f395ynqvc);\n- the glob patterns that match the files holding its tests;\n- the command that runs the tests (§s-b6qdtghnyha3fhk).\n\n`spec-init` then moves on to the settings of the runner that `sheriff review` would run (§s-xr5xxa9cxf2mq5u). Unless the user's git configuration records that the user has been asked about that runner's settings (§s-p29yawkkkgk7kxb), `spec-init` does the following for each of those settings that the user's git configuration lacks:\n- offers the user the setting's default, to confirm or replace;\n- writes the user's answer with `git config --global`.\n\n`spec-init` then records that the user has been asked about that runner's settings, as the hook that runs when a session starts does (§s-p29yawkkkgk7kxb).",
+          "text": "`spec-init` runs `sheriff init` (§s-7unxytshhc4md54), adding the option `--agent codex` where it runs from the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nBefore anything else, `spec-init` compares the version of Node.js on the `PATH` with the version that the SpecSheriff tools need, as the hook that runs when a session starts does (§s-3pn9jcjwsuhs649). Where Node.js is missing or older than that version, `spec-init` tells the user so, as that hook has the agent tell the user. Where Node.js is missing, `spec-init` also gives the user the command that installs it (§s-stpqhcxcs6svsvk), as that hook has the agent do. Where Node.js is missing or older than that version, `spec-init` stops without carrying out its other steps. It tells the user to run `spec-init` again from a new terminal once that version of Node.js or a later one is installed.\n\n`spec-init` then installs the packages that the SpecSheriff tools need, where the plugin's root lacks them, as the hook that runs when a session starts does (§s-9acdarufnkp3wkk). Where npm is missing or the installation fails, `spec-init` tells the user why and stops without carrying out its other steps. It tells the user to run `spec-init` again once the problem is fixed.\n\nIn Claude Code, `spec-init` in the plugin for Claude Code (§s-zh2vcr3xjumppg5) does the following before it runs `sheriff init`, just as the plugin's hook does in any repository when a session starts:\n- brings the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- records the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- writes into the user's git configuration the settings that the user has set in the plugin's options (§s-p29yawkkkgk7kxb);\n- where the plugin's options hold a value for every setting of the runner `claude`, records in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nBefore Claude Code gives the content of the `SKILL.md` of `spec-init` to the agent, it replaces `${CLAUDE_PLUGIN_DATA}` in that content with the path to the plugin's data directory. `spec-init` takes that path from that content. `spec-init` reads from Claude Code's settings file the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn). Claude Code writes those settings to that file when the user saves the options.\n\nCopilot, which also runs the plugin for Claude Code (§s-4h648t7483wv67w), leaves `${CLAUDE_PLUGIN_DATA}` in the content of the `SKILL.md` of `spec-init` as it is. `spec-init` recognises Copilot by that unreplaced placeholder. In Copilot, the hook that runs when a session starts, not `spec-init`, updates the plugin's copy of the SpecSheriff tools and records the path to that copy. Before `spec-init` runs `sheriff init` there, it checks whether the directory that the user's git configuration names under the key `specsheriff.copilotPluginData` holds a copy of the SpecSheriff tools (§s-4mej6ccn7xu3d3p). Where the key or the copy is missing, `spec-init` tells the user to start a new Copilot session and to run `spec-init` again there. `spec-init` then stops without carrying out its other steps.\n\nAfter `sheriff init`, `spec-init` asks the user for each of the following that `sheriff.config.json` lacks (§s-7unxytshhc4md54), and writes each answer there:\n- the glob patterns that match the files holding the system's code (§s-hheus6f395ynqvc);\n- the glob patterns that match the files holding its tests;\n- the command that runs the tests (§s-b6qdtghnyha3fhk).\n\n`spec-init` then moves on to the settings of the runner that `sheriff review` would run (§s-xr5xxa9cxf2mq5u). Unless the user's git configuration records that the user has been asked about that runner's settings (§s-p29yawkkkgk7kxb), `spec-init` does the following for each of those settings that the user's git configuration lacks:\n- offers the user the setting's default, to confirm or replace;\n- writes the user's answer with `git config --global`.\n\n`spec-init` then records that the user has been asked about that runner's settings, as the hook that runs when a session starts does (§s-p29yawkkkgk7kxb).",
           "refs": [
             {
               "type": "implements",
@@ -12659,6 +12678,10 @@
             },
             {
               "type": "cites",
+              "to": "s-4h648t7483wv67w"
+            },
+            {
+              "type": "cites",
               "from": "s-9acdarufnkp3wkk"
             },
             {
@@ -12674,7 +12697,7 @@
               "from": "s-4xhnj5v8nd5vgb5"
             }
           ],
-          "reason": "The user decides where the project keeps its code and its tests, which command runs the tests and which settings the reviewer runs with. The user pays for the reviewer's first run, so `spec-init` asks the user before that run.\n\nIn the session in which `spec-init` sets a project up, the hook that runs when a session starts has not done all of its work, so `spec-init` does that work itself. That session started before the project had `sheriff.config.json`, so the hook neither checked Node.js (§s-3pn9jcjwsuhs649) nor had the agent ask the user for the settings of the reviewer's runner (§s-p29yawkkkgk7kxb). If the user installed the plugin during that session, the hook has not run in that session at all. In Codex CLI, none of the agent's hooks runs in a project before `spec-init` writes the hooks there (§s-n76wt2bkqdmh78x), so the packages that `sheriff init` needs might not be installed yet. If `spec-init` did not do that work, the user would be asked a second time for the settings that the user has set in the plugin's options. The git hooks would also find no copy of the SpecSheriff tools, so no SpecSheriff check would run on the commit that sets the project up (§s-4mej6ccn7xu3d3p).",
+          "reason": "The user decides where the project keeps its code and its tests, which command runs the tests and which settings the reviewer runs with. The user pays for the reviewer's first run, so `spec-init` asks the user before that run.\n\nIn the session in which `spec-init` sets a project up, the hook that runs when a session starts has not done all of its work, so `spec-init` does that work itself. That session started before the project had `sheriff.config.json`, so the hook neither checked Node.js (§s-3pn9jcjwsuhs649) nor had the agent ask the user for the settings of the reviewer's runner (§s-p29yawkkkgk7kxb). If the user installed the plugin during that session, the hook has not run in that session at all. In Codex CLI, none of the agent's hooks runs in a project before `spec-init` writes the hooks there (§s-n76wt2bkqdmh78x), so the packages that `sheriff init` needs might not be installed yet. If `spec-init` did not do that work, the user would be asked a second time for the settings that the user has set in the plugin's options. The git hooks would also find no copy of the SpecSheriff tools, so no SpecSheriff check would run on the commit that sets the project up (§s-4mej6ccn7xu3d3p). In Copilot, `spec-init` is not given the path to the plugin's data directory, so it cannot make that copy and leaves it to the hook.",
           "examples": [
             "The user answers that the code is in `src/`, the tests are in `test/`, and `npm test` runs them. `spec-init` writes `src/**` and `test/**` as the glob patterns and `npm test` as the command. The most likely mistake is to write `src` and `test`, which match no file inside those folders.",
             "The user installs the plugin with `/plugin`, saves the options in Claude Code's dialog without changing any of them and, in the same session, asks the agent to set the repository up. `spec-init` copies the SpecSheriff tools into the plugin's data directory. It writes `opus`, `sonnet` and `high` into the user's git configuration as the reviewer's model, fallback model and reasoning effort. It also records there that the user has been asked about these settings. Since the git configuration now holds these settings, `spec-init` asks for none of them. The git hooks check the commit that sets the project up. The most likely mistake in `spec-init` is to take these settings from placeholders such as `${user_config.claudeModel}`, which Claude Code replaces in the content of `SKILL.md`, rather than from Claude Code's settings file."
@@ -12686,6 +12709,7 @@
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init offers each setting of the codex runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about",
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, and in the plugin for Codex CLI it adds --agent codex. Then it asks the user for each item that sheriff.config.json lacks. The items are the glob patterns that match the code, the glob patterns that match the tests and the command that runs the tests. It writes each answer under its key in sheriff.config.json and warns that a pattern naming only a folder matches no file in it",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s after it compares the version of Node.js on the machine with the version that the SpecSheriff tools need, spec-init installs the packages that the SpecSheriff tools need where the plugin's root lacks them, in the same way as the hook that runs when a session starts. Where npm is missing or the installation fails, spec-init tells the user why, stops, and tells the user to run spec-init again once the problem is fixed",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s in Copilot, which spec-init recognises by the unreplaced placeholder for the path to the plugin's data directory, spec-init does not run the command that makes the plugin's copy of the SpecSheriff tools. Before it runs sheriff init, it checks that the directory named by the key specsheriff.copilotPluginData in the user's git configuration holds the copy made by the hook that runs when a session starts. Where the key or the copy is missing, it tells the user to start a new Copilot session and to run spec-init again there, and stops",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, spec-init runs a command before sheriff init. The command does only this: it updates the plugin's copy of the SpecSheriff tools and records the copy's path in the user's git configuration. It reads from Claude Code's settings file each option that the user set, and writes the option into the user's git configuration. Where the user set all of the options, it records in that configuration that the user has been asked about the reviewer's settings",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s spec-init first runs the command that compares the version of Node.js on the PATH with the version that the SpecSheriff tools need. Where the command prints anything, spec-init does what the output says. Where Node.js is missing, the output has spec-init give the user the command that installs Node.js. Where Node.js is older, the output has spec-init tell the user so and give no such command. spec-init then stops and tells the user to run spec-init again from a new terminal once Node.js is installed",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about",
@@ -12703,13 +12727,12 @@
                 "problem": "The portal of the Claude plugin directory checked release 1.9.0 and reported a blocking finding for each of the plugin's three options. Each option has a list of values, and `spec-init` put the placeholder `${user_config.<option>}` of each option into the command that it runs. The portal asks that, for each option, either its list of values or every placeholder `${user_config.<option>}` that names it be removed.",
                 "ruling": "`spec-init` no longer puts the values of the plugin's options into its command. The command reads them from Claude Code's settings file. Claude Code writes them there when the user saves the options in its dialog. The options keep their lists of values, so that the dialog opens with the default values selected (§s-zbetn7hsz4cp2xn). This ruling replaces the part of the ruling of 2026-12-04 under which `spec-init` took the values of the plugin's options from the content of its `SKILL.md`.",
                 "type": "textual"
-              }
-            ],
-            "todos": [
+              },
               {
-                "date": "2026-12-20",
-                "by": "the agent, from EngStickler's reading of the English text of the rule and from the independent reviewer's verdict",
-                "text": "In the paragraph on the version of Node.js, the sentence \"`spec-init` stops without carrying out its other steps.\" does not say in which cases `spec-init` stops. It can be read either as stopping only where Node.js is missing, or as stopping even where the version of Node.js is at least the one that the SpecSheriff tools need. Proposed: \"If Node.js is missing or older than that version, `spec-init` stops without carrying out its other steps.\" The reviewer judged that this wording chooses one of the two readings and so changes the rule's meaning. The owner is therefore asked to agree to it the next time the rule changes."
+                "date": "2026-12-22",
+                "problem": "In Copilot, the command with which `spec-init` brings the plugin's copy of the SpecSheriff tools up to date cannot do its work. Copilot leaves `${CLAUDE_PLUGIN_DATA}` in the content of `SKILL.md`. On Windows, Copilot runs each command in PowerShell, which rejects the command's syntax.",
+                "ruling": "In Copilot, `spec-init` does not run the command that updates the plugin's copy of the SpecSheriff tools. The hook that runs when a session starts updates that copy in any repository, and records the path to the copy in the user's git configuration. The hook records that path even when it could not make the copy, so `spec-init` looks for the copy itself. Where the copy is missing, the user starts a new session, in which the hook makes it.",
+                "type": "textual"
               }
             ]
           }
@@ -13475,6 +13498,18 @@
                 {
                   "type": "cites",
                   "from": "s-4mej6ccn7xu3d3p"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zh2vcr3xjumppg5"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-9acdarufnkp3wkk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ttsc8tpnu46q53s"
                 },
                 {
                   "type": "cites",

@@ -363,7 +363,7 @@ The tests cover these cases:
   nodes and 900 commits;
 - the plugin for Claude Code removed with the commands in its guide;
 - the plugin for Codex CLI, from its installation to its removal;
-- the plugin for Claude Code in Copilot CLI: what its hooks refuse and report, and the data directory whose path the plugin records;
+- the plugin for Claude Code in Copilot CLI: what its hooks refuse and report, the data directory whose path the plugin records, and the commands of its skills;
 - a project set up on Windows and cloned on Linux, where the git hooks refuse a commit of code without a SpecTag.
 
 `internal/plugin-tests/run.mjs` runs the tests on this machine and in a Linux container at the same time. It builds the

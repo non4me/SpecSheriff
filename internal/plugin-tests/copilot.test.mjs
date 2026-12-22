@@ -3,11 +3,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { keepRealConfig } from "./harness/profile.mjs";
 import { git } from "./harness/agent.mjs";
-import { pluginRoot } from "./harness/install.mjs";
+import { installPlugin, pluginRoot } from "./harness/install.mjs";
 import { copilot, firstRequest, SHELL_TOOL, toolOutputs } from "./harness/copilot.mjs";
+import { publishRelease } from "./harness/release.mjs";
 import { must, projectWithRule, withStandIns } from "./harness/setup.mjs";
 
 keepRealConfig();
@@ -62,5 +63,49 @@ test("when a session starts in Copilot CLI, the agent is told what the plugin's 
     const commit = await git(profile, dir, "commit", "-q", "-m", "Records: keep each record");
     assert.notEqual(commit.status, 0);
     assert.match(commit.stdout + commit.stderr, /src\/records\.js:\d+: keep carries no SpecTag that binds it/);
+  });
+});
+
+/** The text of the skill `skill` as Copilot CLI gave it to the agent, and the path of the skill's folder, which Copilot CLI gives before that text. */
+function loaded(model, skill) {
+  const texts = model.requests.flatMap((r) => r.body.messages ?? []).map((m) => (typeof m.content === "string" ? m.content : JSON.stringify(m.content)));
+  const text = texts.find((t) => t.startsWith(`<skill-context name="${skill}">`));
+  assert.ok(text, `Copilot CLI gave the agent no skill ${skill}`);
+  return { text, folder: /^Base directory for this skill: (.+)$/m.exec(text)?.[1].trim() };
+}
+
+test("in Copilot CLI, the agent can run the commands of the plugin's skills as each skill tells it to: spec prints the guidelines, and spec-init finds the copy of the SpecSheriff tools that the plugin's hook made and sets the repository up", async () => {
+  const scenario = { agent: [] };
+  await withStandIns(scenario, async (profile, github, model) => {
+    await publishRelease(profile, github, { tags: [] });
+    await installPlugin(profile);
+    const dir = join(profile.dir, "new project");
+    mkdirSync(dir);
+    await must(git(profile, dir, "init", "-q"), "git init");
+    /** The command that runs `sheriff` with `args`. It is built from the text that Copilot CLI gave the agent, in the way that this text describes. */
+    const sheriff = (skill, args) => {
+      const { text, folder } = loaded(model, skill);
+      const command = /`(node "[^"]+")`/.exec(text)[1];
+      assert.match(command, /^node "\$/, "Copilot CLI leaves the placeholder in the skill's text");
+      assert.match(text, /If the path in that command begins with `\$`/);
+      return `${command.replace(/\$\{\w+\}/, () => dirname(dirname(folder)))} ${args}`;
+    };
+    const shell = (command) => ({ tool: SHELL_TOOL, get input() { return { command: command(), description: "a command of the skill" }; } });
+    scenario.agent.push(
+      { tool: "skill", input: { skill: "spec-init" } },
+      shell(() => /`(git config --global --get [\w.]+)`/.exec(loaded(model, "spec-init").text)[1]),
+      shell(() => sheriff("spec-init", "init")),
+      { tool: "skill", input: { skill: "spec" } },
+      shell(() => sheriff("spec", "guide")),
+    );
+    const r = await copilot(profile, model, dir, pluginRoot(profile));
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    // A new terminal on Windows often finds no sh, and spec-init runs a script that needs it.
+    assert.match(loaded(model, "spec-init").text, /If your shell finds no `sh`[^]*?run\s+`check-node\.sh`\s+with\s+the\s+`bin\/sh\.exe`/);
+    const [, data, init, , guide] = toolOutputs(model);
+    assert.ok(existsSync(join(data.split(/\r?\n/)[0].trim(), "dist", "cli.js")), data);
+    assert.match(init, /written: sheriff\.config\.json/);
+    assert.ok(existsSync(join(dir, "sheriff.config.json")));
+    assert.match(guide, /# Where the specification stands/);
   });
 });

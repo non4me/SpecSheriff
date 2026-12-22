@@ -8,6 +8,11 @@ description: The guidelines that say how this project's specification is kept an
 `sheriff` here is the command of the SpecSheriff tools this plugin carries:
 `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
+If the path in that command begins with `$`, your harness has not filled it in. In that case, put the path
+to the plugin's root in place of `$`, the braces after it and the name inside them. Do the same in every
+other command of this skill, and change nothing else in the commands. Derive that path from the path of
+this file, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.
+
 Run `sheriff guide` and read everything it prints before you do anything else. It prints the guidelines
 that the project follows:
 - the SpecSheriff guidelines, which every project shares;

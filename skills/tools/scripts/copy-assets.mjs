@@ -181,13 +181,19 @@ const OVERLAYS = [
     from: SHERIFF,
     to: '`node "<plugin>/tools/dist/cli.js"`, `<plugin>` being the directory\nof this plugin, which holds this skill as `<plugin>/skills/<skill>/SKILL.md`',
   },
+  {
+    // Codex fills in no path, so the text above already tells the agent where the plugin's root is.
+    skills: ["spec", "spec-review", "spec-adopt", "spec-init", "spec-remove", "spec-settings", "spec-doctor"],
+    from: /\nIf the path in that command begins with `\$`[\s\S]*?is the plugin's root\.\n/,
+    to: "",
+  },
   { skills: ["spec-init"], from: "its git hooks, the plugin declared for every clone,", to: "its git hooks, the agent's hooks for Codex," },
   { skills: ["spec-init"], from: 'sh "${CLAUDE_PLUGIN_ROOT}/tools/check-node.sh"', to: 'sh "<plugin>/tools/check-node.sh"' },
   { skills: ["spec-init"], from: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/packages.mjs" "${CLAUDE_PLUGIN_ROOT}"', to: 'node "<plugin>/hooks/packages.mjs" "<plugin>"' },
   {
     // The plugin for Codex CLI keeps no copy of the SpecSheriff tools and has no options.
     skills: ["spec-init"],
-    from: /\nBefore step 1, run the following command with the Bash tool[\s\S]*?--plugin-only\n```\n/,
+    from: /\nBefore step 1, look at the command just above step 1[\s\S]*?--plugin-only\n```\n/,
     to: "",
   },
   { skills: ["spec-init"], from: "Run `sheriff init` at the root", to: "Run `sheriff init --agent codex` at the root" },

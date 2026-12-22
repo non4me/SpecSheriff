@@ -8,6 +8,11 @@ description: Taking SpecSheriff out of a repository, the reverse of spec-init â€
 `sheriff` here is the command of the SpecSheriff tools this plugin carries:
 `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
+If the path in that command begins with `$`, your harness has not filled it in. In that case, put the path
+to the plugin's root in place of `$`, the braces after it and the name inside them. Do the same in every
+other command of this skill, and change nothing else in the commands. Derive that path from the path of
+this file, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.
+
 1. Run `sheriff remove` at the root of the repository and report what it prints: each hook and
    each declaration of the plugin removed, each one left as it was because it differs from what `sheriff init`
    writes, and `specs/` and `sheriff.bindings.json`, which stay because they belong to the project.

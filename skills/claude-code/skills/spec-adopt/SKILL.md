@@ -11,6 +11,11 @@ noticing. Agents follow the instruction files for agents in every session, so th
 Load the skill `spec` first. `sheriff` here is the command that runs the SpecSheriff tools this
 plugin carries: `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
+If the path in that command begins with `$`, your harness has not filled it in. In that case, put the path
+to the plugin's root in place of `$`, the braces after it and the name inside them. Do the same in every
+other command of this skill, and change nothing else in the commands. Derive that path from the path of
+this file, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.
+
 Where the repository has no `sheriff.config.json`, use the skill `spec-init` before the steps below.
 
 ## The steps

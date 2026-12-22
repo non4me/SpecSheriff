@@ -75,7 +75,7 @@ test("@spec s-2pdy9gw2jrjvfb4 the skills run sheriff from the tools beside them,
     const text = read(`${CODEX_PLUGIN}/skills/${skill}/SKILL.md`);
     assert.match(text, /node "<plugin>\/tools\/dist\/cli\.js"/, skill);
     assert.match(text, /<plugin>\/skills\/<skill>\/SKILL\.md/, skill);
-    assert.doesNotMatch(text, /CLAUDE_PLUGIN_ROOT|Claude Code/, skill);
+    assert.doesNotMatch(text, /CLAUDE_PLUGIN_ROOT|Claude Code|Copilot|begins with `\$`/, skill);
   }
 });
 

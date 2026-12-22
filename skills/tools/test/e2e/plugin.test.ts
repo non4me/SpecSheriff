@@ -493,6 +493,17 @@ test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, t
   assert.deepEqual(readdirSync(root), [".git"]);
 });
 
+test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, the plugin's hooks do not record that the user has been asked about the settings of the runner claude where the user has set none or only some of them in the plugin's options", () => {
+  for (const options of [{}, { CLAUDE_PLUGIN_OPTION_CLAUDEMODEL: "opus" }, { CLAUDE_PLUGIN_OPTION_CLAUDEMODEL: "opus", CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT: "high" }]) {
+    const p = userMachine();
+    Object.assign(p.env, options);
+    const start = pluginHook("session-start", p, gitRepo(false));
+    assert.equal(start.status, 0, start.stderr);
+    assert.equal(userSetting(p, "specsheriff.claudePluginData"), p.data, "the hook has done its work");
+    assert.equal(p.setting("claudeAsked"), null, JSON.stringify(options));
+  }
+});
+
 test("@spec s-nu2cspnmzvkbfdd the marketplace lists the plugin by the relative path of its directory", () => {
   const marketplace = json(join(REPO, ".claude-plugin", "marketplace.json"));
   assert.equal(marketplace.name, "specsheriff-marketplace");
@@ -502,6 +513,20 @@ test("@spec s-nu2cspnmzvkbfdd the marketplace lists the plugin by the relative p
 test("@spec s-zh2vcr3xjumppg5 the plugin's skills and the agent's hooks run sheriff from the tools the plugin carries", () => {
   for (const skill of readdirSync(`${PLUGIN}/skills`)) assert.match(read(`${PLUGIN}/skills/${skill}/SKILL.md`), /node "\$\{CLAUDE_PLUGIN_ROOT\}\/tools\/dist\/cli\.js"/, skill);
   assert.match(read(`${PLUGIN}/hooks/hook.mjs`), /`\$\{plugin\}\/tools\/dist\/cli\.js`/);
+});
+
+test("@spec s-zh2vcr3xjumppg5 each skill of the plugin for Claude Code tells the agent to put the path to the plugin's root into the skill's commands itself wherever the agent's harness has not done so, and to derive that path from the path of the skill's SKILL.md. The instruction contains no placeholder that Claude Code would replace", () => {
+  for (const skill of readdirSync(`${PLUGIN}/skills`)) {
+    const file = `${PLUGIN}/skills/${skill}/SKILL.md`;
+    const text = read(file);
+    const instruction = text.split("\n\n").map((paragraph) => paragraph.replace(/\s+/g, " ")).find((paragraph) => paragraph.startsWith("If the path in that command begins with `$`"));
+    assert.ok(instruction, `${skill} tells the agent what to do where the path is not filled in`);
+    assert.match(instruction, /put the path to the plugin's root in place of `\$`, the braces after it and the name inside them\. Do the same in every other command of this skill, and change nothing else in the commands/, skill);
+    assert.match(instruction, /Derive that path from the path of this file, `<plugin>\/skills\/<skill>\/SKILL\.md`, in which `<plugin>` is the plugin's root/, skill);
+    assert.doesNotMatch(instruction, /CLAUDE_PLUGIN/, skill);
+    assert.ok(text.indexOf("If the path in that command") > text.indexOf('node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"'), `${skill} names the command first`);
+    assert.ok(existsSync(join(dirname(dirname(dirname(file))), "tools", "dist", "cli.js")), `the path derived in ${skill} holds the SpecSheriff tools`);
+  }
 });
 
 test("@spec s-4mej6ccn7xu3d3p when a session starts, the plugin copies its SpecSheriff tools into its data directory where the copy there is missing or of a lower version than the plugin's own, and keeps a copy of the same or a higher version, the versions compared as semantic versions", () => {
@@ -1183,6 +1208,36 @@ function specInitCommand(data: string | null): string {
   return command;
 }
 
+test("@spec s-ttsc8tpnu46q53s in Copilot, which spec-init recognises by the unreplaced placeholder for the path to the plugin's data directory, spec-init does not run the command that makes the plugin's copy of the SpecSheriff tools. Before it runs sheriff init, it checks that the directory named by the key specsheriff.copilotPluginData in the user's git configuration holds the copy made by the hook that runs when a session starts. Where the key or the copy is missing, it tells the user to start a new Copilot session and to run spec-init again there, and stops", () => {
+  const text = read(`${PLUGIN}/skills/spec-init/SKILL.md`);
+  const from = text.indexOf("Before step 1, look at the command just above step 1");
+  const command = text.indexOf("CLAUDE_PLUGIN_DATA='${CLAUDE_PLUGIN_DATA}'");
+  assert.ok(from > 0 && from < command, "the agent reads about Copilot before it reads the command");
+  assert.ok(command < text.indexOf("Run `sheriff init`"), "all of this comes before sheriff init");
+  const copilot = text.slice(from, text.indexOf("\n\n", from)).replace(/\s+/g, " ");
+  assert.match(copilot, /If the value of `CLAUDE_PLUGIN_DATA` in it begins with `\$`, you are running in GitHub Copilot/);
+  assert.match(copilot, /Do not run that command/);
+  assert.match(copilot, /If `git config` prints nothing or the file is missing, tell the user to start a new Copilot session and to run `spec-init` again there/);
+  assert.match(copilot, /Then stop, without carrying out the other steps of this skill/);
+  // The placeholder begins with $ only where the harness has not replaced it.
+  assert.ok(specInitCommand(null).startsWith("CLAUDE_PLUGIN_DATA='$"));
+  assert.ok(!specInitCommand("/home/user/data").startsWith("CLAUDE_PLUGIN_DATA='$"));
+
+  const asked = /`(git config --global --get specsheriff\.copilotPluginData)`/.exec(copilot);
+  const held = /the file `(dist\/cli\.js)`/.exec(copilot);
+  assert.ok(asked && held, "the skill names the key and a file of the copy");
+  // The hook does its work in a repository that does not use SpecSheriff yet.
+  const root = gitRepo(false);
+  const m = userMachine();
+  const before = spawnSync("sh", ["-c", asked[1]!], { cwd: root, encoding: "utf8", env: current(m.env) });
+  assert.equal(before.stdout, "", "before the hook has run, the key is missing");
+  const start = copilotHook("session-start", m.env, m.data, root);
+  assert.equal(start.status, 0, start.stderr);
+  const after = spawnSync("sh", ["-c", asked[1]!], { cwd: root, encoding: "utf8", env: current(m.env) });
+  assert.equal(after.stdout.trim(), m.data);
+  assert.ok(existsSync(join(after.stdout.trim(), held[1]!)), "the hook has made the copy");
+});
+
 /** Writes `options` into Claude Code's settings file as the options of `specsheriff@specsheriff-marketplace`, in the form that Claude Code writes when the user saves them. */
 function storedOptions(m: ReturnType<typeof userMachine>, options: Record<string, string>): void {
   writeFileSync(join(m.env.CLAUDE_CONFIG_DIR!, "settings.json"), JSON.stringify({ pluginConfigs: { "specsheriff@specsheriff-marketplace": { options } } }));
@@ -1303,6 +1358,15 @@ test("@spec s-9acdarufnkp3wkk where the plugin's root lacks a package that its p
   const started = spawnSync("sh", [`${release}/hooks/session-start.sh`], { cwd: root, encoding: "utf8", env });
   assert.equal(started.status, 0, started.stderr);
   assert.deepEqual(installedVersions(release, lockedVersions(release)), lockedVersions(release));
+});
+
+test("@spec s-9acdarufnkp3wkk in Copilot, the hook that runs when a session starts installs the packages at the root of the plugin for Claude Code that Copilot names in CLAUDE_PLUGIN_ROOT", () => {
+  const plugin = pluginCopy();
+  const m = withNpm(userMachine(), fakeNpm());
+  const start = copilotHook("session-start", m.env, m.data, gitRepo(false), "", plugin);
+  assert.equal(start.status, 0, start.stderr);
+  const locked = lockedVersions(plugin);
+  assert.deepEqual(installedVersions(plugin, locked), locked);
 });
 
 test("@spec s-9acdarufnkp3wkk package.json and package-lock.json at the root of each plugin name, at an exact version, each package that the SpecSheriff tools need when they run, with the URL in the npm registry from which Claude Code installs that package when it copies the plugin into its cache", () => {

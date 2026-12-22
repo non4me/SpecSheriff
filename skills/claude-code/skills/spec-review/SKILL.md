@@ -9,6 +9,11 @@ A node is approved only by one of its owners or on an owner's behalf (s-67vekyup
 `spec` first. `sheriff` here is the command that runs the SpecSheriff tools this plugin carries:
 `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
 
+If the path in that command begins with `$`, your harness has not filled it in. In that case, put the path
+to the plugin's root in place of `$`, the braces after it and the name inside them. Do the same in every
+other command of this skill, and change nothing else in the commands. Derive that path from the path of
+this file, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.
+
 ## Before a node is shown (s-5sv8d7uh259gkz2)
 
 Before you show a node to an owner for approval, do the following, in this order:
