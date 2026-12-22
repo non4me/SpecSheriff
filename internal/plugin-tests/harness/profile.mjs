@@ -28,7 +28,7 @@ export function keepRealConfig() {
  * The variables that would let a test reach the real user's configuration or credentials. Among them is the variable that
  * makes the SpecSheriff tools treat a test's clone as the repository where the SpecSheriff guidelines are written.
  */
-const DROPPED = /^(ANTHROPIC_|CLAUDE_|CODEX_|OPENAI_|GIT_|SPECSHERIFF_|SKILLEVAL_)/i;
+const DROPPED = /^(ANTHROPIC_|CLAUDE_|CODEX_|COPILOT_|OPENAI_|GITHUB_TOKEN$|GH_TOKEN$|GIT_|SPECSHERIFF_|SKILLEVAL_)/i;
 
 /**
  * The npm cache of the user who runs the tests. A profile's own home folder would give npm an empty cache. The Linux

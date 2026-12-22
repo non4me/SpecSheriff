@@ -1,5 +1,5 @@
-// A scripted stand-in for the model that Claude Code and Codex CLI talk to. One server serves both Anthropic's Messages
-// API and OpenAI's Responses API, following a scenario. The agents, the plugins and the plugins' hooks run as they would
+// A scripted stand-in for the model that Claude Code, Codex CLI and Copilot CLI talk to. One server serves Anthropic's
+// Messages API, OpenAI's Responses API and OpenAI's Chat Completions API, following a scenario. The agents, the plugins and the plugins' hooks run as they would
 // for a user, and every decision that a model would make is written in the test.
 import { createServer } from "node:http";
 
@@ -38,7 +38,8 @@ export function startModel(scenario) {
       if (path === "/v1/messages/count_tokens") return json(res, 200, { input_tokens: 10 });
       if (path === "/v1/messages" && req.method === "POST") return anthropic(res, body);
       if (path === "/v1/responses" && req.method === "POST") return openai(res, body);
-      // A request that the documentation of neither API describes fails with a message that names the request. If a new version of an agent
+      if (path === "/v1/chat/completions" && req.method === "POST") return chat(res, body);
+      // A request that the documentation of none of these APIs describes fails with a message that names the request. If a new version of an agent
       // changes its requests, the failure shows what the new version asks for.
       return json(res, 400, { error: { type: "invalid_request_error", message: `the stand-in for the model does not know ${req.method} ${path}` } });
     });
@@ -95,6 +96,26 @@ export function startModel(scenario) {
     ev("response.output_item.done", { output_index: 0, item });
     ev("response.completed", { response: { id: `resp_${id}`, object: "response", status: "completed", output: [item], usage } });
     res.end();
+  }
+
+  function chat(res, body) {
+    const tools = (body.tools ?? []).map((t) => t.function?.name);
+    const results = (body.messages ?? []).filter((m) => m.role === "tool").length;
+    const step = tools.length ? agentStep(results, tools) : { text: "ok" };
+    const id = ++n;
+    const message = step.tool
+      ? { role: "assistant", content: null, tool_calls: [{ index: 0, id: `call_${id}`, type: "function", function: { name: step.tool, arguments: JSON.stringify(step.input) } }] }
+      : { role: "assistant", content: step.text };
+    const finish = step.tool ? "tool_calls" : "stop";
+    const usage = { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 };
+    const base = { id: `chatcmpl_${id}`, created: 1, model: body.model };
+    if (!body.stream) return json(res, 200, { ...base, object: "chat.completion", choices: [{ index: 0, message, finish_reason: finish }], usage });
+    // The events of this API have no name, and the last one is the text [DONE].
+    res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
+    const chunk = (data) => res.write(`data: ${JSON.stringify({ ...base, object: "chat.completion.chunk", ...data })}\n\n`);
+    chunk({ choices: [{ index: 0, delta: message, finish_reason: null }] });
+    chunk({ choices: [{ index: 0, delta: {}, finish_reason: finish }], usage });
+    res.end("data: [DONE]\n\n");
   }
 
   return new Promise((resolve) => {

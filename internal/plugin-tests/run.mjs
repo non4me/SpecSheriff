@@ -9,6 +9,7 @@ import { execFileSync, execSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { COPILOT_VERSION } from "./harness/copilot.mjs";
 import { ROOT } from "./harness/release.mjs";
 
 const IMAGE = "specsheriff-plugin-tests";
@@ -30,7 +31,8 @@ function version(program) {
 }
 
 /**
- * Builds the image from the `Dockerfile`, with the same versions of the agents as those installed on this machine. Besides
+ * Builds the image from the `Dockerfile`, with the same versions of Claude Code and Codex CLI as those installed on this
+ * machine, and with the version of Copilot CLI that `copilot.json` names. Besides
  * the `Dockerfile`, the build context contains the package.json and package-lock.json files of the saloon and of the plugin
  * under test. The saloon's files are taken as of the commit that `saloon.json` names. The build puts the packages that
  * these files list into the image's npm cache.
@@ -55,6 +57,7 @@ function buildImage() {
     const args = {
       CLAUDE_CODE_VERSION: version("claude"),
       CODEX_VERSION: version("codex"),
+      COPILOT_VERSION,
       NODE_PTY_VERSION: pty,
     };
     console.log(`[linux] building the image ${IMAGE}: ${Object.entries(args).map(([k, v]) => `${k}=${v}`).join(" ")}`);

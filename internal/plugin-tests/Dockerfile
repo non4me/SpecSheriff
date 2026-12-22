@@ -7,10 +7,13 @@ FROM node:24-bookworm
 # both systems drive the same agents.
 ARG CLAUDE_CODE_VERSION
 ARG CODEX_VERSION
+# The version of Copilot CLI that copilot.json names.
+ARG COPILOT_VERSION
 # The version of the package of pseudo-terminals that this repository's package.json names.
 ARG NODE_PTY_VERSION
 
-RUN npm install -g --no-audit --no-fund "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
+RUN npm install -g --no-audit --no-fund "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}" "@github/copilot@${COPILOT_VERSION}"
+ENV PLUGIN_TESTS_COPILOT=/usr/local/lib/node_modules/@github/copilot/npm-loader.js
 
 # The repository's node_modules, mounted with it, holds the binary of the pseudo-terminal package for the system of the
 # machine that installed it. Node looks for a package in /node_modules after every node_modules folder above the

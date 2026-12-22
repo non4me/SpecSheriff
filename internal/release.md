@@ -338,8 +338,9 @@ before it pushes anything, so that only a release that has passed them reaches G
 up no version number. `npm run plugin-tests` runs them at any time on HEAD, with the plugins' files built in the working
 tree. With `PLUGIN_TESTS_RELEASE=<tag>`, they test the release that the tag names.
 
-The tests are kept in `internal/plugin-tests/`. Each test drives a real Claude Code or Codex CLI, of the version
-that is installed on this machine, and sets up the following for it:
+The tests are kept in `internal/plugin-tests/`. Each test drives a real agent: Claude Code or Codex CLI, of the version
+that is installed on this machine, or Copilot CLI, of the version that `internal/plugin-tests/copilot.json` names. It
+sets up the following for the agent:
 
 - A profile of its own: its own configuration folder for the agent, its own home folder and its own global git
   configuration. No test reads or changes the configuration of the user who runs the tests.
@@ -362,13 +363,15 @@ The tests cover these cases:
   nodes and 900 commits;
 - the plugin for Claude Code removed with the commands in its guide;
 - the plugin for Codex CLI, from its installation to its removal;
+- the plugin for Claude Code in Copilot CLI: what its hooks refuse and report, and the data directory whose path the plugin records;
 - a project set up on Windows and cloned on Linux, where the git hooks refuse a commit of code without a SpecTag.
 
 `internal/plugin-tests/run.mjs` runs the tests on this machine and in a Linux container at the same time. It builds the
 container's image from `internal/plugin-tests/Dockerfile`, with the versions of Claude Code and Codex CLI installed on
-this machine. The container has no network, and it mounts this repository and the clone of the worked example
-read-only. The tests need Docker, Claude Code and Codex CLI on this machine. They also need a clone of the worked
-example, in `../specsheriff-saloon` or in the folder that `PLUGIN_TESTS_SALOON` names.
+this machine and the version of Copilot CLI that `copilot.json` names. On this machine, the tests install Copilot CLI into
+this repository's `.git/specsheriff/copilot/` when they first need it. The container has no network, and it mounts this
+repository and a clone of the worked example read-only. The tests need Docker, Claude Code and Codex CLI on this machine.
+They also need a clone of the worked example, in `../specsheriff-saloon` or in the folder that `PLUGIN_TESTS_SALOON` names.
 
 `internal/plugin-tests/saloon.json` names the commit of the worked example from which the upgrade test starts, and that
 commit uses the previous release. Once the worked example has been upgraded to a new release, `saloon.json` is changed
@@ -385,6 +388,7 @@ The plugin tests do not cover the following:
   first Codex session, since the stand-in for the model follows a script;
 - the plugin for pytest installed with pip from the `release` branch;
 - the plugins on macOS;
+- the plugin for Claude Code in VS Code with Copilot, whose agent needs a Copilot licence;
 - the quality of the skills, which the skill tests measure.
 
 The plugin tests run what the guides tell a user to run, but they do not check what the guides merely state. So, before
