@@ -13360,10 +13360,10 @@
               "title": "How the plugin for Claude Code starts the agent's hooks",
               "status": "approved",
               "approval": {
-                "fingerprint": "56b6993abc4a4401d1d0fbc380e32973c536e753f302391c5bfd15238301b512",
+                "fingerprint": "b1b3f6053e08ec847ce39e619acba2d1c998d3835d2924adde84e9d9935799b7",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-22T10:30:27Z"
+                "updatedAt": "2026-12-22T11:52:57Z"
               },
               "text": "The command of each hook that the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) starts the hook's script with Node.js. Where Node.js runs that script, the hook needs no `sh`.\n\nWhere Node.js cannot run the hook's script, or the script fails, the same command runs another script of the plugin with `sh`. In a repository whose root contains `sheriff.config.json`, that other script does the following:\n- when a session starts, it turns the git hooks on (§s-jgcveum8dwdnyzr) and, where Node.js is missing or too old, has the agent tell the user so (§s-3pn9jcjwsuhs649);\n- before an edit, before a shell command, and after either of them, it answers with an error (§s-zgt989rnrc9nvhj).\n\nIn any other repository, that other script does nothing. Whatever else the hook that runs when a session starts has to do (§s-477gtdrkw34dzxw), it does at the next session start at which Node.js runs its script.",
               "refs": [
@@ -13406,7 +13406,7 @@
               ],
               "reason": "An agent's edit or shell command must not go unchecked because a machine lacks `sh` or Node.js. Claude Code lets it through where a hook's command fails to start. Other harnesses that run this plugin's hooks, such as Copilot in VS Code, often find no `sh` on Windows.",
               "examples": [
-                "Copilot in VS Code runs the plugin's hooks on a Windows machine that has Node.js but no `sh` on the `PATH`. The hook that runs before an edit starts there. The most likely mistake is a hook command that begins with `sh`: it fails on that machine, and Copilot then refuses every edit."
+                "Copilot in VS Code runs the plugin's hooks on a Windows machine that has Node.js but no `sh` on the `PATH`. There, the hook that runs before an edit does start. The most likely mistake is a hook command that begins with `sh`: it fails on that machine, and Copilot then refuses every edit."
               ],
               "meta": {
                 "tests": [
