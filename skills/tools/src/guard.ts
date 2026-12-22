@@ -8,13 +8,12 @@ import { trackedFiles } from "./diff.ts";
 import { compareFiles } from "./versions.ts";
 import { fingerprint, isContainer } from "./model.ts";
 import { fromRoot, outside, patchedFiles, PatchError, type EditedFile } from "./patch.ts";
-import { judgedHere } from "./reindex.ts";
 import { isArchive, missingExtensions, ruleKinds, versionRefusals } from "./schema.ts";
 import { BINDINGS, parseBindings } from "./bindings.ts";
 
 /** The keys of `sheriff.config.json` whose lists record the settings that only an owner of the specification changes (s-d3nkw9b6mn98vuw). */
 const OWNER_LISTS = ["approvalStatus", "strict", "extensions"];
-import { loadSpecification, nodesOf, readableSpecFile, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
+import { loadSpecification, nodesOf, readableSpecFile, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
 interface Edit {
   old_string: string;
@@ -217,8 +216,10 @@ async function judgeAll(root: string, files: EditedFile[]): Promise<string | nul
     const spec = specification();
     const was = new Map<string, Located>();
     for (const [sid, at] of spec.nodes) if (edited.has(at.file.path)) was.set(sid, at);
-    // A file of the SpecSheriff guidelines, which the plugin delivers, is judged only in the repository where the guidelines are written.
-    const written = [...edited].flatMap(([path, data]) => (data && judgedHere(path, writesGuidelines(root)) ? [{ path, data }] : []));
+    // A file that the SpecSheriff tools read from the plugin instead is not judged. Every other file is judged. Otherwise, a node with a
+    // forged approval could be written to a file that is not judged, and then be moved from there as an approved node.
+    const delivered = new Set(spec.files.filter((f) => f.taken).map((f) => f.path));
+    const written = [...edited].flatMap(([path, data]) => (data && !delivered.has(path) ? [{ path, data }] : []));
     // The guard judges each node of the written files, not each sid. A node without a sid and a node with another node's sid are thus judged too.
     for (const { node, file, cell } of written.filter((f) => !isArchive(f.path)).flatMap(nodesOf)) {
       if (node.status !== "approved" || isContainer(node.kind)) continue;

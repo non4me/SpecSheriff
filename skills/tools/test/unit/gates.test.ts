@@ -223,6 +223,10 @@ test("@spec s-st6td4mua9uqt9z judges the nodes only in the files that the reposi
   assert.match((await written(guidelines)) ?? "", /would stand approved/, "in the repository where the guidelines are written");
   writing(null);
   assert.equal(await written(guidelines), null);
+  // The plugin delivers no extension with this name, so the SpecSheriff tools read this file as one of the project's own.
+  const undelivered = await written(join(root, "specs", "_guidelines", "extensions", "undelivered.json"));
+  assert.match(undelivered ?? "", /would stand approved/);
+  assert.match(undelivered ?? "", /the edit changes its approval/);
 });
 
 test("@spec s-st6td4mua9uqt9z builds the edited file with CRLF line endings as Claude Code's Edit leaves it, matching the text to replace against the file's content with its line endings read as LF", async () => {
