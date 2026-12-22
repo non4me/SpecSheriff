@@ -19,6 +19,10 @@ const FAILURES = {
 };
 const kind = process.argv[2];
 
+// Windows looks for a program in the current directory, here the project, before it looks on the PATH. This variable turns
+// that off for every process that this script starts, so that no git.exe in a project runs in place of git.
+process.env.NoDefaultCurrentDirectoryInExePath = "1";
+
 /** The answer that gives the harness `reason`: a refusal before an edit or a shell command, and otherwise what is handed to the agent. */
 const answer = (reason) =>
   JSON.stringify(

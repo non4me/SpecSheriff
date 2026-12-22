@@ -74,6 +74,10 @@ Options:
   --version  print the version of the SpecSheriff tools
 `;
 
+// Windows looks for a program in the current directory, here the project, before it looks on the PATH. This variable turns that
+// off for every process that the SpecSheriff tools start, so that no git.exe in a project runs in place of git.
+process.env.NoDefaultCurrentDirectoryInExePath = "1";
+
 const root = process.cwd();
 const git = (...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
 

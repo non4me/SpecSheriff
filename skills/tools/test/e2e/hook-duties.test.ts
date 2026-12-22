@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { file, node, OWNER, repo, sid, writing } from "../fixture.ts";
@@ -192,6 +192,22 @@ test("@spec s-477gtdrkw34dzxw before an edit made with each of the file-editing 
     const { permissionDecision, permissionDecisionReason } = JSON.parse(run.stdout).hookSpecificOutput;
     assert.equal(permissionDecision, "deny", tool);
     assert.match(permissionDecisionReason, new RegExp(`^sheriff hook before-edit: .*${sid("open")}.*would stand approved over a wording for which no approval is in force`), tool);
+  }
+});
+
+test("@spec s-477gtdrkw34dzxw on Windows, the agent's hook that runs before an edit still refuses an edit that the checks refuse, even where the project's root contains a program named git.exe", { skip: process.platform !== "win32" }, () => {
+  const root = codeProject();
+  // The program in the project is not git: it fails when it is given the arguments of a git command. Windows would look for git in the project first.
+  copyFileSync(join(process.env.SystemRoot!, "System32", "whoami.exe"), join(root, "git.exe"));
+  const p = plugins();
+  delete p.env.NoDefaultCurrentDirectoryInExePath;
+  const edit = call("Edit", { file_path: join(root, "specs", "contracts", "c.json"), old_string: "What open requires.", new_string: "What open requires, reworded." });
+  const hook = claudeHook("PreToolUse", p, root, edit);
+  const command = spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, "hook", "before-edit", "--agent", "claude"], { cwd: root, input: edit, encoding: "utf8", env: current(p.env) });
+  for (const run of [hook, command]) {
+    assert.equal(run.status, 0, run.stderr);
+    assert.notEqual(run.stdout, "", "the edit was let through");
+    assert.match(JSON.parse(run.stdout).hookSpecificOutput.permissionDecisionReason, /would stand approved over a wording for which no approval is in force/);
   }
 });
 
