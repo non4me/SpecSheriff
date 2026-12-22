@@ -64,7 +64,7 @@ test("@spec s-2pdy9gw2jrjvfb4 the marketplace lists the plugin for Codex CLI by 
   assert.ok(existsSync(join(REPO, ".claude-plugin", "marketplace.json")));
 });
 
-test("@spec s-2pdy9gw2jrjvfb4 the guide of the plugin for Codex CLI gives the commands that install it on a machine", () => {
+test("@spec s-2pdy9gw2jrjvfb4 the guide to the plugin for Codex CLI gives the commands that install it on a machine", () => {
   const guide = read(`${CODEX_PLUGIN}/README.md`);
   assert.ok(guide.includes("codex plugin marketplace add non4me/SpecSheriff@release"));
   assert.ok(guide.includes("codex plugin add specsheriff@specsheriff-marketplace"));
