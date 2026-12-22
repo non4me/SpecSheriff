@@ -338,9 +338,9 @@ before it pushes anything, so that only a release that has passed them reaches G
 up no version number. `npm run plugin-tests` runs them at any time on HEAD, with the plugins' files built in the working
 tree. With `PLUGIN_TESTS_RELEASE=<tag>`, they test the release that the tag names.
 
-The tests are kept in `internal/plugin-tests/`. Each test drives a real agent: Claude Code or Codex CLI, of the version
-that is installed on this machine, or Copilot CLI, of the version that `internal/plugin-tests/copilot.json` names. It
-sets up the following for the agent:
+The tests are kept in `internal/plugin-tests/`. Each test drives a real agent. For Claude Code and Codex CLI, it is
+the version installed on this machine. For Copilot CLI and Grok Build, it is the version that `copilot.json` or `grok.json` in
+`internal/plugin-tests/` names. Each test sets up the following for its agent:
 
 - A profile of its own: its own configuration folder for the agent, its own home folder and its own global git
   configuration. No test reads or changes the configuration of the user who runs the tests.
@@ -364,12 +364,15 @@ The tests cover these cases:
 - the plugin for Claude Code removed with the commands in its guide;
 - the plugin for Codex CLI, from its installation to its removal;
 - the plugin for Claude Code in Copilot CLI: what its hooks refuse and report, the data directory whose path the plugin records, and the commands of its skills;
+- the plugin for Claude Code in Grok Build, installed with the command in the plugin's guide: what its hooks refuse and report, and
+  the data directory whose path the plugin records;
 - a project set up on Windows and cloned on Linux, where the git hooks refuse a commit of code without a SpecTag.
 
 `internal/plugin-tests/run.mjs` runs the tests on this machine and in a Linux container at the same time. It builds the
 container's image from `internal/plugin-tests/Dockerfile`, with the versions of Claude Code and Codex CLI installed on
-this machine and the version of Copilot CLI that `copilot.json` names. On this machine, the tests install Copilot CLI into
-this repository's `.git/specsheriff/copilot/` when they first need it. The container has no network, and it mounts this
+this machine and the versions of Copilot CLI and Grok Build that `copilot.json` and `grok.json` name. On this machine, the
+tests put Copilot CLI and Grok Build into this repository's `.git/specsheriff/` when they first need them. `grok.json` also
+contains the checksum of the Grok Build executable for each system on which the tests run. The container has no network, and it mounts this
 repository and a clone of the worked example read-only. The tests need Docker, Claude Code and Codex CLI on this machine.
 They also need a clone of the worked example, in `../specsheriff-saloon` or in the folder that `PLUGIN_TESTS_SALOON` names.
 
@@ -389,6 +392,7 @@ The plugin tests do not cover the following:
 - the plugin for pytest installed with pip from the `release` branch;
 - the plugins on macOS;
 - the plugin for Claude Code in VS Code with Copilot, whose agent needs a Copilot licence;
+- the plugin for Claude Code in Cursor, whose agent needs an account;
 - the quality of the skills, which the skill tests measure.
 
 The plugin tests run what the guides tell a user to run, but they do not check what the guides merely state. So, before

@@ -9,11 +9,18 @@ ARG CLAUDE_CODE_VERSION
 ARG CODEX_VERSION
 # The version of Copilot CLI that copilot.json names.
 ARG COPILOT_VERSION
+# The version of Grok Build that grok.json names, and the SHA-256 checksum of its program for Linux.
+ARG GROK_VERSION
+ARG GROK_SHA256
 # The version of the package of pseudo-terminals that this repository's package.json names.
 ARG NODE_PTY_VERSION
 
 RUN npm install -g --no-audit --no-fund "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}" "@github/copilot@${COPILOT_VERSION}"
 ENV PLUGIN_TESTS_COPILOT=/usr/local/lib/node_modules/@github/copilot/npm-loader.js
+
+RUN curl -fsSL -o /usr/local/bin/grok "https://x.ai/cli/unified/agent-host-${GROK_VERSION}-linux-x86_64" \
+    && echo "${GROK_SHA256}  /usr/local/bin/grok" | sha256sum -c - && chmod 755 /usr/local/bin/grok
+ENV PLUGIN_TESTS_GROK=/usr/local/bin/grok
 
 # The repository's node_modules, mounted with it, holds the binary of the pseudo-terminal package for the system of the
 # machine that installed it. Node looks for a package in /node_modules after every node_modules folder above the

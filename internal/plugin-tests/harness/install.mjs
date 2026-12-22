@@ -9,12 +9,13 @@ import { ROOT } from "./release.mjs";
 const GUIDES = { claude: join(ROOT, "skills", "claude-code", "README.md"), codex: join(ROOT, "skills", "codex", "README.md") };
 
 /**
- * The `plugin` commands in the code blocks of the guide of the plugin for the agent named by the parameter `agent`, which is
- * `claude` or `codex`. Each command is given as a list of its arguments, without the name of the agent's program.
+ * The `plugin` commands in the code blocks of the guide to the plugin for the agent named by the parameter `agent`, which is
+ * `claude` or `codex`. `program` is the program that the commands run, where it is not that agent's own. Each command is
+ * given as a list of its arguments, without the name of the program.
  */
-export function guideCommands(agent = "claude") {
+export function guideCommands(agent = "claude", program = agent) {
   const blocks = readFileSync(GUIDES[agent], "utf8").split("```").filter((_, i) => i % 2 === 1);
-  return blocks.flatMap((block) => block.split(/\r?\n/)).filter((line) => line.startsWith(`${agent} plugin `)).map((line) => line.trim().split(/\s+/).slice(1));
+  return blocks.flatMap((block) => block.split(/\r?\n/)).filter((line) => line.startsWith(`${program} plugin `)).map((line) => line.trim().split(/\s+/).slice(1));
 }
 
 /**

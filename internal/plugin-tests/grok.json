@@ -1,0 +1,7 @@
+{
+  "version": "2.0.25",
+  "sha256": {
+    "windows-x86_64": "a9dbc7d1083fac53dae9d4d9f3601b1622290fb2b86ef4468add647ac8bdf1d3",
+    "linux-x86_64": "beab55874d800d0c12946f349f2508e83c64cf4773c03f377611dafcf30e6f6f"
+  }
+}
