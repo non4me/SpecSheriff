@@ -102,6 +102,57 @@ export function copilotHook(kind: string, env: NodeJS.ProcessEnv, data: string, 
   });
 }
 
+/** A hook that the plugin for Claude Code declares to Cursor or to Grok Build. */
+export type DeclaredHook = { event: string; matcher?: string; command: string; timeout?: number; failClosed?: boolean };
+
+/** The hooks that the plugin for Claude Code at `plugin` declares to `harness`, in the file that the plugin's manifest for that harness names. */
+export function declaredHooks(harness: "cursor" | "grok", plugin = PLUGIN): DeclaredHook[] {
+  const manifest = JSON.parse(readFileSync(`${plugin}/.${harness}-plugin/plugin.json`, "utf8")) as { hooks: string };
+  const { hooks } = JSON.parse(readFileSync(join(plugin, manifest.hooks), "utf8")) as { hooks: Record<string, any[]> };
+  // Cursor lists the hooks of an event directly. Grok Build groups them by matcher, as Claude Code does.
+  return Object.entries(hooks).flatMap(([event, entries]) =>
+    entries.flatMap(({ hooks: group, ...entry }) => (group ? group.map((hook: object) => ({ event, ...entry, ...hook })) : [{ event, ...entry }])));
+}
+
+/** The hook of the kind `kind` among `declaredHooks`. */
+export function declaredHook(harness: "cursor" | "grok", kind: string, plugin = PLUGIN): DeclaredHook {
+  const found = declaredHooks(harness, plugin).filter(({ command }) => command.includes(`hook.mjs" ${kind};`));
+  if (found.length !== 1) throw new Error(`${found.length} commands declared to ${harness} for the hook ${kind}`);
+  return found[0]!;
+}
+
+/** A shell that runs a hook's command: `sh`, or Windows PowerShell 5.1, which every Windows machine has. */
+export type Shell = "sh" | "powershell";
+
+/**
+ * Runs the hook of the kind `kind` of the plugin for Claude Code at `plugin` as `harness` does, in a session started in `project`:
+ * - Cursor runs it in the plugin's folder, names the session's folder in a variable and gives the plugin no data directory;
+ * - Grok Build runs it at the root of the git repository, and sets Cursor's variable for the plugin's root too.
+ *
+ * `more` holds further variables, such as those for Grok Build's data directory and session ID.
+ */
+export function harnessHook(harness: "cursor" | "grok", kind: string, env: NodeJS.ProcessEnv, project: string, input = "", plugin = PLUGIN, more: NodeJS.ProcessEnv = {}, shell: Shell = "sh") {
+  const command = declaredHook(harness, kind, plugin).command.replace(/\$\{(CLAUDE|CURSOR|GROK)_PLUGIN_ROOT\}/g, plugin);
+  const { CLAUDE_PLUGIN_DATA: _, ...rest } = current(env);
+  const root = spawnSync("git", ["-C", project, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).stdout.trim();
+  const own = harness === "cursor"
+    ? { CURSOR_PROJECT_DIR: project }
+    : { GROK_PLUGIN_ROOT: plugin, GROK_PLUGIN_DATA: more.CLAUDE_PLUGIN_DATA };
+  const args = shell === "sh" ? ["-c", command] : ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(command, "utf16le").toString("base64")];
+  // The shell is started by its full path, so that it starts even where `env` has no PATH on which to find it.
+  const program = shell === "sh" ? shellPath() : join(process.env.SystemRoot!, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  return spawnSync(program, args, {
+    cwd: harness === "cursor" ? plugin : root, input, encoding: "utf8",
+    env: { ...rest, CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_PROJECT_DIR: slashed(project), CURSOR_PLUGIN_ROOT: plugin, ...own, ...more },
+  });
+}
+
+/** The full path to `sh`: on Windows, the one that is installed with git. That `sh` puts the commands installed with git, such as sed, on its own PATH. */
+export function shellPath(): string {
+  if (process.platform !== "win32") return "/bin/sh";
+  return join(spawnSync("git", ["--exec-path"], { encoding: "utf8" }).stdout.trim(), "..", "..", "..", "bin", "sh.exe");
+}
+
 /**
  * A copy of the plugin `from`, as this repository builds it, in a separate directory. The copy lacks the packages that the
  * SpecSheriff tools need: its root has no node_modules/.

@@ -19,6 +19,8 @@ export function writeVersions(root, versions, changelogEntry) {
   execSync(`npm version ${versions.tools} -w specsheriff-tools --no-git-tag-version --allow-same-version`, { cwd: root, stdio: ["ignore", "ignore", "inherit"] });
   for (const [file, pattern, written] of [
     ["skills/claude-code/.claude-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
+    ["skills/claude-code/.cursor-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
+    ["skills/claude-code/.grok-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
     ["skills/codex/.codex-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
     ["skills/pytest-specsheriff/pyproject.toml", /^version = "[^"]*"/m, `version = "${versions.tools}"`],
     ["skills/claude-code/README.md", /--branch v\d+\.\d+\.\d+ /, `--branch v${versions.project} `],

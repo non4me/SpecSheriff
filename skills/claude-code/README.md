@@ -9,7 +9,8 @@ up and built with SpecSheriff from the start.
 
 ## What it needs
 
-- Claude Code.
+- Claude Code. The plugin also works in GitHub Copilot, in Cursor 2.4 or later and in Grok Build.
+  [In Cursor and in Grok Build](#in-cursor-and-in-grok-build) says how each of the last two gets the plugin.
 - git, with your email in `git config user.email`: the tools identify the specification's owner by it.
 - Node.js 22.11 or later on the `PATH`. When a session starts in a repository set up with `spec-init`, and
   when `spec-init` runs, the agent tells you when Node.js is missing or older than 22.11. If it is missing, the
@@ -41,6 +42,21 @@ reads `GH_TOKEN`.
 Claude Code identifies a plugin by its name and the marketplace it was installed from. If you installed SpecSheriff
 from a marketplace other than `specsheriff-marketplace`, `claude plugin list` shows the id that Claude Code gives it. Use that id in place of
 `specsheriff@specsheriff-marketplace` in the commands in this guide.
+
+### In Cursor and in Grok Build
+
+Cursor loads the plugins that Claude Code has installed on the same machine, so install the plugin in Claude Code with
+the commands above.
+
+Grok Build has its own command for installing the plugin:
+
+```sh
+grok plugin install 'non4me/SpecSheriff@release#skills/claude-code'
+```
+
+Then start a new session. In Cursor and in Grok Build, the plugin's hooks perform the same checks as in
+Claude Code. The settings that `spec-init` writes into a project install the plugin only in Claude Code. Each teammate who
+uses Cursor or Grok Build therefore has to install the plugin as described here.
 
 ## Example prompts
 
@@ -383,7 +399,8 @@ that the plugin keeps on the machine, in the directory that your git configurati
 node "$(git config --global --get specsheriff.claudePluginData)/dist/cli.js" <command>
 ```
 
-If you use the plugin only in GitHub Copilot, the setting is `specsheriff.copilotPluginData`.
+If you use the plugin only in GitHub Copilot, replace `specsheriff.claudePluginData` in the command above with
+`specsheriff.copilotPluginData`. If you use it only in Grok Build, replace it with `specsheriff.grokPluginData`.
 
 An alias can shorten that command to `sheriff <command>`. `sheriff show <sid>` prints a node with its links,
 `sheriff binding` prints what the code and the tests lack, `sheriff guide` prints the guidelines that the project follows,
@@ -519,9 +536,10 @@ which you signed in to Codex CLI. If Node.js is missing, the agent gives you a c
 
 ### What it runs
 
-- **The agent's hooks.** The plugin registers four hooks with Claude Code. Each is a shell script that runs the
-  SpecSheriff tools with Node.js. They run when a session starts, before an edit made with `Edit`, `MultiEdit` or
-  `Write`, after such an edit or a shell command, and before a shell command. [What the checks
+- **The agent's hooks.** The plugin registers four hooks with Claude Code. Each runs the SpecSheriff tools with
+  Node.js. They run when a session starts, before an edit made with `Edit`, `MultiEdit` or
+  `Write`, after such an edit or a shell command, and before a shell command. The plugin registers the same four hooks
+  with Cursor and with Grok Build, for each agent's own tools that edit files and run shell commands. [What the checks
   refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs when a session starts also runs
   the checks of the repository's setup, as `sheriff doctor` does, and has the agent tell you about each check that
   fails. The hook that runs before a shell command lets a
@@ -573,7 +591,11 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
   `.git/specsheriff/instruction-files.json`, contains their text outside SpecSheriff's block of instructions, so that
   a later change to that text is reported.
 - a copy of its SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
-  find them;
+  find them. GitHub Copilot and Grok Build each give the plugin a data directory of their own, which holds a copy too. In
+  Cursor, the plugin uses the data directory that Claude Code gives it;
+- in Grok Build, the message for the agent from the hook that runs when a session starts. The message is kept in the
+  plugin's data directory until a later hook of that session hands it to the agent. A message that no hook has handed over
+  is deleted after a week;
 - keys under `specsheriff.` in your global git configuration, which contain:
   - the path to the plugin's copy of the SpecSheriff tools;
   - the reviewer's settings, once you have set them;

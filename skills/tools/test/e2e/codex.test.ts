@@ -543,14 +543,16 @@ test("@spec s-n76wt2bkqdmh78x before a shell command that approves a node, the h
   assert.match(hookSpecificOutput.permissionDecisionReason, /the user to run it themselves/);
 });
 
-test("@spec s-gp5r2hrv4bdjpyu where COPILOT_PLUGIN_ROOT is set, the scripts of the plugin for Codex CLI still pass the name codex to sheriff hook", () => {
+test("@spec s-gp5r2hrv4bdjpyu where COPILOT_PLUGIN_ROOT, GROK_PLUGIN_ROOT or CURSOR_PLUGIN_ROOT is set, the scripts of the plugin for Codex CLI still pass the name codex to sheriff hook", () => {
   const root = setUpForCodex();
   const codex = codexHome();
-  const env = { ...codex.env, COPILOT_PLUGIN_ROOT: CODEX_PLUGIN };
-  // Codex CLI asks the user nothing, so sheriff hook denies this command under the name codex, and under the name copilot has it confirmed.
-  const run = codexHook("PreToolUse", { ...codex, env }, root, shellCommand("npx sheriff approve s-1"));
-  assert.equal(run.status, 0, run.stderr);
-  assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "deny");
+  // Codex CLI asks the user nothing, so sheriff hook denies this command under the name codex. Under the names copilot and grok, it has
+  // the command confirmed, and under the name cursor its answer has another form.
+  for (const variable of ["COPILOT_PLUGIN_ROOT", "GROK_PLUGIN_ROOT", "CURSOR_PLUGIN_ROOT"]) {
+    const run = codexHook("PreToolUse", { ...codex, env: { ...codex.env, [variable]: CODEX_PLUGIN } }, root, shellCommand("npx sheriff approve s-1"));
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "deny", variable);
+  }
 });
 
 test("@spec s-n76wt2bkqdmh78x the hook refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, with a reason that tells the agent to ask the user to run the command themselves", () => {

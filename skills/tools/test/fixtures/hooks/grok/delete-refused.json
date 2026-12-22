@@ -1,0 +1,40 @@
+{
+  "kind": "before-edit",
+  "input": {
+    "hookEventName": "pre_tool_use",
+    "sessionId": "9fbc16f0-166c-4589-9750-0a66103cb0da",
+    "cwd": "/home/user/project",
+    "workspaceRoot": "/home/user/project",
+    "timestamp": "2026-12-22T17:41:06.658191500+00:00",
+    "permissionMode": "default",
+    "toolName": "Delete",
+    "toolUseId": "call_2",
+    "toolInput": {
+      "file_path": "/home/user/project/src/a.ts"
+    },
+    "toolInputTruncated": false,
+    "hook_event_name": "PreToolUse",
+    "session_id": "9fbc16f0-166c-4589-9750-0a66103cb0da",
+    "permission_mode": "default",
+    "tool_name": "Delete",
+    "tool_input": {
+      "file_path": "/home/user/project/src/a.ts"
+    },
+    "tool_use_id": "call_2"
+  },
+  "read": {
+    "tool_name": "apply_patch",
+    "tool_input": {
+      "command": "*** Begin Patch\n*** Delete File: /home/user/project/src/a.ts\n*** End Patch"
+    }
+  },
+  "outcome": {
+    "decision": "deny",
+    "reason": "sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force"
+  },
+  "answer": {
+    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force\"}}",
+    "stderr": "",
+    "code": 0
+  }
+}

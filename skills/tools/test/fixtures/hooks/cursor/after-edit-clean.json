@@ -1,0 +1,32 @@
+{
+  "kind": "after-edit",
+  "input": {
+    "conversation_id": "c1",
+    "generation_id": "g1",
+    "model": "a-model",
+    "tool_name": "Shell",
+    "tool_input": {
+      "command": "npm run build",
+      "cwd": "/home/user/project"
+    },
+    "tool_output": "{}",
+    "duration": 1,
+    "tool_use_id": "t1",
+    "cwd": "/home/user/project",
+    "session_id": "c1",
+    "hook_event_name": "postToolUse",
+    "cursor_version": "2026.12.15-99da7c2",
+    "workspace_roots": [
+      "/home/user/project"
+    ],
+    "user_email": null,
+    "transcript_path": null
+  },
+  "read": null,
+  "outcome": null,
+  "answer": {
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+}

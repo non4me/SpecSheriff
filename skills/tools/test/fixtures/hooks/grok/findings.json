@@ -1,0 +1,39 @@
+{
+  "kind": "after-edit",
+  "input": {
+    "hookEventName": "post_tool_use",
+    "sessionId": "9fbc16f0-166c-4589-9750-0a66103cb0da",
+    "cwd": "/home/user/project",
+    "workspaceRoot": "/home/user/project",
+    "timestamp": "2026-12-22T17:41:06.658191500+00:00",
+    "permissionMode": "default",
+    "toolName": "write",
+    "toolUseId": "call_2",
+    "toolInput": {
+      "file_path": "/home/user/project/src/a.ts",
+      "content": "export const a = 2;\n"
+    },
+    "toolResult": "src/a.ts has been created.",
+    "toolInputTruncated": false,
+    "hook_event_name": "PostToolUse",
+    "session_id": "9fbc16f0-166c-4589-9750-0a66103cb0da",
+    "permission_mode": "default",
+    "tool_name": "write",
+    "tool_input": {
+      "file_path": "/home/user/project/src/a.ts",
+      "content": "export const a = 2;\n"
+    },
+    "tool_response": "src/a.ts has been created.",
+    "tool_use_id": "call_2"
+  },
+  "read": null,
+  "outcome": {
+    "decision": "deny",
+    "reason": "src/a.ts:1: a carries no SpecTag\nmade a draft: s-1"
+  },
+  "answer": {
+    "stdout": "{\"decision\":\"block\",\"reason\":\"src/a.ts:1: a carries no SpecTag\\nmade a draft: s-1\"}",
+    "stderr": "",
+    "code": 0
+  }
+}

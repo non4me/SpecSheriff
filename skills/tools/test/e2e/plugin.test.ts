@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
-import { CODEX_PLUGIN, codexCache, codexHome, copilotHook, current, fakeNpm, handed, hookCommand, nodesIn, pathWithNode, pathWithoutNpm, PLUGIN, pluginCopy, pluginHook, plugins, slashed, withoutMeta, withoutNode } from "../plugin.ts";
+import { CODEX_PLUGIN, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, handed, harnessHook, hookCommand, nodesIn, pathWithNode, pathWithoutNpm, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutMeta, withoutNode } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -188,7 +188,7 @@ test("@spec s-wmzzwuqkjwdjx7m in Claude Code, the hook that runs before a shell 
 function pluginWithTools(agent: string, cli: string): string {
   const plugin = slashed(mkdtempSync(join(tmpdir(), "sheriff-own-plugin-")));
   cpSync(`${CODEX_PLUGIN}/hooks`, `${plugin}/hooks`, { recursive: true });
-  cpSync(`${PLUGIN}/hooks/hooks.json`, `${plugin}/hooks/hooks.json`);
+  for (const file of ["hooks/hooks.json", "hooks/cursor.json", "hooks/grok.json", ".cursor-plugin/plugin.json", ".grok-plugin/plugin.json"]) cpSync(`${PLUGIN}/${file}`, `${plugin}/${file}`);
   mkdirSync(`${plugin}/tools/dist`, { recursive: true });
   for (const file of ["check-node.sh", "package.json"]) cpSync(`${PLUGIN}/tools/${file}`, `${plugin}/tools/${file}`);
   writeFileSync(`${plugin}/tools/agent`, `${agent}\n`);
@@ -335,6 +335,300 @@ test("@spec s-4h648t7483wv67w where the input of an edit in Copilot is in a form
   const root = gitRepo(true);
   const run = inCopilot("before-edit", root, JSON.stringify({ tool_name: "Edit", tool_input: { file: "a.ts", insert: "x" } }));
   assert.match(errorOf("before-edit", run), REFUSALS["before-edit"]!);
+});
+
+/** The harnesses besides Claude Code and Copilot that run the plugin for Claude Code, each with its own declaration of hooks. */
+const DECLARED = ["cursor", "grok"] as const;
+type Declared = (typeof DECLARED)[number];
+
+/** The variables that Grok Build sets for the hooks of one session, with a new data directory for the plugin. */
+const grokSession = (id = "a-session"): NodeJS.ProcessEnv =>
+  ({ CLAUDE_PLUGIN_DATA: `${slashed(mkdtempSync(join(tmpdir(), "sheriff-grok-")))}/data`, GROK_SESSION_ID: id });
+
+/** Runs a hook as Cursor or Grok Build does, in a session started in a subfolder of `project`. */
+function inHarness(harness: Declared, kind: string, project: string, input = "", { plugin = PLUGIN, env = plugins().env, more = harness === "grok" ? grokSession() : {}, shell = "sh" as Shell } = {}) {
+  const sub = join(project, "sub");
+  mkdirSync(sub, { recursive: true });
+  return harnessHook(harness, kind, env, sub, input, plugin, more, shell);
+}
+
+/** The text that a hook gives the harness: the reason for a refusal, or what is handed to the agent. The answer must be one JSON object in the harness's form. */
+function saidIn(harness: Declared, kind: string, run: { status: number | null; stdout: string; stderr: string }): string {
+  assert.equal(run.status, 0, run.stderr);
+  const answer = JSON.parse(run.stdout);
+  if (harness === "grok") {
+    if (kind !== "session-start") return errorOf(kind, run);
+    assert.deepEqual(Object.keys(answer), ["systemMessage"]);
+    return answer.systemMessage;
+  }
+  if (kind === "session-start" || kind === "after-edit") {
+    assert.deepEqual(Object.keys(answer), ["additional_context"]);
+    return answer.additional_context;
+  }
+  assert.deepEqual(answer, { permission: "deny", user_message: answer.agent_message, agent_message: answer.agent_message });
+  return answer.agent_message;
+}
+
+/** What each harness passes for an edit that writes `path`, and for a shell command. */
+const editIn = (harness: Declared, path: string) =>
+  JSON.stringify({ session_id: "a-session", tool_name: harness === "cursor" ? "Write" : "write", tool_input: { file_path: path, content: "x\n" } });
+const commandIn = (harness: Declared, command: string) =>
+  JSON.stringify({ session_id: "a-session", tool_name: harness === "cursor" ? "Shell" : "run_terminal_command", tool_input: { command } });
+const inputsIn = (harness: Declared, root: string): Record<string, string> => ({
+  "before-edit": editIn(harness, join(root, "a.ts")), "before-command": commandIn(harness, "npm test"), "after-edit": JSON.stringify({ session_id: "a-session" }),
+});
+
+test("@spec s-zh2vcr3xjumppg5 the plugin contains a manifest for Cursor and a manifest for Grok Build, and each names a declaration of the agent's hooks. Each declaration contains only the hook that runs when a session starts, and the hooks that run before and after each edit or shell command carried out with a tool that the hook protocol of the respective harness lists", () => {
+  // The names under which each harness compares a tool with a matcher. Grok Build also uses Claude Code's names for its tools.
+  const tools = {
+    cursor: { edits: [["Write"], ["Delete"]], commands: [["Shell"]], others: [["Read"], ["Grep"], ["TodoWrite"], ["MCP:WriteFile"]] },
+    grok: {
+      edits: [["search_replace", "Edit", "MultiEdit", "Write"], ["write", "Write"], ["Delete"]], commands: [["run_terminal_command", "Bash"]],
+      others: [["read_file", "Read"], ["grep", "Grep"], ["files__write"]],
+    },
+  };
+  for (const harness of DECLARED) {
+    const manifest = json(`${PLUGIN}/.${harness}-plugin/plugin.json`);
+    assert.equal(manifest.hooks, `./hooks/${harness}.json`);
+    // Cursor searches a tool's name for its matcher, a regular expression. Grok Build compares each name in a list with the whole name.
+    const matches = (matcher: string, names: string[]) => names.some((name) => (harness === "cursor" ? new RegExp(matcher).test(name) : matcher.split("|").includes(name)));
+    const kinds = (event: string, names: string[]) =>
+      declaredHooks(harness).filter((h) => h.event.toLowerCase() === event && matches(h.matcher!, names)).map((h) => / ([\w-]+);/.exec(h.command)![1]);
+    assert.equal(declaredHook(harness, "session-start").event.toLowerCase(), "sessionstart");
+    for (const names of tools[harness].edits) assert.deepEqual([kinds("pretooluse", names), kinds("posttooluse", names)], [["before-edit"], ["after-edit"]], `${harness}: ${names[0]}`);
+    for (const names of tools[harness].commands) assert.deepEqual([kinds("pretooluse", names), kinds("posttooluse", names)], [["before-command"], ["after-edit"]], `${harness}: ${names[0]}`);
+    for (const names of tools[harness].others) assert.deepEqual([kinds("pretooluse", names), kinds("posttooluse", names)], [[], []], `${harness}: ${names[0]}`);
+  }
+});
+
+test("@spec s-th8crfjnkbugbzy the plugin declares its hooks to Cursor for the events sessionStart, preToolUse and postToolUse", () => {
+  assert.deepEqual([...new Set(declaredHooks("cursor").map(({ event }) => event))], ["sessionStart", "preToolUse", "postToolUse"]);
+});
+
+test("@spec s-u29jvhueah3b2cp each command that the plugin declares to Cursor and to Grok Build starts the hook's script with Node.js, then has git run another script, to which it passes the result of the hook's script, and ends with exit code 0. The time limit is 60 seconds for each hook that runs before an edit or a shell command, and 600 seconds for every other hook. Only the hooks that run before an edit or a shell command have failClosed set to true", () => {
+  for (const [harness, root] of [["cursor", "${CURSOR_PLUGIN_ROOT}"], ["grok", "${CLAUDE_PLUGIN_ROOT}"]] as const) {
+    assert.equal(declaredHooks(harness).length, 4, harness);
+    for (const kind of ["session-start", "before-edit", "before-command", "after-edit"]) {
+      const { command, timeout, failClosed } = declaredHook(harness, kind);
+      assert.equal(command, `node "${root}/hooks/hook.mjs" ${kind}; git -c alias.sh=!sh sh "${root}/hooks/without-node.sh" ${kind} $?; exit 0`);
+      const before = kind.startsWith("before-");
+      assert.equal(timeout, before ? 60 : 600, `${harness}, ${kind}`);
+      assert.equal(failClosed, before ? true : undefined, `${harness}, ${kind}`);
+    }
+  }
+});
+
+/** The shells in which the tests run a command declared to Cursor or to Grok Build. On Windows, both harnesses run it in PowerShell. */
+const SHELLS: Shell[] = process.platform === "win32" ? ["sh", "powershell"] : ["sh"];
+
+test("@spec s-u29jvhueah3b2cp in Cursor and in Grok Build, each declared command works in Windows PowerShell 5.1 and in sh. Where Node.js runs the hook's script, the hook does its work even with no sh on the PATH, and the command's other script does nothing. Where Node.js is missing or the hook's script fails, git runs the other script, which turns the git hooks on when a session starts, gives the reason why the hook's script did not work, and refuses an edit", () => {
+  const failing = pluginWithTools("claude", "");
+  writeFileSync(`${failing}/hooks/hook.mjs`, "process.exit(1);\n");
+  for (const harness of DECLARED) {
+    for (const shell of SHELLS) {
+      const name = `${harness}, ${shell}`;
+      const root = initialised();
+      git(root, "config", "--unset", "core.hooksPath");
+      const forged = editIn(harness, join(root, "specs", "_approvals.jsonl"));
+      const env = shell === "powershell" ? withoutSh(plugins().env) : plugins().env;
+      const start = saidIn(harness, "session-start", inHarness(harness, "session-start", root, "", { env, shell }));
+      assert.match(start, /^SpecSheriff: the git hooks are turned on.*\n.*These settings of its runner claude are not confirmed on this machine/s, name);
+      assert.match(saidIn(harness, "before-edit", inHarness(harness, "before-edit", root, forged, { env, shell })), /^sheriff hook before-edit: .*specs\/_approvals\.jsonl/, name);
+
+      const bare = gitRepo(true);
+      const noNode = withoutNode(env);
+      const told = saidIn(harness, "session-start", inHarness(harness, "session-start", bare, "", { env: noNode, shell }));
+      assert.match(told, /^SpecSheriff: the git hooks are turned on.*\n.*Node\.js is missing, so the SpecSheriff tools cannot run/s, name);
+      assert.equal(git(bare, "config", "core.hooksPath").stdout.trim(), ".githooks", name);
+      assert.match(saidIn(harness, "before-edit", inHarness(harness, "before-edit", bare, forged, { env: noNode, shell })), /Node\.js is missing/, name);
+      assert.match(saidIn(harness, "before-edit", inHarness(harness, "before-edit", bare, forged, { env, shell, plugin: failing })), /the hook's script failed/, name);
+    }
+  }
+});
+
+test("@spec s-u29jvhueah3b2cp in Cursor and in Grok Build, in a repository without sheriff.config.json, the command's other script does nothing where Node.js is missing or the hook's script fails, except that it writes {} in Cursor", () => {
+  const failing = pluginWithTools("claude", "");
+  writeFileSync(`${failing}/hooks/hook.mjs`, "process.exit(1);\n");
+  const root = gitRepo(false);
+  for (const harness of DECLARED) {
+    for (const [name, plugin, env] of [["no Node.js", PLUGIN, withoutNode(plugins().env)], ["a script that fails", failing, plugins().env]] as const) {
+      for (const kind of ["session-start", ...Object.keys(REFUSALS)]) {
+        const run = inHarness(harness, kind, root, inputsIn(harness, root)[kind], { plugin, env });
+        assert.deepEqual([run.status, run.stdout], [0, harness === "cursor" ? "{}" : ""], `${harness}, ${name}, ${kind}`);
+      }
+    }
+  }
+  assert.equal(git(root, "config", "core.hooksPath").stdout, "", "the git hooks are not turned on");
+});
+
+test("@spec s-gp5r2hrv4bdjpyu the scripts of the plugin for Claude Code pass to sheriff hook the name that corresponds to the first variable that is set, in the order COPILOT_PLUGIN_ROOT, GROK_PLUGIN_ROOT, CURSOR_PLUGIN_ROOT. Where none of them is set, they pass the name in the file named agent", () => {
+  const root = gitRepo(true);
+  // A stand-in for sheriff that answers with the arguments that it was given.
+  const plugin = pluginWithTools("claude", "process.stdout.write(JSON.stringify(process.argv.slice(2)));\n");
+  const variables = ["COPILOT_PLUGIN_ROOT", "GROK_PLUGIN_ROOT", "CURSOR_PLUGIN_ROOT"];
+  for (const [set, name] of [
+    [[], "claude"], [["CURSOR_PLUGIN_ROOT"], "cursor"], [["GROK_PLUGIN_ROOT"], "grok"], [["GROK_PLUGIN_ROOT", "CURSOR_PLUGIN_ROOT"], "grok"],
+    [["COPILOT_PLUGIN_ROOT"], "copilot"], [variables, "copilot"],
+  ] as const) {
+    const env = { ...process.env, ...Object.fromEntries(variables.map((variable) => [variable, (set as readonly string[]).includes(variable) ? plugin : undefined])) };
+    for (const kind of Object.keys(REFUSALS)) {
+      const run = runAs("claude", plugin, kind, root, inputs(root)[kind]!, env);
+      assert.equal(run.status, 0, run.stderr);
+      assert.deepEqual(JSON.parse(run.stdout), ["hook", kind, "--agent", name], set.join(", "));
+    }
+  }
+});
+
+test("@spec s-gp5r2hrv4bdjpyu in Cursor and in Grok Build, each hook of the plugin for Claude Code judges the edit or the shell command, or runs the checks, in the project in which the session was started, and answers as the hook protocol of the respective harness specifies", () => {
+  for (const harness of DECLARED) {
+    const root = gitRepo(true);
+    assert.match(saidIn(harness, "before-edit", inHarness(harness, "before-edit", root, editIn(harness, join(root, "specs", "_approvals.jsonl")))), /^sheriff hook before-edit: .*specs\/_approvals\.jsonl/);
+    assert.match(saidIn(harness, "before-command", inHarness(harness, "before-command", root, commandIn(harness, "git commit --no-verify -m x"))), /bypass the git hooks/);
+    const allowed = inHarness(harness, "before-edit", root, editIn(harness, join(root, "notes.md")));
+    assert.equal(allowed.status, 0, allowed.stderr);
+    assert.equal(allowed.stdout, harness === "cursor" ? "{}" : "", harness);
+    const approval = inHarness(harness, "before-command", root, commandIn(harness, "npx sheriff approve s-1"));
+    if (harness === "cursor") assert.match(saidIn(harness, "before-command", approval), /sheriff approve s-1/);
+    else assert.equal(JSON.parse(approval.stdout).hookSpecificOutput.permissionDecision, "ask");
+    mkdirSync(join(root, "specs", "base"), { recursive: true });
+    writeFileSync(join(root, "specs", "base", "records.json"), "{ not json\n");
+    assert.match(saidIn(harness, "after-edit", inHarness(harness, "after-edit", root, inputsIn(harness, root)["after-edit"])), /records\.json/);
+  }
+});
+
+test("@spec s-zgt989rnrc9nvhj in Cursor and in Grok Build, where sheriff hook stops with an error or cannot start, the scripts refuse the edit or the shell command or, after either of them, hand the agent the error. They answer in the form that the hook protocol of the respective harness specifies, and only in a repository whose root contains sheriff.config.json", () => {
+  const root = gitRepo(true);
+  const other = gitRepo(false);
+  const broken = String.raw`process.stderr.write('the "tools" are broken in C:\\tools\n'); process.exit(1);`;
+  const failing = pluginWithTools("claude", broken);
+  writeFileSync(`${failing}/hooks/hook.mjs`, "process.exit(1);\n");
+  const cases = [
+    [pluginWithTools("claude", broken), process.env, /the "tools" are broken in C:\\tools/],
+    [pluginWithTools("claude", ""), withoutNode(process.env), /Node\.js is missing/],
+    [failing, process.env, /the hook's script failed/],
+  ] as const;
+  for (const harness of DECLARED) {
+    for (const [plugin, env, error] of cases) {
+      for (const kind of Object.keys(REFUSALS)) {
+        const reason = saidIn(harness, kind, inHarness(harness, kind, root, inputsIn(harness, root)[kind], { plugin, env }));
+        assert.match(reason, REFUSALS[kind]!, `${harness}, ${kind}`);
+        assert.match(reason, error, `${harness}, ${kind}`);
+        const elsewhere = inHarness(harness, kind, other, inputsIn(harness, other)[kind], { plugin, env });
+        assert.equal(elsewhere.status, 0, `${harness}, ${kind}: ${elsewhere.stderr}`);
+        assert.equal(elsewhere.stdout, harness === "cursor" ? "{}" : "", `${harness}, ${kind}`);
+      }
+    }
+    const unknown = inHarness(harness, "before-edit", root, JSON.stringify({ tool_name: "Edit", tool_input: { file: "a.ts", insert: "x" } }));
+    assert.match(saidIn(harness, "before-edit", unknown), REFUSALS["before-edit"]!, `${harness}: an input in a form that sheriff hook does not know`);
+  }
+});
+
+test("@spec s-th8crfjnkbugbzy when a session starts in Cursor, the hook gives everything that it has to tell the agent as one JSON object with the field additional_context, whether Node.js runs the hook's script, is missing or is too old", () => {
+  const root = initialised();
+  git(root, "config", "--unset", "core.hooksPath");
+  const text = saidIn("cursor", "session-start", inHarness("cursor", "session-start", root));
+  assert.match(text, /^SpecSheriff: the git hooks are turned on/);
+  assert.match(text, /\n.*These settings of its runner claude are not confirmed on this machine/);
+  assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
+  const base = plugins().env;
+  for (const [env, notice] of [[withoutNode(base), /Node\.js is missing, so the SpecSheriff tools cannot run/], [{ ...base, PATH: pathWithNode("18.0.0") }, /this machine runs Node\.js 18\.0\.0/]] as const) {
+    const report = saidIn("cursor", "session-start", inHarness("cursor", "session-start", gitRepo(true), "", { env }));
+    assert.match(report, /^SpecSheriff: the git hooks are turned on: core\.hooksPath is \.githooks\n/);
+    assert.match(report, notice);
+  }
+});
+
+test("@spec s-th8crfjnkbugbzy where a hook has nothing to tell Cursor, its command writes {}, in a repository with sheriff.config.json, in one without it and outside any git repository, whether Node.js runs the hook's script, Node.js is missing or the script fails", () => {
+  const kinds = ["session-start", ...Object.keys(REFUSALS)];
+  const failing = pluginWithTools("claude", "");
+  for (const script of ["hook.mjs", "session-start.mjs"]) writeFileSync(`${failing}/hooks/${script}`, "process.exit(1);\n");
+  const cases = [["Node.js", PLUGIN, plugins().env], ["no Node.js", PLUGIN, withoutNode(plugins().env)], ["a script that fails", failing, plugins().env]] as const;
+  for (const project of [gitRepo(false), mkdtempSync(join(tmpdir(), "sheriff-no-repository-"))]) {
+    for (const [name, plugin, env] of cases) {
+      for (const kind of kinds) assert.equal(inHarness("cursor", kind, project, inputsIn("cursor", project)[kind], { plugin, env }).stdout, "{}", `${name}, ${kind}`);
+    }
+  }
+  const root = initialised();
+  const env = plugins().env;
+  // The first session start asks for the reviewer's settings, which it does once on a machine.
+  assert.notEqual(inHarness("cursor", "session-start", root, "", { env }).stdout, "{}");
+  for (const kind of kinds) assert.equal(inHarness("cursor", kind, root, inputsIn("cursor", root)[kind], { env }).stdout, "{}", kind);
+});
+
+test("@spec s-5yejpmsuqsndd5z when a session starts in Grok Build, the hook writes a text with everything that it has to tell the agent, as one JSON object with the field systemMessage. The first hook of that session that refuses an edit or a shell command adds that text to the reason for the refusal, and no later hook hands it over. A hook that asks the user to confirm a command, or lets an edit through, does not hand it over", () => {
+  for (const refused of ["before-edit", "before-command"]) {
+    const root = initialised();
+    const env = plugins().env;
+    const more = grokSession();
+    const run = (kind: string, input: string, session = more) => inHarness("grok", kind, root, input, { env, more: session });
+    const text = saidIn("grok", "session-start", run("session-start", "")).trim();
+    assert.match(text, /These settings of its runner claude are not confirmed on this machine/);
+    assert.equal(run("before-edit", editIn("grok", join(root, "notes.md"))).stdout, "");
+    const asked = JSON.parse(run("before-command", commandIn("grok", "npx sheriff approve s-1")).stdout).hookSpecificOutput;
+    assert.equal(asked.permissionDecision, "ask");
+    assert.ok(!JSON.stringify(asked).includes("not confirmed on this machine"));
+    const refusal = refused === "before-edit" ? editIn("grok", join(root, "specs", "_approvals.jsonl")) : commandIn("grok", "git commit --no-verify -m x");
+    const own = saidIn("grok", refused, run(refused, refusal, { ...more, GROK_SESSION_ID: "another-session" }));
+    assert.ok(!own.includes(text), "a hook of another session does not hand the text over");
+    assert.equal(saidIn("grok", refused, run(refused, refusal)).trim(), `${own}\n\n${text}`);
+    assert.equal(saidIn("grok", refused, run(refused, refusal)), own, "the text is handed over once");
+    assert.equal(run("after-edit", inputs(root)["after-edit"]!).stdout, "");
+  }
+});
+
+test("@spec s-5yejpmsuqsndd5z in Grok Build, where no hook has refused anything since the session started, the first hook that runs after an edit or a shell command hands the agent, as additionalContext, the text that was written when the session started. Where sheriff hook also has something to hand the agent, that first hook writes one JSON object with the fields of both answers", () => {
+  for (const findings of [false, true]) {
+    const root = initialised();
+    const env = plugins().env;
+    const more = grokSession();
+    const run = (kind: string) => inHarness("grok", kind, root, inputs(root)[kind] ?? "", { env, more });
+    const text = saidIn("grok", "session-start", run("session-start"));
+    if (findings) {
+      mkdirSync(join(root, "specs", "base"), { recursive: true });
+      writeFileSync(join(root, "specs", "base", "records.json"), "{ not json\n");
+    }
+    const answer = JSON.parse(run("after-edit").stdout);
+    assert.deepEqual(answer.hookSpecificOutput, { hookEventName: "PostToolUse", additionalContext: text });
+    assert.deepEqual(Object.keys(answer).sort(), findings ? ["decision", "hookSpecificOutput", "reason"] : ["hookSpecificOutput"]);
+    if (findings) {
+      assert.equal(answer.decision, "block");
+      assert.match(answer.reason, /records\.json/);
+      writeFileSync(join(root, "specs", "base", "records.json"), "{ still not json\n");
+    }
+    const next = run("after-edit").stdout;
+    assert.ok(!next.includes("not confirmed on this machine"), "the text is handed over once");
+    if (!findings) assert.equal(next, "");
+  }
+});
+
+test("@spec s-5yejpmsuqsndd5z in Grok Build, the text that is written when a session starts is kept in the plugin's data directory and handed to the agent only once, even where Node.js is missing when the text is written, when it is handed over, or both times", () => {
+  const env = plugins().env;
+  const plugin = pluginWithTools("claude", "process.exit(1);\n");
+  const failing = pluginWithTools("claude", "");
+  writeFileSync(`${failing}/hooks/hook.mjs`, "process.exit(1);\n");
+  for (const [keeps, hands] of [["missing", "missing"], ["missing", "runs"], ["runs", "missing"]] as const) {
+    for (const kind of Object.keys(REFUSALS)) {
+      const name = `${keeps}, ${hands}, ${kind}`;
+      const root = initialised();
+      const more = grokSession();
+      const start = inHarness("grok", "session-start", root, "", { env: keeps === "missing" ? withoutNode(env) : plugins().env, more });
+      const text = saidIn("grok", "session-start", start).trim();
+      assert.match(text, keeps === "missing" ? /Node\.js is missing, so the SpecSheriff tools cannot run/ : /These settings of its runner claude/, name);
+      const data = more.CLAUDE_PLUGIN_DATA!;
+      const kept = () => readdirSync(data, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && !e.parentPath.includes("node_modules") && read(join(e.parentPath, e.name)).trim() === text);
+      assert.equal(kept().length, 1, `${name}: the text is kept in the plugin's data directory`);
+      const run = () => inHarness("grok", kind, root, inputsIn("grok", root)[kind], { env, more, plugin: hands === "missing" ? failing : plugin });
+      const first = run();
+      const reason = saidIn("grok", kind, first);
+      assert.match(reason, REFUSALS[kind]!, name);
+      const handedOver = kind === "after-edit" ? JSON.parse(first.stdout).hookSpecificOutput.additionalContext : reason.slice(reason.indexOf("\n\n") + 2);
+      assert.equal(handedOver.trim(), text, name);
+      const second = run().stdout;
+      assert.match(second, /sheriff hook could not/, name);
+      assert.ok(!second.includes(text.slice(0, 40)), `${name}: handed over once`);
+      assert.equal(kept().length, 0, `${name}: the text that was handed over is no longer kept`);
+    }
+  }
 });
 
 /**
@@ -675,6 +969,36 @@ test("@spec s-4mej6ccn7xu3d3p in Copilot, each session start copies the tools in
   }
   assert.equal(read(`${data}/release`), read(`${PLUGIN}/tools/release`));
   assert.ok(existsSync(`${data}/node_modules`), "the packages lie beside the copy's dist/");
+});
+
+test("@spec s-4mej6ccn7xu3d3p in Grok Build, each session start copies the tools into Grok Build's data directory and records its path under specsheriff.grokPluginData, whenever the configuration lacks the key or holds a different path, and leaves specsheriff.claudePluginData as it is", () => {
+  const root = gitRepo(true);
+  const p = plugins();
+  const more = grokSession();
+  assert.equal(pluginHook("session-start", p, root).status, 0);
+  for (const before of [null, "/elsewhere"]) {
+    if (before) spawnSync("git", ["config", "--file", p.env.GIT_CONFIG_GLOBAL!, "specsheriff.grokPluginData", before]);
+    const start = inHarness("grok", "session-start", root, "", { env: p.env, more });
+    assert.equal(start.status, 0, start.stderr);
+    assert.equal(userSetting(p, "specsheriff.grokPluginData"), more.CLAUDE_PLUGIN_DATA);
+    assert.equal(userSetting(p, "specsheriff.claudePluginData"), p.data);
+  }
+  assert.equal(read(`${more.CLAUDE_PLUGIN_DATA}/release`), read(`${PLUGIN}/tools/release`));
+  assert.ok(existsSync(`${more.CLAUDE_PLUGIN_DATA}/node_modules`), "the packages lie beside the copy's dist/");
+});
+
+test("@spec s-4mej6ccn7xu3d3p in Cursor, each session start copies the tools into the directory that the user's git configuration names under specsheriff.claudePluginData or, where the configuration lacks that key, into the plugin's default data directory in Claude Code, and records the path under that key", () => {
+  for (const recorded of [null, `${slashed(mkdtempSync(join(tmpdir(), "sheriff-recorded-")))}/data`]) {
+    const p = plugins();
+    if (recorded) spawnSync("git", ["config", "--file", p.env.GIT_CONFIG_GLOBAL!, "specsheriff.claudePluginData", recorded]);
+    const start = inHarness("cursor", "session-start", gitRepo(false), "", { env: p.env });
+    assert.equal(start.status, 0, start.stderr);
+    const data = recorded ?? p.data;
+    assert.equal(userSetting(p, "specsheriff.claudePluginData"), data);
+    assert.equal(read(`${data}/release`), read(`${PLUGIN}/tools/release`));
+    assert.ok(existsSync(`${data}/node_modules`), "the packages lie beside the copy's dist/");
+    assert.equal(existsSync(p.data), !recorded, "one copy is made");
+  }
 });
 
 test("@spec s-4mej6ccn7xu3d3p a git hook looks in the plugins/ subdirectory of the configuration directory that CLAUDE_CONFIG_DIR names, when CLAUDE_CODE_PLUGIN_CACHE_DIR is not set", () => {
@@ -1057,6 +1381,22 @@ test("@spec s-p29yawkkkgk7kxb the session-start hook records that the user has b
   assert.equal(outside.stdout, "");
 });
 
+test("@spec s-p29yawkkkgk7kxb in Copilot, in Cursor and in Grok Build, the session-start hook writes none of the settings in the plugin's options and does not record that the user has been asked about them, and in a repository that uses the method it names each setting that the user's configuration lacks", () => {
+  for (const harness of ["copilot", ...DECLARED] as const) {
+    const m = userMachine();
+    const options = { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" };
+    writeFileSync(join(m.env.CLAUDE_CONFIG_DIR!, "settings.json"), JSON.stringify({ pluginConfigs: { "specsheriff@specsheriff-marketplace": { options } } }));
+    const start = (root: string) =>
+      harness === "copilot" ? copilotHook("session-start", m.env, m.data, root) : inHarness(harness, "session-start", root, "", { env: m.env, more: { CLAUDE_PLUGIN_DATA: harness === "grok" ? m.data : undefined, GROK_SESSION_ID: "a-session" } });
+    const outside = start(gitRepo(false));
+    assert.equal(outside.status, 0, outside.stderr);
+    for (const key of [...Object.keys(options), "claudeAsked"]) assert.equal(m.setting(key), null, `${harness}: ${key}`);
+    const inside = start(gitRepo(true));
+    for (const key of Object.keys(options)) assert.match(inside.stdout, new RegExp(`specsheriff\\.review\\.${key}: default`), harness);
+    assert.equal(m.setting("claudeAsked"), "true", harness);
+  }
+});
+
 test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session start names each setting that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine", () => {
   const root = gitRepo(true);
   const m = userMachine({ claudeModel: "opus" });
@@ -1360,13 +1700,16 @@ test("@spec s-9acdarufnkp3wkk where the plugin's root lacks a package that its p
   assert.deepEqual(installedVersions(release, lockedVersions(release)), lockedVersions(release));
 });
 
-test("@spec s-9acdarufnkp3wkk in Copilot, the hook that runs when a session starts installs the packages at the root of the plugin for Claude Code that Copilot names in CLAUDE_PLUGIN_ROOT", () => {
-  const plugin = pluginCopy();
-  const m = withNpm(userMachine(), fakeNpm());
-  const start = copilotHook("session-start", m.env, m.data, gitRepo(false), "", plugin);
-  assert.equal(start.status, 0, start.stderr);
-  const locked = lockedVersions(plugin);
-  assert.deepEqual(installedVersions(plugin, locked), locked);
+test("@spec s-9acdarufnkp3wkk in Copilot, in Cursor and in Grok Build, the hook that runs when a session starts installs the packages at the root of the plugin for Claude Code that the harness names in CLAUDE_PLUGIN_ROOT", () => {
+  for (const harness of ["copilot", ...DECLARED] as const) {
+    const plugin = pluginCopy();
+    const m = withNpm(userMachine(), fakeNpm());
+    const root = gitRepo(false);
+    const start = harness === "copilot" ? copilotHook("session-start", m.env, m.data, root, "", plugin) : inHarness(harness, "session-start", root, "", { env: m.env, plugin });
+    assert.equal(start.status, 0, start.stderr);
+    const locked = lockedVersions(plugin);
+    assert.deepEqual(installedVersions(plugin, locked), locked, harness);
+  }
 });
 
 test("@spec s-9acdarufnkp3wkk package.json and package-lock.json at the root of each plugin name, at an exact version, each package that the SpecSheriff tools need when they run, with the URL in the npm registry from which Claude Code installs that package when it copies the plugin into its cache", () => {

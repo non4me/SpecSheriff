@@ -1,0 +1,37 @@
+{
+  "kind": "before-edit",
+  "input": {
+    "conversation_id": "c1",
+    "generation_id": "g1",
+    "model": "a-model",
+    "tool_name": "Delete",
+    "tool_input": {
+      "file_path": "/home/user/project/src/a.ts"
+    },
+    "tool_use_id": "t1",
+    "cwd": "/home/user/project",
+    "session_id": "c1",
+    "hook_event_name": "preToolUse",
+    "cursor_version": "2026.12.15-99da7c2",
+    "workspace_roots": [
+      "/home/user/project"
+    ],
+    "user_email": null,
+    "transcript_path": null
+  },
+  "read": {
+    "tool_name": "apply_patch",
+    "tool_input": {
+      "command": "*** Begin Patch\n*** Delete File: /home/user/project/src/a.ts\n*** End Patch"
+    }
+  },
+  "outcome": {
+    "decision": "deny",
+    "reason": "sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force"
+  },
+  "answer": {
+    "stdout": "{\"permission\":\"deny\",\"user_message\":\"sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force\",\"agent_message\":\"sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force\"}",
+    "stderr": "",
+    "code": 0
+  }
+}

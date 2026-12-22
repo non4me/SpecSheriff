@@ -1,0 +1,21 @@
+{
+  "name": "specsheriff",
+  "version": "1.11.0",
+  "description": "Spec-anchored development: the skills, the SpecSheriff guidelines and the SpecSheriff tools that hold a specification, its tests and its code to one another.",
+  "author": {
+    "name": "non4me",
+    "url": "https://github.com/non4me"
+  },
+  "homepage": "https://specsheriff.com",
+  "repository": "https://github.com/non4me/SpecSheriff",
+  "license": "Apache-2.0",
+  "keywords": [
+    "specification",
+    "spec-anchored-development",
+    "requirements",
+    "traceability",
+    "testing",
+    "code-review"
+  ],
+  "hooks": "./hooks/grok.json"
+}

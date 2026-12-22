@@ -61,9 +61,12 @@ export function gitRoot(cwd: string): string | null {
   return root || null;
 }
 
-/** A permission decision as the JSON that Claude Code, Codex CLI and Copilot read from a hook that runs before a tool call. */
+/** The patch that deletes the file at `path`, in the form that `apply_patch` applies. */
+export const deletionPatch = (path: string) => `*** Begin Patch\n*** Delete File: ${path}\n*** End Patch`;
+
+/** A permission decision as the JSON that Claude Code, Codex CLI, Copilot and Grok Build read from a hook that runs before a tool call. */
 export const decisionJson = (outcome: Outcome) =>
   JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: outcome.decision, permissionDecisionReason: outcome.reason } });
 
-/** What a hook hands the agent after an edit or a shell command, as the JSON that Claude Code and Codex CLI read. */
+/** What a hook hands the agent after an edit or a shell command, as the JSON that Claude Code, Codex CLI and Grok Build read. */
 export const blockJson = (outcome: Outcome) => JSON.stringify({ decision: "block", reason: outcome.reason });

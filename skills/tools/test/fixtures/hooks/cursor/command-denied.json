@@ -1,0 +1,38 @@
+{
+  "kind": "before-command",
+  "input": {
+    "conversation_id": "c1",
+    "generation_id": "g1",
+    "model": "a-model",
+    "tool_name": "Shell",
+    "tool_input": {
+      "command": "git commit --no-verify -m x",
+      "cwd": "/home/user/project"
+    },
+    "tool_use_id": "t1",
+    "cwd": "/home/user/project",
+    "session_id": "c1",
+    "hook_event_name": "preToolUse",
+    "cursor_version": "2026.12.15-99da7c2",
+    "workspace_roots": [
+      "/home/user/project"
+    ],
+    "user_email": null,
+    "transcript_path": null
+  },
+  "read": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git commit --no-verify -m x"
+    }
+  },
+  "outcome": {
+    "decision": "deny",
+    "reason": "This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x"
+  },
+  "answer": {
+    "stdout": "{\"permission\":\"deny\",\"user_message\":\"This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x\",\"agent_message\":\"This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x\"}",
+    "stderr": "",
+    "code": 0
+  }
+}

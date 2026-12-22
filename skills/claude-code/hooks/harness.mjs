@@ -1,6 +1,7 @@
 // What the scripts of the agent's hooks need to know about the harness that runs them: the plugin's folder, the name of the
-// agent whose hook protocol the harness has (s-gp5r2hrv4bdjpyu), and the folder in which the session runs.
-import { readFileSync } from "node:fs";
+// agent whose hook protocol the harness has (s-gp5r2hrv4bdjpyu), and the folder in which the session runs. In Grok Build, the
+// text written when a session starts also waits here for a hook that can hand it to the agent (s-5yejpmsuqsndd5z).
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,8 +18,46 @@ export const madeFor = (() => {
   }
 })();
 
-/** The name that is passed to `sheriff hook`. Copilot runs the plugin for Claude Code and sets COPILOT_PLUGIN_ROOT for each of the plugin's hooks. */
-export const agent = madeFor === "claude" && env.COPILOT_PLUGIN_ROOT ? "copilot" : madeFor;
+/**
+ * The harnesses that run the plugin for Claude Code besides Claude Code itself. Each sets the variable that `root` names for each
+ * hook of a plugin. Grok Build sets Cursor's variable too, so Grok Build comes before Cursor in this list. Copilot and Cursor run a
+ * hook in the plugin's folder and give the session's folder in the variable that `project` names.
+ */
+const HARNESSES = [
+  { name: "copilot", root: "COPILOT_PLUGIN_ROOT", project: "COPILOT_PROJECT_DIR" },
+  { name: "grok", root: "GROK_PLUGIN_ROOT" },
+  { name: "cursor", root: "CURSOR_PLUGIN_ROOT", project: "CURSOR_PROJECT_DIR" },
+];
+const harness = madeFor === "claude" ? HARNESSES.find(({ root }) => env[root]) : undefined;
 
-/** The folder in which the session runs. Copilot runs a hook in the plugin's folder and names the session's folder in a variable. */
-export const project = (agent === "copilot" && env.COPILOT_PROJECT_DIR) || ".";
+/** The name that is passed to `sheriff hook`. */
+export const agent = harness?.name ?? madeFor;
+
+/** The folder in which the session runs. Where the harness names none, it is the folder in which the harness runs the hook. */
+export const project = env[harness?.project] || ".";
+
+/** The file in which the text written when this session started waits in Grok Build, or "" in any other harness. */
+const waiting = agent === "grok" && env.CLAUDE_PLUGIN_DATA && /^[\w-]+$/.test(env.GROK_SESSION_ID ?? "") ? `${env.CLAUDE_PLUGIN_DATA}/sessions/${env.GROK_SESSION_ID}` : "";
+
+/** Keeps `text` for the agent of this session, and deletes each text that has waited for more than a week, because its session must have ended by then. */
+export function keep(text) {
+  if (!waiting) return;
+  const dir = dirname(waiting);
+  mkdirSync(dir, { recursive: true });
+  for (const name of readdirSync(dir)) if (statSync(`${dir}/${name}`).mtimeMs < Date.now() - 7 * 24 * 3600 * 1000) rmSync(`${dir}/${name}`, { force: true });
+  writeFileSync(waiting, text);
+}
+
+/** The text that waits for the agent of this session, or "". It is taken only once: of two hooks that run at the same time, only one can rename the file in which the text waits. */
+export function takeKept() {
+  const taken = `${waiting}.${process.pid}`;
+  try {
+    if (waiting) renameSync(waiting, taken);
+    else return "";
+  } catch {
+    return "";
+  }
+  const text = readFileSync(taken, "utf8");
+  rmSync(taken);
+  return text;
+}

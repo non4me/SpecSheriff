@@ -1,0 +1,51 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" session-start; git -c alias.sh=!sh sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" session-start $?; exit 0",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|Delete",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" before-edit; git -c alias.sh=!sh sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" before-edit $?; exit 0",
+            "timeout": 60,
+            "failClosed": true
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" before-command; git -c alias.sh=!sh sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" before-command $?; exit 0",
+            "timeout": 60,
+            "failClosed": true
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|Delete|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" after-edit; git -c alias.sh=!sh sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" after-edit $?; exit 0",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

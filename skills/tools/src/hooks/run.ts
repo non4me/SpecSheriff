@@ -7,10 +7,12 @@ import { afterEdit, sheriffAt, type Sheriff } from "./after-edit.ts";
 import { claude } from "./claude.ts";
 import { codex } from "./codex.ts";
 import { copilot } from "./copilot.ts";
+import { cursor } from "./cursor.ts";
+import { grok } from "./grok.ts";
 import { KINDS, NOTHING, type Answer, type HookKind, type HookProtocol, type Outcome } from "./protocol.ts";
 
 /** The hook protocol of each agent's harness, keyed by the name that the plugins' hook scripts pass to `sheriff hook`. */
-export const PROTOCOLS: Readonly<Record<string, HookProtocol>> = { claude, codex, copilot };
+export const PROTOCOLS: Readonly<Record<string, HookProtocol>> = { claude, codex, copilot, cursor, grok };
 
 /**
  * The answer that the hook of the kind `kind` gives to the harness of the agent named `agent`. The harness runs the hook in `cwd`
@@ -20,9 +22,9 @@ export const PROTOCOLS: Readonly<Record<string, HookProtocol>> = { claude, codex
  */
 export async function runHook(kind: string, agent: string | undefined, input: string | (() => string), cwd: string, sheriff?: Sheriff): Promise<Answer> {
   if (!(KINDS as readonly string[]).includes(kind)) throw new Error(`the kind of hook is before-edit, after-edit or before-command, not ${kind || "nothing"}`);
-  if (agent === undefined) throw new Error("name the agent with --agent claude, --agent codex or --agent copilot");
+  if (agent === undefined) throw new Error("name the agent with --agent claude, --agent codex, --agent copilot, --agent cursor or --agent grok");
   const protocol = Object.hasOwn(PROTOCOLS, agent) ? PROTOCOLS[agent] : undefined;
-  if (!protocol) throw new Error(`the agent is claude, codex or copilot, not ${agent || "nothing"}`);
+  if (!protocol) throw new Error(`the agent is claude, codex, copilot, cursor or grok, not ${agent || "nothing"}`);
   const root = protocol.root(cwd);
   if (!root || !existsSync(join(root, "sheriff.config.json"))) return { ...NOTHING };
   if (kind === "after-edit") {

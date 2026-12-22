@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/hook.mjs\" session-start; git -c alias.sh=!sh sh \"${CURSOR_PLUGIN_ROOT}/hooks/without-node.sh\" session-start $?; exit 0",
+        "timeout": 600
+      }
+    ],
+    "preToolUse": [
+      {
+        "matcher": "^(Write|Delete)$",
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/hook.mjs\" before-edit; git -c alias.sh=!sh sh \"${CURSOR_PLUGIN_ROOT}/hooks/without-node.sh\" before-edit $?; exit 0",
+        "timeout": 60,
+        "failClosed": true
+      },
+      {
+        "matcher": "^Shell$",
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/hook.mjs\" before-command; git -c alias.sh=!sh sh \"${CURSOR_PLUGIN_ROOT}/hooks/without-node.sh\" before-command $?; exit 0",
+        "timeout": 60,
+        "failClosed": true
+      }
+    ],
+    "postToolUse": [
+      {
+        "matcher": "^(Write|Delete|Shell)$",
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/hook.mjs\" after-edit; git -c alias.sh=!sh sh \"${CURSOR_PLUGIN_ROOT}/hooks/without-node.sh\" after-edit $?; exit 0",
+        "timeout": 600
+      }
+    ]
+  }
+}

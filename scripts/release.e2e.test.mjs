@@ -167,6 +167,7 @@ function workspace(t) {
   });
   write(dir, "skills/tools/package.json", { name: "specsheriff-tools", version: "0.9.0" });
   write(dir, "skills/claude-code/.claude-plugin/plugin.json", { name: "specsheriff", version: "0.9.0" });
+  for (const harness of ["cursor", "grok"]) write(dir, `skills/claude-code/.${harness}-plugin/plugin.json`, { name: "specsheriff", version: "0.9.0" });
   write(dir, "skills/codex/.codex-plugin/plugin.json", { name: "specsheriff", version: "0.9.0" });
   write(dir, "skills/pytest-specsheriff/pyproject.toml", `[project]\nname = "pytest-specsheriff"\nversion = "0.9.0"\n`);
   write(dir, "skills/claude-code/README.md", "git clone --depth 1 --branch v0.9.0 https://example.com/SpecSheriff\n");
@@ -180,7 +181,7 @@ test("a release that does not raise the tools' version writes every other versio
   const dir = workspace(t);
   writeVersions(dir, { project: "0.9.1", guidelines: "0.9.0", tools: "0.9.0", plugin: "0.9.1" }, "## [0.9.1] - 2026-12-02\n\nThe entry.\n");
   assert.equal(versionIn(dir, "skills/tools/package.json"), "0.9.0");
-  assert.equal(versionIn(dir, "skills/claude-code/.claude-plugin/plugin.json"), "0.9.1");
+  for (const harness of ["claude", "cursor", "grok"]) assert.equal(versionIn(dir, `skills/claude-code/.${harness}-plugin/plugin.json`), "0.9.1", harness);
   assert.equal(versionIn(dir, "skills/codex/.codex-plugin/plugin.json"), "0.9.1");
   assert.equal(versionIn(dir, "package.json"), "0.9.1");
   assert.equal(JSON.parse(read(dir, "package.json")).guidelinesVersion, "0.9.0");

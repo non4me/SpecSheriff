@@ -9,8 +9,9 @@
 // In a repository that uses the method, it also turns the git hooks on, checks the repository's setup, and has the agent
 // tell the user what is wrong and which of the reviewer's settings are not confirmed or differ from their defaults.
 //
-// Everything that it tells the agent is written at the end, in the form that the harness reads: as text or, in Copilot, as one
-// JSON object (s-4h648t7483wv67w).
+// Everything that it tells the agent is written at the end, in the form that the harness reads: as text or, in Copilot
+// (s-4h648t7483wv67w), Cursor (s-th8crfjnkbugbzy) and Grok Build (s-5yejpmsuqsndd5z), as one JSON object. Grok Build only shows
+// that text to the user, so the text is also kept for a later hook, which hands it to the agent.
 //
 // It throws where Node.js is older than the SpecSheriff tools need. The hook's command then runs without-node.sh, which has
 // the agent tell the user so.
@@ -19,17 +20,17 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } 
 import { cp } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname } from "node:path";
-import { agent, madeFor, plugin, project } from "./harness.mjs";
+import { agent, keep, madeFor, plugin, project } from "./harness.mjs";
 
 const env = process.env;
 const tools = `${plugin}/tools`;
-// A path that begins with ${ is one that Claude Code left unfilled in the skill's text, and counts as not given.
-const data = env.CLAUDE_PLUGIN_DATA?.startsWith("${") ? "" : (env.CLAUDE_PLUGIN_DATA ?? "");
 const home = env.HOME || homedir();
 const claudeConfig = env.CLAUDE_CONFIG_DIR || `${home}/.claude`;
+/** The default for the plugin's data directory in Claude Code, used where the user's git configuration names none. */
+const defaultData = `${env.CLAUDE_CODE_PLUGIN_CACHE_DIR || `${claudeConfig}/plugins`}/data/specsheriff-specsheriff-marketplace`;
 
 /** What the agent is told: the lines in the order in which they are added. */
-let report = "";
+export let report = "";
 const tell = (line) => {
   report += `${line}\n`;
 };
@@ -55,6 +56,14 @@ const git = (...args) => {
   const run = spawnSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
   return run.status === 0 ? run.stdout.replace(/\r?\n$/, "") : null;
 };
+/**
+ * The plugin's data directory. Cursor gives the plugin none, so there the plugin uses the directory that Claude Code gives it
+ * (s-4mej6ccn7xu3d3p). A CLAUDE_PLUGIN_DATA that begins with ${ is a placeholder that Claude Code did not replace in the text of spec-init, so it is not a path.
+ */
+const data = (() => {
+  if (agent === "cursor") return git("config", "--global", "--get", "specsheriff.claudePluginData") || defaultData;
+  return env.CLAUDE_PLUGIN_DATA?.startsWith("${") ? "" : (env.CLAUDE_PLUGIN_DATA ?? "");
+})();
 /** Writes `value` to the user's git configuration, unless `key` holds it there already. */
 const remember = (key, value) => {
   if (git("config", "--global", "--get", key) !== value) git("config", "--global", key, value);
@@ -86,19 +95,30 @@ const installed = packages.status === 0;
 
 if (data) {
   await copyTools();
-  // Each harness gives the plugin a data directory of its own, so each has a key of its own (s-4mej6ccn7xu3d3p).
-  remember(`specsheriff.${agent === "copilot" ? "copilot" : "claude"}PluginData`, data);
+  // Each harness that gives the plugin a data directory of its own has a key of its own (s-4mej6ccn7xu3d3p).
+  remember(`specsheriff.${["copilot", "grok"].includes(agent) ? agent : "claude"}PluginData`, data);
 }
-writeOptions();
+// Only Claude Code asks the user for the plugin's options (s-p29yawkkkgk7kxb).
+if (agent === "claude") writeOptions();
 if (!process.argv.includes("--plugin-only")) {
-  const root = git("-C", agent === "copilot" ? project : env.CLAUDE_PROJECT_DIR || ".", "rev-parse", "--show-toplevel");
+  const root = git("-C", agent === madeFor ? env.CLAUDE_PROJECT_DIR || "." : project, "rev-parse", "--show-toplevel");
   if (root && existsSync(`${root}/sheriff.config.json`)) {
+    let done = false;
     try {
       inProject(root);
+      done = true;
     } finally {
-      if (report) process.stdout.write(agent === "copilot" ? JSON.stringify({ additionalContext: report }) : report);
+      // Where this script fails in Cursor, without-node.sh writes an answer too, and Cursor reads only one JSON object.
+      if (report && (done || agent !== "cursor")) give(report);
     }
   }
+}
+
+/** Gives the harness `text` for the agent, in the form that the harness reads when a session starts. */
+function give(text) {
+  const field = { copilot: "additionalContext", cursor: "additional_context", grok: "systemMessage" }[agent];
+  keep(text);
+  process.stdout.write(field ? JSON.stringify({ [field]: text }) : text);
 }
 
 /**
@@ -115,6 +135,8 @@ async function copyTools() {
   const options = { recursive: true, verbatimSymlinks: true };
   await cp(tools, fresh, options);
   await cp(`${plugin}/node_modules`, `${fresh}/node_modules`, options);
+  // The texts that wait there for other sessions of Grok Build are kept.
+  if (existsSync(`${data}/sessions`)) renameSync(`${data}/sessions`, `${fresh}/sessions`);
   rmSync(data, { recursive: true, force: true });
   renameSync(fresh, data);
 }
@@ -184,7 +206,7 @@ function runnerOf(root) {
     };
     // Each line that git prints holds a key in lower case, a space and the directory.
     const recorded = (git("config", "--global", "--get-regexp", "^specsheriff[.][a-z0-9-]+plugindata$") ?? "").split(/\r?\n/).map((line) => line.slice(line.indexOf(" ") + 1));
-    for (const dir of [...recorded, `${env.CLAUDE_CODE_PLUGIN_CACHE_DIR || `${claudeConfig}/plugins`}/data/specsheriff-specsheriff-marketplace`]) {
+    for (const dir of [...recorded, defaultData]) {
       if (dir) consider(dir, `${dir}/node_modules`);
     }
     const cache = `${env.CODEX_HOME || `${home}/.codex`}/plugins/cache`;

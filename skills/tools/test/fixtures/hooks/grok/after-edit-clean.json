@@ -1,0 +1,36 @@
+{
+  "kind": "after-edit",
+  "input": {
+    "hookEventName": "post_tool_use",
+    "sessionId": "9fbc16f0-166c-4589-9750-0a66103cb0da",
+    "cwd": "/home/user/project",
+    "workspaceRoot": "/home/user/project",
+    "timestamp": "2026-12-22T17:41:06.658191500+00:00",
+    "permissionMode": "default",
+    "toolName": "run_terminal_command",
+    "toolUseId": "call_2",
+    "toolInput": {
+      "command": "npm run build",
+      "description": "a command"
+    },
+    "toolResult": "exit: 0\nbuilt\n",
+    "toolInputTruncated": false,
+    "hook_event_name": "PostToolUse",
+    "session_id": "9fbc16f0-166c-4589-9750-0a66103cb0da",
+    "permission_mode": "default",
+    "tool_name": "run_terminal_command",
+    "tool_input": {
+      "command": "npm run build",
+      "description": "a command"
+    },
+    "tool_response": "exit: 0\nbuilt\n",
+    "tool_use_id": "call_2"
+  },
+  "read": null,
+  "outcome": null,
+  "answer": {
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+}

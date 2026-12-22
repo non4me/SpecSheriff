@@ -21,9 +21,9 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   repository the build also copies them into each plugin's `node_modules/`, which git ignores, so that the tests can run
   the plugins' tools. `npm install` at the root runs the build.
 - `skills/claude-code/` — the plugin for Claude Code: its manifest, the skills, `hooks/hooks.json` and
-  the scripts it names, and `tools/`, `package.json` and `package-lock.json`, which `.gitignore` keeps out
-  of `main` and only a release commits. Its skills and its hooks' scripts are the source of the plugin for
-  Codex CLI's too.
+  the scripts it names, the manifests and the declarations of hooks for Cursor and for Grok Build, and `tools/`, `package.json` and `package-lock.json`, which `.gitignore` keeps out
+  of `main` and only a release commits. The build makes the skills and the hook
+  scripts of the plugin for Codex CLI from those of this plugin.
 - `skills/codex/` — the plugin for Codex CLI: its manifest `.codex-plugin/plugin.json`, its guide and
   licence. The build writes the following into it, all of which are kept out of `main` and committed only by a release:
   - `skills/`, each skill of the plugin for Claude Code, adapted for Codex by the overlays in
@@ -99,7 +99,7 @@ run release -- --dry-run`:
 |---|---|---|
 | The guidelines | `specs/_guidelines/spec.json`, `specs/_guidelines/tools.json`, `specs/_guidelines/extensions/`, `specs/_schema/` | the field `guidelinesVersion` of the root `package.json` |
 | The tools | `skills/tools/`, `skills/pytest-specsheriff/`, the root `package-lock.json` | `skills/tools/package.json`, the root `package-lock.json` and `skills/pytest-specsheriff/pyproject.toml` |
-| The plugins | `skills/claude-code/`, `skills/codex/`, `.claude-plugin/`, `.agents/plugins/` | `skills/claude-code/.claude-plugin/plugin.json` and `skills/codex/.codex-plugin/plugin.json` |
+| The plugins | `skills/claude-code/`, `skills/codex/`, `.claude-plugin/`, `.agents/plugins/` | `plugin.json` in `.claude-plugin/`, `.cursor-plugin/` and `.grok-plugin/` of `skills/claude-code/`, and `skills/codex/.codex-plugin/plugin.json` |
 | The project | every file | the field `version` of the root `package.json` and of the root `package-lock.json` |
 
 The npm package of the tools and the plugin for pytest share one version, since they are released together. The plugins

@@ -1,0 +1,42 @@
+{
+  "kind": "before-command",
+  "input": {
+    "hookEventName": "pre_tool_use",
+    "sessionId": "9fbc16f0-166c-4589-9750-0a66103cb0da",
+    "cwd": "/home/user/project",
+    "workspaceRoot": "/home/user/project",
+    "timestamp": "2026-12-22T17:41:06.658191500+00:00",
+    "permissionMode": "default",
+    "toolName": "run_terminal_command",
+    "toolUseId": "call_2",
+    "toolInput": {
+      "command": "git commit --no-verify -m x",
+      "description": "a command"
+    },
+    "toolInputTruncated": false,
+    "hook_event_name": "PreToolUse",
+    "session_id": "9fbc16f0-166c-4589-9750-0a66103cb0da",
+    "permission_mode": "default",
+    "tool_name": "run_terminal_command",
+    "tool_input": {
+      "command": "git commit --no-verify -m x",
+      "description": "a command"
+    },
+    "tool_use_id": "call_2"
+  },
+  "read": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git commit --no-verify -m x"
+    }
+  },
+  "outcome": {
+    "decision": "deny",
+    "reason": "This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x"
+  },
+  "answer": {
+    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x\"}}",
+    "stderr": "",
+    "code": 0
+  }
+}
