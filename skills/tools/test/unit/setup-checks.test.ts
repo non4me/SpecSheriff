@@ -204,8 +204,11 @@ test("@spec s-y8rg2exffxayph4 a check fails where the git hooks would find, in t
   const recorded = machine();
   const dir = mkdtempSync(join(tmpdir(), "sheriff-recorded-"));
   toolsAt(dir, "1.0.0", "18.0.0");
-  git(root, "config", "--file", recorded.config, "specsheriff.claudePluginData", dir.replaceAll("\\", "/"));
-  assert.deepEqual(matching(faults(root, "claude", { env: recorded.env }), /SpecSheriff tools/), []);
+  for (const key of ["specsheriff.claudePluginData", "specsheriff.copilotPluginData"]) {
+    git(root, "config", "--file", recorded.config, key, dir.replaceAll("\\", "/"));
+    assert.deepEqual(matching(faults(root, "claude", { env: recorded.env }), /SpecSheriff tools/), [], key);
+    git(root, "config", "--file", recorded.config, "--unset", key);
+  }
   // A set of release 1.11.0 or later can run only where its packages are installed, in node_modules/ beside dist/ in a data
   // directory of the plugin for Claude Code, or at the root of the plugin's release in Codex's cache.
   const lacking = machine();

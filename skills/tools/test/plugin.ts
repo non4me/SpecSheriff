@@ -89,6 +89,20 @@ export function pluginHook(kind: string, p: ReturnType<typeof plugins>, cwd: str
 }
 
 /**
+ * Runs the hook of the kind `kind` of the plugin for Claude Code at `plugin` as Copilot does, in a session started in `project`.
+ * The hook runs in the plugin's folder, with Copilot's variables alongside those of Claude Code. The plugin's data directory is `data`.
+ */
+export function copilotHook(kind: string, env: NodeJS.ProcessEnv, data: string, project: string, input = "", plugin = PLUGIN) {
+  return spawnSync("sh", ["-c", hookCommand(kind, plugin)], {
+    cwd: plugin, input, encoding: "utf8",
+    env: {
+      ...current(env), CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_PLUGIN_DATA: data, CLAUDE_PROJECT_DIR: slashed(project),
+      COPILOT_PLUGIN_ROOT: plugin, COPILOT_PLUGIN_DATA: data, COPILOT_PROJECT_DIR: slashed(project),
+    },
+  });
+}
+
+/**
  * A copy of the plugin `from`, as this repository builds it, in a separate directory. The copy lacks the packages that the
  * SpecSheriff tools need: its root has no node_modules/.
  */

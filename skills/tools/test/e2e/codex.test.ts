@@ -45,8 +45,8 @@ test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the S
   assert.ok(!existsSync(`${CODEX_PLUGIN}/hooks/hooks.json`));
   // The four .sh scripts that the agent's hooks for Codex call exist only in this plugin. The scripts that those four run are the
   // same as in the plugin for Claude Code.
-  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "guard.sh", "hook.mjs", "packages.mjs", "session-start.mjs", "session-start.sh", "without-node.sh"]);
-  for (const script of ["hook.mjs", "packages.mjs", "session-start.mjs", "without-node.sh"]) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
+  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "guard.sh", "harness.mjs", "hook.mjs", "packages.mjs", "session-start.mjs", "session-start.sh", "without-node.sh"]);
+  for (const script of ["harness.mjs", "hook.mjs", "packages.mjs", "session-start.mjs", "without-node.sh"]) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
   for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", name))), name);
   for (const name of readdirSync(join(REPO, "specs", "_guidelines", "extensions"))) {
     assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/extensions/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", "extensions", name))), name);
@@ -518,6 +518,16 @@ test("@spec s-n76wt2bkqdmh78x before a shell command that approves a node, the h
   assert.equal(hookSpecificOutput.hookEventName, "PreToolUse");
   assert.equal(hookSpecificOutput.permissionDecision, "deny");
   assert.match(hookSpecificOutput.permissionDecisionReason, /the user to run it themselves/);
+});
+
+test("@spec s-gp5r2hrv4bdjpyu where COPILOT_PLUGIN_ROOT is set, the scripts of the plugin for Codex CLI still pass the name codex to sheriff hook", () => {
+  const root = setUpForCodex();
+  const codex = codexHome();
+  const env = { ...codex.env, COPILOT_PLUGIN_ROOT: CODEX_PLUGIN };
+  // Codex CLI asks the user nothing, so sheriff hook denies this command under the name codex, and under the name copilot has it confirmed.
+  const run = codexHook("PreToolUse", { ...codex, env }, root, shellCommand("npx sheriff approve s-1"));
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "deny");
 });
 
 test("@spec s-n76wt2bkqdmh78x the hook refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, with a reason that tells the agent to ask the user to run the command themselves", () => {

@@ -103,13 +103,15 @@ const PACKAGES_INSTALLED_FROM = versionOf("1.11.0");
 function toolsFaults(env: NodeJS.ProcessEnv, node: string): string[] {
   const slashed = (path: string) => path.replaceAll("\\", "/");
   const home = env.HOME || env.USERPROFILE || homedir();
-  const recorded = spawnSync("git", ["config", "--global", "--get", "specsheriff.claudePluginData"], { env, encoding: "utf8", windowsHide: true }).stdout?.trim();
+  // Each line that git prints holds a key in lower case, a space and the data directory that the plugin has in one harness.
+  const recorded = (spawnSync("git", ["config", "--global", "--get-regexp", "^specsheriff[.][a-z0-9-]+plugindata$"], { env, encoding: "utf8", windowsHide: true }).stdout ?? "")
+    .split(/\r?\n/).filter(Boolean).map((line) => slashed(line.slice(line.indexOf(" ") + 1)));
   const plugins = env.CLAUDE_CODE_PLUGIN_CACHE_DIR || `${env.CLAUDE_CONFIG_DIR || `${home}/.claude`}/plugins`;
   const cache = `${slashed(env.CODEX_HOME || `${home}/.codex`)}/plugins/cache`;
   // Each set of SpecSheriff tools with the directory in which its packages are installed: node_modules/ beside dist/ in a data
   // directory of the plugin for Claude Code, and node_modules/ at the root of each release of the plugin for Codex CLI under every
   // marketplace in Codex's cache.
-  const claude = [...(recorded ? [slashed(recorded)] : []), `${plugins}/data/specsheriff-specsheriff-marketplace`].map((dir) => ({ dir, packages: `${dir}/node_modules` }));
+  const claude = [...recorded, `${plugins}/data/specsheriff-specsheriff-marketplace`].map((dir) => ({ dir, packages: `${dir}/node_modules` }));
   const codex = (existsSync(cache) ? readdirSync(cache) : []).flatMap((marketplace) => {
     const plugin = `${cache}/${marketplace}/specsheriff`;
     return existsSync(plugin) ? readdirSync(plugin).map((version) => ({ dir: `${plugin}/${version}/tools`, packages: `${plugin}/${version}/node_modules` })) : [];

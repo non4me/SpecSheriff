@@ -9,6 +9,9 @@
 // In a repository that uses the method, it also turns the git hooks on, checks the repository's setup, and has the agent
 // tell the user what is wrong and which of the reviewer's settings are not confirmed or differ from their defaults.
 //
+// Everything that it tells the agent is written at the end, in the form that the harness reads: as text or, in Copilot, as one
+// JSON object (s-4h648t7483wv67w).
+//
 // It throws where Node.js is older than the SpecSheriff tools need. The hook's command then runs without-node.sh, which has
 // the agent tell the user so.
 import { spawnSync } from "node:child_process";
@@ -16,15 +19,20 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } 
 import { cp } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { agent, madeFor, plugin, project } from "./harness.mjs";
 
 const env = process.env;
-const plugin = env.CLAUDE_PLUGIN_ROOT || dirname(dirname(fileURLToPath(import.meta.url)));
 const tools = `${plugin}/tools`;
 // A path that begins with ${ is one that Claude Code left unfilled in the skill's text, and counts as not given.
 const data = env.CLAUDE_PLUGIN_DATA?.startsWith("${") ? "" : (env.CLAUDE_PLUGIN_DATA ?? "");
 const home = env.HOME || homedir();
 const claudeConfig = env.CLAUDE_CONFIG_DIR || `${home}/.claude`;
+
+/** What the agent is told: the lines in the order in which they are added. */
+let report = "";
+const tell = (line) => {
+  report += `${line}\n`;
+};
 
 /** The text of the file, or "" where it cannot be read. */
 const read = (path) => {
@@ -51,10 +59,10 @@ const git = (...args) => {
 const remember = (key, value) => {
   if (git("config", "--global", "--get", key) !== value) git("config", "--global", key, value);
 };
-/** Runs a script with this Node.js, and hands its standard output on. The script reads this hook's input. */
+/** Runs a script with this Node.js, and adds its standard output to what the agent is told. The script reads this hook's input. */
 const script = (path, ...args) => {
   const run = spawnSync(process.execPath, [path, ...args], { encoding: "utf8", stdio: ["inherit", "pipe", "ignore"], maxBuffer: Infinity, windowsHide: true });
-  if (run.stdout) process.stdout.write(run.stdout);
+  report += run.stdout ?? "";
 };
 /** Whether the version `a` is higher than the version `b`, the two compared as semantic versions, number by number. */
 const newer = (a, b) => {
@@ -78,12 +86,19 @@ const installed = packages.status === 0;
 
 if (data) {
   await copyTools();
-  remember("specsheriff.claudePluginData", data);
+  // Each harness gives the plugin a data directory of its own, so each has a key of its own (s-4mej6ccn7xu3d3p).
+  remember(`specsheriff.${agent === "copilot" ? "copilot" : "claude"}PluginData`, data);
 }
 writeOptions();
 if (!process.argv.includes("--plugin-only")) {
-  const root = git("-C", env.CLAUDE_PROJECT_DIR || ".", "rev-parse", "--show-toplevel");
-  if (root && existsSync(`${root}/sheriff.config.json`)) inProject(root);
+  const root = git("-C", agent === "copilot" ? project : env.CLAUDE_PROJECT_DIR || ".", "rev-parse", "--show-toplevel");
+  if (root && existsSync(`${root}/sheriff.config.json`)) {
+    try {
+      inProject(root);
+    } finally {
+      if (report) process.stdout.write(agent === "copilot" ? JSON.stringify({ additionalContext: report }) : report);
+    }
+  }
 }
 
 /**
@@ -134,14 +149,14 @@ function writeOptions() {
 function inProject(root) {
   // The git hooks are turned on before the checks of the repository's setup (s-jgcveum8dwdnyzr).
   if (!git("-C", root, "config", "core.hooksPath") && git("-C", root, "config", "core.hooksPath", ".githooks") !== null) {
-    console.log("SpecSheriff: the git hooks are turned on: core.hooksPath is .githooks");
+    tell("SpecSheriff: the git hooks are turned on: core.hooksPath is .githooks");
   }
   if (!installed) {
-    console.log(`SpecSheriff: the agent's hooks and skills cannot run the SpecSheriff tools of this release, because the packages that the SpecSheriff tools need could not be installed into ${plugin}. So the hooks that run before an edit and before a shell command refuse every edit and every shell command. Why: ${packages.stdout?.trim() || packages.error?.message}`);
-    console.log("Tell the user all of this, quoting why, and tell the user that this hook tries the installation again when each new session starts.");
+    tell(`SpecSheriff: the agent's hooks and skills cannot run the SpecSheriff tools of this release, because the packages that the SpecSheriff tools need could not be installed into ${plugin}. So the hooks that run before an edit and before a shell command refuse every edit and every shell command. Why: ${packages.stdout?.trim() || packages.error?.message}`);
+    tell("Tell the user all of this, quoting why, and tell the user that this hook tries the installation again when each new session starts.");
   }
   // The checks of the repository's setup, for the agent of this plugin, each fault named for the user (s-y8rg2exffxayph4).
-  if (installed) script(`${tools}/dist/session-checks.js`, root, read(`${tools}/agent`).trim());
+  if (installed) script(`${tools}/dist/session-checks.js`, root, madeFor);
   reviewerSettings(runnerOf(root));
   if (!installed) return;
   // Each chosen extension of the guidelines that the plugin does not deliver, with what can be done about it (s-eajb9dhnynmz77u).
@@ -167,8 +182,9 @@ function runnerOf(root) {
       if (!newer("1.11.0", release) && !existsSync(modules)) return;
       if (!version || newer(release, version)) [found, version] = [dir, release];
     };
-    const recorded = git("config", "--global", "--get", "specsheriff.claudePluginData");
-    for (const dir of [recorded, `${env.CLAUDE_CODE_PLUGIN_CACHE_DIR || `${claudeConfig}/plugins`}/data/specsheriff-specsheriff-marketplace`]) {
+    // Each line that git prints holds a key in lower case, a space and the directory.
+    const recorded = (git("config", "--global", "--get-regexp", "^specsheriff[.][a-z0-9-]+plugindata$") ?? "").split(/\r?\n/).map((line) => line.slice(line.indexOf(" ") + 1));
+    for (const dir of [...recorded, `${env.CLAUDE_CODE_PLUGIN_CACHE_DIR || `${claudeConfig}/plugins`}/data/specsheriff-specsheriff-marketplace`]) {
       if (dir) consider(dir, `${dir}/node_modules`);
     }
     const cache = `${env.CODEX_HOME || `${home}/.codex`}/plugins/cache`;
@@ -204,20 +220,20 @@ function reviewerSettings(runner) {
   const asked = `specsheriff.review.${runner}Asked`;
   const lacking = defaults.filter(({ now }) => now === null);
   if (git("config", "--get", asked) !== "true" && lacking.length) {
-    console.log(`SpecSheriff: the independent reviewer runs at this user's cost, on each commit that gives it something to judge and when the agent asks it to approve nodes on this user's behalf. These settings of its runner ${runner} are not confirmed on this machine:`);
-    for (const { key, value } of lacking) console.log(`  ${key}: default ${value || codexDefault}`);
-    console.log("Offer the user each default to confirm or replace, and write each value they answer, the default included, with git config --global specsheriff.review.<setting> <value>. Write nothing they have not answered; until they do, each review runs at the default and says so. This is asked once on this machine.");
+    tell(`SpecSheriff: the independent reviewer runs at this user's cost, on each commit that gives it something to judge and when the agent asks it to approve nodes on this user's behalf. These settings of its runner ${runner} are not confirmed on this machine:`);
+    for (const { key, value } of lacking) tell(`  ${key}: default ${value || codexDefault}`);
+    tell("Offer the user each default to confirm or replace, and write each value they answer, the default included, with git config --global specsheriff.review.<setting> <value>. Write nothing they have not answered; until they do, each review runs at the default and says so. This is asked once on this machine.");
     git("config", "--global", asked, "true");
   }
   const compared = `specsheriff.review.${runner}ComparedWithDefaults`;
   if (git("config", "--get", compared) === "true") return;
   const differing = defaults.filter(({ now, value }) => now !== null && now !== value);
   if (differing.length) {
-    console.log(`SpecSheriff: on this machine, these settings of the independent reviewer's runner ${runner} differ from their defaults:`);
-    for (const { key, value, now } of differing) console.log(`  ${key} is ${now}, and its default is ${value || codexDefault}: git config --global ${key} ${value || '""'}`);
+    tell(`SpecSheriff: on this machine, these settings of the independent reviewer's runner ${runner} differ from their defaults:`);
+    for (const { key, value, now } of differing) tell(`  ${key} is ${now}, and its default is ${value || codexDefault}: git config --global ${key} ${value || '""'}`);
     // The next session start writes an option of the plugin for Claude Code over the git configuration, so such a setting is reset
     // in the plugin's options. A hook in Codex cannot see those options, so for the runner claude the agent is given both ways.
-    console.log(
+    tell(
       runner === "claude"
         ? "Tell the user how to reset each of them to its default. Where the user set a setting in the options of the plugin for Claude Code, the user selects its default in the plugin's options, which /plugin configure opens for the plugin's id, such as specsheriff@specsheriff-marketplace. The selection takes effect when the next session starts. Otherwise, the git config command above resets the setting. This is said once on this machine."
         : "Tell the user how to reset each of them to its default with the git config command above. This is said once on this machine.",

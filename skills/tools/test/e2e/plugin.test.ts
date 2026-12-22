@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
-import { CODEX_PLUGIN, codexCache, codexHome, current, fakeNpm, handed, hookCommand, nodesIn, pathWithNode, pathWithoutNpm, PLUGIN, pluginCopy, pluginHook, plugins, slashed, withoutMeta, withoutNode } from "../plugin.ts";
+import { CODEX_PLUGIN, codexCache, codexHome, copilotHook, current, fakeNpm, handed, hookCommand, nodesIn, pathWithNode, pathWithoutNpm, PLUGIN, pluginCopy, pluginHook, plugins, slashed, withoutMeta, withoutNode } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -250,6 +250,93 @@ test("@spec s-zgt989rnrc9nvhj where sheriff hook stops with an error or cannot s
   }
 });
 
+/** Runs a hook as Copilot does, with a data directory of its own, in a session started in a subfolder of `project`. */
+function inCopilot(kind: string, project: string, input = "", plugin = PLUGIN, env = plugins().env) {
+  const sub = join(project, "sub");
+  mkdirSync(sub, { recursive: true });
+  return copilotHook(kind, env, `${slashed(mkdtempSync(join(tmpdir(), "sheriff-copilot-")))}/data`, sub, input, plugin);
+}
+
+test("@spec s-gp5r2hrv4bdjpyu where COPILOT_PLUGIN_ROOT is set, the scripts of the plugin for Claude Code pass the name copilot to sheriff hook, and each hook answers in Copilot's hook protocol", () => {
+  const root = gitRepo(true);
+  const decision = (run: { stdout: string }) => JSON.parse(run.stdout).hookSpecificOutput.permissionDecision;
+  const edit = (path: string) => JSON.stringify({ tool_name: "Write", tool_input: { path, file_text: "x\n" }, cwd: join(root, "sub") });
+  const refused = inCopilot("before-edit", root, edit("../specs/_approvals.jsonl"));
+  assert.equal(refused.status, 0, refused.stderr);
+  assert.equal(decision(refused), "deny");
+  assert.match(JSON.parse(refused.stdout).hookSpecificOutput.permissionDecisionReason, /^sheriff hook before-edit: .*specs\/_approvals\.jsonl/);
+  const allowed = inCopilot("before-edit", root, edit("../notes.md"));
+  assert.equal(allowed.status, 0, allowed.stderr);
+  assert.equal(allowed.stdout, "");
+  assert.equal(decision(inCopilot("before-command", root, shellCommand("npx sheriff approve s-1"))), "ask");
+  assert.equal(decision(inCopilot("before-command", root, shellCommand("git commit --no-verify -m x"))), "deny");
+  mkdirSync(join(root, "specs", "base"), { recursive: true });
+  writeFileSync(join(root, "specs", "base", "records.json"), "{ not json\n");
+  const after = inCopilot("after-edit", root, JSON.stringify({ session_id: "a-session" }));
+  assert.equal(after.status, 0, after.stderr);
+  assert.deepEqual(Object.keys(JSON.parse(after.stdout)), ["additionalContext"]);
+  assert.match(JSON.parse(after.stdout).additionalContext, /records\.json/);
+});
+
+test("@spec s-4h648t7483wv67w when a session starts in Copilot, the hook gives everything that it has to tell the agent as one JSON object with the field additionalContext, whether Node.js runs the hook's script, is missing or is too old, and gives nothing where it has nothing to tell", () => {
+  const told = (run: { status: number | null; stdout: string; stderr: string }) => {
+    assert.equal(run.status, 0, run.stderr);
+    const answer = JSON.parse(run.stdout);
+    assert.deepEqual(Object.keys(answer), ["additionalContext"]);
+    return answer.additionalContext as string;
+  };
+  const root = initialised();
+  git(root, "config", "--unset", "core.hooksPath");
+  const text = told(inCopilot("session-start", root));
+  assert.match(text, /^SpecSheriff: the git hooks are turned on/);
+  assert.match(text, /\n.*These settings of its runner claude are not confirmed on this machine/);
+  assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
+  const base = plugins().env;
+  for (const [env, notice] of [[withoutNode(base), /Node\.js is missing, so the SpecSheriff tools cannot run/], [{ ...base, PATH: pathWithNode("18.0.0") }, /this machine runs Node\.js 18\.0\.0/]] as const) {
+    const other = gitRepo(true);
+    const report = told(inCopilot("session-start", other, "", PLUGIN, env));
+    assert.match(report, /^SpecSheriff: the git hooks are turned on: core\.hooksPath is \.githooks\n/);
+    assert.match(report, notice);
+    assert.equal(git(other, "config", "core.hooksPath").stdout.trim(), ".githooks");
+  }
+  const none = inCopilot("session-start", gitRepo(false));
+  assert.equal(none.status, 0, none.stderr);
+  assert.equal(none.stdout, "");
+});
+
+test("@spec s-zgt989rnrc9nvhj in Copilot, where sheriff hook stops with an error or cannot start, the scripts refuse the edit or the shell command, and after either of them hand the agent the error as additionalContext, but only in a repository whose root contains sheriff.config.json", () => {
+  const root = gitRepo(true);
+  const other = gitRepo(false);
+  const broken = String.raw`process.stderr.write('the "tools" are broken in C:\\tools\n'); process.exit(1);`;
+  const failing = pluginWithTools("claude", broken);
+  writeFileSync(`${failing}/hooks/hook.mjs`, "process.exit(1);\n");
+  const cases = [
+    [pluginWithTools("claude", broken), process.env, /the "tools" are broken in C:\\tools/],
+    [pluginWithTools("claude", ""), withoutNode(process.env), /Node\.js is missing/],
+    [failing, process.env, /the hook's script failed/],
+  ] as const;
+  for (const [plugin, env, error] of cases) {
+    for (const kind of Object.keys(REFUSALS)) {
+      const run = inCopilot(kind, root, inputs(root)[kind], plugin, env);
+      assert.equal(run.status, 0, `${kind}: ${run.stderr}`);
+      const answer = JSON.parse(run.stdout);
+      if (kind !== "after-edit") assert.equal(answer.hookSpecificOutput.permissionDecision, "deny", kind);
+      const reason = kind === "after-edit" ? answer.additionalContext : answer.hookSpecificOutput.permissionDecisionReason;
+      assert.match(reason, REFUSALS[kind]!, kind);
+      assert.match(reason, error, kind);
+      const elsewhere = inCopilot(kind, other, inputs(other)[kind], plugin, env);
+      assert.equal(elsewhere.status, 0, `${kind}: ${elsewhere.stderr}`);
+      assert.equal(elsewhere.stdout, "", kind);
+    }
+  }
+});
+
+test("@spec s-4h648t7483wv67w where the input of an edit in Copilot is in a form that sheriff hook does not know, the plugin's hook refuses the edit", () => {
+  const root = gitRepo(true);
+  const run = inCopilot("before-edit", root, JSON.stringify({ tool_name: "Edit", tool_input: { file: "a.ts", insert: "x" } }));
+  assert.match(errorOf("before-edit", run), REFUSALS["before-edit"]!);
+});
+
 /**
  * The environment `env` with a PATH on which there is no `sh`. The PATH contains only what is needed to find Node.js and git. On
  * Windows, it contains the directories where they are installed. On other systems, it contains a new directory with a symbolic link to each.
@@ -454,7 +541,7 @@ test("@spec s-4mej6ccn7xu3d3p each git hook that sheriff init writes contains th
   const root = initialised();
   const hooks = ["pre-commit", "commit-msg", "pre-push"].map((h) => read(join(root, ".githooks", h)));
   assert.equal(new Set(hooks).size, 1, "one call, naming its script by the hook's own name");
-  assert.match(hooks[0]!, /specsheriff\.claudePluginData/);
+  assert.match(hooks[0]!, /git config --global --get-regexp '\^specsheriff/);
   assert.match(hooks[0]!, /CLAUDE_CODE_PLUGIN_CACHE_DIR:-\$\{CLAUDE_CONFIG_DIR:-\$HOME\/\.claude\}\/plugins\}\/data\/specsheriff-specsheriff-marketplace/);
   assert.match(hooks[0]!, /CODEX_HOME:-\$HOME\/\.codex\}/);
   assert.match(hooks[0]!, /\/plugins\/cache\/\*\/specsheriff\/\*; do\n\s*consider "\$dir\/tools" "\$dir\/node_modules"/);
@@ -526,6 +613,43 @@ test("@spec s-4mej6ccn7xu3d3p a git hook finds the tools of the plugin for Claud
   spawnSync("git", ["config", "--file", p.env.GIT_CONFIG_GLOBAL!, "specsheriff.claudePluginData", recorded]);
   const ran = spawnSync("sh", [join(root, ".githooks", "pre-push")], { cwd: root, encoding: "utf8", input: "", env: p.env });
   assert.equal(ran.stdout.trim(), "recorded pre-push", ran.stderr);
+});
+
+test("@spec s-4mej6ccn7xu3d3p a git hook looks for the tools of the plugin for Claude Code in every directory that the user's git configuration names under a key of the form specsheriff.<harness>PluginData, and takes the highest release among them", () => {
+  const root = initialised();
+  const p = plugins();
+  const set = (key: string, value: string) => spawnSync("git", ["config", "--file", p.env.GIT_CONFIG_GLOBAL!, key, value]);
+  const ran = () => spawnSync("sh", [join(root, ".githooks", "pre-push")], { cwd: root, encoding: "utf8", input: "", env: p.env }).stdout.trim();
+  const dirs = Object.fromEntries(["claude", "copilot", "another"].map((harness) => {
+    // The name of a user's folder may contain a space.
+    const dir = join(mkdtempSync(join(tmpdir(), "sheriff-recorded-")), `data of ${harness}`);
+    return [harness, dir];
+  }));
+  // On Windows, Copilot names its directory with backslashes.
+  for (const [harness, dir] of Object.entries(dirs)) set(`specsheriff.${harness}PluginData`, dir);
+  set("specsheriff.review.claudeModel", "opus");
+  toolsAt(dirs.copilot!, "0.9.0", "copilot");
+  assert.equal(ran(), "copilot pre-push");
+  toolsAt(dirs.claude!, "0.10.0", "claude");
+  assert.equal(ran(), "claude pre-push", "compared as semantic versions");
+  toolsAt(dirs.another!, "0.10.1", "another");
+  assert.equal(ran(), "another pre-push");
+});
+
+test("@spec s-4mej6ccn7xu3d3p in Copilot, each session start copies the tools into Copilot's data directory and records its path under specsheriff.copilotPluginData, whenever the configuration lacks the key or holds a different path, and leaves specsheriff.claudePluginData as it is", () => {
+  const root = gitRepo(true);
+  const p = plugins();
+  const data = `${slashed(mkdtempSync(join(tmpdir(), "sheriff-copilot-")))}/plugin-data/specsheriff`;
+  assert.equal(pluginHook("session-start", p, root).status, 0);
+  for (const before of [null, "/elsewhere"]) {
+    if (before) spawnSync("git", ["config", "--file", p.env.GIT_CONFIG_GLOBAL!, "specsheriff.copilotPluginData", before]);
+    const start = copilotHook("session-start", p.env, data, root);
+    assert.equal(start.status, 0, start.stderr);
+    assert.equal(userSetting(p, "specsheriff.copilotPluginData"), data);
+    assert.equal(userSetting(p, "specsheriff.claudePluginData"), p.data);
+  }
+  assert.equal(read(`${data}/release`), read(`${PLUGIN}/tools/release`));
+  assert.ok(existsSync(`${data}/node_modules`), "the packages lie beside the copy's dist/");
 });
 
 test("@spec s-4mej6ccn7xu3d3p a git hook looks in the plugins/ subdirectory of the configuration directory that CLAUDE_CONFIG_DIR names, when CLAUDE_CODE_PLUGIN_CACHE_DIR is not set", () => {

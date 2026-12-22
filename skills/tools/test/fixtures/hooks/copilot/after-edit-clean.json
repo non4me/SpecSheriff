@@ -1,0 +1,26 @@
+{
+  "kind": "after-edit",
+  "input": {
+    "hook_event_name": "PostToolUse",
+    "session_id": "cb84ff1c-3af8-4a17-957f-c5554b5d0558",
+    "timestamp": "2026-12-22T13:08:30.373Z",
+    "cwd": "/home/user/project",
+    "tool_use_id": "call_0",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "npm run build",
+      "description": "a command"
+    },
+    "tool_response": {
+      "result_type": "success",
+      "text_result_for_llm": "built"
+    }
+  },
+  "read": null,
+  "outcome": null,
+  "answer": {
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+}

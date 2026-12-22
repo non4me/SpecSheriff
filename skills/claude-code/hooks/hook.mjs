@@ -2,15 +2,16 @@
 // before-command or after-edit. When a session starts, session-start.mjs does the work, given the arguments after <kind>.
 // Before an edit, before a shell command and after either of them, in a repository whose root contains sheriff.config.json,
 // `sheriff hook` does the work and answers in the hook protocol of the agent that the file `agent` of the plugin's tools
-// names (s-gp5r2hrv4bdjpyu). Where `sheriff hook` cannot start, or exits with a code other than 0, which no hook protocol
-// specifies for an answer, this script answers with the error (s-zgt989rnrc9nvhj). Claude Code and Codex CLI read the
-// same JSON for that answer.
+// names (s-gp5r2hrv4bdjpyu). Copilot runs the plugin for Claude Code too, but in the plugin's folder and with a hook protocol
+// of its own (s-4h648t7483wv67w), so harness.mjs tells the two apart. Where `sheriff hook` cannot start, or exits with a code
+// other than 0, which no hook protocol specifies for an answer, this script answers with the error (s-zgt989rnrc9nvhj).
+// Claude Code, Codex CLI and Copilot read the same JSON for a refusal. For what the hook hands the agent after an edit or a
+// shell command, Copilot reads a different JSON object from the one that Claude Code and Codex CLI read.
 //
 // An exit code other than 0 means that this script has failed. The command that runs it then runs without-node.sh.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
+import { agent, plugin, project } from "./harness.mjs";
 
 const FAILURES = {
   "before-edit": "sheriff hook could not judge the edit, which is therefore refused",
@@ -27,14 +28,14 @@ process.env.NoDefaultCurrentDirectoryInExePath = "1";
 const answer = (reason) =>
   JSON.stringify(
     kind === "after-edit"
-      ? { decision: "block", reason }
+      ? agent === "copilot" ? { additionalContext: reason } : { decision: "block", reason }
       : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } },
   );
 
 if (kind === "session-start") {
   await import("./session-start.mjs");
 } else if (Object.hasOwn(FAILURES, kind)) {
-  const found = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
+  const found = spawnSync("git", ["-C", project, "rev-parse", "--show-toplevel"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
   const root = found.status === 0 ? found.stdout.trim() : "";
   if (root && existsSync(`${root}/sheriff.config.json`)) process.stdout.write(judged(root));
 } else {
@@ -44,8 +45,6 @@ if (kind === "session-start") {
 /** What `sheriff hook` answers in the project at `root`, or an answer that reports its error. */
 function judged(root) {
   try {
-    const plugin = process.env.CLAUDE_PLUGIN_ROOT || dirname(dirname(fileURLToPath(import.meta.url)));
-    const agent = readFileSync(`${plugin}/tools/agent`, "utf8").trim();
     let input = "inherit";
     if (kind === "after-edit") {
       // The session is recorded for the viewer of the specification whatever the checks find (s-8hp4kz9xthqc6u8). That reads the

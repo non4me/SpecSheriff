@@ -1,0 +1,27 @@
+{
+  "kind": "before-edit",
+  "input": {
+    "hook_event_name": "PreToolUse",
+    "session_id": "cb84ff1c-3af8-4a17-957f-c5554b5d0558",
+    "timestamp": "2026-12-22T13:08:30.373Z",
+    "cwd": "/home/user/project",
+    "tool_use_id": "call_0",
+    "tool_name": "Edit",
+    "tool_input": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-export const a = 1;\n+export const a = 2;\n*** End Patch\n"
+  },
+  "read": {
+    "tool_name": "apply_patch",
+    "tool_input": {
+      "command": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-export const a = 1;\n+export const a = 2;\n*** End Patch\n"
+    }
+  },
+  "outcome": {
+    "decision": "deny",
+    "reason": "sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force"
+  },
+  "answer": {
+    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force\"}}",
+    "stderr": "",
+    "code": 0
+  }
+}

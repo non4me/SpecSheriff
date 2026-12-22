@@ -1,7 +1,7 @@
 #!/bin/sh
 # Written by sheriff init: runs this hook's script from the SpecSheriff tools that a plugin keeps on this machine. It looks
-# for the copy of the plugin for Claude Code in the directory that the user's git configuration names in
-# specsheriff.claudePluginData and in that plugin's default data directory, and for the tools of the plugin for Codex CLI
+# for the copy of the plugin for Claude Code in every directory that the user's git configuration names under a key of the form
+# specsheriff.<harness>PluginData and in that plugin's default data directory, and for the tools of the plugin for Codex CLI
 # under every marketplace in Codex's cache. Of the sets of SpecSheriff tools that can run, it takes the one of the highest
 # release. A set can run where Node.js meets the version that the engines field of their package.json names, and the
 # packages that they need are installed: in node_modules/ beside the copy's dist/, or at the root of the release of the
@@ -31,9 +31,9 @@ trap 'rm -f "$input"' EXIT
 case $hook in pre-push) cat > "$input" ;; *) : > "$input" ;; esac
 codex=${CODEX_HOME:-$HOME/.codex}
 case $codex in *\\*) codex=$(printf '%s' "$codex" | tr '\\' /) ;; esac
-# The data directory that the session start of the plugin for Claude Code recorded in the user's git configuration.
-recorded=$(git config --global --get specsheriff.claudePluginData 2>/dev/null)
-case $recorded in *\\*) recorded=$(printf '%s' "$recorded" | tr '\\' /) ;; esac
+# The data directories that the session start of the plugin for Claude Code recorded in the user's git configuration, one for
+# each harness that runs the plugin. git prints each key in lower case, followed by a space and the directory.
+recorded=$(git config --global --get-regexp '^specsheriff[.][a-z0-9-]+plugindata$' 2>/dev/null | tr '\\' /)
 have=$(node -p "process.versions.node" 2>/dev/null)
 tools= version= blocked= why=
 # Considers the set of SpecSheriff tools in $1, whose packages are installed in $2. Where the set can run, it is taken
@@ -59,10 +59,14 @@ consider() {
     tools=$1 version=$release
   fi
 }
-for dir in ${recorded:+"$recorded"} \
-  "${CLAUDE_CODE_PLUGIN_CACHE_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins}/data/specsheriff-specsheriff-marketplace"; do
-  consider "$dir" "$dir/node_modules"
-done
+while IFS= read -r line; do
+  dir=${line#* }
+  [ -n "$dir" ] && consider "$dir" "$dir/node_modules"
+done <<EOF
+$recorded
+EOF
+dir="${CLAUDE_CODE_PLUGIN_CACHE_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins}/data/specsheriff-specsheriff-marketplace"
+consider "$dir" "$dir/node_modules"
 for dir in "$codex"/plugins/cache/*/specsheriff/*; do
   consider "$dir/tools" "$dir/node_modules"
 done

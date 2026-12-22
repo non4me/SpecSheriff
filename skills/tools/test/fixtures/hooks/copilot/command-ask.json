@@ -1,0 +1,31 @@
+{
+  "kind": "before-command",
+  "input": {
+    "hook_event_name": "PreToolUse",
+    "session_id": "cb84ff1c-3af8-4a17-957f-c5554b5d0558",
+    "timestamp": "2026-12-22T13:08:30.373Z",
+    "cwd": "/home/user/project",
+    "tool_use_id": "call_0",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "npx sheriff approve s-1",
+      "description": "a command"
+    }
+  },
+  "read": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "npx sheriff approve s-1",
+      "description": "a command"
+    }
+  },
+  "outcome": {
+    "decision": "ask",
+    "reason": "This command records the approval of a node with sheriff approve."
+  },
+  "answer": {
+    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"This command records the approval of a node with sheriff approve.\"}}",
+    "stderr": "",
+    "code": 0
+  }
+}

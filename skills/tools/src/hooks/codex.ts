@@ -1,11 +1,13 @@
 // The hook protocol of Codex CLI (s-ydsev4dacrnxrhe).
 import type { HookInput } from "../guard.ts";
-import { blockJson, decisionJson, gitRoot, NOTHING, type HookProtocol } from "./protocol.ts";
+import { blockJson, decisionJson, gitRoot, NOTHING, systemShell, type HookProtocol } from "./protocol.ts";
 
 export const codex: HookProtocol = {
   root: gitRoot,
   // Codex passes the input in the form that the checks read; a patch of `apply_patch` arrives as its command.
   read: (input) => input as HookInput,
+  shell: systemShell,
+  unconfirmed: () => ({ why: "Codex CLI cannot ask the user to confirm a command", namesRequestApproval: false }),
   write(kind, outcome) {
     if (outcome?.decision !== "deny") return { ...NOTHING };
     // After an edit or a shell command, Codex gives the agent the reason of a block in place of the tool's result.

@@ -32,7 +32,7 @@ test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff doctor, whic
 test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff hook, which checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness", () => {
   const run = sheriff();
   assert.match(run.stdout, /^ {2}hook <kind> --agent <name> {2}judge the edit \(before-edit\) or the shell command \(before-command\)/m);
-  assert.match(run.stdout, /or write what is generated from the nodes and run the checks\n +after an edit or a shell command \(after-edit\), and answer the harness of the agent named\n +claude or codex$/m);
+  assert.match(run.stdout, /or write what is generated from the nodes and run the checks\n +after an edit or a shell command \(after-edit\), and answer the harness of the agent named\n +claude, codex or copilot$/m);
 });
 
 test("@spec s-8ms6e658up8p6gs sheriff doctor, run in a repository whose root contains no sheriff.config.json, says that sheriff init has not set the repository up, and exits with code 1", () => {

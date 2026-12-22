@@ -383,6 +383,8 @@ that the plugin keeps on the machine, in the directory that your git configurati
 node "$(git config --global --get specsheriff.claudePluginData)/dist/cli.js" <command>
 ```
 
+If you use the plugin only in GitHub Copilot, the setting is `specsheriff.copilotPluginData`.
+
 An alias can shorten that command to `sheriff <command>`. `sheriff show <sid>` prints a node with its links,
 `sheriff binding` prints what the code and the tests lack, `sheriff guide` prints the guidelines that the project follows,
 `sheriff approve <sid>` records an owner's approval, and
