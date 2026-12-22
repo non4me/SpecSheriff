@@ -810,6 +810,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-m76xuqwahcmak4r"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-d3nkw9b6mn98vuw"
                     },
                     {
@@ -876,6 +880,10 @@
                     {
                       "type": "cites",
                       "from": "s-ctkr3q6j9fpf4sw"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-m76xuqwahcmak4r"
                     },
                     {
                       "type": "cites",
@@ -979,6 +987,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-m76xuqwahcmak4r"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-t9j29hppag2nren"
                     },
                     {
@@ -1028,6 +1040,10 @@
                     {
                       "type": "cites",
                       "from": "s-xybjqp2rxh8gszf"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-xh3pb9bhmkugvys"
                     },
                     {
                       "type": "cites",
@@ -9604,11 +9620,12 @@
               "title": "An agent's request for an approval on an owner's behalf",
               "status": "approved",
               "approval": {
-                "fingerprint": "a46505d5f3f93f252833ed7db1e81040aef0c8d56facdc0022750b2b22a8841e",
+                "fingerprint": "08cbdba29db2be6ba0bbc0c1d2f96595e65eefd669be0930ce7dbf50b90fcd99",
                 "by": "vladimir.troyanenko@gmail.com",
-                "updatedAt": "2026-12-06T15:50:02Z"
+                "byReviewer": true,
+                "updatedAt": "2026-12-22T16:42:02Z"
               },
-              "text": "An agent uses a procedure that the SpecSheriff tools provide to ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve one or more nodes on an owner's behalf. The request names the nodes and the case in which the rule on such approvals (§s-t5uw8zfxzhfdg86) allows them to be approved. In the following cases, the request also names what the approval is based on:\n- in the case of an owner's decision: the owner's message in which the owner made the decision, quoted word for word;\n- in the case that applies to a node of the technical appendix (§s-qmmzf9nksfsa3qp): the rule of the base specification that the agent was implementing.\n\nBefore the reviewer judges a request, the procedure refuses to approve a node that the request names if any of the following holds:\n- the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is on;\n- the person that the agent is working with is not among the node's owners;\n- someone has withdrawn the node's last approval (§s-fpq35tf3pehgk64);\n- the request names the case of an owner's decision, and any of the following holds:\n  - the message that the request quotes is not, word for word, a message that the person that the agent is working with typed into one of the project's sessions, as it appears in the transcript that the agent's harness keeps of that session;\n  - the node's last approval was recorded after that person typed that message;\n- the request names the case that applies to a node of the technical appendix, and any of the following holds:\n  - the node belongs to a part of the specification other than the technical appendix;\n  - the rule that the request names is not a rule of the base specification, or is a draft;\n  - the node has no `implements` link (§s-sn6au3vcr9uy5pm) to that rule;\n- the request names the case that applies to a replacement that keeps the node's meaning, and the node has never been approved.\n\nEach refusal states its reason.\n\nThe procedure records the approval of each node that the reviewer judges to fall under the case that the request names. Every other node stays a draft. For each node that the reviewer refuses to approve, the procedure gives the agent the reviewer's reasons for the refusal.",
+              "text": "An agent uses a procedure that the SpecSheriff tools provide to ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve one or more nodes on an owner's behalf. The request names the nodes and the case in which the rule on such approvals (§s-t5uw8zfxzhfdg86) allows them to be approved. In the following cases, the request also names what the approval is based on:\n- in the case of an owner's decision: the owner's message in which the owner made the decision, quoted word for word;\n- in the case that applies to a node of the technical appendix (§s-qmmzf9nksfsa3qp): the rule of the base specification that the agent was implementing.\n\nWhere an owner's own approval (§s-67vekyup7y8smap) of the current wording (§s-5ah25f6gy99panq) of a node that the request names is in force (§s-9g7jj8z4yf9kq93), the procedure only sets the node's status to `approved`. The rest of this rule applies to the other nodes that the request names.\n\nBefore the reviewer judges a request, the procedure refuses to approve a node that the request names if any of the following holds:\n- the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is on;\n- the person that the agent is working with is not among the node's owners;\n- someone has withdrawn the node's last approval (§s-fpq35tf3pehgk64);\n- the request names the case of an owner's decision, and any of the following holds:\n  - the message that the request quotes is not, word for word, a message that the person that the agent is working with typed into one of the project's sessions, as it appears in the transcript that the agent's harness keeps of that session;\n  - the node's last approval was recorded after that person typed that message;\n- the request names the case that applies to a node of the technical appendix, and any of the following holds:\n  - the node belongs to a part of the specification other than the technical appendix;\n  - the rule that the request names is not a rule of the base specification, or is a draft;\n  - the node has no `implements` link (§s-sn6au3vcr9uy5pm) to that rule;\n- the request names the case that applies to a replacement that keeps the node's meaning, and the node has never been approved.\n\nEach refusal states its reason.\n\nThe procedure records the approval of each node that the reviewer judges to fall under the case that the request names. Every other node keeps its status. For each node that the reviewer refuses to approve, the procedure gives the agent the reviewer's reasons for the refusal.",
               "refs": [
                 {
                   "type": "cites",
@@ -9637,6 +9654,18 @@
                 {
                   "type": "cites",
                   "to": "s-t5uw8zfxzhfdg86"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-67vekyup7y8smap"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ah25f6gy99panq"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9g7jj8z4yf9kq93"
                 },
                 {
                   "type": "cites",
@@ -9683,14 +9712,22 @@
                     "problem": "An agent could cite a decision that the owner never made, or retell a decision so that it covered more than the owner had settled.",
                     "ruling": "The owner agreed that a request that names the case of an owner's decision quotes the owner's message, and that the procedure finds that message word for word among the messages that the person that the agent is working with typed, in the transcript that the agent's harness keeps. One request covers every node that carries out one decision.",
                     "type": "textual"
+                  },
+                  {
+                    "date": "2026-12-22",
+                    "problem": "The status of a node can be changed to `draft` without any change to its wording. An owner's own approval of that wording then stays in force. The procedure with which an agent requests an approval reported that such a node was approved, but left it a draft.",
+                    "ruling": "That procedure sets the status of such a node to `approved` before it runs the checks that can refuse a node. Those checks decide whether a new approval may be given, and such a node needs no new approval. `sheriff reindex` was not chosen to set the status, because it runs after each edit. An agent makes a node a draft before or while it changes the node's wording. If `sheriff reindex` set the status, it could undo that step before the agent changes the wording.",
+                    "type": "textual"
                   }
                 ],
                 "tests": [
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of a node of the technical appendix, refuses a node outside the appendix, a rule that is not an approved rule of the base specification, and a node with no implements link to the rule",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of a replacement that keeps a node's meaning, refuses a node that has never been approved",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r in the case of an owner's decision, refuses every node for which the quoted message is not one that the person that the agent is working with typed, and a node whose last approval was recorded after that person typed the message",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r leaves unchanged the status of each node that the checks or the reviewer refuse, whether the node is a draft or approved",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r refuses a node whose owners do not include the person that the agent is working with, and one whose last approval someone has withdrawn",
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r refuses every node while the specification's strict flag is on"
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r sets to approved the status of a node whose owner's own approval of its current wording is in force and changes nothing else in the node, even where the checks would refuse the node, and applies the checks to the other nodes that the request names",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r while the specification's strict flag is on, refuses every node other than one whose owner's own approval of its current wording is in force"
                 ]
               }
             },

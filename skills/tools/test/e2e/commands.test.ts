@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
+import { fakeRunners } from "../fake-runners.ts";
 import { BASE, file, loc, node, OWN, OWNER, repo, sid } from "../fixture.ts";
 import { codeProject, editSpec, nodeIn, put, withGenerator } from "../code-project.ts";
 
@@ -251,6 +252,29 @@ test("@spec s-tq39ewyqr8u2wnt sheriff request-approval prints, for each node tha
   const run = sheriff(root, "request-approval", sid("ours"), sid("term"), "--replacement");
   assert.match(run.stdout, new RegExp(`^${sid("ours")}: an owner's own approval of its current wording is already in force$`, "m"), run.stderr);
   assert.match(run.stdout, new RegExp(`^${sid("term")}: not approved: it has never been approved$`, "m"), run.stderr);
+});
+
+test("@spec s-tq39ewyqr8u2wnt sheriff request-approval prints that a node is approved where the reviewer's verdict approves it, and the reviewer's reasons where the verdict does not", () => {
+  const root = project();
+  sheriff(root, "reindex");
+  approve(root, [sid("ours"), sid("term")], { me: OWNER });
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "approved");
+  editSpec(root, (d) => {
+    for (const n of [d.nodes[0].children[0], d.nodes[1].children[0]]) Object.assign(n, { text: `${n.text} Reworded.`, status: "draft" });
+  });
+  const { env } = fakeRunners([sid("ours")]);
+  const run = spawnSync(process.execPath, [CLI, "request-approval", sid("ours"), sid("term"), "--replacement"], { cwd: root, encoding: "utf8", env });
+  assert.match(run.stdout, new RegExp(`^${sid("ours")}: approved by the independent reviewer on behalf of ${OWNER}$`, "m"), run.stderr);
+  assert.match(run.stdout, new RegExp(`^${sid("term")}: not approved: it states more than the decision settles$`, "m"), run.stderr);
+});
+
+test("@spec s-tq39ewyqr8u2wnt sheriff request-approval prints every reason why a node is not approved, where there are several", () => {
+  const root = project();
+  sheriff(root, "reindex");
+  const run = sheriff(root, "request-approval", sid("term"), "--implements", sid("shared"));
+  const reasons = ["it is not a node of the technical appendix", `${sid("shared")} is not a rule of the base specification`, `it has no implements link to ${sid("shared")}`];
+  assert.equal(run.stdout, `${sid("term")}: not approved: ${reasons.join("; ")}\n`, run.stderr);
 });
 
 test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff request-approval with its options", () => {

@@ -389,7 +389,8 @@ An alias can shorten that command to `sheriff <command>`. `sheriff show <sid>` p
 `sheriff binding` prints what the code and the tests lack, `sheriff guide` prints the guidelines that the project follows,
 `sheriff approve <sid>` records an owner's approval, and
 `sheriff request-approval <sid>... --decision <file> | --implements <sid> | --replacement` asks the independent
-reviewer to approve nodes on an owner's behalf, in the case that its option names.
+reviewer to approve nodes on an owner's behalf, in the case that its option names. Where an owner has approved a node's
+current wording without the reviewer and that approval is in force, `sheriff request-approval` only marks the node approved.
 
 Where the project has chosen the Views or the Domains extension, `sheriff view` starts the viewer of
 the specification in the background and prints its address. The viewer is a web page that is redrawn

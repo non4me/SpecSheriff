@@ -12,8 +12,13 @@ import { aroundQuoted, findQuoted, type SessionMessage, type TypedMessage } from
 /** The case that a request names (s-t5uw8zfxzhfdg86), with what the approval is based on. */
 export type RequestCase = { kind: "decision"; quote: string } | { kind: "implements"; rule: string } | { kind: "replacement" };
 
+/** A node of the specification, with the file that holds it and, for a node in a cell of a TableRule, its cell. */
+type Located = NonNullable<ReturnType<Specification["nodes"]["get"]>>;
+
 /** What the checks that run before the reviewer find in a request (s-m76xuqwahcmak4r). */
 export interface CheckedRequest {
+  /** The nodes for which an owner's own approval of the current wording is in force. The checks that run before the reviewer do not apply to them. */
+  standing: string[];
   /** The nodes that the checks refuse, each with every reason that the checks found. */
   refused: Array<{ sid: string; reasons: string[] }>;
   /** The nodes that the checks leave for the reviewer, in the order the request names them. */
@@ -60,8 +65,9 @@ function approvedAt(root: string, sid: string, approval: Approval): string | nul
 
 /**
  * The checks that `sheriff request-approval` runs before it runs the reviewer (s-tq39ewyqr8u2wnt, s-m76xuqwahcmak4r). Each node
- * that a check refuses is listed with every reason that the checks found. A node in a cell of a TableRule is judged only where the
- * request names that node itself.
+ * that a check refuses is listed with every reason that the checks found. The checks do not apply to a node for which an owner's own
+ * approval of its current wording is in force, unless `sheriff approve` refuses its sid whoever its owners are. A node in a cell of a
+ * TableRule is checked only where the request names that node itself.
  */
 export function checkRequest(root: string, sids: string[], request: RequestCase, { me, configDir, env }: { me: string; configDir?: string; env?: NodeJS.ProcessEnv }): CheckedRequest {
   if (!me) throw new Error("git names no email for the person that the agent is working with: set it with git config user.email");
@@ -70,19 +76,29 @@ export function checkRequest(root: string, sids: string[], request: RequestCase,
   const message = request.kind === "decision" ? findQuoted(root, request.quote, { configDir, env }) : null;
   const refused: CheckedRequest["refused"] = [];
   const due: string[] = [];
+  const standing: string[] = [];
   for (const sid of sids) {
-    const reasons = nodeReasons(sid);
-    if (reasons.length) refused.push({ sid, reasons });
-    else due.push(sid);
-  }
-  return { refused, due, ...(message ? { message } : {}) };
-
-  function nodeReasons(sid: string): string[] {
     const at = spec.nodes.get(sid);
-    // The reasons for which `sheriff approve` refuses a sid, other than those concerning the node's owners (s-upkur92ry6332y5).
-    if (!at) return ["no node in the files that the repository keeps holds this sid"];
-    if (at.file.taken) return ["no node in the files that the repository keeps holds this sid: it names a node of the SpecSheriff guidelines or of a chosen extension, which this project takes from the plugin and which is approved only where it is written"];
-    if (isContainer(at.node.kind)) return [`a ${at.node.kind === "header" ? "domain's header" : "section"}, whose status is built from the nodes under it, so nobody approves it`];
+    const unapprovable = whyUnapprovable(at);
+    if (unapprovable) refused.push({ sid, reasons: [unapprovable] });
+    else if (inForce(at!.node, fingerprint(at!.node, at!.cell)) && !at!.node.approval!.byReviewer) standing.push(sid);
+    else {
+      const reasons = nodeReasons(sid, at!);
+      if (reasons.length) refused.push({ sid, reasons });
+      else due.push(sid);
+    }
+  }
+  return { standing, refused, due, ...(message ? { message } : {}) };
+
+  /** Why `sheriff approve` would refuse a sid, leaving aside any reason that concerns the node's owners, or null where it would not (s-upkur92ry6332y5). */
+  function whyUnapprovable(at: Located | undefined): string | null {
+    if (!at) return "no node in the files that the repository keeps holds this sid";
+    if (at.file.taken) return "no node in the files that the repository keeps holds this sid: it names a node of the SpecSheriff guidelines or of a chosen extension, which this project takes from the plugin and which is approved only where it is written";
+    if (isContainer(at.node.kind)) return `a ${at.node.kind === "header" ? "domain's header" : "section"}, whose status is built from the nodes under it, so nobody approves it`;
+    return null;
+  }
+
+  function nodeReasons(sid: string, at: Located): string[] {
     const reasons: string[] = [];
     const approval = at.node.approval;
     if (strict) reasons.push("the specification's strict flag is on, so only an owner approves a node");
@@ -244,9 +260,13 @@ function requestVerdict(out: string, given: string[]): Map<string, { falls: bool
 }
 
 /**
- * Carries out `sheriff request-approval` (s-tq39ewyqr8u2wnt): runs the checks, runs the independent reviewer for each node that
- * passes them and that no owner's own approval of its current wording covers, and records an approval of each node that the
- * reviewer's verdict finds to fall under the case that the request names (s-xh3pb9bhmkugvys). It returns the outcome for each node, in the order the request names them.
+ * Runs `sheriff request-approval` (s-tq39ewyqr8u2wnt, s-xh3pb9bhmkugvys), in this order:
+ * - runs the checks;
+ * - sets to `approved` the status of each node for which an owner's own approval of its current wording is in force;
+ * - runs the independent reviewer once, on all the other nodes that pass the checks;
+ * - records an approval of each node that the reviewer's verdict finds to fall under the case that the request names.
+ *
+ * It returns the outcome for each node, in the order the request names them.
  */
 export function requestApproval(
   root: string,
@@ -256,16 +276,27 @@ export function requestApproval(
 ): RequestOutcome[] {
   const named = [...new Set(sids)];
   const checked = checkRequest(root, named, request, { me, configDir, env });
-  const spec = loadSpecification(root);
   const outcomes = new Map<string, RequestOutcome>(checked.refused.map((r) => [r.sid, { sid: r.sid, approved: false, reasons: r.reasons }]));
-  const given: string[] = [];
-  for (const sid of checked.due) {
-    const { node, cell } = spec.nodes.get(sid)!;
-    if (inForce(node, fingerprint(node, cell)) && !node.approval!.byReviewer) outcomes.set(sid, { sid, approved: true, reasons: [], already: true });
-    else given.push(sid);
-  }
+  // The status is set before the reviewer runs, so that it does not depend on whether the reviewer's run succeeds.
+  if (checked.standing.length) restore(checked.standing);
+  const spec = loadSpecification(root);
+  const given = checked.due;
   if (given.length) judge();
   return named.map((sid) => outcomes.get(sid)!);
+
+  /** Sets to `approved` the status of nodes for which an owner's own approval of the current wording is in force, and leaves their approvals as they are. */
+  function restore(sids: string[]): void {
+    const before = loadSpecification(root);
+    const changed = new Set<string>();
+    for (const sid of sids) {
+      const { node, file } = before.nodes.get(sid)!;
+      if (node.status !== "approved") changed.add(file.path);
+      node.status = "approved";
+      outcomes.set(sid, { sid, approved: true, reasons: [], already: true });
+    }
+    for (const f of before.files) if (changed.has(f.path)) writeSpecFile(root, f);
+    reindex(root);
+  }
 
   function judge(): void {
     // The fingerprint of the wording of each node that the reviewer is given, which an approval of that node records.

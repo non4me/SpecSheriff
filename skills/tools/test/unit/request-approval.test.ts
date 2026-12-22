@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
 import { fingerprint, LEVELS_RULE } from "../../src/model.ts";
 import { reindex } from "../../src/reindex.ts";
@@ -11,6 +11,7 @@ import { checkRequest, parseRequest, REQUEST_PROMPT, REQUEST_SCHEMA, REQUEST_TAS
 import { claudeRunner, codexRunner, type Runner } from "../../src/review.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
 import { projectFolderName } from "../../src/transcripts.ts";
+import { fakeRunners } from "../fake-runners.ts";
 import { BASE, file, node, NONE, OWNER, repo, sid, table, taking } from "../fixture.ts";
 import { gitConfig } from "../repo.ts";
 
@@ -29,6 +30,10 @@ function editBase(root: string, change: (nodes: any[]) => void): void {
   reindex(root);
 }
 const named = (nodes: any[], name: string) => nodes.find((n) => n.sid === sid(name));
+/** Turns nodes of the base specification into drafts without changing their wording, so that each approval of that wording stays in force. */
+const redraft = (root: string, ...names: string[]) => editBase(root, (nodes) => {
+  for (const name of names) named(nodes.flatMap((n) => n.children), name).status = "draft";
+});
 
 /**
  * A git repository with a base specification and a technical appendix, all committed. The owner approved "idle limit",
@@ -120,7 +125,7 @@ test("@spec s-tq39ewyqr8u2wnt refuses a sid that sheriff approve refuses for a r
   assert.match(reasons(check(taken, config, [LEVELS_RULE], decision("Agreed.")), LEVELS_RULE), /SpecSheriff guidelines or of a chosen extension/);
 });
 
-test("@spec s-m76xuqwahcmak4r refuses every node while the specification's strict flag is on", () => {
+test("@spec s-m76xuqwahcmak4r while the specification's strict flag is on, refuses every node other than one whose owner's own approval of its current wording is in force", () => {
   const { root, config } = project({ strict: true });
   typed(root, config, "Agreed.", LATER());
   const checked = check(root, config, [sid("drafted rule")], decision("Agreed."));
@@ -130,6 +135,7 @@ test("@spec s-m76xuqwahcmak4r refuses every node while the specification's stric
 
 test("@spec s-m76xuqwahcmak4r refuses a node whose owners do not include the person that the agent is working with, and one whose last approval someone has withdrawn", () => {
   const { root, config } = project();
+  editBase(root, (nodes) => Object.assign(named(nodes[1].children, "their rule"), { text: "What their rule requires now.", status: "draft" }));
   const checked = check(root, config, [sid("their rule"), sid("withdrawn")], { kind: "replacement" });
   assert.deepEqual(checked.due, []);
   assert.match(reasons(checked, "their rule"), new RegExp(`its owners are ${OTHER}, not ${OWNER}`));
@@ -154,8 +160,8 @@ test("@spec s-tq39ewyqr8u2wnt for an approval that holds no updatedAt, takes its
   const { root, config } = project();
   const legacy = () => editBase(root, (nodes) => {
     const n = named(nodes[0].children, "drafted rule");
-    n.status = "approved";
     n.approval = { fingerprint: fingerprint(n), by: OWNER };
+    n.text = "What drafted rule requires, reworded since that approval.";
   });
   legacy();
   typed(root, config, "Before.", "2025-06-01T00:00:00.000Z");
@@ -165,6 +171,20 @@ test("@spec s-tq39ewyqr8u2wnt for an approval that holds no updatedAt, takes its
   git(root, ["commit", "-qm", "approved by an earlier release"], { GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z" });
   assert.match(reasons(check(root, config, [sid("drafted rule")], decision("Before.")), "drafted rule"), /recorded at 2026-01-01T00:00:00Z, after the quoted message was typed at 2025-06-01/);
   assert.deepEqual(check(root, config, [sid("drafted rule")], decision("After.")).due, [sid("drafted rule")]);
+  // A later commit that changes the node but not its approval does not change the time of that approval.
+  editBase(root, (nodes) => (named(nodes[0].children, "drafted rule").text = "What drafted rule requires, reworded once more."));
+  git(root, ["add", "-A"]);
+  git(root, ["commit", "-qm", "reworded"], { GIT_COMMITTER_DATE: "2026-09-01T00:00:00Z" });
+  assert.deepEqual(check(root, config, [sid("drafted rule")], decision("After.")).due, [sid("drafted rule")]);
+  assert.match(reasons(check(root, config, [sid("drafted rule")], decision("Before.")), "drafted rule"), /recorded at 2026-01-01T00:00:00Z/);
+  // Where the approval changed to another one and back, its time is that of the latest commit in which it changed to what it holds now.
+  const { fingerprint: first } = approvalOf(root, "drafted rule").approval!;
+  for (const [print, date] of [["0".repeat(64), "2026-09-02T00:00:00Z"], [first, "2026-09-03T00:00:00Z"]] as const) {
+    editBase(root, (nodes) => (named(nodes[0].children, "drafted rule").approval.fingerprint = print));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-qm", "another approval"], { GIT_COMMITTER_DATE: date });
+  }
+  assert.match(reasons(check(root, config, [sid("drafted rule")], decision("After.")), "drafted rule"), /recorded at 2026-09-03T00:00:00Z, after the quoted message was typed at 2026-06-01/);
 });
 
 test("@spec s-m76xuqwahcmak4r in the case of a node of the technical appendix, refuses a node outside the appendix, a rule that is not an approved rule of the base specification, and a node with no implements link to the rule", () => {
@@ -216,17 +236,97 @@ test("@spec s-xh3pb9bhmkugvys runs the reviewer on the nodes that pass the check
   const { root, config } = project();
   typed(root, config, "Agreed.", LATER());
   const run = reviewer(falls("drafted rule"));
-  const outcomes = request(root, config, [sid("idle limit"), sid("drafted rule"), sid("never approved")], decision("Agreed."), run);
-  assert.doesNotMatch(run.input, new RegExp(`\\(${sid("idle limit")}\\)`));
-  assert.deepEqual(outcomes.map((o) => [o.sid, o.approved]), [[sid("idle limit"), true], [sid("drafted rule"), true], [sid("never approved"), false]]);
+  const started = Date.now();
+  const outcomes = request(root, config, [sid("idle limit"), sid("drafted rule"), sid("never approved"), sid("withdrawn")], decision("Agreed."), run);
+  const ended = Date.now();
+  for (const leftOut of ["idle limit", "withdrawn"]) assert.doesNotMatch(run.input, new RegExp(`\\(${sid(leftOut)}\\)`), leftOut);
+  assert.deepEqual(outcomes.map((o) => [o.sid, o.approved]), [[sid("idle limit"), true], [sid("drafted rule"), true], [sid("never approved"), false], [sid("withdrawn"), false]]);
   assert.match(outcomes[2]!.reasons.join("\n"), /it states more than the decision settles/);
   const drafted = approvalOf(root, "drafted rule");
   assert.equal(drafted.status, "approved");
   assert.deepEqual(Object.keys(drafted.approval!), ["fingerprint", "by", "byReviewer", "updatedAt"]);
   assert.deepEqual([drafted.approval!.fingerprint, drafted.approval!.by, drafted.approval!.byReviewer], [fingerprint(drafted), OWNER, true]);
   assert.match(drafted.approval!.updatedAt!, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+  // The time is precise to the second, so it can be up to a second earlier than the start of the run.
+  const written = Date.parse(drafted.approval!.updatedAt!);
+  assert.ok(written > started - 1000 && written <= ended, "the approval holds the time at which it was written");
   const never = approvalOf(root, "never approved");
   assert.deepEqual([never.status, never.approval], ["draft", undefined]);
+});
+
+/** A runner for a request in which no node is left for the reviewer: it fails the test that runs it. */
+const unused: Runner = () => assert.fail("the reviewer was run");
+
+test("@spec s-m76xuqwahcmak4r sets to approved the status of a node whose owner's own approval of its current wording is in force and changes nothing else in the node, even where the checks would refuse the node, and applies the checks to the other nodes that the request names", () => {
+  // Each request gives the checks a reason to refuse the node: the strict flag, an owner other than the person that the agent is
+  // working with, a message that nobody typed, a message older than the approval, and a node outside the technical appendix.
+  const requests: Array<{ name: string; strict?: boolean; case: RequestCase }> = [
+    { name: "idle limit", strict: true, case: { kind: "replacement" } },
+    { name: "their rule", case: { kind: "replacement" } },
+    { name: "idle limit", case: decision("Nobody typed this.") },
+    { name: "idle limit", case: decision("Early.") },
+    { name: "idle limit", case: { kind: "implements", rule: sid("idle limit") } },
+  ];
+  for (const { name, strict = false, case: named } of requests) {
+    const { root, config } = project({ strict });
+    typed(root, config, "Early.", "2020-01-01T00:00:00.000Z");
+    redraft(root, name);
+    const before = approvalOf(root, name);
+    assert.equal(before.status, "draft");
+    const outcomes = request(root, config, [sid(name), sid("withdrawn")], named, unused);
+    assert.deepEqual(outcomes.map((o) => [o.sid, o.approved]), [[sid(name), true], [sid("withdrawn"), false]], JSON.stringify(named));
+    assert.match(outcomes[1]!.reasons.join("\n"), /withdrew its last approval/);
+    assert.deepEqual(approvalOf(root, name), { ...before, status: "approved" }, "nothing but the status changes");
+  }
+});
+
+test("@spec s-m76xuqwahcmak4r leaves unchanged the status of each node that the checks or the reviewer refuse, whether the node is a draft or approved", () => {
+  const { root, config } = project();
+  typed(root, config, "Agreed.", LATER());
+  request(root, config, [sid("drafted rule")], decision("Agreed."), reviewer(falls("drafted rule")));
+  const statuses = () => ["drafted rule", "never approved"].map((name) => approvalOf(root, name).status);
+  assert.deepEqual(statuses(), ["approved", "draft"]);
+  const both = [sid("drafted rule"), sid("never approved")];
+  const refusedByChecks = request(root, config, both, decision("Nobody typed this."), unused);
+  assert.deepEqual(refusedByChecks.map((o) => o.approved), [false, false]);
+  assert.deepEqual(statuses(), ["approved", "draft"]);
+  const refusedByReviewer = request(root, config, both, decision("Agreed."), reviewer(falls()));
+  assert.deepEqual(refusedByReviewer.map((o) => o.approved), [false, false]);
+  assert.deepEqual(statuses(), ["approved", "draft"]);
+});
+
+test("@spec s-xh3pb9bhmkugvys sheriff request-approval sets to approved the status of each node whose approval it records and of each node whose owner's own approval is already in force, and then runs sheriff reindex", () => {
+  const { root, config } = project();
+  typed(root, config, "Agreed.", LATER());
+  redraft(root, "their rule");
+  // The status of a section is written by sheriff reindex, from the nodes under it.
+  const statuses = () => ["their rule", "theirs", "timeout", "stack note", "sessions built"].map((name) => approvalOf(root, name).status);
+  assert.deepEqual(statuses(), ["draft", "draft", "draft", "draft", "draft"]);
+  request(root, config, [sid("their rule")], decision("Agreed."), unused);
+  assert.deepEqual(statuses(), ["approved", "approved", "draft", "draft", "draft"]);
+  redraft(root, "their rule");
+  request(root, config, [sid("their rule"), sid("timeout"), sid("stack note")], decision("Agreed."), reviewer(falls("timeout", "stack note")));
+  assert.deepEqual(statuses(), ["approved", "approved", "approved", "approved", "approved"]);
+});
+
+test("@spec s-xh3pb9bhmkugvys sets to approved the status of a node whose owner's own approval is already in force even where the reviewer's run on the other nodes ends in an error", () => {
+  const { root, config } = project();
+  typed(root, config, "Agreed.", LATER());
+  redraft(root, "idle limit");
+  const outcomes = request(root, config, [sid("idle limit"), sid("drafted rule")], decision("Agreed."), () => ({ status: "failed", detail: "no answer" }));
+  assert.deepEqual(outcomes.map((o) => o.approved), [true, false]);
+  assert.deepEqual(["idle limit", "drafted rule"].map((name) => approvalOf(root, name).status), ["approved", "draft"]);
+});
+
+test("@spec s-xh3pb9bhmkugvys runs the reviewer on a draft whose current wording the reviewer, not an owner, approved", () => {
+  const { root, config } = project();
+  typed(root, config, "Agreed.", LATER());
+  request(root, config, [sid("drafted rule")], decision("Agreed."), reviewer(falls("drafted rule")));
+  redraft(root, "drafted rule");
+  const run = reviewer(falls());
+  assert.deepEqual(request(root, config, [sid("drafted rule")], decision("Agreed."), run).map((o) => o.approved), [false]);
+  assert.match(run.input, new RegExp(`\\(${sid("drafted rule")}\\)`));
+  assert.equal(approvalOf(root, "drafted rule").status, "draft");
 });
 
 test("@spec s-xh3pb9bhmkugvys records no approval from a verdict that does not conform to its schema, that leaves out a node that the reviewer was given, that lists a node twice or that lists a node that the reviewer was not given", () => {
@@ -275,36 +375,45 @@ test("@spec s-xh3pb9bhmkugvys uses the runner, the settings of that runner and t
   for (const key of ["claudeFallbackModel", "claudeEffort"]) assert.match(notices[0]!, new RegExp(`specsheriff\\.review\\.${key}`));
 });
 
-test("@spec s-xh3pb9bhmkugvys starts each runner as sheriff review does, with the system prompt and the schema of the verdict that sheriff request-approval writes", () => {
-  const bin = mkdtempSync(join(tmpdir(), "sheriff-fake-runners-"));
-  const log = join(bin, "log.json");
-  // Stand-ins for the CLIs of both runners: each records the system prompt and the schema of the answer that it was given.
-  writeFileSync(join(bin, "fake.mjs"), [
-    'import { readFileSync, writeFileSync } from "node:fs";',
-    "const args = process.argv.slice(2);",
-    'const codex = args.includes("exec");',
-    "const prompt = codex ? args.find((a) => a.startsWith(\"model_instructions_file='\")).slice(25, -1) : args[args.indexOf(\"--system-prompt-file\") + 1];",
-    'const schema = codex ? readFileSync(args[args.indexOf("--output-schema") + 1], "utf8") : args[args.indexOf("--json-schema") + 1];',
-    `writeFileSync(${JSON.stringify(log)}, JSON.stringify({ prompt: readFileSync(prompt, "utf8"), schema }));`,
-    'if (codex) writeFileSync(args[args.indexOf("-o") + 1], JSON.stringify({ nodes: [] }));',
-    'else process.stdout.write(JSON.stringify({ structured_output: { nodes: [] } }));',
-  ].join("\n"));
-  for (const name of ["claude", "codex"]) {
-    writeFileSync(join(bin, name), '#!/bin/sh\nexec node "$(dirname "$0")/fake.mjs" "$@"\n', { mode: 0o755 });
-    writeFileSync(join(bin, `${name}.cmd`), '@node "%~dp0fake.mjs" %*\r\n');
-  }
-  const saved = { PATH: process.env.PATH, CODEX_HOME: process.env.CODEX_HOME };
-  process.env.PATH = [bin, process.env.PATH].join(delimiter);
-  process.env.CODEX_HOME = bin;
+/** Runs `body` with the given variables in this process's environment, and then restores their earlier values. */
+function withEnv<T>(env: NodeJS.ProcessEnv, body: () => T): T {
+  const saved = Object.keys(env).map((key) => [key, process.env[key]] as const);
+  Object.assign(process.env, env);
   try {
+    return body();
+  } finally {
+    for (const [key, value] of saved) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+}
+
+test("@spec s-xh3pb9bhmkugvys starts each runner as sheriff review does, with the system prompt and the schema of the verdict that sheriff request-approval writes", () => {
+  const { env, ran } = fakeRunners();
+  withEnv({ PATH: env.PATH, CODEX_HOME: env.CODEX_HOME }, () => {
     for (const run of [() => claudeRunner("input\n", { minutes: 20, values: { claudeModel: "", claudeFallbackModel: "", claudeEffort: "" } }, REQUEST_TASK), () => codexRunner("input\n", { minutes: 20, values: { codexModel: "", codexEffort: "" } }, REQUEST_TASK)]) {
       assert.equal(run().status, "ok");
-      assert.deepEqual(JSON.parse(readFileSync(log, "utf8")), { prompt: REQUEST_PROMPT, schema: REQUEST_SCHEMA });
+      const { prompt, schema } = ran();
+      assert.deepEqual({ prompt, schema }, { prompt: REQUEST_PROMPT, schema: REQUEST_SCHEMA });
     }
-  } finally {
-    process.env.PATH = saved.PATH;
-    if (saved.CODEX_HOME === undefined) delete process.env.CODEX_HOME;
-    else process.env.CODEX_HOME = saved.CODEX_HOME;
+  });
+});
+
+test("@spec s-xh3pb9bhmkugvys uses the runner and the time limit that the project's reviewer settings specify", () => {
+  for (const runner of ["claude", "codex"] as const) {
+    const { root, config } = project();
+    const settings = join(root, "sheriff.config.json");
+    writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), review: { runner, minutes: 7 } }));
+    typed(root, config, "Agreed.", LATER());
+    const limited = reviewer(falls());
+    request(root, config, [sid("drafted rule")], decision("Agreed."), limited);
+    assert.equal((limited.settings as { minutes: number }).minutes, 7);
+    const { env, ran } = fakeRunners([sid("drafted rule")]);
+    const outcomes = withEnv({ PATH: env.PATH, CODEX_HOME: env.CODEX_HOME }, () =>
+      requestApproval(root, [sid("drafted rule")], decision("Agreed."), { me: OWNER, configDir: config, env: {} }));
+    assert.deepEqual(outcomes, [{ sid: sid("drafted rule"), approved: true, reasons: [] }]);
+    assert.equal(ran().runner, runner);
   }
 });
 
@@ -402,6 +511,63 @@ test("@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specifica
   const replaced = reviewer(falls());
   request(root, config, [sid("renamed")], { kind: "replacement" }, replaced);
   assert.ok(replaced.input.includes("What renamed requires.") && replaced.input.includes("What renamed requires, with the term renamed."));
+});
+
+/** The part of the reviewer's input that gives the wording of each node at its last approval. */
+const lastApproved = (input: string) => input.slice(input.indexOf("# Each node's wording at its last approval"));
+
+test("@spec s-xh3pb9bhmkugvys gives the reviewer, as a node's wording at its last approval, the version whose fingerprint the approval records, taken from the history of the node's file in git, or from the working tree where no commit holds that version", () => {
+  const { root, config } = project();
+  editBase(root, (nodes) => (named(nodes[0].children, "renamed").text = "What renamed requires, reworded a second time."));
+  git(root, ["add", "-A"]);
+  git(root, ["commit", "-qm", "reworded a second time"]);
+  const history = reviewer(falls());
+  request(root, config, [sid("renamed")], { kind: "replacement" }, history);
+  const found = lastApproved(history.input);
+  assert.match(found, /^What renamed requires\.$/m);
+  assert.doesNotMatch(found, /with the term renamed|reworded a second time|No version of/);
+
+  // The reviewer approves a wording that no commit holds, and the node is then made a draft again.
+  typed(root, config, "Agreed.", LATER());
+  editBase(root, (nodes) => (named(nodes[0].children, "drafted rule").text = "What drafted rule requires, in the working tree alone."));
+  request(root, config, [sid("drafted rule")], decision("Agreed."), reviewer(falls("drafted rule")));
+  redraft(root, "drafted rule");
+  const working = reviewer(falls());
+  request(root, config, [sid("drafted rule")], { kind: "replacement" }, working);
+  assert.match(lastApproved(working.input), /^What drafted rule requires, in the working tree alone\.$/m);
+});
+
+test("@spec s-xh3pb9bhmkugvys gives the reviewer the request, the wording of each node that it judges, and what the case that the request names calls for", () => {
+  const { root, config } = project();
+  editBase(root, (nodes) => {
+    Object.assign(named(nodes[0].children, "drafted rule"), { reason: "Why drafted rule holds.", examples: ["An example of drafted rule."] });
+    named(nodes[0].children, "idle limit").refs.push({ type: "cites", to: sid("their rule") });
+  });
+  conversation(root, config, [
+    human("What about the limit?"),
+    agent(said("Proposed wording: 30 minutes. Agree?")),
+    human("Agreed."),
+    agent(said("Recorded.")),
+    human("Thanks."),
+    channel("bob", "7", "Wait, revert that."),
+  ]);
+  const given = (names: string[], req: RequestCase) => {
+    const run = reviewer(falls());
+    request(root, config, names.map((name) => sid(name)), req, run);
+    return run.input;
+  };
+  const cases: Array<{ input: string; holds: string[] }> = [
+    { input: given(["drafted rule", "renamed"], decision("Agreed.")), holds: [
+      "approve 2 nodes on an owner's behalf", '"decision"',
+      "What drafted rule requires.", "Why drafted rule holds.", "An example of drafted rule.", "What renamed requires, with the term renamed.",
+      "Agreed.", "Proposed wording: 30 minutes. Agree?", "Recorded.", "Thanks.", "Wait, revert that.", "bob",
+      "What renamed requires.\n",
+    ] },
+    // The rule that the node implements, a rule of the same section of the base specification, and a rule of another section that the implemented rule links to.
+    { input: given(["timeout"], { kind: "implements", rule: sid("idle limit") }), holds: ['"implements"', "What timeout requires.", "What idle limit requires.", "What never approved requires.", "What their rule requires."] },
+    { input: given(["renamed"], { kind: "replacement" }), holds: ['"replacement"', "What renamed requires, with the term renamed.", "What renamed requires.\n"] },
+  ];
+  for (const { input, holds } of cases) for (const part of holds) assert.ok(input.includes(part), `${part}\n---\n${input}`);
 });
 
 test("@spec s-xh3pb9bhmkugvys tells the reviewer that the wording at a node's last approval is not found where no version of the node has the fingerprint that the approval records", () => {
