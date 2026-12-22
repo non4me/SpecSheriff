@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 /** A patch the tools cannot read, or cannot apply to the files it names. */
 export class PatchError extends Error {}
@@ -9,6 +9,46 @@ export interface EditedFile {
   path: string;
   before: string;
   after: string | null;
+}
+
+/**
+ * Whether a path from the repository's root, written with forward slashes, names a file outside the repository. On Windows, the
+ * path to a file on another drive stays absolute. A folder inside the repository may have a name that begins with two dots.
+ */
+export const outside = (path: string) => path === ".." || path.startsWith("../") || isAbsolute(path);
+
+/**
+ * Whether a path names a file on another machine, as \\server\share\file does on Windows. Merely opening such a file sends the
+ * user's credentials to that machine. A path that begins with \\?\ and a drive letter names a file on this machine.
+ */
+const onAnotherMachine = (path: string) => process.platform === "win32" && /^[\\/]{2}(?![?.][\\/][a-z]:[\\/])/i.test(path);
+
+/** The path that the file system stores for the file that `path` names. The part of `path` that does not exist yet stays as it is written. */
+function realPath(path: string): string {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    const dir = dirname(path);
+    return dir === path ? path : join(realPath(dir), basename(path));
+  }
+}
+
+/**
+ * The path from the repository's root to the file that the absolute path `path` names, with forward slashes. Several paths can
+ * name the same file in the repository:
+ * - a path through a link to a folder;
+ * - a path whose letter case differs from that of the stored path;
+ * - on Windows, a path that begins with \\?\.
+ * For all of them, this function returns the one path that the file system stores. Where the file itself lies outside the
+ * repository, this function computes its result from `path` as it is written. This function opens nothing on another machine
+ * unless the repository is on that machine.
+ */
+export function fromRoot(root: string, path: string): string {
+  const between = (from: string, to: string) => relative(from, to).split(sep).join("/");
+  const written = between(root, path);
+  if (outside(written) && onAnotherMachine(path)) return written;
+  const real = between(realPath(root), realPath(path));
+  return outside(real) ? written : real;
 }
 
 interface Hunk {
@@ -118,8 +158,7 @@ function update(text: string, hunk: Hunk): string {
  * returned relative to `root` with forward slashes.
  */
 export function patchedFiles(root: string, cwd: string, patch: string): EditedFile[] {
-  const fromRoot = (path: string) => relative(root, isAbsolute(path) ? path : resolve(cwd, path)).split(sep).join("/");
-  // On Windows, the path to a file on another drive stays absolute.
+  const located = (path: string) => fromRoot(root, isAbsolute(path) ? path : resolve(cwd, path));
   const read = (path: string) => (existsSync(resolve(root, path)) ? readFileSync(resolve(root, path), "utf8") : null);
   // Each file that the patch touches: its text on disk, and its text as the parts of the patch so far leave it.
   const disk = new Map<string, string | null>();
@@ -130,7 +169,7 @@ export function patchedFiles(root: string, cwd: string, patch: string): EditedFi
     now.set(path, text);
   };
   for (const hunk of readPatch(patch)) {
-    const path = fromRoot(hunk.path);
+    const path = located(hunk.path);
     if (hunk.kind === "add") {
       set(path, hunk.lines.map((l) => l.slice(1)).join("\n") + "\n");
       continue;
@@ -145,7 +184,7 @@ export function patchedFiles(root: string, cwd: string, patch: string): EditedFi
     if (!hunk.moveTo) set(path, after);
     else {
       set(path, null);
-      set(fromRoot(hunk.moveTo), after);
+      set(located(hunk.moveTo), after);
     }
   }
   return [...now].map(([path, after]) => ({ path, before: disk.get(path) ?? "", after }));

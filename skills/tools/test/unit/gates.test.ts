@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { guard } from "../../src/guard.ts";
@@ -10,7 +10,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { gitConfig } from "../repo.ts";
 import { loadConfig } from "../../src/config.ts";
 import { writeTypes } from "../../src/types.ts";
-import { file, node, NONE, OWNER, SCHEMA_VERSION, sid, table } from "../fixture.ts";
+import { file, node, NONE, OWNER, SCHEMA_VERSION, sid, table, writing } from "../fixture.ts";
 import { approve } from "../../src/approvals.ts";
 import { fingerprint } from "../../src/model.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
@@ -202,6 +202,29 @@ test("@spec s-st6td4mua9uqt9z reads the tests as the edit would leave the workin
   assert.match((await guard(root, edit(join(root, "src", "open.ts"), "return amount;", "return amount * 2;"))) ?? "", /no test carries/);
 });
 
+test("@spec s-st6td4mua9uqt9z judges together the code and the tests that one edit changes: lets through a patch that adds code with its first test, and refuses a patch that changes code and deletes its only test", async () => {
+  const root = codeProject();
+  const code = ["*** Add File: src/draft.ts", `+/** @spec ${sid("draft")} */`, "+export const drafted = 1;"];
+  assert.match((await guard(root, patch(...code))) ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
+  assert.equal(await guard(root, patch(...code, "*** Add File: test/draft.test.ts", `+test("@spec ${sid("draft")} drafts", () => {});`)), null);
+  const change = ["*** Update File: src/open.ts", "@@", "-  return amount;", "+  return amount * 2;"];
+  assert.equal(await guard(root, patch(...change)), null);
+  assert.match((await guard(root, patch(...change, "*** Delete File: test/open.test.ts"))) ?? "", new RegExp(`no test carries the SpecTag of ${sid("open")}`));
+});
+
+test("@spec s-st6td4mua9uqt9z judges the nodes only in the files that the repository keeps, and not in the files of the SpecSheriff guidelines, which the plugin delivers", async () => {
+  const root = codeProject();
+  const kept = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8");
+  const forged = kept.replaceAll(`"by": "${OWNER}"`, '"by": "other@example.com"').replace("What open requires.", "What open requires, reworded.");
+  const written = (file_path: string) => guard(root, { tool_name: "Write", tool_input: { file_path, content: forged } });
+  assert.match((await written(join(root, "specs", "contracts", "c.json"))) ?? "", /sheriff approve/);
+  assert.match((await written(join(root, "specs", "contracts", "d.json"))) ?? "", /would stand approved/);
+  const guidelines = join(root, "specs", "_guidelines", "spec.json");
+  assert.match((await written(guidelines)) ?? "", /would stand approved/, "in the repository where the guidelines are written");
+  writing(null);
+  assert.equal(await written(guidelines), null);
+});
+
 test("@spec s-st6td4mua9uqt9z builds the edited file with CRLF line endings as Claude Code's Edit leaves it, matching the text to replace against the file's content with its line endings read as LF", async () => {
   const root = codeProject();
   // The file's first symbol is bound to a rule that no test names, and the edit leaves that symbol as it was.
@@ -280,6 +303,52 @@ test("@spec s-st6td4mua9uqt9z refuses an edit that changes the approval of a nod
   assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: forged } })) ?? "", new RegExp(`${sid("draft")}.*sheriff approve.*sheriff request-approval`));
 });
 
+test("@spec s-st6td4mua9uqt9z refuses an edit that removes the approval of a node, even one that also makes the node a draft", async () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "c.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  const open = nodeIn(data, "open");
+  delete open.approval;
+  open.status = "draft";
+  const refused = await guard(root, { tool_name: "Write", tool_input: { file_path: path, content: JSON.stringify(data, null, 2) + "\n" } });
+  assert.match(refused ?? "", new RegExp(`${sid("open")}.*the edit changes its approval.*sheriff approve`));
+});
+
+test("@spec s-st6td4mua9uqt9z lets through an edit that leaves unchanged a node that already has the status approved while no approval of its wording is in force, and refuses an edit that rewords that node", async () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "c.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  const write = () => guard(root, { tool_name: "Write", tool_input: { file_path: path, content: JSON.stringify(data, null, 2) + "\n" } });
+  nodeIn(data, "open").text = "What open requires, reworded.";
+  put(root, "specs/contracts/c.json", JSON.stringify(data, null, 2) + "\n");
+  nodeIn(data, "draft").text = "What draft requires, reworded.";
+  assert.equal(await write(), null);
+  nodeIn(data, "open").text = "What open requires, reworded again.";
+  assert.match((await write()) ?? "", new RegExp(`${sid("open")}.*would stand approved`));
+});
+
+test("@spec s-st6td4mua9uqt9z names every node, every rule and every missing extension for which it refuses an edit", async () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "c.json");
+  const write = (change: (n: any) => void) => {
+    const data = JSON.parse(readFileSync(path, "utf8"));
+    for (const name of ["open", "states"]) change(nodeIn(data, name));
+    return guard(root, { tool_name: "Write", tool_input: { file_path: path, content: JSON.stringify(data, null, 2) + "\n" } });
+  };
+  const reworded = await write((n) => (n.text = "Reworded."));
+  for (const name of ["open", "states"]) assert.match(reworded ?? "", new RegExp(`${sid(name)}.*would stand approved`));
+  const reapproved = await write((n) => (n.approval.by = "other@example.com"));
+  for (const name of ["open", "states"]) assert.match(reapproved ?? "", new RegExp(`${sid(name)}.*the edit changes its approval`));
+  const rules = ["draft", "states"];
+  const untested = await guard(root, patch(...rules.flatMap((name) => [`*** Add File: src/${name}-new.ts`, `+/** @spec ${sid(name)} */`, `+export const ${name}New = 1;`])));
+  for (const name of rules) assert.match(untested ?? "", new RegExp(`no test carries the SpecTag of ${sid(name)}`));
+  const settings = JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+  const extensions = ["audit", "billing"].map((name) => ({ name, chosen: true, by: OWNER }));
+  put(root, "sheriff.config.json", JSON.stringify({ ...settings, extensions }, null, 2) + "\n");
+  const missing = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "notes.md"), content: "Notes.\n" } });
+  for (const { name } of extensions) assert.ok(missing?.includes(`"${name}"`), missing ?? "nothing refused");
+});
+
 test("@spec s-st6td4mua9uqt9z judges every node that an edit leaves in a file, a node without a sid and a node with another node's sid included", async () => {
   const root = codeProject();
   const path = join(root, "specs", "contracts", "c.json");
@@ -317,6 +386,46 @@ test("@spec s-83ev4wwesbwnhnp judges no tool that makes no edit, and no file out
 });
 
 const patch = (...lines: string[]) => ({ tool_name: "apply_patch", tool_input: { command: ["*** Begin Patch", ...lines, "*** End Patch"].join("\n") } });
+
+test("@spec s-st6td4mua9uqt9z compares the approval of a node with the approval that the node had in the working tree before the edit, even where the last commit holds a different one", async () => {
+  const root = codeProject();
+  const path = join(root, "specs", "contracts", "c.json");
+  const committed = readFileSync(path, "utf8");
+  approve(root, [sid("draft")], { me: OWNER });
+  const approved = readFileSync(path, "utf8");
+  assert.notEqual(approved, committed);
+  const write = (content: string) => guard(root, { tool_name: "Write", tool_input: { file_path: path, content } });
+  assert.equal(await write(approved.replace('"title": "accounts"', '"title": "the accounts"')), null);
+  assert.match((await write(committed)) ?? "", new RegExp(`${sid("draft")}.*the edit changes its approval`));
+});
+
+test("@spec s-st6td4mua9uqt9z lets one patch move an approved node to another file together with its approval", async () => {
+  const root = codeProject();
+  const lines = (content: string) => content.trimEnd().split("\n").map((l) => `+${l}`);
+  const content = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8");
+  const moved = (text: string) => guard(root, patch("*** Delete File: specs/contracts/c.json", "*** Add File: specs/contracts/moved.json", ...lines(text)));
+  assert.equal(await moved(content), null);
+  assert.match((await moved(content.replaceAll(`"by": "${OWNER}"`, '"by": "other@example.com"'))) ?? "", new RegExp(`specs/contracts/moved\\.json: ${sid("open")}.*the edit changes its approval`));
+});
+
+test("@spec s-st6td4mua9uqt9z judges the other files of a patch that also repairs or adds a file of the specification that is not valid JSON", async () => {
+  const lines = (content: string) => content.trimEnd().split("\n").map((l) => `+${l}`);
+  const forged = ["*** Add File: specs/_approvals.jsonl", "+forged"];
+  const refusal = /specs\/_approvals\.jsonl: .*sheriff approve/;
+  // The patch repairs a file that is not valid JSON.
+  const broken = codeProject();
+  const content = readFileSync(join(broken, "specs", "contracts", "c.json"), "utf8");
+  put(broken, "specs/contracts/c.json", content.slice(0, -10));
+  const repair = ["*** Add File: specs/contracts/c.json", ...lines(content)];
+  assert.equal(await guard(broken, patch(...repair)), null);
+  assert.match((await guard(broken, patch(...repair, ...forged))) ?? "", refusal);
+  // The patch leaves a file that is not valid JSON.
+  const valid = codeProject();
+  const breaking = ["*** Add File: specs/contracts/new.json", "+{ not json"];
+  assert.equal(await guard(valid, patch(...breaking)), null);
+  assert.match((await guard(valid, patch(...breaking, ...forged))) ?? "", refusal);
+  assert.match((await guard(valid, patch(...breaking, "*** Add File: src/draft.ts", `+/** @spec ${sid("draft")} */`, "+export const drafted = 1;"))) ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
+});
 
 test("@spec s-83ev4wwesbwnhnp refuses an edit to code in a folder of the repository whose name begins with two dots, as it refuses one to any other code", async () => {
   const root = codeProject();
@@ -356,6 +465,28 @@ test("@spec s-st6td4mua9uqt9z judges an edit to a path written in a different le
   const approved = { ...settings, approvalStatus: [...(settings.approvalStatus ?? []), { status: "approved", by: OWNER }] };
   const config = await guard(root, { tool_name: "Write", tool_input: { file_path: join(root, "Sheriff.Config.json"), content: JSON.stringify(approved, null, 2) + "\n" } });
   assert.match(config ?? "", /approvalStatus.*sheriff settings/);
+});
+
+test("@spec s-st6td4mua9uqt9z judges an edit to a file in the repository whatever path names the file: a path through a link to the repository's folder or to a folder in it or, on Windows, a path with the prefix for long paths", async () => {
+  const root = codeProject();
+  const link = join(mkdtempSync(join(tmpdir(), "sheriff-link-")), "link");
+  symlinkSync(root, link, "junction");
+  symlinkSync(join(root, "specs"), join(root, "notes"), "junction");
+  const folders = [join(link, "specs"), join(root, "notes"), ...(process.platform === "win32" ? [`\\\\?\\${join(root, "specs")}`] : [])];
+  for (const folder of folders) {
+    const journal = join(folder, "_approvals.jsonl");
+    assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: journal, content: "forged\n" } })) ?? "", /specs\/_approvals\.jsonl: .*sheriff approve/, folder);
+    assert.match((await guard(root, patch(`*** Add File: ${journal}`, "+forged"))) ?? "", /specs\/_approvals\.jsonl: .*sheriff approve/, folder);
+    const forged = await guard(root, edit(join(folder, "contracts", "c.json"), `"by": "${OWNER}"`, '"by": "other@example.com"'));
+    assert.match(forged ?? "", new RegExp(`specs/contracts/c\\.json: ${sid("open")} .*sheriff approve`), folder);
+  }
+});
+
+test("@spec s-st6td4mua9uqt9z judges the file as all the edits of one MultiEdit together leave it, and refuses the MultiEdit where it would refuse a Write that gives the file the same content", async () => {
+  const root = codeProject();
+  const edits = [{ old_string: `"by": "${OWNER}"`, new_string: '"by": "somebody"' }, { old_string: '"by": "somebody"', new_string: '"by": "other@example.com"' }];
+  const refused = await guard(root, { tool_name: "MultiEdit", tool_input: { file_path: join(root, "specs", "contracts", "c.json"), edits } });
+  assert.match(refused ?? "", new RegExp(`specs/contracts/c\\.json: ${sid("open")} .*sheriff approve`));
 });
 
 test("@spec s-n76wt2bkqdmh78x applies each part of a patch that updates a file to that file as the preceding parts leave it", async () => {

@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { isAbsolute, join, relative, sep } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
 import { readCode, type Tag } from "./code.ts";
 import { loadConfig, readsAs, type Config } from "./config.ts";
 import { APPROVALS, CONFIRMATIONS, inForce, type Approval } from "./approvals.ts";
@@ -7,7 +7,7 @@ import { parentSpecification } from "./binding.ts";
 import { trackedFiles } from "./diff.ts";
 import { compareFiles } from "./versions.ts";
 import { fingerprint, isContainer } from "./model.ts";
-import { patchedFiles, PatchError, type EditedFile } from "./patch.ts";
+import { fromRoot, outside, patchedFiles, PatchError, type EditedFile } from "./patch.ts";
 import { judgedHere } from "./reindex.ts";
 import { isArchive, missingExtensions, ruleKinds, versionRefusals } from "./schema.ts";
 import { BINDINGS, parseBindings } from "./bindings.ts";
@@ -53,12 +53,6 @@ function afterEdit(tool: string, input: NonNullable<HookInput["tool_input"]>, cu
 }
 
 /**
- * Whether a path, relative to the repository's root and written with forward slashes, names a file outside the repository. On
- * Windows, the path to a file on another drive stays absolute. A folder inside the repository may have a name that begins with two dots.
- */
-const outside = (path: string) => path === ".." || path.startsWith("../") || isAbsolute(path);
-
-/**
  * Judges an edit an agent is about to make, made with the file tools or as a patch in Codex's format:
  * the reason it is refused, or null where it may be made. It refuses an edit that would leave a node approved with a wording
  * for which no approval is in force, change a node's approval, write an approvals file of a release before 0.8.0, or change the
@@ -78,7 +72,7 @@ export async function guard(root: string, input: HookInput): Promise<string | nu
     }
   } else {
     if (!given?.file_path || !["Write", "Edit", "MultiEdit"].includes(tool)) return null;
-    const path = relative(root, isAbsolute(given.file_path) ? given.file_path : join(root, given.file_path)).split(sep).join("/");
+    const path = fromRoot(root, isAbsolute(given.file_path) ? given.file_path : join(root, given.file_path));
     if (outside(path)) return null;
     const current = existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
     // Claude Code's Edit and MultiEdit read a file's CRLF line endings as LF when they look for the text to replace. The file they write keeps CRLF.
@@ -87,35 +81,11 @@ export async function guard(root: string, input: HookInput): Promise<string | nu
     if (next === null) return null;
     files = [{ path, before: current, after: crlf ? next.replace(/\r?\n/g, "\r\n") : next }];
   }
-  return judge(root, files.filter((f) => !outside(f.path)).map((f) => ({ ...f, path: spelled(root, f.path) })));
+  return judge(root, files.filter((f) => !outside(f.path)));
 }
 
 /** Whether the file system treats two names that differ only in letter case as naming the same file, as it does on Windows and macOS. */
 const IGNORES_CASE = process.platform === "win32" || process.platform === "darwin";
-
-/**
- * The path with the letter case that the file system stores, where the file system ignores letter case. Each segment of the path
- * that names an existing directory entry is given that entry's letter case. An edit to `Specs/a.json` is thus judged as an edit to
- * `specs/a.json`, which is what it actually is.
- */
-function spelled(root: string, path: string): string {
-  if (!IGNORES_CASE) return path;
-  let dir = root;
-  return path
-    .split("/")
-    .map((part) => {
-      let entries: string[] = [];
-      try {
-        entries = readdirSync(dir);
-      } catch {
-        // a segment of the path under a directory that does not exist keeps the letter case it was written with
-      }
-      const name = entries.find((e) => e === part) ?? entries.find((e) => e.toLowerCase() === part.toLowerCase()) ?? part;
-      dir = join(dir, name);
-      return name;
-    })
-    .join("/");
-}
 
 /** Whether a path names one of the approvals files that releases before 0.8.0 used to write. Where the file system ignores letter case, so does this check. */
 const isJournal = (path: string) => [APPROVALS, CONFIRMATIONS].some((j) => (IGNORES_CASE ? j.toLowerCase() === path.toLowerCase() : j === path));
@@ -247,10 +217,11 @@ async function judgeAll(root: string, files: EditedFile[]): Promise<string | nul
     const spec = specification();
     const was = new Map<string, Located>();
     for (const [sid, at] of spec.nodes) if (edited.has(at.file.path)) was.set(sid, at);
-    const written = [...edited].flatMap(([path, data]) => (data ? [{ path, data }] : []));
+    // A file of the SpecSheriff guidelines, which the plugin delivers, is judged only in the repository where the guidelines are written.
+    const written = [...edited].flatMap(([path, data]) => (data && judgedHere(path, writesGuidelines(root)) ? [{ path, data }] : []));
     // The guard judges each node of the written files, not each sid. A node without a sid and a node with another node's sid are thus judged too.
     for (const { node, file, cell } of written.filter((f) => !isArchive(f.path)).flatMap(nodesOf)) {
-      if (node.status !== "approved" || isContainer(node.kind) || !judgedHere(file.path, writesGuidelines(root))) continue;
+      if (node.status !== "approved" || isContainer(node.kind)) continue;
       if (inForce(node, fingerprint(node, cell))) continue;
       const old = node.sid ? was.get(node.sid) : undefined;
       // A node the edit leaves as it was is the reindex's to make a draft, not this edit's fault.
