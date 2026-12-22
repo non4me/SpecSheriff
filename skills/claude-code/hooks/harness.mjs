@@ -1,6 +1,7 @@
 // What the scripts of the agent's hooks need to know about the harness that runs them: the plugin's folder, the name of the
 // agent whose hook protocol the harness has (s-gp5r2hrv4bdjpyu), and the folder in which the session runs. In Grok Build, the
-// text written when a session starts also waits here for a hook that can hand it to the agent (s-5yejpmsuqsndd5z).
+// text written when a session starts also waits here for a hook that can hand it to the agent (s-5yejpmsuqsndd5z). The scripts
+// also share the functions here that find which version of Node.js the SpecSheriff tools need, and which packages the plugin lacks.
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +36,36 @@ export const agent = harness?.name ?? madeFor;
 
 /** The folder in which the session runs. Where the harness names none, it is the folder in which the harness runs the hook. */
 export const project = env[harness?.project] || ".";
+
+/** Whether the version `a` is higher than the version `b`, the two compared as semantic versions, number by number. */
+export const newer = (a, b) => {
+  const numbers = (version) => version.split(".").map((part) => parseInt(part, 10) || 0);
+  const [x, y] = [numbers(a), numbers(b)];
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+};
+
+/** The lowest version of Node.js on which the SpecSheriff tools in `dir` run, or "" where the package.json there cannot be read or names none. */
+export const needed = (dir) => {
+  try {
+    return String(JSON.parse(readFileSync(`${dir}/package.json`, "utf8")).engines?.node ?? "").replace(/^>=\s*/, "");
+  } catch {
+    return "";
+  }
+};
+
+/** The packages that package-lock.json names and that are missing from the plugin's root, the folder `root`, or installed there at a different version. */
+export function missing(root) {
+  const lock = JSON.parse(readFileSync(`${root}/package-lock.json`, "utf8"));
+  return Object.entries(lock.packages).filter(([path, entry]) => {
+    if (!path.startsWith("node_modules/")) return false;
+    try {
+      return JSON.parse(readFileSync(`${root}/${path}/package.json`, "utf8")).version !== entry.version;
+    } catch {
+      return true;
+    }
+  });
+}
 
 /** The file in which the text written when this session started waits in Grok Build, or "" in any other harness. */
 const waiting = agent === "grok" && env.CLAUDE_PLUGIN_DATA && /^[\w-]+$/.test(env.GROK_SESSION_ID ?? "") ? `${env.CLAUDE_PLUGIN_DATA}/sessions/${env.GROK_SESSION_ID}` : "";

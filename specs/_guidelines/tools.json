@@ -5186,6 +5186,10 @@
             },
             {
               "type": "cites",
+              "from": "s-m2qsxzzws6yz85t"
+            },
+            {
+              "type": "cites",
               "from": "s-u29jvhueah3b2cp"
             }
           ],
@@ -5693,12 +5697,12 @@
                   "title": "The chosen extensions and the installed plugin",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "52fcd90c7accc88546f64511f3923d57509d60078cda7ad57ca8b5b0bbbced46",
+                    "fingerprint": "2b7ea40cd6c2fc86f2fbad3a17391b05836d5e2743b8ab2c7a9c076cecc5e0cf",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-21T18:44:33Z"
+                    "updatedAt": "2026-12-22T23:07:05Z"
                   },
-                  "text": "A command of the SpecSheriff tools that composes the schema of the specification (§s-xzcw3hv4hmxz7h7) runs only where the installed SpecSheriff plugin delivers each of the chosen extensions of the guidelines (§s-mbmnsnxenmavu3z, §s-9ttvcwpqkehm58g, §s-j5qmmdq4m26mdvw). Where the plugin lacks any of them, the command refuses to run. `sheriff reindex` then leaves every file unchanged. The refusal names each missing extension and the version of the SpecSheriff tools that the plugin holds. For each missing extension whose removal manifest the SpecSheriff tools keep (§s-se34aku98z34rcw), the refusal also names the command that withdraws the choice of that extension, `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu). For any other missing extension, it says that a later release of the SpecSheriff plugin might deliver the extension.\n\nThe commands that compose the schema of the specification are the following:\n- `sheriff validate`, `sheriff binding` and `sheriff reindex`, which check the files of the specification against the schema;\n- `sheriff hook before-edit`, which checks an agent's edit before it is made (§s-st6td4mua9uqt9z);\n- `sheriff commit-message`, which reads from the schema the kinds of node that a SpecTag can name as rules (§s-qqs2svksmjct753).\n\nThe plugin delivers an extension where the extension's file is at the path that the rule on the layout of a project's files gives for an extension of the guidelines (§s-zefk589ykh37b8u).\n\nEach command that composes the schema of the specification checks that the plugin delivers every chosen extension, regardless of whether the specification is approved or a draft (§s-j5qmmdq4m26mdvw).",
+                  "text": "A command of the SpecSheriff tools that composes the schema of the specification (§s-xzcw3hv4hmxz7h7) runs only where the installed SpecSheriff plugin delivers each of the chosen extensions of the guidelines (§s-mbmnsnxenmavu3z, §s-9ttvcwpqkehm58g, §s-j5qmmdq4m26mdvw). Where the plugin lacks any of them, the command refuses to run. `sheriff reindex` then leaves every file unchanged. The refusal names each missing extension and the version of the SpecSheriff tools that the plugin holds. For each missing extension whose removal manifest the SpecSheriff tools keep (§s-se34aku98z34rcw), the refusal also names the command that withdraws the choice of that extension, `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu). For any other missing extension, it says that a later release of the SpecSheriff plugin might deliver the extension.\n\nThe commands that compose the schema of the specification are the following:\n- `sheriff validate`, `sheriff binding` and `sheriff reindex`, which check the files of the specification against the schema;\n- `sheriff hook before-edit`, which checks an agent's edit to a file in the repository before it is made (§s-st6td4mua9uqt9z);\n- `sheriff commit-message`, which reads from the schema the kinds of node that a SpecTag can name as rules (§s-qqs2svksmjct753).\n\nThe plugin delivers an extension where the extension's file is at the path that the rule on the layout of a project's files gives for an extension of the guidelines (§s-zefk589ykh37b8u).\n\nEach command that composes the schema of the specification checks that the plugin delivers every chosen extension, regardless of whether the specification is approved or a draft (§s-j5qmmdq4m26mdvw).",
                   "refs": [
                     {
                       "type": "implements",
@@ -8718,12 +8722,12 @@
                   "title": "An edit judged before it is made",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "5f52b922b67bc45c95a5a4e0904dd3562792d7548fe14e070f03a54ac90aea50",
+                    "fingerprint": "6d6d4e2d285f66569e6e13778a5436f929537301a5b6f31df3da684dffb08b80",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-21T20:15:18Z"
+                    "updatedAt": "2026-12-22T23:07:05Z"
                   },
-                  "text": "`sheriff hook before-edit` refuses each of the following edits by an agent (§s-83ev4wwesbwnhnp), regardless of whether the specification is approved or a draft:\n- an edit after which a node that it adds, or a node whose wording (§s-5ah25f6gy99panq) or approval status (§s-tgrnpagrb58tya7) it changes, has the status `approved` while no approval of that node's wording is in force (§s-v4qus7raqnwzneb);\n- an edit that adds or changes code bound to a rule (§s-kgbzk2ph9e6jfb4, §s-5z5gnu7pahr82xp), other than tests, while no test of the system's code (§s-hheus6f395ynqvc) declares that rule's SpecTag (§s-zrsc6asgmhv8tnc);\n- an edit that changes the `approval` of a node (§s-v4qus7raqnwzneb);\n- an edit that creates, changes or removes `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, the files from which `sheriff reindex` moves approvals into the nodes (§s-gb8s9657a65hqmv);\n- an edit that adds, changes or removes an entry in one of the lists `approvalStatus`, `strict` and `extensions` of `sheriff.config.json` (§s-d3nkw9b6mn98vuw).\n\nThe refusal names each such node by its file, its sid and its location (§s-kag2m9tzdnduxdx), and each such rule by its sid and its location. Where a test names such a rule only by a bare sid (§s-gb8s9657a65hqmv), the refusal also names `sheriff reindex`, which writes the test's SpecTag.\n\nFor an edit to a node's `approval`, the refusal names the node and the commands that record approvals. These are `sheriff approve`, which records an owner's own approval and the withdrawal of any approval (§s-upkur92ry6332y5, §s-xybjqp2rxh8gszf), and `sheriff request-approval`, which records an approval that the independent reviewer gives (§s-tq39ewyqr8u2wnt). For an edit to `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, it names that file and `sheriff approve`. For an edit to an entry of `approvalStatus`, `strict` or `extensions`, it names that list and `sheriff settings` (§s-chsfpkgpmfk4fft).\n\nWhile the installed SpecSheriff plugin lacks an extension of the guidelines that the project has chosen, `sheriff hook before-edit` refuses every edit, and names each missing extension and the version of the SpecSheriff tools in the plugin (§s-mhsb6fjsq5xn6c9).\n\nWhile a file of the specification or of its archive states a version of its structure other than the one that the installed release of the SpecSheriff plugin writes, `sheriff hook before-edit` refuses every edit (§s-w4dgedsxjrq9fdh).\n\n`sheriff hook before-edit` judges an edit made with Claude Code's `Write`, `Edit` or `MultiEdit`, and a patch that Codex's `apply_patch` applies (§s-n76wt2bkqdmh78x). It builds each file in memory as the edit would leave it. Where an edit made with `Edit` or `MultiEdit` would not apply, for example where it names text that the file does not contain, `sheriff hook before-edit` lets the tool refuse it.\n\n`sheriff hook before-edit` judges the nodes in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). It leaves out each node whose approval status is derived from other nodes, such as a section (§s-9kfdycuq34beqvs). A file of the specification that would be invalid JSON after the edit is left to the checks that run after the edit (§s-hcmpjmwtgfwzncu). Where an edit writes a file that `sheriff hook before-edit` cannot read as it is before the edit, such as a file of the specification that is not valid JSON or a `sheriff.config.json` that the SpecSheriff tools refuse (§s-tjsv2wv4j2cuapa), `sheriff hook before-edit` judges the edit as if the edit did not write that file. For such a `sheriff.config.json`, it still compares the lists `approvalStatus`, `strict` and `extensions` before and after the edit, as described below. Where `sheriff hook before-edit` cannot read a file that it needs to judge the edit and that the edit does not write, it refuses the edit and names that file.\n\nFor each node that the edit leaves in the files that the repository keeps, `sheriff hook before-edit` compares the node's `approval` with the `approval` of the matching node before the edit. The matching node has the same sid or, for an entry of the archive, is the node that the entry archives (§s-j4webte36gkraju). `sheriff hook before-edit` reads the matching node as it was in the working tree before the edit or, where the working tree did not contain it, as it is in the last commit. Therefore, an edit that moves an approved node, or archives it, changes no node's `approval`.\n\n`sheriff hook before-edit` finds the code that an edit adds or changes in the same way as the SpecSheriff tools find what a commit adds or changes (§s-2x58az67bm6cxq2), comparing each file as it is now with the file as the edit would leave it. Among the tests in the working tree as the edit would leave it, it looks for a test that declares the SpecTag of the rule to which that code is bound.\n\n`sheriff hook before-edit` reads the lists `approvalStatus`, `strict` and `extensions` from `sheriff.config.json` as it is now and as the edit would leave it. Where `sheriff.config.json` is missing or is not valid JSON, `sheriff hook before-edit` treats each of those lists as empty.",
+                  "text": "`sheriff hook before-edit` refuses each of the following edits by an agent (§s-83ev4wwesbwnhnp), regardless of whether the specification is approved or a draft:\n- an edit after which a node that it adds, or a node whose wording (§s-5ah25f6gy99panq) or approval status (§s-tgrnpagrb58tya7) it changes, has the status `approved` while no approval of that node's wording is in force (§s-v4qus7raqnwzneb);\n- an edit that adds or changes code bound to a rule (§s-kgbzk2ph9e6jfb4, §s-5z5gnu7pahr82xp), other than tests, while no test of the system's code (§s-hheus6f395ynqvc) declares that rule's SpecTag (§s-zrsc6asgmhv8tnc);\n- an edit that changes the `approval` of a node (§s-v4qus7raqnwzneb);\n- an edit that creates, changes or removes `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, the files from which `sheriff reindex` moves approvals into the nodes (§s-gb8s9657a65hqmv);\n- an edit that adds, changes or removes an entry in one of the lists `approvalStatus`, `strict` and `extensions` of `sheriff.config.json` (§s-d3nkw9b6mn98vuw).\n\nThe refusal names each such node by its file, its sid and its location (§s-kag2m9tzdnduxdx), and each such rule by its sid and its location. Where a test names such a rule only by a bare sid (§s-gb8s9657a65hqmv), the refusal also names `sheriff reindex`, which writes the test's SpecTag.\n\nFor an edit to a node's `approval`, the refusal names the node and the commands that record approvals. These are `sheriff approve`, which records an owner's own approval and the withdrawal of any approval (§s-upkur92ry6332y5, §s-xybjqp2rxh8gszf), and `sheriff request-approval`, which records an approval that the independent reviewer gives (§s-tq39ewyqr8u2wnt). For an edit to `specs/_approvals.jsonl` or `specs/_confirmations.jsonl`, it names that file and `sheriff approve`. For an edit to an entry of `approvalStatus`, `strict` or `extensions`, it names that list and `sheriff settings` (§s-chsfpkgpmfk4fft).\n\nWhile the installed SpecSheriff plugin lacks an extension of the guidelines that the project has chosen, `sheriff hook before-edit` refuses every edit to a file in the repository (§s-4d7neeqqdhspdfw), and names each missing extension and the version of the SpecSheriff tools in the plugin (§s-mhsb6fjsq5xn6c9).\n\nWhile a file of the specification or of its archive states a version of its structure other than the one that the installed release of the SpecSheriff plugin writes, `sheriff hook before-edit` refuses every edit to a file in the repository (§s-w4dgedsxjrq9fdh).\n\n`sheriff hook before-edit` judges an edit made with Claude Code's `Write`, `Edit` or `MultiEdit`, and a patch that Codex's `apply_patch` applies (§s-n76wt2bkqdmh78x). It builds in memory each file in the repository that the edit names, as the edit would leave that file. Where an edit made with `Edit` or `MultiEdit` would not apply, for example where it names text that the file does not contain, `sheriff hook before-edit` lets the tool refuse it.\n\n`sheriff hook before-edit` judges the nodes in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). It leaves out each node whose approval status is derived from other nodes, such as a section (§s-9kfdycuq34beqvs). A file of the specification that would be invalid JSON after the edit is left to the checks that run after the edit (§s-hcmpjmwtgfwzncu). Where an edit writes a file that `sheriff hook before-edit` cannot read as it is before the edit, such as a file of the specification that is not valid JSON or a `sheriff.config.json` that the SpecSheriff tools refuse (§s-tjsv2wv4j2cuapa), `sheriff hook before-edit` judges the edit as if the edit did not write that file. For such a `sheriff.config.json`, it still compares the lists `approvalStatus`, `strict` and `extensions` before and after the edit, as described below. Where `sheriff hook before-edit` cannot read a file that it needs to judge the edit and that the edit does not write, it refuses the edit and names that file.\n\nFor each node that the edit leaves in the files that the repository keeps, `sheriff hook before-edit` compares the node's `approval` with the `approval` of the matching node before the edit. The matching node has the same sid or, for an entry of the archive, is the node that the entry archives (§s-j4webte36gkraju). `sheriff hook before-edit` reads the matching node as it was in the working tree before the edit or, where the working tree did not contain it, as it is in the last commit. Therefore, an edit that moves an approved node, or archives it, changes no node's `approval`.\n\n`sheriff hook before-edit` finds the code that an edit adds or changes in the same way as the SpecSheriff tools find what a commit adds or changes (§s-2x58az67bm6cxq2), comparing each file as it is now with the file as the edit would leave it. Among the tests in the working tree as the edit would leave it, it looks for a test that declares the SpecTag of the rule to which that code is bound.\n\n`sheriff hook before-edit` reads the lists `approvalStatus`, `strict` and `extensions` from `sheriff.config.json` as it is now and as the edit would leave it. Where `sheriff.config.json` is missing or is not valid JSON, `sheriff hook before-edit` treats each of those lists as empty.",
                   "refs": [
                     {
                       "type": "implements",
@@ -8823,6 +8827,10 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-4d7neeqqdhspdfw"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-wyy7j3cmte47wag"
                     },
                     {
@@ -8835,6 +8843,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-4d7neeqqdhspdfw"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-n76wt2bkqdmh78x"
                     },
                     {
@@ -8842,7 +8854,7 @@
                       "from": "s-gp5r2hrv4bdjpyu"
                     }
                   ],
-                  "reason": "Only a check made before an edit can refuse the edit before anything is written (§s-83ev4wwesbwnhnp). Therefore, `sheriff hook before-edit` lets an edit through only after it has judged what the edit changes. It leaves a file that it cannot read, and that the edit writes, to the checks after the edit, so that a broken file of the specification can still be repaired.",
+                  "reason": "Only a check made before an edit can refuse the edit before anything is written (§s-83ev4wwesbwnhnp). Therefore, `sheriff hook before-edit` lets an edit through only after it has judged what the edit changes in the repository. It leaves a file that it cannot read, and that the edit writes, to the checks after the edit, so that a broken file of the specification can still be repaired.",
                   "examples": [
                     "An owner asks the agent to approve the specification, and the agent tries to add an entry to `approvalStatus` in `sheriff.config.json` with a file-editing tool. `sheriff hook before-edit` refuses the edit and names `approvalStatus` and `sheriff settings`, and the agent runs `sheriff settings status approved`. The most likely mistake is to judge only the files under `specs/`, so that the entry is written without `sheriff settings`, which checks that whoever records it is an owner."
                   ],
@@ -8880,12 +8892,70 @@
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z refuses every edit while the installed SpecSheriff plugin lacks an extension of the guidelines that the project has chosen, and names the extension and the version of the SpecSheriff tools in the plugin",
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z refuses in an approved specification every edit that it refuses in a draft specification",
                       "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z treats each of the lists approvalStatus, strict and extensions as empty where sheriff.config.json is missing or is not valid JSON",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-st6td4mua9uqt9z while the plugin lacks a chosen extension, or a file of the specification states a version of its structure other than the one that the plugin writes, sheriff hook before-edit refuses an edit to a file in the repository and lets through an edit that names only files outside it",
                       "skills/tools/test/unit/schema-version.test.ts::@spec s-st6td4mua9uqt9z sheriff hook before-edit refuses every edit, whatever file it changes, while a file of the specification or of its archive states a version of its structure other than the one that the installed release of the SpecSheriff plugin writes"
                     ]
                   }
                 },
                 {
                   "location": "_guidelines/tools/33.3.3",
+                  "sid": "s-4d7neeqqdhspdfw",
+                  "kind": "TextRule",
+                  "title": "An edit to a file outside the repository",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "dc6683fe969935b3e7f8b1955a5f8b7233c4f8987edaf9f360824ac8b5057fb5",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-22T23:07:05Z"
+                  },
+                  "text": "Of the files that an edit names, `sheriff hook before-edit` (§s-gp5r2hrv4bdjpyu) reads and judges (§s-st6td4mua9uqt9z) only those in the repository. A file is in the repository where at least one of the following paths is inside the project's root (§s-gp5r2hrv4bdjpyu):\n- the path that the edit gives for the file, with each `..` in it resolved;\n- the path of the file that the edit would actually create, change or delete once every symbolic link and junction in the given path is followed, even where that file does not exist yet.\n\nOn Windows, a path can name the machine that holds the file, as the UNC paths `\\\\server\\share\\notes.txt` and `\\\\?\\UNC\\server\\share\\notes.txt` do. Where an edit gives such a path, and that path, with each `..` in it resolved, is outside the project's root, `sheriff hook before-edit` treats the file as outside the repository and does not access it. It does so even where the path names the user's own machine, as `\\\\localhost\\c$\\notes.txt` does.",
+                  "refs": [
+                    {
+                      "type": "implements",
+                      "to": "s-83ev4wwesbwnhnp"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-gp5r2hrv4bdjpyu"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-st6td4mua9uqt9z"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-st6td4mua9uqt9z"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-n76wt2bkqdmh78x"
+                    }
+                  ],
+                  "reason": "The rules that `sheriff hook before-edit` enforces concern only the project, so reading any other file would gain nothing and could do harm. On Windows, merely accessing a file on another machine can send the user's credentials there. The hook runs before the user has allowed the edit, so the user could not prevent that.",
+                  "examples": [
+                    "An agent edits `\\\\server\\share\\notes.txt`, a file on another machine. `sheriff hook before-edit` lets the edit through without accessing that machine. The most likely mistake is to check first whether the file exists, since that check already accesses the machine."
+                  ],
+                  "meta": {
+                    "decisions": [
+                      {
+                        "date": "2026-12-22",
+                        "problem": "A patch can name a file on another machine. `sheriff hook before-edit` read every file that a patch named, before the user had allowed the edit. On Windows, merely accessing such a file can send the user's credentials to that machine.",
+                        "ruling": "`sheriff hook before-edit` reads none of the files outside the repository. A path such as `\\\\localhost\\c$\\project\\specs\\base.json` can lead to a file in the repository through the name of the user's own machine. An edit that names the file by such a path goes unjudged, because a machine can have several names, and the hook cannot recognise all of them without accessing the machine. Refusing every edit whose path names a machine would stop harmless edits, and an agent's shell command can write to the same file anyway, without being judged. An edit made in a linked worktree to a file in the main one goes unjudged too, since the project's root is then that of the linked worktree. A symbolic link or a junction in the given path can also lead to another machine. The hook follows it, because only then does it learn whether the file is in the repository.",
+                        "type": "textual"
+                      }
+                    ],
+                    "tests": [
+                      "skills/tools/test/unit/gates.test.ts::@spec s-4d7neeqqdhspdfw on Windows, sheriff hook before-edit lets through an edit to a file named by a path that begins with the name of a machine, without accessing the file, even where that machine is the user's own",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-4d7neeqqdhspdfw sheriff hook before-edit does not read a file outside the repository, and lets through a patch that updates or deletes a file that does not exist there",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-4d7neeqqdhspdfw sheriff hook before-edit judges a file whose path is inside the repository once each .. in the path is resolved, and a file whose path leads into the repository once the links in the path are followed",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-4d7neeqqdhspdfw sheriff hook before-edit judges an edit to a file in the repository that a link points to, even where that file does not exist yet",
+                      "skills/tools/test/unit/hook.test.ts::@spec s-4d7neeqqdhspdfw on Windows, in Cursor and in Grok Build, sheriff hook before-edit lets through the deletion of a file named by a path that begins with the name of a machine, without accessing the file"
+                    ]
+                  }
+                },
+                {
+                  "location": "_guidelines/tools/33.3.4",
                   "sid": "s-qqs2svksmjct753",
                   "kind": "TextRule",
                   "title": "The nodes that a commit message must name",
@@ -8954,7 +9024,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.4",
+                  "location": "_guidelines/tools/33.3.5",
                   "sid": "s-txbwsthdqhvyzd2",
                   "kind": "TextRule",
                   "title": "An approved rule whose tests or code lag behind it",
@@ -9036,7 +9106,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.5",
+                  "location": "_guidelines/tools/33.3.6",
                   "sid": "s-vp24dqydygztqbt",
                   "kind": "TextRule",
                   "title": "The review of a commit",
@@ -9139,7 +9209,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.6",
+                  "location": "_guidelines/tools/33.3.7",
                   "sid": "s-rd9nftptjuz6bwv",
                   "kind": "TextRule",
                   "title": "The judgement on the code that a commit changes",
@@ -9220,7 +9290,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.7",
+                  "location": "_guidelines/tools/33.3.8",
                   "sid": "s-swwa85yvjyb4zpf",
                   "kind": "TextRule",
                   "title": "The judgement on the tests of a rule",
@@ -9287,7 +9357,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.8",
+                  "location": "_guidelines/tools/33.3.9",
                   "sid": "s-kgqxg4gunzynwsv",
                   "kind": "TextRule",
                   "title": "The judgement on a statement that a rule's implementation needs no change",
@@ -9338,7 +9408,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.9",
+                  "location": "_guidelines/tools/33.3.10",
                   "sid": "s-4bwa4zepd4nwcv8",
                   "kind": "TextRule",
                   "title": "The judgement on a node of the technical appendix that a commit approves",
@@ -9409,7 +9479,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.10",
+                  "location": "_guidelines/tools/33.3.11",
                   "sid": "s-7vpsdsy8dpqdy6r",
                   "kind": "TextRule",
                   "title": "The judgement on a comment that a commit adds or changes",
@@ -9485,7 +9555,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.11",
+                  "location": "_guidelines/tools/33.3.12",
                   "sid": "s-b6qdtghnyha3fhk",
                   "kind": "TextRule",
                   "title": "Running the tests before a push",
@@ -12175,6 +12245,10 @@
             {
               "type": "cites",
               "from": "s-ttsc8tpnu46q53s"
+            },
+            {
+              "type": "cites",
+              "from": "s-m2qsxzzws6yz85t"
             }
           ],
           "reason": "The scan of the Anthropic Software Directory could not read the plugin's WebAssembly files and minified code, so the Directory refused a release of the plugin. The packages are installed from the npm registry rather than shipped in the plugin, so the plugin holds only code that the scan can read. The `package-lock.json` gives every machine the packages with which the release was tested. Each release needs its packages installed only once, so no session start repeats an installation that has succeeded.",
@@ -13009,12 +13083,12 @@
           "title": "The agent's hooks for Codex CLI",
           "status": "approved",
           "approval": {
-            "fingerprint": "004f0a1c273d16ee68d06b50802d6a486f19d52195823f33e3018671e3fa1afd",
+            "fingerprint": "961fcfcef7f8b1ce81d175b4590979bcffd5485d77df12b801cd0381c79afd24",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-21T21:51:25Z"
+            "updatedAt": "2026-12-22T23:07:05Z"
           },
-          "text": "The agent's hooks for Codex are in the project's `.codex/hooks.json`, where `sheriff init --agent codex` writes them (§s-7unxytshhc4md54). They are the following:\n- one that runs when a session starts;\n- one that runs before an edit made with `apply_patch`;\n- one that runs after such an edit or a shell command;\n- one that runs before a shell command.\n\nEach hook only looks for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4) in Codex's cache (§s-4mej6ccn7xu3d3p) and, where it finds the plugin, calls the plugin's script for that hook (one of `hooks/session-start.sh`, `hooks/guard.sh`, `hooks/after-edit.sh` or `hooks/before-command.sh`). Where the hook finds more than one copy of the plugin, it calls the script of the copy whose `.codex-plugin/plugin.json` gives the highest `version`, with the versions compared as semantic versions. Where more than one copy has that version, the hook calls the script of any one of them.\n\nEach script runs what the list of the hooks specifies for its hook (§s-477gtdrkw34dzxw) only in a repository whose root holds `sheriff.config.json`.\n\nBefore an edit, `sheriff hook before-edit` does the following:\n- it takes from the patch the path of each file that the patch adds, updates, deletes or moves, and the new path of each moved file, each relative to the session's working directory;\n- it reads from disk each of those files that exists;\n- it applies the patch to those files in memory, treating a moved file as deleted at its old path and added at its new one;\n- it judges each of those files as it judges an edit made with the file-editing tools (§s-st6td4mua9uqt9z).\n\n`sheriff hook before-edit` refuses the whole patch in either of the following cases:\n- it refuses one of the patch's files;\n- it cannot read or apply the patch.",
+          "text": "The agent's hooks for Codex are in the project's `.codex/hooks.json`, where `sheriff init --agent codex` writes them (§s-7unxytshhc4md54). They are the following:\n- one that runs when a session starts;\n- one that runs before an edit made with `apply_patch`;\n- one that runs after such an edit or a shell command;\n- one that runs before a shell command.\n\nEach hook only looks for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4) in Codex's cache (§s-4mej6ccn7xu3d3p) and, where it finds the plugin, calls the plugin's script for that hook (one of `hooks/session-start.sh`, `hooks/guard.sh`, `hooks/after-edit.sh` or `hooks/before-command.sh`). Where the hook finds more than one copy of the plugin, it calls the script of the copy whose `.codex-plugin/plugin.json` gives the highest `version`, with the versions compared as semantic versions. Where more than one copy has that version, the hook calls the script of any one of them.\n\nEach script runs what the list of the hooks specifies for its hook (§s-477gtdrkw34dzxw) only in a repository whose root holds `sheriff.config.json`.\n\nBefore an edit, `sheriff hook before-edit` does the following:\n- it takes from the patch the path of each file that the patch adds, updates, deletes or moves, and the new path of each moved file, with each relative path resolved against the session's working directory;\n- it leaves out each file outside the repository (§s-4d7neeqqdhspdfw);\n- it reads from disk each of the remaining files that exists;\n- it applies the patch to the remaining files in memory, treating a moved file as deleted at its old path and added at its new one;\n- it judges each of the remaining files as it judges an edit made with the file-editing tools (§s-st6td4mua9uqt9z).\n\n`sheriff hook before-edit` refuses the whole patch in any of the following cases:\n- it refuses one of the patch's files;\n- the patch moves a file from outside the repository into it;\n- it cannot read the patch, or cannot apply the patch to a file in the repository that the patch names.",
           "refs": [
             {
               "type": "implements",
@@ -13043,6 +13117,10 @@
             {
               "type": "cites",
               "to": "s-2pdy9gw2jrjvfb4"
+            },
+            {
+              "type": "cites",
+              "to": "s-4d7neeqqdhspdfw"
             },
             {
               "type": "cites",
@@ -13080,6 +13158,12 @@
                 "problem": "Once the hooks look under every marketplace, an agent's hook for Codex may find more than one copy of the plugin. A release that changes only the plugin, such as 1.10.1, keeps the version of the SpecSheriff tools, so two copies can have the same version of the tools and different scripts of the agent's hooks.",
                 "ruling": "An agent's hook for Codex calls the script of the copy of the plugin with the highest version. A git hook still chooses a copy by the version of the SpecSheriff tools, since the scripts it calls are part of those tools.",
                 "type": "textual"
+              },
+              {
+                "date": "2026-12-22",
+                "problem": "`sheriff hook before-edit` does not read a file outside the repository (§s-4d7neeqqdhspdfw), so it cannot judge the text of a file that a patch moves from outside the repository into it.",
+                "ruling": "`sheriff hook before-edit` refuses the patch. The agent can instead add the file with a new patch that contains the file's text.",
+                "type": "textual"
               }
             ],
             "tests": [
@@ -13095,6 +13179,7 @@
               "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x where the hook finds more than one copy of the plugin, under any marketplace in Codex's cache, it calls the script of the copy whose manifest gives the highest version, with the versions compared as semantic versions, and of any one of the copies that share that version",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x applies each part of a patch that updates a file to that file as the preceding parts leave it",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x judges each file a patch adds, updates, deletes or moves as an edit made with the file tools",
+              "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x leaves out each of a patch's files that is outside the repository and judges the remaining files, and refuses a patch that moves a file from outside the repository into it",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x lets through a patch that updates and deletes files outside the repository, including, on Windows, files on another drive",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x reads the paths of a patch from the directory the session works in",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x refuses a patch it cannot read or apply",
@@ -13345,6 +13430,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-4d7neeqqdhspdfw"
+                },
+                {
+                  "type": "cites",
                   "from": "s-bv6sfnm7q65pwk2"
                 },
                 {
@@ -13442,6 +13531,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-m2qsxzzws6yz85t"
+                },
+                {
+                  "type": "cites",
                   "from": "s-4h648t7483wv67w"
                 },
                 {
@@ -13468,6 +13561,64 @@
             },
             {
               "location": "_guidelines/tools/57.3",
+              "sid": "s-m2qsxzzws6yz85t",
+              "kind": "TextRule",
+              "title": "The refusal while the packages are missing",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "c97c35ac1392537f7077502b6631b9fa085f869784183cf1fbaf31f9e8ad842f",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-22T23:07:05Z"
+              },
+              "text": "Where `sheriff hook` stops with an error before an edit or a shell command, the edit or the shell command is refused (§s-zgt989rnrc9nvhj). The refusal tells the agent the following where the plugin's root lacks any of the packages that the SpecSheriff tools need (§s-9acdarufnkp3wkk) and the version of Node.js is at least the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649):\n- that the installation of the packages may still be in progress;\n- to try the edit or the shell command again after a minute;\n- if the packages are still missing then, to tell the user so and to ask the user to start a new session, in which the hook that runs when a session starts tries the installation again.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-ctkr3q6j9fpf4sw"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-pq2c9y7b69ttjsg"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9acdarufnkp3wkk"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-3pn9jcjwsuhs649"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5yejpmsuqsndd5z"
+                }
+              ],
+              "reason": "Grok Build lets the agent work before the hook that runs when a session starts has finished (§s-5yejpmsuqsndd5z). So, in the first session after the plugin is installed, the agent can try to make an edit while the packages are still being installed. From an error of Node.js about a missing package, the agent could not tell that it only has to wait.",
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-22",
+                    "problem": "In the first session after the plugin was installed in Grok Build, every edit and every shell command was refused until the packages were installed. The refusal quoted a Node.js error about a missing package.",
+                    "ruling": "The refusal says that the installation of the packages may still be in progress and tells the agent what to do. The hooks that run before an edit and before a shell command neither wait for the packages nor install them, since an installation can take longer than such a hook's time limit.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-m2qsxzzws6yz85t while the plugin's root lacks a package that the SpecSheriff tools need, the refusal of an edit and of a shell command tells the agent that the installation of the packages may still be in progress and that the agent should try again after a minute and, if the packages are still missing then, tell the user so and ask the user to start a new session"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/57.4",
               "sid": "s-hj5xnuvwub55mmz",
               "kind": "TextRule",
               "title": "The hook protocol of Claude Code",
@@ -13518,7 +13669,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/57.4",
+              "location": "_guidelines/tools/57.5",
               "sid": "s-ydsev4dacrnxrhe",
               "kind": "TextRule",
               "title": "The hook protocol of Codex CLI",
@@ -13572,7 +13723,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/57.5",
+              "location": "_guidelines/tools/57.6",
               "sid": "s-4h648t7483wv67w",
               "kind": "TextRule",
               "title": "The hook protocol of Copilot",
@@ -13650,7 +13801,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/57.6",
+              "location": "_guidelines/tools/57.7",
               "sid": "s-th8crfjnkbugbzy",
               "kind": "TextRule",
               "title": "The hook protocol of Cursor",
@@ -13745,18 +13896,18 @@
               }
             },
             {
-              "location": "_guidelines/tools/57.7",
+              "location": "_guidelines/tools/57.8",
               "sid": "s-5yejpmsuqsndd5z",
               "kind": "TextRule",
               "title": "The hook protocol of Grok Build",
               "status": "approved",
               "approval": {
-                "fingerprint": "c8ca39fcd673ecab283a4ce1eed59e3fcef046df4c565da63c53e24003d45707",
+                "fingerprint": "e8e7ef3c57b557e4e1781ec29d93d289a4bae2820076c17372b401492bd7ea29",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-22T19:35:19Z"
+                "updatedAt": "2026-12-22T23:07:05Z"
               },
-              "text": "`sheriff hook --agent grok` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Grok Build, the command-line agent `grok`. Grok Build runs the hooks that the plugin for Claude Code declares to it (§s-zh2vcr3xjumppg5).\n\nThe project's root is the root of the git repository that contains the folder in which Grok Build runs the hook. That folder can differ from the folder in which the session was started, which the field `cwd` of the hook's input names.\n\n`sheriff hook` turns the input of each of the following tools of Grok Build into the form that the checks before an edit and before a shell command read:\n- `search_replace`, with the fields `file_path`, `old_string` and `new_string`: the edit that replaces `old_string` with `new_string` in the file `file_path`, in every place where `old_string` occurs if the field `replace_all` is `true`;\n- `write`, with the fields `file_path` and `content`: the edit that writes `content` to the file `file_path`;\n- `Delete`, with the field `file_path`: the patch that deletes the file `file_path`, in the form that `apply_patch` applies;\n- `run_terminal_command`, with the field `command`: the shell command `command`.\n\nA relative path in the input is relative to the folder in which the session was started.\n\nWhere the input is in none of these forms, `sheriff hook` stops with an error, so the edit or the shell command is refused (§s-zgt989rnrc9nvhj).\n\nWhere the input of an edit is longer than 128 KiB, Grok Build cuts the long texts in it short and sets the field `toolInputTruncated` of the hook's input to `true`. In that case, `sheriff hook before-edit` stops with an error, so the edit is refused. The error asks the agent to make the edit in smaller parts.\n\nOn the permission decision `ask`, Grok Build asks the user to confirm the shell command, even in a session that runs every other command without asking. Where Grok Build cannot ask the user, it refuses the command. So `sheriff hook` may answer with `ask` in every session. On Windows, PowerShell runs each shell command.\n\n`sheriff hook` gives Grok Build the same answers as it gives Claude Code (§s-hj5xnuvwub55mmz), on standard output with exit code 0.\n\nWhen a session starts, Grok Build hands the agent nothing that a hook writes. It only shows the user the text of the field `systemMessage`. So the hook that runs when a session starts (§s-477gtdrkw34dzxw) writes everything that it has to tell the agent on standard output, as `{\"systemMessage\": <the text>}`. It also keeps that text, for that session, in the plugin's data directory (§s-4mej6ccn7xu3d3p). The first of the following hooks to run in that session hands the agent the text:\n- a hook that refuses an edit or a shell command, which adds the text to the reason for the refusal;\n- the hook that runs after an edit or a shell command, which writes `{\"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", \"additionalContext\": <the text>}}`. Where `sheriff hook` also has something to hand the agent, that hook writes one JSON object that holds the fields of both answers.",
+              "text": "`sheriff hook --agent grok` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Grok Build, the command-line agent `grok`. Grok Build runs the hooks that the plugin for Claude Code declares to it (§s-zh2vcr3xjumppg5).\n\nThe project's root is the root of the git repository that contains the folder in which Grok Build runs the hook. That folder can differ from the folder in which the session was started, which the field `cwd` of the hook's input names.\n\n`sheriff hook` turns the input of each of the following tools of Grok Build into the form that the checks before an edit and before a shell command read:\n- `search_replace`, with the fields `file_path`, `old_string` and `new_string`: the edit that replaces `old_string` with `new_string` in the file `file_path`, in every place where `old_string` occurs if the field `replace_all` is `true`;\n- `write`, with the fields `file_path` and `content`: the edit that writes `content` to the file `file_path`;\n- `Delete`, with the field `file_path`: the patch that deletes the file `file_path`, in the form that `apply_patch` applies;\n- `run_terminal_command`, with the field `command`: the shell command `command`.\n\nA relative path in the input is relative to the folder in which the session was started.\n\nWhere the input is in none of these forms, `sheriff hook` stops with an error, so the edit or the shell command is refused (§s-zgt989rnrc9nvhj).\n\nWhere the input of an edit is longer than 128 KiB, Grok Build truncates the long texts in it and sets the field `toolInputTruncated` of the hook's input to `true`. Where that field is `true`, `sheriff hook before-edit` stops with an error, so the edit is refused. The error message asks the agent to make the edit in smaller parts.\n\nWhen a hook returns the permission decision `ask`, Grok Build asks the user to confirm the shell command, even in a session that runs every other command without asking. Where Grok Build cannot ask the user, it refuses the command. So `sheriff hook` may answer with `ask` in every session. On Windows, PowerShell runs each shell command.\n\n`sheriff hook` gives Grok Build the same answers as it gives Claude Code (§s-hj5xnuvwub55mmz), on standard output with exit code 0.\n\nGrok Build does not wait for the hook that runs when a session starts (§s-477gtdrkw34dzxw): the agent can make an edit or run a shell command before that hook has finished. Grok Build hands the agent nothing that the hook writes. It only shows the user the text of the field `systemMessage`. So the hook writes on standard output everything that it has to tell the agent, as `{\"systemMessage\": <the text>}`. It also keeps that text, for that session, in the plugin's data directory (§s-4mej6ccn7xu3d3p). The first of the following hooks to run in that session after the text has been kept hands the agent the text:\n- a hook that refuses an edit or a shell command, which adds the text to the reason for the refusal;\n- the hook that runs after an edit or a shell command, which writes `{\"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", \"additionalContext\": <the text>}}`. Where `sheriff hook` also has something to hand the agent, that hook writes one JSON object that holds the fields of both answers.",
               "refs": [
                 {
                   "type": "implements",
@@ -13812,6 +13963,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-m2qsxzzws6yz85t"
+                },
+                {
+                  "type": "cites",
                   "from": "s-th8crfjnkbugbzy"
                 },
                 {
@@ -13819,9 +13974,9 @@
                   "from": "s-u29jvhueah3b2cp"
                 }
               ],
-              "reason": "Grok Build reads the answers that Claude Code reads, but names its tools differently. A hook that treated Grok Build as Claude Code would recognise none of its edits and would let each of them through unchecked. The agent would also never learn what the hook that runs when a session starts has to tell it.",
+              "reason": "Grok Build accepts answers in the same form as Claude Code does, but names its tools differently. A hook that treated Grok Build as Claude Code would recognise none of its edits and would let each of them through unchecked. The agent would also never learn what the hook that runs when a session starts has to tell it.",
               "examples": [
-                "An agent in Grok Build writes a new version of a large file of the specification with the tool `write`. The file is longer than 128 KiB, so the input holds only the beginning of `content`. `sheriff hook before-edit` refuses the edit and asks the agent to make it in smaller parts. The most likely mistake is to judge the shortened text. It is not valid JSON, so the hook would leave it to the checks that run after the edit, and the edit would be written unjudged."
+                "An agent in Grok Build writes a new version of a large file of the specification with the tool `write`. The file is longer than 128 KiB, so the input holds only the beginning of `content`. `sheriff hook before-edit` refuses the edit and asks the agent to make it in smaller parts. The most likely mistake is to judge the shortened text. It is not valid JSON, so the hook would leave it to the checks that run after the edit, and the edit would be made without having been judged."
               ],
               "meta": {
                 "decisions": [
@@ -13835,7 +13990,7 @@
                 "tests": [
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-5yejpmsuqsndd5z in Grok Build, the text that is written when a session starts is kept in the plugin's data directory and handed to the agent only once, even where Node.js is missing when the text is written, when it is handed over, or both times",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-5yejpmsuqsndd5z in Grok Build, where no hook has refused anything since the session started, the first hook that runs after an edit or a shell command hands the agent, as additionalContext, the text that was written when the session started. Where sheriff hook also has something to hand the agent, that first hook writes one JSON object with the fields of both answers",
-                  "skills/tools/test/e2e/plugin.test.ts::@spec s-5yejpmsuqsndd5z when a session starts in Grok Build, the hook writes a text with everything that it has to tell the agent, as one JSON object with the field systemMessage. The first hook of that session that refuses an edit or a shell command adds that text to the reason for the refusal, and no later hook hands it over. A hook that asks the user to confirm a command, or lets an edit through, does not hand it over",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-5yejpmsuqsndd5z when a session starts in Grok Build, the hook writes a text with everything that it has to tell the agent, as one JSON object with the field systemMessage. The first hook of that session that refuses an edit or a shell command after the text has been saved adds that text to the reason for the refusal, and no later hook hands it over. A hook that asks the user to confirm a command, or lets an edit through, does not hand it over",
                   "skills/tools/test/unit/hook.test.ts::@spec s-5yejpmsuqsndd5z in Grok Build's hook protocol, sheriff hook finds the root of the git repository that contains the folder in which the hook runs, turns the input of search_replace, write, Delete and run_terminal_command into the form that the checks read, and gives the same answers as it gives Claude Code, always on standard output with exit code 0",
                   "skills/tools/test/unit/hook.test.ts::@spec s-5yejpmsuqsndd5z in Grok Build, sheriff hook before-command answers ask for a command that approves a node, whatever permission mode the input names, and parses each command with the grammar of PowerShell on Windows and with that of Bash elsewhere",
                   "skills/tools/test/unit/hook.test.ts::@spec s-5yejpmsuqsndd5z in Grok Build, sheriff hook before-edit refuses a forbidden edit made with search_replace, write or Delete, with an absolute path and with a path relative to the folder that the input's cwd names, and lets an allowed edit through",
@@ -13846,7 +14001,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/57.8",
+              "location": "_guidelines/tools/57.9",
               "sid": "s-u29jvhueah3b2cp",
               "kind": "TextRule",
               "title": "How the plugin for Claude Code starts the agent's hooks",

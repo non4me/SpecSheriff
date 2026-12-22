@@ -555,20 +555,23 @@ test("@spec s-th8crfjnkbugbzy where a hook has nothing to tell Cursor, its comma
   for (const kind of kinds) assert.equal(inHarness("cursor", kind, root, inputsIn("cursor", root)[kind], { env }).stdout, "{}", kind);
 });
 
-test("@spec s-5yejpmsuqsndd5z when a session starts in Grok Build, the hook writes a text with everything that it has to tell the agent, as one JSON object with the field systemMessage. The first hook of that session that refuses an edit or a shell command adds that text to the reason for the refusal, and no later hook hands it over. A hook that asks the user to confirm a command, or lets an edit through, does not hand it over", () => {
+test("@spec s-5yejpmsuqsndd5z when a session starts in Grok Build, the hook writes a text with everything that it has to tell the agent, as one JSON object with the field systemMessage. The first hook of that session that refuses an edit or a shell command after the text has been saved adds that text to the reason for the refusal, and no later hook hands it over. A hook that asks the user to confirm a command, or lets an edit through, does not hand it over", () => {
   for (const refused of ["before-edit", "before-command"]) {
     const root = initialised();
     const env = plugins().env;
     const more = grokSession();
     const run = (kind: string, input: string, session = more) => inHarness("grok", kind, root, input, { env, more: session });
+    const refusal = refused === "before-edit" ? editIn("grok", join(root, "specs", "_approvals.jsonl")) : commandIn("grok", "git commit --no-verify -m x");
+    // Grok Build does not wait for the hook that runs when a session starts, so another hook can refuse an edit or a shell command first.
+    const early = saidIn("grok", refused, run(refused, refusal));
     const text = saidIn("grok", "session-start", run("session-start", "")).trim();
     assert.match(text, /These settings of its runner claude are not confirmed on this machine/);
     assert.equal(run("before-edit", editIn("grok", join(root, "notes.md"))).stdout, "");
     const asked = JSON.parse(run("before-command", commandIn("grok", "npx sheriff approve s-1")).stdout).hookSpecificOutput;
     assert.equal(asked.permissionDecision, "ask");
     assert.ok(!JSON.stringify(asked).includes("not confirmed on this machine"));
-    const refusal = refused === "before-edit" ? editIn("grok", join(root, "specs", "_approvals.jsonl")) : commandIn("grok", "git commit --no-verify -m x");
     const own = saidIn("grok", refused, run(refused, refusal, { ...more, GROK_SESSION_ID: "another-session" }));
+    assert.equal(early, own, "a hook that refuses before the text has been saved has no text to hand over");
     assert.ok(!own.includes(text), "a hook of another session does not hand the text over");
     assert.equal(saidIn("grok", refused, run(refused, refusal)).trim(), `${own}\n\n${text}`);
     assert.equal(saidIn("grok", refused, run(refused, refusal)), own, "the text is handed over once");
@@ -1791,6 +1794,35 @@ test("@spec s-9acdarufnkp3wkk where npm reports an error, no node_modules/ is cr
   const { hookSpecificOutput } = JSON.parse(commanded.stdout);
   assert.equal(hookSpecificOutput.permissionDecision, "deny");
   assert.match(hookSpecificOutput.permissionDecisionReason, /sheriff hook could not judge the shell command, which is therefore refused/);
+});
+
+test("@spec s-m2qsxzzws6yz85t while the plugin's root lacks a package that the SpecSheriff tools need, the refusal of an edit and of a shell command tells the agent that the installation of the packages may still be in progress and that the agent should try again after a minute and, if the packages are still missing then, tell the user so and ask the user to start a new session", () => {
+  const plugin = pluginCopy();
+  const root = gitRepo(true);
+  const p = plugins();
+  const wait = /the plugin lacks packages that the SpecSheriff tools need\. .*may still be installing them.* wait a minute and then try again\. .*still missing.* tell the user so, and ask the user to start a new session.* tries the installation again/;
+  const refusing = (kinds: Record<string, string>) => Object.entries(kinds).filter(([kind]) => kind !== "after-edit");
+  for (const [kind, input] of refusing(inputs(root))) {
+    const reason = errorOf(kind, pluginHook(kind, p, root, input, plugin));
+    assert.match(reason, REFUSALS[kind]!, kind);
+    assert.match(reason, wait, kind);
+  }
+  for (const harness of DECLARED) {
+    for (const [kind, input] of refusing(inputsIn(harness, root))) assert.match(saidIn(harness, kind, inHarness(harness, kind, root, input, { plugin })), wait, `${harness} ${kind}`);
+  }
+  const refusal = (plugin: string, env = p) => errorOf("before-edit", pluginHook("before-edit", env, root, inputs(root)["before-edit"], plugin));
+  // The hook that runs when a session starts installs nothing where Node.js is too old, so waiting would not help.
+  assert.doesNotMatch(refusal(plugin, withPath(p, pathWithNode("18.0.0"))), /wait a minute/, "Node.js is too old");
+  // A package is missing where the plugin's root holds it at a version other than the one that package-lock.json names.
+  const broken = pluginWithTools("claude", "process.stderr.write('the tools are broken'); process.exit(1);\n");
+  writeFileSync(`${broken}/package-lock.json`, JSON.stringify({ packages: { "": {}, "node_modules/a": { version: "1.0.0" } } }));
+  assert.match(refusal(broken), wait, "the package is not there");
+  mkdirSync(`${broken}/node_modules/a`, { recursive: true });
+  writeFileSync(`${broken}/node_modules/a/package.json`, JSON.stringify({ version: "0.9.0" }));
+  assert.match(refusal(broken), wait, "the package has another version");
+  writeFileSync(`${broken}/node_modules/a/package.json`, JSON.stringify({ version: "1.0.0" }));
+  assert.match(refusal(broken), /the tools are broken/, "no package is missing");
+  assert.doesNotMatch(refusal(broken), /wait a minute/, "no package is missing");
 });
 
 test("@spec s-9acdarufnkp3wkk where npm is not on the PATH, the hook that runs when a session starts in a repository whose root holds sheriff.config.json has the agent tell the user that the SpecSheriff tools of this release cannot run, because npm is not on the PATH", () => {

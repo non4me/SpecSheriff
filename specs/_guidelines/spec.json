@@ -8264,10 +8264,12 @@
               "title": "An agent's edit is checked before it is made",
               "status": "approved",
               "approval": {
-                "fingerprint": "697017a27f4f774e85e0747969498a64da227ec432a9c7b53ddfef76f54057d4",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "e4b301b59ccafa38438a2d7b0c5306a13c262143afd215b521ec14b7a83758c8",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-22T23:07:05Z"
               },
-              "text": "Before an agent's edit is made, the SpecSheriff tools refuse it if it would do any of the following:\n- leave a node approved where the edit adds that node or changes its wording or approval status (§s-tgrnpagrb58tya7) and no approval of that node's wording is in force (§s-5ah25f6gy99panq), unless the node is a section or any other node whose approval status is derived from other nodes;\n- change the system's code (§s-hheus6f395ynqvc), other than its tests, that is written for a rule, including a rule of a project's own kind of node (§s-vsh384ybt4w25a2), while no test has that rule's SpecTag (§s-8xw4mgvpexyvw5q, §s-rah8b37kytb682y);\n- change the approvals, or the entries that set the specification's approval status (§s-qzthyh7yqvfhsa2) or its `strict` flag (§s-q3pfzyaxvpr2zj2), or the record of the extensions that the project has chosen (§s-9ttvcwpqkehm58g), other than through the procedures that record or withdraw them.\n\nThe refusal before an edit applies only to an edit whose request names the files it writes to and what it writes to them. A shell command names neither.",
+              "text": "Before an agent's edit is made, the SpecSheriff tools refuse it if it would do any of the following:\n- leave a node approved where the edit adds that node or changes its wording or approval status (§s-tgrnpagrb58tya7) and no approval of that node's wording is in force (§s-5ah25f6gy99panq), unless the node is a section or any other node whose approval status is derived from other nodes;\n- change the system's code (§s-hheus6f395ynqvc), other than its tests, that is written for a rule, including a rule of a project's own kind of node (§s-vsh384ybt4w25a2), while no test has that rule's SpecTag (§s-8xw4mgvpexyvw5q, §s-rah8b37kytb682y);\n- change the approvals, or the entries that set the specification's approval status (§s-qzthyh7yqvfhsa2) or its `strict` flag (§s-q3pfzyaxvpr2zj2), or the record of the extensions that the project has chosen (§s-9ttvcwpqkehm58g), other than through the procedures that record or withdraw them.\n\nThe refusal before an edit applies only to an edit whose request names the files it writes to and what it writes to them. A shell command names neither. Where the request names a file by a path that also names a machine, as a network path does, the refusal applies to that file only if that path, as given, is inside the repository.",
               "refs": [
                 {
                   "type": "cites",
@@ -8319,6 +8321,10 @@
                 },
                 {
                   "type": "implements",
+                  "from": "s-4d7neeqqdhspdfw"
+                },
+                {
+                  "type": "implements",
                   "from": "s-zh2vcr3xjumppg5"
                 },
                 {
@@ -8332,6 +8338,10 @@
                 {
                   "type": "implements",
                   "from": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-m2qsxzzws6yz85t"
                 },
                 {
                   "type": "implements",
@@ -8365,9 +8375,18 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp lets an edit change a node's owners, an approved node keeping its approval, and leaves a section's status to the reindex",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp lets an edit through where a test carries the sid of every rule whose code it changes, and an edit to a test",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses an edit before it is made, where the edit would leave a node approved with a wording that no approval records",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses an edit to a file named by a path that begins with the name of a machine only where that path, as given, is inside the repository",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses an edit to code in a folder of the repository whose name begins with two dots, as it refuses one to any other code",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses an edit to the code of a rule of a project's own kind of node while no test has the rule's SpecTag, and lets the edit through once a test has it",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses before it is made an edit changing the code of a rule no test carries the sid of"
+                ],
+                "decisions": [
+                  {
+                    "date": "2026-12-22",
+                    "problem": "Merely accessing a file by a network path can send the user's credentials to the machine that the path names. The check of an agent's edit runs before the user has allowed the edit.",
+                    "ruling": "The refusal applies to a file named by a network path only if that path, as given, is inside the repository. An edit that reaches a file in the repository by any other network path is not refused.",
+                    "type": "textual"
+                  }
                 ]
               }
             },
@@ -9589,6 +9608,10 @@
                 },
                 {
                   "type": "implements",
+                  "from": "s-m2qsxzzws6yz85t"
+                },
+                {
+                  "type": "implements",
                   "from": "s-hj5xnuvwub55mmz"
                 },
                 {
@@ -9784,6 +9807,10 @@
                 {
                   "type": "implements",
                   "from": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-m2qsxzzws6yz85t"
                 },
                 {
                   "type": "implements",

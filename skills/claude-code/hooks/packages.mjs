@@ -11,23 +11,11 @@
 // they were installed already. Otherwise it prints why it could not install them and exits with 1. The reason is that
 // npm is not on the PATH, or that npm reported an error, which the script quotes.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { missing } from "./harness.mjs";
 
 const root = process.argv[2];
-
-/** The packages that package-lock.json names and that are missing from the plugin's root or installed there at a different version. */
-function missing() {
-  const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8"));
-  return Object.entries(lock.packages).filter(([path, entry]) => {
-    if (!path.startsWith("node_modules/")) return false;
-    try {
-      return JSON.parse(readFileSync(join(root, path, "package.json"), "utf8")).version !== entry.version;
-    } catch {
-      return true;
-    }
-  });
-}
 
 /** Runs npm with `args` in `cwd`. On Windows, npm is a .cmd script, which can be run only through a shell. */
 const npm = (args, cwd) => spawnSync(`npm ${args}`, { cwd, shell: true, encoding: "utf8", windowsHide: true });
@@ -49,7 +37,7 @@ function install() {
       renameSync(join(own, "node_modules"), join(root, "node_modules"));
     } catch (error) {
       // Another session may have installed the same packages at the same moment.
-      if (missing().length) return `the installed packages could not be moved into ${root}: ${error.message}`;
+      if (missing(root).length) return `the installed packages could not be moved into ${root}: ${error.message}`;
     }
     rmSync(old, { recursive: true, force: true });
     return null;
@@ -60,7 +48,7 @@ function install() {
 
 let failure = null;
 try {
-  if (missing().length) failure = install();
+  if (missing(root).length) failure = install();
 } catch (error) {
   failure = `the packages could not be installed: ${error.message}`;
 }

@@ -12,13 +12,18 @@
 // An exit code other than 0 means that this script has failed. The command that runs it then runs without-node.sh.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { agent, plugin, project, takeKept } from "./harness.mjs";
+import { agent, missing, needed, newer, plugin, project, takeKept } from "./harness.mjs";
 
 const FAILURES = {
   "before-edit": "sheriff hook could not judge the edit, which is therefore refused",
   "before-command": "sheriff hook could not judge the shell command, which is therefore refused",
   "after-edit": "sheriff hook could not run the checks after the edit or the shell command",
 };
+/** What a refusal tells the agent while the plugin lacks a package that the SpecSheriff tools need (s-m2qsxzzws6yz85t). */
+const LACKING =
+  "the plugin lacks packages that the SpecSheriff tools need. The hook that runs when a session starts may still be installing them, " +
+  "so wait a minute and then try again. If the packages are still missing then, tell the user so, and ask the user to start a new session, " +
+  "in which that hook tries the installation again";
 /** What a hook writes where it has nothing to tell the harness. Cursor treats a hook that writes nothing as failed. */
 const NOTHING = agent === "cursor" ? "{}" : "";
 const kind = process.argv[2];
@@ -60,9 +65,19 @@ function judged(root) {
       encoding: "utf8", stdio: [input, "pipe", "pipe"], maxBuffer: Infinity, windowsHide: true,
     });
     if (run.status === 0) return run.stdout;
+    if (kind !== "after-edit" && installing()) return answer(`${FAILURES[kind]}: ${LACKING}`);
     return answer(`${FAILURES[kind]}: ${run.error?.message || run.stderr?.trim() || `exit code ${run.status ?? run.signal}`}`);
   } catch (error) {
     return answer(`${FAILURES[kind]}: ${error.message}`);
+  }
+}
+
+/** Whether the plugin lacks a package that the hook run at the start of a session can install. That hook installs none where the running version of Node.js is too old. */
+function installing() {
+  try {
+    return missing(plugin).length > 0 && !newer(needed(`${plugin}/tools`), process.versions.node);
+  } catch {
+    return false;
   }
 }
 

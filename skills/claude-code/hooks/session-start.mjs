@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } 
 import { cp } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname } from "node:path";
-import { agent, keep, madeFor, plugin, project } from "./harness.mjs";
+import { agent, keep, madeFor, needed, newer, plugin, project } from "./harness.mjs";
 
 const env = process.env;
 const tools = `${plugin}/tools`;
@@ -89,15 +89,6 @@ const script = (path, ...args) => {
   const run = spawnSync(process.execPath, [path, ...args], { encoding: "utf8", stdio: ["inherit", "pipe", "ignore"], maxBuffer: Infinity, windowsHide: true });
   report += run.stdout ?? "";
 };
-/** Whether the version `a` is higher than the version `b`, the two compared as semantic versions, number by number. */
-const newer = (a, b) => {
-  const numbers = (version) => version.split(".").map((part) => parseInt(part, 10) || 0);
-  const [x, y] = [numbers(a), numbers(b)];
-  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
-  return false;
-};
-/** The version of Node.js that the set of SpecSheriff tools in `dir` needs. */
-const needed = (dir) => String(json(`${dir}/package.json`).engines?.node ?? "").replace(/^>=\s*/, "");
 /** The version that the release file of the set of SpecSheriff tools in `dir` states. */
 const releaseOf = (dir) => read(`${dir}/release`).split(/\s/)[0];
 

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { join } from "node:path";
 import { readCode, type Tag } from "./code.ts";
 import { loadConfig, readsAs, type Config } from "./config.ts";
 import { APPROVALS, CONFIRMATIONS, inForce, type Approval } from "./approvals.ts";
@@ -7,7 +7,7 @@ import { parentSpecification } from "./binding.ts";
 import { trackedFiles } from "./diff.ts";
 import { compareFiles } from "./versions.ts";
 import { fingerprint, isContainer } from "./model.ts";
-import { fromRoot, outside, patchedFiles, PatchError, type EditedFile } from "./patch.ts";
+import { outside, patchedFiles, PatchError, patchPaths, readings, type EditedFile, type Locate } from "./patch.ts";
 import { isArchive, missingExtensions, ruleKinds, versionRefusals } from "./schema.ts";
 import { BINDINGS, parseBindings } from "./bindings.ts";
 
@@ -61,26 +61,36 @@ function afterEdit(tool: string, input: NonNullable<HookInput["tool_input"]>, cu
 export async function guard(root: string, input: HookInput): Promise<string | null> {
   const tool = input.tool_name ?? "";
   const given = input.tool_input;
-  let files: EditedFile[];
   if (tool === "apply_patch") {
+    const patch = given?.command ?? "";
     try {
-      files = patchedFiles(root, input.cwd ?? root, given?.command ?? "");
+      for (const located of readings(root, input.cwd ?? root, patchPaths(patch))) {
+        const refused = await judge(root, patchedFiles(root, located, patch));
+        if (refused) return refused;
+      }
     } catch (error) {
       if (error instanceof PatchError) return error.message;
       throw error;
     }
-  } else {
-    if (!given?.file_path || !["Write", "Edit", "MultiEdit"].includes(tool)) return null;
-    const path = fromRoot(root, isAbsolute(given.file_path) ? given.file_path : join(root, given.file_path));
-    if (outside(path)) return null;
-    const current = existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
-    // Claude Code's Edit and MultiEdit read a file's CRLF line endings as LF when they look for the text to replace. The file they write keeps CRLF.
-    const crlf = tool !== "Write" && current.includes("\r\n");
-    const next = afterEdit(tool, given, crlf ? current.replaceAll("\r\n", "\n") : current);
-    if (next === null) return null;
-    files = [{ path, before: current, after: crlf ? next.replace(/\r?\n/g, "\r\n") : next }];
+    return null;
   }
-  return judge(root, files.filter((f) => !outside(f.path)));
+  if (!given?.file_path || !["Write", "Edit", "MultiEdit"].includes(tool)) return null;
+  for (const located of readings(root, root, [given.file_path])) {
+    const refused = await judge(root, editedFile(root, located, tool, given));
+    if (refused) return refused;
+  }
+  return null;
+}
+
+/** A list containing the file in the repository that an edit made with `Write`, `Edit` or `MultiEdit` changes. It is empty where there is no such file. */
+function editedFile(root: string, located: Locate, tool: string, given: NonNullable<HookInput["tool_input"]>): EditedFile[] {
+  const path = located(given.file_path!);
+  if (outside(path)) return [];
+  const current = existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
+  // Claude Code's Edit and MultiEdit read a file's CRLF line endings as LF when they look for the text to replace. The file they write keeps CRLF.
+  const crlf = tool !== "Write" && current.includes("\r\n");
+  const next = afterEdit(tool, given, crlf ? current.replaceAll("\r\n", "\n") : current);
+  return next === null ? [] : [{ path, before: current, after: crlf ? next.replace(/\r?\n/g, "\r\n") : next }];
 }
 
 /** Whether the file system treats two names that differ only in letter case as naming the same file, as it does on Windows and macOS. */
@@ -134,6 +144,7 @@ function approvalEdits(root: string, spec: Specification, edited: Map<string, un
 
 /** Judges the files an edit touches, each as it is and as the edit leaves it, together. */
 async function judge(root: string, files: EditedFile[]): Promise<string | null> {
+  if (!files.length) return null;
   try {
     return await judgeAll(root, files);
   } catch (error) {

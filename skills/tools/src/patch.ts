@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { existsSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 
 /** A patch the tools cannot read, or cannot apply to the files it names. */
 export class PatchError extends Error {}
@@ -23,13 +23,32 @@ export const outside = (path: string) => path === ".." || path.startsWith("../")
  */
 const onAnotherMachine = (path: string) => process.platform === "win32" && /^[\\/]{2}(?![?.][\\/][a-z]:[\\/])/i.test(path);
 
-/** The path that the file system stores for the file that `path` names. The part of `path` that does not exist yet stays as it is written. */
-function realPath(path: string): string {
+/**
+ * The absolute path to the file that `path` names relative to the folder `folder`. Outside Windows, each `..` stays in the path, because it can
+ * come after a link, and the system then resolves it from the folder that the link points to. Windows resolves each `..` before it
+ * follows any link.
+ */
+export const absolute = (folder: string, path: string) =>
+  process.platform === "win32" ? resolve(folder, path) : isAbsolute(path) ? path : `${resolve(folder)}/${path}`;
+
+/**
+ * The path under which the file system stores the file that `path` names. A link is followed even where the file that it points to does not
+ * exist yet. The part of the path that does not exist yet stays as it is written. `links` limits how many such links are followed,
+ * since links can point to one another in a circle.
+ */
+function realPath(path: string, links = 40): string {
   try {
     return realpathSync.native(path);
   } catch {
     const dir = dirname(path);
-    return dir === path ? path : join(realPath(dir), basename(path));
+    if (dir === path) return path;
+    try {
+      const target = readlinkSync(path);
+      if (links > 0) return realPath(absolute(realPath(dir, links - 1), target), links - 1);
+    } catch {
+      // not a link
+    }
+    return join(realPath(dir, links), basename(path));
   }
 }
 
@@ -39,9 +58,9 @@ function realPath(path: string): string {
  * - a path through a link to a folder;
  * - a path whose letter case differs from that of the stored path;
  * - on Windows, a path that begins with \\?\.
- * For all of them, this function returns the one path that the file system stores. Where the file itself lies outside the
- * repository, this function computes its result from `path` as it is written. This function opens nothing on another machine
- * unless the repository is on that machine.
+ * For all of them, this function returns the one path under which the file system stores the file. Where the file itself lies outside the
+ * repository, this function computes its result from `path` as it is written, with each `..` in it resolved. Where `path` begins
+ * with the name of a machine and is, as written, outside the repository, this function does not access the file system (s-4d7neeqqdhspdfw).
  */
 export function fromRoot(root: string, path: string): string {
   const between = (from: string, to: string) => relative(from, to).split(sep).join("/");
@@ -49,6 +68,20 @@ export function fromRoot(root: string, path: string): string {
   if (outside(written) && onAnotherMachine(path)) return written;
   const real = between(realPath(root), realPath(path));
   return outside(real) ? written : real;
+}
+
+/** Returns the path from the repository's root to the file that a path in an edit names, as `fromRoot` does. */
+export type Locate = (path: string) => string;
+
+/**
+ * The ways to find the files that an edit names by the paths `paths`. Each path is relative to `folder` unless it is absolute. Where a
+ * `..` comes after a link, there are two ways, because an agent's tool may resolve the `..` itself, without following the link, or leave it
+ * to the system, which follows the link first. The edit is then judged in both ways (s-4d7neeqqdhspdfw).
+ */
+export function readings(root: string, folder: string, paths: string[]): Locate[] {
+  const written: Locate = (path) => fromRoot(root, normalize(absolute(folder, path)));
+  const followed: Locate = (path) => fromRoot(root, absolute(folder, path));
+  return paths.every((path) => written(path) === followed(path)) ? [written] : [written, followed];
 }
 
 interface Hunk {
@@ -89,6 +122,9 @@ function readPatch(text: string): Hunk[] {
   }
   return hunks;
 }
+
+/** The paths that a patch names, as the patch gives them. */
+export const patchPaths = (patch: string) => readPatch(patch).flatMap((h) => (h.moveTo ? [h.path, h.moveTo] : [h.path]));
 
 /** The chunks of an update: each the lines it finds, the lines it puts in their place, and the line it is found after. */
 function chunksOf(hunk: Hunk): Chunk[] {
@@ -152,13 +188,13 @@ function update(text: string, hunk: Hunk): string {
 }
 
 /**
- * The files a patch in Codex's format touches, each listed once, as it is on disk and as the patch leaves it. A moved file is
- * deleted at its old path and added at its new one. Codex applies the parts of a patch one after another, so each
- * part applies to the file as the preceding parts left it. The patch's paths are resolved against `cwd`, and
- * returned relative to `root` with forward slashes.
+ * The files in the repository that a patch in Codex's format touches, each listed once, with its text on disk and its text as the patch leaves it.
+ * A moved file is deleted at its old path and added at its new one. Codex applies the parts of a patch one after another, so each
+ * part applies to the file as the preceding parts left it. `located` finds the file that a path in the patch names, and the files are
+ * returned with their paths relative to `root`. A file outside the repository is left out without being accessed (s-4d7neeqqdhspdfw), so a
+ * patch that moves such a file into the repository cannot be judged.
  */
-export function patchedFiles(root: string, cwd: string, patch: string): EditedFile[] {
-  const located = (path: string) => fromRoot(root, isAbsolute(path) ? path : resolve(cwd, path));
+export function patchedFiles(root: string, located: Locate, patch: string): EditedFile[] {
   const read = (path: string) => (existsSync(resolve(root, path)) ? readFileSync(resolve(root, path), "utf8") : null);
   // Each file that the patch touches: its text on disk, and its text as the parts of the patch so far leave it.
   const disk = new Map<string, string | null>();
@@ -170,6 +206,11 @@ export function patchedFiles(root: string, cwd: string, patch: string): EditedFi
   };
   for (const hunk of readPatch(patch)) {
     const path = located(hunk.path);
+    const moved = hunk.moveTo === undefined ? null : located(hunk.moveTo);
+    if (outside(path)) {
+      if (moved === null || outside(moved)) continue;
+      throw new PatchError(`cannot judge the patch: it moves ${hunk.path} from outside the repository to ${hunk.moveTo}. Add ${hunk.moveTo} with its text in the patch instead`);
+    }
     if (hunk.kind === "add") {
       set(path, hunk.lines.map((l) => l.slice(1)).join("\n") + "\n");
       continue;
@@ -181,10 +222,10 @@ export function patchedFiles(root: string, cwd: string, patch: string): EditedFi
       continue;
     }
     const after = update(before, hunk);
-    if (!hunk.moveTo) set(path, after);
+    if (moved === null) set(path, after);
     else {
       set(path, null);
-      set(located(hunk.moveTo), after);
+      if (!outside(moved)) set(moved, after);
     }
   }
   return [...now].map(([path, after]) => ({ path, before: disk.get(path) ?? "", after }));

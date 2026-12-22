@@ -308,7 +308,7 @@ them.
   which were used by releases before 0.8.0;
 - an edit to an entry of the lists `approvalStatus`, `strict` and `extensions` in `sheriff.config.json`, which only
   an owner changes, with `sheriff settings`;
-- every edit, while the project has chosen an extension of the guidelines that the installed plugin lacks.
+- every edit to a file in the repository, while the project has chosen an extension of the guidelines that the installed plugin lacks.
 
 After an edit that changes a file, the specification is reindexed and the files generated from it are brought up to
 date. Each of these steps runs only when it reads a file that has changed. The generated files are those of the project's own code generators and,

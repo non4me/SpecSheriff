@@ -8,6 +8,7 @@ import { PROTOCOLS, runHook } from "../../src/hooks/run.ts";
 import type { Sheriff } from "../../src/hooks/after-edit.ts";
 import type { HookKind, Outcome } from "../../src/hooks/protocol.ts";
 import { file, node, taking } from "../fixture.ts";
+import { recordingSystemCalls } from "../system-calls.ts";
 
 /** The test cases for an agent's hook protocol, one file per case under test/fixtures/hooks/<agent>/. Each file gives the kind of hook, the input that the harness passes, the outcome of the check and the answer. A test case for Copilot, Cursor or Grok Build also gives the input as the checks read it. */
 function cases(agent: string): Array<{ name: string; kind: HookKind; input: object; read?: object; outcome: Outcome | null; answer: { stdout: string; stderr: string; code: number } }> {
@@ -325,9 +326,22 @@ test("@spec s-5yejpmsuqsndd5z in Grok Build, sheriff hook stops with an error be
     const run = runHook(kind, "grok", JSON.stringify({ tool_name: tool, tool_input: input, cwd: root }), root);
     await assert.rejects(run, /Grok Build/, `${tool} ${JSON.stringify(input)}`);
   }
-  // The beginning of a command is not the command that the agent would run.
-  const cut = JSON.stringify({ tool_name: "run_terminal_command", tool_input: { command: "npm test" }, cwd: root, toolInputTruncated: true });
-  await assert.rejects(runHook("before-command", "grok", cut, root), /Grok Build passed only a part of it/);
+});
+
+test("@spec s-4d7neeqqdhspdfw on Windows, in Cursor and in Grok Build, sheriff hook before-edit lets through the deletion of a file named by a path that begins with the name of a machine, without accessing the file", { skip: process.platform !== "win32" }, async () => {
+  const root = project();
+  // No machine has this name. Even a check whether the file exists accesses the machine, so no call to the system may name the file.
+  const deletion = JSON.stringify({ tool_name: "Delete", tool_input: { file_path: "\\\\sheriff.invalid\\share\\a.txt" }, cwd: root });
+  const allowed = { stdout: "", stderr: "", code: 0 };
+  const elsewhere = outsideGit();
+  for (const [name, run] of [
+    ["Cursor", () => inCursor(root, () => runHook("before-edit", "cursor", deletion, elsewhere))],
+    ["Grok Build", () => runHook("before-edit", "grok", deletion, root)],
+  ] as const) {
+    const { result, calls } = await recordingSystemCalls(run);
+    assert.deepEqual(result, allowed, name);
+    assert.deepEqual(calls.filter(({ strings }) => strings.some((s) => s.includes("sheriff.invalid"))), [], name);
+  }
 });
 
 test("@spec s-5yejpmsuqsndd5z in Grok Build, where toolInputTruncated is true, sheriff hook before-edit stops with an error that asks the agent to make the edit in smaller parts", async () => {

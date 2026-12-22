@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, join, sep } from "node:path";
 import { guard } from "../../src/guard.ts";
+import { fromRoot, outside } from "../../src/patch.ts";
 import { message, noChangeTrailers } from "../../src/message.ts";
 import { claudeArgs, claudeRunner, codexArgs, codexRunner, programOfShim, review, reviewInput, runCli, runnerEnv, runnerSettings, SYSTEM_PROMPT, VERDICT_SCHEMA, WATCHDOG, type Runner } from "../../src/review.ts";
 import { spawn, spawnSync } from "node:child_process";
@@ -14,6 +15,7 @@ import { file, node, NONE, OWNER, SCHEMA_VERSION, sid, table, writing } from "..
 import { approve } from "../../src/approvals.ts";
 import { fingerprint } from "../../src/model.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
+import { recordingSystemCalls } from "../system-calls.ts";
 import { approveSpecification, codeProject, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, withGenerator } from "../code-project.ts";
 
 const CHANGED_OPEN = OPEN.replace("return amount;", "return amount * 2;");
@@ -535,6 +537,110 @@ test("@spec s-n76wt2bkqdmh78x lets through a patch that updates and deletes file
     for (const name of ["a.txt", "b.txt"]) writeFileSync(join(elsewhere, name), "one\n");
     assert.equal(await guard(root, patch(`*** Update File: ${join(folder, "a.txt")}`, "@@", "-one", "+two", `*** Delete File: ${join(folder, "b.txt")}`)), null, folder);
   }
+});
+
+/** The ways in which an agent can edit the file at a path: the inputs of the hook, keyed by the name of the tool or by what a patch does to the file. */
+const editsOf = (file: string) => ({
+  Write: { tool_name: "Write", tool_input: { file_path: file, content: "two\n" } },
+  Edit: { tool_name: "Edit", tool_input: { file_path: file, old_string: "one", new_string: "two" } },
+  add: patch("*** Add File: " + file, "+one"),
+  update: patch("*** Update File: " + file, "@@", "-one", "+two"),
+  delete: patch("*** Delete File: " + file),
+});
+
+test("@spec s-4d7neeqqdhspdfw on Windows, sheriff hook before-edit lets through an edit to a file named by a path that begins with the name of a machine, without accessing the file, even where that machine is the user's own", { skip: process.platform !== "win32" }, async () => {
+  const root = codeProject();
+  // No machine has the name sheriff.invalid. Even a check whether a file exists accesses the machine, so no call to the system may name the file.
+  const folders = ["\\\\sheriff.invalid\\share", "//sheriff.invalid/share", "\\\\?\\UNC\\sheriff.invalid\\share", root.replace(/^([a-z]):/i, "\\\\localhost\\$1$") + "\\specs"];
+  for (const folder of folders) {
+    for (const [tool, input] of Object.entries(editsOf(join(folder, "_approvals.jsonl")))) {
+      const { result, calls } = await recordingSystemCalls(() => guard(root, input));
+      assert.equal(result, null, tool + " " + folder);
+      assert.deepEqual(calls.filter(({ strings }) => strings.some((s) => /sheriff\.invalid|localhost/i.test(s))), [], tool + " " + folder);
+    }
+  }
+});
+
+test("@spec s-4d7neeqqdhspdfw sheriff hook before-edit does not read a file outside the repository, and lets through a patch that updates or deletes a file that does not exist there", async () => {
+  const root = codeProject();
+  const elsewhere = mkdtempSync(join(tmpdir(), "sheriff-elsewhere-"));
+  for (const [tool, input] of Object.entries(editsOf(join(elsewhere, "missing.txt")))) assert.equal(await guard(root, input), null, tool);
+  const file = join(elsewhere, "a.txt");
+  writeFileSync(file, "one\n");
+  for (const [tool, input] of Object.entries(editsOf(file))) {
+    const { result, calls } = await recordingSystemCalls(() => guard(root, input));
+    assert.equal(result, null, tool);
+    const naming = calls.filter(({ strings }) => strings.some((s) => s.endsWith("a.txt"))).map(({ name }) => name);
+    assert.ok(naming.length, tool + ": the call that follows the links in the path is recorded");
+    assert.deepEqual(naming.filter((name) => /^(read(?!link)|open|createReadStream)/.test(name)), [], tool);
+  }
+});
+
+test("@spec s-st6td4mua9uqt9z while the plugin lacks a chosen extension, or a file of the specification states a version of its structure other than the one that the plugin writes, sheriff hook before-edit refuses an edit to a file in the repository and lets through an edit that names only files outside it", async () => {
+  const elsewhere = join(mkdtempSync(join(tmpdir(), "sheriff-elsewhere-")), "a.txt");
+  const without = codeProject();
+  const settings = JSON.parse(readFileSync(join(without, "sheriff.config.json"), "utf8"));
+  settings.extensions = [...(settings.extensions ?? []), { name: "audit", chosen: true, by: "owner@example.com" }];
+  writeFileSync(join(without, "sheriff.config.json"), JSON.stringify(settings, null, 2) + "\n");
+  const later = codeProject();
+  const file = join(later, "specs", "contracts", "c.json");
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), schemaVersion: 99 }, null, 2) + "\n");
+  for (const [root, reason] of [[without, /"audit"/], [later, /99/]] as const) {
+    for (const [tool, input] of Object.entries(editsOf(elsewhere))) assert.equal(await guard(root, input), null, tool);
+    assert.match((await guard(root, editsOf(join(root, "notes.txt")).add)) ?? "", reason);
+  }
+});
+
+test("@spec s-4d7neeqqdhspdfw sheriff hook before-edit judges an edit to a file in the repository that a link points to, even where that file does not exist yet", async () => {
+  const root = codeProject();
+  const elsewhere = mkdtempSync(join(tmpdir(), "sheriff-link-"));
+  // The folder that the link points to does not exist yet.
+  symlinkSync(join(root, "specs", "later"), join(elsewhere, "folder"), "junction");
+  const named = JSON.parse(readFileSync(join(root, "specs", "contracts", "c.json"), "utf8"));
+  named.nodes = [{ kind: "TextRule", title: "forged", status: "approved", text: "Forged.", reason: "None." }];
+  const forged = JSON.stringify(named, null, 2) + "\n";
+  assert.match((await guard(root, { tool_name: "Write", tool_input: { file_path: join(elsewhere, "folder", "c.json"), content: forged } })) ?? "", /specs\/later\/c\.json: .*would stand approved/);
+  let linked = true;
+  try {
+    symlinkSync(join(root, "specs", "_approvals.jsonl"), join(elsewhere, "file.jsonl"), "file");
+  } catch {
+    linked = false; // On Windows, only some users may create a link to a file.
+  }
+  if (linked) assert.match((await guard(root, editsOf(join(elsewhere, "file.jsonl")).Write)) ?? "", /specs\/_approvals\.jsonl: .*sheriff approve/);
+});
+
+test("@spec s-4d7neeqqdhspdfw sheriff hook before-edit judges a file whose path is inside the repository once each .. in the path is resolved, and a file whose path leads into the repository once the links in the path are followed", async () => {
+  const root = codeProject();
+  const elsewhere = mkdtempSync(join(tmpdir(), "sheriff-link-"));
+  symlinkSync(join(root, "specs", "contracts"), join(elsewhere, "inside"), "junction");
+  symlinkSync(elsewhere, join(root, "out"), "junction");
+  const journal = /specs\/_approvals\.jsonl: .*sheriff approve/;
+  const by = (file: string) => guard(root, editsOf(file).Write);
+  assert.match((await by([root, "out", "..", "specs", "_approvals.jsonl"].join(sep))) ?? "", journal, "the .. resolved in the path as it is written");
+  // Windows resolves each .. before it follows a link, so there this path leads to a file beside the link.
+  const followed = await by([elsewhere, "inside", "..", "_approvals.jsonl"].join(sep));
+  if (process.platform === "win32") assert.equal(followed, null);
+  else assert.match(followed ?? "", journal, "the .. resolved after the link is followed");
+});
+
+test("@spec s-83ev4wwesbwnhnp refuses an edit to a file named by a path that begins with the name of a machine only where that path, as given, is inside the repository", { skip: process.platform !== "win32" }, () => {
+  const share = "\\\\sheriff.invalid\\share\\project";
+  assert.equal(fromRoot(share, share + "\\specs\\base.json"), "specs/base.json", "the repository is on that machine");
+  assert.ok(outside(fromRoot("C:\\project", share + "\\specs\\base.json")), "the repository is on this machine");
+});
+
+test("@spec s-n76wt2bkqdmh78x leaves out each of a patch's files that is outside the repository and judges the remaining files, and refuses a patch that moves a file from outside the repository into it", async () => {
+  const root = codeProject();
+  const elsewhere = mkdtempSync(join(tmpdir(), "sheriff-elsewhere-"));
+  const file = join(elsewhere, "a.txt");
+  writeFileSync(file, "one\n");
+  const line = "See §" + sid("open") + ".";
+  for (const lines of [["*** Update File: " + file, "@@", "-one", "+two"], ["*** Delete File: " + file], ["*** Update File: README.md", "*** Move to: " + file, "@@", "-" + line, "+two"]]) {
+    assert.equal(await guard(root, patch(...lines)), null, lines[0]);
+    assert.match((await guard(root, patch(...lines, "*** Add File: specs/_approvals.jsonl", "+forged"))) ?? "", /specs\/_approvals\.jsonl: .*sheriff approve/, "the rest of the patch is judged");
+  }
+  const moved = await guard(root, patch("*** Update File: " + file, "*** Move to: notes.txt", "@@", "-one", "+two"));
+  assert.match(moved ?? "", /cannot judge the patch: it moves .*a\.txt from outside the repository to notes\.txt\. Add notes\.txt with its text in the patch instead/);
 });
 
 test("@spec s-n76wt2bkqdmh78x refuses a patch it cannot read or apply", async () => {

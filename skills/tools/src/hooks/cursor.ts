@@ -1,7 +1,7 @@
 // The hook protocol of Cursor, the editor and the command-line agent `cursor-agent` (s-th8crfjnkbugbzy). Cursor runs the hooks that
 // the plugin for Claude Code declares to it, in the plugin's folder.
-import { resolve } from "node:path";
 import type { HookInput } from "../guard.ts";
+import { absolute } from "../patch.ts";
 import { deletionPatch, gitRoot, NOTHING, systemShell, type HookProtocol } from "./protocol.ts";
 
 /** The folder in which the session was started. The hook itself runs in another folder. */
@@ -14,7 +14,7 @@ export const cursor: HookProtocol = {
     const { file_path, content, command } = (given.tool_input ?? {}) as Record<string, unknown>;
     if (given.tool_name === "Shell" && typeof command === "string") return { ...given, tool_name: "Bash", tool_input: { command } };
     if (typeof file_path === "string" && file_path) {
-      const path = resolve(sessionFolder(), file_path);
+      const path = absolute(sessionFolder(), file_path);
       // Cursor gives the whole file as the edit would leave it, whichever way the agent edits the file.
       if (given.tool_name === "Write" && typeof content === "string") return { ...given, tool_input: { file_path: path, content } };
       if (given.tool_name === "Delete") return { ...given, tool_name: "apply_patch", tool_input: { command: deletionPatch(path) } };
