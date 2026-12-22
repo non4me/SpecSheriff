@@ -236,7 +236,16 @@ for (const skill of readdirSync(join(claude, "skills"))) {
 // The scripts the agent's hooks for Codex call; Codex reads its hooks from the project, never from the plugin.
 rmSync(join(codex, "hooks"), { recursive: true, force: true });
 mkdirSync(join(codex, "hooks"));
-for (const script of ["session-start.sh", "guard.sh", "before-command.sh", "after-edit.sh", "settings.mjs", "packages.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));
+for (const script of ["hook.mjs", "session-start.mjs", "without-node.sh", "packages.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));
+// The entries that `sheriff init` writes into a project's .codex/hooks.json call the scripts below. Codex asks the user to trust a
+// hook again whenever its entry changes, so the names of these scripts stay as they are.
+for (const [script, kind] of Object.entries({ "session-start.sh": "session-start", "guard.sh": "before-edit", "before-command.sh": "before-command", "after-edit.sh": "after-edit" })) {
+  writeFileSync(join(codex, "hooks", script), `#!/bin/sh
+# Runs the agent's hook ${kind} with Node.js, or without it where Node.js cannot run the hook's script.
+here=$(dirname "$0")
+node "$here/hook.mjs" ${kind} || sh "$here/without-node.sh" ${kind}
+`);
+}
 
 // The plugin's icon in OpenAI's plugin directory, which its manifest names: the SpecSheriff mark that README.md shows.
 rmSync(join(codex, "assets"), { recursive: true, force: true });

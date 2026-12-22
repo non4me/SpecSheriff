@@ -1,15 +1,16 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadConfig } from "./config.ts";
+import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
 import { viewModel } from "./view.ts";
-import { processTable, readServer, record, records, recordsDir, requester, startViewer } from "./viewer-life.ts";
+import { processTable, readServer, record, records, recordsDir, requester, running, startViewer } from "./viewer-life.ts";
 
 /**
- * The agent's hooks run this script (s-8hp4kz9xthqc6u8). The hook that runs when a session starts passes `start`. Where `viewerAutostart`
- * is true, the script runs what `sheriff view` runs and prints the web page's address or the refusal. The hook that runs after an edit
- * or a shell command passes `join`. In both cases, where the file `server` names a running `sheriff view` process, the script records
- * the process of the session's harness.
+ * The agent's hooks run this script (s-8hp4kz9xthqc6u8). The hook that runs when a session starts passes `start`. The script then
+ * acts only in a project that has chosen the Views or the Domains extension. Where `viewerAutostart` is true, it runs what
+ * `sheriff view` runs and prints the web page's address or the refusal. Otherwise, it records the process of the session's harness
+ * where the file `server` names a running `sheriff view` process. The hook that runs after an edit or a shell command passes `join`.
+ * The script then makes the same record, whatever the project's settings say.
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CLI = join(HERE, "cli.js");
@@ -40,22 +41,31 @@ function join_(dir: string): void {
     session = "";
   }
   if (session && records(dir).some((r) => r.sessions?.includes(session))) return;
-  const asking = requester(processTable());
+  const table = processTable();
+  // The operating system can give the ID of a process that has ended to another process, which started at a different time.
+  const server = readServer(dir);
+  if (!server || !running(table, server.pid, server.started)) return;
+  const asking = requester(table);
   if (asking) record(dir, asking, CLI, session || undefined);
 }
 
 try {
   const dir = recordsDir(root);
-  if (mode === "start" && loadConfig(root).viewerAutostart) {
-    viewModel(root);
+  // After an edit or a shell command, the session is recorded whatever the settings say, even where they cannot be read.
+  const config = mode === "start" ? loadConfig(root) : null;
+  const chosen = config && ownerSettings(config, strictDefault(root)).extensions;
+  const acts = !chosen || chosen.has("views") || chosen.has("domains");
+  if (acts && config?.viewerAutostart) {
     try {
+      // This first reading of the specification refuses what `sheriff view` refuses before it starts the viewer.
+      viewModel(root);
       process.stdout.write(`SpecSheriff: the viewer of the specification: ${await startViewer(root, CLI)}\n`);
     } catch (refusal) {
       process.stdout.write(`SpecSheriff: sheriff view refused to start the viewer: ${(refusal as Error).message}\n`);
     }
-  } else if (serverRuns(dir)) {
+  } else if (acts && serverRuns(dir)) {
     join_(dir);
   }
 } catch {
-  // A project that has chosen neither the Views nor the Domains extension, or that is not a git repository, has no viewer to record.
+  // Outside a git repository, there is no viewer to record. Where the settings cannot be read, a session start does nothing here.
 }

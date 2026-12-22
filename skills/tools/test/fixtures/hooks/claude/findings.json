@@ -24,8 +24,8 @@
     "reason": "src/a.ts:1: a carries no SpecTag\nmade a draft: s-1"
   },
   "answer": {
-    "stdout": "",
-    "stderr": "src/a.ts:1: a carries no SpecTag\nmade a draft: s-1\n",
-    "code": 2
+    "stdout": "{\"decision\":\"block\",\"reason\":\"src/a.ts:1: a carries no SpecTag\\nmade a draft: s-1\"}",
+    "stderr": "",
+    "code": 0
   }
 }

@@ -8233,6 +8233,10 @@
                 {
                   "type": "implements",
                   "from": "s-n76wt2bkqdmh78x"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-u29jvhueah3b2cp"
                 }
               ],
               "reason": "Each check except the tests runs at the earliest moment at which everything it reads is available, so a mistake is caught and fixed where it is made."
@@ -8320,17 +8324,21 @@
                 {
                   "type": "implements",
                   "from": "s-ydsev4dacrnxrhe"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-u29jvhueah3b2cp"
                 }
               ],
               "reason": "A check that runs later sees only the result: the approvals, which it takes as given, and a commit that contains a test together with the code it tests. So only a check made before an edit can keep an agent from making a decision that only the owners may make, or from writing code before its test.",
               "meta": {
                 "tests": [
-                  "skills/tools/test/e2e/hooks.test.ts::@spec s-83ev4wwesbwnhnp after an agent's edit the checks run over the working tree, and what they refuse is handed to the agent",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp judges no tool that makes no edit, and no file outside the repository's code, tests and specification",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp lets an edit change a node's owners, an approved node keeping its approval, and leaves a section's status to the reindex",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp lets an edit through where a test carries the sid of every rule whose code it changes, and an edit to a test",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses an edit before it is made, where the edit would leave a node approved with a wording that no approval records",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses an edit to code in a folder of the repository whose name begins with two dots, as it refuses one to any other code",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses an edit to the code of a rule of a project's own kind of node while no test has the rule's SpecTag, and lets the edit through once a test has it",
                   "skills/tools/test/unit/gates.test.ts::@spec s-83ev4wwesbwnhnp refuses before it is made an edit changing the code of a rule no test carries the sid of"
                 ]
               }
@@ -9558,6 +9566,10 @@
                 {
                   "type": "implements",
                   "from": "s-ydsev4dacrnxrhe"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-u29jvhueah3b2cp"
                 }
               ],
               "meta": {
@@ -9719,6 +9731,10 @@
                 {
                   "type": "implements",
                   "from": "s-ydsev4dacrnxrhe"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-u29jvhueah3b2cp"
                 }
               ],
               "reason": "The checks that run on a commit and on a push (§s-epaw9sgyaajzn8g) are the last checks on the machine that can refuse the commit or the push. An agent whose commit or push they refuse could repeat it with the git hooks bypassed. A commit that no check has read would then enter the repository's history.",

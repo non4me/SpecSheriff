@@ -174,6 +174,19 @@ test("@spec s-83ev4wwesbwnhnp refuses before it is made an edit changing the cod
   assert.match(refused ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
 });
 
+test("@spec s-83ev4wwesbwnhnp refuses an edit to the code of a rule of a project's own kind of node while no test has the rule's SpecTag, and lets the edit through once a test has it", async () => {
+  const root = codeProject();
+  writeFileSync(join(root, "specs", "_schema", "project.schema.json"), JSON.stringify({ kinds: { job: { needsCode: true, schema: {} } } }));
+  editSpec(root, (d) => d.nodes[0].children.push(node("nightly", { kind: "job" })));
+  reindex(root);
+  approve(root, [sid("nightly")], { me: OWNER });
+  reindex(root);
+  const code = { tool_name: "Write", tool_input: { file_path: join(root, "src", "nightly.ts"), content: `/** @spec ${sid("nightly")} */\nexport const nightly = 1;\n` } };
+  assert.match((await guard(root, code)) ?? "", new RegExp(`no test carries the SpecTag of ${sid("nightly")}`));
+  put(root, "test/nightly.test.ts", `test("@spec ${sid("nightly")} runs at night", () => {});\n`);
+  assert.equal(await guard(root, code), null);
+});
+
 test("@spec s-83ev4wwesbwnhnp lets an edit through where a test carries the sid of every rule whose code it changes, and an edit to a test", async () => {
   const root = codeProject();
   assert.equal(await guard(root, edit(join(root, "src", "open.ts"), "return amount;", "return amount * 2;")), null);

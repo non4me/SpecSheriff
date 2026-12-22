@@ -2,11 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
-import { CODEX_PLUGIN, codexCache, codexHome, current, fakeNpm, nodesIn, pathWithoutNpm, PLUGIN, pluginCopy, pluginHook, plugins, slashed, withoutMeta, withoutNode } from "../plugin.ts";
+import { CODEX_PLUGIN, codexCache, codexHome, current, fakeNpm, handed, hookCommand, nodesIn, pathWithNode, pathWithoutNpm, PLUGIN, pluginCopy, pluginHook, plugins, slashed, withoutMeta, withoutNode } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -49,14 +49,27 @@ test("@spec s-ja2ktbsdvk7svbx in each plugin, each node of the specification, in
   }
 });
 
+test("@spec s-zh2vcr3xjumppg5 the plugin for Claude Code contains each skill of the SpecSheriff plugins", () => {
+  const skills = ["spec", "spec-adopt", "spec-doctor", "spec-init", "spec-remove", "spec-review", "spec-settings"];
+  assert.deepEqual(readdirSync(`${PLUGIN}/skills`).sort(), skills);
+  for (const skill of skills) assert.match(read(`${PLUGIN}/skills/${skill}/SKILL.md`), new RegExp(`^name: ${skill}$`, "m"));
+});
+
 test("@spec s-zh2vcr3xjumppg5 the plugin declares the agent's hooks and the one run when a session starts", () => {
   const { hooks } = json(`${PLUGIN}/hooks/hooks.json`);
   const command = (event: string, tool?: string) =>
     hooks[event].filter((e: any) => !tool || new RegExp(`^(${e.matcher})$`).test(tool)).flatMap((e: any) => e.hooks.map((h: any) => h.command)).join("\n");
-  for (const tool of ["Edit", "MultiEdit", "Write"]) assert.match(command("PreToolUse", tool), /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/guard\.sh/, tool);
-  for (const tool of ["Edit", "MultiEdit", "Write", "Bash", "PowerShell"]) assert.match(command("PostToolUse", tool), /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/after-edit\.sh/, tool);
-  for (const tool of ["Bash", "PowerShell"]) assert.equal(command("PreToolUse", tool), 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/before-command.sh"', tool);
-  assert.match(command("SessionStart"), /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/session-start\.sh/);
+  const declared = (kind: string) => hookCommand(kind);
+  for (const tool of ["Edit", "MultiEdit", "Write"]) assert.equal(command("PreToolUse", tool), declared("before-edit"), tool);
+  for (const tool of ["Edit", "MultiEdit", "Write", "Bash", "PowerShell"]) assert.equal(command("PostToolUse", tool), declared("after-edit"), tool);
+  for (const tool of ["Bash", "PowerShell"]) assert.equal(command("PreToolUse", tool), declared("before-command"), tool);
+  assert.equal(command("SessionStart"), declared("session-start"));
+});
+
+test("@spec s-u29jvhueah3b2cp the command of each hook that the plugin for Claude Code declares starts the hook's script with Node.js and, where Node.js cannot run that script or the script fails, runs another script with sh", () => {
+  for (const kind of ["session-start", "before-edit", "before-command", "after-edit"]) {
+    assert.equal(hookCommand(kind), `node "\${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs" ${kind} || sh "\${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh" ${kind}`);
+  }
 });
 
 /** What Claude Code hands the hook that runs before a shell command that the tool `tool` runs. */
@@ -64,14 +77,14 @@ const shellCommand = (command: string, tool = "Bash") => JSON.stringify({ tool_n
 
 test("@spec s-477gtdrkw34dzxw before a shell command that approves a node, the agent's hook has the user decide whether the command runs", () => {
   const root = gitRepo(true);
-  const run = pluginHook("before-command.sh", plugins(), root, shellCommand("npx sheriff approve s-1"));
+  const run = pluginHook("before-command", plugins(), root, shellCommand("npx sheriff approve s-1"));
   assert.equal(run.status, 0, run.stderr);
   assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "ask");
 });
 
 test("@spec s-477gtdrkw34dzxw the agent's hook refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, before the command runs", () => {
   const root = gitRepo(true);
-  const run = pluginHook("before-command.sh", plugins(), root, shellCommand("git commit --no-verify -m x"));
+  const run = pluginHook("before-command", plugins(), root, shellCommand("git commit --no-verify -m x"));
   assert.equal(run.status, 0, run.stderr);
   assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "deny");
 });
@@ -80,7 +93,7 @@ test("@spec s-477gtdrkw34dzxw the agent's hook that runs before a shell command 
   const root = gitRepo(true);
   const p = plugins();
   for (const command of ["npx sheriff request-approval s-1 --replacement", "node approve-all.mjs s-1", 'git commit -m "Refuse --no-verify"']) {
-    const run = pluginHook("before-command.sh", p, root, shellCommand(command));
+    const run = pluginHook("before-command", p, root, shellCommand(command));
     assert.equal(run.status, 0, run.stderr);
     assert.equal(run.stdout + run.stderr, "", command);
   }
@@ -90,13 +103,13 @@ test("@spec s-bv6sfnm7q65pwk2 in Claude Code, in a session whose input names no 
   const root = gitRepo(true);
   const p = plugins();
   for (const tool of ["Bash", "PowerShell"]) {
-    const asked = pluginHook("before-command.sh", p, root, shellCommand("npx sheriff approve s-1", tool));
+    const asked = pluginHook("before-command", p, root, shellCommand("npx sheriff approve s-1", tool));
     assert.equal(asked.status, 0, asked.stderr);
     const { hookSpecificOutput } = JSON.parse(asked.stdout);
     assert.equal(hookSpecificOutput.hookEventName, "PreToolUse");
     assert.equal(hookSpecificOutput.permissionDecision, "ask");
     for (const other of ["npx sheriff approve --withdraw s-1", "npx sheriff validate"]) {
-      const run = pluginHook("before-command.sh", p, root, shellCommand(other, tool));
+      const run = pluginHook("before-command", p, root, shellCommand(other, tool));
       assert.equal(run.status, 0, run.stderr);
       assert.equal(run.stdout + run.stderr, "", other);
     }
@@ -108,7 +121,7 @@ test("@spec s-bv6sfnm7q65pwk2 in Claude Code, in the permission mode bypassPermi
   const p = plugins();
   const decide = (mode: string) => {
     const input = JSON.stringify({ tool_name: "Bash", tool_input: { command: "npx sheriff approve s-1" }, permission_mode: mode });
-    const run = pluginHook("before-command.sh", p, root, input);
+    const run = pluginHook("before-command", p, root, input);
     assert.equal(run.status, 0, run.stderr);
     return JSON.parse(run.stdout).hookSpecificOutput;
   };
@@ -127,7 +140,7 @@ test("@spec s-bv6sfnm7q65pwk2 in Claude Code, whatever the session's permission 
   const p = plugins();
   const command = "npx sheriff approve s-1 && git commit --no-verify -m x";
   for (const mode of ["default", "bypassPermissions"]) {
-    const run = pluginHook("before-command.sh", p, root, JSON.stringify({ tool_name: "Bash", tool_input: { command }, permission_mode: mode }));
+    const run = pluginHook("before-command", p, root, JSON.stringify({ tool_name: "Bash", tool_input: { command }, permission_mode: mode }));
     assert.equal(run.status, 0, run.stderr);
     const { hookSpecificOutput } = JSON.parse(run.stdout);
     assert.equal(hookSpecificOutput.permissionDecision, "deny", mode);
@@ -142,7 +155,7 @@ test("@spec s-jgn5784wyv78tg7 in Claude Code, whatever the session's permission 
   const command = 'npm test && git commit -anm "Fix the parser"';
   for (const tool of ["Bash", "PowerShell"]) {
     for (const mode of ["default", "acceptEdits", "plan", "bypassPermissions", ""]) {
-      const run = pluginHook("before-command.sh", p, root, JSON.stringify({ tool_name: tool, tool_input: { command }, ...(mode ? { permission_mode: mode } : {}) }));
+      const run = pluginHook("before-command", p, root, JSON.stringify({ tool_name: tool, tool_input: { command }, ...(mode ? { permission_mode: mode } : {}) }));
       assert.equal(run.status, 0, run.stderr);
       const { hookSpecificOutput } = JSON.parse(run.stdout);
       assert.equal(hookSpecificOutput.hookEventName, "PreToolUse");
@@ -156,7 +169,7 @@ test("@spec s-wmzzwuqkjwdjx7m in Claude Code, the hook that runs before a shell 
   const root = gitRepo(true);
   const p = plugins();
   const decision = (tool: string, command: string) => {
-    const run = pluginHook("before-command.sh", p, root, shellCommand(command, tool));
+    const run = pluginHook("before-command", p, root, shellCommand(command, tool));
     assert.equal(run.status, 0, run.stderr);
     return run.stdout ? JSON.parse(run.stdout).hookSpecificOutput.permissionDecision : undefined;
   };
@@ -167,96 +180,195 @@ test("@spec s-wmzzwuqkjwdjx7m in Claude Code, the hook that runs before a shell 
   assert.equal(decision("PowerShell", "git commit --no-\\verify"), undefined);
 });
 
+/**
+ * A separate plugin with the declarations of the plugin for Claude Code and the hook scripts of the plugin for Codex CLI. Those
+ * scripts include every script that the plugin for Claude Code runs. Of the SpecSheriff tools, it has only the agent's
+ * name, what the check of the version of Node.js needs, and a `cli.js` whose content is `cli`.
+ */
+function pluginWithTools(agent: string, cli: string): string {
+  const plugin = slashed(mkdtempSync(join(tmpdir(), "sheriff-own-plugin-")));
+  cpSync(`${CODEX_PLUGIN}/hooks`, `${plugin}/hooks`, { recursive: true });
+  cpSync(`${PLUGIN}/hooks/hooks.json`, `${plugin}/hooks/hooks.json`);
+  mkdirSync(`${plugin}/tools/dist`, { recursive: true });
+  for (const file of ["check-node.sh", "package.json"]) cpSync(`${PLUGIN}/tools/${file}`, `${plugin}/tools/${file}`);
+  writeFileSync(`${plugin}/tools/agent`, `${agent}\n`);
+  writeFileSync(`${plugin}/tools/dist/cli.js`, cli);
+  return plugin;
+}
+
+/** The script that Codex CLI runs for each hook, keyed by the hook's kind. */
+const CODEX_SCRIPT: Record<string, string> = { "session-start": "session-start.sh", "before-edit": "guard.sh", "before-command": "before-command.sh", "after-edit": "after-edit.sh" };
+
+/** Runs a hook of `plugin` as the harness of `agent` runs it: by its declared command for Claude Code, by its script for Codex CLI. */
+const runAs = (agent: string, plugin: string, kind: string, cwd: string, input: string, env: NodeJS.ProcessEnv) =>
+  spawnSync("sh", agent === "claude" ? ["-c", hookCommand(kind, plugin)] : [`${plugin}/hooks/${CODEX_SCRIPT[kind]}`], {
+    cwd, input, encoding: "utf8", env: { ...env, CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_PROJECT_DIR: slashed(cwd) },
+  });
+
+/** The reason that the hook of the kind `kind` gives when it answers with an error. The answer must have the form that both harnesses read. */
+function errorOf(kind: string, run: { status: number | null; stdout: string; stderr: string }): string {
+  assert.equal(run.status, 0, run.stderr);
+  if (kind === "after-edit") return handed(run);
+  const { hookEventName, permissionDecision, permissionDecisionReason } = JSON.parse(run.stdout).hookSpecificOutput;
+  assert.equal(hookEventName, "PreToolUse");
+  assert.equal(permissionDecision, "deny");
+  return permissionDecisionReason;
+}
+const REFUSALS: Record<string, RegExp> = {
+  "before-edit": /sheriff hook could not judge the edit, which is therefore refused/,
+  "before-command": /sheriff hook could not judge the shell command, which is therefore refused/,
+  "after-edit": /sheriff hook could not run the checks after the edit or the shell command/,
+};
+const inputs = (root: string): Record<string, string> => ({
+  "before-edit": JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "a.ts"), content: "export const a = 1;\n" } }),
+  "before-command": shellCommand("npm test"),
+  "after-edit": JSON.stringify({ session_id: "a-session" }),
+});
+
 test("@spec s-zgt989rnrc9nvhj where sheriff hook stops with an error or cannot start, the hook scripts that run before an edit and before a shell command refuse the edit or the shell command, and the hook script that runs after an edit or a shell command hands the agent the error, each in the form that the hook protocol of Claude Code or of Codex CLI specifies, but only in a repository whose root contains sheriff.config.json", () => {
   const root = gitRepo(true);
-  // A plugin whose SpecSheriff tools stop with an error before sheriff hook judges anything. The error holds quotation marks and a
-  // backslash, which the JSON of a denial must escape.
-  const plugin = mkdtempSync(join(tmpdir(), "sheriff-broken-plugin-"));
-  mkdirSync(join(plugin, "hooks"));
-  mkdirSync(join(plugin, "tools", "dist"), { recursive: true });
-  for (const hook of ["guard.sh", "before-command.sh", "after-edit.sh"]) writeFileSync(join(plugin, "hooks", hook), read(`${PLUGIN}/hooks/${hook}`));
-  const broken = (code: number) =>
-    writeFileSync(join(plugin, "tools", "dist", "cli.js"), String.raw`process.stderr.write('the "tools" are broken in C:\\tools\n'); process.exit(` + code + ");\n");
-  const edit = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "a.ts"), content: "export const a = 1;\n" } });
-  const run = (hook: string, input: string, env: NodeJS.ProcessEnv) =>
-    spawnSync("sh", [join(plugin, "hooks", hook)], { cwd: root, input, encoding: "utf8", env: { ...env, CLAUDE_PLUGIN_ROOT: plugin } });
-  const denial = (stdout: string) => JSON.parse(stdout).hookSpecificOutput as { hookEventName: string; permissionDecision: string; permissionDecisionReason: string };
-  // Exit code 2 answers only Claude Code, and only before an edit; Codex CLI and every shell command take it as a failure.
-  for (const [code, env, error] of [[1, process.env, /the "tools" are broken in C:\\tools/], [2, process.env, /the "tools" are broken in C:\\tools/], [1, withoutNode(process.env), /node/]] as const) {
-    broken(code);
-    for (const agent of ["claude", "codex"]) {
-      writeFileSync(join(plugin, "tools", "agent"), `${agent}\n`);
-      const edited = run("guard.sh", edit, env);
-      if (agent === "claude") {
-        assert.equal(edited.status, 2, edited.stdout + edited.stderr);
-        assert.match(edited.stderr, error);
-      } else {
-        assert.equal(edited.status, 0, edited.stderr);
-        assert.equal(denial(edited.stdout).hookEventName, "PreToolUse");
-        assert.equal(denial(edited.stdout).permissionDecision, "deny");
-        assert.match(denial(edited.stdout).permissionDecisionReason, /sheriff hook could not judge the edit, which is therefore refused/);
-        assert.match(denial(edited.stdout).permissionDecisionReason, error);
-      }
-      const commanded = run("before-command.sh", shellCommand("npm test"), env);
-      assert.equal(commanded.status, 0, `${agent}: ${commanded.stderr}`);
-      assert.equal(denial(commanded.stdout).hookEventName, "PreToolUse", agent);
-      assert.equal(denial(commanded.stdout).permissionDecision, "deny", agent);
-      assert.match(denial(commanded.stdout).permissionDecisionReason, /sheriff hook could not judge the shell command, which is therefore refused/, agent);
-      assert.match(denial(commanded.stdout).permissionDecisionReason, error, agent);
-      // After an edit or a shell command, exit code 2 answers only Claude Code, whose agent is shown the standard error as it stands.
-      const after = run("after-edit.sh", JSON.stringify({ session_id: "a-session" }), env);
-      if (agent === "claude") {
-        assert.equal(after.status, 2, after.stdout + after.stderr);
-        assert.equal(after.stdout, "");
-        assert.match(after.stderr, error);
-        if (code !== 2) assert.match(after.stderr, /sheriff hook could not run the checks after the edit or the shell command/);
-      } else {
-        assert.equal(after.status, 0, after.stderr);
-        assert.equal(JSON.parse(after.stdout).decision, "block");
-        assert.match(JSON.parse(after.stdout).reason, /sheriff hook could not run the checks after the edit or the shell command/);
-        assert.match(JSON.parse(after.stdout).reason, error);
-      }
-    }
-  }
-  // In a repository whose root contains no sheriff.config.json, the scripts refuse nothing, however sheriff hook fails.
   const other = gitRepo(false);
-  broken(1);
-  for (const env of [process.env, withoutNode(process.env)]) {
-    for (const agent of ["claude", "codex"]) {
-      writeFileSync(join(plugin, "tools", "agent"), `${agent}\n`);
-      const otherEdit = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(other, "a.ts"), content: "export const a = 1;\n" } });
-      for (const [hook, input] of [["guard.sh", otherEdit], ["before-command.sh", shellCommand("npm test")], ["after-edit.sh", ""]]) {
-        const ran = spawnSync("sh", [join(plugin, "hooks", hook)], { cwd: other, input, encoding: "utf8", env: { ...env, CLAUDE_PLUGIN_ROOT: plugin } });
-        assert.equal(ran.status, 0, `${agent}, ${hook}: ${ran.stderr}`);
-        assert.equal(ran.stdout + ran.stderr, "", `${agent}, ${hook}`);
+  // The error holds quotation marks and a backslash, which the JSON of an answer must escape. No answer has exit code 2.
+  const broken = (code: number) => String.raw`process.stdout.write('{"half": '); process.stderr.write('the "tools" are broken in C:\\tools\n'); process.exit(` + code + ");\n";
+  for (const agent of ["claude", "codex"]) {
+    for (const [plugin, env, error] of [
+      [pluginWithTools(agent, broken(1)), process.env, /the "tools" are broken in C:\\tools/],
+      [pluginWithTools(agent, broken(2)), process.env, /the "tools" are broken in C:\\tools/],
+      [pluginWithTools(agent, broken(1)), withoutNode(process.env), /Node\.js is missing/],
+    ] as const) {
+      for (const [kind, input] of Object.entries(inputs(root))) {
+        const reason = errorOf(kind, runAs(agent, plugin, kind, root, input, env));
+        assert.match(reason, REFUSALS[kind]!, `${agent}, ${kind}`);
+        assert.match(reason, error, `${agent}, ${kind}`);
+        // In a repository whose root contains no sheriff.config.json, the scripts refuse nothing, however sheriff hook fails.
+        const elsewhere = runAs(agent, plugin, kind, other, inputs(other)[kind]!, env);
+        assert.equal(elsewhere.status, 0, `${agent}, ${kind}: ${elsewhere.stderr}`);
+        assert.equal(elsewhere.stdout, "", `${agent}, ${kind}`);
+        assert.doesNotMatch(elsewhere.stderr, /sheriff hook/, `${agent}, ${kind}`);
       }
     }
   }
+});
+
+/**
+ * The environment `env` with a PATH on which there is no `sh`. The PATH contains only what is needed to find Node.js and git. On
+ * Windows, it contains the directories where they are installed. On other systems, it contains a new directory with a symbolic link to each.
+ */
+function withoutSh(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const rest = Object.fromEntries(Object.entries(env).filter(([key]) => key.toUpperCase() !== "PATH"));
+  const find = (program: string) => (env.PATH ?? env.Path ?? "").split(delimiter).map((d) => join(d, program)).find((path) => existsSync(path))!;
+  if (process.platform === "win32") {
+    // Git for Windows holds git.exe in cmd/ and in bin/, and only bin/ holds sh.exe as well.
+    const cmd = join(git(REPO, "--exec-path").stdout.trim(), "..", "..", "..", "cmd");
+    return { ...rest, PATH: [dirname(process.execPath), cmd].join(delimiter) };
+  }
+  const dir = mkdtempSync(join(tmpdir(), "sheriff-without-sh-"));
+  symlinkSync(process.execPath, join(dir, "node"));
+  symlinkSync(find("git"), join(dir, "git"));
+  return { ...rest, PATH: dir };
+}
+
+test("@spec s-u29jvhueah3b2cp where Node.js runs the hook's script, each hook of the plugin for Claude Code does its work on a machine that has no sh", () => {
+  const root = initialised();
+  git(root, "config", "--unset", "core.hooksPath");
+  const p = plugins();
+  const env = withoutSh({ ...current(p.env), CLAUDE_PLUGIN_ROOT: PLUGIN, CLAUDE_PLUGIN_DATA: p.data, CLAUDE_PROJECT_DIR: slashed(root) });
+  assert.ok(spawnSync("sh", ["-c", "exit 0"], { env, encoding: "utf8" }).error, "no sh is on the PATH");
+  // The part of the declared command that Node.js runs, started without any shell.
+  const run = (kind: string, input = "") => {
+    const script = /^node "([^"]+)" ([\w-]+) \|\| /.exec(hookCommand(kind))!;
+    return spawnSync(process.execPath, [script[1]!.replace("${CLAUDE_PLUGIN_ROOT}", PLUGIN), script[2]!], { cwd: root, input, encoding: "utf8", env });
+  };
+  const start = run("session-start");
+  assert.equal(start.status, 0, start.stderr);
+  assert.match(start.stdout, /the git hooks are turned on/);
+  assert.match(start.stdout, /These settings of its runner claude are not confirmed on this machine/);
+  assert.equal(read(`${p.data}/release`), read(`${PLUGIN}/tools/release`));
+  const forged = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "specs", "_approvals.jsonl"), content: "forged\n" } });
+  assert.match(errorOf("before-edit", run("before-edit", forged)), /^sheriff hook before-edit: .*specs\/_approvals\.jsonl/);
+  assert.match(errorOf("before-command", run("before-command", shellCommand("git commit --no-verify -m x"))), /git hooks/);
+  mkdirSync(join(root, "specs", "base"), { recursive: true });
+  writeFileSync(join(root, "specs", "base", "records.json"), "{ not json\n");
+  assert.match(errorOf("after-edit", run("after-edit", inputs(root)["after-edit"])), /records\.json/);
+});
+
+test("@spec s-u29jvhueah3b2cp where Node.js cannot run the hook's script or the script fails, the declared command runs another script with sh. When a session starts, that script turns the git hooks on and, where Node.js is missing or too old, has the agent tell the user so. Before an edit, before a shell command and after either of them, it answers with an error. In a repository without sheriff.config.json it does nothing", () => {
+  const plugin = pluginWithTools("claude", "");
+  const cases: Array<[string, NodeJS.ProcessEnv, RegExp | null, RegExp]> = [
+    ["no Node.js", withoutNode(plugins().env), /Node\.js is missing, so the SpecSheriff tools cannot run/, /Node\.js is missing/],
+    ["an old Node.js", { ...plugins().env, PATH: pathWithNode("18.0.0") }, /this machine runs Node\.js 18\.0\.0/, /./],
+    ["a script that fails", plugins().env, null, /the hook's script failed/],
+  ];
+  for (const [name, env, told, error] of cases) {
+    if (name === "a script that fails") for (const script of ["hook.mjs", "session-start.mjs"]) writeFileSync(`${plugin}/hooks/${script}`, "process.exit(1);\n");
+    const root = gitRepo(true);
+    const start = runAs("claude", plugin, "session-start", root, "", env);
+    assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks", name);
+    assert.match(start.stdout, /the git hooks are turned on/, name);
+    if (told) {
+      assert.equal(start.status, 0, `${name}: ${start.stderr}`);
+      assert.match(start.stdout, told, name);
+    } else {
+      assert.doesNotMatch(start.stdout, /Node\.js/, name);
+    }
+    if (name !== "an old Node.js") {
+      for (const [kind, input] of Object.entries(inputs(root))) {
+        const reason = errorOf(kind, runAs("claude", plugin, kind, root, input, env));
+        assert.match(reason, REFUSALS[kind]!, `${name}, ${kind}`);
+        assert.match(reason, error, `${name}, ${kind}`);
+      }
+    }
+    const other = gitRepo(false);
+    for (const kind of ["session-start", ...Object.keys(REFUSALS)]) {
+      const ran = runAs("claude", plugin, kind, other, inputs(other)[kind] ?? "", env);
+      if (name === "a script that fails" || name === "no Node.js") assert.equal(ran.status, 0, `${name}, ${kind}: ${ran.stderr}`);
+      assert.equal(ran.stdout, "", `${name}, ${kind}`);
+    }
+    assert.equal(git(other, "config", "core.hooksPath").stdout.trim(), "", name);
+  }
+});
+
+test("@spec s-u29jvhueah3b2cp what the hook that runs when a session starts leaves undone on a machine without Node.js, it does at the next session start at which Node.js runs its script", () => {
+  const root = initialised();
+  const p = withNpm(plugins(), fakeNpm());
+  const plugin = pluginCopy();
+  const without = pluginHook("session-start", { ...p, env: withoutNode(p.env) }, root, "", plugin);
+  assert.equal(without.status, 0, without.stderr);
+  assert.ok(!existsSync(`${plugin}/node_modules`) && !existsSync(p.data));
+  assert.equal(userSetting(p, "specsheriff.claudePluginData"), null);
+  assert.doesNotMatch(without.stdout, /are not confirmed on this machine/);
+  const next = pluginHook("session-start", p, root, "", plugin);
+  assert.equal(next.status, 0, next.stderr);
+  assert.ok(existsSync(`${plugin}/node_modules`), "the packages are installed");
+  assert.equal(read(`${p.data}/release`), read(`${plugin}/tools/release`));
+  assert.equal(userSetting(p, "specsheriff.claudePluginData"), p.data);
+  assert.match(next.stdout, /These settings of its runner claude are not confirmed on this machine/);
 });
 
 test("@spec s-gp5r2hrv4bdjpyu the hook scripts that run before an edit, after an edit or a shell command, and before a shell command call sheriff hook with the agent's name from the file named agent in the folder of the plugin's SpecSheriff tools", () => {
   const root = gitRepo(true);
   const forged = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "specs", "_approvals.jsonl"), content: "forged\n" } });
   const run = (plugin: string, hook: string, input: string) =>
-    spawnSync("sh", [`${plugin}/hooks/${hook}`], { cwd: root, input, encoding: "utf8", env: { ...process.env, CLAUDE_PLUGIN_ROOT: plugin } });
+    spawnSync("sh", plugin === PLUGIN ? ["-c", hookCommand(hook)] : [`${plugin}/hooks/${hook}`], { cwd: root, input, encoding: "utf8", env: { ...process.env, CLAUDE_PLUGIN_ROOT: plugin } });
   const decision = (stdout: string) => JSON.parse(stdout).hookSpecificOutput.permissionDecision;
   // The two plugins carry the same scripts and differ in the name that their file agent contains.
   assert.equal(read(`${PLUGIN}/tools/agent`).trim(), "claude");
   assert.equal(read(`${CODEX_PLUGIN}/tools/agent`).trim(), "codex");
-  const claudeEdit = run(PLUGIN, "guard.sh", forged);
-  assert.equal(claudeEdit.status, 2, claudeEdit.stdout + claudeEdit.stderr);
-  assert.match(claudeEdit.stderr, /^sheriff hook before-edit: .*specs\/_approvals\.jsonl/);
+  const claudeEdit = run(PLUGIN, "before-edit", forged);
+  assert.equal(claudeEdit.status, 0, claudeEdit.stderr);
+  assert.equal(decision(claudeEdit.stdout), "deny");
+  assert.match(JSON.parse(claudeEdit.stdout).hookSpecificOutput.permissionDecisionReason, /^sheriff hook before-edit: .*specs\/_approvals\.jsonl/);
   const codexEdit = run(CODEX_PLUGIN, "guard.sh", forged);
   assert.equal(codexEdit.status, 0, codexEdit.stderr);
   assert.equal(decision(codexEdit.stdout), "deny");
-  assert.equal(decision(run(PLUGIN, "before-command.sh", shellCommand("npx sheriff approve s-1")).stdout), "ask");
+  assert.equal(decision(run(PLUGIN, "before-command", shellCommand("npx sheriff approve s-1")).stdout), "ask");
   assert.equal(decision(run(CODEX_PLUGIN, "before-command.sh", shellCommand("npx sheriff approve s-1")).stdout), "deny");
   // A file of the specification that is not valid JSON makes sheriff reindex refuse after the edit, whatever else the checks find.
   mkdirSync(join(root, "specs", "base"), { recursive: true });
   writeFileSync(join(root, "specs", "base", "records.json"), "{ not json\n");
-  const claudeAfter = run(PLUGIN, "after-edit.sh", "");
-  assert.equal(claudeAfter.status, 2, claudeAfter.stdout + claudeAfter.stderr);
-  assert.match(claudeAfter.stderr, /records\.json/);
+  const claudeAfter = run(PLUGIN, "after-edit", "");
+  assert.equal(claudeAfter.status, 0, claudeAfter.stderr);
+  assert.match(handed(claudeAfter), /records\.json/);
   writeFileSync(join(root, "specs", "base", "records.json"), "{ still not json\n");
   const codexAfter = run(CODEX_PLUGIN, "after-edit.sh", "");
   assert.equal(codexAfter.status, 0, codexAfter.stderr);
@@ -270,13 +382,17 @@ test("@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, t
   const p = withNpm(userMachine(), fakeNpm());
   Object.assign(p.env, { CLAUDE_PLUGIN_OPTION_CLAUDEMODEL: "opus", CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL: "sonnet", CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT: "high" });
   const edit = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "a.ts"), content: "export const a = 1;\n" } });
-  assert.equal(pluginHook("guard.sh", p, root, edit, plugin).status, 0);
-  const before = pluginHook("before-command.sh", p, root, shellCommand("npx sheriff approve s-1"), plugin);
+  // Every answer of a hook to Claude Code has the exit code 0, so only an empty standard output shows that the hook gave none.
+  const edited = pluginHook("before-edit", p, root, edit, plugin);
+  assert.equal(edited.status, 0, edited.stderr);
+  assert.equal(edited.stdout, "");
+  const before = pluginHook("before-command", p, root, shellCommand("npx sheriff approve s-1"), plugin);
   assert.equal(before.status, 0, before.stderr);
   assert.equal(before.stdout, "");
-  const after = pluginHook("after-edit.sh", p, root, "", plugin);
+  const after = pluginHook("after-edit", p, root, "", plugin);
   assert.equal(after.status, 0, after.stderr);
-  const start = pluginHook("session-start.sh", p, root, "", plugin);
+  assert.equal(after.stdout, "");
+  const start = pluginHook("session-start", p, root, "", plugin);
   assert.equal(start.status, 0, start.stderr);
   assert.equal(start.stdout, "");
   const locked = lockedVersions(plugin);
@@ -298,10 +414,7 @@ test("@spec s-nu2cspnmzvkbfdd the marketplace lists the plugin by the relative p
 
 test("@spec s-zh2vcr3xjumppg5 the plugin's skills and the agent's hooks run sheriff from the tools the plugin carries", () => {
   for (const skill of readdirSync(`${PLUGIN}/skills`)) assert.match(read(`${PLUGIN}/skills/${skill}/SKILL.md`), /node "\$\{CLAUDE_PLUGIN_ROOT\}\/tools\/dist\/cli\.js"/, skill);
-  for (const hook of ["guard.sh", "after-edit.sh"]) {
-    assert.match(read(`${PLUGIN}/hooks/${hook}`), /plugin="\$\{CLAUDE_PLUGIN_ROOT:-/, hook);
-    assert.match(read(`${PLUGIN}/hooks/${hook}`), /node "\$plugin\/tools\/dist\/cli\.js"/, hook);
-  }
+  assert.match(read(`${PLUGIN}/hooks/hook.mjs`), /`\$\{plugin\}\/tools\/dist\/cli\.js`/);
 });
 
 test("@spec s-4mej6ccn7xu3d3p when a session starts, the plugin copies its SpecSheriff tools into its data directory where the copy there is missing or of a lower version than the plugin's own, and keeps a copy of the same or a higher version, the versions compared as semantic versions", () => {
@@ -310,21 +423,21 @@ test("@spec s-4mej6ccn7xu3d3p when a session starts, the plugin copies its SpecS
   const own = read(`${PLUGIN}/tools/release`);
   const version = own.split(" ")[0]!;
   const [major, minor] = version.split(".").map(Number);
-  pluginHook("session-start.sh", p, root);
+  pluginHook("session-start", p, root);
   assert.equal(read(`${p.data}/release`), own);
   for (const path of ["hooks/pre-commit", "hooks/commit-msg", "hooks/pre-push", "dist/cli.js", "guidelines/spec.json"]) assert.ok(existsSync(`${p.data}/${path}`), path);
   writeFileSync(`${p.data}/kept`, "");
-  pluginHook("session-start.sh", p, root);
+  pluginHook("session-start", p, root);
   assert.ok(existsSync(`${p.data}/kept`), "the same release is not copied again");
   // A copy that is kept is left exactly as it is, its release file included.
   for (const release of [`${version} built 2000-01-01T00:00:00.000Z\n`, "99.0.0 a later release\n", `${major}.${minor! + 10}.0 a later release, though lower as text\n`]) {
     writeFileSync(`${p.data}/release`, release);
-    pluginHook("session-start.sh", p, root);
+    pluginHook("session-start", p, root);
     assert.ok(existsSync(`${p.data}/kept`), `a copy of ${release.trim()} is kept`);
     assert.equal(read(`${p.data}/release`), release);
   }
   writeFileSync(`${p.data}/release`, "0.0.0 an earlier release\n");
-  pluginHook("session-start.sh", p, root);
+  pluginHook("session-start", p, root);
   assert.ok(!existsSync(`${p.data}/kept`), "a copy of an earlier release is replaced whole");
   assert.equal(read(`${p.data}/release`), own);
 });
@@ -398,10 +511,10 @@ function userSetting(p: ReturnType<typeof plugins>, key: string): string | null 
 test("@spec s-4mej6ccn7xu3d3p at each session start the plugin records the path to its data directory in the user's git configuration, whenever the configuration lacks the key or holds a different path", () => {
   const root = gitRepo(true);
   const p = plugins();
-  assert.equal(pluginHook("session-start.sh", p, root).status, 0);
+  assert.equal(pluginHook("session-start", p, root).status, 0);
   assert.equal(userSetting(p, "specsheriff.claudePluginData"), p.data);
   spawnSync("git", ["config", "--file", p.env.GIT_CONFIG_GLOBAL!, "specsheriff.claudePluginData", "/elsewhere"]);
-  assert.equal(pluginHook("session-start.sh", p, root).status, 0);
+  assert.equal(pluginHook("session-start", p, root).status, 0);
   assert.equal(userSetting(p, "specsheriff.claudePluginData"), p.data);
 });
 
@@ -457,7 +570,7 @@ test("@spec s-4mej6ccn7xu3d3p a git hook that finds the tools of neither plugin 
 test("@spec s-477gtdrkw34dzxw the hook that runs when a session starts runs the checks of the repository's setup, and has the agent tell the user about each check that fails", () => {
   const root = initialised();
   writeFileSync(join(root, ".githooks", "pre-commit"), git(REPO, "show", "v0.2.2:skills/tools/assets/githook").stdout.replaceAll("\n", "\r\n"));
-  const start = pluginHook("session-start.sh", plugins(), root);
+  const start = pluginHook("session-start", plugins(), root);
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /found the faults below\. Tell the user about each of them\./);
   assert.match(start.stdout, /\.githooks\/pre-commit contains what an earlier release of sheriff init wrote\. Running sheriff init again replaces it/);
@@ -466,12 +579,12 @@ test("@spec s-477gtdrkw34dzxw the hook that runs when a session starts runs the 
 
 test("@spec s-y8rg2exffxayph4 in a repository that sheriff init has set up, the hook that runs when a session starts reports no fault, and writes the missing snapshot of the instruction files without reporting a change to the instruction files", () => {
   const root = initialised();
-  const start = pluginHook("session-start.sh", plugins(), root);
+  const start = pluginHook("session-start", plugins(), root);
   assert.equal(start.status, 0, start.stderr);
   assert.doesNotMatch(start.stdout, /faults below/);
   assert.ok(existsSync(join(root, ".git", "specsheriff", "instruction-files.json")));
   writeFileSync(join(root, "CLAUDE.md"), `# Our instructions\n\n${read(join(root, "CLAUDE.md"))}`);
-  const changed = pluginHook("session-start.sh", plugins(), root);
+  const changed = pluginHook("session-start", plugins(), root);
   assert.match(changed.stdout, /the instruction files for agents have changed since the snapshot of the instruction files was written: CLAUDE\.md/);
   assert.match(changed.stdout, /sheriff doctor --read/);
 });
@@ -480,7 +593,7 @@ test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts runs the 
   const root = initialised();
   assert.equal(read(`${PLUGIN}/tools/agent`).trim(), "claude");
   assert.equal(read(`${CODEX_PLUGIN}/tools/agent`).trim(), "codex");
-  const claude = pluginHook("session-start.sh", plugins(), root);
+  const claude = pluginHook("session-start", plugins(), root);
   assert.doesNotMatch(claude.stdout, /\.codex\/hooks\.json/);
   const codex = spawnSync("sh", [`${CODEX_PLUGIN}/hooks/session-start.sh`], { cwd: root, encoding: "utf8", env: { ...current(codexHome().env), CLAUDE_PROJECT_DIR: slashed(root) } });
   assert.equal(codex.status, 0, codex.stderr);
@@ -488,22 +601,35 @@ test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts runs the 
   assert.match(codex.stdout, /AGENTS\.md lacks SpecSheriff's block of instructions/);
 });
 
+test("@spec s-y8rg2exffxayph4 sheriff doctor runs the checks of the repository's setup for one agent, claude or codex", () => {
+  const root = initialised();
+  const doctor = (agent: string) =>
+    spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, "doctor", "--agent", agent], { cwd: root, encoding: "utf8", env: current(plugins().env) }).stdout;
+  // sheriff init has set the repository up for Claude Code only, so only the checks for codex find the hooks of Codex CLI missing.
+  assert.match(doctor("codex"), /the SessionStart hook in \.codex\/hooks\.json is missing/);
+  assert.doesNotMatch(doctor("claude"), /\.codex\/hooks\.json is missing/);
+  // The checks for claude find the declaration of the plugin missing, which the checks for codex do not look for.
+  rmSync(join(root, ".claude", "settings.json"));
+  assert.match(doctor("claude"), /\.claude\/settings\.json/);
+  assert.doesNotMatch(doctor("codex"), /\.claude\/settings\.json/);
+});
+
 test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts runs the checks of the repository's setup only where Node.js is at least the version that the SpecSheriff tools need", () => {
   const root = initialised();
   rmSync(join(root, ".githooks", "commit-msg"));
   const p = plugins();
-  const old = pluginHook("session-start.sh", { ...p, env: { ...p.env, PATH: pathWithNode("18.0.0") } }, root);
+  const old = pluginHook("session-start", { ...p, env: { ...p.env, PATH: pathWithNode("18.0.0") } }, root);
   assert.equal(old.status, 0, old.stderr);
   assert.match(old.stdout, /this machine runs Node\.js 18\.0\.0/);
   assert.doesNotMatch(old.stdout, /commit-msg/);
-  assert.match(pluginHook("session-start.sh", plugins(), root).stdout, /\.githooks\/commit-msg, which sheriff init writes, is missing/);
+  assert.match(pluginHook("session-start", plugins(), root).stdout, /\.githooks\/commit-msg, which sheriff init writes, is missing/);
 });
 
 test("@spec s-y8rg2exffxayph4 in Claude Code, the hook that runs when a session starts runs the checks of the repository's setup only after the plugin has brought its copy of the SpecSheriff tools up to date", () => {
   const root = initialised();
   const p = plugins();
   assert.ok(!existsSync(`${p.data}/release`));
-  const start = pluginHook("session-start.sh", p, root);
+  const start = pluginHook("session-start", p, root);
   assert.equal(start.status, 0, start.stderr);
   assert.ok(existsSync(`${p.data}/release`));
   assert.doesNotMatch(start.stdout, /find no SpecSheriff tools/, "the checks find the copy that the plugin has just made");
@@ -512,7 +638,7 @@ test("@spec s-y8rg2exffxayph4 in Claude Code, the hook that runs when a session 
 test("@spec s-4mej6ccn7xu3d3p a git hook that finds Node.js missing or older than the version the tools need runs the project's own tools, lets the commit through unless one of them fails, and says why no SpecSheriff check ran", () => {
   const root = initialised();
   const p = plugins();
-  pluginHook("session-start.sh", p, root);
+  pluginHook("session-start", p, root);
   const need = json(`${PLUGIN}/tools/package.json`).engines.node.replace(/^>=\s*/, "");
   mkdirSync(join(root, ".githooks", "pre-commit.d"));
   writeFileSync(join(root, ".githooks", "pre-commit.d", "10-ok.sh"), "#!/bin/sh\necho ran >> ran.txt\n");
@@ -536,12 +662,6 @@ test("@spec s-4mej6ccn7xu3d3p a git hook that finds Node.js missing or older tha
   assert.match(failed.stderr, /20-fail\.sh failed/);
 });
 
-/** A PATH with a fake Node.js at the front. The fake Node.js reports the value of `version` as its version. */
-function pathWithNode(version: string): string {
-  const fake = slashed(mkdtempSync(join(tmpdir(), "sheriff-node-")));
-  writeFileSync(join(fake, "node"), `#!/bin/sh\necho ${version}\n`, { mode: 0o755 });
-  return [fake, process.env.PATH].join(delimiter);
-}
 const withPath = (p: ReturnType<typeof plugins>, path: string) => ({ ...p, env: { ...p.env, PATH: path } });
 /** Returns the result of `plugins()` with its environment replaced by the one that `withoutNode` builds: a machine without Node.js on which `uname` prints the value of `system`. */
 const onMachineWithoutNode = (system = "Linux") => {
@@ -552,7 +672,7 @@ const needed = () => json(`${PLUGIN}/tools/package.json`).engines.node.replace(/
 
 test("@spec s-3pn9jcjwsuhs649 in a repository that uses SpecSheriff on a machine without Node.js, the hook that runs when a session starts has the agent tell the user that the SpecSheriff tools cannot run until Node.js is installed and give the user the command that installs the latest LTS release of Node.js. The agent says what that command changes and does not run the command itself. It tells the user to run the command in their own terminal and then start the agent again from a new terminal", () => {
   const root = initialised();
-  const start = pluginHook("session-start.sh", onMachineWithoutNode(), root);
+  const start = pluginHook("session-start", onMachineWithoutNode(), root);
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /Node\.js is missing, so the SpecSheriff tools cannot run on this machine until Node\.js is installed\. Tell the user so/);
   assert.match(start.stdout, /give the user this command, which installs the latest LTS release of Node\.js, to run in their own terminal:\n[^\n]*nvm install --lts\n/);
@@ -564,7 +684,7 @@ test("@spec s-3pn9jcjwsuhs649 in a repository that uses SpecSheriff on a machine
 
 test("@spec s-3pn9jcjwsuhs649 where no command that installs Node.js exists for the user's machine, the hook that runs when a session starts has the agent tell the user why and give the URL of the Node.js download page", () => {
   const root = initialised();
-  const start = pluginHook("session-start.sh", onMachineWithoutNode("FreeBSD"), root);
+  const start = pluginHook("session-start", onMachineWithoutNode("FreeBSD"), root);
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /Node\.js is missing, so the SpecSheriff tools cannot run on this machine until Node\.js is installed/);
   assert.match(start.stdout, /No command that installs Node\.js can be given for this machine: \S[^\n]*FreeBSD/);
@@ -574,7 +694,7 @@ test("@spec s-3pn9jcjwsuhs649 where no command that installs Node.js exists for 
 
 test("@spec s-3pn9jcjwsuhs649 on a machine whose Node.js is older than the version that the SpecSheriff tools need, the hook that runs when a session starts has the agent tell the user so, naming both versions, and give no command that installs Node.js", () => {
   const root = initialised();
-  const start = pluginHook("session-start.sh", withPath(plugins(), pathWithNode("18.0.0")), root);
+  const start = pluginHook("session-start", withPath(plugins(), pathWithNode("18.0.0")), root);
   assert.equal(start.status, 0, start.stderr);
   assert.ok(start.stdout.includes(`the SpecSheriff tools cannot run on this machine: they need Node.js ${needed()} or later, and this machine runs Node.js 18.0.0`), start.stdout);
   assert.match(start.stdout, /Tell the user so, naming both versions\. Give no command that installs Node\.js/);
@@ -585,11 +705,11 @@ test("@spec s-3pn9jcjwsuhs649 the hook that runs when a session starts compares 
   const root = initialised();
   // Compared as text, 100.0.0 would come before any version whose first number is below 100.
   for (const path of [process.env.PATH ?? "", pathWithNode("100.0.0")]) {
-    const start = pluginHook("session-start.sh", withPath(plugins(), path), root);
+    const start = pluginHook("session-start", withPath(plugins(), path), root);
     assert.equal(start.status, 0, start.stderr);
     assert.doesNotMatch(start.stdout, /Node\.js/);
   }
-  const outside = pluginHook("session-start.sh", onMachineWithoutNode(), gitRepo(false));
+  const outside = pluginHook("session-start", onMachineWithoutNode(), gitRepo(false));
   assert.equal(outside.status, 0, outside.stderr);
   assert.doesNotMatch(outside.stdout, /Node\.js/);
 });
@@ -597,7 +717,7 @@ test("@spec s-3pn9jcjwsuhs649 the hook that runs when a session starts compares 
 test("@spec s-477gtdrkw34dzxw when a session starts in a repository that uses SpecSheriff on a machine without Node.js, the agent's hook turns the git hooks on and has the agent give the user the command that installs Node.js", () => {
   const root = initialised();
   git(root, "config", "--unset", "core.hooksPath");
-  const start = pluginHook("session-start.sh", onMachineWithoutNode(), root);
+  const start = pluginHook("session-start", onMachineWithoutNode(), root);
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /the git hooks are turned on/);
   assert.match(start.stdout, /Node\.js is missing/);
@@ -632,7 +752,7 @@ test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts reports e
   git(root, "add", "--chmod=-x", ".githooks/pre-commit");
   git(root, "add", "--chmod=+x", ".githooks/commit-msg");
   const p = plugins();
-  const start = pluginHook("session-start.sh", p, root);
+  const start = pluginHook("session-start", p, root);
   const index = () => git(root, "ls-files", "-s", "--", ".githooks").stdout;
   assert.match(start.stdout, /\.githooks\/pre-commit/);
   assert.match(start.stdout, /chmod \+x \.githooks\/pre-commit/);
@@ -650,17 +770,17 @@ test("@spec s-jgcveum8dwdnyzr the hook that runs when a session starts sets git'
   const root = initialised();
   git(root, "config", "--unset", "core.hooksPath");
   const p = plugins();
-  const first = pluginHook("session-start.sh", p, root);
+  const first = pluginHook("session-start", p, root);
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
   assert.match(first.stdout, /^SpecSheriff: the git hooks are turned on: core\.hooksPath is \.githooks$/m);
   assert.doesNotMatch(first.stdout, /core\.hooksPath (is unset|names)/, "the checks find core.hooksPath already set");
-  assert.equal(pluginHook("session-start.sh", p, root).stdout, "");
+  assert.equal(pluginHook("session-start", p, root).stdout, "");
 });
 
 test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts reports a directory other than .githooks that git's core.hooksPath names, and leaves core.hooksPath as it is", () => {
   const root = initialised();
   git(root, "config", "core.hooksPath", "elsewhere");
-  const other = pluginHook("session-start.sh", plugins(), root);
+  const other = pluginHook("session-start", plugins(), root);
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "elsewhere");
   assert.match(other.stdout, /core\.hooksPath names elsewhere, not \.githooks/);
 });
@@ -668,7 +788,7 @@ test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts reports a
 test("@spec s-jgcveum8dwdnyzr the hook that runs when a session starts leaves git's core.hooksPath unchanged where it names a directory other than .githooks", () => {
   const root = initialised();
   git(root, "config", "core.hooksPath", "elsewhere");
-  const start = pluginHook("session-start.sh", plugins(), root);
+  const start = pluginHook("session-start", plugins(), root);
   assert.equal(start.status, 0, start.stderr);
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "elsewhere");
   assert.doesNotMatch(start.stdout, /the git hooks are turned on/);
@@ -678,7 +798,7 @@ test("@spec s-y8rg2exffxayph4 in a repository whose root contains no sheriff.con
   const root = initialised();
   rmSync(join(root, "sheriff.config.json"));
   rmSync(join(root, ".githooks", "commit-msg"));
-  const start = pluginHook("session-start.sh", plugins(), root);
+  const start = pluginHook("session-start", plugins(), root);
   assert.equal(start.status, 0, start.stderr);
   assert.equal(start.stdout, "");
   assert.ok(!existsSync(join(root, ".git", "specsheriff", "instruction-files.json")), "the checks write no snapshot of the instruction files");
@@ -686,7 +806,7 @@ test("@spec s-y8rg2exffxayph4 in a repository whose root contains no sheriff.con
 
 test("@spec s-jgcveum8dwdnyzr in a repository whose root contains no sheriff.config.json, the hook that runs when a session starts leaves git's core.hooksPath unset", () => {
   const root = gitRepo(false);
-  const start = pluginHook("session-start.sh", plugins(), root);
+  const start = pluginHook("session-start", plugins(), root);
   assert.equal(start.status, 0, start.stderr);
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "");
   assert.doesNotMatch(start.stdout, /core\.hooksPath/);
@@ -732,7 +852,7 @@ test("@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code wr
   const m = userMachine({ claudeModel: "sonnet" });
   m.env.CLAUDE_PLUGIN_OPTION_CLAUDEMODEL = "opus";
   m.env.CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT = "max";
-  const start = pluginHook("session-start.sh", m, root);
+  const start = pluginHook("session-start", m, root);
   assert.equal(start.status, 0, start.stderr);
   assert.equal(m.setting("claudeModel"), "opus");
   assert.equal(m.setting("claudeEffort"), "max");
@@ -750,7 +870,7 @@ test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Co
   }));
   // Claude Code passes the hook a value that is in the option's list of values, and passes nothing for a value outside that list.
   m.env.CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL = "haiku";
-  const start = pluginHook("session-start.sh", m, gitRepo(false));
+  const start = pluginHook("session-start", m, gitRepo(false));
   assert.equal(start.status, 0, start.stderr);
   assert.equal(m.setting("claudeModel"), "claude-opus-4-1");
   assert.equal(m.setting("claudeFallbackModel"), "haiku", "a value that Claude Code passes is the one written");
@@ -767,7 +887,7 @@ test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Co
       "specsheriff@my.other": { options: { claudeEffort: "low" } },
     },
   }));
-  const start = pluginHook("session-start.sh", m, gitRepo(false));
+  const start = pluginHook("session-start", m, gitRepo(false));
   assert.equal(start.status, 0, start.stderr);
   assert.equal(m.setting("claudeModel"), "claude-opus-4-1");
   assert.equal(m.setting("claudeEffort"), null, "the options of the plugin from another marketplace are not read");
@@ -777,12 +897,12 @@ test("@spec s-p29yawkkkgk7kxb the session-start hook records that the user has b
   const some = userMachine();
   some.env.CLAUDE_PLUGIN_OPTION_CLAUDEMODEL = "opus";
   some.env.CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT = "high";
-  assert.equal(pluginHook("session-start.sh", some, gitRepo(false)).status, 0);
+  assert.equal(pluginHook("session-start", some, gitRepo(false)).status, 0);
   assert.equal(some.setting("claudeAsked"), null, "one setting was not given");
 
   const every = userMachine();
   Object.assign(every.env, { CLAUDE_PLUGIN_OPTION_CLAUDEMODEL: "opus", CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL: "sonnet", CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT: "high" });
-  const outside = pluginHook("session-start.sh", every, gitRepo(false));
+  const outside = pluginHook("session-start", every, gitRepo(false));
   assert.equal(outside.status, 0, outside.stderr);
   assert.equal(every.setting("claudeAsked"), "true");
   assert.equal(outside.stdout, "");
@@ -791,15 +911,15 @@ test("@spec s-p29yawkkkgk7kxb the session-start hook records that the user has b
 test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session start names each setting that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine", () => {
   const root = gitRepo(true);
   const m = userMachine({ claudeModel: "opus" });
-  const first = pluginHook("session-start.sh", m, root);
+  const first = pluginHook("session-start", m, root);
   assert.equal(first.status, 0, first.stderr);
   assert.match(first.stdout, /specsheriff\.review\.claudeFallbackModel.*sonnet/);
   assert.match(first.stdout, /specsheriff\.review\.claudeEffort.*high/);
   assert.doesNotMatch(first.stdout, /specsheriff\.review\.claudeModel\b/);
-  assert.match(first.stdout, /git config --global/);
+  assert.match(first.stdout, /Offer the user each default to confirm or replace, and write each value they answer, the default included, with git config --global/);
   assert.equal(m.setting("claudeAsked"), "true");
   assert.equal(m.setting("claudeFallbackModel"), null, "the hook writes no setting itself");
-  const second = pluginHook("session-start.sh", m, root);
+  const second = pluginHook("session-start", m, root);
   assert.doesNotMatch(second.stdout, /specsheriff\.review/);
 });
 
@@ -807,7 +927,7 @@ test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session 
   const root = gitRepo(true);
   const m = userMachine({ claudeModel: "opus", claudeFallbackModel: "haiku" });
   m.env.CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT = "low";
-  const first = pluginHook("session-start.sh", m, root);
+  const first = pluginHook("session-start", m, root);
   assert.equal(first.status, 0, first.stderr);
   assert.match(first.stdout, /specsheriff\.review\.claudeEffort is low, and its default is high: git config --global specsheriff\.review\.claudeEffort high/);
   assert.match(first.stdout, /specsheriff\.review\.claudeFallbackModel is haiku, and its default is sonnet: git config --global specsheriff\.review\.claudeFallbackModel sonnet/);
@@ -815,7 +935,7 @@ test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session 
   assert.match(first.stdout, /options of the plugin for Claude Code.*\/plugin configure.*next session starts/);
   assert.equal(m.setting("claudeComparedWithDefaults"), "true");
   assert.equal(m.setting("claudeEffort"), "low", "the hook resets no setting itself");
-  const second = pluginHook("session-start.sh", m, root);
+  const second = pluginHook("session-start", m, root);
   assert.doesNotMatch(second.stdout, /specsheriff\.review/);
 });
 
@@ -841,7 +961,7 @@ test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names a runner, the sess
     const m = withToolsFromOpenAI(other);
     const root = gitRepo(false);
     writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ code: [], tests: [], review: { runner } }) + "\n");
-    const start = pluginHook("session-start.sh", m, root);
+    const start = pluginHook("session-start", m, root);
     assert.equal(start.status, 0, start.stderr);
     assert.match(start.stdout, new RegExp(`These settings of its runner ${runner} are not confirmed on this machine`), runner);
     assert.doesNotMatch(start.stdout, new RegExp(`its runner ${other}`), runner);
@@ -850,30 +970,30 @@ test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names a runner, the sess
 
 test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner, the session-start hook reports the settings of the runner of the plugin whose tools the git hooks would use, including the plugin for Codex CLI under any marketplace in Codex's cache", () => {
   const m = withToolsFromOpenAI("codex");
-  const start = pluginHook("session-start.sh", m, gitRepo(true));
+  const start = pluginHook("session-start", m, gitRepo(true));
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /These settings of its runner codex are not confirmed on this machine/);
   assert.doesNotMatch(start.stdout, /specsheriff\.review\.claude/);
   // The git hooks pass over a set of SpecSheriff tools of release 1.11.0 or later whose packages are not installed.
-  const uninstalled = pluginHook("session-start.sh", withToolsFromOpenAI("codex", false), gitRepo(true));
+  const uninstalled = pluginHook("session-start", withToolsFromOpenAI("codex", false), gitRepo(true));
   assert.match(uninstalled.stdout, /These settings of its runner claude are not confirmed on this machine/);
   // They also pass over a set of SpecSheriff tools that needs a newer version of Node.js than the one installed on the machine.
   const newer = withToolsFromOpenAI("codex");
   writeFileSync(`${newer.env.CODEX_HOME}/plugins/cache/openai-curated-remote/specsheriff/99.0.0/tools/package.json`, JSON.stringify({ engines: { node: ">=99.0.0" } }));
-  const tooOld = pluginHook("session-start.sh", newer, gitRepo(true));
+  const tooOld = pluginHook("session-start", newer, gitRepo(true));
   assert.match(tooOld.stdout, /These settings of its runner claude are not confirmed on this machine/);
 });
 
 test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook has the agent tell the user which settings of each runner differ from their defaults, and how to reset them", () => {
   const m = userMachine({ claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "low" });
-  const start = pluginHook("session-start.sh", m, gitRepo(true));
+  const start = pluginHook("session-start", m, gitRepo(true));
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /specsheriff\.review\.claudeEffort is low, and its default is high/);
   assert.match(start.stdout, /Tell the user how to reset each of them to its default/);
 });
 
 test("@spec s-477gtdrkw34dzxw when a session starts in a repository that uses SpecSheriff on a machine whose Node.js is older than the version that the SpecSheriff tools need, the agent's hook has the agent tell the user so", () => {
-  const start = pluginHook("session-start.sh", withPath(plugins(), pathWithNode("18.0.0")), initialised());
+  const start = pluginHook("session-start", withPath(plugins(), pathWithNode("18.0.0")), initialised());
   assert.equal(start.status, 0, start.stderr);
   assert.ok(start.stdout.includes(`they need Node.js ${needed()} or later, and this machine runs Node.js 18.0.0`), start.stdout);
 });
@@ -882,19 +1002,36 @@ test("@spec s-eajb9dhnynmz77u when a session starts, the agent's hook names each
   const root = gitRepo(false);
   const extensions = ["lost", "gone"].map((name) => ({ name, chosen: true, by: "owner@example.org" }));
   writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ code: [], tests: [], extensions }, null, 2) + "\n");
-  const start = pluginHook("session-start.sh", userMachine(), root);
+  const start = pluginHook("session-start", userMachine(), root);
   assert.equal(start.status, 0, start.stderr);
   for (const name of ["lost", "gone"]) {
     assert.match(start.stdout, new RegExp(`the chosen extension "${name}" is not delivered .*a later release of the SpecSheriff plugin might deliver the extension`));
   }
 });
 
+test("@spec s-eajb9dhnynmz77u for a chosen extension whose removal manifest the SpecSheriff tools keep, the agent's hook that runs when a session starts names the command that withdraws the choice of the extension", () => {
+  const plugin = pluginCopy();
+  mkdirSync(`${plugin}/tools/removed`, { recursive: true });
+  writeFileSync(`${plugin}/tools/removed/gone.json`, JSON.stringify({ name: "gone" }));
+  const root = gitRepo(false);
+  const extensions = ["lost", "gone", "views", "withdrawn"].map((name) => ({ name, chosen: name !== "withdrawn", by: "owner@example.org" }));
+  writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ code: [], tests: [], extensions }, null, 2) + "\n");
+  const start = pluginHook("session-start", withNpm(userMachine(), fakeNpm()), root, "", plugin);
+  assert.equal(start.status, 0, start.stderr);
+  const said = (name: string) => start.stdout.split("\n").find((line) => line.includes(`the chosen extension "${name}" is not delivered`)) ?? "";
+  assert.match(said("gone"), /sheriff settings extension gone off withdraws the choice of the extension/, start.stdout);
+  assert.doesNotMatch(said("gone"), /a later release/);
+  assert.match(said("lost"), /a later release of the SpecSheriff plugin might deliver the extension/, start.stdout);
+  assert.equal(said("views"), "", "an extension that the plugin delivers");
+  assert.equal(said("withdrawn"), "", "an extension whose choice an owner has withdrawn");
+});
+
 test("@spec s-p29yawkkkgk7kxb the session start compares the settings of the runner with their defaults only in a repository that uses the method, and names no setting whose value is its default", () => {
   const m = userMachine({ claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" });
-  const outside = pluginHook("session-start.sh", m, gitRepo(false));
+  const outside = pluginHook("session-start", m, gitRepo(false));
   assert.equal(outside.stdout, "");
   assert.equal(m.setting("claudeComparedWithDefaults"), null);
-  const inside = pluginHook("session-start.sh", m, gitRepo(true));
+  const inside = pluginHook("session-start", m, gitRepo(true));
   assert.equal(inside.status, 0, inside.stderr);
   assert.doesNotMatch(inside.stdout, /specsheriff\.review/);
   assert.equal(m.setting("claudeComparedWithDefaults"), "true");
@@ -989,7 +1126,7 @@ test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts does not 
   writeFileSync(join(root, ".githooks", "pre-commit.d", "README"), "what these tools are for\n");
   git(root, "add", "--chmod=+x", ".githooks/pre-commit");
   git(root, "add", "--chmod=-x", ".githooks/pre-commit.d");
-  const start = pluginHook("session-start.sh", plugins(), root);
+  const start = pluginHook("session-start", plugins(), root);
   assert.doesNotMatch(start.stdout, /pre-commit\.d/);
 });
 
@@ -1015,7 +1152,7 @@ test("@spec s-9acdarufnkp3wkk where the plugin's root lacks a package that its p
   const npm = fakeNpm();
   const p = withNpm(plugins(), npm);
   const root = gitRepo(false);
-  const first = pluginHook("session-start.sh", p, root, "", plugin);
+  const first = pluginHook("session-start", p, root, "", plugin);
   assert.equal(first.status, 0, first.stderr);
   const locked = lockedVersions(plugin);
   assert.ok(Object.keys(locked).length > 10, "package-lock.json names the packages");
@@ -1025,12 +1162,12 @@ test("@spec s-9acdarufnkp3wkk where the plugin's root lacks a package that its p
   assert.notEqual(installs[0]!.cwd, plugin, "npm ran in a separate directory, not in the plugin's root");
 
   const calls = npm.calls().length;
-  pluginHook("session-start.sh", p, root, "", plugin);
+  pluginHook("session-start", p, root, "", plugin);
   assert.equal(npm.calls().length, calls, "no npm runs where every package is installed at its version");
 
   const manifest = `${plugin}/node_modules/ajv/package.json`;
   writeFileSync(manifest, JSON.stringify({ ...json(manifest), version: "0.0.1" }));
-  pluginHook("session-start.sh", p, root, "", plugin);
+  pluginHook("session-start", p, root, "", plugin);
   assert.deepEqual(npm.calls().slice(calls).map((call) => call.args), ["--version", "ci --ignore-scripts"]);
   assert.deepEqual(installedVersions(plugin, locked), locked);
 
@@ -1073,12 +1210,12 @@ test("@spec s-9acdarufnkp3wkk spec-init, before it sets a repository up, install
 test("@spec s-9acdarufnkp3wkk where npm reports an error, no node_modules/ is created in the plugin's root. In a repository whose root holds sheriff.config.json, the hook that runs when a session starts then has the agent tell the user that the agent's hooks and skills cannot run the SpecSheriff tools of this release, so the hooks that run before an edit and before a shell command refuse every edit and every shell command. The agent quotes npm's error and says that the hook tries to install the packages again at the start of each new session. In any other repository, the hook says nothing", () => {
   const plugin = pluginCopy();
   const p = withNpm(plugins(), fakeNpm("npm error 404 Not Found - GET https://registry.npmjs.org/ajv"));
-  const elsewhere = pluginHook("session-start.sh", p, gitRepo(false), "", plugin);
+  const elsewhere = pluginHook("session-start", p, gitRepo(false), "", plugin);
   assert.equal(elsewhere.status, 0, elsewhere.stderr);
   assert.equal(elsewhere.stdout, "");
   assert.ok(!existsSync(`${plugin}/node_modules`), "the part of node_modules/ that npm wrote stays out of the plugin's root");
   const root = gitRepo(true);
-  const start = pluginHook("session-start.sh", p, root, "", plugin);
+  const start = pluginHook("session-start", p, root, "", plugin);
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /the agent's hooks and skills cannot run the SpecSheriff tools of this release/);
   assert.match(start.stdout, /the hooks that run before an edit and before a shell command refuse every edit and every shell command/);
@@ -1088,10 +1225,10 @@ test("@spec s-9acdarufnkp3wkk where npm reports an error, no node_modules/ is cr
   assert.ok(!existsSync(`${plugin}/node_modules`));
   // Without its packages, sheriff hook cannot judge an edit or a shell command, so the hooks that run before them refuse both.
   const edit = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "a.ts"), content: "export const a = 1;\n" } });
-  const guarded = pluginHook("guard.sh", p, root, edit, plugin);
-  assert.equal(guarded.status, 2, guarded.stderr);
-  assert.match(guarded.stderr, /sheriff hook could not judge the edit, which is therefore refused/);
-  const commanded = pluginHook("before-command.sh", p, root, shellCommand("npm test"), plugin);
+  const guarded = pluginHook("before-edit", p, root, edit, plugin);
+  assert.equal(guarded.status, 0, guarded.stderr);
+  assert.match(JSON.parse(guarded.stdout).hookSpecificOutput.permissionDecisionReason, /sheriff hook could not judge the edit, which is therefore refused/);
+  const commanded = pluginHook("before-command", p, root, shellCommand("npm test"), plugin);
   assert.equal(commanded.status, 0, commanded.stderr);
   const { hookSpecificOutput } = JSON.parse(commanded.stdout);
   assert.equal(hookSpecificOutput.permissionDecision, "deny");
@@ -1101,7 +1238,7 @@ test("@spec s-9acdarufnkp3wkk where npm reports an error, no node_modules/ is cr
 test("@spec s-9acdarufnkp3wkk where npm is not on the PATH, the hook that runs when a session starts in a repository whose root holds sheriff.config.json has the agent tell the user that the SpecSheriff tools of this release cannot run, because npm is not on the PATH", () => {
   const plugin = pluginCopy();
   const p = plugins();
-  const start = pluginHook("session-start.sh", { ...p, env: { ...p.env, PATH: pathWithoutNpm() } }, gitRepo(true), "", plugin);
+  const start = pluginHook("session-start", { ...p, env: { ...p.env, PATH: pathWithoutNpm() } }, gitRepo(true), "", plugin);
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /cannot run the SpecSheriff tools of this release/);
   assert.match(start.stdout, /npm is not on the PATH/);
@@ -1112,7 +1249,7 @@ test("@spec s-9acdarufnkp3wkk the hook that runs when a session starts installs 
   const plugin = pluginCopy();
   const npm = fakeNpm();
   const p = plugins();
-  const start = pluginHook("session-start.sh", { ...p, env: { ...p.env, PATH: [npm.dir, pathWithNode("18.0.0")].join(delimiter) } }, gitRepo(true), "", plugin);
+  const start = pluginHook("session-start", { ...p, env: { ...p.env, PATH: [npm.dir, pathWithNode("18.0.0")].join(delimiter) } }, gitRepo(true), "", plugin);
   assert.equal(start.status, 0, start.stderr);
   assert.match(start.stdout, /this machine runs Node\.js 18\.0\.0/);
   assert.deepEqual(npm.calls(), []);
@@ -1133,10 +1270,10 @@ test("@spec s-4mej6ccn7xu3d3p the plugin for Claude Code copies its SpecSheriff 
   const plugin = pluginCopy();
   const root = gitRepo(false);
   const p = plugins();
-  pluginHook("session-start.sh", withNpm(p, fakeNpm("npm error network")), root, "", plugin);
+  pluginHook("session-start", withNpm(p, fakeNpm("npm error network")), root, "", plugin);
   assert.ok(!existsSync(p.data), "no copy while the packages are not installed");
   assert.equal(userSetting(p, "specsheriff.claudePluginData"), p.data, "the path to the data directory is recorded all the same");
-  pluginHook("session-start.sh", withNpm(p, fakeNpm()), root, "", plugin);
+  pluginHook("session-start", withNpm(p, fakeNpm()), root, "", plugin);
   assert.equal(read(`${p.data}/release`), read(`${plugin}/tools/release`));
   const locked = lockedVersions(plugin);
   assert.deepEqual(installedVersions(p.data, locked), locked);
@@ -1149,10 +1286,10 @@ test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts runs the 
   rmSync(join(root, ".githooks", "commit-msg"));
   const plugin = pluginCopy();
   const p = plugins();
-  const failed = pluginHook("session-start.sh", withNpm(p, fakeNpm("npm error network")), root, "", plugin);
+  const failed = pluginHook("session-start", withNpm(p, fakeNpm("npm error network")), root, "", plugin);
   assert.equal(failed.status, 0, failed.stderr);
   assert.doesNotMatch(failed.stdout, /commit-msg/);
-  const installed = pluginHook("session-start.sh", withNpm(p, fakeNpm()), root, "", plugin);
+  const installed = pluginHook("session-start", withNpm(p, fakeNpm()), root, "", plugin);
   assert.match(installed.stdout, /\.githooks\/commit-msg, which sheriff init writes, is missing/);
 });
 

@@ -59,13 +59,16 @@ const unread = () => {
   throw new Error("sheriff hook after-edit read the hook's input");
 };
 
-test("@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, sheriff hook finds the root of the git repository that contains the hook's working directory, passes the input to the checks unchanged, answers a refused edit by writing the reason to standard error and exiting with code 2, answers what it hands the agent after an edit or a shell command by writing it to standard error and exiting with code 2, answers a permission decision for a shell command by writing the hookSpecificOutput JSON to standard output and exiting with code 0, and otherwise writes nothing and exits with code 0", () => {
+test("@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, sheriff hook finds the root of the git repository that contains the hook's working directory, passes the input to the checks unchanged, gives each answer on standard output with exit code 0, answers a refused edit by writing a JSON denial, answers what it hands the agent after an edit or a shell command by writing a JSON object whose decision is block, answers a permission decision for a shell command by writing the hookSpecificOutput JSON to standard output and exiting with code 0, and otherwise writes nothing and exits with code 0", () => {
   findsGitRoot("claude");
   const all = cases("claude");
   assert.deepEqual(all.map((c) => c.name).sort(), ["after-edit-clean.json", "command-allowed.json", "command-ask.json", "command-denied.json", "edit-allowed.json", "edit-refused.json", "findings.json"]);
   for (const c of all) {
     assert.deepEqual(PROTOCOLS.claude!.read(structuredClone(c.input)), c.input, c.name);
     assert.deepEqual(PROTOCOLS.claude!.write(c.kind, c.outcome), c.answer, c.name);
+    // Every answer is on standard output with exit code 0, so any other exit code means that sheriff hook has failed.
+    const { stderr, code } = PROTOCOLS.claude!.write(c.kind, c.outcome);
+    assert.deepEqual({ stderr, code }, { stderr: "", code: 0 }, c.name);
   }
 });
 
@@ -105,7 +108,7 @@ test("@spec s-gp5r2hrv4bdjpyu sheriff hook writes nothing and exits with code 0 
 test("@spec s-gp5r2hrv4bdjpyu after an edit or a shell command, sheriff hook reads no input, runs the SpecSheriff tools as the rule on the agent's hook after an edit says, and answers what they refuse in the hook protocol of the harness of the agent that --agent names", async () => {
   const claudeRoot = project();
   const claudeTools = tools({ validate: "src/a.ts:1: a carries no SpecTag\n" });
-  assert.deepEqual(await runHook("after-edit", "claude", unread, join(claudeRoot, "specs"), claudeTools), { stdout: "", stderr: "src/a.ts:1: a carries no SpecTag\n", code: 2 });
+  assert.deepEqual(await runHook("after-edit", "claude", unread, join(claudeRoot, "specs"), claudeTools), { stdout: JSON.stringify({ decision: "block", reason: "src/a.ts:1: a carries no SpecTag" }), stderr: "", code: 0 });
   assert.deepEqual(claudeTools.ran, ["reindex", "settings", "types", "validate", "binding", "citations"]);
   const codexRoot = project();
   const codexTools = tools({ validate: "src/a.ts:1: a carries no SpecTag\n" });
@@ -118,9 +121,10 @@ test("@spec s-gp5r2hrv4bdjpyu before an edit, sheriff hook refuses the edit wher
   const root = project();
   const sub = join(root, "specs");
   const claude = await runHook("before-edit", "claude", forged(root), sub);
-  assert.equal(claude.code, 2);
-  assert.equal(claude.stdout, "");
-  assert.match(claude.stderr, /specs\/_approvals\.jsonl/);
+  assert.equal(claude.code, 0);
+  assert.equal(claude.stderr, "");
+  assert.equal(decision(claude.stdout).permissionDecision, "deny");
+  assert.match(decision(claude.stdout).permissionDecisionReason, /specs\/_approvals\.jsonl/);
   const codex = await runHook("before-edit", "codex", forged(root), sub);
   assert.equal(codex.code, 0);
   assert.equal(codex.stderr, "");
@@ -151,8 +155,8 @@ test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the files of the specification 
   const data = JSON.parse(readFileSync(path, "utf8"));
   writeFileSync(path, JSON.stringify({ ...data, schemaVersion: data.schemaVersion + 1 }, null, 2) + "\n");
   const refused = await runHook("before-edit", "claude", harmless(root), root);
-  assert.equal(refused.code, 2);
-  assert.match(refused.stderr, /specs\/contracts\/c\.json/);
+  assert.equal(decision(refused.stdout).permissionDecision, "deny");
+  assert.match(decision(refused.stdout).permissionDecisionReason, /specs\/contracts\/c\.json/);
   assert.equal(decision((await runHook("before-command", "claude", command("npx sheriff approve s-1"), root)).stdout).permissionDecision, "ask");
   assert.deepEqual(await runHook("before-command", "claude", command("npm test"), root), { stdout: "", stderr: "", code: 0 });
 });

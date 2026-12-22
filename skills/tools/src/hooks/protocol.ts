@@ -46,3 +46,6 @@ export function gitRoot(cwd: string): string | null {
 /** A permission decision as the JSON that Claude Code and Codex CLI read from a hook that runs before a tool call. */
 export const decisionJson = (outcome: Outcome) =>
   JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: outcome.decision, permissionDecisionReason: outcome.reason } });
+
+/** What a hook hands the agent after an edit or a shell command, as the JSON that Claude Code and Codex CLI read. */
+export const blockJson = (outcome: Outcome) => JSON.stringify({ decision: "block", reason: outcome.reason });

@@ -8,7 +8,7 @@ import { file, node, OWNER, repo, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
 import { approveSpecification, codeProject, OPEN, OWN_GENERATORS, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
-import { CODEX_PLUGIN, codexHome, codexHook, current, PLUGIN, plugins, slashed } from "../plugin.ts";
+import { CODEX_PLUGIN, codexHome, codexHook, current, handed, pathWithNode, PLUGIN, plugins, slashed } from "../plugin.ts";
 
 // Each test runs a hook as it is installed: an agent's hook by the command that the hooks file of the plugin for Claude Code
 // declares, and a git hook as git runs the hook that sheriff init writes into .githooks/.
@@ -188,14 +188,16 @@ test("@spec s-477gtdrkw34dzxw before an edit made with each of the file-editing 
   };
   for (const [tool, toolInput] of Object.entries(edits)) {
     const run = claudeHook("PreToolUse", machine, root, call(tool, toolInput));
-    assert.equal(run.status, 2, `${tool}: ${run.stdout}${run.stderr}`);
-    assert.match(run.stderr, new RegExp(`^sheriff hook before-edit: .*${sid("open")}.*would stand approved over a wording for which no approval is in force`), tool);
+    assert.equal(run.status, 0, `${tool}: ${run.stdout}${run.stderr}`);
+    const { permissionDecision, permissionDecisionReason } = JSON.parse(run.stdout).hookSpecificOutput;
+    assert.equal(permissionDecision, "deny", tool);
+    assert.match(permissionDecisionReason, new RegExp(`^sheriff hook before-edit: .*${sid("open")}.*would stand approved over a wording for which no approval is in force`), tool);
   }
 });
 
 test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or after a shell command, the agent's hook runs sheriff hook after-edit, which writes the files that a project's generator produces from the nodes, runs the checks, and reports to the agent the problems that the checks find", () => {
   // The script of the hook leaves this work to sheriff hook after-edit, which the plugin's SpecSheriff tools carry.
-  assert.match(readFileSync(`${PLUGIN}/hooks/after-edit.sh`, "utf8"), /node "\$plugin\/tools\/dist\/cli\.js" hook after-edit --agent "\$agent"/);
+  assert.match(readFileSync(`${PLUGIN}/hooks/hook.mjs`, "utf8"), /tools\/dist\/cli\.js`, "hook", kind, "--agent", agent/);
   const root = hooked();
   withGenerator(root);
   claudeHook("PostToolUse", machine, root, call("Write", { file_path: join(root, "gen.mjs"), content: readFileSync(join(root, "gen.mjs"), "utf8") }));
@@ -208,8 +210,8 @@ test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or 
   assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open"), "after a shell command");
   put(root, "src/open.ts", OPEN + "export function close() {}\n");
   const refused = claudeHook("PostToolUse", machine, root, call("Bash", { command: "npm run build" }));
-  assert.equal(refused.status, 2, refused.stdout + refused.stderr);
-  assert.match(refused.stderr, /close carries no SpecTag/);
+  assert.equal(refused.status, 0, refused.stderr);
+  assert.match(handed(refused), /close carries no SpecTag/);
   // The agent's hook for Codex does the same after an edit made with apply_patch.
   codexInit(root);
   rmSync(join(root, "gen", "titles.txt"));
@@ -232,6 +234,19 @@ test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or 
   assert.ok(sessions.includes("an-editing-session"), JSON.stringify(sessions));
   assert.ok(sessions.includes("a-commanding-session"), JSON.stringify(sessions));
   assert.ok(sessions.includes("a-patching-session"), JSON.stringify(sessions));
+});
+
+test("@spec s-477gtdrkw34dzxw the pre-push hook runs the project's own tools for that hook before it compares the working tree with the commit that the push would send", () => {
+  const root = pushing();
+  const log = logFile();
+  loggingTool(root, "pre-push", log);
+  git(root, "add", "-A");
+  testCommand(root, "node --version");
+  put(root, "notes.txt", "a draft\n");
+  const refused = git(root, "push", "-q", "origin", "HEAD");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /notes\.txt/, "the comparison refuses the push");
+  assert.deepEqual(linesOf(log), ["pre-push"], "the project's own tool has run by then");
 });
 
 test("@spec s-477gtdrkw34dzxw the pre-push hook refuses a push, and runs no test, while the working tree differs from the commit that the push would send, and runs the tests once the two match", () => {
@@ -284,7 +299,33 @@ function fakeReviewer(): { env: NodeJS.ProcessEnv; log: string; args: string } {
   return { env: withPath(current(machine.env), bin), log, args };
 }
 
-test("@spec s-477gtdrkw34dzxw the checks run on a commit read the guidelines delivered with the SpecSheriff tools that run those checks", () => {
+test("@spec s-477gtdrkw34dzxw the checks that are run on a commit read an extension that the project has chosen, and the extension's schema, as they are delivered with the SpecSheriff tools that run those checks", () => {
+  const root = hooked();
+  writing(null);
+  rmSync(join(root, "specs", "_schema"), { recursive: true, force: true });
+  rmSync(join(root, "specs", "_guidelines", "spec.json"), { force: true });
+  /** Records whether the project has chosen the Domains extension, of which the project itself holds no copy. */
+  const choose = (chosen: boolean) => {
+    const path = join(root, "sheriff.config.json");
+    writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, "utf8")), extensions: [{ name: "domains", chosen, by: OWNER }] }, null, 2) + "\n");
+  };
+  choose(true);
+  // Only the extension's schema defines the kind "header", and only the extension's file holds the node s-yggv9myedprnaa7.
+  const header = node("orders", { kind: "header", sections: [], text: "Takes orders (§s-yggv9myedprnaa7).", refs: [{ type: "cites", to: "s-yggv9myedprnaa7" }] });
+  put(root, "specs/orders/00-orders.json", JSON.stringify(file("orders", "00-orders", header), null, 2) + "\n");
+  sheriff(root, "reindex");
+  git(root, "add", "-A");
+  const passed = commit(root, "Set up, with a domain");
+  assert.equal(passed.status, 0, passed.stdout + passed.stderr);
+  // Without the extension, the same checks refuse the header.
+  choose(false);
+  git(root, "add", "-A");
+  const refused = commit(root, "Set up, without the extension");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stdout + refused.stderr, /specs\/orders\/00-orders\.json/);
+});
+
+test("@spec s-477gtdrkw34dzxw the checks that are run on a commit read the guidelines delivered with the SpecSheriff tools that run those checks", () => {
   const root = hooked();
   writing(null);
   rmSync(join(root, "specs", "_schema"), { recursive: true, force: true });
@@ -351,6 +392,19 @@ test("@spec s-477gtdrkw34dzxw where the SpecSheriff tools can run, each of the p
   assert.deepEqual(linesOf(log), ["pre-commit", "commit-msg", "pre-push"]);
 });
 
+test("@spec s-477gtdrkw34dzxw the commit-msg hook runs the project's own tools for that hook before sheriff commit-message", () => {
+  const root = hooked();
+  assert.equal(commit(root, "Set up").status, 0);
+  const log = logFile();
+  loggingTool(root, "commit-msg", log);
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 2;"));
+  git(root, "add", "-A");
+  const refused = commit(root, "Accounts: opening doubles the amount");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stdout + refused.stderr, new RegExp(`code bound to ${sid("open")} .*does not name it`), "sheriff commit-message refuses the message");
+  assert.deepEqual(linesOf(log), ["commit-msg"], "the project's own tool has run by then");
+});
+
 test("@spec s-477gtdrkw34dzxw the commit-msg hook runs sheriff review only after sheriff commit-message has passed", () => {
   const root = hooked();
   assert.equal(commit(root, "Set up").status, 0);
@@ -403,12 +457,6 @@ test("@spec s-477gtdrkw34dzxw the commit-msg hook copies what is staged into a s
 /** The PATH without the directories that hold Node.js, so that a hook finds no Node.js on it. */
 const pathWithoutNode = () => (process.env.PATH ?? "").split(delimiter).filter((d) => !existsSync(join(d, "node")) && !existsSync(join(d, "node.exe"))).join(delimiter);
 
-/** A PATH with a fake Node.js at the front. The fake Node.js reports the value of `version` as its version. */
-function pathWithNode(version: string): string {
-  const fake = slashed(mkdtempSync(join(tmpdir(), "sheriff-node-")));
-  writeFileSync(join(fake, "node"), `#!/bin/sh\necho ${version}\n`, { mode: 0o755 });
-  return [fake, process.env.PATH].join(delimiter);
-}
 
 test("@spec s-4mej6ccn7xu3d3p where the SpecSheriff tools cannot run, the pre-push hook lets the push through, says that the SpecSheriff tools ran no check and gives the reason", () => {
   const root = project();

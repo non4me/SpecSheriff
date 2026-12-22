@@ -46,7 +46,7 @@ inserts the path to the plugin's data directory into the command before you read
 the plugin's options from Claude Code's settings file. Claude Code writes them there when the user saves the options.
 
 ```sh
-CLAUDE_PLUGIN_DATA='${CLAUDE_PLUGIN_DATA}' sh "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh" --plugin-only
+CLAUDE_PLUGIN_DATA='${CLAUDE_PLUGIN_DATA}' node "${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs" session-start --plugin-only
 ```
 
 1. Run `sheriff init` at the root of the repository and report what it prints: each file written,

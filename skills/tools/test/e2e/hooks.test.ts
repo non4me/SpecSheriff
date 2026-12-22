@@ -6,10 +6,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { file, loc, node, OWNER, repo, SCHEMA_VERSION, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
-import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
+import { processTable, readServer, records, recordsDir } from "../../src/viewer-life.ts";
 import { FIXTURES_RULE, ORDER_RULE } from "../../src/model.ts";
 import { approveSpecification, codeProject, OPEN, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
-import { current, PLUGIN, pluginHook, plugins } from "../plugin.ts";
+import { current, handed, hookCommand, PLUGIN, pluginHook, plugins, slashed } from "../plugin.ts";
 
 const machine = plugins();
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", env: current(machine.env) });
@@ -26,7 +26,7 @@ function hooked(): string {
   const withdrawn = { ...JSON.parse(readFileSync(settings, "utf8")), extensions: [{ name: "views", chosen: false, by: OWNER }] };
   writeFileSync(settings, JSON.stringify(withdrawn, null, 2) + "\n");
   spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, "init"], { cwd: root, encoding: "utf8" });
-  pluginHook("session-start.sh", machine, root);
+  pluginHook("session-start", machine, root);
   writeFileSync(join(root, ".gitignore"), "md-version/\nspecs/_map/\n");
   git(root, "add", "-A");
   return root;
@@ -95,7 +95,7 @@ test("@spec s-npnmwyt6s3gypwe the pre-commit hook stops a commit where sheriff t
 test("@spec s-hcmpjmwtgfwzncu after an agent's edit the files of a project's generator are written before the checks run", () => {
   const root = generating();
   retitle(root, "Opening", true);
-  pluginHook("after-edit.sh", machine, root);
+  pluginHook("after-edit", machine, root);
   assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open", "Opening"));
 });
 
@@ -165,15 +165,16 @@ test("@spec s-477gtdrkw34dzxw the commit-msg hook refuses a message that leaves 
   assert.match(run.stdout + run.stderr, new RegExp(`code bound to ${sid("open")} .*does not name it`));
 });
 
-test("@spec s-83ev4wwesbwnhnp after an agent's edit the checks run over the working tree, and what they refuse is handed to the agent", () => {
+test("@spec s-hcmpjmwtgfwzncu after an agent's edit, the checks run over the working tree, and the problems that they find are reported to the agent", () => {
   const root = hooked();
-  const afterEdit = () => pluginHook("after-edit.sh", machine, root);
+  const afterEdit = () => pluginHook("after-edit", machine, root);
   const clean = afterEdit();
   assert.equal(clean.status, 0, clean.stderr);
+  assert.equal(clean.stdout, "");
   put(root, "src/open.ts", OPEN + "export function close() {}\n");
   const refused = afterEdit();
-  assert.equal(refused.status, 2);
-  assert.match(refused.stderr, /close carries no SpecTag/);
+  assert.equal(refused.status, 0, refused.stderr);
+  assert.match(handed(refused), /close carries no SpecTag/);
 });
 
 /** Names the command the tests run by, committed through the hooks. */
@@ -449,15 +450,15 @@ test("@spec s-n4m5zvh96yb299p runs first, in the order in which they are listed,
 
 test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit runs the checks only where something changed since they last ran", () => {
   const root = hooked();
-  const afterEdit = () => pluginHook("after-edit.sh", machine, root);
-  assert.equal(afterEdit().status, 0);
+  const afterEdit = () => pluginHook("after-edit", machine, root);
+  assert.equal(handed(afterEdit()), "");
   put(root, "src/open.ts", OPEN + "export function close() {}\n");
-  assert.equal(afterEdit().status, 2);
+  assert.match(handed(afterEdit()), /close carries no SpecTag/);
   const unchanged = afterEdit();
   assert.equal(unchanged.status, 0, unchanged.stderr);
-  assert.equal(unchanged.stderr, "");
+  assert.equal(unchanged.stdout + unchanged.stderr, "");
   put(root, "src/open.ts", OPEN + "export function close() { return 1; }\n");
-  assert.equal(afterEdit().status, 2);
+  assert.match(handed(afterEdit()), /close carries no SpecTag/);
 });
 
 test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit records what it checked where the working tree holds a git repository of its own that git does not track", () => {
@@ -466,12 +467,12 @@ test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit records what it che
   mkdirSync(join(root, "nested"));
   git(join(root, "nested"), "init", "-q");
   writeFileSync(join(root, "nested", "notes.txt"), "notes\n");
-  const afterEdit = () => pluginHook("after-edit.sh", machine, root);
+  const afterEdit = () => pluginHook("after-edit", machine, root);
   put(root, "src/open.ts", OPEN + "export function close() {}\n");
-  assert.equal(afterEdit().status, 2);
+  assert.match(handed(afterEdit()), /close carries no SpecTag/);
   const unchanged = afterEdit();
   assert.equal(unchanged.status, 0, unchanged.stderr);
-  assert.equal(unchanged.stderr, "");
+  assert.equal(unchanged.stdout + unchanged.stderr, "");
 });
 
 test("@spec s-zefk589ykh37b8u the SpecSheriff tools that a hook runs in its copy of what is staged recognise the copy as the repository where the guidelines are written, including where the temporary folder is reached through a symbolic link", () => {
@@ -512,17 +513,17 @@ test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit reports a failure o
   writeFileSync(join(root, "specs", "_map"), "not a folder\n");
   const spec = join(root, "specs", "contracts", "c.json");
   writeFileSync(spec, readFileSync(spec, "utf8").replace(`"location": "${loc("contracts", "1")}"`, `"location": "${loc("contracts", "9")}"`));
-  const run = pluginHook("after-edit.sh", machine, root);
-  assert.equal(run.status, 2, run.stdout + run.stderr);
-  assert.match(run.stderr, /sheriff markdown/);
-  assert.match(run.stderr, /sheriff map/);
+  const run = pluginHook("after-edit", machine, root);
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(handed(run), /sheriff markdown/);
+  assert.match(handed(run), /sheriff map/);
 });
 
 test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit tells the agent about each node that the reindex made a draft", () => {
   const root = hooked();
   const path = join(root, "specs", "contracts", "c.json");
   writeFileSync(path, readFileSync(path, "utf8").replace("What open requires.", "What open requires now."));
-  const run = pluginHook("after-edit.sh", machine, root);
+  const run = pluginHook("after-edit", machine, root);
   assert.match(run.stdout + run.stderr, new RegExp(`made a draft: ${sid("open")}`));
 });
 
@@ -533,9 +534,9 @@ test("@spec s-hcmpjmwtgfwzncu after an agent's edit, a file changed while the ch
   const gen = join(root, "gen.mjs");
   writeFileSync(gen, 'import { appendFileSync } from "node:fs";\nappendFileSync("count.txt", "run\\n");\n' + readFileSync(gen, "utf8"));
   const runs = () => readFileSync(join(root, "count.txt"), "utf8").split("\n").filter(Boolean).length;
-  pluginHook("after-edit.sh", machine, root);
+  pluginHook("after-edit", machine, root);
   const first = runs();
-  pluginHook("after-edit.sh", machine, root);
+  pluginHook("after-edit", machine, root);
   assert.ok(runs() > first, `the second edit ran no check: ${runs()} runs`);
 });
 
@@ -574,13 +575,13 @@ test("@spec s-hcmpjmwtgfwzncu after an agent's edit to the code of a project's o
   put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
   const settings = join(root, "sheriff.config.json");
   writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), extensions: [{ name: "views", chosen: true, by: "owner@example.org" }] }, null, 2) + "\n");
-  pluginHook("after-edit.sh", machine, root);
+  pluginHook("after-edit", machine, root);
   assert.ok(existsSync(join(root, "md-version")), "the export is written on the first run");
   rmSync(join(root, "md-version"), { recursive: true, force: true });
   rmSync(join(root, "specs", "_map"), { recursive: true, force: true });
   const generator = join(root, "gen.mjs");
   writeFileSync(generator, readFileSync(generator, "utf8").replace('open.title + "\\n"', 'open.title + "!\\n"'));
-  pluginHook("after-edit.sh", machine, root);
+  pluginHook("after-edit", machine, root);
   assert.match(readFileSync(join(root, "gen", "titles.txt"), "utf8"), /open!/);
   assert.ok(!existsSync(join(root, "md-version")), "no export");
   assert.ok(!existsSync(join(root, "specs", "_map")), "no map");
@@ -589,9 +590,9 @@ test("@spec s-hcmpjmwtgfwzncu after an agent's edit to the code of a project's o
 test("@spec s-hcmpjmwtgfwzncu after an agent's edit to code alone, the hook reindexes and runs the checks, and writes neither the types nor the export", () => {
   const root = hooked();
   assert.equal(commit(root, "Set up").status, 0);
-  pluginHook("after-edit.sh", machine, root);
+  pluginHook("after-edit", machine, root);
   put(root, "src/more.ts", `/** @spec ${sid("open")} */\nexport function more() {\n  return 2;\n}\n`);
-  pluginHook("after-edit.sh", machine, root);
+  pluginHook("after-edit", machine, root);
   const data = JSON.parse(readFileSync(join(root, "specs", "contracts", "c.json"), "utf8"));
   const open = data.nodes[0].children.find((n: { sid: string }) => n.sid === sid("open"));
   assert.ok(open.meta.code.some((c: { file: string }) => c.file === "src/more.ts"), JSON.stringify(open.meta.code));
@@ -624,7 +625,7 @@ function endViewer(root: string): void {
 test("@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true, the agent's hook that runs when a session starts runs sheriff view and gives the agent the web page's address", () => {
   const root = viewsProject({ viewerAutostart: true });
   try {
-    const run = pluginHook("session-start.sh", machine, root);
+    const run = pluginHook("session-start", machine, root);
     assert.equal(run.status, 0, run.stderr);
     const address = /SpecSheriff: the viewer of the specification: (http:\/\/127\.0\.0\.1:\d+\/)/.exec(run.stdout);
     assert.ok(address, run.stdout);
@@ -634,24 +635,141 @@ test("@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true, the agent's hook th
   }
 });
 
+test("@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true, the agent's hook that runs when a session starts runs sheriff view in a project that has chosen only the Domains extension, and does nothing for sheriff view in a project that has chosen neither the Views nor the Domains extension", () => {
+  const domains = viewsProject({ viewerAutostart: true, extensions: [{ name: "domains", chosen: true, by: OWNER }] });
+  try {
+    const run = pluginHook("session-start", machine, domains);
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /SpecSheriff: the viewer of the specification: http:\/\/127\.0\.0\.1:\d+\//);
+  } finally {
+    endViewer(domains);
+  }
+  const neither = viewsProject({ viewerAutostart: true, extensions: [] });
+  try {
+    const run = pluginHook("session-start", machine, neither);
+    assert.equal(run.status, 0, run.stderr);
+    assert.doesNotMatch(run.stdout, /viewer/);
+    assert.equal(existsSync(join(recordsDir(neither), "server")), false);
+  } finally {
+    endViewer(neither);
+  }
+  // An owner can withdraw the choice of the extension while the sheriff view process is still running.
+  for (const viewerAutostart of [true, false]) {
+    const withdrawn = viewsProject({ viewerAutostart, extensions: [{ name: "views", chosen: false, by: OWNER }] });
+    const dir = serving(withdrawn);
+    assert.equal(pluginHook("session-start", machine, withdrawn, JSON.stringify({ session_id: "a-session" })).status, 0);
+    assert.deepEqual(records(dir), [], `viewerAutostart is ${viewerAutostart}`);
+  }
+});
+
 test("@spec s-8hp4kz9xthqc6u8 where viewerAutostart is not true, the agent's hook that runs when a session starts starts no sheriff view process", () => {
   const root = viewsProject();
-  const run = pluginHook("session-start.sh", machine, root);
+  const run = pluginHook("session-start", machine, root);
   assert.equal(run.status, 0, run.stderr);
   assert.doesNotMatch(run.stdout, /viewer of the specification/);
   assert.equal(existsSync(join(recordsDir(root), "server")), false);
 });
 
-test("@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness where the file `server` names a running sheriff view process, regardless of what the checks that it runs afterwards find", () => {
-  const root = viewsProject();
+/** Has the file `server` of the project at `root` identify this test's own process as the running sheriff view process, and returns the file's folder. */
+function serving(root: string): string {
   const dir = recordsDir(root);
   mkdirSync(dir, { recursive: true });
   const self = processTable().get(process.pid)!;
   writeFileSync(join(dir, "server"), JSON.stringify({ port: 41996, pid: self.pid, started: self.started }));
+  return dir;
+}
+
+/** The sessions listed in the records of processes in the folder `dir`. */
+const sessionsIn = (dir: string): string[] =>
+  readdirSync(dir).filter((name) => /^\d+$/.test(name)).flatMap((name) => JSON.parse(readFileSync(join(dir, name), "utf8")).sessions ?? []);
+
+test("@spec s-8hp4kz9xthqc6u8 where viewerAutostart is not true and the file `server` identifies a running sheriff view process, the agent's hook that runs when a session starts records the process of the session's harness", () => {
+  const root = viewsProject();
+  const dir = serving(root);
+  const run = pluginHook("session-start", machine, root, JSON.stringify({ session_id: "a-started-session" }));
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(sessionsIn(dir).includes("a-started-session"), JSON.stringify(sessionsIn(dir)));
+});
+
+test("@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness regardless of the project's settings: where the choice of the Views extension has been withdrawn, and where sheriff.config.json cannot be read", () => {
+  const withdrawn = viewsProject({ extensions: [{ name: "views", chosen: false, by: OWNER }] });
+  const broken = viewsProject();
+  writeFileSync(join(broken, "sheriff.config.json"), "{ not json\n");
+  for (const root of [withdrawn, broken]) {
+    const dir = serving(root);
+    pluginHook("after-edit", machine, root, JSON.stringify({ session_id: "a-session" }));
+    assert.deepEqual(sessionsIn(dir), ["a-session"], root === broken ? "the settings cannot be read" : "the choice has been withdrawn");
+  }
+});
+
+test("@spec s-8hp4kz9xthqc6u8 the process that the agent's hooks record when a session starts, and after an edit or a shell command, is the process of the session's harness", () => {
+  // A stand-in for Claude Code, which the hooks recognize by the path of its script. It runs a hook and prints its own process ID.
+  const folder = join(mkdtempSync(join(tmpdir(), "sheriff-harness-")), "@anthropic-ai", "claude-code");
+  mkdirSync(folder, { recursive: true });
+  const harness = join(folder, "cli.mjs");
+  writeFileSync(harness, [
+    'import { spawnSync } from "node:child_process";',
+    'spawnSync("sh", ["-c", process.argv[2]], { input: JSON.stringify({ session_id: "a-session" }) });',
+    "console.log(process.pid);",
+    "",
+  ].join("\n"));
+  for (const kind of ["session-start", "after-edit"]) {
+    const root = viewsProject();
+    const dir = serving(root);
+    const env = { ...current(machine.env), CLAUDE_PLUGIN_ROOT: PLUGIN, CLAUDE_PLUGIN_DATA: machine.data, CLAUDE_PROJECT_DIR: slashed(root) };
+    const run = spawnSync(process.execPath, [harness, hookCommand(kind)], { cwd: root, encoding: "utf8", env });
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(records(dir).map((r) => ({ pid: r.pid, sessions: r.sessions })), [{ pid: Number(run.stdout), sessions: ["a-session"] }], kind);
+  }
+});
+
+test("@spec s-8hp4kz9xthqc6u8 where the file `server` is missing or identifies a process that is no longer running, neither the agent's hook that runs when a session starts nor the one that runs after an edit or a shell command records the process of the session's harness", () => {
+  // The operating system can give the ID of a process that has ended to another process, here to the one that runs this test.
+  for (const server of [null, { port: 41996, pid: process.pid, started: "2020-01-01T00:00:00.0000000Z" }]) {
+    for (const kind of ["session-start", "after-edit"]) {
+      const root = viewsProject();
+      const dir = recordsDir(root);
+      mkdirSync(dir, { recursive: true });
+      if (server) writeFileSync(join(dir, "server"), JSON.stringify(server));
+      pluginHook(kind, machine, root, JSON.stringify({ session_id: "a-session" }));
+      assert.deepEqual(readdirSync(dir).filter((name) => /^\d+$/.test(name)), [], `${kind}, ${server ? "a process that has ended" : "no file server"}`);
+    }
+  }
+});
+
+test("@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true and sheriff view refuses to run, the agent's hook that runs when a session starts gives the agent the refusal message", () => {
+  const root = viewsProject({ viewerAutostart: true });
+  const path = join(root, "specs", "_guidelines", "spec.json");
+  writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, "utf8")), schemaVersion: SCHEMA_VERSION + 1 }, null, 2) + "\n");
+  try {
+    const run = pluginHook("session-start", machine, root);
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /sheriff view refused to start the viewer: .*a later release of the SpecSheriff plugin wrote/);
+  } finally {
+    endViewer(root);
+  }
+});
+
+test("@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness even in a run in which it runs none of the SpecSheriff tools", () => {
+  const root = hooked();
+  const settings = join(root, "sheriff.config.json");
+  writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), extensions: [{ name: "views", chosen: true, by: OWNER }] }, null, 2) + "\n");
+  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
+  assert.equal(handed(pluginHook("after-edit", machine, root)), "", "the checks find nothing in the first run");
+  assert.ok(existsSync(join(root, "md-version")), "the first run writes the export");
+  rmSync(join(root, "md-version"), { recursive: true });
+  const dir = serving(root);
+  pluginHook("after-edit", machine, root, JSON.stringify({ session_id: "a-quiet-session" }));
+  assert.ok(!existsSync(join(root, "md-version")), "the second run runs none of the tools, so it writes no export");
+  assert.ok(sessionsIn(dir).includes("a-quiet-session"), JSON.stringify(sessionsIn(dir)));
+});
+
+test("@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness where the file `server` names a running sheriff view process, regardless of what the checks that it runs afterwards find", () => {
+  const root = viewsProject();
+  const dir = serving(root);
   // The checks refuse this project, which names no owner; the session is recorded before they run.
-  pluginHook("after-edit.sh", machine, root, JSON.stringify({ session_id: "a-session" }));
-  const recorded = readdirSync(dir).filter((name) => /^\d+$/.test(name)).map((name) => JSON.parse(readFileSync(join(dir, name), "utf8")));
-  assert.ok(recorded.some((r) => r.sessions?.includes("a-session")), JSON.stringify(recorded));
+  pluginHook("after-edit", machine, root, JSON.stringify({ session_id: "a-session" }));
+  assert.ok(sessionsIn(dir).includes("a-session"), JSON.stringify(sessionsIn(dir)));
 });
 
 test("@spec s-477gtdrkw34dzxw the pre-commit hook places the files that git ignores outside specs/ in its copies of what is staged, so that a project's generator finds a library installed for the project", () => {
@@ -668,13 +786,27 @@ test("@spec s-477gtdrkw34dzxw the pre-commit hook places the files that git igno
   assert.match(readFileSync(join(root, "gen", "titles.txt"), "utf8"), /open!/);
 });
 
+test("@spec s-477gtdrkw34dzxw the pre-commit and commit-msg hooks leave the files under specs/ that git ignores out of their copies of what is staged, so the checks do not read those files", () => {
+  const root = hooked();
+  assert.equal(commit(root, "Set up").status, 0);
+  writeFileSync(join(root, ".gitignore"), readFileSync(join(root, ".gitignore"), "utf8") + "specs/contracts/scratch.json\n");
+  // The file's name and place are those of a file of the specification, and the checks refuse it where they read it.
+  put(root, "specs/contracts/scratch.json", "{ not json\n");
+  assert.match(sheriff(root, "validate").stderr + sheriff(root, "validate").stdout, /scratch\.json/);
+  put(root, "docs/a.md", "A note.\n");
+  git(root, "add", "-A");
+  const run = commit(root, "Docs: a note");
+  assert.doesNotMatch(run.stdout + run.stderr, /scratch\.json/);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+});
+
 test("@spec s-hcmpjmwtgfwzncu the agent's hook after an edit hands the agent what a project's own generator writes to its standard error, even where sheriff types refuses nothing", () => {
   const root = hooked();
   withGenerator(root);
   const gen = join(root, "gen.mjs");
   writeFileSync(gen, 'process.stderr.write("the first line\\n");\n' + readFileSync(gen, "utf8"));
-  const run = pluginHook("after-edit.sh", machine, root);
-  assert.equal(run.status, 2, run.stdout + run.stderr);
-  assert.match(run.stderr, /^titles: the first line$/m);
+  const run = pluginHook("after-edit", machine, root);
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(handed(run), /^titles: the first line$/m);
   assert.ok(existsSync(join(root, "gen", "titles.txt")), "sheriff types still writes the generator's file");
 });

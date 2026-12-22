@@ -18,8 +18,8 @@
     "reason": "sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force"
   },
   "answer": {
-    "stdout": "",
-    "stderr": "sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force\n",
-    "code": 2
+    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force\"}}",
+    "stderr": "",
+    "code": 0
   }
 }

@@ -52,9 +52,37 @@ export function current(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return repo ? { ...rest, SPECSHERIFF_GUIDELINES_REPO: repo } : rest;
 }
 
-/** Runs one of the hooks of the plugin for Claude Code at `plugin` as Claude Code does, in the project at `cwd`. */
-export function pluginHook(name: string, p: ReturnType<typeof plugins>, cwd: string, input = "", plugin = PLUGIN) {
-  return spawnSync("sh", [`${plugin}/hooks/${name}`], {
+/** The command that the plugin for Claude Code at `plugin` declares for its hook of the kind `kind`. */
+export function hookCommand(kind: string, plugin = PLUGIN): string {
+  const { hooks } = JSON.parse(readFileSync(`${plugin}/hooks/hooks.json`, "utf8")) as { hooks: Record<string, Array<{ hooks: Array<{ command: string }> }>> };
+  const commands = Object.values(hooks).flat().flatMap((entry) => entry.hooks.map((hook) => hook.command));
+  const found = commands.filter((command) => command.includes(`hook.mjs" ${kind} `));
+  if (found.length !== 1) throw new Error(`${found.length} commands declared for the hook ${kind}`);
+  return found[0]!;
+}
+
+/** What a hook of the plugin for Claude Code hands the agent after an edit or a shell command, or "" where it hands nothing. */
+export function handed(run: { stdout: string }): string {
+  if (!run.stdout) return "";
+  const answer = JSON.parse(run.stdout) as { decision: string; reason: string };
+  if (answer.decision !== "block") throw new Error(`not what a hook hands the agent: ${run.stdout}`);
+  return answer.reason;
+}
+
+/**
+ * A PATH with a Node.js at the front that reports `version` as its version. The scripts that this Node.js runs see that version
+ * too. Otherwise, it behaves like the Node.js that runs the tests.
+ */
+export function pathWithNode(version: string): string {
+  const fake = slashed(mkdtempSync(join(tmpdir(), "sheriff-node-")));
+  writeFileSync(`${fake}/version.cjs`, `Object.defineProperty(process, "versions", { value: { ...process.versions, node: "${version}" } });\n`);
+  writeFileSync(`${fake}/node`, `#!/bin/sh\nexec "${slashed(process.execPath)}" -r "${fake}/version.cjs" "$@"\n`, { mode: 0o755 });
+  return [fake, process.env.PATH].join(delimiter);
+}
+
+/** Runs the hook of the kind `kind` of the plugin for Claude Code at `plugin` as Claude Code does, in the project at `cwd`. */
+export function pluginHook(kind: string, p: ReturnType<typeof plugins>, cwd: string, input = "", plugin = PLUGIN) {
+  return spawnSync("sh", ["-c", hookCommand(kind, plugin)], {
     cwd, input, encoding: "utf8",
     env: { ...current(p.env), CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_PLUGIN_DATA: p.data, CLAUDE_PROJECT_DIR: slashed(cwd) },
   });

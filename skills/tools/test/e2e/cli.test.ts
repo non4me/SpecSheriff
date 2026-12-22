@@ -77,8 +77,10 @@ test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input from its stand
   const hook = (args: string[], input: string) => spawnSync(process.execPath, [CLI, "hook", ...args], { cwd: root, encoding: "utf8", input });
   const forged = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "specs", "_approvals.jsonl"), content: "forged\n" } });
   const refused = hook(["before-edit", "--agent", "claude"], forged);
-  assert.equal(refused.status, 2, refused.stdout + refused.stderr);
-  assert.match(refused.stderr, /specs\/_approvals\.jsonl/);
+  assert.equal(refused.status, 0, refused.stderr);
+  const { permissionDecision, permissionDecisionReason } = JSON.parse(refused.stdout).hookSpecificOutput;
+  assert.equal(permissionDecision, "deny");
+  assert.match(permissionDecisionReason, /specs\/_approvals\.jsonl/);
   const wrong = hook(["before-edit", "--harness", "claude"], forged);
   assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
   assert.match(wrong.stderr, /--agent/);

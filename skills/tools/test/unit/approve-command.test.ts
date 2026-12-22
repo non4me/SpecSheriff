@@ -14,6 +14,9 @@ test("@spec s-bv6sfnm7q65pwk2 counts a command as approving a node where one of 
     "npm test | tail -1 || npx sheriff approve s-1",
     "echo start\nnpx sheriff approve s-1",
     "npx sheriff approve",
+    // The line break ends the part, so --withdraw is not the word after approve.
+    "npx sheriff approve\n--withdraw s-1",
+    "npx sheriff approve\r\n--withdraw s-1",
     "sort -u sids.txt | xargs sheriff approve",
     "git grep -ho s-1 specs | xargs npx sheriff approve ",
     "(cd specs; git grep -l x | xargs sheriff approve)",
@@ -44,6 +47,12 @@ test("@spec s-bv6sfnm7q65pwk2 counts no other command as approving a node", () =
     "echo approve s-1",
     "npx sheriff show s-1 | grep approve",
     "npx sheriff reindex & echo approve s-1",
+    // Each separator ends the part that names the SpecSheriff tools before the word approve.
+    "npx sheriff\napprove s-1",
+    "npx sheriff\r\napprove s-1",
+    "npx sheriff ; approve s-1",
+    "npx sheriff & approve s-1",
+    "npx sheriff | approve s-1",
   ]) assert.ok(!approvesNode(command), command);
 });
 

@@ -60,6 +60,7 @@ test("@spec s-jgn5784wyv78tg7 treats as git's subcommand the first argument afte
     "git --work-tree . commit -n",
     "git --namespace ns commit -n",
     "git --attr-source HEAD commit -n",
+    "git --config-env user.name=NAME commit -n",
     "git -c user.name=x commit -n",
     "git --no-pager commit -n",
   ]);

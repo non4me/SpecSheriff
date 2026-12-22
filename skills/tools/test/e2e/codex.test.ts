@@ -43,9 +43,10 @@ test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the S
   // directory refuses a plugin that contains lifecycle hooks.
   assert.equal("hooks" in manifest, false);
   assert.ok(!existsSync(`${CODEX_PLUGIN}/hooks/hooks.json`));
-  // The scripts the agent's hooks for Codex call, each as the plugin for Claude Code holds it.
-  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "guard.sh", "packages.mjs", "session-start.sh", "settings.mjs"]);
-  for (const script of readdirSync(`${CODEX_PLUGIN}/hooks`)) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
+  // The four .sh scripts that the agent's hooks for Codex call exist only in this plugin. The scripts that those four run are the
+  // same as in the plugin for Claude Code.
+  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "guard.sh", "hook.mjs", "packages.mjs", "session-start.mjs", "session-start.sh", "without-node.sh"]);
+  for (const script of ["hook.mjs", "packages.mjs", "session-start.mjs", "without-node.sh"]) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
   for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", name))), name);
   for (const name of readdirSync(join(REPO, "specs", "_guidelines", "extensions"))) {
     assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/extensions/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", "extensions", name))), name);
@@ -695,6 +696,7 @@ test("@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex n
   assert.equal(first.status, 0, first.stderr);
   assert.match(first.stdout, /specsheriff\.review\.codexModel.*the model Codex chooses/);
   assert.match(first.stdout, /specsheriff\.review\.codexEffort.*high/);
+  assert.match(first.stdout, /Offer the user each default to confirm or replace, and write each value they answer, the default included, with git config --global/);
   assert.doesNotMatch(first.stdout, /specsheriff\.review\.claude/);
   assert.equal(setting("codexAsked"), "true");
   const second = codexHook("SessionStart", codex, root, "{}");

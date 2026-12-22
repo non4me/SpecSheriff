@@ -1253,8 +1253,13 @@
                 ],
                 "tests": [
                   "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a command other than sheriff reindex refuses to run on a file that states an earlier version of the structure, and its refusal names sheriff reindex, which converts the file to the version that the release writes",
+                  "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a command reads the version of each file of the archive too, and its refusal names every file that states an earlier or a later version, with the version that each file states",
+                  "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a file that lacks schemaVersion, or whose schemaVersion is not an integer, states no version: no command refuses to run on account of the version, and the schema refuses the file",
+                  "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a release whose schemas define a structure other than that of the previous release has to write a higher version of the structure: the check that is run before a release names the changed schema where that version has not been raised",
                   "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh every command of the SpecSheriff tools that reads the specification refuses to run where a file states a later version of the structure, says that a later release wrote it, and writes nothing",
                   "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh sheriff --version and sheriff remove run regardless of the version of the structure that a file states",
+                  "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh sheriff reindex and sheriff settings extension <name> off each convert a file of the archive that states an earlier version of the structure",
+                  "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh where a file states an earlier version of the structure, every command that reads the specification, other than sheriff reindex and sheriff settings extension <name> off, refuses to run, names sheriff reindex, and writes nothing",
                   "skills/tools/test/e2e/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh where a file states an earlier version of the structure, sheriff settings extension <name> off converts the file while it withdraws the choice of an extension, and sheriff settings refuses every other change, naming sheriff reindex",
                   "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a file that states an earlier version of the structure is refused by sheriff validate, which names sheriff reindex, and sheriff reindex converts it to the version that the release writes",
                   "skills/tools/test/unit/schema-version.test.ts::@spec s-w4dgedsxjrq9fdh a viewer that is already running refuses to read the specification again once a file states a later version of the structure",
@@ -3344,6 +3349,7 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 in Claude Code, the hook that runs when a session starts runs the checks of the repository's setup only after the plugin has brought its copy of the SpecSheriff tools up to date",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 in a repository that sheriff init has set up, the hook that runs when a session starts reports no fault, and writes the missing snapshot of the instruction files without reporting a change to the instruction files",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 in a repository whose root contains no sheriff.config.json, the hook that runs when a session starts runs no check of the repository's setup",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 sheriff doctor runs the checks of the repository's setup for one agent, claude or codex",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 the hook that runs when a session starts does not report any file of the project's own tools in .githooks/<hook>.d/ as not executable, since a git hook is a file directly in .githooks/",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 the hook that runs when a session starts reports a directory other than .githooks that git's core.hooksPath names, and leaves core.hooksPath as it is",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 the hook that runs when a session starts reports each git hook that is not executable, says how to make it executable, and changes neither the hook's file nor git's index",
@@ -4665,6 +4671,10 @@
             {
               "type": "cites",
               "from": "s-gp5r2hrv4bdjpyu"
+            },
+            {
+              "type": "cites",
+              "from": "s-u29jvhueah3b2cp"
             }
           ],
           "reason": "The hooks run the checks in every clone without anyone having to remember them, and on exactly the commit being made (§s-epaw9sgyaajzn8g).",
@@ -4679,11 +4689,14 @@
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or after a shell command, the agent's hook records the session's harness for the sheriff view process that is running",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or after a shell command, the agent's hook runs sheriff hook after-edit, which writes the files that a project's generator produces from the nodes, runs the checks, and reports to the agent the problems that the checks find",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw before an edit made with each of the file-editing tools, the agent's hook runs sheriff hook before-edit, which refuses an edit that would leave a node approved while no approval in force covers its wording",
-              "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the checks run on a commit read the guidelines delivered with the SpecSheriff tools that run those checks",
+              "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the checks that are run on a commit read an extension that the project has chosen, and the extension's schema, as they are delivered with the SpecSheriff tools that run those checks",
+              "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the checks that are run on a commit read the guidelines delivered with the SpecSheriff tools that run those checks",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the commit-msg hook copies what is staged into a separate directory, together with the files outside specs/ that git ignores, so that a project's generator, run there by sheriff review, finds a library installed for the project",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the commit-msg hook runs sheriff review only after sheriff commit-message has passed",
+              "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the commit-msg hook runs the project's own tools for that hook before sheriff commit-message",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the pre-commit hook runs sheriff types and then the checks: sheriff types writes the files that a project's generator produces into the working tree, and the checks refuse a staged change that breaks a rule",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the pre-push hook refuses a push, and runs no test, while the working tree differs from the commit that the push would send, and runs the tests once the two match",
+              "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the pre-push hook runs the project's own tools for that hook before it compares the working tree with the commit that the push would send",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the review that the commit-msg hook runs reads the runner's settings from the committing user's git configuration",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw when a session starts in a repository that uses SpecSheriff, the agent's hook has the agent ask the user to confirm or replace each setting of the reviewer's runner that the user has not confirmed, for the runner claude and for the runner codex",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw when a session starts, the agent's hook replaces the copy of the SpecSheriff tools of an earlier release in the data directory of the plugin for Claude Code with the tools that the plugin carries",
@@ -4691,6 +4704,7 @@
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw where the SpecSheriff tools can run, each of the pre-commit, commit-msg and pre-push hooks runs the project's own tools for that hook",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the checks read what is staged, not what the working tree holds beside it",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the commit-msg hook refuses a message that leaves out a node the changed code serves",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the pre-commit and commit-msg hooks leave the files under specs/ that git ignores out of their copies of what is staged, so the checks do not read those files",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the pre-commit hook places the files that git ignores outside specs/ in its copies of what is staged, so that a project's generator finds a library installed for the project",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw before a shell command that approves a node, the agent's hook has the user decide whether the command runs",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw the agent's hook refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, before the command runs",
@@ -4949,6 +4963,10 @@
             {
               "type": "cites",
               "from": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "from": "s-u29jvhueah3b2cp"
             }
           ],
           "reason": "Git does not copy `core.hooksPath` into a clone, so in a new clone git runs none of the git hooks in `.githooks/` and no check runs on a commit. The hook that runs when a session starts runs in every clone, so it turns the git hooks on before the first commit.",
@@ -5011,6 +5029,7 @@
           "reason": "While a chosen extension is missing from the installed plugin, the commands that compose the schema of the specification refuse to run (§s-mhsb6fjsq5xn6c9). The hook names the extension when the session starts, so that the user knows what to do about the missing extension before the first refusal.",
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-eajb9dhnynmz77u for a chosen extension whose removal manifest the SpecSheriff tools keep, the agent's hook that runs when a session starts names the command that withdraws the choice of the extension",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-eajb9dhnynmz77u when a session starts, the agent's hook names each chosen extension that the plugin does not deliver"
             ]
           }
@@ -5150,6 +5169,10 @@
             {
               "type": "cites",
               "from": "s-ttsc8tpnu46q53s"
+            },
+            {
+              "type": "cites",
+              "from": "s-u29jvhueah3b2cp"
             }
           ],
           "reason": "Where Node.js is missing or too old, the git hooks run no SpecSheriff checks (§s-4mej6ccn7xu3d3p). Without Node.js, the hooks that run before an edit and before a shell command refuse every edit that the agent makes in the project and every shell command that it runs there (§s-zgt989rnrc9nvhj). A user may not know that the plugin needs Node.js, so the hook that runs when a session starts has the agent tell the user so, before the first commit or refusal. The user, not the plugin, installs Node.js, because the Claude plugin directory refuses a plugin that installs code in a way that the directory cannot check. The agent gives no command that installs Node.js where Node.js is too old, because the user's other projects may need that version.",
@@ -5289,9 +5312,16 @@
           ],
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness even in a run in which it runs none of the SpecSheriff tools",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness regardless of the project's settings: where the choice of the Views extension has been withdrawn, and where sheriff.config.json cannot be read",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness where the file `server` names a running sheriff view process, regardless of what the checks that it runs afterwards find",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 the process that the agent's hooks record when a session starts, and after an edit or a shell command, is the process of the session's harness",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 where the file `server` is missing or identifies a process that is no longer running, neither the agent's hook that runs when a session starts nor the one that runs after an edit or a shell command records the process of the session's harness",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 where viewerAutostart is not true and the file `server` identifies a running sheriff view process, the agent's hook that runs when a session starts records the process of the session's harness",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 where viewerAutostart is not true, the agent's hook that runs when a session starts starts no sheriff view process",
-              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true, the agent's hook that runs when a session starts runs sheriff view and gives the agent the web page's address"
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true and sheriff view refuses to run, the agent's hook that runs when a session starts gives the agent the refusal message",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true, the agent's hook that runs when a session starts runs sheriff view and gives the agent the web page's address",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true, the agent's hook that runs when a session starts runs sheriff view in a project that has chosen only the Domains extension, and does nothing for sheriff view in a project that has chosen neither the Views nor the Domains extension"
             ]
           }
         },
@@ -5408,6 +5438,7 @@
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu after an agent's edit to code alone, the hook reindexes and runs the checks, and writes neither the types nor the export",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu after an agent's edit to the code of a project's own generator alone, the hook writes the types and writes neither the export nor the map",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu after an agent's edit, a file changed while the checks run is checked at the next edit, not treated as checked",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu after an agent's edit, the checks run over the working tree, and the problems that they find are reported to the agent",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu the agent's hook after an edit hands the agent what a project's own generator writes to its standard error, even where sheriff types refuses nothing",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu the agent's hook after an edit records what it checked where the working tree holds a git repository of its own that git does not track",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-hcmpjmwtgfwzncu the agent's hook after an edit reports a failure of sheriff markdown and of sheriff map to the agent, and runs the checks after them",
@@ -11709,6 +11740,10 @@
             {
               "type": "cites",
               "from": "s-ttsc8tpnu46q53s"
+            },
+            {
+              "type": "cites",
+              "from": "s-u29jvhueah3b2cp"
             }
           ],
           "reason": "An agent can use a skill only where the skill is installed. On each machine where a user has installed the plugin, the plugin provides the skills, the SpecSheriff guidelines with their extensions and the SpecSheriff tools, all from the same release, to the agent in every project that declares the plugin (§s-nu2cspnmzvkbfdd). A project itself keeps only the declaration of the plugin and the calls to the plugin's tools.",
@@ -11720,6 +11755,7 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, the plugin's hooks do nothing but install the packages that the SpecSheriff tools need where the plugin's root lacks them, keep the plugin's copy of the tools up to date, record where that copy is, write the options the user set and record that the user has been asked about them",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin carries the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, and the SpecSheriff tools",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin declares the agent's hooks and the one run when a session starts",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin for Claude Code contains each skill of the SpecSheriff plugins",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin for Claude Code holds a package.json and a package-lock.json at its root, which name each package that the SpecSheriff tools need at an exact version",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin's skills and the agent's hooks run sheriff from the tools the plugin carries"
             ]
@@ -13210,6 +13246,10 @@
                 {
                   "type": "cites",
                   "from": "s-9acdarufnkp3wkk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-u29jvhueah3b2cp"
                 }
               ],
               "reason": "Where `sheriff hook` fails, its checks have not run, and a hook that stayed silent would let the agent take them for checks that passed. Only the hooks that run before an edit and before a shell command keep an agent from changing an approval on its own (§s-83ev4wwesbwnhnp), from recording an owner's own approval without the user's confirmation (§s-ctkr3q6j9fpf4sw) and from bypassing the git hooks (§s-pq2c9y7b69ttjsg). A hook that let the edit or the shell command through whenever it failed would give up all three of these safeguards.",
@@ -13226,12 +13266,12 @@
               "title": "The hook protocol of Claude Code",
               "status": "approved",
               "approval": {
-                "fingerprint": "323413e39955794c218afd5039fe0be8061c4fc8c545081e4fe5290fb10cb3f2",
+                "fingerprint": "5667e43842a982ae1f9230f3b6bf44f40e209ef0786a0085794a5fd37d6f264a",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-21T21:51:25Z"
+                "updatedAt": "2026-12-22T10:30:27Z"
               },
-              "text": "`sheriff hook --agent claude` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Claude Code. The project's root is the root of the git repository that contains the working directory in which Claude Code runs the hook. Claude Code passes the input to a hook in the form that the checks before an edit and before a shell command read, so `sheriff hook` passes that input to them unchanged.\n\n`sheriff hook` answers Claude Code as follows:\n- where it refuses an edit: the reason on its standard error, and exit code 2;\n- where it has something to hand the agent after an edit or a shell command: what it hands the agent on its standard error, and exit code 2;\n- where it gives a permission decision for a shell command: `{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": <the decision>, \"permissionDecisionReason\": <the reason>}}` on its standard output, and exit code 0;\n- otherwise: nothing, and exit code 0.",
+              "text": "`sheriff hook --agent claude` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Claude Code. The project's root is the root of the git repository that contains the working directory in which Claude Code runs the hook. Claude Code passes the input to a hook in the form that the checks before an edit and before a shell command read, so `sheriff hook` passes that input to them unchanged.\n\n`sheriff hook` gives Claude Code each of its answers on standard output with exit code 0:\n- where it refuses an edit: `{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": <the reason>}}`;\n- where it gives a permission decision for a shell command: the same JSON, with that decision as the value of `permissionDecision`;\n- where it has something to hand the agent after an edit or a shell command: `{\"decision\": \"block\", \"reason\": <what it hands the agent>}`;\n- otherwise: nothing.",
               "refs": [
                 {
                   "type": "implements",
@@ -13254,10 +13294,10 @@
                   "from": "s-gp5r2hrv4bdjpyu"
                 }
               ],
-              "reason": "Claude Code acts on each of these answers: it stops an edit, denies a shell command or asks the user to confirm it, or shows the agent what a hook hands it.",
+              "reason": "Claude Code acts on each of these answers: it stops an edit, denies a shell command or asks the user to confirm it, or shows the agent what a hook hands it. Every answer has exit code 0, so any other code means that `sheriff hook` has failed.",
               "meta": {
                 "tests": [
-                  "skills/tools/test/unit/hook.test.ts::@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, sheriff hook finds the root of the git repository that contains the hook's working directory, passes the input to the checks unchanged, answers a refused edit by writing the reason to standard error and exiting with code 2, answers what it hands the agent after an edit or a shell command by writing it to standard error and exiting with code 2, answers a permission decision for a shell command by writing the hookSpecificOutput JSON to standard output and exiting with code 0, and otherwise writes nothing and exits with code 0"
+                  "skills/tools/test/unit/hook.test.ts::@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, sheriff hook finds the root of the git repository that contains the hook's working directory, passes the input to the checks unchanged, gives each answer on standard output with exit code 0, answers a refused edit by writing a JSON denial, answers what it hands the agent after an edit or a shell command by writing a JSON object whose decision is block, answers a permission decision for a shell command by writing the hookSpecificOutput JSON to standard output and exiting with code 0, and otherwise writes nothing and exits with code 0"
                 ]
               }
             },
@@ -13310,6 +13350,70 @@
                     "by": "the agent, after the review of task T98 by specsheriff-rule-reviewer",
                     "text": "After a shell command, Codex replaces the command's result with the reason that a hook writes together with the decision `block`. The agent therefore loses the command's output whenever the checks that run after the command find something. Check whether Codex passes to the agent the `additionalContext` that a hook writes after a tool call. That form would add the findings and keep the output. If Codex passes it, propose that form for what `sheriff hook` hands the agent in Codex after an edit or a shell command."
                   }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/57.5",
+              "sid": "s-u29jvhueah3b2cp",
+              "kind": "TextRule",
+              "title": "How the plugin for Claude Code starts the agent's hooks",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "56b6993abc4a4401d1d0fbc380e32973c536e753f302391c5bfd15238301b512",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-22T10:30:27Z"
+              },
+              "text": "The command of each hook that the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) starts the hook's script with Node.js. Where Node.js runs that script, the hook needs no `sh`.\n\nWhere Node.js cannot run the hook's script, or the script fails, the same command runs another script of the plugin with `sh`. In a repository whose root contains `sheriff.config.json`, that other script does the following:\n- when a session starts, it turns the git hooks on (§s-jgcveum8dwdnyzr) and, where Node.js is missing or too old, has the agent tell the user so (§s-3pn9jcjwsuhs649);\n- before an edit, before a shell command, and after either of them, it answers with an error (§s-zgt989rnrc9nvhj).\n\nIn any other repository, that other script does nothing. Whatever else the hook that runs when a session starts has to do (§s-477gtdrkw34dzxw), it does at the next session start at which Node.js runs its script.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-ctkr3q6j9fpf4sw"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-pq2c9y7b69ttjsg"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-epaw9sgyaajzn8g"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zh2vcr3xjumppg5"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-3pn9jcjwsuhs649"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-477gtdrkw34dzxw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-jgcveum8dwdnyzr"
+                }
+              ],
+              "reason": "An agent's edit or shell command must not go unchecked because a machine lacks `sh` or Node.js. Claude Code lets it through where a hook's command fails to start. Other harnesses that run this plugin's hooks, such as Copilot in VS Code, often find no `sh` on Windows.",
+              "examples": [
+                "Copilot in VS Code runs the plugin's hooks on a Windows machine that has Node.js but no `sh` on the `PATH`. The hook that runs before an edit starts there. The most likely mistake is a hook command that begins with `sh`: it fails on that machine, and Copilot then refuses every edit."
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-u29jvhueah3b2cp the command of each hook that the plugin for Claude Code declares starts the hook's script with Node.js and, where Node.js cannot run that script or the script fails, runs another script with sh",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-u29jvhueah3b2cp what the hook that runs when a session starts leaves undone on a machine without Node.js, it does at the next session start at which Node.js runs its script",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-u29jvhueah3b2cp where Node.js cannot run the hook's script or the script fails, the declared command runs another script with sh. When a session starts, that script turns the git hooks on and, where Node.js is missing or too old, has the agent tell the user so. Before an edit, before a shell command and after either of them, it answers with an error. In a repository without sheriff.config.json it does nothing",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-u29jvhueah3b2cp where Node.js runs the hook's script, each hook of the plugin for Claude Code does its work on a machine that has no sh"
                 ]
               }
             }
