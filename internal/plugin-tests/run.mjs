@@ -1,12 +1,13 @@
-// Runs the plugin tests on this machine and in a Linux container in parallel, on the same working tree of this repository.
-// Each line of output is prefixed with the name of the system whose tests printed it.
+// Runs the plugin tests on this machine and in a Linux container, on the same working tree of this repository. First the
+// time-limit test runs on each system in turn. Then the other tests run on both systems in parallel. Each line of output is
+// prefixed with the name of the system whose tests printed it.
 //
 //   node internal/plugin-tests/run.mjs [--host] [--linux]
 //
 // Without either option, the script runs the tests on both systems. The exit code is 0 only if the tests pass on every
 // system on which they ran.
 import { execFileSync, execSync, spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { COPILOT_VERSION } from "./harness/copilot.mjs";
@@ -14,7 +15,10 @@ import { GROK } from "./harness/grok.mjs";
 import { ROOT } from "./harness/release.mjs";
 
 const IMAGE = "specsheriff-plugin-tests";
-const TESTS = "internal/plugin-tests/*.test.mjs";
+const FOLDER = "internal/plugin-tests";
+/** The time-limit test. No other test runs at the same time, because the load would make every step that it measures slower. */
+const TIMED = `${FOLDER}/scale.test.mjs`;
+const OTHERS = readdirSync(join(ROOT, FOLDER)).filter((name) => name.endsWith(".test.mjs")).map((name) => `${FOLDER}/${name}`).filter((file) => file !== TIMED);
 const SALOON = process.env.PLUGIN_TESTS_SALOON ?? join(ROOT, "..", "specsheriff-saloon");
 
 const flags = new Set(process.argv.slice(2));
@@ -97,20 +101,26 @@ function labelled(label, program, args, env = process.env) {
 
 if (linux) buildImage();
 
-const runs = [];
-if (host) {
+/** Runs the tests in `files` on this machine and resolves with the exit code. */
+function onHost(files) {
   // The test that clones a project on Linux needs the image. That test sets up the project on this machine. Inside the
   // container, it then clones the project and makes a commit in the clone.
   const env = linux ? { ...process.env, PLUGIN_TESTS_IMAGE: IMAGE } : process.env;
-  runs.push(labelled("[host]", process.execPath, ["--test", TESTS], env));
+  return labelled("[host]", process.execPath, ["--test", ...files], env);
 }
-if (linux) {
+
+/** Runs the tests in `files` in a Linux container and resolves with the exit code. */
+function onLinux(files) {
   const mount = (src, dst) => ["--mount", `type=bind,src=${src},dst=${dst},readonly`];
   const release = process.env.PLUGIN_TESTS_RELEASE ? ["--env", `PLUGIN_TESTS_RELEASE=${process.env.PLUGIN_TESTS_RELEASE}`] : [];
-  runs.push(labelled("[linux]", "docker", [
+  return labelled("[linux]", "docker", [
     "run", "--rm", "--network", "none", ...mount(ROOT, "/src"), ...mount(SALOON, "/specsheriff-saloon"), ...release,
-    IMAGE, "node", "--test", TESTS,
-  ]));
+    IMAGE, "node", "--test", ...files,
+  ]);
 }
-const statuses = await Promise.all(runs);
+
+const systems = [...(host ? [onHost] : []), ...(linux ? [onLinux] : [])];
+const statuses = [];
+for (const run of systems) statuses.push(await run([TIMED]));
+statuses.push(...(await Promise.all(systems.map((run) => run(OTHERS)))));
 process.exitCode = statuses.every((status) => status === 0) ? 0 : 1;

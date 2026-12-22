@@ -368,9 +368,10 @@ The tests cover these cases:
   the data directory whose path the plugin records;
 - a project set up on Windows and cloned on Linux, where the git hooks refuse a commit of code without a SpecTag.
 
-`internal/plugin-tests/run.mjs` runs the tests on this machine and in a Linux container at the same time. It builds the
-container's image from `internal/plugin-tests/Dockerfile`, with the versions of Claude Code and Codex CLI installed on
-this machine and the versions of Copilot CLI and Grok Build that `copilot.json` and `grok.json` name. On this machine, the
+`internal/plugin-tests/run.mjs` runs the tests on this machine and in a Linux container. The time-limit test runs first, on one system at
+a time. No other test runs alongside it, because the load would make every step that it measures slower. The other tests then run
+on both systems at the same time. `run.mjs` builds the container's image from `internal/plugin-tests/Dockerfile`, with the
+versions of Claude Code and Codex CLI installed on this machine and the versions of Copilot CLI and Grok Build that `copilot.json` and `grok.json` name. On this machine, the
 tests put Copilot CLI and Grok Build into this repository's `.git/specsheriff/` when they first need them. `grok.json` also
 contains the checksum of the Grok Build executable for each system on which the tests run. The container has no network, and it mounts this
 repository and a clone of the worked example read-only. The tests need Docker, Claude Code and Codex CLI on this machine.
