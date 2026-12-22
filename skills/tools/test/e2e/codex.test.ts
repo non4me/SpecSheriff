@@ -452,12 +452,20 @@ test("@spec s-n76wt2bkqdmh78x where the hook finds more than one copy of the plu
     mkdirSync(`${at}/hooks`, { recursive: true });
     const manifest = { name: "specsheriff", version, interface: { displayName: "SpecSheriff" } };
     writeFileSync(`${at}/.codex-plugin/plugin.json`, oneLine ? JSON.stringify(manifest) : JSON.stringify(manifest, null, 2) + "\n");
-    writeFileSync(`${at}/hooks/session-start.sh`, `echo "${marketplace} ${version}"\n`);
+    for (const script of ["session-start", "guard", "before-command", "after-edit"]) writeFileSync(`${at}/hooks/${script}.sh`, `echo "${script}: ${marketplace} ${version}"\n`);
   };
+  /** The copy of the plugin whose scripts all four of the agent's hooks call. */
   const ran = () => {
-    const run = codexHook("SessionStart", codex, root, "{}");
-    assert.equal(run.status, 0, run.stderr);
-    return run.stdout.trim();
+    const edited = patch("*** Add File: notes.txt", "+one");
+    const inputs = [["SessionStart", "{}", "session-start"], ["PreToolUse", edited, "guard"], ["PreToolUse", shellCommand("ls"), "before-command"], ["PostToolUse", edited, "after-edit"]] as const;
+    const copies = inputs.map(([event, input, script]) => {
+      const run = codexHook(event, codex, root, input);
+      assert.equal(run.status, 0, run.stderr);
+      assert.ok(run.stdout.startsWith(`${script}: `), `${event}: ${run.stdout}`);
+      return run.stdout.trim().slice(script.length + 2);
+    });
+    assert.equal(new Set(copies).size, 1, copies.join(", "));
+    return copies[0]!;
   };
   copy("openai-curated-remote", "1.10.1", "1.10.1");
   assert.equal(ran(), "openai-curated-remote 1.10.1", "a marketplace other than SpecSheriff's own");
@@ -469,6 +477,21 @@ test("@spec s-n76wt2bkqdmh78x where the hook finds more than one copy of the plu
   assert.equal(ran(), "one-line 1.11.0", "a manifest written on one line");
   copy("specsheriff-marketplace", "1.11.0", "1.11.0");
   assert.ok(["one-line 1.11.0", "specsheriff-marketplace 1.11.0"].includes(ran()), "two copies with the highest version");
+  copy("my-marketplace", "next", "2.0.0");
+  assert.equal(ran(), "my-marketplace 2.0.0", "the major version is compared first");
+  copy("openai-curated-remote", "10.0.0", "10.0.0");
+  assert.equal(ran(), "openai-curated-remote 10.0.0", "the major versions are compared as numbers");
+});
+
+test("@spec s-n76wt2bkqdmh78x in a repository whose root holds sheriff.config.json, the script that the hook calls when a session starts turns the git hooks on, reports a check of the repository's setup that fails, and names the settings of the runner codex that are not confirmed", () => {
+  const root = setUpForCodex();
+  rmSync(join(root, ".githooks", "pre-push"));
+  const run = codexHook("SessionStart", codexHome(), root, "{}");
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
+  assert.match(run.stdout, /the git hooks are turned on/);
+  assert.match(run.stdout, /\.githooks\/pre-push/);
+  assert.match(run.stdout, /These settings of its runner codex are not confirmed on this machine/);
 });
 
 test("@spec s-n76wt2bkqdmh78x the scripts the agent's hooks for Codex call do nothing in a repository holding no sheriff.config.json", () => {

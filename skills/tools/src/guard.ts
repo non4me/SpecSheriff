@@ -52,8 +52,11 @@ function afterEdit(tool: string, input: NonNullable<HookInput["tool_input"]>, cu
   return null;
 }
 
-/** Whether a path, relative to the repository's root and written with forward slashes, names a file outside the repository. A folder inside the repository may have a name that begins with two dots. */
-const outside = (path: string) => path === ".." || path.startsWith("../");
+/**
+ * Whether a path, relative to the repository's root and written with forward slashes, names a file outside the repository. On
+ * Windows, the path to a file on another drive stays absolute. A folder inside the repository may have a name that begins with two dots.
+ */
+const outside = (path: string) => path === ".." || path.startsWith("../") || isAbsolute(path);
 
 /**
  * Judges an edit an agent is about to make, made with the file tools or as a patch in Codex's format:

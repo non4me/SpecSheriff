@@ -391,6 +391,17 @@ test("@spec s-n76wt2bkqdmh78x refuses the whole patch where it refuses one of it
   assert.match(refused ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
 });
 
+test("@spec s-n76wt2bkqdmh78x lets through a patch that updates and deletes files outside the repository, including, on Windows, files on another drive", async () => {
+  const root = codeProject();
+  const elsewhere = mkdtempSync(join(tmpdir(), "sheriff-elsewhere-"));
+  // To Node.js, a path of this form is on a drive other than the repository's, although it names the same folder.
+  const folders = process.platform === "win32" ? [elsewhere, `\\\\?\\${elsewhere}`] : [elsewhere];
+  for (const folder of folders) {
+    for (const name of ["a.txt", "b.txt"]) writeFileSync(join(elsewhere, name), "one\n");
+    assert.equal(await guard(root, patch(`*** Update File: ${join(folder, "a.txt")}`, "@@", "-one", "+two", `*** Delete File: ${join(folder, "b.txt")}`)), null, folder);
+  }
+});
+
 test("@spec s-n76wt2bkqdmh78x refuses a patch it cannot read or apply", async () => {
   const root = codeProject();
   assert.match((await guard(root, { tool_name: "apply_patch", tool_input: { command: "not a patch" } })) ?? "", /cannot read the patch/);
@@ -402,8 +413,14 @@ test("@spec s-n76wt2bkqdmh78x refuses a patch it cannot read or apply", async ()
 
 test("@spec s-n76wt2bkqdmh78x reads the paths of a patch from the directory the session works in", async () => {
   const root = codeProject();
-  const input = { ...patch("*** Add File: draft.ts", `+/** @spec ${sid("draft")} */`, "+export const drafted = 1;"), cwd: join(root, "src") };
-  assert.match((await guard(root, input)) ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
+  const from = async (folder: string, ...lines: string[]) => (await guard(root, { ...patch(...lines), cwd: join(root, folder) })) ?? "";
+  assert.match(await from("src", "*** Add File: draft.ts", `+/** @spec ${sid("draft")} */`, "+export const drafted = 1;"), new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
+  const line = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8").split("\n").find((l) => l.includes("What open requires."))!;
+  assert.match(await from("specs", "*** Update File: contracts/c.json", "@@", `-${line}`, `+${line.replace("requires.", "requires, reworded.")}`), new RegExp(`${sid("open")}.*would stand approved`));
+  writeFileSync(join(root, "specs", "_approvals.jsonl"), "one\n");
+  assert.match(await from("specs", "*** Delete File: _approvals.jsonl"), /specs\/_approvals\.jsonl: .*sheriff approve/);
+  assert.match(await from("specs", "*** Update File: _approvals.jsonl", "*** Move to: ../moved.txt", "@@", "-one", "+two"), /specs\/_approvals\.jsonl: .*sheriff approve/);
+  assert.match(await from("specs", "*** Update File: ../README.md", "*** Move to: _confirmations.jsonl", "@@", `-See §${sid("open")}.`, "+forged"), /specs\/_confirmations\.jsonl: .*sheriff approve/);
 });
 
 const answer = (verdict: string, findings: object[] = []): Runner => () => ({ status: "ok", out: JSON.stringify({ verdict, findings }) });

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 
 /** A patch the tools cannot read, or cannot apply to the files it names. */
 export class PatchError extends Error {}
@@ -119,7 +119,8 @@ function update(text: string, hunk: Hunk): string {
  */
 export function patchedFiles(root: string, cwd: string, patch: string): EditedFile[] {
   const fromRoot = (path: string) => relative(root, isAbsolute(path) ? path : resolve(cwd, path)).split(sep).join("/");
-  const read = (path: string) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null);
+  // On Windows, the path to a file on another drive stays absolute.
+  const read = (path: string) => (existsSync(resolve(root, path)) ? readFileSync(resolve(root, path), "utf8") : null);
   // Each file that the patch touches: its text on disk, and its text as the parts of the patch so far leave it.
   const disk = new Map<string, string | null>();
   const now = new Map<string, string | null>();
