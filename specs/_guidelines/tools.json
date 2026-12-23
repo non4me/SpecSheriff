@@ -3931,10 +3931,18 @@
           ],
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-wyy7j3cmte47wag in a session of Claude Code or of Codex CLI, the agent's hooks record the process of that harness, with its start time, the release of the SpecSheriff tools and the path to their dist/cli.js",
+              "skills/tools/test/e2e/view.test.ts::@spec s-wyy7j3cmte47wag a sheriff view command that no hook runs records the process of Claude Code, with its start time, the release of the SpecSheriff tools and the path to the script that runs the command, even where Claude Code runs that command through another program",
+              "skills/tools/test/e2e/view.test.ts::@spec s-wyy7j3cmte47wag sheriff view refuses to run where it cannot write to the folder of the records, naming the folder",
+              "skills/tools/test/e2e/view.test.ts::@spec s-wyy7j3cmte47wag the sheriff view process itself exits, both once no recorded process is running and once it has handed over to a later release",
+              "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag checks the recorded processes every 30 seconds, and exits at the first check at which none of them is running",
               "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag does not hand over to a release whose dist/cli.js no longer exists, and counts its file only as the record of its process",
               "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag hands over to the sheriff view process of a later release, on the port that it served",
               "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag keeps running while at least one recorded process is running, and removes the file of each recorded process that no longer runs",
+              "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag the sheriff view process does not hand over to an earlier release or to its own release, even though their dist/cli.js files exist",
               "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag treats a file whose process ID belongs to a process that started at a different time as that of a process that no longer runs",
+              "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag where several later releases wrote the files of recorded processes, at the next 30-second check the sheriff view process hands over only to the sheriff view process of the latest such release",
+              "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag where the dist/cli.js of the latest of several later releases no longer exists, the sheriff view process does not hand over to any of them",
               "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag writes its port, its process ID and its start time into the file `server`, and exits once no recorded process is running",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag compares releases as semantic versions",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag reads each process's parent and start time from /proc where ps cannot give them, as in a container without procps",
@@ -3943,7 +3951,8 @@
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records the outermost command-line shell among the ancestors where none of them is a harness, and, where none of them is a command-line shell, the process that ran sheriff view",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records the process of the harness that runs the session, found among the ancestors of the process that records it",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag refuses to record a process where the folder of the records cannot be written to, naming the folder",
-              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag sheriff view removes a file `server` that does not identify a running process, creates the file itself and starts the sheriff view process"
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag sheriff view removes a file `server` that does not identify a running process, creates the file itself and starts the sheriff view process",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where two sheriff view commands run at the same time, only the one that has created the file `server` starts a sheriff view process"
             ]
           }
         },

@@ -5,6 +5,7 @@ import { createServer } from "node:net";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { compareReleases, processTable, procTable, readServer, record, recordsDir, requester, startViewer, type ProcessInfo } from "../../src/viewer-life.ts";
 
 /** A clone of an empty repository, with its git directory. */
@@ -114,6 +115,43 @@ writeFileSync(${JSON.stringify(join(dir, "server"))}, JSON.stringify({ port: Num
   const named = readServer(dir);
   assert.equal(named?.port, 41995);
   assert.notEqual(named?.pid, process.pid);
+});
+
+test("@spec s-wyy7j3cmte47wag where two sheriff view commands run at the same time, only the one that has created the file `server` starts a sheriff view process", async () => {
+  const root = clone();
+  const dir = recordsDir(root);
+  const scratch = mkdtempSync(join(tmpdir(), "sheriff-serving-"));
+  const tools = JSON.stringify(pathToFileURL(join(import.meta.dirname, "..", "..", "src", "viewer-life.ts")).href);
+  // A stand-in for the `sheriff view` process. It notes what the file `server` held when it started, names itself there and keeps running.
+  const cli = join(scratch, "cli.mjs");
+  const log = join(scratch, "started.jsonl");
+  writeFileSync(cli, `import { appendFileSync, writeFileSync } from "node:fs";
+import { processTable, readServer } from ${tools};
+const dir = ${JSON.stringify(dir)};
+appendFileSync(${JSON.stringify(log)}, JSON.stringify({ pid: process.pid, server: readServer(dir) }) + "\\n");
+writeFileSync(dir + "/server", JSON.stringify({ port: Number(process.env.SPECSHERIFF_VIEW_SERVE), pid: process.pid, started: processTable().get(process.pid).started }));
+setTimeout(() => {}, 60000);
+`);
+  const command = join(scratch, "command.mjs");
+  writeFileSync(command, `import { startViewer } from ${tools};
+await startViewer(${JSON.stringify(root)}, ${JSON.stringify(cli)}, { first: 41980, last: 41989 });
+console.log(process.pid);
+`);
+  const view = () => new Promise<string>((done) => {
+    const child = spawn(process.execPath, [command], { stdio: ["ignore", "pipe", "inherit"], windowsHide: true });
+    let out = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => (out += chunk));
+    child.once("close", () => done(out.trim()));
+  });
+  const commands = (await Promise.all([view(), view()])).map(Number);
+  const started = readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+  try {
+    assert.equal(started.length, 1, "one sheriff view process is started");
+    assert.equal(started[0].server?.port, 0, "the file `server` exists before the process starts");
+    assert.ok(commands.includes(started[0].server?.pid), "one of the two commands created the file `server`");
+  } finally {
+    for (const { pid } of started) process.kill(pid);
+  }
 });
 
 test("@spec s-282zba8mtxvxnm5 sheriff view prints the address of a sheriff view process that writes its port only after 20 seconds", async () => {

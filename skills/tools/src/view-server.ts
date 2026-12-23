@@ -190,17 +190,17 @@ export async function serve(rootGiven: string, opts: { port?: number; first?: nu
       return false;
     });
     const own = release();
-    const later = alive
-      .filter((r) => compareReleases(r.release, own) > 0 && existsSync(r.cli))
-      .sort((a, b) => compareReleases(b.release, a.release))[0];
-    if (alive.length && !later) return;
+    const later = alive.filter((r) => compareReleases(r.release, own) > 0).sort((a, b) => compareReleases(b.release, a.release));
+    // Only the latest of the later releases takes over. Where its dist/cli.js no longer exists, no hand-over takes place.
+    const latest = later.find((r) => compareReleases(r.release, later[0]!.release) === 0 && existsSync(r.cli));
+    if (alive.length && !latest) return;
     await stop();
-    if (!later) {
+    if (!latest) {
       const named = readServer(dir);
       if (named?.pid === self.pid) rmSync(serverPath(dir), { force: true });
       return;
     }
-    const pid = spawnServing(root, later.cli, self.port);
+    const pid = spawnServing(root, latest.cli, self.port);
     const next = processTable();
     writeFileSync(serverPath(dir), JSON.stringify({ port: self.port, pid, started: next.get(pid)?.started ?? "" } satisfies ServerFile) + "\n");
   }

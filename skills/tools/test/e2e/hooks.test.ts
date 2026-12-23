@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { file, loc, node, OWNER, repo, SCHEMA_VERSION, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, records, recordsDir } from "../../src/viewer-life.ts";
@@ -702,24 +703,45 @@ test("@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command 
   }
 });
 
-test("@spec s-8hp4kz9xthqc6u8 the process that the agent's hooks record when a session starts, and after an edit or a shell command, is the process of the session's harness", () => {
-  // A stand-in for Claude Code, which the hooks recognize by the path of its script. It runs a hook and prints its own process ID.
-  const folder = join(mkdtempSync(join(tmpdir(), "sheriff-harness-")), "@anthropic-ai", "claude-code");
-  mkdirSync(folder, { recursive: true });
-  const harness = join(folder, "cli.mjs");
+/**
+ * Has a stand-in for an agent's harness run the hook of kind `kind` through a shell in the project at `root`. Returns the
+ * stand-in's process ID and the time at which it started. The SpecSheriff tools recognize the harness by the path of the stand-in's script, which ends with `script`.
+ */
+function hookFromHarness(kind: string, root: string, script: string): { pid: number; started: string } {
+  const harness = join(mkdtempSync(join(tmpdir(), "sheriff-harness-")), ...script.split("/"));
+  mkdirSync(dirname(harness), { recursive: true });
   writeFileSync(harness, [
     'import { spawnSync } from "node:child_process";',
-    'spawnSync("sh", ["-c", process.argv[2]], { input: JSON.stringify({ session_id: "a-session" }) });',
-    "console.log(process.pid);",
+    `import { processTable } from ${JSON.stringify(pathToFileURL(join(PLUGIN, "tools", "dist", "viewer-life.js")).href)};`,
+    'spawnSync("sh", ["-c", process.env.HOOK_COMMAND], { input: JSON.stringify({ session_id: "a-session" }) });',
+    "console.log(JSON.stringify({ pid: process.pid, started: processTable().get(process.pid).started }));",
     "",
   ].join("\n"));
+  const env = { ...current(machine.env), CLAUDE_PLUGIN_ROOT: PLUGIN, CLAUDE_PLUGIN_DATA: machine.data, CLAUDE_PROJECT_DIR: slashed(root), HOOK_COMMAND: hookCommand(kind) };
+  const run = spawnSync(process.execPath, [harness], { cwd: root, encoding: "utf8", env });
+  assert.equal(run.status, 0, run.stderr);
+  return JSON.parse(run.stdout);
+}
+
+test("@spec s-8hp4kz9xthqc6u8 the process that the agent's hooks record when a session starts, and after an edit or a shell command, is the process of the session's harness", () => {
   for (const kind of ["session-start", "after-edit"]) {
     const root = viewsProject();
     const dir = serving(root);
-    const env = { ...current(machine.env), CLAUDE_PLUGIN_ROOT: PLUGIN, CLAUDE_PLUGIN_DATA: machine.data, CLAUDE_PROJECT_DIR: slashed(root) };
-    const run = spawnSync(process.execPath, [harness, hookCommand(kind)], { cwd: root, encoding: "utf8", env });
-    assert.equal(run.status, 0, run.stderr);
-    assert.deepEqual(records(dir).map((r) => ({ pid: r.pid, sessions: r.sessions })), [{ pid: Number(run.stdout), sessions: ["a-session"] }], kind);
+    const { pid } = hookFromHarness(kind, root, "@anthropic-ai/claude-code/cli.mjs");
+    assert.deepEqual(records(dir).map((r) => ({ pid: r.pid, sessions: r.sessions })), [{ pid, sessions: ["a-session"] }], kind);
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag in a session of Claude Code or of Codex CLI, the agent's hooks record the process of that harness, with its start time, the release of the SpecSheriff tools and the path to their dist/cli.js", () => {
+  const { version } = JSON.parse(readFileSync(`${PLUGIN}/tools/package.json`, "utf8"));
+  for (const script of ["@anthropic-ai/claude-code/cli.mjs", "@openai/codex/bin/codex.mjs"]) {
+    for (const kind of ["session-start", "after-edit"]) {
+      const root = viewsProject();
+      const dir = serving(root);
+      const harness = hookFromHarness(kind, root, script);
+      const recorded = records(dir).map(({ sessions, ...rest }) => ({ ...rest, cli: slashed(rest.cli) }));
+      assert.deepEqual(recorded, [{ ...harness, release: version, cli: `${PLUGIN}/tools/dist/cli.js` }], `${script}, ${kind}`);
+    }
   }
 });
 

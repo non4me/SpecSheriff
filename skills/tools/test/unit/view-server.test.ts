@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { reindex } from "../../src/reindex.ts";
 import { buildId, serve } from "../../src/view-server.ts";
-import { processTable, readServer, record, recordsDir } from "../../src/viewer-life.ts";
+import { processTable, readServer, record, records, recordsDir, release } from "../../src/viewer-life.ts";
 import { file, freePorts, node, OWNER, repo, sid } from "../fixture.ts";
 
 /**
@@ -306,7 +306,7 @@ test("@spec s-wyy7j3cmte47wag hands over to the sheriff view process of a later 
   const scratch = mkdtempSync(join(tmpdir(), "sheriff-later-"));
   const mark = join(scratch, "started.json");
   const later = join(scratch, "cli.js");
-  writeFileSync(later, `require("node:fs").writeFileSync(${JSON.stringify(mark)}, JSON.stringify({ argv: process.argv.slice(2), port: process.env.SPECSHERIFF_VIEW_SERVE, pid: process.pid }));\n`);
+  writeFileSync(later, `require("node:fs").writeFileSync(${JSON.stringify(mark)}, JSON.stringify({ argv: process.argv.slice(2), port: process.env.SPECSHERIFF_VIEW_SERVE, pid: process.pid }));\nsetTimeout(() => {}, 60000);\n`);
   const child = sleeper(dir);
   const viewer = await serve(root, { ...(await ports()), records: dir, interval: 100 });
   try {
@@ -317,9 +317,115 @@ test("@spec s-wyy7j3cmte47wag hands over to the sheriff view process of a later 
     const started = JSON.parse(readFileSync(mark, "utf8"));
     assert.deepEqual(started.argv, ["view"]);
     assert.equal(started.port, String(viewer.port));
-    assert.equal(readServer(dir)?.pid, started.pid);
+    try {
+      assert.deepEqual(readServer(dir), { port: viewer.port, pid: started.pid, started: processTable().get(started.pid)?.started });
+    } finally {
+      process.kill(started.pid);
+    }
   } finally {
     child.kill();
+    await viewer.close();
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag checks the recorded processes every 30 seconds, and exits at the first check at which none of them is running", async (t) => {
+  const root = project();
+  const dir = recordsDir(root);
+  const range = await ports();
+  const child = sleeper(dir);
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const viewer = await serve(root, { ...range, records: dir });
+  try {
+    t.mock.timers.tick(30000);
+    assert.equal(await within(viewer.closed, 1000), false, "the recorded process is running at the first check");
+    const ended = new Promise((done) => child.once("exit", done));
+    child.kill();
+    await ended;
+    t.mock.timers.tick(29999);
+    assert.equal(await within(viewer.closed, 1000), false, "less than 30 seconds have passed since the first check");
+    t.mock.timers.tick(1);
+    assert.equal(await within(viewer.closed, 10000), true, "30 seconds have passed since the first check");
+  } finally {
+    child.kill();
+    await viewer.close();
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag where several later releases wrote the files of recorded processes, at the next 30-second check the sheriff view process hands over only to the sheriff view process of the latest such release", async (t) => {
+  const root = project();
+  const dir = recordsDir(root);
+  const range = await ports();
+  const scratch = mkdtempSync(join(tmpdir(), "sheriff-later-"));
+  // Compared as strings, 1000.0.0 would be earlier than 999.0.0.
+  const releases = ["999.0.0", "1000.0.0", "999.5.0"];
+  const mark = (release: string) => join(scratch, `${release}.json`);
+  const children = releases.map(() => sleeper(dir));
+  // The latest release is that of the record that is read neither first nor last.
+  records(dir).forEach((recorded, i) => {
+    const cli = join(scratch, `${releases[i]}.cjs`);
+    writeFileSync(cli, `require("node:fs").writeFileSync(${JSON.stringify(mark(releases[i]!))}, JSON.stringify({ pid: process.pid }));\n`);
+    writeFileSync(join(dir, String(recorded.pid)), JSON.stringify({ ...recorded, release: releases[i], cli }));
+  });
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const viewer = await serve(root, { ...range, records: dir });
+  try {
+    t.mock.timers.tick(29999);
+    assert.equal(await within(viewer.closed, 1000), false, "it keeps serving until the check");
+    t.mock.timers.tick(1);
+    assert.equal(await within(viewer.closed, 10000), true, "it stops serving at the check");
+    const deadline = Date.now() + 10000;
+    while (!existsSync(mark("1000.0.0")) && Date.now() < deadline) await new Promise((done) => setTimeout(done, 100));
+    assert.deepEqual(releases.filter((release) => existsSync(mark(release))), ["1000.0.0"]);
+    assert.equal(readServer(dir)?.pid, JSON.parse(readFileSync(mark("1000.0.0"), "utf8")).pid);
+    assert.equal(readServer(dir)?.port, viewer.port);
+  } finally {
+    for (const child of children) child.kill();
+    await viewer.close();
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag the sheriff view process does not hand over to an earlier release or to its own release, even though their dist/cli.js files exist", async () => {
+  const root = project();
+  const dir = recordsDir(root);
+  const scratch = mkdtempSync(join(tmpdir(), "sheriff-earlier-"));
+  const mark = join(scratch, "started");
+  const cli = join(scratch, "cli.cjs");
+  writeFileSync(cli, `require("node:fs").writeFileSync(${JSON.stringify(mark)}, "");\n`);
+  const children = ["0.0.1", release()].map((recorded) => {
+    const child = sleeper(dir, cli);
+    const path = join(dir, String(child.pid));
+    writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, "utf8")), release: recorded }));
+    return child;
+  });
+  const viewer = await serve(root, { ...(await ports()), records: dir, interval: 100 });
+  try {
+    assert.equal(await within(viewer.closed, 1500), false, "it keeps serving");
+    assert.equal(existsSync(mark), false, "it starts no other process");
+  } finally {
+    for (const child of children) child.kill();
+    await viewer.close();
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag where the dist/cli.js of the latest of several later releases no longer exists, the sheriff view process does not hand over to any of them", async () => {
+  const root = project();
+  const dir = recordsDir(root);
+  const scratch = mkdtempSync(join(tmpdir(), "sheriff-missing-"));
+  const mark = join(scratch, "started");
+  const existing = join(scratch, "cli.cjs");
+  writeFileSync(existing, `require("node:fs").writeFileSync(${JSON.stringify(mark)}, "");\n`);
+  const children = [["999.0.0", existing], ["1000.0.0", join(scratch, "no-such-release", "cli.js")]].map(([recorded, cli]) => {
+    const child = sleeper(dir, cli);
+    const path = join(dir, String(child.pid));
+    writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, "utf8")), release: recorded }));
+    return child;
+  });
+  const viewer = await serve(root, { ...(await ports()), records: dir, interval: 100 });
+  try {
+    assert.equal(await within(viewer.closed, 1500), false, "it keeps serving");
+    assert.equal(existsSync(mark), false, "it starts no other process");
+  } finally {
+    for (const child of children) child.kill();
     await viewer.close();
   }
 });

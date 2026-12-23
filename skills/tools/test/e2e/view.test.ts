@@ -1,12 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
-import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { reindex } from "../../src/reindex.ts";
 import { buildId } from "../../src/view-server.ts";
-import { readServer, recordsDir } from "../../src/viewer-life.ts";
+import { processTable, readServer, record, records, recordsDir, spawnServing } from "../../src/viewer-life.ts";
 import { file, freePorts, node, OWNER, repo } from "../fixture.ts";
 
 const CLI = fileURLToPath(new URL("../../src/cli.ts", import.meta.url));
@@ -76,6 +78,98 @@ test("@spec s-282zba8mtxvxnm5 sheriff view starts the sheriff view process in th
   } finally {
     end(root);
   }
+});
+
+test("@spec s-wyy7j3cmte47wag a sheriff view command that no hook runs records the process of Claude Code, with its start time, the release of the SpecSheriff tools and the path to the script that runs the command, even where Claude Code runs that command through another program", async () => {
+  const root = project();
+  const p = await port();
+  const scratch = mkdtempSync(join(tmpdir(), "sheriff-claude-"));
+  // A program that runs `sheriff view`. If a hook made the record, this program would be taken for the session's harness.
+  const program = join(scratch, "program.mjs");
+  writeFileSync(program, `import { spawnSync } from "node:child_process";
+process.exit(spawnSync(process.execPath, [process.env.SHERIFF_CLI, "view", "--port", process.env.SHERIFF_PORT], { stdio: ["ignore", "ignore", "inherit"] }).status ?? 1);
+`);
+  // A stand-in for Claude Code, which `sheriff view` recognizes by the path of its script. It starts the program and prints its own process ID and start time.
+  const claude = join(scratch, "@anthropic-ai", "claude-code", "cli.mjs");
+  mkdirSync(dirname(claude), { recursive: true });
+  writeFileSync(claude, `import { spawnSync } from "node:child_process";
+import { processTable } from ${JSON.stringify(pathToFileURL(join(dirname(CLI), "viewer-life.ts")).href)};
+console.log(JSON.stringify({ pid: process.pid, started: processTable().get(process.pid).started }));
+process.exit(spawnSync(process.execPath, [process.env.SHERIFF_PROGRAM], { stdio: ["ignore", "ignore", "inherit"] }).status ?? 1);
+`);
+  try {
+    const run = spawnSync(process.execPath, [claude], { cwd: root, encoding: "utf8", timeout: 30000, env: { ...process.env, SHERIFF_CLI: CLI, SHERIFF_PORT: String(p), SHERIFF_PROGRAM: program } });
+    assert.equal(run.status, 0, run.stderr);
+    const { version } = JSON.parse(readFileSync(join(dirname(CLI), "..", "package.json"), "utf8"));
+    assert.deepEqual(records(recordsDir(root)), [{ ...JSON.parse(run.stdout), release: version, cli: CLI }]);
+  } finally {
+    end(root);
+  }
+});
+
+/** Waits until `condition` holds, for at most `ms` milliseconds, and returns whether it holds. */
+async function holds(condition: () => boolean | Promise<boolean>, ms: number): Promise<boolean> {
+  for (const deadline = Date.now() + ms; Date.now() < deadline; ) {
+    if (await condition()) return true;
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  return false;
+}
+
+const runs = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+test("@spec s-wyy7j3cmte47wag the sheriff view process itself exits, both once no recorded process is running and once it has handed over to a later release", async () => {
+  const mark = join(mkdtempSync(join(tmpdir(), "sheriff-later-")), "port");
+  const later = join(dirname(mark), "cli.cjs");
+  writeFileSync(later, `require("node:fs").writeFileSync(${JSON.stringify(mark)}, process.env.SPECSHERIFF_VIEW_SERVE);\n`);
+  /** Creates a new project, records one running process for it and starts the project's sheriff view process. */
+  const start = async () => {
+    const root = project();
+    const dir = recordsDir(root);
+    const p = await port();
+    const recorded = spawn(process.execPath, ["-e", "setInterval(() => {}, 1e6)"], { stdio: "ignore" });
+    record(dir, { pid: recorded.pid!, started: processTable().get(recorded.pid!)?.started ?? "" }, later);
+    return { dir, p, recorded, pid: spawnServing(root, CLI, p) };
+  };
+  const [ended, handsOver] = [await start(), await start()];
+  try {
+    for (const { p, pid } of [ended, handsOver]) {
+      assert.ok(await holds(async () => (await health(p)) !== null, 20000), "it serves");
+      assert.ok(runs(pid));
+    }
+    ended.recorded.kill();
+    const path = join(handsOver.dir, String(handsOver.recorded.pid));
+    writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, "utf8")), release: "999.0.0" }));
+    // The process checks the records every 30 seconds. The two processes are waited for together.
+    const exits = await Promise.all([ended, handsOver].map(({ pid }) => holds(() => !runs(pid), 45000)));
+    assert.deepEqual(exits, [true, true]);
+    assert.equal(existsSync(join(ended.dir, "server")), false);
+    assert.ok(await holds(() => existsSync(mark), 10000), "it starts the process of the later release");
+    assert.equal(readFileSync(mark, "utf8"), String(handsOver.p));
+  } finally {
+    for (const { pid, recorded } of [ended, handsOver]) {
+      recorded.kill();
+      if (runs(pid)) process.kill(pid);
+    }
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag sheriff view refuses to run where it cannot write to the folder of the records, naming the folder", async () => {
+  const root = project();
+  const dir = recordsDir(root);
+  mkdirSync(dirname(dir), { recursive: true });
+  // A file stands where the folder belongs.
+  writeFileSync(dir, "");
+  const run = sheriff(root, "view", "--port", String(await port()));
+  assert.equal(run.status, 1);
+  assert.ok(run.stderr.includes(dir), run.stderr);
 });
 
 test("@spec s-282zba8mtxvxnm5 sheriff view prints no notice where viewerAutostart is true", async () => {
