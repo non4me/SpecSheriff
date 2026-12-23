@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { gitConfig, REPO } from "./repo.ts";
 
 /** A path as Claude Code hands it to a hook, with forward slashes. */
@@ -70,13 +71,17 @@ export function handed(run: { stdout: string }): string {
 }
 
 /**
- * A PATH with a Node.js at the front that reports `version` as its version. The scripts that this Node.js runs see that version
- * too. Otherwise, it behaves like the Node.js that runs the tests.
+ * A PATH with a stand-in for Node.js at the front, which reports `version` as its version. The scripts that the stand-in runs see
+ * that version too. Otherwise, the stand-in behaves like the Node.js that runs the tests.
+ *
+ * The version is changed by a module that is loaded with --import. Node.js loads that module after the modules named in
+ * NODE_OPTIONS. One of those can be tsx, which registers itself with Node.js in a way that depends on the version that it sees. So
+ * tsx must see the real version.
  */
 export function pathWithNode(version: string): string {
   const fake = slashed(mkdtempSync(join(tmpdir(), "sheriff-node-")));
-  writeFileSync(`${fake}/version.cjs`, `Object.defineProperty(process, "versions", { value: { ...process.versions, node: "${version}" } });\n`);
-  writeFileSync(`${fake}/node`, `#!/bin/sh\nexec "${slashed(process.execPath)}" -r "${fake}/version.cjs" "$@"\n`, { mode: 0o755 });
+  writeFileSync(`${fake}/version.mjs`, `Object.defineProperty(process, "versions", { value: { ...process.versions, node: "${version}" } });\n`);
+  writeFileSync(`${fake}/node`, `#!/bin/sh\nexec "${slashed(process.execPath)}" --import="${pathToFileURL(`${fake}/version.mjs`).href}" "$@"\n`, { mode: 0o755 });
   return [fake, process.env.PATH].join(delimiter);
 }
 
