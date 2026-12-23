@@ -403,14 +403,21 @@ test("after the push, the release writes the ZIP of the plugin for Codex CLI fro
   assert.equal(zip, join(dir, "dist", "specsheriff-codex-0.9.1.zip"));
   const expected = join(dir, "expected.zip");
   git(dir, "archive", "--format=zip", "-o", expected, "v0.9.1:skills/codex");
-  const bytes = readFileSync(zip);
-  assert.ok(bytes.equals(readFileSync(expected)));
-  // The names of the archive's entries, read from its central directory: each record starts with the signature
-  // 0x02014b50, holds the length of the name at offset 28 and the name at offset 46.
-  const names = [];
-  for (let at = bytes.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02])); at >= 0; at = bytes.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]), at + 46)) {
-    names.push(bytes.toString("utf8", at + 46, at + 46 + bytes.readUInt16LE(at + 28)));
-  }
+  // The name and the CRC-32 checksum of each of the archive's entries, read from its central directory: each record starts with the
+  // signature 0x02014b50, holds the checksum at offset 16, the length of the name at offset 28 and the name at offset 46. The
+  // archives are not compared byte by byte, since `git archive` writes into each entry the time at which it makes the archive.
+  const entriesOf = (path) => {
+    const bytes = readFileSync(path);
+    const signature = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
+    const entries = [];
+    for (let at = bytes.indexOf(signature); at >= 0; at = bytes.indexOf(signature, at + 46)) {
+      entries.push({ name: bytes.toString("utf8", at + 46, at + 46 + bytes.readUInt16LE(at + 28)), checksum: bytes.readUInt32LE(at + 16) });
+    }
+    return entries;
+  };
+  const entries = entriesOf(zip);
+  assert.deepEqual(entries, entriesOf(expected));
+  const names = entries.map((entry) => entry.name);
   for (const path of [".codex-plugin/plugin.json", "assets/specsheriff.svg", "skills/spec/SKILL.md", "tools/sheriff.js"]) assert.ok(names.includes(path), `the archive lacks ${path}`);
   assert.deepEqual(names.filter((name) => name.startsWith("skills/codex/")), []);
 });
