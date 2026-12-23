@@ -150,12 +150,31 @@ test("@spec s-kfppcmny6fppx6d check reads only the repository that contains the 
   for (const tool of ["show", "show_linked", "guide"] as const) assert.equal(projectRoot(tool, other, { env, cwd: running }), other, tool);
 });
 
-test("@spec s-kfppcmny6fppx6d where git fails in the repository in which the harness works, check still reads only that repository", () => {
+test("@spec s-kfppcmny6fppx6d where git fails in the repository in which the harness works, check reads neither that repository nor another one", () => {
   const running = folder({ uses: true });
   writeFileSync(join(running, ".git", "config"), "[broken\n");
   assert.notEqual(spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: running }).status, 0);
-  assert.equal(projectRoot("check", running, { env: {}, cwd: running }), running);
+  assert.throws(() => projectRoot("check", running, { env: {}, cwd: running }), /No git repository contains the folder/);
   assert.throws(() => projectRoot("check", folder({ uses: true }), { env: {}, cwd: running }), /check does not read the repository/);
+});
+
+test("@spec s-kfppcmny6fppx6d check runs none of its commands in a repository that git refuses to work in because it belongs to another user", async (t) => {
+  const root = folder({ uses: true });
+  const ran: string[] = [];
+  const check = (project?: string) => answer("check", { project }, { env: {}, cwd: root, run: async (_, args) => (ran.push(args[0]!), { code: 0, stdout: "", stderr: "" }) });
+  assert.equal((await check()).isError, false);
+  assert.deepEqual(ran.splice(0), ["validate", "binding", "citations"]);
+  // git then treats every repository as one that belongs to another user, unless the user's configuration names it as safe.
+  const set = { GIT_TEST_ASSUME_DIFFERENT_OWNER: "1", GIT_CONFIG_GLOBAL: join(root, "no-such-file") };
+  const before = Object.keys(set).map((name) => [name, process.env[name]] as const);
+  t.after(() => before.forEach(([name, value]) => (value === undefined ? delete process.env[name] : (process.env[name] = value))));
+  Object.assign(process.env, set);
+  assert.match(spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: root, encoding: "utf8" }).stderr, /dubious ownership/);
+  for (const project of [undefined, root]) {
+    const { text, isError } = await check(project);
+    assert.ok(isError && text.includes(`No git repository contains the folder ${root}`), text);
+  }
+  assert.deepEqual(ran, []);
 });
 
 test("@spec s-kfppcmny6fppx6d the MCP server finds the repository that contains the project's folder without running git, whether .git is a folder or a file", async () => {

@@ -14465,12 +14465,13 @@
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the repository that contains the folder passed in the argument project or, without it, the folder that CLAUDE_PROJECT_DIR names or, with neither, the folder in which the MCP server runs",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d check reads each worktree that git worktree list lists in the repository in which the harness works, and not a folder that only claims to be one",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d check reads only the repository that contains the folder that CLAUDE_PROJECT_DIR names or, without it, the folder in which the MCP server runs, and every other tool reads any repository that the agent passes",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d check runs none of its commands in a repository that git refuses to work in because it belongs to another user",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d each tool reads the project whose folder the agent passes in the optional argument project",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d in each case in which the MCP server answers with an error, it runs none of the tool's commands",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d the MCP server finds the repository that contains the project's folder without running git, whether .git is a folder or a file",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d the error says which case applies and names the folder, and tells the agent to pass the argument project only where the agent has not passed it",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d where check does not read the repository, the error tells the agent to ask the user whether to run the commands of check there with a shell command",
-                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d where git fails in the repository in which the harness works, check still reads only that repository",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d where git fails in the repository in which the harness works, check reads neither that repository nor another one",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d where the harness is not working in any repository, check reads any repository that the agent passes"
                 ]
               }

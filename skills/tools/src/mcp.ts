@@ -111,6 +111,11 @@ export function projectRoot(tool: ToolName, project: string | undefined, { env, 
   if (own && !sameRepository(root, own)) {
     throw new Error(`check does not read the repository ${root}, which contains the folder ${folder}. It runs commands that a repository names, so it reads only the repository in which this session is running, ${own}, and the worktrees of that repository. Ask the user whether to run sheriff validate, sheriff binding and sheriff citations in ${root} with a shell command.`);
   }
+  // git refuses to work in a repository that belongs to another user of the computer, because that user chooses the commands that it names.
+  if (tool === "check") {
+    const { ok, out } = git(root, "rev-parse", "--show-toplevel");
+    if (!ok || real(out.trim()) !== real(root)) throw new Error(`No git repository contains the folder ${folder}, because git refuses to work in ${root} or names another folder as the root.${pass}`);
+  }
   return root;
 }
 
