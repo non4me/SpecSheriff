@@ -8586,7 +8586,12 @@
                 "The reviewer's run does not end within its time limit.",
                 "The run ends with an error.",
                 "The answer passes the commit but reports a finding on code."
-              ]
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/gates.test.ts::@spec s-94k7b6r5kf65udf refuses the commit where the runner's CLI exits with an error, and states the reason that the CLI reports, wherever in its output the CLI prints it"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.7",

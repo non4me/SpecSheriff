@@ -10409,13 +10409,6 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae the schema of the verdict allows the verdicts \\\"pass\\\" and \\\"refuse\\\", and requires each finding to name its nodes, its problem, its judgement, its file and its line",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae treats an answer that does not conform to the schema of the verdict as one that cannot be read",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae treats an answer that passes the commit with a finding on code, or refuses it with no finding, as one that cannot be read"
-                ],
-                "todos": [
-                  {
-                    "date": "2026-11-27",
-                    "by": "the agent, after a commit that the reviewer could not review",
-                    "text": "Where the runner's CLI fails, the review's refusal shows the beginning of the CLI's raw output. For the Claude Code CLI, that output is a JSON object that gives the reason for the failure, such as \"Prompt is too long\", in its `result` field, and this reason may lie beyond the part shown. A rule that makes the refusal name the reason that the runner's CLI gives would tell whoever commits why the review failed."
-                  }
                 ]
               }
             },

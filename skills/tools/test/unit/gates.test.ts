@@ -914,6 +914,29 @@ test("@spec s-68ds99w8wd67aae only warns, saying why no verdict could be read, w
   }
 });
 
+test("@spec s-94k7b6r5kf65udf refuses the commit where the runner's CLI exits with an error, and states the reason that the CLI reports, wherever in its output the CLI prints it", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "sheriff-failing-"));
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  // The outputs follow those that the CLIs printed on 2026-12-23. The Claude Code CLI gives the reason in `result`, after the figures
+  // of the run, and may also write a line to standard error. The Codex CLI repeats its input before it gives the reason.
+  const envelope = { usage: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`figure_${i}`, 0])), is_error: true, result: "Prompt is too long", type: "result" };
+  const cases: Array<[string, string, RegExp]> = [
+    [JSON.stringify(envelope), "", /the reviewer failed: Prompt is too long$/],
+    [JSON.stringify({ ...envelope, result: "The selected model may not exist." }), '[claude-code:unrecognized_model] {"model":"none"}\n', /the reviewer failed: The selected model may not exist\.$/],
+    ["", `OpenAI Codex\n--------\nuser\n${"What a rule requires.\n".repeat(5000)}\nError: Input exceeds the maximum length of 1048576 characters.\n`, /Error: Input exceeds the maximum length of 1048576 characters\.$/],
+    ["", "", /exit status 3/],
+  ];
+  const cli = join(dir, "cli.mjs");
+  for (const [out, err, why] of cases) {
+    writeFileSync(cli, `process.stdout.write(${JSON.stringify(out)}, () => process.stderr.write(${JSON.stringify(err)}, () => process.exit(3)));\n`);
+    const findings = await review(root, `Accounts (${sid("open")})\n`, { run: (input, settings) => runCli(process.execPath, [cli], "test runner", input, settings, dir) });
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0]!.reported, undefined);
+    assert.match(findings[0]!.message, why);
+  }
+});
+
 test("@spec s-jau82aq9juv9zzh asks no review of a commit that changes no code", async () => {
   const root = codeProject();
   put(root, "README.md", "Reworded.\n");

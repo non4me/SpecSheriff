@@ -463,6 +463,25 @@ child.on("error", (e) => { clearTimeout(timer); process.stderr.write("\\u0000SHE
 child.on("close", (code) => { clearTimeout(timer); process.stdout.write(out, () => process.stderr.write(err, () => process.exit(code ?? 1))); });
 `;
 
+/** The value of a JSON text, with or without a Markdown code fence around it, or null where the text is not JSON. */
+function parsed(text: string): unknown {
+  try {
+    return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Returns the reason that a CLI gives for the failure of its run (s-94k7b6r5kf65udf). The Claude Code CLI gives the reason in the field
+ * `result` of the JSON object that it prints. The Codex CLI prints its input first and the reason last, so the end of its output is returned.
+ */
+function failureOf(out: string, err: string, status: number | null): string {
+  const result = (parsed(out) as { result?: unknown } | null)?.result;
+  if (typeof result === "string" && result.trim()) return result.trim().slice(0, 500);
+  return (err.trim() || out.trim()).slice(-500) || `it printed nothing and ended with exit status ${status}`;
+}
+
 /**
  * Runs a CLI in `cwd`, passing the input on standard input, under a watchdog that terminates the whole tree of its processes after
  * the number of minutes that the settings specify. On Windows a CLI installed by npm is a command script; the program that it starts is run instead.
@@ -477,7 +496,7 @@ export function runCli(command: string, args: string[], name: string, input: str
   const err = run.stderr ?? "";
   if (err.includes("\u0000SHERIFF-MISSING")) return { status: "missing", detail: `the ${name}, ${command}, is not installed` };
   if (err.includes("\u0000SHERIFF-LIMIT") || run.signal) return { status: "timeout", detail: `${settings.minutes} minutes` };
-  if (run.status !== 0) return { status: "failed", detail: (err || run.stdout).trim().slice(0, 500) };
+  if (run.status !== 0) return { status: "failed", detail: failureOf(run.stdout ?? "", err, run.status) };
   return { status: "ok", out: run.stdout };
 }
 
@@ -607,17 +626,10 @@ interface Verdict {
 
 /** The answer in a runner's output: the object itself, or the text of a CLI's JSON envelope holding it, or null where neither can be read. */
 export function answerOf(out: string): unknown {
-  const parse = (s: string): unknown => {
-    try {
-      return JSON.parse(s.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
-    } catch {
-      return null;
-    }
-  };
-  let value = parse(out) as { result?: unknown; structured_output?: unknown } | null;
+  let value = parsed(out) as { result?: unknown; structured_output?: unknown } | null;
   // The Claude Code CLI, given a schema, puts the answer that conforms to the schema in `structured_output`. `result` may then hold free text.
   if (value && value.structured_output && typeof value.structured_output === "object") value = value.structured_output as { result?: unknown };
-  else if (value && typeof value.result === "string") value = parse(value.result) as { result?: unknown } | null;
+  else if (value && typeof value.result === "string") value = parsed(value.result) as { result?: unknown } | null;
   return value;
 }
 
