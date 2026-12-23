@@ -181,13 +181,16 @@ test("@spec s-a8fn72xa782wvbk sheriff types writes the files that a project's ow
   assert.doesNotMatch(named.stdout, /written:/);
 });
 
-test("@spec s-f5rz6b7dhxejjts sheriff show prints a node by its sid or its location", () => {
+test("@spec s-f5rz6b7dhxejjts sheriff show prints a node by its sid or its location, alone or together with the nodes linked to it", () => {
   const root = project();
   sheriff(root, "reindex");
   const run = sheriff(root, "show", loc("contracts", "1"));
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, new RegExp(`^# ${loc("contracts", "1")} shared\n\n\`${sid("shared")}\``));
   assert.match(run.stdout, /cites ← s-\w{15} contracts\/2\.1 ours/);
+  assert.equal(sheriff(root, "show", sid("shared")).stdout, run.stdout);
+  assert.doesNotMatch(run.stdout, /^## /m);
+  assert.match(sheriff(root, "show", sid("shared"), "--incoming").stdout, /^## contracts\/2\.1 ours$/m);
 });
 
 test("@spec s-2dhbqy43tcm6qj2 sheriff show prints a node to its standard output, and refuses to run without the node's sid or location", () => {

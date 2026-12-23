@@ -52,7 +52,7 @@ test("@spec s-f5rz6b7dhxejjts given an unknown word in place of a command, sheri
 /** The commands that sheriff accepts, as the list of its commands names them. */
 const COMMANDS = [
   "validate", "binding", "citations", "hook", "commit-message", "review", "init", "remove", "doctor", "approve", "request-approval",
-  "reindex", "types", "json", "todos", "guide", "settings", "untagged", "show", "markdown", "map", "view",
+  "reindex", "types", "json", "todos", "guide", "settings", "untagged", "show", "markdown", "map", "view", "mcp",
 ];
 
 test("@spec s-f5rz6b7dhxejjts sheriff with no command lists each command that it accepts", () => {

@@ -661,8 +661,9 @@ nothing else, and it has no server of its own.
 
 The SpecSheriff tools themselves fetch nothing from the network. The packages that they need come from the npm registry,
 `registry.npmjs.org`, at the exact versions that the plugin's `package-lock.json` names. These packages are
-web-tree-sitter, ajv, minimatch, d3, markmap-view and the grammars with which the tools parse code, together with the
-packages that those packages need in turn. d3 and markmap-view draw the map of the specification. Claude Code installs the
+web-tree-sitter, ajv, minimatch, d3, markmap-view, `@modelcontextprotocol/server` and the grammars with which the tools parse
+code, together with the packages that those packages need in turn. d3 and markmap-view draw the map of the specification.
+`@modelcontextprotocol/server` is the MCP SDK, which only `sheriff mcp` uses. Claude Code installs the
 packages when it installs or updates the plugin. Where any of them is missing, the hook that runs when a session starts
 installs them with `npm ci --ignore-scripts`, which runs no script of any package, and so does `spec-init`.
 

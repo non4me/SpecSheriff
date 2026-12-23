@@ -2667,6 +2667,26 @@
                 },
                 {
                   "type": "implements",
+                  "from": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-93esspm958ur235"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-kwen5ekfv9hwzev"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-kfppcmny6fppx6d"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-j8gy5s39ch8xu2v"
+                },
+                {
+                  "type": "implements",
                   "from": "s-38rzvkxyh2fmj9g"
                 }
               ],
@@ -8986,6 +9006,10 @@
                 {
                   "type": "cites",
                   "from": "s-b6qdtghnyha3fhk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-93esspm958ur235"
                 }
               ],
               "reason": "A project's own kinds of node, and the fields they add, set requirements that no check of the SpecSheriff guidelines knows. When it runs with the shared checks, a project's check binds every participant, rather than depending on whoever remembers to run it."

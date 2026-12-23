@@ -656,12 +656,12 @@
               "title": "The commands that `sheriff` accepts",
               "status": "approved",
               "approval": {
-                "fingerprint": "1c0426c528d811476aecfb5cb57554b31acd2461142424e0689b595d5a7b100f",
+                "fingerprint": "e8bf16ac8753b016fc2f8b170de937b077b75bf63bafbf68a1a3b9d1e04e1ba3",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-21T21:51:25Z"
+                "updatedAt": "2026-12-23T20:26:00Z"
               },
-              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
+              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2), alone or together with the nodes linked to it (§s-38rzvkxyh2fmj9g);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh);\n- `sheriff mcp`: runs the MCP server, through which an agent prints a node, the nodes linked to it or the guidelines, and runs the checks of `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-5ck7pr66axygaue).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
               "refs": [
                 {
                   "type": "implements",
@@ -802,6 +802,14 @@
                 {
                   "type": "cites",
                   "to": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-38rzvkxyh2fmj9g"
                 }
               ],
               "reason": "A reader who knows what has to be done, or the name of a command, finds here the command for the task and the nodes that describe everything the command does.",
@@ -825,10 +833,11 @@
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff markdown, sheriff map and sheriff guide write the export, write the map and print the guidelines",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff refuses the confirm command, which an earlier release accepted",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff reindex rewrites the files it changed and reports it",
-                  "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff show prints a node by its sid or its location",
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff show prints a node by its sid or its location, alone or together with the nodes linked to it",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff todos prints every item of the todos with its node",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff validate passes what holds together and refuses what does not, naming where",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff request-approval with its options",
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-f5rz6b7dhxejjts sheriff mcp runs the MCP server, through which an agent prints a node, the nodes linked to it and the guidelines, and runs the checks",
                   "skills/tools/test/unit/json-text.test.ts::@spec s-f5rz6b7dhxejjts keeps text it does not merge exactly as JSON.parse reads it",
                   "skills/tools/test/unit/json-text.test.ts::@spec s-f5rz6b7dhxejjts merges two lists into one holding the first's members, then the second's the first lacks",
                   "skills/tools/test/unit/json-text.test.ts::@spec s-f5rz6b7dhxejjts merges two objects key by key, each key where it was first written",
@@ -1718,6 +1727,10 @@
                 {
                   "type": "cites",
                   "from": "s-napfbkb4dv28vg7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-5ck7pr66axygaue"
                 },
                 {
                   "type": "cites",
@@ -4475,6 +4488,10 @@
               "from": "s-napfbkb4dv28vg7"
             },
             {
+              "type": "cites",
+              "from": "s-5ck7pr66axygaue"
+            },
+            {
               "type": "refines",
               "from": "s-38rzvkxyh2fmj9g"
             }
@@ -5556,6 +5573,10 @@
             {
               "type": "cites",
               "from": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "from": "s-5ck7pr66axygaue"
             }
           ],
           "children": [
@@ -14149,6 +14170,291 @@
         },
         {
           "location": "_guidelines/tools/58",
+          "sid": "s-rbaedkj9eazft3d",
+          "kind": "section",
+          "title": "The MCP server",
+          "status": "approved",
+          "text": "How an agent uses SpecSheriff through the Model Context Protocol (MCP), an open protocol through which a program offers an agent tools, that is, functions that the agent can call.",
+          "refs": [],
+          "children": [
+            {
+              "location": "_guidelines/tools/58.1",
+              "sid": "s-5ck7pr66axygaue",
+              "kind": "TextRule",
+              "title": "The tools of the MCP server",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "61074c69b47c74928c92ddde7b21416b0fc40af2994ccab44d7b3bed9e3c064a",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-23T20:26:00Z"
+              },
+              "text": "`sheriff mcp` is the MCP server of the SpecSheriff tools: a process that offers an agent tools, that is, functions that the agent can call, through the Model Context Protocol (MCP). The agent's harness starts that process. The harness and the process exchange the protocol's messages over the process's standard input and standard output.\n\nEach tool of the MCP server runs commands of the SpecSheriff tools at the root of the project's repository (§s-kfppcmny6fppx6d). It answers with what those commands print to their standard output and standard error. The MCP server offers the agent the following tools:\n- `show` runs `sheriff show` (§s-2dhbqy43tcm6qj2) for the node whose sid or location the agent passes in the argument `node`;\n- `show_linked` runs `sheriff show --outgoing` or `sheriff show --incoming` (§s-38rzvkxyh2fmj9g) for the node whose sid or location the agent passes in the argument `node`. The agent passes the direction in the required argument `direction`: `outgoing` or `incoming`;\n- `check` runs `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-4kd2pave7vm4hmd), in this order. It runs each of them regardless of what the others have found;\n- `guide` runs `sheriff guide` (§s-jk8v3srrved7ram).\n\nWhere the commands that `check` runs print nothing, `check` answers that they found nothing to report.\n\nThe MCP server sets an answer's `isError` to `true` in each of the following cases:\n- `sheriff show` refuses the argument or refuses to run;\n- `sheriff guide` refuses to run;\n- a command that `check` runs refuses to run or stops with an error;\n- the tool finds no project to read (§s-kfppcmny6fppx6d), or the page that the agent asks for does not exist (§s-j8gy5s39ch8xu2v).",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-a4rbry4hsu34hy8"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-kfppcmny6fppx6d"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-2dhbqy43tcm6qj2"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-38rzvkxyh2fmj9g"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-4kd2pave7vm4hmd"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-jk8v3srrved7ram"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-j8gy5s39ch8xu2v"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-93esspm958ur235"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kwen5ekfv9hwzev"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kfppcmny6fppx6d"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-j8gy5s39ch8xu2v"
+                }
+              ],
+              "reason": "Through the MCP server, an agent can read and check the specification in any harness that supports MCP, including a harness that runs none of SpecSheriff's hooks.",
+              "examples": [
+                "An agent changes a rule and calls `check`. `sheriff validate` refuses the rule, which cites a node that it has no link to. The answer contains that refusal, and its `isError` is not `true`, since `check` has done what the agent asked. The most likely mistake is to set `isError` to `true` for every answer that contains a refusal, so that the agent takes the refusal for a failure of the tool and calls `check` again."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-23",
+                    "problem": "Which tools the MCP server offers.",
+                    "ruling": "It offers `show`, `show_linked`, `check` and `guide`. `show_linked` is one tool with an argument for the direction, not one tool for each direction, since fewer tools are easier for an agent to choose from. One tool runs the three checks, since an agent that has finished an edit needs all of them. It runs them in the same way as the agent's hook does after an edit.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue check reports the refusals of its commands without marking its answer as an error, and an unknown sid is an error",
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue show and show_linked refuse a call without a node, and show_linked refuses one without a direction or with an unknown direction",
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue the answer from check is an error where one of its commands refuses to run",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where sheriff show or sheriff guide refuses to run, and where a command that check runs refuses to run or stops with an error",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where the tool finds no project to read and where the requested page does not exist, and no command runs without a project",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue check runs sheriff validate, sheriff binding and sheriff citations in this order, whatever each finds, and its findings are not an error",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue check says that its commands found nothing to report where they print nothing",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue show, show_linked and guide each run their command and answer with what it prints to its standard output and its standard error"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/58.2",
+              "sid": "s-93esspm958ur235",
+              "kind": "TextRule",
+              "title": "What the MCP server declares about its tools",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "bccdfc45417edc0fe88db576b674b3d38626fd28981d531eb7628fd3cc269c1e",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-23T20:26:00Z"
+              },
+              "text": "For each of its tools (§s-5ck7pr66axygaue), the MCP server declares to the agent's harness a title and the hints that the table gives. MCP defines these hints.\n\n| Tool | Title | `readOnlyHint` | `destructiveHint` |\n|---|---|---|---|\n| `show` | Show a node | `true` | not declared |\n| `show_linked` | Show a node with its linked nodes | `true` | not declared |\n| `guide` | Print the guidelines | `true` | not declared |\n| `check` | Check the specification | `false` | `true` |\n\n`show`, `show_linked` and `guide` change nothing. `check` runs commands that the project chooses, so it may change or destroy something.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-a4rbry4hsu34hy8"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-2fau85dfyyeq66m"
+                }
+              ],
+              "reason": "By these hints, a harness decides whether to run a tool without asking the user. If `check` passed for a tool that only reads, a harness could run, without asking, the commands that an untrusted repository names as its own checks (§s-2fau85dfyyeq66m).",
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-23",
+                    "problem": "Whether `check` is declared as a tool that only reads. `sheriff validate` runs in a shell the commands that a repository's `sheriff.config.json` names as the project's own checks.",
+                    "ruling": "`check` is declared as a tool that may destroy something. The guidelines require a project's own checks to leave the project's files as they were, but the MCP server cannot promise that for a repository that nobody has vouched for. The price is that a harness may ask the user before each call to `check`.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-93esspm958ur235 the MCP server declares the title and the hints of each of its tools"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/58.3",
+              "sid": "s-kwen5ekfv9hwzev",
+              "kind": "TextRule",
+              "title": "How the MCP server tells an agent which tool to call",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "e9443b2447d526baae832cd2b03b7a57971d1f257dbbb322190dd6d7043cd183",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-23T20:26:00Z"
+              },
+              "text": "The MCP server tells an agent which of its tools (§s-5ck7pr66axygaue) to call in each of the following cases:\n\n| The agent's task | Tool | `direction` |\n|---|---|---|\n| to read one node | `show` | |\n| to write code or a test for a node | `show_linked` | `outgoing` |\n| to check a new wording of a node against the nodes that it refers to | `show_linked` | `outgoing` |\n| to change or remove a node | `show_linked` | `incoming` |\n| to see how other nodes implement or refine a node | `show_linked` | `incoming` |\n| to check the specification after a change to a node, or to code or a test bound to a node | `check` | |\n| to learn the project's guidelines before the first change in a session to a node, or to code or a test bound to a node | `guide` | |\n| to answer a question about how the project keeps and implements its specification | `guide` | |\n\nWhere the agent knows neither the sid nor the location of a node, the MCP server tells the agent to find the sid in the files of the specification and to pass it to the tool that the table names for the agent's task.\n\nThe MCP server names every case in the table, and says how to find a sid, both in its instructions and in the descriptions of its tools and their arguments. So an agent that gets only one of the two knows which tool to call. The instructions are a text about the server as a whole that MCP lets a server give an agent.\n\nThe description of a tool also states what the tool returns. Where the agent may need another tool instead, the description names that tool. The description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it.\n\nThe instructions and the description of each tool are each at most 4,096 characters long.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-a4rbry4hsu34hy8"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ck7pr66axygaue"
+                }
+              ],
+              "reason": "An agent chooses a tool by what the MCP server says about its tools, but not every harness passes all of that to the agent. When a session starts, Claude Code gives the agent the instructions and the names of the tools, but no descriptions. Copilot CLI gives the agent the descriptions, but never the instructions.",
+              "examples": [
+                "An agent is about to change a rule. Following what the MCP server says about its tools, it calls `show_linked` with `direction` set to `incoming` and gets the rule and every node that refers to it. The most likely mistake is a description that says only what the tool returns, such as \"Returns a node with its linked nodes\". The agent then guesses the direction, or searches the files of the specification instead."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-23",
+                    "problem": "Whether what the MCP server says makes an agent choose the right tool, and whether the instructions may repeat what the descriptions say, which the specification of MCP advises against. In a trial, Claude Haiku and Claude Sonnet carried out 17 tasks that cover the cases in the table. With detailed descriptions, the agent made the right call in all 180 runs whose task named the node or needed none, and in 19 of the 24 runs whose task described a rule without naming its node. In the other 5 runs, the agent read the specification's files instead. In 40 of the 140 runs in which it called `show_linked`, it had first called `show` for the same node, which was not needed. With one-line descriptions and no instructions, Claude Haiku made the right call in 32 of 51 runs, and Claude Sonnet in 50 of 51.",
+                    "ruling": "The cases are named both in the instructions and in the descriptions, since no harness is certain to pass both on to the agent. The limit of 4,096 characters is the length at which Claude Code truncates the instructions, and also any description that it loads at the start of a session.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-kwen5ekfv9hwzev the MCP server gives a harness its instructions and the description of each tool and argument",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev names each case in which an agent calls a tool, both in the instructions and in the tool's description",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev says how to find a sid, both in the instructions and in the descriptions of the tools and their arguments",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev the description of a tool states what the tool returns and names the tool that the agent may need instead",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev the description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev the instructions and the description of each tool are at most 4,096 characters long"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/58.4",
+              "sid": "s-kfppcmny6fppx6d",
+              "kind": "TextRule",
+              "title": "The project that a tool of the MCP server reads",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "ba3bc74407ba2c2d1ec510d2c0dd0d1628faaf6feb01453753c723128f3e9282",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-23T20:26:00Z"
+              },
+              "text": "Each tool of the MCP server (§s-5ck7pr66axygaue) reads the repository that contains the first of the following folders that is given:\n1. the folder that the agent passes in the optional argument `project`: the project's folder or any folder inside it, by its absolute path;\n2. the folder that `CLAUDE_PROJECT_DIR` names, an environment variable that Claude Code sets to the path of the folder in which it was started;\n3. the folder in which the harness runs the MCP server, unless that folder is the folder of the plugin that starts the MCP server or is inside it.\n\nThe MCP server answers with an error in each of the following cases:\n- none of these folders is given;\n- the path in `project` is not absolute;\n- no repository contains the folder;\n- the root of the repository contains no `sheriff.config.json`, so the project does not use SpecSheriff.\n\nThe error says which case it is and names the folder, if there is one. Where the agent has not passed `project`, the error also tells the agent to pass it.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-a4rbry4hsu34hy8"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-5ck7pr66axygaue"
+                }
+              ],
+              "reason": "An agent knows which project it is working on, but some harnesses do not tell the MCP server. Copilot CLI, for example, runs the MCP server of a plugin in the plugin's own folder.",
+              "examples": [
+                "In Copilot CLI, an agent calls `show` without `project`. The MCP server runs in the plugin's folder, so it answers with an error that tells the agent to pass `project`. The agent calls `show` again with the path to the project's folder and gets the node. The most likely mistake is to look for a repository around the plugin's folder. The plugin can be inside a clone of SpecSheriff's own repository, and the agent would then get SpecSheriff's specification instead of the project's."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-23",
+                    "problem": "How the MCP server finds the project. Copilot CLI 1.0.129 starts a plugin's MCP server in the plugin's folder and passes it no path to the project. Grok Build starts it in the folder of the session. Claude Code sets `CLAUDE_PROJECT_DIR` to the path of the folder in which Claude Code was started.",
+                    "ruling": "The agent itself can pass the path to the project. MCP's own way of naming the project, `roots`, has been deprecated since the version of the protocol dated 2026-07-28.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the project in the folder that CLAUDE_PROJECT_DIR names, and does not read the folder in which the MCP server runs where that is the plugin's folder",
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the project that the agent passes, wherever the MCP server runs",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool does not read the folder in which the MCP server runs where it is the folder of the plugin that starts the server or is inside it",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the repository that contains the folder passed in the argument project or, without it, the folder that CLAUDE_PROJECT_DIR names or, with neither, the folder in which the MCP server runs",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d each tool reads the project whose folder the agent passes in the optional argument project",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d the error says which case applies and names the folder, and tells the agent to pass the argument project only where the agent has not passed it"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/58.5",
+              "sid": "s-j8gy5s39ch8xu2v",
+              "kind": "TextRule",
+              "title": "Long answers of the MCP server",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "59033aab2ff1e41b8e8930b11e33ecc36b6dff6d2b839e338b7d1746aa96abeb",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-23T20:26:00Z"
+              },
+              "text": "Where the answer of a tool of the MCP server (§s-5ck7pr66axygaue) would be longer than 19,000 bytes in UTF-8, the tool answers with one page of it. Each page contains as many whole lines as fit into 19,000 bytes. A line that is itself longer than 19,000 bytes is divided between pages, between two characters.\n\nEach tool accepts the optional argument `page`, the number of the page that the agent asks for. Without that argument, the tool answers with the first page.\n\nAfter the text of a page, the answer states the number of the page and the number of pages. On every page but the last, it also tells the agent to call the tool again with the same arguments and the number of the next page. Where the agent asks for a page that does not exist, the MCP server answers with an error that states the number of pages.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-a4rbry4hsu34hy8"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-5ck7pr66axygaue"
+                }
+              ],
+              "reason": "Harnesses limit the length of an answer that a tool gives an agent. Where an answer exceeds that limit, the agent gets only its beginning. An agent that got only the beginning of the guidelines would work without knowing the rest.",
+              "examples": [
+                "An agent calls `guide`. The answer contains the first page and tells the agent to call `guide` again with `page` set to 2. The agent reads every page before it changes a node. The most likely mistake is to cut the text without saying that more follows, so that the agent works from the first page alone."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-23",
+                    "problem": "How long a page should be. The limits were measured in the harnesses that run the plugin for Claude Code: Copilot CLI 1.0.129 passes an answer of 20,400 bytes to the model whole and saves one of 20,600 bytes to a file. Its limit is 20 KiB. Claude Code 2.1.357 passes 49,000 characters whole and saves 51,000 to a file. Grok Build passes 40,000 characters whole and saves 60,000 to a file.",
+                    "ruling": "19,000 bytes, so that a page, together with the lines that follow its text, fits within the lowest of these limits.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-j8gy5s39ch8xu2v a line longer than 19,000 bytes is divided between pages, and no character is divided",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-j8gy5s39ch8xu2v an answer of up to 19,000 bytes is given whole, and a longer one in pages of as many whole lines as fit into 19,000 bytes",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-j8gy5s39ch8xu2v each page states its number and the number of pages, and each but the last tells the agent how to get the next",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-j8gy5s39ch8xu2v each tool accepts an argument named page, and answers a request for a page that does not exist with an error that states the number of pages"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "location": "_guidelines/tools/59",
           "sid": "s-38rzvkxyh2fmj9g",
           "kind": "TextRule",
           "title": "Printing a node together with the nodes linked to it",
@@ -14187,7 +14493,15 @@
             },
             {
               "type": "cites",
+              "from": "s-f5rz6b7dhxejjts"
+            },
+            {
+              "type": "cites",
               "from": "s-k4nqjr96ux7a5m7"
+            },
+            {
+              "type": "cites",
+              "from": "s-5ck7pr66axygaue"
             }
           ],
           "reason": "An agent that works on a node also needs the nodes that the node relies on, or the nodes that a change to it may make wrong. Printed by one command, these nodes need not be looked up one at a time.",

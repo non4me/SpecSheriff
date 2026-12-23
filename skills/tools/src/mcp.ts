@@ -1,0 +1,149 @@
+// The MCP server of the SpecSheriff tools, `sheriff mcp` (s-5ck7pr66axygaue). An agent's harness starts it and exchanges the messages
+// of the Model Context Protocol with it over standard input and standard output.
+import { spawn } from "node:child_process";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { gitRoot } from "./hooks/protocol.ts";
+import { INSTRUCTIONS, TOOLS, type ToolArguments, type ToolName } from "./mcp-tools.ts";
+
+/** What a command of the SpecSheriff tools printed, and its exit code, which is null where the command did not run to completion. */
+interface Run {
+  code: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+/** Where the MCP server runs, and how it runs a command, `sheriff <args>`, at the root of a project's repository. */
+export interface Surroundings {
+  env: NodeJS.ProcessEnv;
+  cwd: string;
+  run(root: string, args: string[]): Promise<Run>;
+}
+
+/**
+ * Runs a command of the SpecSheriff tools in a process of its own, from the same copy of the tools as the MCP server. Each command
+ * therefore reads the specification, its schema and the settings anew, however long the MCP server has been running.
+ */
+export function runSheriff(root: string, args: string[]): Promise<Run> {
+  return new Promise((done) => {
+    const run: Run = { code: null, stdout: "", stderr: "" };
+    const child = spawn(process.execPath, [...process.execArgv, process.argv[1]!, ...args], { cwd: root, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    child.stdout.setEncoding("utf8").on("data", (text: string) => (run.stdout += text));
+    child.stderr.setEncoding("utf8").on("data", (text: string) => (run.stderr += text));
+    child.on("error", (error) => done({ ...run, stderr: `${run.stderr}sheriff ${args[0]} could not start: ${error.message}\n` }));
+    child.on("close", (code, signal) => done(signal ? { ...run, stderr: `${run.stderr}sheriff ${args[0]} was stopped by ${signal}\n` } : { ...run, code }));
+  });
+}
+
+/** The commands that a tool runs, in the order in which it runs them. */
+function commandsOf(tool: ToolName, { node, direction }: ToolArguments): string[][] {
+  if (tool === "show") return [["show", node!]];
+  if (tool === "show_linked") return [["show", node!, `--${direction}`]];
+  return tool === "check" ? [["validate"], ["binding"], ["citations"]] : [["guide"]];
+}
+
+/**
+ * Whether a command refused to run or stopped with an error. It then exits with a code other than 0 and says why on its standard error.
+ * A check that has found something exits with such a code too, but prints what it has found to its standard output.
+ */
+const failed = ({ code, stderr }: Run) => code === null || (code !== 0 && stderr !== "");
+
+/** Whether the folder `at` is the folder `parent` or is inside it. */
+function within(at: string, parent: string): boolean {
+  const real = (path: string) => {
+    try {
+      return realpathSync.native(path);
+    } catch {
+      return resolve(path);
+    }
+  };
+  const path = relative(real(parent), real(at));
+  return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+}
+
+/**
+ * The root of the repository of the project that a tool reads (s-kfppcmny6fppx6d). `project` is the folder that the agent passed, if it
+ * passed one. The script that starts the MCP server of a plugin sets SPECSHERIFF_PLUGIN_ROOT to the path of the plugin's folder.
+ */
+export function projectRoot(project: string | undefined, { env, cwd }: Pick<Surroundings, "env" | "cwd">): string {
+  const pass = project === undefined ? " Call the tool again and pass the absolute path of the project's folder in the argument project." : "";
+  if (project !== undefined && !isAbsolute(project)) throw new Error(`The path in the argument project is not absolute: ${project}`);
+  const inPlugin = env.SPECSHERIFF_PLUGIN_ROOT && within(cwd, env.SPECSHERIFF_PLUGIN_ROOT);
+  const folder = project ?? (env.CLAUDE_PROJECT_DIR || (inPlugin ? null : cwd));
+  if (folder === null) throw new Error(`The MCP server does not know which project you are working on.${pass}`);
+  const root = gitRoot(folder);
+  if (!root) throw new Error(`No git repository contains the folder ${folder}.${pass}`);
+  if (!existsSync(join(root, "sheriff.config.json"))) throw new Error(`The folder ${folder} is in a project that does not use SpecSheriff: the root of its repository, ${root}, contains no sheriff.config.json.${pass}`);
+  return root;
+}
+
+/** The maximum length of a page, in bytes of UTF-8 (s-j8gy5s39ch8xu2v). Copilot CLI passes an answer to the agent whole only if the answer is no longer than 20 KiB. */
+const PAGE = 19_000;
+
+/** A line or, where the line is longer than a page, the parts into which it is divided. No character is divided. */
+function divided(line: string): string[] {
+  if (Buffer.byteLength(line) <= PAGE) return [line];
+  const parts = [""];
+  let size = 0;
+  for (const character of line) {
+    const more = Buffer.byteLength(character);
+    if (size + more > PAGE) {
+      parts.push("");
+      size = 0;
+    }
+    parts[parts.length - 1] += character;
+    size += more;
+  }
+  return parts;
+}
+
+/** Page `number` of `text`, followed by what the agent is told about the other pages. Where the whole text fits on one page, the text alone. */
+export function pageOf(text: string, number = 1): string {
+  const pages = [""];
+  let size = 0;
+  for (const line of text.split(/(?<=\n)/).flatMap(divided)) {
+    const more = Buffer.byteLength(line);
+    if (size + more > PAGE) {
+      pages.push("");
+      size = 0;
+    }
+    pages[pages.length - 1] += line;
+    size += more;
+  }
+  const page = pages[number - 1];
+  if (page === undefined) throw new Error(`There is no page ${number}. The number of pages in the answer is ${pages.length}.`);
+  if (pages.length === 1) return page;
+  const next = number < pages.length ? ` To read on, call this tool again with the same arguments and with page set to ${number + 1}.` : "";
+  return `${page}${page.endsWith("\n") ? "" : "\n"}\nPage ${number} of ${pages.length}.${next}`;
+}
+
+/** What a tool answers, and whether the answer is an error. */
+export async function answer(tool: ToolName, args: ToolArguments, surroundings: Surroundings): Promise<{ text: string; isError: boolean }> {
+  try {
+    const root = projectRoot(args.project, surroundings);
+    const runs: Run[] = [];
+    for (const command of commandsOf(tool, args)) runs.push(await surroundings.run(root, command));
+    const printed = runs.map((run) => run.stdout + run.stderr).join("");
+    return { text: pageOf(printed || "sheriff validate, sheriff binding and sheriff citations found nothing to report.", args.page), isError: runs.some(failed) };
+  } catch (error) {
+    return { text: (error as Error).message, isError: true };
+  }
+}
+
+/** Starts the MCP server on the standard input and the standard output of this process. It runs until its standard input is closed. */
+export function serveMcp(): void {
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+  serveStdio(() => {
+    const server = new McpServer({ name: "specsheriff", version }, { instructions: INSTRUCTIONS });
+    for (const [name, { title, hints, description, properties, required }] of Object.entries(TOOLS)) {
+      const inputSchema = fromJsonSchema<ToolArguments>({ type: "object", properties, required, additionalProperties: false });
+      server.registerTool(name, { title, description, inputSchema, annotations: { title, ...hints } }, async (args) => {
+        const { text, isError } = await answer(name as ToolName, args, { env: process.env, cwd: process.cwd(), run: runSheriff });
+        return { content: [{ type: "text", text }], ...(isError ? { isError } : {}) };
+      });
+    }
+    return server;
+  });
+}
