@@ -889,6 +889,31 @@ test("@spec s-68ds99w8wd67aae refuses the commit where the review cannot be carr
   assert.match(texts(await review(root, msg, { run: () => ({ status: "ok", out: "I think it is fine." }) }))[0]!, /cannot be read/);
 });
 
+test("@spec s-68ds99w8wd67aae only warns, saying why no verdict could be read, where the commit needs only the judgement on comments", async () => {
+  const failures: Array<[ReturnType<Runner>, RegExp]> = [
+    [{ status: "missing", detail: "claude" }, /no reviewer to run/],
+    [{ status: "timeout", detail: "20 minutes" }, /did not end/],
+    [{ status: "failed", detail: "the service is overloaded" }, /the service is overloaded/],
+    [{ status: "ok", out: "I think it is fine." }, /cannot be read/],
+  ];
+  const root = codeProject();
+  put(root, "src/open.ts", `// Opens an account.\n${OPEN}`);
+  for (const [result, why] of failures) {
+    const findings = await review(root, "Comments\n", { run: () => result });
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0]!.reported, true, findings[0]!.message);
+    assert.match(findings[0]!.message, why);
+  }
+  // With a change to the code as well, each of those failures refuses the commit.
+  put(root, "src/open.ts", `// Opens an account.\n${CHANGED_OPEN}`);
+  for (const [result, why] of failures) {
+    const findings = await review(root, `Accounts (${sid("open")})\n`, { run: () => result });
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0]!.reported, undefined, findings[0]!.message);
+    assert.match(findings[0]!.message, why);
+  }
+});
+
 test("@spec s-jau82aq9juv9zzh asks no review of a commit that changes no code", async () => {
   const root = codeProject();
   put(root, "README.md", "Reworded.\n");
@@ -1079,13 +1104,39 @@ test("@spec s-68ds99w8wd67aae reads the verdict from structured_output, where th
   assert.ok(found.some((m) => m.startsWith("src/open.ts:3") && m.includes("doubles")), found.join("\n"));
 });
 
-test("@spec s-68ds99w8wd67aae reads an answer that passes with a finding on code, or refuses with none, as one that cannot be read", async () => {
+test("@spec s-68ds99w8wd67aae treats an answer that passes the commit with a finding on code, or refuses it with no finding, as one that cannot be read", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
   const msg = `Accounts (${sid("open")})\n`;
   const finding = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles" };
   assert.match(texts(await review(root, msg, { run: answer("pass", [finding]) }))[0]!, /cannot be read/);
   assert.match(texts(await review(root, msg, { run: answer("refuse", []) }))[0]!, /cannot be read/);
+});
+
+test("@spec s-68ds99w8wd67aae treats an answer that does not conform to the schema of the verdict as one that cannot be read", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  const finding = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles" };
+  const verdict = { verdict: "refuse", findings: [finding] };
+  const without = (o: object, key: string) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
+  const first = async (answered: unknown) => texts(await review(root, `Accounts (${sid("open")})\n`, { run: () => ({ status: "ok", out: JSON.stringify(answered) }) }))[0]!;
+  assert.match(await first(verdict), /doubles/);
+  const broken: unknown[] = [
+    ...Object.keys(verdict).map((key) => without(verdict, key)),
+    ...Object.keys(finding).map((key) => ({ ...verdict, findings: [without(finding, key)] })),
+    { ...verdict, verdict: "reject" },
+    { ...verdict, note: "one more property" },
+    { ...verdict, findings: [{ ...finding, note: "one more property" }] },
+    { ...verdict, findings: [{ ...finding, judgement: "style" }] },
+    { ...verdict, findings: [{ ...finding, nodes: sid("open") }] },
+    { ...verdict, findings: [{ ...finding, nodes: [1] }] },
+    { ...verdict, findings: [{ ...finding, problem: null }] },
+    { ...verdict, findings: [{ ...finding, file: 1 }] },
+    { ...verdict, findings: [{ ...finding, line: "3" }] },
+    { ...verdict, findings: finding },
+    [verdict],
+  ];
+  for (const answered of broken) assert.match(await first(answered), /cannot be read/, JSON.stringify(answered));
 });
 
 test("@spec s-avvnasjhsfkgajh starts the Claude Code CLI in an empty directory, with the system prompt that sheriff review writes and with none of the settings, servers, commands, tools, sessions or variables of the session that made the change", () => {

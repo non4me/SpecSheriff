@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { delimiter, isAbsolute, join } from "node:path";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { addedApprovals } from "./approvals.ts";
 import { implementing, parentSpecification, readCommit, type Commit } from "./binding.ts";
 import type { CodeComment, CodeFile, CodeSymbol, CodeTest, Tag } from "./code.ts";
@@ -281,8 +282,11 @@ export function bearingRules(spec: Specification, sid: string): string[] {
   return [...spec.nodes.keys()].filter((s) => keep.has(s));
 }
 
-/** What the reviewer is given for a commit, and whether the reviewer must make any of its judgements about the commit (s-vp24dqydygztqbt). */
-async function prepare(root: string, text: string): Promise<{ input: string; due: boolean }> {
+/**
+ * Returns what the reviewer is given for a commit, and which of the reviewer's judgements the commit needs (s-vp24dqydygztqbt). `due`
+ * says whether the commit needs any judgement. `onlyComments` says whether it needs only the judgement on comments.
+ */
+async function prepare(root: string, text: string): Promise<{ input: string; due: boolean; onlyComments: boolean }> {
   const spec = loadSpecification(root);
   const config = loadConfig(root);
   const commit = await readCommit(root, config, spec);
@@ -305,7 +309,7 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
     const at = spec.nodes.get(sid);
     return !!at && partOf(at.file.path).part === "tech" && at.node.refs.some((r) => r.type === "implements" && !!r.to && isBaseRule(spec, r.to));
   });
-  const due = pieces.length > 0 || removes || comments.length > 0 || statements.length > 0 || appendix.length > 0;
+  const beyondComments = pieces.length > 0 || removes || statements.length > 0 || appendix.length > 0;
 
   // The wording of each node that the message names (s-nyh9yk22ba6g77q), of each rule that a SpecTag binds, before or after the
   // commit, to code or a test that the commit adds, changes or removes, and of each rule that a SpecTag binds to code or a test
@@ -360,7 +364,7 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
     const list = left.map((path) => `- ${path}`).join("\n");
     sections.push(`# The files left out of the change\n\nThe commit changes these files, which are generated from the specification. They contain what a project's generator wrote, and another check compares them with what the nodes produce. They are left out of the change:\n\n${list}`);
   }
-  return { input: sections.join("\n\n") + "\n", due };
+  return { input: sections.join("\n\n") + "\n", due: beyondComments || comments.length > 0, onlyComments: !beyondComments && comments.length > 0 };
 }
 
 /** What the reviewer is given for a commit (s-nyh9yk22ba6g77q). */
@@ -612,28 +616,27 @@ export function answerOf(out: string): unknown {
   return value;
 }
 
-/** The verdict in a runner's answer. */
+/** The verdict in a runner's answer, or null where the answer is not one that `sheriff review` reads a verdict from (s-68ds99w8wd67aae). */
 function readVerdict(out: string): Verdict | null {
   const v = answerOf(out) as Verdict | null;
-  if (!v || (v.verdict !== "pass" && v.verdict !== "refuse") || !Array.isArray(v.findings)) return null;
-  const sound = v.findings.every((f) =>
-    Array.isArray(f.nodes) && f.nodes.every((n) => typeof n === "string") && typeof f.problem === "string" && JUDGEMENTS.includes(f.judgement) &&
-    (f.file === null || typeof f.file === "string") && (f.line === null || Number.isInteger(f.line)));
+  if (!v || !new Ajv2020().validate(JSON.parse(VERDICT_SCHEMA), v)) return null;
   // A passing verdict contains only findings about comments; a refusing verdict contains at least one finding of any other kind of
   // judgement (s-68ds99w8wd67aae).
   const others = v.findings.filter((f) => f.judgement !== "comments").length;
   const consistent = v.verdict === "pass" ? others === 0 : others > 0;
-  return sound && consistent ? v : null;
+  return consistent ? v : null;
 }
 
 /**
- * The review of the commit being made (s-vp24dqydygztqbt): none where no judgement by the reviewer is required; a refusal where the
- * reviewer refuses or no review can be carried out.
+ * Reviews the commit being made and returns what is to be reported (s-vp24dqydygztqbt). It returns nothing where no judgement by the
+ * reviewer is required, and a refusal where the reviewer refuses the commit or no review can be carried out. Where the commit needs
+ * only the judgement on comments and no review can be carried out, it returns only a warning (s-68ds99w8wd67aae).
  */
 export async function review(root: string, text: string, { run, notice }: { run?: Runner; notice?: (message: string) => void } = {}): Promise<Finding[]> {
-  const { input, due } = await prepare(root, text);
+  const { input, due, onlyComments } = await prepare(root, text);
   if (!due) return [];
   const where = "the review";
+  const notCarriedOut = (message: string): Finding[] => [{ where, message, ...(onlyComments ? { reported: true as const } : {}) }];
   const config = loadConfig(root);
   const { runner, minutes } = config.review;
   const { values, defaulted } = runnerSettings(root, runner);
@@ -642,10 +645,10 @@ export async function review(root: string, text: string, { run, notice }: { run?
   if (defaulted.length && result.status !== "missing") notice?.(defaultsNotice(runner, defaulted));
   if (result.status !== "ok") {
     const why = { missing: "no reviewer to run", timeout: "the review did not end within", failed: "the reviewer failed:" }[result.status];
-    return [{ where, message: `${why} ${result.detail}` }];
+    return notCarriedOut(`${why} ${result.detail}`);
   }
   const verdict = readVerdict(result.out);
-  if (!verdict) return [{ where, message: `the reviewer's answer cannot be read: ${result.out.trim().slice(0, 300)}` }];
+  if (!verdict) return notCarriedOut(`the reviewer's answer cannot be read: ${result.out.trim().slice(0, 300)}`);
   // Where the commit leaves the specification a draft, a finding on a statement that a rule's implementation needs no change is
   // disregarded (s-kgqxg4gunzynwsv). A finding on comments is only a warning, so the
   // commit is not refused because of it (s-7vpsdsy8dpqdy6r).
