@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { reindex } from "../../src/reindex.ts";
 import { loadSpecification, type SpecNode } from "../../src/spec-files.ts";
+import { guide } from "../../src/generated.ts";
 import { nodeMarkdown, show, todos } from "../../src/show.ts";
-import { file, NONE, node, OWNER, repo, sid } from "../fixture.ts";
+import { file, NONE, node, OWNER, repo, sid, table } from "../fixture.ts";
 import { REPO } from "../repo.ts";
 
 const spec = loadSpecification(REPO);
@@ -51,7 +52,7 @@ function tabled() {
         columns: [{ key: "check", heading: "What is checked", holds: "node" }, { key: "cost", heading: "On failure", holds: "text" }],
         groups: [
           { heading: "On a commit", rows: [{ cells: { check: { node: { ...cell("first check"), meta: { todos: [{ date: "2026-11-29", by: "owner@example.org", text: "Name the file." }] } } }, cost: { text: "refused\nand named" } } }] },
-          { heading: "On a push", rows: [{ cells: { check: { node: cell("second check") }, cost: { text: "reported" } } }] },
+          { heading: "On a push", rows: [{ cells: { check: { node: { ...cell("second check"), text: "Either | or.\nThen stop." } }, cost: { text: "reported | listed" } } }] },
         ],
       }),
       node("citing rule", { text: `Cites §${sid("first check")}.`, refs: [{ type: "cites", to: sid("first check") }] }),
@@ -106,17 +107,30 @@ test("@spec s-k4nqjr96ux7a5m7 writes the columns and groups of a TableRule as a 
   const table = spec.nodes.get(sid("checks table"))!.node;
   const out = nodeMarkdown(spec, table, 1);
   assert.ok(out.includes(`**On a commit**\n\n| What is checked | On failure |\n|---|---|\n| ${at("first check")} What first check requires. | refused<br>and named |`), out);
-  assert.ok(out.includes(`**On a push**\n\n| What is checked | On failure |\n|---|---|\n| ${at("second check")} What second check requires. | reported |`), out);
+  assert.ok(out.includes(`**On a push**\n\n| What is checked | On failure |\n|---|---|\n| ${at("second check")} Either \\| or.<br>Then stop. | reported \\| listed |`), out);
   assert.ok(!out.includes('"groups"') && !out.includes('"columns"'), out);
   assert.ok(out.indexOf(`## ${at("first check")}\n`) > out.indexOf("**On a push**"), out);
   assert.ok(out.indexOf(`## ${at("first check")}\n`) < out.indexOf(`## ${at("second check")}\n`), out);
-  assert.ok(!show(spec, sid("checks table")).includes(`## ${at("first check")}`), "sheriff show leaves the nodes in the cells out");
+});
+
+test("@spec s-k4nqjr96ux7a5m7 writes the table of a TableRule and a node in one of its cells without a group heading where the rows are not grouped", () => {
+  const root = repo({ "specs/contracts/c.json": file("contracts", "c", node("plain checks", { kind: "section", text: "Checks.", children: [table("plain table", [["plain check", "refused"], ["other check", "reported"]], { children: [node("plain child"), node("other child")] })] })) });
+  reindex(root);
+  const spec = loadSpecification(root);
+  const at = (name: string) => spec.nodes.get(sid(name))!.node.location;
+  const out = nodeMarkdown(spec, spec.nodes.get(sid("plain table"))!.node, 1);
+  const rows = `| ${at("plain check")} What plain check requires. | refused |\n| ${at("other check")} What other check requires. | reported |`;
+  assert.ok(out.includes(`· TableRule · draft\n\nWhat plain table requires.\n\n| What is checked | On failure |\n|---|---|\n${rows}\n\n## `), out);
+  const under = [`${at("plain child")} plain child`, `${at("other child")} other child`, at("plain check"), at("other check")];
+  assert.deepEqual([...out.matchAll(/^## (.+)$/gm)].map((m) => m[1]), under, "the children of the TableRule come first, then the nodes in its cells");
+  assert.ok(out.includes("\n\n- column: What is checked\n- On failure: refused\n\nWhat plain check requires."), out);
 });
 
 test("@spec s-2dhbqy43tcm6qj2 shows a node alone, without the nodes under it", () => {
   const spec = fixture();
   const out = show(spec, sid("billing"));
   assert.ok(out.includes("Billing.") && !out.includes("A bill.") && !out.includes("# "+ spec.nodes.get(sid("Bill"))!.node.location));
+  assert.doesNotMatch(show(tabled(), sid("checks table")), /^## /m, "nor the nodes in the cells of a TableRule");
 });
 
 test("@spec s-2dhbqy43tcm6qj2 shows a node found by its location the same as by its sid", () => {
@@ -136,8 +150,91 @@ test("@spec s-k4nqjr96ux7a5m7 names every link a node makes or receives by its t
   assert.ok(show(terms, sid("Bill")).includes(`- term-relation 0..*:1 ← ${sid("payer")} ${terms.nodes.get(sid("payer"))!.node.location} payer\n`));
 });
 
-test("@spec s-2dhbqy43tcm6qj2 refuses a key no node holds", () => {
-  assert.throws(() => show(spec, NONE), /no node/);
+test("@spec s-2dhbqy43tcm6qj2 refuses an argument that is no node's sid or location, naming it", () => {
+  for (const key of [NONE, "no/such/location"]) assert.throws(() => show(spec, key), new RegExp(`${key}: no node`));
+});
+
+/**
+ * A specification in which the rule "middle" has links in both directions. It cites two rules and has no other link to them. It both
+ * cites and implements a third rule. It refines a fourth rule, "refined", which has a child and metadata and cites "middle" in
+ * turn. Two more rules link to "middle": one only cites it, and the other both cites and implements it.
+ */
+function linked() {
+  const to = (type: string, name: string) => ({ type, to: sid(name) });
+  const root = repo({
+    "specs/contracts/c.json": file("contracts", "c", node("linked rules", { kind: "section", text: "Linked rules.", children: [
+      node("citing middle", { refs: [to("cites", "middle")] }),
+      node("implementing middle", { refs: [to("cites", "middle"), to("implements", "middle")] }),
+      node("middle", { refs: [to("cites", "cited too"), to("refines", "refined"), to("cites", "implemented"), to("implements", "implemented"), to("cites", "only cited")], children: [node("under middle")] }),
+      node("only cited"),
+      node("implemented"),
+      node("refined", {
+        refs: [to("cites", "only cited"), to("cites", "middle")],
+        meta: { todos: [{ date: "2026-12-23", by: "owner@example.org", text: "Refine it further." }] },
+        children: [node("under refined")],
+      }),
+      node("cited too"),
+      node("alone"),
+    ] })),
+  });
+  reindex(root);
+  return loadSpecification(root);
+}
+
+/** The names of the nodes that have a second-level heading in `text`, in the order in which they appear there. */
+const second = (text: string) => [...text.matchAll(/^## \S+ (.+)$/gm)].map((m) => m[1]);
+
+test("@spec s-38rzvkxyh2fmj9g prints a node as it does without --outgoing and then, once each, the nodes to which it has an outgoing link, with those that it only cites coming last", () => {
+  const spec = linked();
+  const alone = show(spec, sid("middle"));
+  const out = show(spec, sid("middle"), "outgoing");
+  assert.ok(out.startsWith(alone), out);
+  assert.deepEqual(second(out), ["refined", "implemented", "cited too", "only cited"], "in the order of the links, not in that of the nodes in the file");
+  assert.equal(show(spec, spec.nodes.get(sid("middle"))!.node.location, "outgoing"), out, "by its location");
+});
+
+test("@spec s-38rzvkxyh2fmj9g prints a node as it does without --incoming and then, once each, the nodes from which it has an incoming link, with those that only cite it coming last", () => {
+  const spec = linked();
+  const out = show(spec, sid("middle"), "incoming");
+  assert.ok(out.startsWith(show(spec, sid("middle"))), out);
+  assert.deepEqual(second(out), ["implementing middle", "citing middle", "refined"]);
+  spec.nodes.get(sid("middle"))!.node.refs.reverse();
+  assert.deepEqual(second(show(spec, sid("middle"), "incoming")), ["implementing middle", "refined", "citing middle"], "in the order of the links");
+  const [first, last] = [out.indexOf("What implementing middle requires."), out.indexOf("What citing middle requires.")];
+  assert.ok(first > 0 && last > first, out);
+});
+
+test("@spec s-38rzvkxyh2fmj9g prints a linked node without the nodes under it, with only its outgoing links and without its metadata", () => {
+  const spec = linked();
+  const out = show(spec, sid("middle"), "outgoing");
+  const refined = out.split(/^## /m).find((s) => /^\S+ refined\n/.test(s)) ?? "";
+  assert.ok(refined.includes("What refined requires.") && refined.includes(`- cites → ${sid("only cited")}`), refined);
+  assert.ok(!refined.includes(" ← ") && !refined.includes("**meta:**") && !refined.includes("Refine it further."), refined);
+  assert.ok(!out.includes("What under refined requires.") && !out.includes("What under middle requires."), out);
+});
+
+test("@spec s-38rzvkxyh2fmj9g prints each linked node as sheriff guide prints it, except for the level of its heading", () => {
+  const printed = guide(spec, { approved: true, strict: false, extensions: new Set() });
+  const sections = show(spec, "s-kag2m9tzdnduxdx", "outgoing").split(/^## /m).slice(1);
+  assert.ok(sections.length > 0);
+  for (const section of sections) assert.ok(printed.includes(`# ${section.trimEnd()}\n`), section);
+});
+
+test("@spec s-38rzvkxyh2fmj9g says, after the printed node, that no node is linked to it in the chosen direction", () => {
+  const spec = linked();
+  for (const [name, direction] of [["alone", "outgoing"], ["alone", "incoming"], ["only cited", "outgoing"], ["citing middle", "incoming"]] as const) {
+    assert.equal(show(spec, sid(name), direction), `${show(spec, sid(name))}\nThis node has no ${direction} links.\n`, name);
+  }
+});
+
+test("@spec s-k4nqjr96ux7a5m7 writes, under a second-level heading, each linked node that follows the printed node, without its incoming links or its metadata", () => {
+  const spec = linked();
+  const { location } = spec.nodes.get(sid("refined"))!.node;
+  const out = show(spec, sid("middle"), "outgoing");
+  assert.ok(out.startsWith("# "), out);
+  assert.ok(out.includes(`\n\n## ${location} refined\n\n\`${sid("refined")}\` · TextRule · draft\n\nWhat refined requires.\n\n**Links:**\n\n- cites → `), out);
+  const after = out.slice(out.indexOf("\n## "));
+  assert.ok(!after.includes(" ← ") && !after.includes("**meta:**"), after);
 });
 
 test("@spec s-k4nqjr96ux7a5m7 writes a list whose members are objects as a table, the property it names first", () => {
@@ -152,6 +249,48 @@ test("@spec s-k4nqjr96ux7a5m7 writes a list whose members are objects as a table
   assert.ok(out.includes("| core | 1 |  |"), out);
   assert.ok(out.includes(`| auxiliary | 2 | ["a\\|b"] |`), out);
   assert.ok(out.includes("| edge |  |  |"), out);
+});
+
+test("@spec s-k4nqjr96ux7a5m7 where a list has a member that is an object, writes the values of the list other than its members as JSON, puts first the column of the property that the list names, and writes each line break in a cell as <br>", () => {
+  const list = { of: "the levels", property: "name", members: [{ when: "first\nand always", name: "core", limits: { max: 5 } }, "edge\r\ncase"] };
+  const root = repo({ "specs/contracts/c.json": file("contracts", "c", node("levels", { kind: "section", text: "Levels.", children: [node("named", { list })] })) });
+  reindex(root);
+  const out = show(loadSpecification(root), sid("named"));
+  const values = JSON.stringify({ of: "the levels", property: "name" }, null, 2);
+  const rows = '| name | when | limits |\n|---|---|---|\n| core | first<br>and always | {"max":5} |\n| edge<br>case |  |  |';
+  assert.ok(out.includes(`**list:**\n\n\`\`\`json\n${values}\n\`\`\`\n\n${rows}\n`), out);
+});
+
+test("@spec s-k4nqjr96ux7a5m7 writes the heading of a node below the sixth level at the sixth level", () => {
+  const names = ["one", "two", "three", "four", "five", "six", "seven"].map((n) => `level ${n}`);
+  const nested = names.reduceRight<SpecNode[]>((children, name) => [node(name, { kind: "section", text: `${name}.`, children })], []);
+  const root = repo({ "specs/contracts/c.json": file("contracts", "c", ...nested) });
+  reindex(root);
+  const spec = loadSpecification(root);
+  const out = nodeMarkdown(spec, spec.nodes.get(sid("level one"))!.node, 1);
+  assert.deepEqual([...out.matchAll(/^(#+) /gm)].map((m) => m[1]!.length), [1, 2, 3, 4, 5, 6, 6]);
+});
+
+test("@spec s-k4nqjr96ux7a5m7 writes a node's heading, the line with its sid, its text, its reason, its other values and its links, in this order", () => {
+  const root = repo({
+    "specs/_schema/project.schema.json": { kinds: { noted: { needsCode: true, schema: { properties: { note: { type: "string" } } } } } },
+    "specs/contracts/c.json": file("contracts", "c", node("ordered", { kind: "section", text: "Ordered.", children: [
+      node("target"),
+      node("all parts", { kind: "noted", refs: [{ type: "cites", to: sid("target") }], reason: "It is read.", note: "A value that is text.", examples: ["An example."] }),
+    ] })),
+  });
+  reindex(root);
+  const spec = loadSpecification(root);
+  const at = (name: string) => spec.nodes.get(sid(name))!.node.location;
+  assert.equal(show(spec, sid("all parts")), [
+    `# ${at("all parts")} all parts`,
+    `\`${sid("all parts")}\` · noted · draft`,
+    "What all parts requires.",
+    "*Why:* It is read.",
+    "**note:** A value that is text.",
+    '**examples:**\n\n```json\n[\n  "An example."\n]\n```',
+    `**Links:**\n\n- cites → ${sid("target")} ${at("target")} target\n`,
+  ].join("\n\n"));
 });
 
 test("@spec s-k4nqjr96ux7a5m7 writes each value that is not text as JSON under its key, whatever the kind of the node that holds it", () => {

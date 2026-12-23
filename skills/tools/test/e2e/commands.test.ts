@@ -5,6 +5,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
+import { show } from "../../src/show.ts";
+import { loadSpecification } from "../../src/spec-files.ts";
 import { fakeRunners } from "../fake-runners.ts";
 import { BASE, file, loc, node, OWN, OWNER, repo, sid } from "../fixture.ts";
 import { codeProject, editSpec, nodeIn, put, withGenerator } from "../code-project.ts";
@@ -186,6 +188,33 @@ test("@spec s-f5rz6b7dhxejjts sheriff show prints a node by its sid or its locat
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, new RegExp(`^# ${loc("contracts", "1")} shared\n\n\`${sid("shared")}\``));
   assert.match(run.stdout, /cites ← s-\w{15} contracts\/2\.1 ours/);
+});
+
+test("@spec s-2dhbqy43tcm6qj2 sheriff show prints a node to its standard output, and refuses to run without the node's sid or location", () => {
+  const root = project();
+  sheriff(root, "reindex");
+  const run = sheriff(root, "show", sid("ours"));
+  assert.deepEqual([run.status, run.stdout, run.stderr], [0, show(loadSpecification(root), sid("ours")), ""]);
+  for (const options of [[], ["--outgoing"], ["--incoming"]]) {
+    const run = sheriff(root, "show", ...options);
+    assert.deepEqual([run.status, run.stdout], [1, ""], options.join(" "));
+    assert.match(run.stderr, /^sheriff show: name a node by its sid or its location\n$/);
+  }
+});
+
+test("@spec s-38rzvkxyh2fmj9g sheriff show --outgoing and --incoming print a node with the nodes linked to it, and both options together are refused", () => {
+  const root = project();
+  sheriff(root, "reindex");
+  const outgoing = sheriff(root, "show", sid("ours"), "--outgoing");
+  assert.equal(outgoing.status, 0, outgoing.stderr);
+  assert.match(outgoing.stdout, /^# contracts\/2\.1 ours\n[^]*^## contracts\/1 shared\n/m);
+  const incoming = sheriff(root, "show", "--incoming", sid("shared"));
+  assert.equal(incoming.status, 0, incoming.stderr);
+  assert.match(incoming.stdout, /^# contracts\/1 shared\n[^]*^## contracts\/2\.1 ours\n/m);
+  const both = sheriff(root, "show", sid("ours"), "--outgoing", "--incoming");
+  assert.equal(both.status, 1);
+  assert.equal(both.stdout, "");
+  assert.match(both.stderr, /--outgoing[^]*--incoming/);
 });
 
 test("@spec s-f5rz6b7dhxejjts sheriff todos prints every item of the todos with its node", () => {

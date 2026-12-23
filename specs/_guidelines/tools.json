@@ -1718,6 +1718,10 @@
                 {
                   "type": "cites",
                   "from": "s-napfbkb4dv28vg7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-38rzvkxyh2fmj9g"
                 }
               ],
               "reason": "An agent reads the guidelines before it works on the specification. Printed by one command, they are exactly the rules that the project follows, whatever release of the SpecSheriff tools it uses and whichever extensions it has chosen.\n\nThe output of `sheriff guide` contains in full only what every agent needs, so that an agent can read all of it before it starts its work. The list of the nodes of the appendix of the tools points the agent to what only some tasks need, such as the form of a SpecTag (§s-5z5gnu7pahr82xp).",
@@ -4225,12 +4229,12 @@
           "title": "How a node is written in Markdown",
           "status": "approved",
           "approval": {
-            "fingerprint": "85dc9bfd397f8b942abfe32a1f6497416de9b90783a7169ed128fa62d6b46af2",
+            "fingerprint": "cf2504464dbf1e5e1ae10aeaa6d758331eedfb01f9fb3263a3b727052788424b",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-10T22:00:02Z"
+            "updatedAt": "2026-12-23T20:26:00Z"
           },
-          "text": "`sheriff markdown` (§s-e3495enbc5h75c3), `sheriff show` (§s-2dhbqy43tcm6qj2), `sheriff guide` (§s-jk8v3srrved7ram) and `sheriff view` (§s-4s3aru64yudz4kh) write a node in Markdown in this order:\n- a heading that holds the node's location (§s-kag2m9tzdnduxdx) and its title, or only its location where the node is in a cell of a `TableRule` (§s-5fewsp22mmdz7y6) and so has no title;\n- a line that holds the node's sid, its kind and its approval status (§s-tgrnpagrb58tya7);\n- the node's text, and then its reason, which opens with `*Why:*`;\n- any other value that the node's file holds for it, except its links and the nodes under it, headed by the value's key: a value that is text is written as it is, and any other value is written as JSON;\n- the node's links, each with its type, its direction, its ratio (§s-bckzdwd35d2nefa) where it has one, and the sid, location and title of the node at the other end.\n\n`sheriff guide` (§s-jk8v3srrved7ram) leaves out each node's incoming links (§s-bpdqd9v72wg7vsz) and its metadata, which is the value of the node's `meta`.\n\nThe following values are written in a form of their own instead of as JSON:\n- a `TextRule.list` (§s-eferktypcj7njt5) any of whose members is an object: its other values as JSON, and its members as a table;\n- the `columns` and `groups` of a `TableRule`: as a table for each group of rows, under the group's heading where the group has one.\n\nThe first column of the table of a `TextRule.list` is for the property that `TextRule.list.property` names. Its other columns follow in the order in which their properties first appear. The table has a row for each member. A member that is not an object is written in the first column alone.\n\nA node in a cell of a `TableRule`, which has no title, is named in a link by its sid and location alone.\n\nA table of a `TableRule` has a column for each column of the `TableRule`, headed by that column's heading, and a row for each row of its group. A cell of the `TableRule` that holds text is written as that text. A cell that holds a node is written as the node's location and its text.\n\nIn a cell of the table of a `TextRule.list` and of a table of a `TableRule`:\n- a list or an object is written as JSON on one line;\n- each line break is written as `<br>`;\n- each `|` is written as `\\|`.\n\nA node in a cell of a `TableRule` is also written with the following before its text, since these are part of its wording (§s-5ah25f6gy99panq):\n- the heading of its column;\n- the heading of its group, where the table's rows are grouped;\n- the text of each cell of its row that holds text, under the heading of that cell's column.\n\nWhere a command writes the nodes under a node, it writes them after that node. It writes them in the order in which the computation of locations visits them (§s-ygg5kpcxgzq3m7w), so the nodes in the cells of a `TableRule` come after its children. Each of those nodes has a heading one level deeper than that of the node above it, capped at the sixth level, the deepest that Markdown has. A top-level node of a file, and the node that `sheriff show` prints, have a first-level heading.",
+          "text": "`sheriff markdown` (§s-e3495enbc5h75c3), `sheriff show` (§s-2dhbqy43tcm6qj2), `sheriff guide` (§s-jk8v3srrved7ram) and `sheriff view` (§s-4s3aru64yudz4kh) write a node in Markdown in this order:\n- a heading that holds the node's location (§s-kag2m9tzdnduxdx) and its title, or only its location where the node is in a cell of a `TableRule` (§s-5fewsp22mmdz7y6) and so has no title;\n- a line that holds the node's sid, its kind and its approval status (§s-tgrnpagrb58tya7);\n- the node's text, and then its reason, which opens with `*Why:*`;\n- any other value that the node's file holds for it, except its links and the nodes under it, headed by the value's key: a value that is text is written as it is, and any other value is written as JSON;\n- the node's links, each with its type, its direction, its ratio (§s-bckzdwd35d2nefa) where it has one, and the sid, location and title of the node at the other end.\n\n`sheriff guide` (§s-jk8v3srrved7ram) leaves out each node's incoming links (§s-bpdqd9v72wg7vsz) and its metadata, which is the value of the node's `meta`. So does `sheriff show` for each linked node that it prints after a node (§s-38rzvkxyh2fmj9g).\n\nThe following values are written in a form of their own instead of as JSON:\n- a `TextRule.list` (§s-eferktypcj7njt5) any of whose members is an object: its other values as JSON, and its members as a table;\n- the `columns` and `groups` of a `TableRule`: as a table for each group of rows, under the group's heading where the group has one.\n\nThe first column of the table of a `TextRule.list` is for the property that `TextRule.list.property` names. Its other columns follow in the order in which their properties first appear. The table has a row for each member. A member that is not an object is written in the first column alone.\n\nA node in a cell of a `TableRule`, which has no title, is named in a link by its sid and location alone.\n\nA table of a `TableRule` has a column for each column of the `TableRule`, headed by that column's heading, and a row for each row of its group. A cell of the `TableRule` that holds text is written as that text. A cell that holds a node is written as the node's location and its text.\n\nIn a cell of the table of a `TextRule.list` and of a table of a `TableRule`:\n- a list or an object is written as JSON on one line;\n- each line break is written as `<br>`;\n- each `|` is written as `\\|`.\n\nA node in a cell of a `TableRule` is also written with the following before its text, since these are part of its wording (§s-5ah25f6gy99panq):\n- the heading of its column;\n- the heading of its group, where the table's rows are grouped;\n- the text of each cell of its row that holds text, under the heading of that cell's column.\n\nWhere a command writes the nodes under a node, it writes them after that node. It writes them in the order in which the computation of locations visits them (§s-ygg5kpcxgzq3m7w), so the nodes in the cells of a `TableRule` come after its children. Each of those nodes has a heading one level deeper than that of the node above it, capped at the sixth level, the deepest that Markdown has. A top-level node of a file, and the node that `sheriff show` prints, have a first-level heading. Each linked node that `sheriff show` prints after that node has a second-level heading.",
           "refs": [
             {
               "type": "implements",
@@ -4290,6 +4294,10 @@
             },
             {
               "type": "cites",
+              "to": "s-38rzvkxyh2fmj9g"
+            },
+            {
+              "type": "cites",
               "from": "s-jk8v3srrved7ram"
             },
             {
@@ -4307,17 +4315,23 @@
           ],
           "meta": {
             "tests": [
+              "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 sheriff guide leaves out each node's incoming links and its metadata, which the export writes",
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes a node with every value its file holds, each that is not text under its key as JSON",
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes a node's children after it, each under a heading one level deeper than its parent's",
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes each link with its type, its direction, its ratio and the sid, location and title of the node at the other end",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 names a node at the other end of a link by its sid and location alone where that node is in a cell",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 names every link a node makes or receives by its type, its direction, its ratio and the sid, location and title of the node at the other end",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 shows a node found by its sid with every value its file holds, each that is not text under its key as JSON",
+              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 where a list has a member that is an object, writes the values of the list other than its members as JSON, puts first the column of the property that the list names, and writes each line break in a cell as <br>",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a list whose members are objects as a table, the property it names first",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a node for sheriff guide without its incoming links or its metadata",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a node in a cell with its location alone as its heading, and its column, its group and the text cells of its row before its text",
+              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a node's heading, the line with its sid, its text, its reason, its other values and its links, in this order",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes each value that is not text as JSON under its key, whatever the kind of the node that holds it",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes the columns and groups of a TableRule as a table for each group, each node's cell holding its location and its text, and the nodes in its cells after it",
+              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes the heading of a node below the sixth level at the sixth level",
+              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes the table of a TableRule and a node in one of its cells without a group heading where the rows are not grouped",
+              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes, under a second-level heading, each linked node that follows the printed node, without its incoming links or its metadata",
               "skills/tools/test/unit/view.test.ts::@spec s-k4nqjr96ux7a5m7 sheriff view writes a node in Markdown as sheriff show writes it, and gives a node in a cell a heading that consists of its location alone"
             ]
           }
@@ -4459,6 +4473,10 @@
             {
               "type": "cites",
               "from": "s-napfbkb4dv28vg7"
+            },
+            {
+              "type": "refines",
+              "from": "s-38rzvkxyh2fmj9g"
             }
           ],
           "reason": "A node is read on its own (§s-x4zcbk5ekebd9ua). `sheriff show` gives a person or an agent everything that a node's file holds for that node, and where each of its links leads, so that they need not open the files of the specification.",
@@ -4467,7 +4485,8 @@
           ],
           "meta": {
             "tests": [
-              "skills/tools/test/unit/show.test.ts::@spec s-2dhbqy43tcm6qj2 refuses a key no node holds",
+              "skills/tools/test/e2e/commands.test.ts::@spec s-2dhbqy43tcm6qj2 sheriff show prints a node to its standard output, and refuses to run without the node's sid or location",
+              "skills/tools/test/unit/show.test.ts::@spec s-2dhbqy43tcm6qj2 refuses an argument that is no node's sid or location, naming it",
               "skills/tools/test/unit/show.test.ts::@spec s-2dhbqy43tcm6qj2 shows a node alone, without the nodes under it",
               "skills/tools/test/unit/show.test.ts::@spec s-2dhbqy43tcm6qj2 shows a node found by its location the same as by its sid",
               "skills/tools/test/unit/show.test.ts::@spec s-2dhbqy43tcm6qj2 shows a node in a cell of a TableRule, found by its sid or by its location"
@@ -14127,6 +14146,72 @@
               }
             }
           ]
+        },
+        {
+          "location": "_guidelines/tools/58",
+          "sid": "s-38rzvkxyh2fmj9g",
+          "kind": "TextRule",
+          "title": "Printing a node together with the nodes linked to it",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "1ce80e0c63b8fbef3c9593597521baa85e6eeb6f5e50cac6b949ec05226cccaf",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-23T20:26:00Z"
+          },
+          "text": "With the option `--outgoing` or `--incoming`, `sheriff show` (§s-2dhbqy43tcm6qj2) prints a node and then each node that is linked to it directly:\n- with `--outgoing`, each node to which the printed node has an outgoing link (§s-yku67x4mehbmv6f);\n- with `--incoming`, each node from which the printed node has an incoming link (§s-bpdqd9v72wg7vsz).\n\n`sheriff show` prints the node itself as it does without these options. It prints each linked node once, without the nodes under it. In all other respects, it prints that node as `sheriff guide` prints a node (§s-jk8v3srrved7ram): with only its outgoing links and without its metadata.\n\nThe linked nodes whose only link with the printed node in the chosen direction is a `cites` link (§s-sn6au3vcr9uy5pm) come after all the others. Within each of these groups, the linked nodes come in the order of the links in the printed node.\n\nWhere no node is linked to the printed node in the chosen direction, `sheriff show` says so after the printed node.\n\n`sheriff show` refuses to run when it is given both options.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-a4rbry4hsu34hy8"
+            },
+            {
+              "type": "refines",
+              "to": "s-2dhbqy43tcm6qj2"
+            },
+            {
+              "type": "cites",
+              "to": "s-yku67x4mehbmv6f"
+            },
+            {
+              "type": "cites",
+              "to": "s-bpdqd9v72wg7vsz"
+            },
+            {
+              "type": "cites",
+              "to": "s-jk8v3srrved7ram"
+            },
+            {
+              "type": "cites",
+              "to": "s-sn6au3vcr9uy5pm"
+            },
+            {
+              "type": "cites",
+              "from": "s-k4nqjr96ux7a5m7"
+            }
+          ],
+          "reason": "An agent that works on a node also needs the nodes that the node relies on, or the nodes that a change to it may make wrong. Printed by one command, these nodes need not be looked up one at a time.",
+          "examples": [
+            "An agent is about to change a rule of the base specification. `sheriff show --incoming` prints that rule, then the nodes of the technical appendix that implement it, and then the nodes that only cite it. The most likely mistake is to print the rule with `--outgoing`: the agent then sees what the rule relies on, but not what the change may make wrong."
+          ],
+          "meta": {
+            "decisions": [
+              {
+                "date": "2026-12-23",
+                "problem": "Which linked nodes are printed together. In the recorded sessions of work on SpecSheriff, 74% of the nodes that agents printed were linked to one of the ten nodes printed before them, about as often in one direction as in the other. Chance would give 18%.",
+                "ruling": "Only the nodes linked in one direction, since the two directions serve different tasks. An agent that needs both runs the command twice. The type of link needs no option of its own, since the nodes that only cite the printed node, or are only cited by it, come last.",
+                "type": "textual"
+              }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/commands.test.ts::@spec s-38rzvkxyh2fmj9g sheriff show --outgoing and --incoming print a node with the nodes linked to it, and both options together are refused",
+              "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g prints a linked node without the nodes under it, with only its outgoing links and without its metadata",
+              "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g prints a node as it does without --incoming and then, once each, the nodes from which it has an incoming link, with those that only cite it coming last",
+              "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g prints a node as it does without --outgoing and then, once each, the nodes to which it has an outgoing link, with those that it only cites coming last",
+              "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g prints each linked node as sheriff guide prints it, except for the level of its heading",
+              "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g says, after the printed node, that no node is linked to it in the chosen direction"
+            ]
+          }
         }
       ]
     }

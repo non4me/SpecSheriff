@@ -16,9 +16,10 @@ function link(spec: Specification, r: Ref): string {
 }
 
 /**
- * A list any of whose members is an object, written as its other values in JSON and its members as a table: a column
- * for each property a member holds, the one the list names first, and a row for each member, a primitive member in
- * the first column alone. A cell holding a list or an object holds it as JSON on one line, a `|` escaped.
+ * A list with at least one member that is an object. Its members are written as a table, and its other values as JSON. The table has a
+ * column for each property that a member holds, starting with the property that the list names, and a row for each member. A
+ * member that is not an object is written in the first column alone. In a cell, a list or an object is written as JSON on one
+ * line, a line break as `<br>`, and a `|` is escaped (s-k4nqjr96ux7a5m7).
  */
 function listTable(value: unknown): string | null {
   const { members = [], ...rest } = (value ?? {}) as { members?: unknown[]; property?: string };
@@ -26,7 +27,7 @@ function listTable(value: unknown): string | null {
   if (!members.some(isObject)) return null;
   const columns = [rest.property ?? ""];
   for (const m of members) if (isObject(m)) for (const k of Object.keys(m)) if (!columns.includes(k)) columns.push(k);
-  const cell = (v: unknown) => (v === undefined ? "" : (typeof v === "object" ? JSON.stringify(v) : String(v)).replaceAll("|", "\\|"));
+  const cell = (v: unknown) => (v === undefined ? "" : inCell(typeof v === "object" ? JSON.stringify(v) : String(v)).replaceAll("|", "\\|"));
   const rows = members.map((m) => (isObject(m) ? columns.map((c) => cell(m[c])) : [cell(m), ...columns.slice(1).map(() => "")]));
   const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
   return [`**list:**`, "", "```json", JSON.stringify(rest, null, 2), "```", "", line(columns), `|${columns.map(() => "---").join("|")}|`, ...rows.map(line)].join("\n");
@@ -103,9 +104,28 @@ export function todos(spec: Specification): string {
   return newestFirst.map(({ node, item }) => `${item.date} · ${item.by}\n${item.text}\n${node.sid} · ${node.location}${node.title ? ` · ${node.title}` : ""}\n`).join("\n");
 }
 
-/** A node, found by its sid or its location, alone. */
-export function show(spec: Specification, key: string): string {
+/** The direction of the links by which `sheriff show` finds the nodes to print after a node (s-38rzvkxyh2fmj9g). */
+export type Direction = "outgoing" | "incoming";
+
+/** The nodes linked to `n` in one direction, each once and in the order of the links of `n`. Those linked to `n` only by `cites` links come last. */
+function linkedNodes(spec: Specification, n: SpecNode, direction: Direction): SpecNode[] {
+  const links = n.refs.flatMap((r) => {
+    const sid = direction === "outgoing" ? r.to : r.from;
+    return sid ? [{ sid, cites: r.type === "cites" }] : [];
+  });
+  const others = new Set(links.filter((l) => !l.cites).map((l) => l.sid));
+  const inOrder = [...new Set(links.map((l) => l.sid))];
+  return [...inOrder.filter((s) => others.has(s)), ...inOrder.filter((s) => !others.has(s))].flatMap((s) => spec.nodes.get(s)?.node ?? []);
+}
+
+/** The text of a node, found by its sid or its location. Given a direction, the text of each node linked to it in that direction follows. */
+export function show(spec: Specification, key: string, direction?: Direction): string {
   const at = spec.nodes.get(key) ?? [...spec.nodes.values()].find((n) => n.node.location === key);
   if (!at) throw new Error(`${key}: no node holds this sid or location`);
-  return nodeMarkdown(spec, at.node, 1, { children: false }) + "\n";
+  const parts = [nodeMarkdown(spec, at.node, 1, { children: false })];
+  if (direction) {
+    const linked = linkedNodes(spec, at.node, direction).map((n) => nodeMarkdown(spec, n, 2, { metadata: false, children: false, incoming: false }));
+    parts.push(...(linked.length ? linked : [`This node has no ${direction} links.`]));
+  }
+  return parts.join("\n\n") + "\n";
 }

@@ -2664,6 +2664,10 @@
                 {
                   "type": "cites",
                   "from": "s-napfbkb4dv28vg7"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-38rzvkxyh2fmj9g"
                 }
               ],
               "reason": "The tools can change while the rules they carry out stay the same, so the appendix of the tools is kept apart from the rules. The guidelines hardly change, while the appendix of the tools changes with every release of the tools, as a technical appendix does."
@@ -3743,6 +3747,10 @@
                 {
                   "type": "cites",
                   "from": "s-b6qdtghnyha3fhk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-38rzvkxyh2fmj9g"
                 }
               ],
               "reason": "A link without a type records only that somebody thought of two nodes together. No check can evaluate it. No diagram can show it. A type named without its meaning is the same guess, one step removed.",
@@ -3791,6 +3799,10 @@
                 {
                   "type": "cites",
                   "from": "s-jk8v3srrved7ram"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-38rzvkxyh2fmj9g"
                 }
               ],
               "reason": "A link says how a node bears on another, so the linking node declares it."
@@ -3905,6 +3917,10 @@
                 {
                   "type": "cites",
                   "from": "s-agc6fb3vx46pc23"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-38rzvkxyh2fmj9g"
                 }
               ],
               "reason": "A reverse link kept by hand survives the removal of its other end and then reads as a live relation. Rebuilt from scratch every time, the reverse direction is correct whatever was skipped before. Held in one list with the links the node makes, the links pointing at it show every relation of the node from where it stands. The end each entry names tells the direction.\n\nA node of the archive is no longer part of the specification. A link built to or from it would read as a live relation.\n\nThe SpecSheriff guidelines and their extensions read the same in every project on the same release (§s-bsya3febm6u64ab). If they listed the links one project makes to them, the list would hold true for that project alone. The appendix of the tools comes with the same release, so the links it makes to them hold true in every project.",

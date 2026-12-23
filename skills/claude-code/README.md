@@ -402,7 +402,8 @@ node "$(git config --global --get specsheriff.claudePluginData)/dist/cli.js" <co
 If you use the plugin only in GitHub Copilot, replace `specsheriff.claudePluginData` in the command above with
 `specsheriff.copilotPluginData`. If you use it only in Grok Build, replace it with `specsheriff.grokPluginData`.
 
-An alias can shorten that command to `sheriff <command>`. `sheriff show <sid>` prints a node with its links,
+An alias can shorten that command to `sheriff <command>`. `sheriff show <sid>` prints a node with its links. With `--outgoing`,
+it also prints the nodes to which that node links, and with `--incoming`, the nodes that link to it.
 `sheriff binding` prints what the code and the tests lack, `sheriff guide` prints the guidelines that the project follows,
 `sheriff approve <sid>` records an owner's approval, and
 `sheriff request-approval <sid>... --decision <file> | --implements <sid> | --replacement` asks the independent

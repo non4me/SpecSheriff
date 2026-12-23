@@ -199,6 +199,15 @@ const blockOf = (md: string, heading: string) => {
   return next < 0 ? md.slice(start) : md.slice(start, start + heading.length + next);
 };
 
+test("@spec s-k4nqjr96ux7a5m7 sheriff guide leaves out each node's incoming links and its metadata, which the export writes", () => {
+  const root = everything();
+  exportMarkdown(root);
+  const out = guide(loadSpecification(root), settingsOf(root));
+  const md = exported(root, loc("_guidelines", "spec"));
+  for (const left of [`- implements ← ${sid("listed rule")}`, "**meta:**", "Add blue."]) assert.ok(md.includes(left) && !out.includes(left), left);
+  assert.ok(!out.includes(" ← ") && out.includes(`- implements → ${sid("base")}`), out);
+});
+
 test("@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, except for its metadata and its incoming links", () => {
   const root = everything();
   exportMarkdown(root);

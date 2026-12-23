@@ -39,7 +39,9 @@ Commands:
                               of the owner's decision that the file quotes, of a node of the technical appendix
                               that implements the rule, or of a replacement that keeps a node's meaning, and
                               record each approval that the reviewer gives
-  show <sid|location>         print a node with its links
+  show <sid|location> [--outgoing | --incoming]
+                              print a node with its links, alone or followed by each node to which it has an
+                              outgoing link, or from which it has an incoming link
   todos                       print the deferred work on the nodes, the newest first, each with its node
   json                        print the model of the specification as JSON, which a project's own check or generator reads
   markdown                    write the readable export in markdown to md-version/, where the Views extension is chosen
@@ -320,10 +322,14 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       for (const f of findings) process.stdout.write(`${f.where}: ${f.message}\n`);
       return findings.length ? 1 : 0;
     }
-    case "show":
-      if (!args[0]) throw new Error("name a node by its sid or its location");
-      process.stdout.write(show(loadSpecification(root), args[0]));
+    case "show": {
+      const [outgoing, incoming] = [args.includes("--outgoing"), args.includes("--incoming")];
+      if (outgoing && incoming) throw new Error("give either --outgoing or --incoming, not both");
+      const key = args.find((a) => a !== "--outgoing" && a !== "--incoming");
+      if (!key) throw new Error("name a node by its sid or its location");
+      process.stdout.write(show(loadSpecification(root), key, outgoing ? "outgoing" : incoming ? "incoming" : undefined));
       return 0;
+    }
     case "todos":
       process.stdout.write(todos(loadSpecification(root)));
       return 0;
