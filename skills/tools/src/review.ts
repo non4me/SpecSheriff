@@ -294,7 +294,8 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
   const files = new Map([...commit.codeFiles, ...commit.testFiles].map((f) => [f.path, f]));
 
   const pieces = changedPieces(root, commit, generated);
-  const removes = commit.removed.some((r) => !generated.has(r.path));
+  // Removing code that is bound to no rule leaves the reviewer nothing to judge.
+  const removes = commit.removed.some((r) => !generated.has(r.path) && r.tags.some((t) => t.sid));
   const comments = [...commit.changedComments].filter(([path]) => !generated.has(path) && files.has(path)).flatMap(([path, found]) => {
     const file = files.get(path)!;
     const at = piecesOf(file, readFileSync(join(root, path), "utf8"));

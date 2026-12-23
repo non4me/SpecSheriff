@@ -756,6 +756,13 @@ test("@spec s-vp24dqydygztqbt gives the reviewer the change and the wording of t
   assert.ok(!nodes.includes("Drafting is described here."), nodes);
 });
 
+test("@spec s-vp24dqydygztqbt gives the reviewer the commit's message", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  const message = `Accounts: opening doubles the amount (${sid("open")})\n\nThe amount was kept as it was.`;
+  assert.equal(sectionOf(await reviewInput(root, `${message}\n`), "The commit's message")!.trim(), message);
+});
+
 test("@spec s-vp24dqydygztqbt gives the reviewer a node's wording without the node's `approval` field, which is not part of the wording", async () => {
   const root = codeProject();
   approve(root, [sid("open")], { me: OWNER });
@@ -796,6 +803,59 @@ test("@spec s-vp24dqydygztqbt asks for a verdict on a commit whose message state
   assert.equal(asked, 2);
 });
 
+test("@spec s-vp24dqydygztqbt asks for a verdict on a commit that adds or changes code, whether or not the code is bound to a rule, on one that removes something bound to a rule, whether code or a test, and on one that only adds or changes a comment", async () => {
+  const root = codeProject();
+  put(root, "src/shut.ts", `// Shuts an account.\n/** @spec ${sid("open")} */\nexport const shut = 1;\n`);
+  reindex(root);
+  commitAll(root);
+  const commits: Record<string, () => void> = {
+    "adds code": () => put(root, "src/more.ts", `/** @spec ${sid("open")} */\nexport const more = 1;\n`),
+    "changes code": () => put(root, "src/open.ts", CHANGED_OPEN),
+    "adds code bound to no rule": () => put(root, "src/wiring.ts", "/** @spec none wiring */\nexport const wiring = 1;\n"),
+    "removes code": () => rmSync(join(root, "src/shut.ts")),
+    "adds a test": () => put(root, "test/open.test.ts", `${OPEN_TEST}test("@spec ${sid("open")} opens an account twice", () => {});\n`),
+    "changes a test": () => put(root, "test/open.test.ts", OPEN_TEST.replace("() => {}", "() => { open(5); }")),
+    "removes a test": () => put(root, "test/open.test.ts", ""),
+    "adds a comment": () => put(root, "src/open.ts", `// Opens an account.\n${OPEN}`),
+    "changes a comment": () => put(root, "src/shut.ts", readFileSync(join(root, "src/shut.ts"), "utf8").replace("Shuts an account.", "Closes an account.")),
+  };
+  for (const [name, change] of Object.entries(commits)) {
+    change();
+    let asked = 0;
+    await review(root, "Accounts\n", { run: () => ((asked += 1), { status: "ok", out: JSON.stringify({ verdict: "pass", findings: [] }) }) });
+    assert.equal(asked, 1, `a commit that ${name}`);
+    git(root, "add", "-A");
+    git(root, "reset", "-q", "--hard");
+  }
+});
+
+test("@spec s-vp24dqydygztqbt asks for no verdict on a commit that needs none of the reviewer's judgements", async () => {
+  const root = codeProject();
+  put(root, "src/wiring.ts", "/** @spec none wiring */\nexport const wiring = 1;\n");
+  commitAll(root);
+  const commits: Record<string, () => void> = {
+    "changes only the wording of a draft rule": () => editSpec(root, (d) => (nodeIn(d, "draft").text = "What draft requires now.")),
+    "removes only code bound to no rule": () => rmSync(join(root, "src/wiring.ts")),
+    "changes only a document": () => put(root, "README.md", "Accounts.\n"),
+    "approves a rule of the base specification": () => (approve(root, [sid("draft")], { me: OWNER }), reindex(root)),
+    "approves a node of the technical appendix that implements no rule of the base specification": () => {
+      put(root, "specs/tech/apart.json", JSON.stringify(file("tech", "apart", node("apart section", { kind: "section", text: "How it is built.", children: [node("apart")] })), null, 2) + "\n");
+      reindex(root);
+      approve(root, [sid("apart")], { me: OWNER });
+      reindex(root);
+    },
+  };
+  for (const [name, change] of Object.entries(commits)) {
+    change();
+    assert.notEqual(git(root, "status", "--porcelain").stdout.trim(), "", `a commit that ${name}`);
+    let asked = 0;
+    assert.deepEqual(await review(root, "Accounts\n", { run: () => ((asked += 1), { status: "ok", out: "" }) }), [], `a commit that ${name}`);
+    assert.equal(asked, 0, `a commit that ${name}`);
+    git(root, "add", "-A");
+    git(root, "reset", "-q", "--hard");
+  }
+});
+
 test("@spec s-vp24dqydygztqbt disregards a finding on a statement that a rule's implementation needs no change while the commit leaves the specification a draft", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
@@ -804,6 +864,9 @@ test("@spec s-vp24dqydygztqbt disregards a finding on a statement that a rule's 
   const code = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles" };
   assert.deepEqual(await review(root, msg, { run: answer("refuse", [statement]) }), []);
   assert.deepEqual(texts(await review(root, msg, { run: answer("refuse", [statement, code]) })), [`src/open.ts:3: ${sid("open")}: doubles`]);
+  const comment = { nodes: [sid("open")], judgement: "comments", file: "src/open.ts", line: 1, problem: "the comment says it halves" };
+  const left = await review(root, msg, { run: answer("refuse", [statement, comment]) });
+  assert.deepEqual(left.map((f) => f.reported), [true], "the finding on the comment is left, and only as a warning");
   approveSpecification(root);
   assert.deepEqual(texts(await review(root, msg, { run: answer("refuse", [statement]) })), [`the review: ${sid("states")}: the states change`]);
 });
@@ -1348,11 +1411,21 @@ test("@spec s-nyh9yk22ba6g77q gives the reviewer the wording and the tests of ea
   assert.ok(!tests.includes(`@spec ${sid("open")} opens an account twice`), tests);
 });
 
-test("@spec s-vp24dqydygztqbt refuses a commit for a finding on the tests of a rule while the commit leaves the specification a draft", async () => {
+test("@spec s-vp24dqydygztqbt refuses a commit for a finding on code, on the tests of a rule or on a node that the commit approves, whether the specification is a draft or approved, and lists each such finding", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
-  const finding = { nodes: [sid("open")], judgement: "tests", file: null, line: null, problem: "no test checks that a doubled amount is refused" };
-  assert.deepEqual(texts(await review(root, `Accounts (${sid("open")})\n`, { run: answer("refuse", [finding]) })), [`the review: ${sid("open")}: no test checks that a doubled amount is refused`]);
+  withAppendix(root);
+  const code = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles the amount" };
+  const tests = { nodes: [sid("open")], judgement: "tests", file: null, line: null, problem: "no test checks that a doubled amount is refused" };
+  const appendix = { nodes: [sid("opening"), sid("open")], judgement: "appendix", file: null, line: null, problem: "contradicts the rule" };
+  const listed = [`src/open.ts:3: ${sid("open")}: doubles the amount`, `the review: ${sid("open")}: no test checks that a doubled amount is refused`, `the review: ${sid("opening")}, ${sid("open")}: contradicts the rule`];
+  for (const approved of [false, true]) {
+    if (approved) approveSpecification(root);
+    const findings = await review(root, `Accounts (${sid("open")})\n`, { run: answer("refuse", [code, tests, appendix]) });
+    assert.deepEqual(texts(findings), listed);
+    assert.ok(findings.every((f) => !f.reported));
+    for (const [i, finding] of [code, tests, appendix].entries()) assert.deepEqual(texts(await review(root, `Accounts (${sid("open")})\n`, { run: answer("refuse", [finding]) })), [listed[i]]);
+  }
 });
 
 test("@spec s-68ds99w8wd67aae allows a finding on the tests of a rule to name neither a file nor a line, since such a finding concerns no particular piece of code", () => {
