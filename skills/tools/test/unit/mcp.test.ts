@@ -150,6 +150,24 @@ test("@spec s-kfppcmny6fppx6d check reads only the repository that contains the 
   for (const tool of ["show", "show_linked", "guide"] as const) assert.equal(projectRoot(tool, other, { env, cwd: running }), other, tool);
 });
 
+test("@spec s-kfppcmny6fppx6d where git fails in the repository in which the harness works, check still reads only that repository", () => {
+  const running = folder({ uses: true });
+  writeFileSync(join(running, ".git", "config"), "[broken\n");
+  assert.notEqual(spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: running }).status, 0);
+  assert.equal(projectRoot("check", running, { env: {}, cwd: running }), running);
+  assert.throws(() => projectRoot("check", folder({ uses: true }), { env: {}, cwd: running }), /check does not read the repository/);
+});
+
+test("@spec s-kfppcmny6fppx6d the MCP server finds the repository that contains the project's folder without running git, whether .git is a folder or a file", async () => {
+  const main = folder({ uses: true });
+  for (const root of [main, worktreeOf(main)]) {
+    // On Windows, git accesses another machine where .git, or a file in it, names one.
+    const { result, calls } = await recordingSystemCalls(() => projectRoot("show", inside(root, "src/deep"), { env: {}, cwd: folder() }));
+    assert.equal(result, root);
+    assert.deepEqual(calls.filter(({ name }) => /^(spawn|exec|fork)/.test(name)), [], root);
+  }
+});
+
 test("@spec s-kfppcmny6fppx6d check reads each worktree that git worktree list lists in the repository in which the harness works, and not a folder that only claims to be one", () => {
   const main = folder({ uses: true });
   const linked = worktreeOf(main);

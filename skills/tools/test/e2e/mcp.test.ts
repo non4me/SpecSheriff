@@ -144,6 +144,21 @@ test("@spec s-kfppcmny6fppx6d check runs no command that another repository name
   assert.deepEqual(ran(), []);
 });
 
+test("@spec s-kfppcmny6fppx6d show, show_linked and guide do not run git, because on Windows git accesses another machine if a file in .git names one", async (t) => {
+  const root = project();
+  // git writes each command that it runs to the file that GIT_TRACE names.
+  const trace = join(mkdtempSync(join(tmpdir(), "sheriff-trace-")), "trace");
+  const client = await connected(t, project(), "auto", { GIT_TRACE: trace, CLAUDE_PROJECT_DIR: root });
+  const node = sid("cited rule");
+  for (const [tool, args] of [["show", { node }], ["show_linked", { node, direction: "incoming" }], ["show_linked", { node, direction: "outgoing" }], ["guide", {}]] as const) {
+    const said = await call(client, tool, { ...args, project: root });
+    assert.ok(!said.isError, `${tool}: ${said.text}`);
+    assert.equal(existsSync(trace), false, tool);
+  }
+  await call(client, "check", { project: root });
+  assert.equal(existsSync(trace), true, "check runs git, so the file shows whether git ran");
+});
+
 test("@spec s-kfppcmny6fppx6d check reads a linked worktree of the repository in which the harness works", async (t) => {
   const root = project();
   const linked = join(mkdtempSync(join(tmpdir(), "sheriff-worktree-")), "linked");

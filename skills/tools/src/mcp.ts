@@ -1,12 +1,11 @@
 // The MCP server of the SpecSheriff tools, `sheriff mcp` (s-5ck7pr66axygaue). An agent's harness starts it and exchanges the messages
 // of the Model Context Protocol with it over standard input and standard output.
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { git } from "./diff.ts";
-import { gitRoot } from "./hooks/protocol.ts";
 import { INSTRUCTIONS, TOOLS, type ToolArguments, type ToolName } from "./mcp-tools.ts";
 
 /** What a command of the SpecSheriff tools printed, and its exit code, which is null where the command did not run to completion. */
@@ -67,6 +66,22 @@ function within(at: string, parent: string): boolean {
 }
 
 /**
+ * The root of the git repository that contains `folder`, written with forward slashes, or null where no repository contains it. git itself is
+ * not run here: `.git`, or a file in it, can name another machine, and on Windows git would access that machine.
+ */
+function repositoryRoot(folder: string): string | null {
+  if (!existsSync(folder)) return null;
+  // On Windows, following a drive letter can lead to a path that names a machine. A command cannot run in such a path in every shell.
+  const followed = real(folder);
+  let at = process.platform === "win32" && !/^[a-z]:/i.test(followed) ? resolve(folder) : followed;
+  while (!lstatSync(join(at, ".git"), { throwIfNoEntry: false })) {
+    if (dirname(at) === at) return null;
+    at = dirname(at);
+  }
+  return at.split(sep).join("/");
+}
+
+/**
  * Whether `root` is the root of the working tree at `own` or of another worktree of the same repository. git runs in `own`, because the
  * `.git` file of any folder can claim that the folder is a worktree of that repository.
  */
@@ -88,11 +103,11 @@ export function projectRoot(tool: ToolName, project: string | undefined, { env, 
   const given = env.CLAUDE_PROJECT_DIR || (inPlugin ? null : cwd);
   const folder = project ?? given;
   if (folder === null) throw new Error(`The MCP server does not know which project you are working on.${pass}`);
-  const root = gitRoot(folder);
+  const root = repositoryRoot(folder);
   if (!root) throw new Error(`No git repository contains the folder ${folder}.${pass}`);
   if (!existsSync(join(root, "sheriff.config.json"))) throw new Error(`The folder ${folder} is in a project that does not use SpecSheriff: the root of its repository, ${root}, contains no sheriff.config.json.${pass}`);
   // check runs commands that the repository names, so an agent misled by a text that it has read must not choose the repository.
-  const own = tool === "check" && project !== undefined && given !== null ? gitRoot(given) : null;
+  const own = tool === "check" && project !== undefined && given !== null ? repositoryRoot(given) : null;
   if (own && !sameRepository(root, own)) {
     throw new Error(`check does not read the repository ${root}, which contains the folder ${folder}. It runs commands that a repository names, so it reads only the repository in which this session is running, ${own}, and the worktrees of that repository. Ask the user whether to run sheriff validate, sheriff binding and sheriff citations in ${root} with a shell command.`);
   }
