@@ -53,7 +53,7 @@ export function current(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return repo ? { ...rest, SPECSHERIFF_GUIDELINES_REPO: repo } : rest;
 }
 
-/** The command that the plugin for Claude Code at `plugin` declares for its hook of the kind `kind`. */
+/** The command that the plugin for Claude Code at `plugin` declares for its hook of kind `kind`. */
 export function hookCommand(kind: string, plugin = PLUGIN): string {
   const { hooks } = JSON.parse(readFileSync(`${plugin}/hooks/hooks.json`, "utf8")) as { hooks: Record<string, Array<{ hooks: Array<{ command: string }> }>> };
   const commands = Object.values(hooks).flat().flatMap((entry) => entry.hooks.map((hook) => hook.command));
@@ -85,7 +85,7 @@ export function pathWithNode(version: string): string {
   return [fake, process.env.PATH].join(delimiter);
 }
 
-/** Runs the hook of the kind `kind` of the plugin for Claude Code at `plugin` as Claude Code does, in the project at `cwd`. */
+/** Runs the hook of kind `kind` of the plugin for Claude Code at `plugin` as Claude Code does, in the project at `cwd`. */
 export function pluginHook(kind: string, p: ReturnType<typeof plugins>, cwd: string, input = "", plugin = PLUGIN) {
   return spawnSync("sh", ["-c", hookCommand(kind, plugin)], {
     cwd, input, encoding: "utf8",
@@ -94,7 +94,7 @@ export function pluginHook(kind: string, p: ReturnType<typeof plugins>, cwd: str
 }
 
 /**
- * Runs the hook of the kind `kind` of the plugin for Claude Code at `plugin` as Copilot does, in a session started in `project`.
+ * Runs the hook of kind `kind` of the plugin for Claude Code at `plugin` as Copilot does, in a session started in `project`.
  * The hook runs in the plugin's folder, with Copilot's variables alongside those of Claude Code. The plugin's data directory is `data`.
  */
 export function copilotHook(kind: string, env: NodeJS.ProcessEnv, data: string, project: string, input = "", plugin = PLUGIN) {
@@ -119,7 +119,7 @@ export function declaredHooks(harness: "cursor" | "grok", plugin = PLUGIN): Decl
     entries.flatMap(({ hooks: group, ...entry }) => (group ? group.map((hook: object) => ({ event, ...entry, ...hook })) : [{ event, ...entry }])));
 }
 
-/** The hook of the kind `kind` among `declaredHooks`. */
+/** The hook of kind `kind` among `declaredHooks`. */
 export function declaredHook(harness: "cursor" | "grok", kind: string, plugin = PLUGIN): DeclaredHook {
   const found = declaredHooks(harness, plugin).filter(({ command }) => command.includes(`hook.mjs" ${kind};`));
   if (found.length !== 1) throw new Error(`${found.length} commands declared to ${harness} for the hook ${kind}`);
@@ -130,7 +130,7 @@ export function declaredHook(harness: "cursor" | "grok", kind: string, plugin = 
 export type Shell = "sh" | "powershell";
 
 /**
- * Runs the hook of the kind `kind` of the plugin for Claude Code at `plugin` as `harness` does, in a session started in `project`:
+ * Runs the hook of kind `kind` of the plugin for Claude Code at `plugin` as `harness` does, in a session started in `project`:
  * - Cursor runs it in the plugin's folder, names the session's folder in a variable and gives the plugin no data directory;
  * - Grok Build runs it at the root of the git repository, and sets Cursor's variable for the plugin's root too.
  *

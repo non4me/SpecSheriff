@@ -205,7 +205,7 @@ const runAs = (agent: string, plugin: string, kind: string, cwd: string, input: 
     cwd, input, encoding: "utf8", env: { ...env, CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_PROJECT_DIR: slashed(cwd) },
   });
 
-/** The reason that the hook of the kind `kind` gives when it answers with an error. The answer must have the form that both harnesses read. */
+/** The reason that the hook of kind `kind` gives when it answers with an error. The answer must have the form that both harnesses read. */
 function errorOf(kind: string, run: { status: number | null; stdout: string; stderr: string }): string {
   assert.equal(run.status, 0, run.stderr);
   if (kind === "after-edit") return handed(run);
