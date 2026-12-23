@@ -1,0 +1,1 @@
+{"hooks":[{"type":"command","command":"sh -c 'h=${CODEX_HOME:-$HOME/.codex}; case $h in *\\\\*) h=$(printf %s \"$h\" | tr \"\\\\\\\\\" /) ;; esac; for p in \"$h\"/plugins/cache/specsheriff-marketplace/specsheriff/*/; do :; done; if [ -f \"${p}hooks/session-start.sh\" ]; then exec sh \"${p}hooks/session-start.sh\"; fi'"}]}
