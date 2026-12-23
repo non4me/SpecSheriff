@@ -94,6 +94,10 @@ how the code and a test carry their SpecTag, who runs the reviewer and how an ap
 them, and keeps beside them guidelines of its own that refine them (§s-bsya3febm6u64ab). `sheriff guide` prints the
 guidelines that a project follows and lists the nodes of the appendix. `sheriff show <sid>` prints one node.
 
+`sheriff mcp` runs an MCP server, through which an agent gets the same answers. MCP is the Model Context Protocol. The agent
+can print the guidelines, or a node with the nodes linked to it, and can run the checks of the specification. The plugin for
+Claude Code declares this server.
+
 ## The skills the method needs
 
 Some of what the principles require no check can do: writing a rule well, putting it to its owner,

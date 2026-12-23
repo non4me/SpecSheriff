@@ -21,7 +21,7 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   repository the build also copies them into each plugin's `node_modules/`, which git ignores, so that the tests can run
   the plugins' tools. `npm install` at the root runs the build.
 - `skills/claude-code/` — the plugin for Claude Code: its manifest, the skills, `hooks/hooks.json` and
-  the scripts it names, the manifests and the declarations of hooks for Cursor and for Grok Build, and `tools/`, `package.json` and `package-lock.json`, which `.gitignore` keeps out
+  the scripts it names, the manifests and the declarations of hooks for Cursor and for Grok Build, `.mcp.json`, which declares the MCP server, and `tools/`, `package.json` and `package-lock.json`, which `.gitignore` keeps out
   of `main` and only a release commits. The build makes the skills and the hook
   scripts of the plugin for Codex CLI from those of this plugin.
 - `skills/codex/` — the plugin for Codex CLI: its manifest `.codex-plugin/plugin.json`, its guide and
@@ -366,6 +366,8 @@ The tests cover these cases:
 - the plugin for Claude Code in Copilot CLI: what its hooks refuse and report, the data directory whose path the plugin records, and the commands of its skills;
 - the plugin for Claude Code in Grok Build, installed with the command in the plugin's guide: what its hooks refuse and report, and
   the data directory whose path the plugin records;
+- the MCP server that the plugin for Claude Code declares: the agent gets a node from it in Claude Code, in Copilot CLI and
+  in Grok Build;
 - a project set up on Windows and cloned on Linux, where the git hooks refuse a commit of code without a SpecTag.
 
 `internal/plugin-tests/run.mjs` runs the tests on this machine and in a Linux container. The time-limit test runs first, on one system at

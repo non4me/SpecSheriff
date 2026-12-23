@@ -2955,6 +2955,14 @@
                 {
                   "type": "implements",
                   "from": "s-ja2ktbsdvk7svbx"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-dpzk6pfa3mjt5xa"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-xhu2jh3a22gv8xs"
                 }
               ],
               "reason": "Because they come in full with the plugin, the SpecSheriff guidelines and their extensions read the same in every project on the same release. For the same reason, they stand approved there as they were approved where they are written. A copy changed in one project would be a second version that none of their authors reads.",
