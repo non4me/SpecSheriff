@@ -30,7 +30,12 @@ Call the tool that answers your question:
 
 const project = {
   type: "string",
-  description: "The absolute path of the project's folder, or of any folder inside it. Pass it when an error asks for it, or when you work in a folder other than the one in which the session started, such as a git worktree. Otherwise, leave it out.",
+  description: "The absolute path of the project's folder, or of any folder inside it. On Windows, the path begins with a drive letter. Pass it when an error asks for it, or when you work in a folder other than the one in which the session started, such as a git worktree. Otherwise, leave it out.",
+};
+/** `check` runs commands named by the repository that it reads, so it does not read every repository (s-kfppcmny6fppx6d). */
+const checked = {
+  ...project,
+  description: `${project.description} If the MCP server knows in which repository the session started, the folder must be in that repository or in one of its worktrees.`,
 };
 const page = { type: "integer", description: "The number of the page to return, where the answer is divided into pages. Leave it out in the first call. Each page says whether another one follows." };
 /** An example of a location. It is assembled from its parts because the SpecSheriff tools refuse a location that is written out in the code. */
@@ -73,7 +78,7 @@ To answer both questions, call it once for each direction. It returns only the n
     // It runs in a shell the commands that sheriff.config.json names as the project's own checks, and they may change anything.
     hints: { readOnlyHint: false, destructiveHint: true },
     description: `Checks the project's specification, and the code and the tests bound to it, and returns every problem found, each with the node or the file that it concerns. Use it after you change a node, or code or a test that is bound to a node, and before you commit. A problem in the answer is not a failure of the tool. Correct what you can and call check again, and tell the user what only an owner of the specification can settle. Besides its own checks, it runs the commands that the project's sheriff.config.json names as the project's own checks. It takes no node, because it always checks the whole specification.`,
-    properties: { project, page },
+    properties: { project: checked, page },
     required: [],
   },
   guide: {

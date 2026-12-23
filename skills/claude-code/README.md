@@ -566,7 +566,9 @@ which you signed in to Codex CLI. If Node.js is missing, the agent gives you a c
   - print a node, alone or together with the nodes linked to it;
   - print the guidelines that the project follows;
   - run `sheriff validate`, `sheriff binding` and `sheriff citations`. `sheriff validate` also runs the project's own checks, which
-    `sheriff.config.json` names.
+    `sheriff.config.json` names. The server runs these three commands only in the repository in which the session started and in the
+    worktrees of that repository. Copilot CLI does not tell the server which repository that is, so there the agent can have the server
+    run them in any repository.
 
   The server exchanges messages only with the program that started it, over standard input and standard output, and listens on
   no port. If the packages that the SpecSheriff tools need are not installed when a session starts, the server does not start

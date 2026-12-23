@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { answer, pageOf, projectRoot } from "../../src/mcp.ts";
 import { INSTRUCTIONS, TOOLS, type ToolName } from "../../src/mcp-tools.ts";
+import { recordingSystemCalls } from "../system-calls.ts";
 
 const slashed = (path: string) => realpathSync.native(path).replaceAll("\\", "/");
 
@@ -20,6 +21,16 @@ const inside = (root: string, name: string) => {
   mkdirSync(join(root, name), { recursive: true });
   return `${root}/${name}`;
 };
+
+/** The path of a new linked worktree of the repository at `root`. The worktree contains a `sheriff.config.json`. */
+function worktreeOf(root: string): string {
+  const linked = join(folder(), "linked");
+  const git = (...args: string[]) => assert.equal(spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: root }).status, 0, args.join(" "));
+  git("commit", "-q", "--allow-empty", "-m", "first");
+  git("worktree", "add", "-q", "--detach", linked);
+  writeFileSync(join(linked, "sheriff.config.json"), "{}\n");
+  return slashed(linked);
+}
 
 /** Runs a tool in a project, where each command prints and exits as `runs` says. Returns the answer and the commands that ran. */
 async function call(tool: ToolName, args: Record<string, unknown>, runs: Record<string, { code?: number | null; stdout?: string; stderr?: string }> = {}) {
@@ -75,11 +86,10 @@ test("@spec s-5ck7pr66axygaue an answer is an error where sheriff show or sherif
   assert.deepEqual([both.text, both.isError], ["a: refused\nsheriff: refused\n", true]);
 });
 
-test("@spec s-5ck7pr66axygaue an answer is an error where the tool finds no project to read and where the requested page does not exist, and no command runs without a project", async () => {
-  const ran: string[] = [];
-  const surroundings = { env: {}, cwd: folder(), run: async (_: string, args: string[]) => (ran.push(args[0]!), { code: 0, stdout: "", stderr: "" }) };
-  assert.equal((await answer("guide", {}, surroundings)).isError, true);
-  assert.deepEqual(ran, []);
+test("@spec s-5ck7pr66axygaue an answer is an error where the tool has no project that it may read and where the requested page does not exist", async () => {
+  const run = async () => ({ code: 0, stdout: "", stderr: "" });
+  assert.equal((await answer("guide", {}, { env: {}, cwd: folder(), run })).isError, true);
+  assert.equal((await answer("check", { project: folder({ uses: true }) }, { env: {}, cwd: folder({ uses: true }), run })).isError, true);
   assert.equal((await call("guide", { page: 2 }, { guide: { stdout: "short\n" } })).isError, true);
 });
 
@@ -87,22 +97,23 @@ test("@spec s-kfppcmny6fppx6d a tool reads the repository that contains the fold
   const [passed, named, running] = [folder({ uses: true }), folder({ uses: true }), folder({ uses: true })];
   const env = { CLAUDE_PROJECT_DIR: inside(named, "src") };
   const cwd = inside(running, "src/deep");
-  assert.equal(projectRoot(inside(passed, "src"), { env, cwd }), passed);
-  assert.equal(projectRoot(passed, { env, cwd }), passed);
-  assert.equal(projectRoot(undefined, { env, cwd }), named);
-  assert.equal(projectRoot(undefined, { env: {}, cwd }), running);
+  assert.equal(projectRoot("show", inside(passed, "src"), { env, cwd }), passed);
+  assert.equal(projectRoot("show", passed, { env, cwd }), passed);
+  assert.equal(projectRoot("show", undefined, { env, cwd }), named);
+  assert.equal(projectRoot("show", undefined, { env: {}, cwd }), running);
 });
 
 test("@spec s-kfppcmny6fppx6d each tool reads the project whose folder the agent passes in the optional argument project", async () => {
-  const [passed, running] = [folder({ uses: true }), folder({ uses: true })];
+  // The harness works in no repository where the agent passes a project, since `check` would otherwise read only the harness's repository.
+  const [passed, running, nowhere] = [folder({ uses: true }), folder({ uses: true }), folder()];
   const calls = [["show", { node: "x" }], ["show_linked", { node: "x", direction: "outgoing" }], ["check", {}], ["guide", {}]] as const;
   assert.deepEqual(calls.map(([tool]) => tool).sort(), Object.keys(TOOLS).sort());
   for (const [tool, args] of calls) {
     assert.ok("project" in TOOLS[tool].properties && !(TOOLS[tool].required as string[]).includes("project"), tool);
-    for (const [project, read] of [[passed, passed], [undefined, running]] as const) {
+    for (const [project, cwd, read] of [[passed, nowhere, passed], [undefined, running, running]] as const) {
       const roots = new Set<string>();
       const run = async (root: string) => (roots.add(root), { code: 0, stdout: "", stderr: "" });
-      await answer(tool, { ...args, project }, { env: {}, cwd: running, run });
+      await answer(tool, { ...args, project }, { env: {}, cwd, run });
       assert.deepEqual([...roots], [read], tool);
     }
   }
@@ -112,20 +123,98 @@ test("@spec s-kfppcmny6fppx6d a tool does not read the folder in which the MCP s
   const clone = folder({ uses: true });
   const plugin = inside(clone, "skills/plugin");
   for (const cwd of [plugin, inside(plugin, "tools")]) {
-    assert.throws(() => projectRoot(undefined, { env: { SPECSHERIFF_PLUGIN_ROOT: plugin }, cwd }), /does not know which project.*absolute path.*argument project/, cwd);
+    assert.throws(() => projectRoot("show", undefined, { env: { SPECSHERIFF_PLUGIN_ROOT: plugin }, cwd }), /does not know which project.*absolute path.*argument project/, cwd);
   }
   const beside = inside(clone, "skills/plugin-of-another-name");
-  for (const cwd of [clone, beside]) assert.equal(projectRoot(undefined, { env: { SPECSHERIFF_PLUGIN_ROOT: plugin }, cwd }), clone, cwd);
+  for (const cwd of [clone, beside]) assert.equal(projectRoot("show", undefined, { env: { SPECSHERIFF_PLUGIN_ROOT: plugin }, cwd }), clone, cwd);
   const env = { SPECSHERIFF_PLUGIN_ROOT: plugin, CLAUDE_PROJECT_DIR: clone };
-  assert.equal(projectRoot(undefined, { env, cwd: plugin }), clone, "CLAUDE_PROJECT_DIR comes first");
+  assert.equal(projectRoot("show", undefined, { env, cwd: plugin }), clone, "CLAUDE_PROJECT_DIR comes first");
+});
+
+test("@spec s-kfppcmny6fppx6d check reads only the repository that contains the folder that CLAUDE_PROJECT_DIR names or, without it, the folder in which the MCP server runs, and every other tool reads any repository that the agent passes", () => {
+  const [named, running, other] = [folder({ uses: true }), folder({ uses: true }), folder({ uses: true })];
+  const env = { CLAUDE_PROJECT_DIR: inside(named, "src") };
+  const refused = (project: string, surroundings: { env: NodeJS.ProcessEnv; cwd: string }) =>
+    assert.throws(() => projectRoot("check", project, surroundings), /check does not read the repository/, project);
+  assert.equal(projectRoot("check", undefined, { env, cwd: running }), named);
+  assert.equal(projectRoot("check", inside(named, "docs"), { env, cwd: running }), named);
+  for (const project of [running, other]) refused(project, { env, cwd: running });
+  assert.equal(projectRoot("check", undefined, { env: {}, cwd: running }), running);
+  assert.equal(projectRoot("check", running, { env: {}, cwd: inside(running, "src") }), running);
+  for (const project of [named, other]) refused(project, { env: {}, cwd: running });
+  // git worktree list does not name the working tree of a repository whose git directory is elsewhere.
+  const apart = folder();
+  spawnSync("git", ["init", "-q", `--separate-git-dir=${folder()}/git`], { cwd: apart });
+  writeFileSync(join(apart, "sheriff.config.json"), "{}\n");
+  assert.equal(projectRoot("check", apart, { env: {}, cwd: apart }), apart);
+  for (const tool of ["show", "show_linked", "guide"] as const) assert.equal(projectRoot(tool, other, { env, cwd: running }), other, tool);
+});
+
+test("@spec s-kfppcmny6fppx6d check reads each worktree that git worktree list lists in the repository in which the harness works, and not a folder that only claims to be one", () => {
+  const main = folder({ uses: true });
+  const linked = worktreeOf(main);
+  const second = worktreeOf(main);
+  for (const cwd of [main, linked]) {
+    for (const project of [main, linked, inside(second, "src")]) assert.equal(projectRoot("check", project, { env: {}, cwd }), project.replace(/\/src$/, ""), `${project} from ${cwd}`);
+  }
+  // git takes this folder for a worktree of the repository, because of the file .git in it.
+  const claims = folder();
+  writeFileSync(join(claims, ".git"), readFileSync(join(linked, ".git"), "utf8"));
+  writeFileSync(join(claims, "sheriff.config.json"), "{}\n");
+  assert.equal(projectRoot("show", claims, { env: {}, cwd: main }), claims);
+  assert.throws(() => projectRoot("check", claims, { env: {}, cwd: main }), /check does not read the repository/);
+});
+
+test("@spec s-kfppcmny6fppx6d where the harness is not working in any repository, check reads any repository that the agent passes", () => {
+  const [passed, running, nowhere] = [folder({ uses: true }), folder({ uses: true }), folder()];
+  const plugin = inside(running, "plugin");
+  for (const surroundings of [
+    { env: {}, cwd: nowhere },
+    { env: { SPECSHERIFF_PLUGIN_ROOT: plugin }, cwd: plugin },
+    { env: { CLAUDE_PROJECT_DIR: nowhere }, cwd: running },
+  ]) assert.equal(projectRoot("check", passed, surroundings), passed, JSON.stringify(surroundings));
+});
+
+test("@spec s-kfppcmny6fppx6d a path in the argument project that is not absolute or, on Windows, does not begin with a drive letter is answered with an error that names the path, and the MCP server does not access the folder", async () => {
+  const cwd = folder({ uses: true });
+  const share = cwd.replace(/^([a-z]):/i, "//localhost/$1$");
+  const machines = [share, share.replaceAll("/", "\\"), "/\\localhost\\share", "\\\\?\\UNC\\localhost\\share", `\\\\?\\${cwd.replaceAll("/", "\\")}`, cwd.replace(/^[a-z]:/i, "")];
+  const [relative, letter] = [/is not absolute/, /does not begin with a drive letter/];
+  const refused = new Map([["some/project", relative], ...(process.platform === "win32" ? [["C:project", relative] as const, ...machines.map((path) => [path, letter] as const)] : [])]);
+  for (const [project, says] of refused) {
+    const ran: string[] = [];
+    const run = async (_: string, args: string[]) => (ran.push(args[0]!), { code: 0, stdout: "", stderr: "" });
+    const { result, calls } = await recordingSystemCalls(() => answer("show", { node: "x", project }, { env: {}, cwd, run }));
+    assert.ok(result.isError && says.test(result.text) && result.text.includes(project), `${project}: ${result.text}`);
+    assert.deepEqual([calls, ran], [[], []], `${project}: neither a file nor a process is touched`);
+  }
+  for (const project of [cwd, join(cwd)]) assert.equal(projectRoot("show", project, { env: {}, cwd: folder() }), cwd, project);
+});
+
+test("@spec s-kfppcmny6fppx6d in each case in which the MCP server answers with an error, it runs none of the tool's commands", async () => {
+  const uses = folder({ uses: true });
+  const env = { SPECSHERIFF_PLUGIN_ROOT: uses };
+  const cases = {
+    "no folder is given": [{}, { env, cwd: uses }],
+    "the path is not absolute": [{ project: "some/project" }, { env: {}, cwd: uses }],
+    "no repository contains the folder": [{ project: folder() }, { env: {}, cwd: uses }],
+    "the project does not use SpecSheriff": [{ project: folder({ repository: true }) }, { env: {}, cwd: uses }],
+    "check does not read the repository": [{ project: folder({ uses: true }) }, { env: {}, cwd: uses }],
+  } as const;
+  for (const [name, [args, surroundings]] of Object.entries(cases)) {
+    const ran: string[] = [];
+    const run = async (_: string, command: string[]) => (ran.push(command[0]!), { code: 0, stdout: "", stderr: "" });
+    assert.equal((await answer("check", args, { ...surroundings, run })).isError, true, name);
+    assert.deepEqual(ran, [], name);
+  }
 });
 
 test("@spec s-kfppcmny6fppx6d the error says which case applies and names the folder, and tells the agent to pass the argument project only where the agent has not passed it", () => {
   const uses = folder({ uses: true });
   const [none, without] = [folder(), inside(folder({ repository: true }), "src")];
-  const message = (project: string | undefined, cwd = uses) => {
+  const message = (project: string | undefined, cwd = uses, tool: ToolName = "show") => {
     try {
-      return assert.fail(projectRoot(project, { env: {}, cwd }));
+      return assert.fail(projectRoot(tool, project, { env: {}, cwd }));
     } catch (error) {
       return (error as Error).message;
     }
@@ -139,6 +228,19 @@ test("@spec s-kfppcmny6fppx6d the error says which case applies and names the fo
   assert.match(message(`${none}/no-such-folder`), /No git repository contains the folder .*no-such-folder/);
   assert.match(message("some/project"), /not absolute: some\/project/);
   assert.doesNotMatch(message("some/project"), pass);
+  const other = folder({ uses: true });
+  const refused = message(inside(other, "src"), uses, "check");
+  assert.match(refused, /check does not read the repository/);
+  assert.ok(refused.includes(`${other}/src`), refused);
+  assert.doesNotMatch(refused, pass);
+});
+
+test("@spec s-kfppcmny6fppx6d where check does not read the repository, the error tells the agent to ask the user whether to run the commands of check there with a shell command", () => {
+  const other = folder({ uses: true });
+  assert.throws(() => projectRoot("check", other, { env: {}, cwd: folder({ uses: true }) }), ({ message }: Error) => {
+    assert.match(message, /Ask the user whether to run sheriff validate, sheriff binding and sheriff citations in .* with a shell command\./);
+    return message.includes(`in ${other} with a shell command`);
+  });
 });
 
 /** The text of a page, and the lines that follow that text. */
@@ -239,6 +341,10 @@ test("@spec s-kwen5ekfv9hwzev the description of an argument states what the age
       assert.match(description, /^(The |"outgoing" for )/, `${name}: ${argument}`);
       if (!(required as string[]).includes(argument)) assert.match(description, /Pass it when|where the answer is divided into pages\. Leave it out in the first call/, `${name}: ${argument}`);
     }
+  }
+  for (const [name, { properties }] of Object.entries(TOOLS)) {
+    assert.match(properties.project.description, /On Windows, the path begins with a drive letter/, name);
+    assert.equal(/knows in which repository the session started, the folder must be in that repository or in one of its worktrees/.test(properties.project.description), name === "check", name);
   }
 });
 

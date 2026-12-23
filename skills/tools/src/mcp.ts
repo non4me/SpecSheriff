@@ -5,6 +5,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { git } from "./diff.ts";
 import { gitRoot } from "./hooks/protocol.ts";
 import { INSTRUCTIONS, TOOLS, type ToolArguments, type ToolName } from "./mcp-tools.ts";
 
@@ -50,32 +51,51 @@ function commandsOf(tool: ToolName, { node, direction }: ToolArguments): string[
  */
 const failed = ({ code, stderr }: Run) => code === null || (code !== 0 && stderr !== "");
 
+/** The path to which `path` leads once every symbolic link and junction in it is followed. Where nothing exists at `path`, its absolute path. */
+function real(path: string): string {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    return resolve(path);
+  }
+}
+
 /** Whether the folder `at` is the folder `parent` or is inside it. */
 function within(at: string, parent: string): boolean {
-  const real = (path: string) => {
-    try {
-      return realpathSync.native(path);
-    } catch {
-      return resolve(path);
-    }
-  };
   const path = relative(real(parent), real(at));
   return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
 }
 
 /**
- * The root of the repository of the project that a tool reads (s-kfppcmny6fppx6d). `project` is the folder that the agent passed, if it
- * passed one. The script that starts the MCP server of a plugin sets SPECSHERIFF_PLUGIN_ROOT to the path of the plugin's folder.
+ * Whether `root` is the root of the working tree at `own` or of another worktree of the same repository. git runs in `own`, because the
+ * `.git` file of any folder can claim that the folder is a worktree of that repository.
  */
-export function projectRoot(project: string | undefined, { env, cwd }: Pick<Surroundings, "env" | "cwd">): string {
+function sameRepository(root: string, own: string): boolean {
+  const listed = git(own, "worktree", "list", "--porcelain").out.split(/\r?\n/).filter((line) => line.startsWith("worktree "));
+  return [own, ...listed.map((line) => line.slice("worktree ".length))].some((path) => real(path) === real(root));
+}
+
+/**
+ * The root of the repository that a tool reads (s-kfppcmny6fppx6d). `project` is the folder that the agent passed, if it passed one.
+ * The script that starts the MCP server of a plugin sets SPECSHERIFF_PLUGIN_ROOT to the path of the plugin's folder.
+ */
+export function projectRoot(tool: ToolName, project: string | undefined, { env, cwd }: Pick<Surroundings, "env" | "cwd">): string {
   const pass = project === undefined ? " Call the tool again and pass the absolute path of the project's folder in the argument project." : "";
   if (project !== undefined && !isAbsolute(project)) throw new Error(`The path in the argument project is not absolute: ${project}`);
+  // On Windows, a path without a drive letter can name another machine, and merely accessing it can send the user's credentials there.
+  if (project !== undefined && process.platform === "win32" && !/^[a-z]:/i.test(project)) throw new Error(`The path in the argument project does not begin with a drive letter, as C:\\ does: ${project}`);
   const inPlugin = env.SPECSHERIFF_PLUGIN_ROOT && within(cwd, env.SPECSHERIFF_PLUGIN_ROOT);
-  const folder = project ?? (env.CLAUDE_PROJECT_DIR || (inPlugin ? null : cwd));
+  const given = env.CLAUDE_PROJECT_DIR || (inPlugin ? null : cwd);
+  const folder = project ?? given;
   if (folder === null) throw new Error(`The MCP server does not know which project you are working on.${pass}`);
   const root = gitRoot(folder);
   if (!root) throw new Error(`No git repository contains the folder ${folder}.${pass}`);
   if (!existsSync(join(root, "sheriff.config.json"))) throw new Error(`The folder ${folder} is in a project that does not use SpecSheriff: the root of its repository, ${root}, contains no sheriff.config.json.${pass}`);
+  // check runs commands that the repository names, so an agent misled by a text that it has read must not choose the repository.
+  const own = tool === "check" && project !== undefined && given !== null ? gitRoot(given) : null;
+  if (own && !sameRepository(root, own)) {
+    throw new Error(`check does not read the repository ${root}, which contains the folder ${folder}. It runs commands that a repository names, so it reads only the repository in which this session is running, ${own}, and the worktrees of that repository. Ask the user whether to run sheriff validate, sheriff binding and sheriff citations in ${root} with a shell command.`);
+  }
   return root;
 }
 
@@ -122,7 +142,7 @@ export function pageOf(text: string, number = 1): string {
 /** What a tool answers, and whether the answer is an error. */
 export async function answer(tool: ToolName, args: ToolArguments, surroundings: Surroundings): Promise<{ text: string; isError: boolean }> {
   try {
-    const root = projectRoot(args.project, surroundings);
+    const root = projectRoot(tool, args.project, surroundings);
     const runs: Run[] = [];
     for (const command of commandsOf(tool, args)) runs.push(await surroundings.run(root, command));
     const printed = runs.map((run) => run.stdout + run.stderr).join("");

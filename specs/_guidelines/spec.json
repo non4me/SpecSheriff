@@ -9018,6 +9018,10 @@
                 {
                   "type": "cites",
                   "from": "s-93esspm958ur235"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kfppcmny6fppx6d"
                 }
               ],
               "reason": "A project's own kinds of node, and the fields they add, set requirements that no check of the SpecSheriff guidelines knows. When it runs with the shared checks, a project's check binds every participant, rather than depending on whoever remembers to run it."

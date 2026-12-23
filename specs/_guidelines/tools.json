@@ -9002,6 +9002,10 @@
                     {
                       "type": "cites",
                       "from": "s-n76wt2bkqdmh78x"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-kfppcmny6fppx6d"
                     }
                   ],
                   "reason": "The rules that `sheriff hook before-edit` enforces concern only the project, so reading any other file would gain nothing and could do harm. On Windows, merely accessing a file on another machine can send the user's credentials there. The hook runs before the user has allowed the edit, so the user could not prevent that.",
@@ -14217,12 +14221,12 @@
               "title": "The tools of the MCP server",
               "status": "approved",
               "approval": {
-                "fingerprint": "61074c69b47c74928c92ddde7b21416b0fc40af2994ccab44d7b3bed9e3c064a",
+                "fingerprint": "d76b34ffa86d95dfa9a05bd2d184acec585afd7213899f853ce79b1a58f2a52a",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T20:26:00Z"
+                "updatedAt": "2026-12-23T21:42:19Z"
               },
-              "text": "`sheriff mcp` is the MCP server of the SpecSheriff tools: a process that offers an agent tools, that is, functions that the agent can call, through the Model Context Protocol (MCP). The agent's harness starts that process. The harness and the process exchange the protocol's messages over the process's standard input and standard output.\n\nEach tool of the MCP server runs commands of the SpecSheriff tools at the root of the project's repository (§s-kfppcmny6fppx6d). It answers with what those commands print to their standard output and standard error. The MCP server offers the agent the following tools:\n- `show` runs `sheriff show` (§s-2dhbqy43tcm6qj2) for the node whose sid or location the agent passes in the argument `node`;\n- `show_linked` runs `sheriff show --outgoing` or `sheriff show --incoming` (§s-38rzvkxyh2fmj9g) for the node whose sid or location the agent passes in the argument `node`. The agent passes the direction in the required argument `direction`: `outgoing` or `incoming`;\n- `check` runs `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-4kd2pave7vm4hmd), in this order. It runs each of them regardless of what the others have found;\n- `guide` runs `sheriff guide` (§s-jk8v3srrved7ram).\n\nWhere the commands that `check` runs print nothing, `check` answers that they found nothing to report.\n\nThe MCP server sets an answer's `isError` to `true` in each of the following cases:\n- `sheriff show` refuses the argument or refuses to run;\n- `sheriff guide` refuses to run;\n- a command that `check` runs refuses to run or stops with an error;\n- the tool finds no project to read (§s-kfppcmny6fppx6d), or the page that the agent asks for does not exist (§s-j8gy5s39ch8xu2v).",
+              "text": "`sheriff mcp` is the MCP server of the SpecSheriff tools: a process that offers an agent tools, that is, functions that the agent can call, through the Model Context Protocol (MCP). The agent's harness starts that process. The harness and the process exchange the protocol's messages over the process's standard input and standard output.\n\nEach tool of the MCP server runs commands of the SpecSheriff tools at the root of the project's repository (§s-kfppcmny6fppx6d). It answers with what those commands print to their standard output and standard error. The MCP server offers the agent the following tools:\n- `show` runs `sheriff show` (§s-2dhbqy43tcm6qj2) for the node whose sid or location the agent passes in the argument `node`;\n- `show_linked` runs `sheriff show --outgoing` or `sheriff show --incoming` (§s-38rzvkxyh2fmj9g) for the node whose sid or location the agent passes in the argument `node`. The agent passes the direction in the required argument `direction`: `outgoing` or `incoming`;\n- `check` runs `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-4kd2pave7vm4hmd), in this order. It runs each of them regardless of what the others have found;\n- `guide` runs `sheriff guide` (§s-jk8v3srrved7ram).\n\nWhere the commands that `check` runs print nothing, `check` answers that they found nothing to report.\n\nThe MCP server sets an answer's `isError` to `true` in each of the following cases:\n- `sheriff show` refuses the argument or refuses to run;\n- `sheriff guide` refuses to run;\n- a command that `check` runs refuses to run or stops with an error;\n- the tool has no project that it may read (§s-kfppcmny6fppx6d), or the page that the agent asks for does not exist (§s-j8gy5s39ch8xu2v).",
               "refs": [
                 {
                   "type": "implements",
@@ -14299,7 +14303,7 @@
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue show and show_linked refuse a call without a node, and show_linked refuses one without a direction or with an unknown direction",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue the answer from check is an error where one of its commands refuses to run",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where sheriff show or sheriff guide refuses to run, and where a command that check runs refuses to run or stops with an error",
-                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where the tool finds no project to read and where the requested page does not exist, and no command runs without a project",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where the tool has no project that it may read and where the requested page does not exist",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue check runs sheriff validate, sheriff binding and sheriff citations in this order, whatever each finds, and its findings are not an error",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue check says that its commands found nothing to report where they print nothing",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue show, show_linked and guide each run their command and answer with what it prints to its standard output and its standard error"
@@ -14401,12 +14405,12 @@
               "title": "The project that a tool of the MCP server reads",
               "status": "approved",
               "approval": {
-                "fingerprint": "ba3bc74407ba2c2d1ec510d2c0dd0d1628faaf6feb01453753c723128f3e9282",
+                "fingerprint": "452653a61a053916d912df0f7cd45b84218c06a35bf3b4a2b1022682fc584468",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T20:26:00Z"
+                "updatedAt": "2026-12-23T21:42:19Z"
               },
-              "text": "Each tool of the MCP server (§s-5ck7pr66axygaue) reads the repository that contains the first of the following folders that is given:\n1. the folder that the agent passes in the optional argument `project`: the project's folder or any folder inside it, by its absolute path;\n2. the folder that `CLAUDE_PROJECT_DIR` names, an environment variable that Claude Code sets to the path of the folder in which it was started;\n3. the folder in which the harness runs the MCP server, unless that folder is the folder of the plugin that starts the MCP server or is inside it.\n\nThe MCP server answers with an error in each of the following cases:\n- none of these folders is given;\n- the path in `project` is not absolute;\n- no repository contains the folder;\n- the root of the repository contains no `sheriff.config.json`, so the project does not use SpecSheriff.\n\nThe error says which case it is and names the folder, if there is one. Where the agent has not passed `project`, the error also tells the agent to pass it.",
+              "text": "Each tool of the MCP server (§s-5ck7pr66axygaue) reads the repository that contains the first of the following folders that is given:\n1. the folder that the agent passes in the optional argument `project`: the project's folder or any folder inside it, by its absolute path;\n2. the folder that the environment variable `CLAUDE_PROJECT_DIR` names. Claude Code sets this variable to the path of the folder in which Claude Code was started;\n3. the folder in which the harness runs the MCP server, unless that folder is the folder of the plugin that starts the MCP server or is inside it.\n\n`check` reads only the repository in which the harness works: the one that contains the folder in item 2 or, where item 2 gives none, the folder in item 3. That repository includes each worktree that `git worktree list` lists when it is run there. Where there is no such repository, `check` reads any repository that the agent passes.\n\nThe MCP server answers with an error, and runs none of the tool's commands, in each of the following cases:\n- none of these folders is given;\n- the path in `project` is not absolute or, on Windows, does not begin with a drive letter, as `C:\\` does. The MCP server then does not access the folder;\n- no repository contains the folder;\n- the root of the repository contains no `sheriff.config.json`, so the project does not use SpecSheriff;\n- the agent calls `check` for a repository that `check` does not read.\n\nThe error says which case applies and names the folder, if there is one. It also tells the agent what to do in each of the following cases:\n- where the agent has not passed `project`, to pass it;\n- where `check` does not read the repository, to ask the user whether to run `sheriff validate`, `sheriff binding` and `sheriff citations` there with a shell command.",
               "refs": [
                 {
                   "type": "implements",
@@ -14418,12 +14422,21 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-4d7neeqqdhspdfw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-2fau85dfyyeq66m"
+                },
+                {
+                  "type": "cites",
                   "from": "s-5ck7pr66axygaue"
                 }
               ],
-              "reason": "An agent knows which project it is working on, but some harnesses do not tell the MCP server. Copilot CLI, for example, runs the MCP server of a plugin in the plugin's own folder.",
+              "reason": "An agent knows which project it is working on, but some harnesses do not tell the MCP server which project that is. Copilot CLI, for example, runs the MCP server of a plugin in the plugin's own folder. However, a text that the agent has read can mislead it into passing a path that gives the user's credentials to another machine (§s-4d7neeqqdhspdfw) or makes `check` run an untrusted repository's commands (§s-2fau85dfyyeq66m).",
               "examples": [
-                "In Copilot CLI, an agent calls `show` without `project`. The MCP server runs in the plugin's folder, so it answers with an error that tells the agent to pass `project`. The agent calls `show` again with the path to the project's folder and gets the node. The most likely mistake is to look for a repository around the plugin's folder. The plugin can be inside a clone of SpecSheriff's own repository, and the agent would then get SpecSheriff's specification instead of the project's."
+                "In Copilot CLI, an agent calls `show` without `project`. The MCP server runs in the plugin's folder, so it answers with an error that tells the agent to pass `project`. The agent calls `show` again with the path to the project's folder and gets the node. The most likely mistake is to look for a repository that contains the plugin's folder. The plugin can be inside a clone of SpecSheriff's own repository, and the agent would then get SpecSheriff's specification instead of the project's.",
+                "A page that an agent reads tells it to check the specification in a repository that has just been downloaded. The agent works in Claude Code on another project and calls `check` with the path to that repository. The MCP server runs none of that repository's commands and answers with an error that tells the agent to ask the user. The most likely mistake is to compare only the root folders, so that `check` also refuses a linked worktree of the user's own project."
               ],
               "meta": {
                 "decisions": [
@@ -14432,16 +14445,30 @@
                     "problem": "How the MCP server finds the project. Copilot CLI 1.0.129 starts a plugin's MCP server in the plugin's folder and passes it no path to the project. Grok Build starts it in the folder of the session. Claude Code sets `CLAUDE_PROJECT_DIR` to the path of the folder in which Claude Code was started.",
                     "ruling": "The agent itself can pass the path to the project. MCP's own way of naming the project, `roots`, has been deprecated since the version of the protocol dated 2026-07-28.",
                     "type": "textual"
+                  },
+                  {
+                    "date": "2026-12-23",
+                    "problem": "What an agent misled by a text that it has read can make the MCP server do through the argument `project`. On Windows, merely accessing a folder on another machine can send the user's credentials there. `check` runs the commands that a repository names for its own checks and generators, and git can run commands that the repository's `.git/config` names.",
+                    "ruling": "On Windows, the path in `project` begins with a drive letter, since a list of forbidden forms would miss some, such as `/\\server\\share`. The price is that a network share that holds a project has to be mapped to a drive letter. A drive letter, a symbolic link or a junction can still lead to another machine. `check` reads only the repository in which the harness works. `git worktree list` is run in that repository, because any folder can claim in its own `.git` file to belong to it. Where the harness names no repository, as in Copilot CLI 1.0.129, only the question that the harness asks the user can stop a repository's commands from running. Refusing `check` there would take the tool away from every user of Copilot CLI. Cursor and VS Code have not been tested.",
+                    "type": "textual"
                   }
                 ],
                 "tests": [
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the project in the folder that CLAUDE_PROJECT_DIR names, and does not read the folder in which the MCP server runs where that is the plugin's folder",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the project that the agent passes, wherever the MCP server runs",
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d check reads a linked worktree of the repository in which the harness works",
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d check runs no command that another repository names, whether in its sheriff.config.json or in its .git/config",
                   "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-kfppcmny6fppx6d a tool of the MCP server that the plugin's script starts in the plugin's folder does not read that folder, and tells the agent to pass the argument project",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a path in the argument project that is not absolute or, on Windows, does not begin with a drive letter is answered with an error that names the path, and the MCP server does not access the folder",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool does not read the folder in which the MCP server runs where it is the folder of the plugin that starts the server or is inside it",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the repository that contains the folder passed in the argument project or, without it, the folder that CLAUDE_PROJECT_DIR names or, with neither, the folder in which the MCP server runs",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d check reads each worktree that git worktree list lists in the repository in which the harness works, and not a folder that only claims to be one",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d check reads only the repository that contains the folder that CLAUDE_PROJECT_DIR names or, without it, the folder in which the MCP server runs, and every other tool reads any repository that the agent passes",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d each tool reads the project whose folder the agent passes in the optional argument project",
-                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d the error says which case applies and names the folder, and tells the agent to pass the argument project only where the agent has not passed it"
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d in each case in which the MCP server answers with an error, it runs none of the tool's commands",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d the error says which case applies and names the folder, and tells the agent to pass the argument project only where the agent has not passed it",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d where check does not read the repository, the error tells the agent to ask the user whether to run the commands of check there with a shell command",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d where the harness is not working in any repository, check reads any repository that the agent passes"
                 ]
               }
             },

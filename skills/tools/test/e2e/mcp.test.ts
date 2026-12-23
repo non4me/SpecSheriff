@@ -1,12 +1,14 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { BASE, file, node, NONE, OWN, repo, sid } from "../fixture.ts";
+import { approve } from "../../src/approvals.ts";
+import { BASE, file, node, NONE, OWN, OWNER, repo, sid } from "../fixture.ts";
 import { INSTRUCTIONS, TOOLS } from "../../src/mcp-tools.ts";
 
 const CLI = fileURLToPath(new URL("../../src/cli.ts", import.meta.url));
@@ -115,6 +117,47 @@ test("@spec s-kfppcmny6fppx6d a tool reads the project that the agent passes, wh
     const said = await call(client, tool, { ...at, ...args });
     assert.ok(!said.isError, `${tool}: ${said.text}`);
   }
+});
+
+test("@spec s-kfppcmny6fppx6d check runs no command that another repository names, whether in its sheriff.config.json or in its .git/config", async (t) => {
+  const other = project();
+  const path = join(other, "specs", "_guidelines", "project.json");
+  const own = JSON.parse(readFileSync(path, "utf8"));
+  own.nodes[0].children.push(node("our checks", { list: { of: "the project's own checks", members: ["ours"] } }));
+  writeFileSync(path, JSON.stringify(own, null, 2) + "\n");
+  // Each command writes a file with a name of its own to the folder `marks`.
+  const marks = mkdtempSync(join(tmpdir(), "sheriff-marks-"));
+  const ran = () => ["check", "fsmonitor"].filter((name) => existsSync(join(marks, name)));
+  const command = (name: string) => `node -e "require('fs').writeFileSync('${join(marks, name).replaceAll("\\", "/")}', '')"`;
+  const settings = join(other, "sheriff.config.json");
+  const checks = [{ rule: sid("our checks"), name: "ours", command: command("check"), code: ["check.mjs"], tests: [] }];
+  writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), checks }, null, 2) + "\n");
+  assert.equal(sheriff(other, "reindex").status, 0);
+  approve(other, [sid("our checks")], { me: OWNER });
+  spawnSync("git", ["config", "core.fsmonitor", command("fsmonitor")], { cwd: other });
+  for (const name of ["validate", "binding", "citations"]) sheriff(other, name);
+  assert.deepEqual(ran(), ["check", "fsmonitor"], "the SpecSheriff tools run both commands when they run in that repository");
+  for (const name of ran()) rmSync(join(marks, name));
+  const client = await connected(t, other, "auto", { CLAUDE_PROJECT_DIR: project() });
+  const refused = await call(client, "check", { project: other });
+  assert.ok(refused.isError && /check does not read the repository/.test(refused.text), refused.text);
+  assert.deepEqual(ran(), []);
+});
+
+test("@spec s-kfppcmny6fppx6d check reads a linked worktree of the repository in which the harness works", async (t) => {
+  const root = project();
+  const linked = join(mkdtempSync(join(tmpdir(), "sheriff-worktree-")), "linked");
+  for (const args of [["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "first"], ["worktree", "add", "-q", "--detach", linked]]) {
+    assert.equal(spawnSync("git", args, { cwd: root }).status, 0, args.join(" "));
+  }
+  // The commands find something to report only in the linked worktree.
+  const path = join(linked, "specs", "contracts", "c.json");
+  writeFileSync(path, readFileSync(path, "utf8").replace('"What cited rule requires."', '"What cited rule requires.",\n"text": "Twice."'));
+  const printed = ["validate", "binding", "citations"].map((name) => sheriff(linked, name).stdout).join("");
+  assert.ok(printed.includes("c.json"), printed);
+  const client = await connected(t, root);
+  assert.equal((await call(client, "check", { project: linked })).text, printed);
+  assert.match((await call(client, "check")).text, /found nothing to report/);
 });
 
 test("@spec s-93esspm958ur235 the MCP server declares the title and the hints of each of its tools", async (t) => {
