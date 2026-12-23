@@ -1361,6 +1361,80 @@ test("@spec s-4bwa4zepd4nwcv8 gives the reviewer each node of the technical appe
   assert.equal(sectionOf(await reviewInput(root, "Notes\n"), "The nodes of the technical appendix that the commit approves"), undefined);
 });
 
+test("@spec s-4bwa4zepd4nwcv8 gives the reviewer, for each approved node of the technical appendix, the rules of the base specification that bear on that node", async () => {
+  const root = codeProject();
+  put(root, "specs/contracts/d.json", JSON.stringify(file("contracts", "d", node("lone"), node("lone too")), null, 2) + "\n");
+  reindex(root);
+  commitAll(root);
+  withAppendix(root);
+  withAppendix(root, "stating", sid("states"));
+  withAppendix(root, "solo", sid("lone"));
+  const section = sectionOf(await reviewInput(root, "Three nodes\n"), "The nodes of the technical appendix that the commit approves")!;
+  const accounts = ["open", "draft", "states"];
+  const outside = ["lone", "lone too"];
+  for (const rule of [...accounts, ...outside]) assert.ok(section.includes(`What ${rule} requires.`), `${rule}\n${section}`);
+  for (const [name, bearing, others] of [["opening", accounts, outside], ["stating", accounts, outside], ["solo", outside, accounts]] as const) {
+    const given = section.split(/^## /m).find((part) => part.includes(`How ${name} is built.`))!;
+    for (const rule of bearing) assert.ok(given.includes(sid(rule)), `${name}: ${rule}\n${given}`);
+    for (const rule of others) assert.ok(!given.includes(sid(rule)), `${name}: ${rule}\n${given}`);
+  }
+  assert.match(SYSTEM_PROMPT, /names the sids of the rules of the base specification that bear on it/);
+});
+
+test("@spec s-4bwa4zepd4nwcv8 has the reviewer judge every node of the technical appendix that a commit approves, even when it approves many of them", async () => {
+  const root = codeProject();
+  const rules = Array.from({ length: 40 }, (_, i) => `rule ${i}`);
+  const built = Array.from({ length: 48 }, (_, i) => `built ${i}`);
+  editSpec(root, (d) => d.nodes.push(node("keeping", { kind: "section", text: "What the system keeps.", children: rules.map((rule) => node(rule, { text: `What ${rule} requires. ${"The system keeps what this rule describes. ".repeat(40)}` })) })));
+  commitAll(root);
+  put(root, "specs/tech/built.json", JSON.stringify(file("tech", "built", node("built section", { kind: "section", text: "How it is built.", children: built.map((name, i) => (
+    node(name, { text: `How ${name} is built.`, refs: [{ type: "implements", to: sid(rules[i % rules.length]!) }] })
+  )) })), null, 2) + "\n");
+  reindex(root);
+  approve(root, built.map((name) => sid(name)), { me: OWNER });
+  reindex(root);
+  const input = await reviewInput(root, "Built\n");
+  const section = sectionOf(input, "The nodes of the technical appendix that the commit approves")!;
+  for (const name of built) assert.ok(section.includes(`How ${name} is built.`), name);
+  for (const rule of rules) assert.ok(section.includes(`What ${rule} requires.`), rule);
+  // The Codex CLI refuses an input longer than 1,048,576 characters (measured on 2026-12-23 with version 0.166.0).
+  assert.ok(input.length < 1_048_576, `${input.length} characters`);
+});
+
+test("@spec s-4bwa4zepd4nwcv8 refuses a commit where the reviewer finds that an approved node contradicts a rule of the base specification or does not refine a rule that it implements, naming the node and the rule, whatever the specification's approval status", async () => {
+  assert.match(SYSTEM_PROMPT, /Refuse the commit where the node contradicts a rule of the base specification, or implements a rule of the base specification without refining that rule\. The finding names the node and that rule\./);
+  for (const approved of [false, true]) {
+    const root = codeProject();
+    if (approved) approveSpecification(root);
+    commitAll(root, "status");
+    withAppendix(root);
+    for (const problem of ["contradicts the rule", "does not refine the rule"]) {
+      const finding = { nodes: [sid("opening"), sid("open")], judgement: "appendix", file: null, line: null, problem };
+      const findings = await review(root, "Opening\n", { run: () => ({ status: "ok", out: JSON.stringify({ verdict: "refuse", findings: [finding] }) }) });
+      assert.equal(findings.length, 1, texts(findings).join("\n"));
+      assert.equal(findings[0]!.reported, undefined);
+      for (const part of [sid("opening"), sid("open"), problem]) assert.ok(findings[0]!.message.includes(part), `${part}: ${findings[0]!.message}`);
+    }
+  }
+});
+
+test("@spec s-4bwa4zepd4nwcv8 does not ask the reviewer to judge an approved node of the technical appendix that has no implements link to a rule of the base specification", async () => {
+  const root = codeProject();
+  withAppendix(root);
+  commitAll(root);
+  put(root, "specs/tech/apart.json", JSON.stringify(file("tech", "apart", node("apart section", { kind: "section", text: "How it is built.", children: [
+    node("citing", { text: `Built beside §${sid("open")}.`, refs: [{ type: "cites", to: sid("open") }] }),
+    node("nested", { text: "How opening is built in detail.", refs: [{ type: "implements", to: sid("opening") }] }),
+  ] })), null, 2) + "\n");
+  reindex(root);
+  approve(root, [sid("citing"), sid("nested")], { me: OWNER });
+  reindex(root);
+  assert.equal(sectionOf(await reviewInput(root, "Apart\n"), "The nodes of the technical appendix that the commit approves"), undefined);
+  let asked = false;
+  assert.deepEqual(await review(root, "Apart\n", { run: () => ((asked = true), { status: "ok", out: "" }) }), []);
+  assert.equal(asked, false);
+});
+
 test("@spec s-4bwa4zepd4nwcv8 gives the reviewer a node of the technical appendix whose approval the independent reviewer gave", async () => {
   const root = codeProject();
   withAppendix(root);
@@ -1374,14 +1448,30 @@ test("@spec s-4bwa4zepd4nwcv8 gives the reviewer a node of the technical appendi
   assert.ok(section?.includes("How opening is built."), section);
 });
 
-test("@spec s-4bwa4zepd4nwcv8 gives, for a rule of the base specification in no section, the other rules of its folder that are in no section either", async () => {
+test("@spec s-4bwa4zepd4nwcv8 gives the reviewer, for a rule of the base specification in no section, the other rules of its folder that are in no section either", async () => {
   const root = codeProject();
   put(root, "specs/contracts/d.json", JSON.stringify(file("contracts", "d", node("lone"), node("lone too")), null, 2) + "\n");
+  put(root, "specs/requests/e.json", JSON.stringify(file("requests", "e", node("lone elsewhere")), null, 2) + "\n");
   reindex(root);
   commitAll(root);
   withAppendix(root, "solo", sid("lone"));
   const section = sectionOf(await reviewInput(root, "Solo\n"), "The nodes of the technical appendix that the commit approves")!;
   for (const expected of ["How solo is built.", "What lone requires.", "What lone too requires."]) assert.ok(section.includes(expected), `${expected}\n${section}`);
+  // The rule open is in the same folder, contracts, but in a section. The rule lone elsewhere is in no section, but in another folder.
+  for (const other of ["What open requires.", "What lone elsewhere requires."]) assert.ok(!section.includes(other), `${other}\n${section}`);
+});
+
+test("@spec s-4bwa4zepd4nwcv8 gives the reviewer, for a rule of the base specification in a nested section, the rules of the whole top-level section that contains it, and none from any other top-level section", async () => {
+  const root = codeProject();
+  editSpec(root, (d) => d.nodes.push(node("keeping", { kind: "section", text: "Keeping.", children: [
+    node("upper"),
+    node("inner", { kind: "section", text: "Inner.", children: [node("deep")] }),
+    node("other inner", { kind: "section", text: "Other inner.", children: [node("deep too")] }),
+  ] })));
+  commitAll(root);
+  withAppendix(root, "deepening", sid("deep"));
+  const section = sectionOf(await reviewInput(root, "Deepening\n"), "The nodes of the technical appendix that the commit approves")!;
+  for (const expected of ["What deep requires.", "What deep too requires.", "What upper requires."]) assert.ok(section.includes(expected), `${expected}\n${section}`);
   assert.ok(!section.includes("What open requires."), section);
 });
 

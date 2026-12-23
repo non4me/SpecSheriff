@@ -9472,9 +9472,14 @@
                   ],
                   "meta": {
                     "tests": [
+                      "skills/tools/test/unit/gates.test.ts::@spec s-4bwa4zepd4nwcv8 does not ask the reviewer to judge an approved node of the technical appendix that has no implements link to a rule of the base specification",
                       "skills/tools/test/unit/gates.test.ts::@spec s-4bwa4zepd4nwcv8 gives the reviewer a node of the technical appendix whose approval the independent reviewer gave",
                       "skills/tools/test/unit/gates.test.ts::@spec s-4bwa4zepd4nwcv8 gives the reviewer each node of the technical appendix whose approval the commit adds and that implements a rule of the base specification, with the rules of the base specification that bear on it",
-                      "skills/tools/test/unit/gates.test.ts::@spec s-4bwa4zepd4nwcv8 gives, for a rule of the base specification in no section, the other rules of its folder that are in no section either"
+                      "skills/tools/test/unit/gates.test.ts::@spec s-4bwa4zepd4nwcv8 gives the reviewer, for a rule of the base specification in a nested section, the rules of the whole top-level section that contains it, and none from any other top-level section",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-4bwa4zepd4nwcv8 gives the reviewer, for a rule of the base specification in no section, the other rules of its folder that are in no section either",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-4bwa4zepd4nwcv8 gives the reviewer, for each approved node of the technical appendix, the rules of the base specification that bear on that node",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-4bwa4zepd4nwcv8 has the reviewer judge every node of the technical appendix that a commit approves, even when it approves many of them",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-4bwa4zepd4nwcv8 refuses a commit where the reviewer finds that an approved node contradicts a rule of the base specification or does not refine a rule that it implements, naming the node and the rule, whatever the specification's approval status"
                     ]
                   }
                 },

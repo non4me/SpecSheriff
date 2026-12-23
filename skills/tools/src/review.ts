@@ -78,7 +78,7 @@ The judgement on comments, "comments". Each comment under "The comments the comm
 
 The judgement on a statement that a rule's implementation needs no change, "statement". For each rule under "The rules whose implementation, as the message states, needs no change", you are given its wording before and after the commit and the code and the tests bound to it. Refuse the commit where that code and those tests do not implement the rule as it reads after the commit. The finding names the rule.
 
-The judgement on a node of the technical appendix, "appendix". For each node under "The nodes of the technical appendix that the commit approves", refuse the commit where the node contradicts a rule of the base specification, or implements a rule of the base specification without refining that rule. The finding names the node and that rule.
+The judgement on a node of the technical appendix, "appendix". Each node under "The nodes of the technical appendix that the commit approves" names the sids of the rules of the base specification that bear on it. The wording of each of those rules is given once, after the nodes. Compare each node with every rule that it names. Refuse the commit where the node contradicts a rule of the base specification, or implements a rule of the base specification without refining that rule. The finding names the node and that rule.
 
 The files generated from the specification are left out of the change, and the input names those that the commit changes. They contain what a project's generator wrote, and another check compares them with what the nodes produce. Count what a rule requires of generated code as carried out by that code, and never refuse a commit because those files are not in the change.
 
@@ -347,11 +347,16 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
     sections.push(`# The rules whose implementation, as the message states, needs no change\n\n${each.join("\n\n")}`);
   }
   if (appendix.length) {
+    // The wording of each rule is given once, after the nodes. The same rules often bear on many nodes. If their wordings were repeated
+    // for each node, the input could become longer than the reviewer's model can read.
+    const bearing = new Set<string>();
     const each = appendix.map((sid) => {
-      const rules = bearingRules(spec, sid).map((rule) => wordingOf(spec, spec.nodes.get(rule)!.node, "####"));
-      return `${wordingOf(spec, spec.nodes.get(sid)!.node)}\n\n### The rules of the base specification that bear on it\n\n${rules.join("\n\n")}`;
+      const rules = bearingRules(spec, sid);
+      for (const rule of rules) bearing.add(rule);
+      return `${wordingOf(spec, spec.nodes.get(sid)!.node)}\n\n### The sids of the rules of the base specification that bear on it\n\n${rules.join(", ")}`;
     });
-    sections.push(`# The nodes of the technical appendix that the commit approves\n\n${each.join("\n\n")}`);
+    const wordings = [...bearing].map((rule) => wordingOf(spec, spec.nodes.get(rule)!.node, "###"));
+    sections.push(`# The nodes of the technical appendix that the commit approves\n\n${each.join("\n\n")}\n\n## The wordings of the rules of the base specification that bear on these nodes\n\n${wordings.join("\n\n")}`);
   }
   // The whole change, less the generated files, which another check compares with what the nodes produce. Those that the commit
   // changes are named to the reviewer, so that their absence does not read as something the commit leaves out.
