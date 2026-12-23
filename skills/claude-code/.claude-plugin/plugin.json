@@ -1,7 +1,7 @@
 {
   "name": "specsheriff",
   "displayName": "SpecSheriff",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Spec-anchored development: the skills, the SpecSheriff guidelines and the SpecSheriff tools that hold a specification, its tests and its code to one another.",
   "author": {
     "name": "non4me",

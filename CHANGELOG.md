@@ -2,6 +2,70 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.12.0] - 2026-12-23
+
+Guidelines 1.12.0 · Tools 1.12.0 · Plugin 1.12.0
+
+### Guidelines 1.12.0
+
+#### Changed
+- An agent's edit is checked before it is made
+- An agent's request for an approval on an owner's behalf
+
+### Tools 1.12.0
+
+Carries Guidelines 1.12.0.
+
+#### Added
+- An edit to a file outside the repository
+- The core command of the agent's hooks
+- A hook whose core command fails
+- The refusal while the packages are missing
+- The hook protocol of Claude Code
+- The hook protocol of Codex CLI
+- The hook protocol of Copilot
+- The hook protocol of Cursor
+- The hook protocol of Grok Build
+- How the plugin for Claude Code starts the agent's hooks
+
+#### Changed
+- The commands that `sheriff` accepts
+- The hooks
+- The settings of each runner when a session starts
+- Node.js missing or too old when a session starts
+- The agent's hook after an edit
+- The chosen extensions and the installed plugin
+- An edit judged before it is made
+- An agent's command that records an owner's own approval
+- The reviewer's verdict on a request
+- A git hook runs the SpecSheriff tools that a plugin keeps on the machine
+- The plugin for Claude Code
+- The packages that the SpecSheriff tools need
+- The skill `spec-init`
+- The agent's hooks for Codex CLI
+- The simple commands in an agent's shell command
+- An agent's command that bypasses the git hooks
+
+#### Fixed
+- SpecSheriff plugins and tools: on Windows, a git.exe in a project no longer runs in place of git
+- SpecSheriff tools: sheriff hook before-edit lets through a patch to a file on another drive
+- SpecSheriff tools: sheriff hook before-edit judges an edit to a file in the repository whatever path names the file
+- SpecSheriff tools: sheriff hook before-edit judges every file that the plugin does not deliver
+- Tests of the SpecSheriff tools: the stand-in for another version of Node.js also works where tsx is loaded
+
+### Plugin 1.12.0
+
+Carries Tools 1.12.0.
+
+#### Fixed
+- CLAUDE.md and guides of the plugins: the agent's hooks run sheriff hook, which refuses every shell command where it cannot run
+
+### Other files
+
+- Plugin tests: the plugin for Claude Code is tested in GitHub Copilot CLI
+- Plugin tests: the plugin for Claude Code is tested in the real Grok Build
+- Plugin tests: the time-limit test runs on its own, before the other tests
+
 ## [1.11.0] - 2026-12-21
 
 Guidelines 1.11.0 · Tools 1.11.0 · Plugin 1.11.0
