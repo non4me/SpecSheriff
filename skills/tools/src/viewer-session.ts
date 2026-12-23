@@ -45,7 +45,7 @@ function join_(dir: string): void {
   // The operating system can give the ID of a process that has ended to another process, which started at a different time.
   const server = readServer(dir);
   if (!server || !running(table, server.pid, server.started)) return;
-  const asking = requester(table);
+  const asking = requester(table, process.pid, true);
   if (asking) record(dir, asking, CLI, session || undefined);
 }
 
@@ -59,7 +59,7 @@ try {
     try {
       // This first reading of the specification refuses what `sheriff view` refuses before it starts the viewer.
       viewModel(root);
-      process.stdout.write(`SpecSheriff: the viewer of the specification: ${await startViewer(root, CLI)}\n`);
+      process.stdout.write(`SpecSheriff: the viewer of the specification: ${await startViewer(root, CLI, { byHook: true })}\n`);
     } catch (refusal) {
       process.stdout.write(`SpecSheriff: sheriff view refused to start the viewer: ${(refusal as Error).message}\n`);
     }

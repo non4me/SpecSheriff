@@ -3891,10 +3891,12 @@
           "title": "How long the `sheriff view` process runs",
           "status": "approved",
           "approval": {
-            "fingerprint": "6fc786db3e41187e45d9919e7e0cbcce29bfa9918941f5b240704cab0a5972c4",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "9940fd29348dbb36a4ee59dbb465ff73726d060130df519a740cd88864f46be6",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-23T13:51:34Z"
           },
-          "text": "The `sheriff view` process (§s-282zba8mtxvxnm5) keeps running as long as at least one of the processes recorded for it is running.\n\nA process is recorded for the `sheriff view` process by the command `sheriff view` (§s-282zba8mtxvxnm5) and by the agent's hooks (§s-8hp4kz9xthqc6u8). For a session of Claude Code or Codex CLI, the recorded process is that of the harness that runs the session (§s-st6td4mua9uqt9z), found among the ancestors of the process that records it. Where no such harness is among those ancestors, the recorded process is the outermost command-line shell among them, such as the shell of a terminal. Where no command-line shell is among them either, the recorded process is the one that ran `sheriff view`.\n\nThe file of a recorded process is in the folder `specsheriff/viewer/` of the clone's git directory, and its name is the ID of that process. It contains the time at which that process started, the release of the SpecSheriff tools that wrote the file, and the path to their `dist/cli.js`. A file whose process ID now belongs to a process that started at a different time is treated as the file of a process that is no longer running. Where `sheriff view` cannot write to that folder, it refuses to run and names the folder.\n\nThe file `server` in the same folder holds the port, the process ID and the start time of the `sheriff view` process that serves the project. `sheriff view` starts that process only after it has itself created the file `server`. Before that, it removes a file `server` that identifies no running process. So at most one `sheriff view` process serves the project.\n\nEvery 30 seconds, the `sheriff view` process removes the file of each recorded process that is no longer running. Where no such file is left, the process removes the file `server` and exits.\n\nWhere the file of a recorded process was written by a release of the SpecSheriff tools that is later than the one that started the `sheriff view` process, with releases compared as semantic versions, the process hands over to the `sheriff view` process of the latest such release at its next 30-second check:\n- it stops serving;\n- it starts the `sheriff view` process of that release on the port that it has served and records that process in the file `server`;\n- it exits.\n\nWhere that release's `dist/cli.js` no longer exists, no hand-over takes place, and the file then counts only as the record of its process.",
+          "text": "The `sheriff view` process (§s-282zba8mtxvxnm5) keeps running as long as at least one of the processes recorded for it is running.\n\nA process is recorded for the `sheriff view` process by the command `sheriff view` (§s-282zba8mtxvxnm5) and by the agent's hooks (§s-8hp4kz9xthqc6u8). Where one of the agent's hooks makes the record of a process, or runs the `sheriff view` that makes it, the recorded process is that of the harness, the program that runs the agent's session (§s-gp5r2hrv4bdjpyu). That process is the nearest ancestor of the process that makes the record, once the following are skipped:\n- command-line shells;\n- processes started to run a script of the agent's hooks (§s-477gtdrkw34dzxw).\n\nIn any other case, or where there is no such ancestor, the recorded process is the first of the following that exists among the ancestors of the process that makes the record:\n1. the nearest process of Claude Code or of Codex CLI;\n2. the outermost command-line shell, such as the shell of a terminal.\n\nWhere neither exists, the recorded process is the one that started the process that makes the record.\n\nThe file of a recorded process is in the folder `specsheriff/viewer/` of the clone's git directory, and its name is the ID of that process. It contains the time at which that process started, the release of the SpecSheriff tools that wrote the file, and the path to their `dist/cli.js`. A file whose process ID now belongs to a process that started at a different time is treated as the file of a process that is no longer running. Where `sheriff view` cannot write to that folder, it refuses to run and names the folder.\n\nThe file `server` in the same folder holds the port, the process ID and the start time of the `sheriff view` process that serves the project. `sheriff view` starts that process only after it has itself created the file `server`. Before that, it removes a file `server` that identifies no running process. So at most one `sheriff view` process serves the project.\n\nEvery 30 seconds, the `sheriff view` process removes the file of each recorded process that is no longer running. Where no such file is left, the process removes the file `server` and exits.\n\nWhere the file of a recorded process was written by a release of the SpecSheriff tools that is later than the one that started the `sheriff view` process, with releases compared as semantic versions, the process hands over to the `sheriff view` process of the latest such release at its next 30-second check:\n- it stops serving;\n- it starts the `sheriff view` process of that release on the port that it has served and records that process in the file `server`;\n- it exits.\n\nWhere that release's `dist/cli.js` no longer exists, no hand-over takes place, and the file then counts only as the record of its process.",
           "refs": [
             {
               "type": "implements",
@@ -3910,7 +3912,11 @@
             },
             {
               "type": "cites",
-              "to": "s-st6td4mua9uqt9z"
+              "to": "s-gp5r2hrv4bdjpyu"
+            },
+            {
+              "type": "cites",
+              "to": "s-477gtdrkw34dzxw"
             },
             {
               "type": "cites",
@@ -3927,11 +3933,13 @@
           ],
           "reason": "A `sheriff view` process that a person has to stop is either left running after the work that needed it or stopped while a session still uses it. A request to stop it could also come from any web page open in a browser on the machine. So only the sessions and terminals that use it keep it running, through files that no web page can write to.",
           "examples": [
-            "Two sessions of Claude Code work on one project, and the first of them started `sheriff view`. When the first session ends, the second is still running, so the `sheriff view` process keeps serving. Within 30 seconds of the end of the second session, the process exits. The most likely mistake is to record the shell in which the agent ran `sheriff view`. That shell exits immediately, and the `sheriff view` process exits within 30 seconds of it."
+            "Two sessions of Claude Code work on one project, and the first of them started `sheriff view`. When the first session ends, the second is still running, so the `sheriff view` process keeps serving. Within 30 seconds of the end of the second session, the process exits. The most likely mistake is to record the shell in which the agent ran `sheriff view`. That shell exits immediately, and the `sheriff view` process exits within 30 seconds of it.",
+            "In VS Code, an agent in Copilot runs `sheriff view` at the user's request. The shell of that command exits at once. The hook that runs after the command has among its ancestors the shell in which Copilot runs the hook, then the process of Copilot, then the processes of VS Code. The hook records the process of Copilot, so the `sheriff view` process keeps serving at least until the process of Copilot exits. The most likely mistake is to record the shell in which Copilot runs the hook. That shell exits as soon as the hook has finished, and the `sheriff view` process exits within 30 seconds of it."
           ],
           "meta": {
             "tests": [
               "skills/tools/test/e2e/hooks.test.ts::@spec s-wyy7j3cmte47wag in a session of Claude Code or of Codex CLI, the agent's hooks record the process of that harness, with its start time, the release of the SpecSheriff tools and the path to their dist/cli.js",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-wyy7j3cmte47wag where the agent's hook that runs at the start of a session runs sheriff view, the recorded process is the process of the session's harness",
               "skills/tools/test/e2e/view.test.ts::@spec s-wyy7j3cmte47wag a sheriff view command that no hook runs records the process of Claude Code, with its start time, the release of the SpecSheriff tools and the path to the script that runs the command, even where Claude Code runs that command through another program",
               "skills/tools/test/e2e/view.test.ts::@spec s-wyy7j3cmte47wag sheriff view refuses to run where it cannot write to the folder of the records, naming the folder",
               "skills/tools/test/e2e/view.test.ts::@spec s-wyy7j3cmte47wag the sheriff view process itself exits, both once no recorded process is running and once it has handed over to a later release",
@@ -3945,14 +3953,25 @@
               "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag where the dist/cli.js of the latest of several later releases no longer exists, the sheriff view process does not hand over to any of them",
               "skills/tools/test/unit/view-server.test.ts::@spec s-wyy7j3cmte47wag writes its port, its process ID and its start time into the file `server`, and exits once no recorded process is running",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag compares releases as semantic versions",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag in every harness, where one of the agent's hooks makes the record, records the hook's nearest ancestor that is neither a command-line shell nor a process started to run a script of the agent's hooks",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag reads each process's parent and start time from /proc where ps cannot give them, as in a container without procps",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag reads the process table, including the parent and the start time of each process",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records a process in a file named after the process's ID, in specsheriff/viewer/ in the clone's git directory",
-              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records the outermost command-line shell among the ancestors where none of them is a harness, and, where none of them is a command-line shell, the process that ran sheriff view",
-              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag records the process of the harness that runs the session, found among the ancestors of the process that records it",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag refuses to record a process where the folder of the records cannot be written to, naming the folder",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag sheriff view removes a file `server` that does not identify a running process, creates the file itself and starts the sheriff view process",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where a sheriff view command that no hook runs makes the record, records the nearest process of Claude Code or of Codex CLI among the command's ancestors",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where a sheriff view command that no hook runs makes the record, records the outermost command-line shell among the command's ancestors where no process of Claude Code or of Codex CLI is among them, and, where no command-line shell is among them either, the process that started the process that makes the record",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where one of the agent's hooks makes the record and the hook's only ancestors are command-line shells and processes that run its script, records the outermost shell or, where there is no shell, the process that started the process that makes the record",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where one of the agent's hooks makes the record, skips every process started to run a script of the agent's hooks, and does not skip a harness whose command line only mentions such a script",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where two sheriff view commands run at the same time, only the one that has created the file `server` starts a sheriff view process"
+            ],
+            "decisions": [
+              {
+                "date": "2026-12-23",
+                "problem": "The SpecSheriff tools could find the process of the session's harness only in Claude Code and Codex CLI. Where any other harness had been started outside a terminal, a hook recorded the shell that the harness had started for that hook alone. So the `sheriff view` process exited while the session was still using that process.",
+                "ruling": "A hook records its nearest ancestor that is neither a command-line shell nor a process started to run a script of the agent's hooks. No list of harnesses is needed, so this also holds for every harness that SpecSheriff comes to support.",
+                "type": "textual"
+              }
             ]
           }
         },
@@ -4592,6 +4611,10 @@
             {
               "type": "cites",
               "from": "s-y8rg2exffxayph4"
+            },
+            {
+              "type": "cites",
+              "from": "s-wyy7j3cmte47wag"
             },
             {
               "type": "cites",
@@ -8837,10 +8860,6 @@
                     {
                       "type": "cites",
                       "to": "s-4d7neeqqdhspdfw"
-                    },
-                    {
-                      "type": "cites",
-                      "from": "s-wyy7j3cmte47wag"
                     },
                     {
                       "type": "cites",
@@ -13431,6 +13450,10 @@
                 {
                   "type": "cites",
                   "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-wyy7j3cmte47wag"
                 },
                 {
                   "type": "cites",

@@ -685,11 +685,13 @@ const sessionsIn = (dir: string): string[] =>
   readdirSync(dir).filter((name) => /^\d+$/.test(name)).flatMap((name) => JSON.parse(readFileSync(join(dir, name), "utf8")).sessions ?? []);
 
 test("@spec s-8hp4kz9xthqc6u8 where viewerAutostart is not true and the file `server` identifies a running sheriff view process, the agent's hook that runs when a session starts records the process of the session's harness", () => {
-  const root = viewsProject();
-  const dir = serving(root);
-  const run = pluginHook("session-start", machine, root, JSON.stringify({ session_id: "a-started-session" }));
-  assert.equal(run.status, 0, run.stderr);
-  assert.ok(sessionsIn(dir).includes("a-started-session"), JSON.stringify(sessionsIn(dir)));
+  for (const name of ["views", "domains"]) {
+    const root = viewsProject({ extensions: [{ name, chosen: true, by: OWNER }] });
+    const dir = serving(root);
+    const run = pluginHook("session-start", machine, root, JSON.stringify({ session_id: "a-started-session" }));
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(sessionsIn(dir), ["a-started-session"], `the project has chosen only the extension ${name}`);
+  }
 });
 
 test("@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness regardless of the project's settings: where the choice of the Views extension has been withdrawn, and where sheriff.config.json cannot be read", () => {
@@ -705,9 +707,10 @@ test("@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command 
 
 /**
  * Has a stand-in for an agent's harness run the hook of kind `kind` through a shell in the project at `root`. Returns the
- * stand-in's process ID and the time at which it started. The SpecSheriff tools recognize the harness by the path of the stand-in's script, which ends with `script`.
+ * stand-in's process ID and the time at which it started. The path of the stand-in's script ends with `script`. Without `script`, nothing in the stand-in's name, path
+ * or command line says which harness it stands in for.
  */
-function hookFromHarness(kind: string, root: string, script: string): { pid: number; started: string } {
+function hookFromHarness(kind: string, root: string, script = "harness.mjs"): { pid: number; started: string } {
   const harness = join(mkdtempSync(join(tmpdir(), "sheriff-harness-")), ...script.split("/"));
   mkdirSync(dirname(harness), { recursive: true });
   writeFileSync(harness, [
@@ -727,7 +730,7 @@ test("@spec s-8hp4kz9xthqc6u8 the process that the agent's hooks record when a s
   for (const kind of ["session-start", "after-edit"]) {
     const root = viewsProject();
     const dir = serving(root);
-    const { pid } = hookFromHarness(kind, root, "@anthropic-ai/claude-code/cli.mjs");
+    const { pid } = hookFromHarness(kind, root);
     assert.deepEqual(records(dir).map((r) => ({ pid: r.pid, sessions: r.sessions })), [{ pid, sessions: ["a-session"] }], kind);
   }
 });
@@ -742,6 +745,16 @@ test("@spec s-wyy7j3cmte47wag in a session of Claude Code or of Codex CLI, the a
       const recorded = records(dir).map(({ sessions, ...rest }) => ({ ...rest, cli: slashed(rest.cli) }));
       assert.deepEqual(recorded, [{ ...harness, release: version, cli: `${PLUGIN}/tools/dist/cli.js` }], `${script}, ${kind}`);
     }
+  }
+});
+
+test("@spec s-wyy7j3cmte47wag where the agent's hook that runs at the start of a session runs sheriff view, the recorded process is the process of the session's harness", () => {
+  const root = viewsProject({ viewerAutostart: true });
+  try {
+    const { pid } = hookFromHarness("session-start", root);
+    assert.deepEqual(records(recordsDir(root)).map((r) => r.pid), [pid]);
+  } finally {
+    endViewer(root);
   }
 });
 

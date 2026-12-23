@@ -97,19 +97,27 @@ export function procTable(): Map<number, ProcessInfo> {
 const HARNESS = /^(claude|codex)(\.exe)?$/i;
 const SHELL = /^-?(bash|sh|zsh|fish|dash|ksh|mksh|tcsh|csh|pwsh|powershell|cmd|nu)(\.exe)?$/i;
 const isHarness = (p: ProcessInfo) => HARNESS.test(p.name) || /@anthropic-ai[\\/]claude-code|@openai[\\/]codex/.test(p.command);
+/** The end of the command line of a process started to run the script of one of the agent's hooks. A harness's command line can mention that script elsewhere, as in a prompt. */
+const HOOK = /[\\/]hooks[\\/]hook\.mjs["']?\s+(session-start|before-edit|before-command|after-edit)\s*$/;
 
 /**
- * The process to record on behalf of the process `from`: the harness of the agent's session among its ancestors, otherwise the outermost
- * command-line shell among them, otherwise the process that ran it.
+ * The process to record on behalf of the process `from` (s-wyy7j3cmte47wag). Where one of the agent's hooks makes the record (`byHook`),
+ * that is the process of the harness, the program that runs the agent's session. The harness is the nearest ancestor of `from` that is
+ * neither a command-line shell nor a process started to run the script of a hook. In any other case, or where there is no such ancestor,
+ * the process to record is the first of these that exists:
+ * - the nearest process of Claude Code or of Codex CLI among the ancestors of `from`;
+ * - the outermost command-line shell among those ancestors;
+ * - the process that started `from`.
  */
-export function requester(table: Map<number, ProcessInfo>, from = process.pid): ProcessInfo | null {
+export function requester(table: Map<number, ProcessInfo>, from = process.pid, byHook = false): ProcessInfo | null {
   const chain: ProcessInfo[] = [];
   const seen = new Set<number>([from]);
   for (let pid = table.get(from)?.ppid; pid && table.has(pid) && !seen.has(pid); pid = table.get(pid)!.ppid) {
     seen.add(pid);
     chain.push(table.get(pid)!);
   }
-  return chain.find(isHarness) ?? chain.filter((p) => SHELL.test(p.name)).at(-1) ?? chain[0] ?? null;
+  const harness = byHook ? chain.find((p) => !SHELL.test(p.name) && !HOOK.test(p.command)) : undefined;
+  return harness ?? chain.find(isHarness) ?? chain.filter((p) => SHELL.test(p.name)).at(-1) ?? chain[0] ?? null;
 }
 
 /** Whether the process that `pid` and `started` name is still running: the same ID, and a process that started at the same time. */
@@ -203,12 +211,12 @@ const STARTUP = 120000;
  * `sheriff view` (s-282zba8mtxvxnm5): records the process on whose behalf it runs, takes the port of the running `sheriff view` process
  * that the file `server` names or starts one in the background, and returns the web page's address.
  */
-export async function startViewer(rootGiven: string, cli: string, opts: { port?: number; first?: number; last?: number; from?: number; startup?: number } = {}): Promise<string> {
+export async function startViewer(rootGiven: string, cli: string, opts: { port?: number; first?: number; last?: number; from?: number; byHook?: boolean; startup?: number } = {}): Promise<string> {
   const root = resolve(rootGiven);
   const dir = recordsDir(root);
   let table = processTable();
   const own = table.get(process.pid);
-  const asking = requester(table, opts.from ?? process.pid) ?? { pid: process.ppid, started: table.get(process.ppid)?.started ?? "" };
+  const asking = requester(table, opts.from ?? process.pid, opts.byHook) ?? { pid: process.ppid, started: table.get(process.ppid)?.started ?? "" };
   record(dir, asking, cli);
 
   const deadline = Date.now() + (opts.startup ?? STARTUP);

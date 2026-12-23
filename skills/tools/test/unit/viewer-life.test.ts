@@ -29,15 +29,56 @@ function alive(pid: number): boolean {
   }
 }
 
-test("@spec s-wyy7j3cmte47wag records the process of the harness that runs the session, found among the ancestors of the process that records it", () => {
+test("@spec s-wyy7j3cmte47wag where a sheriff view command that no hook runs makes the record, records the nearest process of Claude Code or of Codex CLI among the command's ancestors", () => {
   const rows = table([[1, 0, "explorer.exe"], [2, 1, "pwsh.exe"], [3, 2, "claude.exe"], [4, 3, "bash.exe"], [5, 4, "sh.exe"], [6, 5, "node.exe"]]);
   assert.equal(requester(rows, 6)?.pid, 3);
   // Codex CLI installed with npm runs as a Node.js process, and its command line names its package.
   const codex = table([[1, 0, "zsh"], [2, 1, "node", "node /usr/lib/node_modules/@openai/codex/bin/codex.js"], [3, 2, "sh"], [4, 3, "node"]]);
   assert.equal(requester(codex, 4)?.pid, 2);
+  // On Windows, that Node.js process starts codex.exe, which runs the session.
+  const nested = table([[1, 0, "node.exe", "node.exe C:\\npm\\node_modules\\@openai\\codex\\bin\\codex.js"], [2, 1, "codex.exe"], [3, 2, "pwsh.exe"], [4, 3, "node.exe"]]);
+  assert.equal(requester(nested, 4)?.pid, 2);
 });
 
-test("@spec s-wyy7j3cmte47wag records the outermost command-line shell among the ancestors where none of them is a harness, and, where none of them is a command-line shell, the process that ran sheriff view", () => {
+/** Two rows of a process table. The first process runs the script of the agent's hook of kind `kind`. That script starts the second process, whose ID is 100, to make the record. */
+const hookRows = (shell: number, kind = "after-edit"): Array<[number, number, string, string?]> => [
+  [99, shell, "node", `node /plugins/specsheriff/hooks/hook.mjs ${kind}`],
+  [100, 99, "node", "node /plugins/specsheriff/tools/dist/viewer-session.js join /project"],
+];
+
+test("@spec s-wyy7j3cmte47wag in every harness, where one of the agent's hooks makes the record, records the hook's nearest ancestor that is neither a command-line shell nor a process started to run a script of the agent's hooks", () => {
+  // The ancestors of a hook's process as each harness was seen to start it. The process with the ID 10 runs the session.
+  const harnesses: Record<string, Array<[number, number, string, string?]>> = {
+    "Claude Code on Windows": [[1, 0, "pwsh.exe"], [10, 1, "claude.exe"], [11, 10, "bash.exe"], [12, 11, "bash.exe"], ...hookRows(12)],
+    "Codex CLI on Windows": [[1, 0, "node.exe", "node.exe C:\\npm\\node_modules\\@openai\\codex\\bin\\codex.js"], [10, 1, "codex.exe"], [11, 10, "pwsh.exe"], [12, 11, "sh.exe"], ...hookRows(12)],
+    "Copilot CLI on Windows": [[1, 0, "node.exe", "node.exe C:\\npm\\node_modules\\@github\\copilot\\npm-loader.js"], [10, 1, "copilot.exe"], [11, 10, "pwsh.exe"], ...hookRows(11)],
+    "Copilot in VS Code": [[1, 0, "explorer.exe"], [2, 1, "Code.exe"], [3, 2, "Code.exe"], [10, 3, "copilot-runtime.exe"], [11, 10, "pwsh.exe"], ...hookRows(11)],
+    "Copilot CLI on Linux, which starts the hook without a shell": [[1, 0, "node", "node /usr/lib/node_modules/@github/copilot/npm-loader.js"], [10, 1, "copilot"], ...hookRows(10)],
+    "Grok Build on Windows": [[1, 0, "grok.exe"], [10, 1, "node.exe", "C:\\Users\\me\\.grok\\runtime\\node.exe agent.js"], [11, 10, "pwsh.exe"], ...hookRows(11)],
+    "Grok Build on Linux, under a shell that supervises it": [[1, 0, "grok"], [2, 1, "sh"], [10, 2, "node", "/home/me/.grok/runtime/node agent.js"], [11, 10, "sh"], ...hookRows(11)],
+    "Cursor CLI on Windows, started in a terminal": [[1, 0, "WindowsTerminal.exe"], [2, 1, "pwsh.exe"], [10, 2, "node.exe", "C:\\cursor-agent\\node.exe index.js"], [11, 10, "pwsh.exe"], ...hookRows(11)],
+  };
+  for (const [harness, rows] of Object.entries(harnesses)) assert.equal(requester(table(rows), 100, true)?.pid, 10, harness);
+});
+
+test("@spec s-wyy7j3cmte47wag where one of the agent's hooks makes the record, skips every process started to run a script of the agent's hooks, and does not skip a harness whose command line only mentions such a script", () => {
+  for (const kind of ["session-start", "before-edit", "before-command", "after-edit"]) {
+    assert.equal(requester(table([[10, 0, "copilot"], ...hookRows(10, kind)]), 100, true)?.pid, 10, kind);
+  }
+  // A version manager's stand-in for node starts the real node with the same arguments. The path to the script can contain a space, and be in quotation marks.
+  const script = '"C:\\Users\\A User\\plugins\\hooks\\hook.mjs" session-start';
+  const shim = table([[10, 0, "copilot.exe"], [11, 10, "pwsh.exe"], [12, 11, "node.exe", `node ${script}`], [13, 12, "node.exe", `"C:\\Program Files\\nodejs\\node.exe" ${script}`], [14, 13, "node.exe"]]);
+  assert.equal(requester(shim, 14, true)?.pid, 10);
+  const prompt = table([[1, 0, "WindowsTerminal.exe"], [10, 1, "claude.exe", 'claude.exe -p "why does hooks/hook.mjs after-edit fail in this project?"'], [11, 10, "bash.exe"], ...hookRows(11)]);
+  assert.equal(requester(prompt, 100, true)?.pid, 10);
+});
+
+test("@spec s-wyy7j3cmte47wag where one of the agent's hooks makes the record and the hook's only ancestors are command-line shells and processes that run its script, records the outermost shell or, where there is no shell, the process that started the process that makes the record", () => {
+  assert.equal(requester(table([[1, 0, "bash"], [2, 1, "sh"], ...hookRows(2)]), 100, true)?.pid, 1);
+  assert.equal(requester(table(hookRows(0)), 100, true)?.pid, 99);
+});
+
+test("@spec s-wyy7j3cmte47wag where a sheriff view command that no hook runs makes the record, records the outermost command-line shell among the command's ancestors where no process of Claude Code or of Codex CLI is among them, and, where no command-line shell is among them either, the process that started the process that makes the record", () => {
   // A wrapper that npm creates on Windows runs `sheriff` through cmd.exe, as a child of the terminal's shell.
   const terminal = table([[1, 0, "WindowsTerminal.exe"], [2, 1, "pwsh.exe"], [3, 2, "cmd.exe"], [4, 3, "node.exe"]]);
   assert.equal(requester(terminal, 4)?.pid, 2);
