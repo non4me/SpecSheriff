@@ -14317,10 +14317,10 @@
               "title": "What the MCP server declares about its tools",
               "status": "approved",
               "approval": {
-                "fingerprint": "bccdfc45417edc0fe88db576b674b3d38626fd28981d531eb7628fd3cc269c1e",
+                "fingerprint": "29b00f681dda0da4efb8f26fa4cdbe0bb4a7d2700b78e08390938e4fbf1e3497",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T20:26:00Z"
+                "updatedAt": "2026-12-23T21:58:29Z"
               },
               "text": "For each of its tools (§s-5ck7pr66axygaue), the MCP server declares to the agent's harness a title and the hints that the table gives. MCP defines these hints.\n\n| Tool | Title | `readOnlyHint` | `destructiveHint` |\n|---|---|---|---|\n| `show` | Show a node | `true` | not declared |\n| `show_linked` | Show a node with its linked nodes | `true` | not declared |\n| `guide` | Print the guidelines | `true` | not declared |\n| `check` | Check the specification | `false` | `true` |\n\n`show`, `show_linked` and `guide` change nothing. `check` runs commands that the project chooses, so it may change or destroy something.",
               "refs": [
@@ -14337,7 +14337,7 @@
                   "to": "s-2fau85dfyyeq66m"
                 }
               ],
-              "reason": "By these hints, a harness decides whether to run a tool without asking the user. If `check` passed for a tool that only reads, a harness could run, without asking, the commands that an untrusted repository names as its own checks (§s-2fau85dfyyeq66m).",
+              "reason": "A harness uses these hints to decide whether to run a tool without asking the user. If `check` passed for a tool that only reads, a harness could run, without asking, the commands that an untrusted repository names as its own checks (§s-2fau85dfyyeq66m).",
               "meta": {
                 "decisions": [
                   {
@@ -14359,12 +14359,12 @@
               "title": "How the MCP server tells an agent which tool to call",
               "status": "approved",
               "approval": {
-                "fingerprint": "e9443b2447d526baae832cd2b03b7a57971d1f257dbbb322190dd6d7043cd183",
+                "fingerprint": "0ad313c3341b01feaa4bbda98fa18a26ac62ba9673135e3bf5c2e8f39b9f655a",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T20:26:00Z"
+                "updatedAt": "2026-12-23T21:58:29Z"
               },
-              "text": "The MCP server tells an agent which of its tools (§s-5ck7pr66axygaue) to call in each of the following cases:\n\n| The agent's task | Tool | `direction` |\n|---|---|---|\n| to read one node | `show` | |\n| to write code or a test for a node | `show_linked` | `outgoing` |\n| to check a new wording of a node against the nodes that it refers to | `show_linked` | `outgoing` |\n| to change or remove a node | `show_linked` | `incoming` |\n| to see how other nodes implement or refine a node | `show_linked` | `incoming` |\n| to check the specification after a change to a node, or to code or a test bound to a node | `check` | |\n| to learn the project's guidelines before the first change in a session to a node, or to code or a test bound to a node | `guide` | |\n| to answer a question about how the project keeps and implements its specification | `guide` | |\n\nWhere the agent knows neither the sid nor the location of a node, the MCP server tells the agent to find the sid in the files of the specification and to pass it to the tool that the table names for the agent's task.\n\nThe MCP server names every case in the table, and says how to find a sid, both in its instructions and in the descriptions of its tools and their arguments. So an agent that gets only one of the two knows which tool to call. The instructions are a text about the server as a whole that MCP lets a server give an agent.\n\nThe description of a tool also states what the tool returns. Where the agent may need another tool instead, the description names that tool. The description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it.\n\nThe instructions and the description of each tool are each at most 4,096 characters long.",
+              "text": "The MCP server tells an agent which of its tools (§s-5ck7pr66axygaue) to call in each of the following cases:\n\n| The agent's task | Tool | `direction` |\n|---|---|---|\n| to read one node | `show` | |\n| to write code or a test for a node | `show_linked` | `outgoing` |\n| to check a new wording of a node against the nodes that it refers to | `show_linked` | `outgoing` |\n| to change or remove a node | `show_linked` | `incoming` |\n| to see how other nodes implement or refine a node | `show_linked` | `incoming` |\n| to check the specification after a change to a node, or to code or a test bound to a node | `check` | |\n| to learn the project's guidelines before the session's first change to a node, or to code or a test bound to a node | `guide` | |\n| to answer a question about how the project keeps and implements its specification | `guide` | |\n\nWhere the agent knows neither the sid nor the location of a node, the MCP server tells the agent to find the sid in the files of the specification and to pass it to the tool that the table names for the agent's task.\n\nThe MCP server names every case in the table, and says how to find a sid, both in its instructions and in the descriptions of its tools and their arguments. So an agent that gets only one of the two knows which tool to call. The instructions are a text about the server as a whole that MCP lets a server give an agent.\n\nThe description of a tool also states what the tool returns. Where the agent may need another tool instead, the description names that tool. The description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it.\n\nThe instructions and the description of each tool are each at most 4,096 characters long.",
               "refs": [
                 {
                   "type": "implements",
@@ -14476,15 +14476,15 @@
               "location": "_guidelines/tools/58.5",
               "sid": "s-j8gy5s39ch8xu2v",
               "kind": "TextRule",
-              "title": "Long answers of the MCP server",
+              "title": "Long answers from the MCP server",
               "status": "approved",
               "approval": {
-                "fingerprint": "59033aab2ff1e41b8e8930b11e33ecc36b6dff6d2b839e338b7d1746aa96abeb",
+                "fingerprint": "2af912eade478eb94e7f713c5b25b7100a71589505792567c39aa82723d88da0",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T20:26:00Z"
+                "updatedAt": "2026-12-23T22:10:20Z"
               },
-              "text": "Where the answer of a tool of the MCP server (§s-5ck7pr66axygaue) would be longer than 19,000 bytes in UTF-8, the tool answers with one page of it. Each page contains as many whole lines as fit into 19,000 bytes. A line that is itself longer than 19,000 bytes is divided between pages, between two characters.\n\nEach tool accepts the optional argument `page`, the number of the page that the agent asks for. Without that argument, the tool answers with the first page.\n\nAfter the text of a page, the answer states the number of the page and the number of pages. On every page but the last, it also tells the agent to call the tool again with the same arguments and the number of the next page. Where the agent asks for a page that does not exist, the MCP server answers with an error that states the number of pages.",
+              "text": "Where the answer of a tool of the MCP server (§s-5ck7pr66axygaue) would be longer than 19,000 bytes in UTF-8, the tool answers with one page of it. Each page contains as many whole lines as fit into 19,000 bytes. A line that is itself longer than 19,000 bytes is divided between pages, but no character is split between two pages.\n\nEach tool accepts the optional argument `page`, the number of the page that the agent asks for. Without that argument, the tool answers with the first page.\n\nAfter the text of a page, the answer states the number of the page and the number of pages. On every page but the last, it also tells the agent to call the tool again with the same arguments and the number of the next page. Where the agent asks for a page that does not exist, the MCP server answers with an error that states the number of pages.",
               "refs": [
                 {
                   "type": "implements",
@@ -14581,12 +14581,12 @@
               "title": "How the plugin for Claude Code starts the MCP server",
               "status": "approved",
               "approval": {
-                "fingerprint": "6e2eeb198ffb10c17b69a2190bb91a88536d31367cdeed72f01d0a4cb7dfa0c7",
+                "fingerprint": "e44238c3f8b3a5da18cd16380538310ef5bde51a049feee91822cc6e7ec6c0aa",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T20:26:00Z"
+                "updatedAt": "2026-12-23T22:10:20Z"
               },
-              "text": "The declaration of the MCP server in the plugin for Claude Code (§s-dpzk6pfa3mjt5xa) has the agent's harness run a script of the plugin with Node.js. That script runs `sheriff mcp` (§s-5ck7pr66axygaue) from the SpecSheriff tools in the plugin.\n\nIn each of the following cases, the script instead writes the reason to its standard error and exits with code 1:\n- the version of Node.js is lower than the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649);\n- the plugin's root lacks any of the packages that the SpecSheriff tools need at the version that its `package-lock.json` names (§s-9acdarufnkp3wkk).\n\nWhere a package is missing, the script also writes that the hook that runs when a session starts installs these packages, and that the MCP server will start in the first session that begins once they are installed.",
+              "text": "The declaration of the MCP server in the plugin for Claude Code (§s-dpzk6pfa3mjt5xa) has the agent's harness run a script of the plugin with Node.js. That script runs `sheriff mcp` (§s-5ck7pr66axygaue) from the SpecSheriff tools in the plugin.\n\nIn each of the following cases, the script instead writes the reason to its standard error and exits with code 1:\n- the version of Node.js is lower than the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649);\n- the plugin's root does not contain every package that the SpecSheriff tools need, each at the version that the plugin's `package-lock.json` names (§s-9acdarufnkp3wkk).\n\nWhere a package is missing, the script also writes that the hook that runs when a session starts installs these packages, and that the MCP server will start in the first session that begins once they are installed.",
               "refs": [
                 {
                   "type": "implements",
@@ -14613,7 +14613,7 @@
                   "from": "s-zh2vcr3xjumppg5"
                 }
               ],
-              "reason": "Without these packages, or with too old a Node.js, `sheriff mcp` would stop with an error that does not say what to do. The script exits at once rather than waiting for the packages, because a harness such as Copilot CLI runs the hook that installs them only after the MCP server has started or failed.",
+              "reason": "Without these packages, or with a version of Node.js that is too old, `sheriff mcp` would stop with an error that does not say what to do. The script exits immediately rather than waiting for the packages, because a harness such as Copilot CLI runs the hook that installs them only after the MCP server has started or failed to start.",
               "meta": {
                 "decisions": [
                   {
