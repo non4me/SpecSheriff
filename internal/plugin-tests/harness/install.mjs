@@ -45,10 +45,17 @@ export function pluginRoot(profile, marketplace = "specsheriff-marketplace") {
   return (entries.find((entry) => entry.scope === "user") ?? entries[0]).installPath;
 }
 
-/** Installs the plugin for Codex CLI with the two commands of its guide: the one that adds the marketplace and the one that adds the plugin. */
+/**
+ * Installs the plugin for Codex CLI with the two commands given in its guide. The first adds the marketplace, and the second adds the plugin.
+ *
+ * In the first session after a user has installed the plugin, Codex upgrades the marketplace in the background. That upgrade replaces the
+ * plugin's folder, and the packages installed in the folder are lost. The tests install the packages before they start a session. So this
+ * function also runs the command that upgrades the marketplace, and Codex has no reason to replace the folder later.
+ */
 export async function installCodexPlugin(profile) {
   const commands = guideCommands("codex");
-  for (const args of [commands.find((c) => c[1] === "marketplace" && c[2] === "add"), commands.find((c) => c[1] === "add")]) {
+  const upgrade = ["plugin", "marketplace", "upgrade", "specsheriff-marketplace"];
+  for (const args of [commands.find((c) => c[1] === "marketplace" && c[2] === "add"), commands.find((c) => c[1] === "add"), upgrade]) {
     const r = await codex(profile, profile.dir, args);
     if (r.status !== 0) throw new Error(`codex ${args.join(" ")} failed:\n${r.stdout}${r.stderr}`);
   }

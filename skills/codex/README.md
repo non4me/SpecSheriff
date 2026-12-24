@@ -208,7 +208,8 @@ node ~/.codex/plugins/cache/<marketplace>/specsheriff/<version>/tools/dist/cli.j
 
 ## Updates
 
-`codex plugin marketplace upgrade specsheriff-marketplace` installs the latest release; Codex keeps only the
+When a session starts, Codex installs the latest release in the background if it is not installed yet.
+`codex plugin marketplace upgrade specsheriff-marketplace` installs that release immediately. Codex keeps only the
 most recently installed version.
 
 As of 1.11.0, the agent's hooks for Codex and the git hooks look for the plugin under every marketplace in Codex's
