@@ -442,7 +442,15 @@ test("@spec s-9hc55sfxyaxudej the npm package makes the copy in another director
   // At no moment does the directory hold a part of a copy.
   const all = filesIn(PACKAGE).length;
   const next = start(t, m, root);
-  await until(() => existsSync(`${m.tools}/release`) && read(`${m.tools}/release`) !== "0.0.1 an earlier release\n", "the copy is in its place");
+  // The file is missing for a moment, after the npm package has moved the earlier copy aside and before it moves the new copy into place.
+  const release = () => {
+    try {
+      return read(`${m.tools}/release`);
+    } catch {
+      return null;
+    }
+  };
+  await until(() => ![null, "0.0.1 an earlier release\n"].includes(release()), "the copy is in its place");
   assert.equal(filesIn(m.tools).length, all);
   await next.end();
   assert.deepEqual(readdirSync(beside).sort(), ["tools", running].sort());
