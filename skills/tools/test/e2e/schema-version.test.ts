@@ -65,7 +65,7 @@ test("@spec s-w4dgedsxjrq9fdh every command of the SpecSheriff tools that reads 
     // sheriff hook refuses the edit in the hook protocol of Claude Code, in which every answer has exit code 0.
     if (args[0] === "hook") assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "deny", said);
     else assert.notEqual(run.status, 0, `sheriff ${args[0]} ran: ${said}`);
-    assert.ok(said.includes(CONTRACTS) && said.includes(`schemaVersion gives version ${WRITES + 1} of the structure`) && /a later release of the SpecSheriff plugin wrote/.test(said), `sheriff ${args[0]}: ${said}`);
+    assert.ok(said.includes(CONTRACTS) && said.includes(`schemaVersion gives version ${WRITES + 1} of the structure`) && /a later release of the SpecSheriff tools wrote/.test(said), `sheriff ${args[0]}: ${said}`);
     assert.deepEqual(contents(root), before, `sheriff ${args[0]} wrote something`);
   }
 });
@@ -111,7 +111,7 @@ test("@spec s-w4dgedsxjrq9fdh where a file states an earlier version of the stru
   const before = contents(later);
   const refused = sheriff(later, ["settings", "extension", "views", "off"]);
   assert.notEqual(refused.status, 0, refused.stdout + refused.stderr);
-  assert.match(refused.stdout + refused.stderr, /a later release of the SpecSheriff plugin wrote/);
+  assert.match(refused.stdout + refused.stderr, /a later release of the SpecSheriff tools wrote/);
   assert.deepEqual(contents(later), before, "sheriff settings wrote something where a file states a later version");
 
   const root = project(WRITES - 1);
@@ -181,7 +181,7 @@ test("@spec s-w4dgedsxjrq9fdh a file that lacks schemaVersion, or whose schemaVe
     const said = checked.stdout + checked.stderr;
     assert.notEqual(checked.status, 0, `${version}: ${said}`);
     assert.ok(said.includes(CONTRACTS) && said.includes("schemaVersion"), `${version}: ${said}`);
-    assert.doesNotMatch(said, /gives version|release of the SpecSheriff plugin wrote/, String(version));
+    assert.doesNotMatch(said, /gives version|release of the SpecSheriff tools wrote/, String(version));
   }
 });
 

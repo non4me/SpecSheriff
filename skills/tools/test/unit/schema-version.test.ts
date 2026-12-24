@@ -41,7 +41,7 @@ function names(text: string, path: string, version: number): boolean {
   return text.includes(path) && text.includes(`schemaVersion gives version ${version} of the structure`) && text.includes(`writes version ${WRITES}`) && text.includes(TOOLS);
 }
 
-const later = (text: string, path: string) => names(text, path, WRITES + 1) && /a later release of the SpecSheriff plugin wrote/.test(text);
+const later = (text: string, path: string) => names(text, path, WRITES + 1) && /a later release of the SpecSheriff tools wrote/.test(text);
 const earlier = (text: string, path: string) => names(text, path, WRITES - 1) && text.includes("sheriff reindex");
 
 test("@spec s-w4dgedsxjrq9fdh sheriff validate, sheriff binding and sheriff hook before-edit refuse to run on a file that states a later version of the structure, naming the file, the version it states, the version that the release writes and the version of the SpecSheriff tools, and saying that a later release wrote it", async () => {
@@ -108,7 +108,7 @@ test("@spec s-w4dgedsxjrq9fdh the version check skips a copy of a file that the 
   const root = project();
   writeFileSync(join(root, "specs", "_guidelines", "spec.json"), JSON.stringify({ ...BASE, schemaVersion: WRITES + 1 }, null, 2) + "\n");
   const found = validate(root);
-  assert.ok(found.some((f) => f.where === "specs/_guidelines/spec.json" && f.message.includes("a copy of a file that the SpecSheriff plugin delivers")), JSON.stringify(found));
+  assert.ok(found.some((f) => f.where === "specs/_guidelines/spec.json" && f.message.includes("a copy of a file that comes with the SpecSheriff tools")), JSON.stringify(found));
   assert.ok(!found.some((f) => f.message.includes("of the structure")), JSON.stringify(found));
 });
 

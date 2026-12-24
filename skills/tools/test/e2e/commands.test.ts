@@ -1,15 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
 import { show } from "../../src/show.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
 import { fakeRunners } from "../fake-runners.ts";
-import { BASE, file, loc, node, OWN, OWNER, repo, sid } from "../fixture.ts";
+import { BASE, file, loc, node, OWN, OWNER, repo, sid, taking } from "../fixture.ts";
 import { codeProject, editSpec, nodeIn, put, withGenerator } from "../code-project.ts";
+import { PLUGIN, pluginCopy } from "../plugin.ts";
 
 const CLI = fileURLToPath(new URL("../../src/cli.ts", import.meta.url));
 const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: "utf8" });
@@ -255,13 +256,109 @@ test("@spec s-chsfpkgpmfk4fft sheriff settings prints the settings when no termi
   assert.match(shown.stdout, /^status: draft$/m);
   assert.match(shown.stdout, /^strict: off$/m);
   assert.match(shown.stdout, /^extension views: chosen$/m);
-  const done = sheriff(root, "settings", "strict", "on");
-  assert.equal(done.status, 0, done.stdout + done.stderr);
-  assert.match(done.stdout, /recorded/);
-  assert.deepEqual(JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8")).strict, [{ on: true, by: OWNER }]);
+  const last = (key: string) => JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"))[key].at(-1);
+  for (const [args, key, entry] of [
+    [["strict", "on"], "strict", { on: true }],
+    [["strict", "off"], "strict", { on: false }],
+    [["status", "approved", "--confirm"], "approvalStatus", { status: "approved" }],
+    [["status", "draft"], "approvalStatus", { status: "draft" }],
+    [["extension", "views", "off", "--defaults"], "extensions", { name: "views", chosen: false }],
+    [["extension", "views", "on"], "extensions", { name: "views", chosen: true }],
+  ] as const) {
+    const done = sheriff(root, "settings", ...args);
+    assert.equal(done.status, 0, done.stdout + done.stderr);
+    assert.match(done.stdout, /^recorded/m, args.join(" "));
+    assert.deepEqual(last(key), { ...entry, by: OWNER }, args.join(" "));
+  }
   const refused = sheriff(root, "settings", "status");
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /sheriff settings/);
+});
+
+/**
+ * Runs `sheriff settings` in `root` at a stand-in for a terminal: the command takes its standard input and its standard output for a terminal.
+ * `answers` lists the questions that the command is to ask, in order, each with the answer that is typed once the command has asked it.
+ */
+async function settingsAtTerminal(root: string, answers: Array<[question: string, answer: string]>, cli = CLI): Promise<{ status: number | null; out: string; notAsked: string[] }> {
+  const terminal = `data:text/javascript,${encodeURIComponent("process.stdin.isTTY = true; process.stdout.isTTY = true;")}`;
+  const child = spawn(process.execPath, ["--import", terminal, cli, "settings"], { cwd: root, timeout: 90_000 });
+  const left = [...answers];
+  let out = "";
+  let read = 0;
+  child.stderr.on("data", (d) => (out += d));
+  child.stdout.on("data", (d) => {
+    out += d;
+    const at = left.length ? out.indexOf(left[0]![0], read) : -1;
+    if (at < 0) return;
+    read = at + left[0]![0].length;
+    child.stdin.write(`${left.shift()![1]}\n`);
+  });
+  const status = await new Promise<number | null>((ok) => child.on("close", ok));
+  return { status, out, notAsked: left.map(([question]) => question) };
+}
+const WHICH = "Enter the number of a setting to change it, or press Enter to finish: ";
+
+test("@spec s-chsfpkgpmfk4fft at a terminal, sheriff settings with no arguments lets the person who runs it change each setting and the choice of each extension, and asks the questions that withdrawing the choice of an extension raises", async () => {
+  const root = codeProject();
+  for (const name of ["domains", "views"]) put(root, `specs/_guidelines/extensions/${name}.json`, JSON.stringify(file("_guidelines/extensions", name), null, 2) + "\n");
+  const settings = () => JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+  writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ ...settings(), extensions: [{ name: "domains", chosen: true, by: OWNER }] }, null, 2) + "\n");
+  editSpec(root, (d) => (nodeIn(d, "draft").refs = [{ type: "consumes", to: sid("open") }]));
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "next");
+  const run = await settingsAtTerminal(root, [
+    [WHICH, "3"], ["Answer ", "delete"],
+    [WHICH, "4"],
+    [WHICH, "2"],
+    [WHICH, "1"], ["Approve the specification all the same? [y/N] ", "y"],
+    [WHICH, ""],
+  ]);
+  assert.deepEqual(run.notAsked, [], run.out);
+  assert.equal(run.status, 0, run.out);
+  assert.ok(run.out.startsWith("1. status: draft\n2. strict: off\n3. extension domains: chosen\n4. extension views: not chosen\n"), run.out);
+  assert.match(run.out, /link-type:consumes\n {2}uses:\n/);
+  const { approvalStatus, strict, extensions } = settings();
+  assert.deepEqual(extensions, [{ name: "domains", chosen: true, by: OWNER }, { name: "domains", chosen: false, by: OWNER }, { name: "views", chosen: true, by: OWNER }]);
+  assert.deepEqual(strict, [{ on: true, by: OWNER }]);
+  assert.deepEqual(approvalStatus, [{ status: "approved", by: OWNER }]);
+  const draft = nodeIn(JSON.parse(readFileSync(join(root, "specs", "contracts", "c.json"), "utf8")), "draft");
+  assert.ok(!(draft.refs ?? []).some((r: any) => r.type === "consumes"), JSON.stringify(draft.refs));
+});
+
+test("@spec s-chsfpkgpmfk4fft at a terminal, sheriff settings with no arguments shows each chosen extension whose removal manifest the SpecSheriff tools keep, and lets the person who runs it withdraw the choice of that extension", async () => {
+  const plugin = pluginCopy();
+  symlinkSync(`${PLUGIN}/node_modules`, `${plugin}/node_modules`, "junction");
+  mkdirSync(`${plugin}/tools/removed`, { recursive: true });
+  writeFileSync(`${plugin}/tools/removed/audit.json`, JSON.stringify({ name: "audit", file: file("_guidelines/extensions", "audit"), schema: {}, things: [], generated: [] }) + "\n");
+  const root = taking({ "sheriff.config.json": { code: [], tests: [] } });
+  const path = join(root, "sheriff.config.json");
+  writeFileSync(path, JSON.stringify({ code: [], tests: [], extensions: [{ name: "audit", chosen: true, by: OWNER }] }, null, 2) + "\n");
+  git(root, "init", "-q");
+  git(root, "config", "user.email", OWNER);
+  git(root, "config", "user.name", "Owner");
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "a project that chose an extension that is no longer delivered");
+  const run = await settingsAtTerminal(root, [[WHICH, "5"], [WHICH, ""]], `${plugin}/tools/dist/cli.js`);
+  assert.deepEqual(run.notAsked, [], run.out);
+  assert.equal(run.status, 0, run.out);
+  assert.ok(run.out.startsWith("1. status: draft\n2. strict: off\n3. extension domains: not chosen\n4. extension views: not chosen\n5. extension audit: chosen\n"), run.out);
+  assert.deepEqual(JSON.parse(readFileSync(path, "utf8")).extensions.at(-1), { name: "audit", chosen: false, by: OWNER }, run.out);
+});
+
+test("@spec s-chsfpkgpmfk4fft with no terminal attached, sheriff settings status approved records nothing where the checks before an approval find something, and records the specification's approval once --confirm is added", () => {
+  const root = codeProject();
+  put(root, "src/pad.ts", "/** @spec none formatting only, no rule of the system */\nexport function pad(s: string) {\n  return s.padStart(4);\n}\n\nexport function raw(s: string) {\n  return s;\n}\n");
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "next");
+  const settings = () => JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+  const first = sheriff(root, "settings", "status", "approved");
+  assert.notEqual(first.status, 0);
+  assert.match(first.stdout, /src\/pad\.ts:6: raw carries no SpecTag that binds it/);
+  assert.match(first.stdout, /not recorded: .*sheriff settings status approved --confirm/);
+  assert.equal(settings().approvalStatus, undefined);
+  const confirmed = sheriff(root, "settings", "status", "approved", "--confirm");
+  assert.equal(confirmed.status, 0, confirmed.stdout + confirmed.stderr);
+  assert.deepEqual(settings().approvalStatus, [{ status: "approved", by: OWNER }]);
 });
 
 test("@spec s-qzthyh7yqvfhsa2 sheriff settings status approved --confirm shows the owner what the checks before an approval find, and records the approval", () => {

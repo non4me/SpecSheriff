@@ -1205,12 +1205,12 @@
               "title": "The version of the structure of a file",
               "status": "approved",
               "approval": {
-                "fingerprint": "a093a7cb11b88e71c9791cb2d06fb8920321ac5f1612bc6178769cc57dfd5ac2",
+                "fingerprint": "4882ff4431bca459c6fc73c6642bf9865600c536ca025ae60d703fd9f5e15d22",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-11T18:21:41Z"
+                "updatedAt": "2026-12-24T01:04:06Z"
               },
-              "text": "Each file of the specification and of its archive (§s-f2b5zvc565s242f) states, in the key `schemaVersion`, the version of its structure. The schema of a release of the SpecSheriff tools (§s-eferktypcj7njt5) accepts only one version of the structure: the one that the release writes. Where the schemas of two releases define different structures, the later release writes the higher version.\n\nEach command of the SpecSheriff tools that reads the specification reads the version of each file of the specification and of its archive before it reads anything else in that file. It skips a copy of a file that the SpecSheriff plugin delivers, since the SpecSheriff tools read the plugin's own file in place of the copy, and `sheriff validate` refuses the copy (§s-6bmnsbskg6en4nf). The command then acts as follows:\n- where each file states either the version that the release writes or no version, the command runs;\n- where a file states an earlier version, `sheriff reindex` converts the file to the version that the release writes, in the same way as it converts whatever an earlier release wrote (§s-gb8s9657a65hqmv), and so does `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu);\n- where a file states an earlier version, every command other than these two refuses to run and names `sheriff reindex`;\n- where a file states a later version, every command refuses to run and says that a later release of the SpecSheriff plugin wrote the file.\n\nA file that lacks `schemaVersion`, or whose `schemaVersion` is not an integer, states no version. The schema refuses such a file (§s-eferktypcj7njt5).\n\nEach refusal to run names the following:\n- every file that states an earlier or a later version;\n- the key `schemaVersion`;\n- the version that each of these files states;\n- the version that the release writes;\n- the version of the SpecSheriff tools.\n\nA command that refuses to run writes nothing.",
+              "text": "Each file of the specification and of its archive (§s-f2b5zvc565s242f) states, in the key `schemaVersion`, the version of its structure. The schema of a release of the SpecSheriff tools (§s-eferktypcj7njt5) accepts only one version of the structure: the one that the release writes. Where the schemas of two releases define different structures, the later release writes the higher version.\n\nEach command of the SpecSheriff tools that reads the specification reads the version of each file of the specification and of its archive before it reads anything else in that file. It skips a copy of a file that the SpecSheriff plugin delivers, since the SpecSheriff tools read the plugin's own file in place of the copy, and `sheriff validate` refuses the copy (§s-6bmnsbskg6en4nf). The command then acts as follows:\n- where each file states either the version that the release writes or no version, the command runs;\n- where a file states an earlier version, `sheriff reindex` converts the file to the version that the release writes, in the same way as it converts whatever an earlier release wrote (§s-gb8s9657a65hqmv), and so does `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu);\n- where a file states an earlier version, every command other than these two refuses to run and names `sheriff reindex`;\n- where a file states a later version, every command refuses to run and says that a later release of the SpecSheriff tools wrote the file.\n\nA file that lacks `schemaVersion`, or whose `schemaVersion` is not an integer, states no version. The schema refuses such a file (§s-eferktypcj7njt5).\n\nEach refusal to run names the following:\n- every file that states an earlier or a later version;\n- the key `schemaVersion`;\n- the version that each of these files states;\n- the version that the release writes;\n- the version of the SpecSheriff tools.\n\nA command that refuses to run writes nothing.",
               "refs": [
                 {
                   "type": "implements",
@@ -1858,7 +1858,11 @@
               ],
               "meta": {
                 "tests": [
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-chsfpkgpmfk4fft at a terminal, sheriff settings with no arguments lets the person who runs it change each setting and the choice of each extension, and asks the questions that withdrawing the choice of an extension raises",
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-chsfpkgpmfk4fft at a terminal, sheriff settings with no arguments shows each chosen extension whose removal manifest the SpecSheriff tools keep, and lets the person who runs it withdraw the choice of that extension",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-chsfpkgpmfk4fft sheriff settings prints the settings when no terminal is attached, and, given arguments, records the change that they name as an entry that names the owner",
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-chsfpkgpmfk4fft with no terminal attached, sheriff settings status approved records nothing where the checks before an approval find something, and records the specification's approval once --confirm is added",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft a refusal caused by the strict flag names the command sheriff untagged for code that no SpecTag binds, and the command sheriff validate --strict for the project's own checks",
                   "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft prints each chosen extension that the plugin does not deliver and whose removal manifest the SpecSheriff tools keep",
                   "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft prints the settings that only an owner changes and every extension that the plugin delivers",
                   "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft reads one change from its arguments, and accepts `--confirm` only with `status approved`",
@@ -5071,12 +5075,12 @@
           "title": "A chosen extension that the plugin does not deliver, when a session starts",
           "status": "approved",
           "approval": {
-            "fingerprint": "f7d380a0a69a145cc99be508dfb7455b567c56d22dc17c3d21c656389b845bcd",
+            "fingerprint": "3d71b707f19e8b5c9e42ba989240b6bc2649f0cb8237e41334303bf4310a11a4",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-11T18:21:41Z"
+            "updatedAt": "2026-12-24T01:04:06Z"
           },
-          "text": "In a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) names each extension of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g) and that the installed SpecSheriff plugin does not deliver (§s-mhsb6fjsq5xn6c9). For each such extension whose removal manifest the SpecSheriff tools keep (§s-se34aku98z34rcw), the hook names the command that withdraws the choice of that extension, `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu). For any other such extension, it says that a later release of the SpecSheriff plugin might deliver the extension.",
+          "text": "In a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) names each extension of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g) and that the installed SpecSheriff plugin does not deliver (§s-mhsb6fjsq5xn6c9). For each such extension whose removal manifest the SpecSheriff tools keep (§s-se34aku98z34rcw), the hook names the command that withdraws the choice of that extension, `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu). For any other such extension, it says that a later release of the SpecSheriff tools might deliver the extension.",
           "refs": [
             {
               "type": "implements",
@@ -5773,12 +5777,12 @@
                   "title": "The chosen extensions and the installed plugin",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "2b7ea40cd6c2fc86f2fbad3a17391b05836d5e2743b8ab2c7a9c076cecc5e0cf",
+                    "fingerprint": "ace88db0e9c2a70dd3e9f26366687f9b0b7383a00ae55f4476cd76b1e0688e59",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-22T23:07:05Z"
+                    "updatedAt": "2026-12-24T01:04:06Z"
                   },
-                  "text": "A command of the SpecSheriff tools that composes the schema of the specification (§s-xzcw3hv4hmxz7h7) runs only where the installed SpecSheriff plugin delivers each of the chosen extensions of the guidelines (§s-mbmnsnxenmavu3z, §s-9ttvcwpqkehm58g, §s-j5qmmdq4m26mdvw). Where the plugin lacks any of them, the command refuses to run. `sheriff reindex` then leaves every file unchanged. The refusal names each missing extension and the version of the SpecSheriff tools that the plugin holds. For each missing extension whose removal manifest the SpecSheriff tools keep (§s-se34aku98z34rcw), the refusal also names the command that withdraws the choice of that extension, `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu). For any other missing extension, it says that a later release of the SpecSheriff plugin might deliver the extension.\n\nThe commands that compose the schema of the specification are the following:\n- `sheriff validate`, `sheriff binding` and `sheriff reindex`, which check the files of the specification against the schema;\n- `sheriff hook before-edit`, which checks an agent's edit to a file in the repository before it is made (§s-st6td4mua9uqt9z);\n- `sheriff commit-message`, which reads from the schema the kinds of node that a SpecTag can name as rules (§s-qqs2svksmjct753).\n\nThe plugin delivers an extension where the extension's file is at the path that the rule on the layout of a project's files gives for an extension of the guidelines (§s-zefk589ykh37b8u).\n\nEach command that composes the schema of the specification checks that the plugin delivers every chosen extension, regardless of whether the specification is approved or a draft (§s-j5qmmdq4m26mdvw).",
+                  "text": "A command of the SpecSheriff tools that composes the schema of the specification (§s-xzcw3hv4hmxz7h7) runs only where the installed SpecSheriff plugin delivers each of the chosen extensions of the guidelines (§s-mbmnsnxenmavu3z, §s-9ttvcwpqkehm58g, §s-j5qmmdq4m26mdvw). Where the plugin lacks any of them, the command refuses to run. `sheriff reindex` then leaves every file unchanged. The refusal names each missing extension and the version of the SpecSheriff tools that the plugin holds. For each missing extension whose removal manifest the SpecSheriff tools keep (§s-se34aku98z34rcw), the refusal also names the command that withdraws the choice of that extension, `sheriff settings extension <name> off` (§s-n4ny597qdv9c9bu). For any other missing extension, it says that a later release of the SpecSheriff tools might deliver the extension.\n\nThe commands that compose the schema of the specification are the following:\n- `sheriff validate`, `sheriff binding` and `sheriff reindex`, which check the files of the specification against the schema;\n- `sheriff hook before-edit`, which checks an agent's edit to a file in the repository before it is made (§s-st6td4mua9uqt9z);\n- `sheriff commit-message`, which reads from the schema the kinds of node that a SpecTag can name as rules (§s-qqs2svksmjct753).\n\nThe plugin delivers an extension where the extension's file is at the path that the rule on the layout of a project's files gives for an extension of the guidelines (§s-zefk589ykh37b8u).\n\nEach command that composes the schema of the specification checks that the plugin delivers every chosen extension, regardless of whether the specification is approved or a draft (§s-j5qmmdq4m26mdvw).",
                   "refs": [
                     {
                       "type": "implements",
@@ -5837,7 +5841,7 @@
                     "tests": [
                       "skills/tools/test/unit/validate.test.ts::@spec s-mhsb6fjsq5xn6c9 sheriff commit-message, which reads the kinds that the schemas of the chosen extensions declare, refuses to run where the plugin delivers no file for a chosen extension, whether the specification is approved or a draft, naming the extension and the version of the SpecSheriff tools",
                       "skills/tools/test/unit/validate.test.ts::@spec s-mhsb6fjsq5xn6c9 sheriff validate, sheriff binding, sheriff reindex and sheriff hook before-edit refuse to run where the plugin delivers no file for a chosen extension, whether the specification is approved or a draft, naming the extension and the version of the SpecSheriff tools, and sheriff reindex writes nothing",
-                      "skills/tools/test/unit/validate.test.ts::@spec s-mhsb6fjsq5xn6c9 the refusal names sheriff settings extension <name> off for a missing extension whose removal manifest the SpecSheriff tools keep, and says of any other that a later release of the SpecSheriff plugin might deliver it"
+                      "skills/tools/test/unit/validate.test.ts::@spec s-mhsb6fjsq5xn6c9 the refusal names sheriff settings extension <name> off for a missing extension whose removal manifest the SpecSheriff tools keep, and says of any other that a later release of the SpecSheriff tools might deliver it"
                     ],
                     "decisions": [
                       {
@@ -7246,6 +7250,7 @@
                   ],
                   "meta": {
                     "tests": [
+                      "skills/tools/test/unit/validate.test.ts::@spec s-6bmnsbskg6en4nf accepts, in the repository where the SpecSheriff guidelines are written, each file that comes with the SpecSheriff tools",
                       "skills/tools/test/unit/validate.test.ts::@spec s-6bmnsbskg6en4nf refuses, outside the repository where the SpecSheriff guidelines are written, each copy of a file that the plugin delivers, and runs no other check while any such copy is kept"
                     ]
                   }

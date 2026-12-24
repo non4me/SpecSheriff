@@ -142,7 +142,7 @@ export async function changeSetting(
   } else {
     const { extension: name, chosen } = change;
     if (now.extensions.has(name) === chosen) return { ...out, note: `the extension ${name} is already ${chosen ? "chosen" : "not chosen"}` };
-    if (chosen && !deliveredExtensions(root).includes(name)) return { ...out, refused: [`the installed SpecSheriff plugin delivers no extension "${name}"`] };
+    if (chosen && !deliveredExtensions(root).includes(name)) return { ...out, refused: [`the installed SpecSheriff tools deliver no extension "${name}"`] };
     if (!chosen) {
       // The procedure that withdraws the choice of the extension records the entry in the settings itself, once it has ended each use of the
       // extension (s-n4ny597qdv9c9bu).

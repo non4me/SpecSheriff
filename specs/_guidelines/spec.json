@@ -1868,10 +1868,12 @@
                   "title": "What an extension of the guidelines is",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "a575cdbebe4ff9c1217de6ebf1f6538c28f8c0b5249882437290cd699f9f1ebe",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "366356e840d4602813b6f9a18c6cdadb9d8e4a11dfb1f8c63489e8846d8bdd24",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-24T01:04:06Z"
                   },
-                  "text": "An extension of the guidelines is a named set of rules beyond the SpecSheriff guidelines, which every project shares. Its rules are not rules of the SpecSheriff guidelines. It is delivered with the SpecSheriff plugin, together with the SpecSheriff tools that carry out its rules.\n\nA project uses an extension only if it chooses to.",
+                  "text": "An extension of the guidelines is a named set of rules beyond the SpecSheriff guidelines, which every project shares. Its rules are not rules of the SpecSheriff guidelines. It is delivered together with the SpecSheriff tools that carry out its rules.\n\nA project uses an extension only if it chooses to.",
                   "refs": [
                     {
                       "type": "cites",
@@ -2078,11 +2080,12 @@
                   "title": "Configuring extensions",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "cc03f48c7c39120df9b0354a7a8f1e152d1453ffc70d10f5371f52112e4c4c70",
+                    "fingerprint": "fa60b867cf85f1bdd5573a414da3737b8af72c13204bae4069f82bfe85492401",
                     "by": "vladimir.troyanenko@gmail.com",
-                    "updatedAt": "2026-12-04T18:47:35Z"
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-24T01:04:06Z"
                   },
-                  "text": "An owner of the specification chooses which extensions of the guidelines (§s-mbmnsnxenmavu3z) the project uses. The owner does so personally, using a utility from the SpecSheriff plugin, or through an agent working for that owner. The choice is recorded in the repository's configuration. An agent changes the choice only when that owner asks it to.\n\nWhere an owner of the specification sets a repository up (§s-57g82ucqz3g834p), the procedure that sets it up records, on behalf of that owner, the choice of each extension that the appendix of the tools (§s-a4rbry4hsu34hy8) names as chosen by default. It records the choice of an extension only where the entry recording that choice would be the first entry in the repository's configuration that names that extension. It tells that owner how to withdraw each choice that it records.",
+                  "text": "An owner of the specification chooses which extensions of the guidelines (§s-mbmnsnxenmavu3z) the project uses. The owner does so personally, using a utility of the SpecSheriff tools, or through an agent working for that owner. The choice is recorded in the repository's configuration. An agent changes the choice only when that owner asks it to.\n\nWhere an owner of the specification sets a repository up (§s-57g82ucqz3g834p), the procedure that sets it up records, on behalf of that owner, the choice of each extension that the appendix of the tools (§s-a4rbry4hsu34hy8) names as chosen by default. It records the choice of an extension only where the entry recording that choice would be the first entry in the repository's configuration that names that extension. It tells that owner how to withdraw each choice that it records.",
                   "refs": [
                     {
                       "type": "cites",
@@ -2891,10 +2894,12 @@
               "title": "How a project uses the SpecSheriff guidelines and their extensions",
               "status": "approved",
               "approval": {
-                "fingerprint": "e232faeebe65e1d09d62dd9a592fb53e83eec976e94087e931f8fa1804b63a6d",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "66a10123d138e7d9ce53e015abff5dc61befe2ff56862269886befbf9cd36be1",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T01:04:06Z"
               },
-              "text": "A project uses the SpecSheriff guidelines and the extensions of the guidelines it has chosen (§s-9ttvcwpqkehm58g) as the SpecSheriff plugin holds them, and makes no copy of them, unless the project is SpecSheriff itself, where they are written.",
+              "text": "A project uses the SpecSheriff guidelines and the extensions of the guidelines it has chosen (§s-9ttvcwpqkehm58g) as they come with the SpecSheriff tools, and makes no copy of them, unless the project is SpecSheriff itself, where they are written.",
               "refs": [
                 {
                   "type": "cites",
@@ -2965,7 +2970,7 @@
                   "from": "s-xhu2jh3a22gv8xs"
                 }
               ],
-              "reason": "Because they come in full with the plugin, the SpecSheriff guidelines and their extensions read the same in every project on the same release. For the same reason, they stand approved there as they were approved where they are written. A copy changed in one project would be a second version that none of their authors reads.",
+              "reason": "Because they come in full with the SpecSheriff tools, the SpecSheriff guidelines and their extensions read the same in every project on the same release. For the same reason, they stand approved there as they were approved where they are written. A copy changed in one project would be a second version that none of their authors reads.",
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/reindex.test.ts::@spec s-bsya3febm6u64ab leaves the status of the SpecSheriff guidelines a project takes as it stands, and judges it where they are written"
@@ -7311,10 +7316,12 @@
                             "kind": "TextRule",
                             "status": "approved",
                             "approval": {
-                              "fingerprint": "ae5b162670ac6c09131d1a758bdeff1b354e7d25a2c0e263a9f6cc45d42acb17",
-                              "by": "vladimir.troyanenko@gmail.com"
+                              "fingerprint": "807bb3249a83e5fafe268b47b9f218fe311e56ef2fcef9517f7e358d5139fa83",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-24T01:04:06Z"
                             },
-                            "text": "The installed release of the SpecSheriff plugin delivers every extension that the project has chosen",
+                            "text": "The installed release of the SpecSheriff tools includes every extension that the project has chosen",
                             "refs": [
                               {
                                 "type": "checks",

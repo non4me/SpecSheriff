@@ -6,8 +6,12 @@ import { join } from "node:path";
 import { changeSetting, parseChange, settingsText } from "../../src/settings.ts";
 import { file, node, OWNER, sid } from "../fixture.ts";
 import { codeProject, editSpec, git, nodeIn, put, withGenerator, withLibrary } from "../code-project.ts";
+import { approve } from "../../src/approvals.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
 import { writeTypes } from "../../src/types.ts";
+
+/** The rule of the base on a project's own checks, which the rule listing them refines. */
+const OWN_CHECKS = "s-2fau85dfyyeq66m";
 
 const settingsOf = (root: string) => JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
 const setSettings = (root: string, change: (s: any) => void) => {
@@ -63,7 +67,7 @@ test("@spec s-chsfpkgpmfk4fft records the choice of an extension only where the 
   const root = project();
   const refused = await changeSetting(root, { extension: "nosuch", chosen: true }, { me: OWNER });
   assert.equal(refused.recorded, false);
-  assert.match(refused.refused.join("\n"), /the installed SpecSheriff plugin delivers no extension "nosuch"/);
+  assert.match(refused.refused.join("\n"), /the installed SpecSheriff tools deliver no extension "nosuch"/);
   const done = await changeSetting(root, { extension: "views", chosen: true }, { me: OWNER });
   assert.equal(done.recorded, true, JSON.stringify(done));
   assert.deepEqual(settingsOf(root).extensions, [{ name: "views", chosen: true, by: OWNER }]);
@@ -184,6 +188,30 @@ test("@spec s-chsfpkgpmfk4fft sheriff settings extension <name> off records noth
   assert.equal(done.recorded, true, JSON.stringify(done));
   const draft = nodeIn(JSON.parse(readFileSync(join(root, "specs", "contracts", "c.json"), "utf8")), "draft");
   assert.ok(!(draft.refs ?? []).some((r: any) => r.type === "consumes"), JSON.stringify(draft.refs));
+});
+
+test("@spec s-chsfpkgpmfk4fft a refusal caused by the strict flag names the command sheriff untagged for code that no SpecTag binds, and the command sheriff validate --strict for the project's own checks", async () => {
+  const root = project();
+  put(root, "src/pad.ts", PAD);
+  // The project's own check only reports what it finds, unless the strict flag is on.
+  const path = join(root, "specs", "_guidelines", "project.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  data.nodes[0].children.push(node("our checks", { refs: [{ type: "refines", to: OWN_CHECKS }], list: { of: "the project's own checks", property: "name", members: [{ name: "nothing passes", onFailure: "reportedUnlessStrict" }] } }));
+  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+  put(root, "check.mjs", "process.exit(1);\n");
+  setSettings(root, (s) => (s.checks = [{ rule: sid("our checks"), name: "nothing passes", command: "node check.mjs", code: ["check.mjs"], tests: [] }]));
+  reindex(root);
+  approve(root, [sid("our checks")], { me: OWNER });
+  reindex(root);
+  commitAll(root);
+  const names = (refused: string[]) => refused.map((r) => /: (sheriff [a-z]+(?: --strict)?) lists/.exec(r)?.[1]);
+  const turnedOn = await changeSetting(root, { strict: true }, { me: OWNER });
+  assert.equal(turnedOn.recorded, false);
+  assert.deepEqual(names(turnedOn.refused), ["sheriff untagged", "sheriff validate --strict"], turnedOn.refused.join("\n"));
+  setSettings(root, (s) => (s.strict = [{ on: true, by: OWNER }]));
+  const approved = await changeSetting(root, { status: "approved" }, { me: OWNER, confirm: true });
+  assert.equal(approved.recorded, false);
+  assert.deepEqual(names(approved.refused), ["sheriff untagged", "sheriff validate --strict"], approved.refused.join("\n"));
 });
 
 test("@spec s-chsfpkgpmfk4fft reads the answers to the questions that the withdrawal of an extension raises, and `--defaults`, only after `extension <name> off`", () => {

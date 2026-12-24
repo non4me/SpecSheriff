@@ -360,7 +360,7 @@ const empty = (): Report => ({ created: [], deleted: [], moved: [], rewritten: [
 export async function withdraw(root: string, name: string, { me, answers = {}, defaults = false, removed = REMOVED }: { me: string; answers?: Record<string, string>; defaults?: boolean; removed?: string }): Promise<Withdrawal> {
   const refuse = (...refused: string[]): Withdrawal => ({ recorded: false, refused, report: empty() });
   const source = sourceOf(root, name, removed);
-  if (!source) return refuse(`the installed SpecSheriff plugin delivers neither the file nor the removal manifest of the extension "${name}"`);
+  if (!source) return refuse(`the installed SpecSheriff tools deliver neither the file nor the removal manifest of the extension "${name}"`);
   const files = readFiles(root);
   const uses = usesOf(root, files, source);
   const questions = questionsOf(source, uses);

@@ -1497,7 +1497,7 @@ test("@spec s-eajb9dhnynmz77u when a session starts, the agent's hook names each
   const start = pluginHook("session-start", userMachine(), root);
   assert.equal(start.status, 0, start.stderr);
   for (const name of ["lost", "gone"]) {
-    assert.match(start.stdout, new RegExp(`the chosen extension "${name}" is not delivered .*a later release of the SpecSheriff plugin might deliver the extension`));
+    assert.match(start.stdout, new RegExp(`the chosen extension "${name}" is not delivered .*a later release of the SpecSheriff tools might deliver the extension`));
   }
 });
 
@@ -1513,7 +1513,7 @@ test("@spec s-eajb9dhnynmz77u for a chosen extension whose removal manifest the 
   const said = (name: string) => start.stdout.split("\n").find((line) => line.includes(`the chosen extension "${name}" is not delivered`)) ?? "";
   assert.match(said("gone"), /sheriff settings extension gone off withdraws the choice of the extension/, start.stdout);
   assert.doesNotMatch(said("gone"), /a later release/);
-  assert.match(said("lost"), /a later release of the SpecSheriff plugin might deliver the extension/, start.stdout);
+  assert.match(said("lost"), /a later release of the SpecSheriff tools might deliver the extension/, start.stdout);
   assert.equal(said("views"), "", "an extension that the plugin delivers");
   assert.equal(said("withdrawn"), "", "an extension whose choice an owner has withdrawn");
 });

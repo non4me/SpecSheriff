@@ -779,7 +779,7 @@ test("@spec s-8hp4kz9xthqc6u8 where viewerAutostart is true and sheriff view ref
   try {
     const run = pluginHook("session-start", machine, root);
     assert.equal(run.status, 0, run.stderr);
-    assert.match(run.stdout, /sheriff view refused to start the viewer: .*a later release of the SpecSheriff plugin wrote/);
+    assert.match(run.stdout, /sheriff view refused to start the viewer: .*a later release of the SpecSheriff tools wrote/);
   } finally {
     endViewer(root);
   }

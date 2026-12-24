@@ -715,7 +715,7 @@ test("@spec s-477gtdrkw34dzxw the agent's hook for Codex that runs when a sessio
   writeFileSync(join(root, "sheriff.config.json"), JSON.stringify(config, null, 2) + "\n");
   const run = codexHook("SessionStart", codexHome(), root, "{}");
   assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, /the chosen extension "lost" is not delivered by the installed SpecSheriff plugin/);
+  assert.match(run.stdout, /the chosen extension "lost" is not delivered by the installed SpecSheriff tools/);
 });
 
 test("@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex names each setting of the codex runner that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine", () => {

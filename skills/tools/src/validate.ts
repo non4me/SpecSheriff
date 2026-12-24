@@ -47,7 +47,7 @@ export function validate(root: string, { before, strict = false }: ValidateOptio
       ? readdirSync(schemaDir, { recursive: true, encoding: "utf8" }).filter((p) => statSync(join(schemaDir, p)).isFile()).map((p) => `specs/_schema/${p.replaceAll("\\", "/")}`).filter((p) => p !== EXTENSION)
       : [];
     for (const path of [...paths.filter((p) => partOf(p).specSheriffGuidelines), ...schemaFiles].sort()) {
-      findings.push({ where: path, message: "a copy of a file that the SpecSheriff plugin delivers, which the SpecSheriff tools read from the plugin" });
+      findings.push({ where: path, message: "a copy of a file that comes with the SpecSheriff tools, which read it from their own folder" });
     }
     if (findings.length) return findings;
   }

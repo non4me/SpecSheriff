@@ -48,7 +48,10 @@ const call = async (client: Client, name: string, args: Record<string, unknown> 
   return { text: content[0]!.text, isError: isError === true };
 };
 
-/** Asserts that the MCP server offers its four tools and that each tool answers a valid call with what the commands that it runs print when they are run in `root`. */
+/**
+ * Asserts that the MCP server offers its four tools and that each tool answers a valid call. `show`, `show_linked` and `guide` answer with what
+ * their command prints when it is run in `root`. `check`, whose commands print nothing there, answers that they found nothing to report.
+ */
 async function answersThroughEachTool(client: Client, root: string, mode: string): Promise<void> {
   assert.deepEqual((await client.listTools()).tools.map((x) => x.name), ["show", "show_linked", "check", "guide"], mode);
   const asked: Array<[string, Record<string, unknown>, string[]]> = [

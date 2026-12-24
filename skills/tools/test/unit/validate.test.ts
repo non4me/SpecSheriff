@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
@@ -770,7 +770,7 @@ test(`@spec s-yprj7d6tnvauggr accepts a rule of a project's own guidelines that 
 
 test(`@spec s-6bmnsbskg6en4nf refuses, outside the repository where the SpecSheriff guidelines are written, each copy of a file that the plugin delivers, and runs no other check while any such copy is kept`, () => {
   const root = taking();
-  cpSync(join(REPO, "specs", "_guidelines", "tools.json"), join(root, "specs", "_guidelines", "tools.json"));
+  for (const name of ["spec.json", "tools.json"]) cpSync(join(REPO, "specs", "_guidelines", name), join(root, "specs", "_guidelines", name));
   mkdirSync(join(root, "specs", "_guidelines", "extensions"), { recursive: true });
   cpSync(join(REPO, "specs", "_guidelines", "extensions", "views.json"), join(root, "specs", "_guidelines", "extensions", "views.json"));
   mkdirSync(join(root, "specs", "_schema", "extensions"), { recursive: true });
@@ -778,8 +778,18 @@ test(`@spec s-6bmnsbskg6en4nf refuses, outside the repository where the SpecSher
   writeFileSync(join(root, "specs", "_schema", "extensions", "x.schema.json"), "{}\n");
   writeFileSync(join(root, "specs", "_schema", "project.schema.json"), "{}\n");
   edit(root, "specs/_guidelines/project.json", (d) => (d.nodes[0].children[0].location = "elsewhere"));
-  assert.deepEqual(messages(root), ["specs/_guidelines/extensions/views.json", "specs/_guidelines/tools.json", "specs/_schema/extensions/x.schema.json", "specs/_schema/notes.txt"]
-    .map((path) => `${path}: a copy of a file that the SpecSheriff plugin delivers, which the SpecSheriff tools read from the plugin`));
+  assert.deepEqual(messages(root), ["specs/_guidelines/extensions/views.json", "specs/_guidelines/spec.json", "specs/_guidelines/tools.json", "specs/_schema/extensions/x.schema.json", "specs/_schema/notes.txt"]
+    .map((path) => `${path}: a copy of a file that comes with the SpecSheriff tools, which read it from their own folder`));
+});
+
+test("@spec s-6bmnsbskg6en4nf accepts, in the repository where the SpecSheriff guidelines are written, each file that comes with the SpecSheriff tools", () => {
+  const root = good();
+  for (const path of ["specs/_guidelines/spec.json", "specs/_guidelines/tools.json", "specs/_guidelines/extensions/views.json", "specs/_schema/node.schema.json", "specs/_schema/extensions/domains.schema.json"]) {
+    assert.ok(existsSync(join(root, path)), path);
+  }
+  assert.deepEqual(messages(root).filter((m) => /a copy of a file/.test(m)), []);
+  writing(null);
+  assert.ok(messages(root).some((m) => /^specs\/_guidelines\/spec\.json: a copy of a file/.test(m)), "the same files are copies in any other repository");
 });
 
 test(`@spec s-jau82aq9juv9zzh passes the SpecSheriff guidelines as this repository holds them, their approvals aside`, () => {
@@ -943,7 +953,7 @@ test("@spec s-mhsb6fjsq5xn6c9 sheriff commit-message, which reads the kinds that
   }
 });
 
-test("@spec s-mhsb6fjsq5xn6c9 the refusal names sheriff settings extension <name> off for a missing extension whose removal manifest the SpecSheriff tools keep, and says of any other that a later release of the SpecSheriff plugin might deliver it", () => {
+test("@spec s-mhsb6fjsq5xn6c9 the refusal names sheriff settings extension <name> off for a missing extension whose removal manifest the SpecSheriff tools keep, and says of any other that a later release of the SpecSheriff tools might deliver it", () => {
   const removed = mkdtempSync(join(tmpdir(), "sheriff-removed-"));
   writeFileSync(join(removed, "audit.json"), JSON.stringify({ name: "audit", file: file("_guidelines/extensions", "audit"), schema: {}, things: [], generated: [] }) + "\n");
   const root = repo({ "sheriff.config.json": { code: [], tests: [], extensions: [...ALL_EXTENSIONS, { name: "audit", chosen: true, by: OWNER }, { name: "lost", chosen: true, by: OWNER }] } }, { writes: false });
@@ -951,7 +961,7 @@ test("@spec s-mhsb6fjsq5xn6c9 the refusal names sheriff settings extension <name
   const refusals = missingExtensions(root, removed).map((r) => r.message);
   assert.equal(refusals.length, 2, refusals.join("\n"));
   assert.match(refusals.find((m) => m.includes('"audit"'))!, /sheriff settings extension audit off withdraws the choice of the extension/);
-  assert.match(refusals.find((m) => m.includes('"lost"'))!, /a later release of the SpecSheriff plugin might deliver the extension/);
+  assert.match(refusals.find((m) => m.includes('"lost"'))!, /a later release of the SpecSheriff tools might deliver the extension/);
 });
 
 test(`@spec s-68zhvb5vfprznmd refuses a link whose ratio holds a range whose lower bound is greater than its upper bound, naming the link's target and quoting the ratio, and compares the bounds as numbers`, () => {

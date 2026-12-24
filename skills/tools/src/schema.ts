@@ -242,7 +242,7 @@ export function versionRefusals(root: string, { converting = false } = {}): Refu
     if (!Number.isInteger(version) || version === writes) continue;
     const stated = `schemaVersion gives version ${version} of the structure`;
     const release = `This release writes version ${writes}, and its SpecSheriff tools are version ${toolsVersion()}.`;
-    if ((version as number) > writes) out.push({ where: path, message: `${stated}: a later release of the SpecSheriff plugin wrote this file. ${release} Install the later release.` });
+    if ((version as number) > writes) out.push({ where: path, message: `${stated}: a later release of the SpecSheriff tools wrote this file. ${release} Install the later release.` });
     else if (!converting) out.push({ where: path, message: `${stated}: an earlier release wrote this file. ${release} Run sheriff reindex, which changes the file into version ${writes}.` });
   }
   return out;
@@ -258,8 +258,8 @@ export function missingExtensions(root: string, removed: string = REMOVED): Refu
     .filter((name) => !extensionDelivered(root, name))
     .map((name) => ({
       where: SETTINGS,
-      message: `the chosen extension "${name}" is not delivered by the installed SpecSheriff plugin, whose SpecSheriff tools are version ${toolsVersion()}: ${
-        removalManifest(name, removed) ? `sheriff settings extension ${name} off withdraws the choice of the extension` : "a later release of the SpecSheriff plugin might deliver the extension"
+      message: `the chosen extension "${name}" is not delivered by the installed SpecSheriff tools, which are version ${toolsVersion()}: ${
+        removalManifest(name, removed) ? `sheriff settings extension ${name} off withdraws the choice of the extension` : "a later release of the SpecSheriff tools might deliver the extension"
       }`,
     }));
 }
