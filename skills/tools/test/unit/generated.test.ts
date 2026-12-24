@@ -297,13 +297,19 @@ test("@spec s-rpv4fkdqqguptqd the map's page carries markmap and every library i
   render(root);
   const page = readFileSync(join(root, "specs", "_map", "index.html"), "utf8");
   assert.doesNotMatch(page, /<script[^>]*\bsrc=|<link\b|@import|url\(\s*["']?https?:|\b(?:src|href)\s*=\s*["']?https?:/i);
+  // d3's file and markmap-view's file contain the code of every library that markmap needs.
+  for (const path of ["d3/dist/d3.min.js", "markmap-view/dist/browser/index.js"]) {
+    assert.ok(page.includes(readFileSync(new URL(`../../../../node_modules/${path}`, import.meta.url), "utf8")), path);
+  }
   // An address stands only as a namespace of XML or inside a library's notice, where nothing loads it.
   const hosts = new Set([...page.matchAll(/https?:\/\/([^/"'\s>)]+)/g)].map((m) => m[1]!));
-  assert.deepEqual([...hosts].filter((h) => !["www.w3.org", "d3js.org", "unlicense.org"].includes(h)), []);
-  for (const library of ["d3", "internmap", "delaunator", "robust-predicates", "markmap-view", "@gera2ld/jsx-dom", "d3-flextree"]) {
+  assert.deepEqual([...hosts].filter((h) => !["www.w3.org", "d3js.org", "unlicense.org", "www.apache.org"].includes(h)), []);
+  // d3's file contains the code of the packages that d3 needs, and some of them have licences other than d3's.
+  const d3 = JSON.parse(readFileSync(new URL("../../../../node_modules/d3/package.json", import.meta.url), "utf8")) as { dependencies: Record<string, string> };
+  for (const library of ["d3", ...Object.keys(d3.dependencies), "internmap", "delaunator", "robust-predicates", "markmap-view", "markmap-common", "@gera2ld/jsx-dom", "d3-flextree"]) {
     assert.match(page, new RegExp(`^ \\* ${library.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")} \\d+\\.\\d+\\.\\d+$`, "m"), library);
   }
-  for (const notice of ["Mike Bostock", "Gerald", "Mapbox", "unencumbered", "Sam Hocevar"]) assert.ok(page.includes(notice), notice);
+  for (const notice of ["Mike Bostock", "Robert Penner", "Charles Karney", "Cynthia Brewer", "Observable, Inc.", "Gerald", "Mapbox", "unencumbered", "Sam Hocevar"]) assert.ok(page.includes(notice), notice);
 });
 
 test("@spec s-rpv4fkdqqguptqd the map's page reads a title as text, so that no title makes it load anything", () => {
@@ -347,6 +353,36 @@ test("@spec s-rpv4fkdqqguptqd draws each node's title in a frame, dotted for a d
   assert.match(page, /\.node\.draft \{ border-style: dotted; \}/);
 });
 
+test("@spec s-rpv4fkdqqguptqd apart from the border of its title, a node's branch is drawn in the same way whether the node is a draft or approved", () => {
+  const root = project();
+  /** What the page gives markmap to draw, and the page's text apart from the outline. */
+  const drawing = () => {
+    render(root);
+    const page = readFileSync(join(root, "specs", "_map", "index.html"), "utf8");
+    const scripts = [...page.matchAll(/<script>([^]*?)<\/script>/g)].map((m) => m[1]!);
+    const given: { options?: unknown; tree?: any } = {};
+    const context = createContext({ markmap: { Markmap: { create: (_svg: unknown, options: unknown, tree: unknown) => Object.assign(given, { options, tree }) } } });
+    for (const script of [scripts[0]!, scripts.at(-1)!]) runInContext(script.replace(/^const OUTLINE/, "var OUTLINE"), context);
+    return { ...given, rest: page.replace(scripts[0]!, "") };
+  };
+  const all = (n: any): any[] => [n, ...n.children.flatMap(all)];
+  const mixed = drawing();
+  const spec = loadSpecification(root);
+  approve(root, [...spec.nodes.values()].filter(({ node: n }) => n.kind === "TextRule").map(({ node: n }) => n.sid), { me: OWNER });
+  reindex(root);
+  const approved = drawing();
+  const statuses = (drawn: { tree?: any }) => new Set(all(drawn.tree).flatMap((n) => /class="node (\w+)"/.exec(n.content)?.[1] ?? []));
+  assert.deepEqual([statuses(mixed), statuses(approved)], [new Set(["approved", "draft"]), new Set(["approved"])]);
+  // The nodes' statuses change nothing on the page except the class names in the outline.
+  assert.equal(approved.rest, mixed.rest);
+  assert.deepEqual(all(approved.tree).map((n) => n.content), all(mixed.tree).map((n) => n.content.replace('class="node draft"', 'class="node approved"')));
+  // markmap is given no option that could draw some branches differently, and nothing about a node except its content and its children.
+  assert.equal(mixed.options, null);
+  for (const n of all(mixed.tree)) assert.deepEqual(Object.keys(n).sort(), ["children", "content"]);
+  // The only style that depends on a status is that of the border.
+  assert.deepEqual(/<style>([^]*?)<\/style>/.exec(mixed.rest)![1]!.match(/[^{}]*\b(?:draft|approved)\b[^{}]*\{[^}]*\}/g)!.map((rule) => rule.trim()), [".node.draft { border-style: dotted; }"]);
+});
+
 test("@spec s-rpv4fkdqqguptqd the map holds the guidelines, the appendix of the tools, the base specification with the contracts first and then the domains row by row, and the technical appendix", () => {
   const root = project();
   const spec = loadSpecification(root);
@@ -359,6 +395,78 @@ test("@spec s-rpv4fkdqqguptqd the map holds the guidelines, the appendix of the 
   const order = ["- Guidelines", "base rule", "our levels", "- Appendix of the tools", "- Base specification", "shared rule", ">zeta<", "zeta rule", ">alpha<", "alpha rule", ">helper<", "- Technical appendix", "runtime"].map(at);
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   for (const gone of ["- Contracts", "1 core", "2 auxiliary", "No level listed"]) assert.ok(!page.includes(gone), gone);
+});
+
+test("@spec s-rpv4fkdqqguptqd sheriff map first removes everything in specs/_map/, then writes only index.html and a .gitignore that holds *, so that git ignores the folder whatever the repository's own ignore files say", () => {
+  const root = project();
+  spawnSync("git", ["init", "-q"], { cwd: root });
+  writeFileSync(join(root, ".gitignore"), "!specs/_map/\n!specs/_map/**\n");
+  const map = join(root, "specs", "_map");
+  mkdirSync(join(map, "old"), { recursive: true });
+  for (const left of ["old/page.html", "outline.md", ".hidden"]) writeFileSync(join(map, left), "left by an earlier release\n");
+  const others = () => readdirSync(root, { recursive: true, encoding: "utf8" }).map((path) => path.replaceAll("\\", "/")).filter((path) => !/^(\.git|specs\/_map)(\/|$)/.test(path)).sort();
+  const before = others();
+  render(root);
+  assert.deepEqual(readdirSync(map, { recursive: true }).sort(), [".gitignore", "index.html"]);
+  assert.equal(readFileSync(join(map, ".gitignore"), "utf8").trim(), "*");
+  for (const path of [".gitignore", "index.html"]) assert.equal(spawnSync("git", ["check-ignore", "-q", `specs/_map/${path}`], { cwd: root }).status, 0, path);
+  assert.deepEqual(others(), before, "the outline is written to no file of its own");
+});
+
+test("@spec s-rpv4fkdqqguptqd the outline takes the files, the extensions and the domains in the order that the rule gives, and puts the other top-level nodes of a file under the file's first top-level node", () => {
+  const root = project();
+  const write = (path: string, ...nodes: object[]) => {
+    const [, scope, section] = /^specs\/(.+)\/([^/]+)\.json$/.exec(path)!;
+    mkdirSync(join(root, "specs", scope!), { recursive: true });
+    writeFileSync(join(root, path), JSON.stringify(file(scope!, section!, ...nodes), null, 2) + "\n");
+  };
+  const section = (name: string, ...children: object[]) => node(name, { kind: "section", text: "S.", children });
+  const base = JSON.parse(readFileSync(join(root, "specs/_guidelines/spec.json"), "utf8")).nodes;
+  write("specs/_guidelines/spec.json", ...base, section("more base"));
+  write("specs/_guidelines/tools.json", section("tools", node("tool rule")), section("more tools"));
+  // In the order of the paths, audit-log.json would come before audit.json.
+  write("specs/_guidelines/extensions/audit-log.json", section("the audit log"), section("more of the audit log"));
+  write("specs/_guidelines/extensions/audit.json", section("the audit"));
+  write("specs/contracts/a.json", section("contract a", table("checks table", [["first check", "refused"]], { children: [node("table child")] })));
+  write("specs/contracts/a-b.json", section("contract a-b"));
+  write("specs/zeta/a.json", section("first of zeta"));
+  write("specs/aaa/00-aaa.json", node("aaa", { kind: "header", level: "unlisted", sections: [] }));
+  write("specs/tech/a.json", section("first tech", node("tech rule")), section("second tech", node("second rule")));
+  reindex(root);
+  const spec = loadSpecification(root);
+  const drawn = (chosen: string[]) => outline(spec, approvedWordings(root, spec), new Set(chosen)).replace(/<span class="\w+">(.*)<\/span>/g, "$1").trimEnd().split("\n");
+  const cell = spec.nodes.get(sid("first check"))!.node.location;
+  const from = (lines: string[], branch: string) => lines.slice(lines.indexOf(`- ${branch}`));
+  const contracts = ["  - contract a-b", "  - contract a", "    - checks table", "      - table child", `      - ${cell}`, "  - shared", "    - shared rule"];
+  const tech = ["- Technical appendix", "  - first tech", "    - tech rule", "    - second tech", "      - second rule", "  - stack", "    - runtime"];
+  assert.deepEqual(drawn(["domains", "views"]), [
+    "# Specification",
+    "- Guidelines", "  - base", "    - base rule", "    - more base",
+    "  - the audit", "  - the audit log", "    - more of the audit log",
+    "  - project", "    - our levels",
+    "- Appendix of the tools", "  - tools", "    - tool rule", "    - more tools",
+    "- Base specification", ...contracts,
+    "  - zeta", "    - first of zeta", "    - zeta section", "      - zeta rule",
+    "  - alpha", "    - alpha section", "      - alpha rule",
+    "  - helper",
+    "  - aaa",
+    ...tech,
+  ]);
+  // Without the Domains extension, the files of the other folders follow the contracts.
+  assert.deepEqual(from(drawn(["views"]), "Base specification"), [
+    "- Base specification", ...contracts,
+    "  - aaa", "  - alpha", "  - alpha section", "    - alpha rule", "  - helper", "  - zeta", "  - first of zeta", "  - zeta section", "    - zeta rule",
+    ...tech,
+  ]);
+});
+
+test("@spec s-rpv4fkdqqguptqd the map contains the nodes of an extension of the guidelines only if the model of the specification contains them", () => {
+  const top = loadSpecification(REPO).files.find((f) => f.path === "specs/_guidelines/extensions/domains.json")!.data.nodes[0]!.title;
+  for (const chosen of [true, false]) {
+    const root = taking({ "sheriff.config.json": { code: [], tests: [], extensions: [{ name: "domains", chosen, by: OWNER }, { name: "views", chosen: true, by: OWNER }] } });
+    render(root);
+    assert.equal(readFileSync(join(root, "specs", "_map", "index.html"), "utf8").includes(`>${top}\\u003c`), chosen);
+  }
 });
 
 test("@spec s-rpv4fkdqqguptqd the map holds the nodes in the cells of a TableRule under it, each labelled with its location in a frame that shows its status", () => {

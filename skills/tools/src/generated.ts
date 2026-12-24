@@ -101,6 +101,12 @@ function branch(nodes: SpecNode[], depth: number, out: string[]): void {
   }
 }
 
+/** Adds to the outline the nodes of a file of the guidelines, of the appendix of the tools or of the technical appendix. The outline places the file's other top-level nodes under the first one, after the nodes that the first one contains. */
+function fileBranch(nodes: SpecNode[], out: string[]): void {
+  branch(nodes.slice(0, 1), 1, out);
+  branch(nodes.slice(1), 2, out);
+}
+
 /**
  * The outline of the map (s-rpv4fkdqqguptqd): the guidelines, the appendix of the tools, the base specification and the technical
  * appendix. In the base specification, the contracts come first; where the Domains extension is chosen, the domains follow row by row
@@ -112,10 +118,11 @@ export function outline(spec: Specification, wordings: Wordings, chosen: Set<str
   const byPath = (a: { path: string }, b: { path: string }) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   const at = (path: string) => shown.filter((f) => f.path === path);
   out.push(item(0, "Guidelines"));
-  const extensions = shown.filter((f) => f.path.startsWith("specs/_guidelines/extensions/")).sort(byPath);
-  for (const f of [...at("specs/_guidelines/spec.json"), ...extensions, ...at(PROJECT)]) branch(f.data.nodes, 1, out);
+  // The extensions are ordered by name. The order of the paths can differ from it, because in a path `.json` follows the name.
+  const extensions = shown.flatMap((f) => (f.path.startsWith("specs/_guidelines/extensions/") ? [{ path: f.path.replace(/\.json$/, ""), file: f }] : [])).sort(byPath);
+  for (const f of [...at("specs/_guidelines/spec.json"), ...extensions.map((e) => e.file), ...at(PROJECT)]) fileBranch(f.data.nodes, out);
   out.push(item(0, "Appendix of the tools"));
-  for (const f of at("specs/_guidelines/tools.json")) branch(f.data.nodes, 1, out);
+  for (const f of at("specs/_guidelines/tools.json")) fileBranch(f.data.nodes, out);
   out.push(item(0, "Base specification"));
   const base = shown.filter((f) => !["_guidelines", "tech", "_archive"].includes(partOf(f.path).part));
   for (const f of base.filter((f) => partOf(f.path).part === "contracts")) branch(f.data.nodes, 1, out);
@@ -137,7 +144,7 @@ export function outline(spec: Specification, wordings: Wordings, chosen: Set<str
     for (const f of others) branch(f.data.nodes, 1, out);
   }
   out.push(item(0, "Technical appendix"));
-  for (const f of shown.filter((f) => partOf(f.path).part === "tech")) branch(f.data.nodes, 1, out);
+  for (const f of shown.filter((f) => partOf(f.path).part === "tech")) fileBranch(f.data.nodes, out);
   return out.join("\n") + "\n";
 }
 

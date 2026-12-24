@@ -62,9 +62,11 @@ const notices = (libraries) =>
 const view = readFileSync(join(installedAt("markmap-view"), "dist", "browser", "index.js"), "utf8");
 if (!view.includes("@gera2ld/jsx-dom v2.2.2")) throw new Error("markmap-view holds another release of @gera2ld/jsx-dom: keep its notice in scripts/bundled-licences/");
 if (!/const version\$?\d* = "2\.1\.2";[^]{0,1000}?function flextree\(/.test(view)) throw new Error("markmap-view holds another release of d3-flextree: keep its notice in scripts/bundled-licences/");
+// d3's file contains the code of every package that d3 needs, and some of them have licences other than d3's.
+const { dependencies: d3Packages } = JSON.parse(readFileSync(join(installedAt("d3"), "package.json"), "utf8"));
 const carried = [
-  { notice: "d3-notice.txt", text: notices(["d3", "internmap", "delaunator", "robust-predicates"].map(installed)), file: readFileSync(join(installedAt("d3"), "dist", "d3.min.js"), "utf8") },
-  { notice: "markmap-view-notice.txt", text: notices([installed("markmap-view"), kept("@gera2ld/jsx-dom", "2.2.2"), kept("d3-flextree", "2.1.2")]), file: view },
+  { notice: "d3-notice.txt", text: notices(["d3", ...Object.keys(d3Packages), "internmap", "delaunator", "robust-predicates"].map(installed)), file: readFileSync(join(installedAt("d3"), "dist", "d3.min.js"), "utf8") },
+  { notice: "markmap-view-notice.txt", text: notices([installed("markmap-view"), installed("markmap-common"), kept("@gera2ld/jsx-dom", "2.2.2"), kept("d3-flextree", "2.1.2")]), file: view },
 ];
 for (const { notice, text, file } of carried) {
   // A script ends at the first `</script` the page holds, whatever the script's own syntax.

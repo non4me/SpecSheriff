@@ -3735,11 +3735,15 @@
           "meta": {
             "tests": [
               "skills/tools/test/e2e/commands.test.ts::@spec s-rpv4fkdqqguptqd sheriff map refuses to run where the project has not chosen the Views extension, naming it",
+              "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd apart from the border of its title, a node's branch is drawn in the same way whether the node is a draft or approved",
               "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd draws each node's title in a frame, dotted for a draft and solid for an approved node, a branch standing for no node without one",
+              "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd sheriff map first removes everything in specs/_map/, then writes only index.html and a .gitignore that holds *, so that git ignores the folder whatever the repository's own ignore files say",
+              "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd the map contains the nodes of an extension of the guidelines only if the model of the specification contains them",
               "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd the map holds the guidelines, the appendix of the tools, the base specification with the contracts first and then the domains row by row, and the technical appendix",
               "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd the map holds the nodes in the cells of a TableRule under it, each labelled with its location in a frame that shows its status",
               "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd the map's page carries markmap and every library it needs, each with its licence notice, and loads nothing from the network",
               "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd the map's page reads a title as text, so that no title makes it load anything",
+              "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd the outline takes the files, the extensions and the domains in the order that the rule gives, and puts the other top-level nodes of a file under the file's first top-level node",
               "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd writes the map as a web page that draws it with markmap from an outline it holds no file of",
               "skills/tools/test/unit/generated.test.ts::@spec s-rpv4fkdqqguptqd writes the map only where the project has chosen the Views extension, and otherwise refuses, naming it"
             ]
