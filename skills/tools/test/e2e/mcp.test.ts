@@ -48,20 +48,27 @@ const call = async (client: Client, name: string, args: Record<string, unknown> 
   return { text: content[0]!.text, isError: isError === true };
 };
 
+/** Asserts that the MCP server offers its four tools and that each tool answers a valid call with what the commands that it runs print when they are run in `root`. */
+async function answersThroughEachTool(client: Client, root: string, mode: string): Promise<void> {
+  assert.deepEqual((await client.listTools()).tools.map((x) => x.name), ["show", "show_linked", "check", "guide"], mode);
+  const asked: Array<[string, Record<string, unknown>, string[]]> = [
+    ["show", { node: sid("citing rule") }, ["show", sid("citing rule")]],
+    ["show_linked", { node: sid("citing rule"), direction: "outgoing" }, ["show", sid("citing rule"), "--outgoing"]],
+    ["show_linked", { node: sid("cited rule"), direction: "incoming" }, ["show", sid("cited rule"), "--incoming"]],
+    ["guide", {}, ["guide"]],
+  ];
+  for (const [tool, args, command] of asked) assert.deepEqual(await call(client, tool, args), { text: sheriff(root, ...command).stdout, isError: false }, `${mode}: ${tool}`);
+  assert.match((await call(client, "check")).text, /found nothing to report/, mode);
+}
+
 test("@spec s-f5rz6b7dhxejjts sheriff mcp runs the MCP server, through which an agent prints a node, the nodes linked to it and the guidelines, and runs the checks", async (t) => {
   const root = project();
-  for (const mode of ["auto", "legacy"] as const) {
-    const client = await connected(t, root, mode);
-    assert.deepEqual((await client.listTools()).tools.map((x) => x.name), ["show", "show_linked", "check", "guide"], mode);
-    const asked: Array<[string, Record<string, unknown>, string[]]> = [
-      ["show", { node: sid("citing rule") }, ["show", sid("citing rule")]],
-      ["show_linked", { node: sid("citing rule"), direction: "outgoing" }, ["show", sid("citing rule"), "--outgoing"]],
-      ["show_linked", { node: sid("cited rule"), direction: "incoming" }, ["show", sid("cited rule"), "--incoming"]],
-      ["guide", {}, ["guide"]],
-    ];
-    for (const [tool, args, command] of asked) assert.deepEqual(await call(client, tool, args), { text: sheriff(root, ...command).stdout, isError: false }, `${mode}: ${tool}`);
-    assert.match((await call(client, "check")).text, /found nothing to report/, mode);
-  }
+  for (const mode of ["auto", "legacy"] as const) await answersThroughEachTool(await connected(t, root, mode), root, mode);
+});
+
+test("@spec s-5ck7pr66axygaue the running MCP server offers the tools show, show_linked, check and guide, and each tool answers a valid call with the output of the commands that it runs", async (t) => {
+  const root = project();
+  await answersThroughEachTool(await connected(t, root), root, "auto");
 });
 
 test("@spec s-5ck7pr66axygaue check reports the refusals of its commands without marking its answer as an error, and an unknown sid is an error", async (t) => {

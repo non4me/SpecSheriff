@@ -55,6 +55,10 @@ test("@spec s-5ck7pr66axygaue show, show_linked and guide each run their command
   const incoming = await call("show_linked", { node: "contracts/x", direction: "incoming" }, printed);
   assert.deepEqual(incoming, { text: "# a node\na notice\n", isError: false, ran: ["show contracts/x --incoming"] });
   assert.deepEqual(await call("guide", {}, printed), { text: "# the guidelines\n", isError: false, ran: ["guide"] });
+  // An answer that says that nothing was found would hide that the command printed nothing.
+  for (const [tool, args] of [["show", { node: "contracts/x" }], ["show_linked", { node: "contracts/x", direction: "outgoing" }], ["guide", {}]] as const) {
+    assert.equal((await call(tool, args)).text, "", tool);
+  }
 });
 
 test("@spec s-5ck7pr66axygaue check runs sheriff validate, sheriff binding and sheriff citations in this order, whatever each finds, and its findings are not an error", async () => {

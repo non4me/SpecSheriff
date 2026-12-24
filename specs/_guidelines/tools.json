@@ -14302,6 +14302,7 @@
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue check reports the refusals of its commands without marking its answer as an error, and an unknown sid is an error",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue show and show_linked refuse a call without a node, and show_linked refuses one without a direction or with an unknown direction",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue the answer from check is an error where one of its commands refuses to run",
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue the running MCP server offers the tools show, show_linked, check and guide, and each tool answers a valid call with the output of the commands that it runs",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where sheriff show or sheriff guide refuses to run, and where a command that check runs refuses to run or stops with an error",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where the tool has no project that it may read and where the requested page does not exist",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue check runs sheriff validate, sheriff binding and sheriff citations in this order, whatever each finds, and its findings are not an error",

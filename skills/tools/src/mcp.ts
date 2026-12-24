@@ -166,7 +166,7 @@ export async function answer(tool: ToolName, args: ToolArguments, surroundings: 
     const runs: Run[] = [];
     for (const command of commandsOf(tool, args)) runs.push(await surroundings.run(root, command));
     const printed = runs.map((run) => run.stdout + run.stderr).join("");
-    return { text: pageOf(printed || "sheriff validate, sheriff binding and sheriff citations found nothing to report.", args.page), isError: runs.some(failed) };
+    return { text: pageOf(printed || (tool === "check" ? "sheriff validate, sheriff binding and sheriff citations found nothing to report." : ""), args.page), isError: runs.some(failed) };
   } catch (error) {
     return { text: (error as Error).message, isError: true };
   }
