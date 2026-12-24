@@ -2,12 +2,12 @@
 // of the Model Context Protocol with it over standard input and standard output.
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, join, relative, sep } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { git } from "./diff.ts";
 import { INSTRUCTIONS, TOOLS, type ToolArguments, type ToolName } from "./mcp-tools.ts";
-import { real, repositoryRoot } from "./repository.ts";
+import { real, repositoryRoot, within } from "./repository.ts";
 
 /** What a command of the SpecSheriff tools printed, and its exit code, which is null where the command did not run to completion. */
 interface Run {
@@ -50,12 +50,6 @@ function commandsOf(tool: ToolName, { node, direction }: ToolArguments): string[
  * A check that has found something exits with such a code too, but prints what it has found to its standard output.
  */
 const failed = ({ code, stderr }: Run) => code === null || (code !== 0 && stderr !== "");
-
-/** Whether the folder `at` is the folder `parent` or is inside it. */
-function within(at: string, parent: string): boolean {
-  const path = relative(real(parent), real(at));
-  return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
-}
 
 /**
  * Whether `root` is the root of the working tree at `own` or of another worktree of the same repository. git runs in `own`, because the

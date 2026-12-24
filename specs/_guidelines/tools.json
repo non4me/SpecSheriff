@@ -15214,7 +15214,9 @@
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 a tool of the MCP server that reads a repository other than the one in which the harness works leaves the git hooks of that repository off",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 on Windows, the npm package turns the git hooks on with the installed git, even where the folder in which the npm package runs contains a program named git.exe",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 sheriff mcp answers the harness without waiting for the npm package to turn the git hooks on",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 the npm package leaves core.hooksPath as it is in a repository that does not contain the folder in which the harness works, although .git in that folder leads git to that repository",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 the npm package leaves core.hooksPath as it is in each of these cases: the root of the repository contains no sheriff.config.json, git refuses to work in the repository, or core.hooksPath is set",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 the npm package turns the git hooks on in a linked worktree, in a submodule and in a repository whose git directory is outside its root",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 when the npm package runs sheriff mcp, it turns the git hooks on in the repository that contains the folder that CLAUDE_PROJECT_DIR names or, where that variable is not set, the folder in which the npm package runs, and says so on its standard error",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 where git cannot set core.hooksPath, the npm package says why on its standard error, and the MCP server runs all the same"
                 ]

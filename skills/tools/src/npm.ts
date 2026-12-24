@@ -8,11 +8,11 @@ import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { cp, mkdir, readdir, rename, rm } from "node:fs/promises";
 import { homedir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { repositoryRoot } from "./repository.ts";
+import { real, within } from "./repository.ts";
 import { compareReleases } from "./viewer-life.ts";
 
 // Windows looks for a program in the current directory, here the project, before it looks on the PATH. This variable turns that off, so that
@@ -96,14 +96,35 @@ async function record(folder: string): Promise<void> {
   }
 }
 
+/**
+ * The root of the repository in which git works when it runs in `folder`, or null where git refuses to work there, as it does where the
+ * repository belongs to another user of the computer. The result is null too where the repository does not contain `folder`: `.git` in any
+ * folder can lead git to the repository of another folder. So the repository itself is asked which roots it has.
+ */
+async function rootOf(folder: string): Promise<string | null> {
+  const named = await asked("-C", folder, "rev-parse", "--show-toplevel", "--absolute-git-dir", "--git-common-dir");
+  const [root, directory, common] = (named ?? "").split(/\r?\n/);
+  if (!root || !directory || !common || !within(folder, root)) return null;
+  // git prints the common directory relative to the folder to which every link in `folder` leads.
+  const repository = resolve(real(folder), common);
+  const inRepository = (...args: string[]) => asked(`--git-dir=${repository}`, ...args);
+  const recorded = await inRepository("config", "--get", "core.worktree");
+  const listed = ((await inRepository("worktree", "list", "--porcelain")) ?? "").split(/\r?\n/).filter((line) => line.startsWith("worktree "));
+  const roots = listed.map((line) => line.slice("worktree ".length));
+  if (recorded !== null) roots.push(resolve(repository, recorded));
+  if (roots.some((path) => real(path) === real(root))) return root;
+  // A git directory that is outside the root and is not named `.git` need not record its root. git then takes for the root each folder whose
+  // `.git` names that git directory.
+  return recorded === null && real(directory) === real(repository) && basename(repository) !== ".git" ? root : null;
+}
+
 /** Turns the git hooks on in the repository in which the harness works (s-zzyezavpg3k69e6). */
 async function turnGitHooksOn(): Promise<void> {
-  const root = repositoryRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+  const folder = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  const root = await rootOf(folder);
   if (!root || !existsSync(join(root, "sheriff.config.json"))) return;
-  // git refuses to work in a repository that belongs to another user of the computer.
-  if ((await asked("-C", root, "rev-parse", "--git-dir")) === null) return;
-  if ((await asked("-C", root, "config", "--get", "core.hooksPath")) !== null) return;
-  await git("-C", root, "config", "core.hooksPath", ".githooks");
+  if ((await asked("-C", folder, "config", "--get", "core.hooksPath")) !== null) return;
+  await git("-C", folder, "config", "core.hooksPath", ".githooks");
   say(`the git hooks of ${root} are turned on: core.hooksPath is .githooks`);
 }
 

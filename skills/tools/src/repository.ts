@@ -1,6 +1,6 @@
 // How the SpecSheriff tools find the root of a git repository without running git.
 import { existsSync, lstatSync, realpathSync } from "node:fs";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 /** The path to which `path` leads once every symbolic link and junction in it is followed. Where nothing exists at `path`, its absolute path. */
 export function real(path: string): string {
@@ -9,6 +9,12 @@ export function real(path: string): string {
   } catch {
     return resolve(path);
   }
+}
+
+/** Whether the folder `at` is the folder `parent` or is inside it. */
+export function within(at: string, parent: string): boolean {
+  const path = relative(real(parent), real(at));
+  return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
 }
 
 /**

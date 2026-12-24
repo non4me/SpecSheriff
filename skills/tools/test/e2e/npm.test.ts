@@ -615,6 +615,12 @@ test("@spec s-zzyezavpg3k69e6 when the npm package runs sheriff mcp, it turns th
     assert.ok(err.includes(root) && err.includes("core.hooksPath"), err);
     assert.doesNotMatch((await start(t, m, root).end()).err, /core\.hooksPath/, "nothing is said where the git hooks are on already");
   }
+  // The variable can name a link to a folder of the repository.
+  const root = clone({ "src/a.txt": "" });
+  const link = `${folder("link")}/src`;
+  symlinkSync(`${root}/src`, link, "junction");
+  await start(t, m, clone(), { CLAUDE_PROJECT_DIR: link }).end();
+  assert.equal(hooksPath(root), ".githooks");
 });
 
 test("@spec s-zzyezavpg3k69e6 on Windows, the npm package turns the git hooks on with the installed git, even where the folder in which the npm package runs contains a program named git.exe", { skip: process.platform !== "win32" }, async (t: TestContext) => {
@@ -632,6 +638,9 @@ test("@spec s-zzyezavpg3k69e6 the npm package leaves core.hooksPath as it is in 
   const silent = async (cwd: string, env: Record<string, string> = {}) => assert.doesNotMatch((await start(t, m, cwd, env).end()).err, /core\.hooksPath/);
   const without = clone({ "part/sheriff.config.json": "{}\n" });
   rmSync(`${without}/sheriff.config.json`);
+  await silent(`${without}/part`);
+  // git takes a folder whose .git is not a repository for a part of the repository that encloses it.
+  mkdirSync(`${without}/part/.git`);
   await silent(`${without}/part`);
   assert.equal(hooksPath(without), null);
   await silent(folder("no-repository"));
@@ -654,6 +663,65 @@ test("@spec s-zzyezavpg3k69e6 the npm package leaves core.hooksPath as it is in 
   spawnSync("git", ["config", "--file", m.env.GIT_CONFIG_GLOBAL!, "core.hooksPath", `${m.home}/hooks`]);
   await silent(root);
   assert.equal(hooksPath(root), null);
+});
+
+/** The roots of repositories that use SpecSheriff, in each of which .git is a file. */
+function withGitFile(m: Machine): Record<string, string> {
+  const made = (root: string, ...args: string[]) => {
+    const { status, stderr } = git(root, m, "-c", "protocol.file.allow=always", ...args);
+    assert.equal(status, 0, stderr);
+  };
+  const [project, separate, recorded, parent] = [clone(), clone(), clone(), clone()];
+  made(project, "add", "-A");
+  made(project, "commit", "-q", "-m", "the project");
+  const linked = `${folder("worktrees")}/linked`;
+  made(project, "worktree", "add", "-q", "--detach", linked);
+  made(parent, "submodule", "add", "-q", project, "sub");
+  made(separate, "init", "-q", `--separate-git-dir=${folder("elsewhere")}/git`);
+  made(recorded, "config", "core.worktree", recorded);
+  made(recorded, "init", "-q", `--separate-git-dir=${folder("elsewhere")}/.git`);
+  return {
+    "a linked worktree": linked,
+    "a submodule": `${parent}/sub`,
+    "a repository whose git directory is outside its root": separate,
+    "a repository whose git directory is outside its root and records it": recorded,
+  };
+}
+
+/** The value of core.hooksPath in the configuration of the repository that git finds from `root`, or "" where it is unset. */
+const setIn = (root: string, m: Machine) => git(root, m, "config", "--local", "--get", "core.hooksPath").stdout.trim();
+
+test("@spec s-zzyezavpg3k69e6 the npm package leaves core.hooksPath as it is in a repository that does not contain the folder in which the harness works, although .git in that folder leads git to that repository", async (t: TestContext) => {
+  const m = machineWithCopy();
+  const { "a linked worktree": linked, "a submodule": sub } = withGitFile(m);
+  for (const [kind, other] of Object.entries({ "an ordinary repository": clone(), "a linked worktree": linked!, "a submodule": sub! })) {
+    const claims = folder("claims");
+    writeFileSync(`${claims}/.git`, `gitdir: ${git(other, m, "rev-parse", "--absolute-git-dir").stdout.trim()}\n`);
+    writeFileSync(`${claims}/sheriff.config.json`, "{}\n");
+    await start(t, m, claims).end();
+    assert.equal(setIn(other, m), "", kind);
+  }
+  // The configuration in a git directory can name the root of any other repository.
+  const [claims, other] = [clone(), clone()];
+  git(claims, m, "config", "core.worktree", other);
+  await start(t, m, claims).end();
+  assert.deepEqual([hooksPath(claims), hooksPath(other)], [null, null]);
+  // A git directory can claim to be that of a linked worktree of any other repository.
+  const claimed = clone();
+  rmSync(`${claimed}/.git`, { recursive: true, force: true });
+  mkdirSync(`${claimed}/.git`);
+  for (const [name, text] of Object.entries({ HEAD: "ref: refs/heads/main", commondir: `${other}/.git`, gitdir: `${claimed}/.git` })) writeFileSync(`${claimed}/.git/${name}`, `${text}\n`);
+  assert.equal(git(claimed, m, "rev-parse", "--git-common-dir").stdout.trim(), `${other}/.git`);
+  await start(t, m, claimed).end();
+  assert.equal(hooksPath(other), null);
+});
+
+test("@spec s-zzyezavpg3k69e6 the npm package turns the git hooks on in a linked worktree, in a submodule and in a repository whose git directory is outside its root", async (t: TestContext) => {
+  const m = machineWithCopy();
+  for (const [kind, root] of Object.entries(withGitFile(m))) {
+    const { err } = await start(t, m, root).end();
+    assert.equal(setIn(root, m), ".githooks", `${kind}: ${err}`);
+  }
 });
 
 test("@spec s-zzyezavpg3k69e6 a tool of the MCP server that reads a repository other than the one in which the harness works leaves the git hooks of that repository off", async (t: TestContext) => {
