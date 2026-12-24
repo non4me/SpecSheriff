@@ -239,10 +239,12 @@ it up once, in the settings of the npm package on npmjs.com:
   allowed to run `npm publish`;
 - under "Publishing access", "Require two-factor authentication and disallow tokens".
 
-npm offers these settings only for a package that is already in the registry, so the owner publishes the first version by hand. After
-`npm run build -w specsheriff-tools`, the owner runs `npm login` and then `npm publish` in `skills/tools/npm/package/`. The trusted
-publisher expires unless the workflow publishes a version within two days after the trusted publisher is set up. So the owner sets it up just before a
-release that raises the tools' version.
+The trusted publisher expires unless the workflow publishes a version within two days after the trusted publisher is set up. So the owner sets
+it up just before a release that raises the tools' version.
+
+The trusted publisher and "Publishing access" can be set only for a package that is already in the registry. So the owner published the first version, 1.12.1, by hand on
+2026-12-24. npm accepted it, but at first the registry showed only npm's own placeholder, `0.0.0-stage`. Version 1.12.1 contains the tools from the commit
+`bb5b9c59`, which was made after release 1.12.0. No release of the plugins has version 1.12.1.
 
 A published version can never be replaced, and its number can never be used again. A broken version is therefore fixed by
 the next release, and `npm deprecate specsheriff@<version> "<reason>"` warns everyone who installs the broken one. A prerelease
