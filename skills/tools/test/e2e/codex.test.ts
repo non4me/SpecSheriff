@@ -209,13 +209,40 @@ test("@spec s-5sv8d7uh259gkz2 spec-review drafts a node according to the guideli
   }
 });
 
-test("@spec s-27htacsbfafr6sy spec-review counts the occurrences of the ordinary word in another sense before it proposes a name, and proposes rewording them instead where they are few and loosely worded", () => {
+test("@spec s-27htacsbfafr6sy spec-review has the agent count, in the specification and the documentation, the occurrences of the ordinary word in another sense before it proposes a name, and propose to reword those places, rather than propose a name, only where they are few and loosely worded", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
-    const { body } = skill(plugin, "spec-review");
-    assert.match(body, /every occurrence of the ordinary word for that entity/, plugin);
-    assert.match(body, /Propose the name to the owners together with that count/, plugin);
-    assert.match(body, /reword those places so that the ordinary word can\s+be kept/, plugin);
-    assert.match(body, /s-9w3u3wn37wksyxd/, plugin);
+    const body = skill(plugin, "spec-review").body.replace(/\s+/g, " ");
+    for (const phrase of [
+      /Before you propose a name for an entity, read every occurrence of the ordinary word for that entity in the specification and the documentation, and count the occurrences in which the word means something other than that entity\./,
+      /Propose the name to the owners together with that count/,
+      /Where the other sense appears in only a few places, and those places are themselves loosely worded, propose instead to reword those places so that the ordinary word can be kept/,
+      /s-9w3u3wn37wksyxd/,
+    ]) assert.match(body, phrase, `${plugin}: ${phrase}`);
+  }
+});
+
+test("@spec s-27htacsbfafr6sy spec-review leaves the name of a term in a project's specification to its section on proposing a term", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec-review").body.replace(/\s+/g, " ");
+    const part = body.slice(body.indexOf("## A proposed name"), body.indexOf("## A proposed term"));
+    assert.match(part, /This part does not apply to the name of a term in a project's specification\. For such a name, follow the next part/, plugin);
+  }
+});
+
+test("@spec s-9pj7y7pbz3x5cx8 spec-review has the agent read every occurrence of the words used for an entity before it proposes a term for it, propose a term only for an entity that is specific to the project and that the rules need to refer to, show the owners the name, the definition and the rules that need the term, and do the same before it renames a term", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec-review").body.replace(/\s+/g, " ");
+    const at = body.indexOf("## A proposed term (s-9pj7y7pbz3x5cx8)");
+    assert.ok(at > body.indexOf("## A proposed name"), plugin);
+    const part = body.slice(at, body.indexOf("## How a node is shown"));
+    for (const phrase of [
+      /Before you propose to define a term in a project's specification, read every occurrence, in the specification and in the documentation, of each word or phrase used for the entity that the term would name/,
+      /Where the project's rules need to refer to the entity, and the entity is specific to the project \(s-3eeu92qk9ka94db\), propose a term/,
+      /Give it a name that shows which entity is meant \(s-jgyd9v56kkhd66e\) and that has one or two words \(s-ru4x9b95ct2nx95\)/,
+      /In every other case, propose no term/,
+      /Show the owners the name of the proposed term, its definition \(s-m6vd3ghvmh4qymx\) and the rules that need the term/,
+      /Do the same where you intend to rename a term\. If the term is not needed, propose to remove it instead/,
+    ]) assert.match(part, phrase, `${plugin}: ${phrase}`);
   }
 });
 
@@ -324,11 +351,24 @@ test("@spec s-qd9fprmeg8pe6n6 spec-adopt turns a file into nodes according to ev
       /Each definition of a word, such as an entry in a glossary, becomes a term in the contracts section/,
       /Every word stays as it is in the file, and nothing is dropped, merged or reordered, except that each definition of a word goes to the contracts section/,
       /Every new node is a draft/,
-      /add a title or a link, change the title of a section, or move the node\. List each change so that it can be reviewed with the owner in step 10/,
+      /Where the schema of the specification or `sheriff validate` refuses a node brought in from a file, change that node only as far as the refusal requires, in one or more of these ways: - add a title or a link; - change the title of a section; - shorten the name of a term \(s-ru4x9b95ct2nx95\); - replace a citation that closes a circle of definitions \(s-nr9zss5n8eggdwz\) with the name of the cited term, and remove the matching `cites` link; - move the node\. List each change so that it can be reviewed with the owner in step 10/,
       /Where some of the system's code, other than technical code \(s-2jcmb9xe9d64t2t\), implements no rule, show that code to the owner, who decides whether a rule is missing or the code should be removed/,
       /Use the specification file that the appendix of the tools names for that part \(s-zefk589ykh37b8u\)\. Where the appendix names a directory for that part, create a new file in that directory, named after the file that is brought in/,
       /Once SpecTags bind all of the system's code, its tests included, tell the owner that the specification can be approved with the skill `spec-settings`/,
     ]) assert.match(body, phrase, `${plugin}: ${phrase}`);
+  }
+});
+
+test("@spec s-qd9fprmeg8pe6n6 spec-adopt has the agent propose, in the review with the owner, to remove needless terms, to rename terms named by an ordinary word and to cite in each definition the other terms that it mentions", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec-adopt").body.replace(/\s+/g, " ");
+    const step = body.slice(body.indexOf("10. Go over the nodes with the owner"), body.indexOf("11. Once the rules of a part are approved"));
+    for (const phrase of [
+      /^10\. Go over the nodes with the owner, using the skill `spec-review`, and propose to do the following:/,
+      /- remove each term that no rule needs or that only repeats the ordinary meaning of a word \(s-3eeu92qk9ka94db\);/,
+      /- rename every remaining term whose name is an ordinary word \(s-jgyd9v56kkhd66e\);/,
+      /- cite, in each definition of a term, the other terms that the definition mentions \(s-m6vd3ghvmh4qymx\), and reword the definitions whose citations would then form a circle \(s-nr9zss5n8eggdwz\)\./,
+    ]) assert.match(step, phrase, `${plugin}: ${phrase}`);
   }
 });
 

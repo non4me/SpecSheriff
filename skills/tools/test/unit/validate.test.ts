@@ -9,7 +9,7 @@ import { guard } from "../../src/guard.ts";
 import { message } from "../../src/message.ts";
 import { reindex } from "../../src/reindex.ts";
 import { missingExtensions } from "../../src/schema.ts";
-import { loadSpecification } from "../../src/spec-files.ts";
+import { loadSpecification, type SpecNode } from "../../src/spec-files.ts";
 import { fingerprint, LEVELS_RULE } from "../../src/model.ts";
 import { validate } from "../../src/validate.ts";
 import { REPO } from "../repo.ts";
@@ -462,13 +462,49 @@ test(`@spec s-qzyacnqwvaeaps4 refuses a node citing another by its location`, ()
   expectOne(root, /§bank\/1\.1.*location/);
 });
 
-test(`@spec s-pvnnr844f3y964m refuses a term-relation that does not bind two terms, and a link of another type that binds two terms, naming the link's type and target and referring the link's author to the specification's owners`, () => {
+test(`@spec s-pvnnr844f3y964m refuses a uses link that does not bind two terms, and a link of a type other than cites, term-relation and uses that binds two terms, naming the node by its file, its sid and its location, and the link's type and target, and referring the link's author to the specification's owners`, () => {
   const root = good();
   edit(root, "specs/contracts/c.json", (d) => (nodeIn(d, "session").refs.push({ type: "constrains", to: sid("user") })));
   edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "close").refs.push({ type: "uses", to: sid("user") })));
   reindex(root);
-  expectOne(root, new RegExp(`${sid("session")} .*its constrains link to ${sid("user")} binds two terms; settle it with the specification's owners`));
-  expectOne(root, new RegExp(`${sid("close")} .*its uses link to ${sid("user")} does not bind two terms; settle it with the specification's owners`));
+  expectOne(root, new RegExp(`^specs/contracts/c\\.json: ${sid("session")} \\(contracts/session\\): its constrains link to ${sid("user")} binds two terms; settle it with the specification's owners`));
+  expectOne(root, new RegExp(`^specs/bank/a\\.json: ${sid("close")} \\(bank/1\\.2\\): its uses link to ${sid("user")} does not bind two terms; settle it with the specification's owners`));
+});
+
+test(`@spec s-pvnnr844f3y964m refuses a term-relation link and a uses link from a term to a node that is not a term`, () => {
+  for (const link of [{ type: "term-relation", ratio: "1:1" }, { type: "uses" }]) {
+    const root = good();
+    edit(root, "specs/contracts/c.json", (d) => (nodeIn(d, "session").refs = [{ ...link, to: sid("close") }]));
+    reindex(root);
+    expectOne(root, new RegExp(`${sid("session")} .*its ${link.type} link to ${sid("close")} does not bind two terms`));
+  }
+});
+
+test(`@spec s-pvnnr844f3y964m refuses a term-relation link and a uses link declared by a node in a cell of a TableRule`, () => {
+  for (const link of [{ type: "term-relation", ratio: "1:1" }, { type: "uses" }]) {
+    const root = good();
+    edit(root, "specs/contracts/c.json", (d) => {
+      const checks = table("shared checks", [["checked in a cell", "refused"]]);
+      (checks as any).groups[0].rows[0].cells.check.node.refs = [{ ...link, to: sid("user") }];
+      d.nodes[0].children.push(checks);
+    });
+    reindex(root);
+    expectOne(root, new RegExp(`${sid("checked in a cell")} .*its ${link.type} link to ${sid("user")} does not bind two terms`));
+  }
+});
+
+test(`@spec s-pvnnr844f3y964m accepts a cites link, a term-relation link and a uses link between two terms`, () => {
+  for (const link of [{ type: "cites" }, { type: "term-relation", ratio: "1:0..*" }, { type: "uses" }]) {
+    const root = good();
+    edit(root, "specs/contracts/c.json", (d) => {
+      nodeIn(d, "user").refs = [];
+      const session = nodeIn(d, "session");
+      session.refs = [{ ...link, to: sid("user") }];
+      if (link.type === "cites") session.text = `The time that one user (§${sid("user")}) spends in the system without a break.`;
+    });
+    reindex(root);
+    assert.deepEqual(messages(root), [], link.type);
+  }
 });
 
 test(`@spec s-pvnnr844f3y964m leaves a term-relation whose target is not a node to the check on a link's target`, () => {
@@ -477,6 +513,129 @@ test(`@spec s-pvnnr844f3y964m leaves a term-relation whose target is not a node 
   const found = messages(root).filter((m) => m.includes(NONE));
   assert.equal(found.length, 1, found.join("\n"));
   assert.match(found[0]!, /names no node/);
+});
+
+/** Assigns the given definitions to the term nodes of `good()`, adding each node that is missing. In a definition, `{name}` stands for a citation of the term with that name. Each node gets a `cites` link for each citation in its definition. */
+function define(root: string, definitions: Record<string, string>, path = "specs/contracts/c.json"): void {
+  edit(root, path, (d) => {
+    for (const [name, text] of Object.entries(definitions)) {
+      let term = d.nodes[0].children.find((n: SpecNode) => n.sid === sid(name));
+      if (!term) d.nodes[0].children.push((term = node(name, { kind: "term", title: name })));
+      term.text = text.replace(/\{([^}]+)\}/g, (_: string, cited: string) => `${cited} (§${sid(cited)})`);
+      term.refs = [...text.matchAll(/\{([^}]+)\}/g)].map((m) => ({ type: "cites", to: sid(m[1]!) }));
+    }
+  });
+}
+
+test(`@spec s-vhhqu8s2ahdksz4 refuses the definitions of two terms that cite each other, naming both terms in the order of the citations, and the node of the first one by its file, its sid and its location`, () => {
+  const root = good();
+  define(root, { user: "Whoever opens a {session}.", session: "The time that one {user} spends in the system." });
+  reindex(root);
+  const found = messages(root);
+  assert.equal(found.length, 1, found.join("\n"));
+  const named = (first: string, second: string) => `specs/contracts/c.json: ${sid(first)} (contracts/${first}): the definitions of terms form a circle: ${first} → ${second} → ${first}`;
+  assert.ok([named("user", "session"), named("session", "user")].includes(found[0]!), found[0]);
+});
+
+test(`@spec s-vhhqu8s2ahdksz4 refuses a circle of three definitions kept in different files, names its terms in the order in which each definition cites the next, and leaves out a term that only leads to the circle`, () => {
+  const root = good();
+  define(root, { user: "Whoever opens a {session}.", session: "The time covered by one {visit log}.", "entry point": "Where a {user} starts." });
+  writeFileSync(join(root, "specs", "contracts", "visits.json"), JSON.stringify(file("contracts", "visits", node("visits", { kind: "section", text: "Visits.", children: [] }))));
+  define(root, { "visit log": "What one {user} did." }, "specs/contracts/visits.json");
+  reindex(root);
+  const found = messages(root);
+  assert.equal(found.length, 1, found.join("\n"));
+  const order = ["user", "session", "visit log"];
+  const files: Record<string, string> = { user: "specs/contracts/c.json", session: "specs/contracts/c.json", "visit log": "specs/contracts/visits.json" };
+  const expected = order.map((first, i) => {
+    const circle = [...order.slice(i), ...order.slice(0, i), first];
+    return new RegExp(`^${files[first]}: ${sid(first)} \\(contracts/${first}\\): .*: ${circle.join(" → ")}$`);
+  });
+  assert.ok(expected.some((e) => e.test(found[0]!)), found[0]);
+});
+
+test(`@spec s-vhhqu8s2ahdksz4 names one circle where the definitions form several`, () => {
+  const root = good();
+  define(root, { user: "Whoever opens a {session}.", session: "What a {user} opens.", "guest visit": "What a {guest pass} allows.", "guest pass": "What allows a {guest visit}." });
+  reindex(root);
+  const found = messages(root);
+  assert.equal(found.length, 1, found.join("\n"));
+  assert.match(found[0]!, /circle/);
+});
+
+test(`@spec s-vhhqu8s2ahdksz4 accepts definitions that cite other terms without forming a circle, links in both directions between two terms whose definitions do not cite each other, a citation of another term outside a definition, and a citation of a rule that cites the term`, () => {
+  const cases: Record<string, (root: string) => void> = {
+    "two definitions that cite the same simpler term": (root) => define(root, { user: "A person.", session: "The time that one {user} spends in the system.", "guest visit": "A {session} of a {user} without an account." }),
+    "term-relation links in both directions": (root) => edit(root, "specs/contracts/c.json", (d) => (nodeIn(d, "session").refs = [{ type: "term-relation", to: sid("user"), ratio: "0..*:1" }])),
+    "a definition that cites one term, which has a term-relation link back": (root) => {
+      define(root, { session: "The time that one {user} spends in the system." });
+      edit(root, "specs/contracts/c.json", (d) => (nodeIn(d, "user").refs = [{ type: "term-relation", to: sid("session"), ratio: "1:0..*" }]));
+    },
+    "a citation in a reason": (root) => {
+      define(root, { user: "A person.", session: "The time that one {user} spends in the system." });
+      edit(root, "specs/contracts/c.json", (d) => Object.assign(nodeIn(d, "user"), { reason: `A session (§${sid("session")}) belongs to one person.`, refs: [{ type: "cites", to: sid("session") }] }));
+    },
+    "a citation of a rule that cites the term": (root) => {
+      define(root, { user: "Whoever may do what {one visit} says." });
+      edit(root, "specs/contracts/c.json", (d) => d.nodes[0].children.push(node("one visit", { text: `A user (§${sid("user")}) ends a visit.`, refs: [{ type: "cites", to: sid("user") }] })));
+    },
+  };
+  for (const [name, change] of Object.entries(cases)) {
+    const root = good();
+    change(root);
+    reindex(root);
+    assert.deepEqual(messages(root), [], name);
+  }
+});
+
+/** Sets the approval status of the specification in the project's settings. */
+const setStatus = (root: string, status: "approved" | "draft") => edit(root, "sheriff.config.json", (d) => (d.approvalStatus = [{ status, by: OWNER }]));
+
+test(`@spec s-vhhqu8s2ahdksz4 refuses a circle of definitions both in an approved specification and in a draft one`, () => {
+  for (const status of ["approved", "draft"] as const) {
+    const root = good();
+    define(root, { user: "Whoever opens a {session}.", session: "What a {user} opens." });
+    setStatus(root, status);
+    reindex(root);
+    const found = run(root).filter((f) => /circle/.test(f.message));
+    assert.deepEqual(found.map((f) => Boolean(f.reported)), [false], status);
+  }
+});
+
+test(`@spec s-rjsepxxuhsshmnx refuses a term, in the contracts section or in a domain's folder, whose name has more than two words separated by whitespace, naming its node by its file, its sid and its location and quoting the name`, () => {
+  const root = good();
+  define(root, { "refused request log": "The list of the requests that nobody carried out." });
+  define(root, { "default administrator email address": "Where the first administrator gets messages." }, "specs/bank/a.json");
+  reindex(root);
+  const found = messages(root);
+  assert.deepEqual(found.sort(), [
+    `specs/bank/a.json: ${sid("default administrator email address")} (bank/default administrator email address): the term's name "default administrator email address" has more than two words`,
+    `specs/contracts/c.json: ${sid("refused request log")} (contracts/refused request log): the term's name "refused request log" has more than two words`,
+  ]);
+});
+
+test(`@spec s-rjsepxxuhsshmnx accepts a term whose name has one or two words, counts a hyphenated compound, or a name without spaces, as one word, and does not limit the length of the title of a node other than a term`, () => {
+  const root = good();
+  const names = ["refusal log", "request-refusal log", "state-of-the-art device", "RequestRefusalLog", "KYC"];
+  define(root, Object.fromEntries(names.map((name) => [name, "What the project calls so."])));
+  edit(root, "specs/bank/a.json", (d) => (nodeIn(d, "close").title = "When an account of a user is closed"));
+  reindex(root);
+  assert.deepEqual(messages(root), []);
+});
+
+test(`@spec s-rjsepxxuhsshmnx refuses a long name of an approved term and of a draft one, both in an approved specification and in a draft one`, () => {
+  for (const status of ["approved", "draft"] as const) {
+    for (const approvedTerm of [true, false]) {
+      const root = good();
+      define(root, { "refused request log": "The list of the requests that nobody carried out." });
+      setStatus(root, status);
+      reindex(root);
+      if (approvedTerm) approve(root, [sid("refused request log")], { me: OWNER });
+      reindex(root);
+      const found = run(root).filter((f) => /more than two words/.test(f.message));
+      assert.deepEqual(found.map((f) => Boolean(f.reported)), [false], `${status} specification, ${approvedTerm ? "approved" : "draft"} term`);
+    }
+  }
 });
 
 test(`@spec s-agc6fb3vx46pc23 refuses incoming links that the outgoing links do not produce`, () => {

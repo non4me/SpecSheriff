@@ -55,6 +55,24 @@ Propose the name to the owners together with that count. Where the other sense a
 places, and those places are themselves loosely worded, propose instead to reword those places so that the ordinary word can
 be kept as the entity's name.
 
+This part does not apply to the name of a term in a project's specification. For such a name, follow the
+next part.
+
+## A proposed term (s-9pj7y7pbz3x5cx8)
+
+Before you propose to define a term in a project's specification, read every occurrence, in the
+specification and in the documentation, of each word or phrase used for the entity that the term would name.
+Then do one of the following:
+- Where the project's rules need to refer to the entity, and the entity is specific to the project
+  (s-3eeu92qk9ka94db), propose a term. Give it a name that shows which entity is meant (s-jgyd9v56kkhd66e)
+  and that has one or two words (s-ru4x9b95ct2nx95).
+- In every other case, propose no term.
+
+Show the owners the name of the proposed term, its definition (s-m6vd3ghvmh4qymx) and the rules that need the
+term.
+
+Do the same where you intend to rename a term. If the term is not needed, propose to remove it instead.
+
 ## How a node is shown (s-x23exz5n43avevw)
 
 - Show one node at a time, in full: its location, its sid and the whole of the wording that an approval

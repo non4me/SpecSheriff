@@ -453,8 +453,10 @@
               "title": "A term defined in a domain",
               "status": "approved",
               "approval": {
-                "fingerprint": "c27d064ea507acf016303f0bdab647e60bb49c56ef77db83ca62061ab021c75e",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "54e0ac3c3b30b77da37186595caae9627d68523254739cd37cc2724962fd7204",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T17:57:08Z"
               },
               "text": "A term is defined in a domain (§s-ypa92gpcj3f5zj8) if at least one node cites it or links to it and every such node is in that domain or in the part of the technical appendix named after it (§s-vj7ercem526zd6v). Before any other node cites such a term or links to it, whoever writes that citation or link moves the term to the contracts section (§s-z6tq6a3btnvvwx7).",
               "refs": [
@@ -493,8 +495,18 @@
               ],
               "reason": "A term that only one domain needs belongs to that domain's subject area, so the contracts section keeps only what the domains share.",
               "examples": [
-                "The domain of users defines the term \"account\", which only its own rules and the part of the technical appendix named after it cite. A rule of the domain of requests then needs the term. Whoever writes that rule moves the term to the contracts section before the rule cites it. The most likely mistake is to define the term again in the domain of requests."
-              ]
+                "The domain of users defines the term \"guest account\", which only its own rules and the part of the technical appendix named after it cite. A rule of the domain of requests then needs the term. Whoever writes that rule moves the term to the contracts section before the rule cites it. The most likely mistake is to define the term again in the domain of requests."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-24",
+                    "problem": "An example used a single ordinary word as the name of a term.",
+                    "ruling": "The owner ruled that an ordinary word cannot be the name of a term, so each term in the example has a name that shows which particular entity is meant.",
+                    "type": "textual"
+                  }
+                ]
+              }
             },
             {
               "location": "_guidelines/extensions/domains/1.8",

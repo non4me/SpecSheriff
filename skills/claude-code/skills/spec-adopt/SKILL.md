@@ -44,7 +44,12 @@ Where the repository has no `sheriff.config.json`, use the skill `spec-init` bef
    `sheriff validate` passes, delete those files in the commit that adds the nodes.
 9. Use the skill `spec-doctor`. With this skill, the owner decides what to do with each rule about the system in
    the instruction files for agents, and with each instruction in those files that contradicts the guidelines.
-10. Go over the nodes with the owner, using the skill `spec-review`.
+10. Go over the nodes with the owner, using the skill `spec-review`, and propose to do the following:
+    - remove each term that no rule needs or that only repeats the ordinary meaning of a word
+      (s-3eeu92qk9ka94db);
+    - rename every remaining term whose name is an ordinary word (s-jgyd9v56kkhd66e);
+    - cite, in each definition of a term, the other terms that the definition mentions (s-m6vd3ghvmh4qymx),
+      and reword the definitions whose citations would then form a circle (s-nr9zss5n8eggdwz).
 11. Once the rules of a part are approved, bind to those rules the code that implements them and the tests
     written from them, guided by what `sheriff binding` reports as missing.
 
@@ -64,8 +69,15 @@ Where the repository has no `sheriff.config.json`, use the skill `spec-init` bef
 - Every new node is a draft.
 
 Where the schema of the specification or `sheriff validate` refuses a node brought in from a file, change
-that node only as far as the refusal requires: add a title or a link, change the title of a section, or move the
-node. List each change so that it can be reviewed with the owner in step 10.
+that node only as far as the refusal requires, in one or more of these ways:
+- add a title or a link;
+- change the title of a section;
+- shorten the name of a term (s-ru4x9b95ct2nx95);
+- replace a citation that closes a circle of definitions (s-nr9zss5n8eggdwz) with the name of the cited term,
+  and remove the matching `cites` link;
+- move the node.
+
+List each change so that it can be reviewed with the owner in step 10.
 
 ## Code and tests
 

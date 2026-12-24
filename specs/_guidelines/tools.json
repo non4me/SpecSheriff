@@ -6017,6 +6017,49 @@
                 },
                 {
                   "location": "_guidelines/tools/33.1.6",
+                  "sid": "s-rjsepxxuhsshmnx",
+                  "kind": "TextRule",
+                  "title": "The length of a term's name",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "c8bee375ba79def7a89d9b7394bca8f4343156bdf052b7d899599d59e0e6b6e1",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-24T18:23:48Z"
+                  },
+                  "text": "`sheriff validate` refuses the node of a term (§s-ypa92gpcj3f5zj8) whose name has more than two words (§s-qgcttfk74sx48v7, §s-ru4x9b95ct2nx95). The name of a term is the title of its node. `sheriff validate` counts the parts of the title that whitespace separates, so a hyphenated compound is one word.\n\n`sheriff validate` checks each term node in the files that the repository keeps, regardless of whether the node or the specification is approved or a draft (§s-qgcttfk74sx48v7). The refusal names the node by its file, its sid and its location (§s-kag2m9tzdnduxdx), and quotes the name.",
+                  "refs": [
+                    {
+                      "type": "implements",
+                      "to": "s-qgcttfk74sx48v7"
+                    },
+                    {
+                      "type": "implements",
+                      "to": "s-ru4x9b95ct2nx95"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-ypa92gpcj3f5zj8"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-kag2m9tzdnduxdx"
+                    }
+                  ],
+                  "reason": "Whoever gives a term a long name knows where the name begins and ends, and so does not notice that other readers lose it in a sentence. `sheriff validate` finds every such name, including one that an owner has already approved.",
+                  "examples": [
+                    "`sheriff validate` refuses the term node titled \"refused request log\" and quotes that name. It accepts \"refusal log\" and \"request-refusal log\". The most likely mistake is to split a name at its hyphens too, so that \"request-refusal log\" is refused."
+                  ],
+                  "meta": {
+                    "tests": [
+                      "skills/tools/test/unit/validate.test.ts::@spec s-rjsepxxuhsshmnx accepts a term whose name has one or two words, counts a hyphenated compound, or a name without spaces, as one word, and does not limit the length of the title of a node other than a term",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-rjsepxxuhsshmnx refuses a long name of an approved term and of a draft one, both in an approved specification and in a draft one",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-rjsepxxuhsshmnx refuses a term, in the contracts section or in a domain's folder, whose name has more than two words separated by whitespace, naming its node by its file, its sid and its location and quoting the name"
+                    ]
+                  }
+                },
+                {
+                  "location": "_guidelines/tools/33.1.7",
                   "sid": "s-yauyedny2yzvs4c",
                   "kind": "TextRule",
                   "title": "Term nodes outside the contracts section",
@@ -6073,14 +6116,16 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.7",
+                  "location": "_guidelines/tools/33.1.8",
                   "sid": "s-76becsjwmasc2r2",
                   "kind": "TextRule",
                   "title": "Terms defined in a domain",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "9c578e30a82fccea72c0e968623158f0521ddda5245fc287ace1ff4d5647967a",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "bcae75ed3e48ceba57afb55380a017b04d430c29022f2b55b5d056fdbe45b4ba",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-24T18:06:21Z"
                   },
                   "text": "Where the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm), `sheriff validate` compares the place where each term node (§s-ypa92gpcj3f5zj8) of the base specification is defined with the places of the nodes that cite it or link to it (§s-cb9rbh8q88a84xp). It refuses each of the following:\n- a term node in a domain's folder, where a node outside that domain and outside the part of the technical appendix named after that domain cites the term or links to it (§s-8p52mzm3y33cf7z);\n- a term node in the contracts section (§s-z6tq6a3btnvvwx7) that at least one node cites or links to, where all such nodes are in a single domain or in the part of the technical appendix named after that domain (§s-qscrdhf6kj57gbx).\n\nA node is in a domain where its file is in the domain's folder, `specs/<domain>/` (§s-zefk589ykh37b8u). A node is in the part of the technical appendix named after a domain where its file is `specs/tech/<domain>.json` (§s-gvafe6bnstwab8b).\n\nEach refusal names the term node by its file, its sid and its location (§s-kag2m9tzdnduxdx). A refusal of the first kind also names each node that cites the term or links to it from outside the domain and outside the part of the technical appendix named after the domain. A refusal of the second kind names the domain into which the term is to be moved.\n\n`sheriff validate` runs these checks regardless of whether the specification is approved or a draft (§s-8p52mzm3y33cf7z, §s-qscrdhf6kj57gbx).",
                   "refs": [
@@ -6127,17 +6172,25 @@
                   ],
                   "reason": "The place where a term is defined is determined by which nodes cite it or link to it. So only a check that reads every citation and every link in the specification can tell whether a term is in the part that needs it.",
                   "examples": [
-                    "The domain `users` defines the term “account”, which only its own rules cite. A commit adds a rule to the domain `requests` that has a `refines` link to that term. `sheriff validate` refuses the term node and names the new rule, until the term is moved to the contracts section. The most likely mistake is to look only at the citations, so that the link from the rule in `requests` goes unnoticed."
+                    "The domain `users` defines the term “guest account”, which only its own rules cite. A commit adds a rule to the domain `requests` that has a `refines` link to that term. `sheriff validate` refuses the term node and names the new rule, until the term is moved to the contracts section. The most likely mistake is to look only at the citations, so that the link from the rule in `requests` goes unnoticed."
                   ],
                   "meta": {
                     "tests": [
                       "skills/tools/test/unit/validate.test.ts::@spec s-76becsjwmasc2r2 refuses a term of a domain that a node outside the domain and its part of the technical appendix cites or links to, naming each such node",
                       "skills/tools/test/unit/validate.test.ts::@spec s-76becsjwmasc2r2 refuses a term of the contracts section that only the nodes of one domain cite or link to, naming that domain"
+                    ],
+                    "decisions": [
+                      {
+                        "date": "2026-12-24",
+                        "problem": "An example used a single ordinary word as the name of a term.",
+                        "ruling": "The owner ruled that an ordinary word cannot be the name of a term, so the term in the example has a name that shows which particular entity is meant.",
+                        "type": "textual"
+                      }
                     ]
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.8",
+                  "location": "_guidelines/tools/33.1.9",
                   "sid": "s-stxmhq3hgfndvn6",
                   "kind": "TextRule",
                   "title": "A location that differs from the computed one",
@@ -6182,7 +6235,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.9",
+                  "location": "_guidelines/tools/33.1.10",
                   "sid": "s-ygg5kpcxgzq3m7w",
                   "kind": "TextRule",
                   "title": "How a node's location is computed",
@@ -6287,7 +6340,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.10",
+                  "location": "_guidelines/tools/33.1.11",
                   "sid": "s-95w92rnjuv3sst8",
                   "kind": "TextRule",
                   "title": "An approved node with no approval in force",
@@ -6349,7 +6402,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.11",
+                  "location": "_guidelines/tools/33.1.12",
                   "sid": "s-75ue25v6r23jkk8",
                   "kind": "TextRule",
                   "title": "Who an added approval names",
@@ -6432,7 +6485,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.12",
+                  "location": "_guidelines/tools/33.1.13",
                   "sid": "s-j4webte36gkraju",
                   "kind": "TextRule",
                   "title": "A removed node and the archive",
@@ -6494,7 +6547,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.13",
+                  "location": "_guidelines/tools/33.1.14",
                   "sid": "s-hw84ynkvhgzcnpr",
                   "kind": "TextRule",
                   "title": "Validation of a file of the archive",
@@ -6542,7 +6595,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.14",
+                  "location": "_guidelines/tools/33.1.15",
                   "sid": "s-c4rn9fj4czk768b",
                   "kind": "TextRule",
                   "title": "The target of a link",
@@ -6586,7 +6639,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.15",
+                  "location": "_guidelines/tools/33.1.16",
                   "sid": "s-qzyacnqwvaeaps4",
                   "kind": "TextRule",
                   "title": "Citations and the links that match them",
@@ -6640,16 +6693,18 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.16",
+                  "location": "_guidelines/tools/33.1.17",
                   "sid": "s-pvnnr844f3y964m",
                   "kind": "TextRule",
-                  "title": "Link types reserved for terms",
+                  "title": "Links between terms",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "be3937abc696f8ef44d700ed7e9c7942c204100e128b83929f776a483bd112b3",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "4b23e338c63d6db1cc1808ad3f5e2ea193ebbda3d939f63d78e479e7acae02c5",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-24T18:06:21Z"
                   },
-                  "text": "`sheriff validate` accepts a link of type `term-relation` or `uses` only where both of its ends are term nodes (§s-ypa92gpcj3f5zj8, §s-76dutms9uv6uha2, §s-s79v9mmyw56hgpx). It accepts a link of any other type, including `cites`, only where at least one of its ends is a node other than a term node. `sheriff validate` refuses every other link declared by a node of the specification in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). It checks only a link whose target is a node of the model of the specification (§s-w6gybeqn2ttydqx). The refusal names the node that declares the link by its file, its sid and its location (§s-kag2m9tzdnduxdx), and names the link's type and its target. It says that the link is to be agreed with the specification's owners.",
+                  "text": "`sheriff validate` accepts a link between two term nodes (§s-ypa92gpcj3f5zj8) only where its type is `cites`, `term-relation` or `uses` (§s-76dutms9uv6uha2, §s-s79v9mmyw56hgpx). It accepts a link of type `term-relation` or `uses` only between two term nodes.\n\n`sheriff validate` refuses each link that does not meet these conditions and is declared by a node of the specification in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). It checks only a link whose target is a node of the model of the specification (§s-w6gybeqn2ttydqx).\n\nThe refusal names the node that declares the link by its file, its sid and its location (§s-kag2m9tzdnduxdx), and names the link's type and its target. It says that the link is to be agreed with the specification's owners.",
                   "refs": [
                     {
                       "type": "implements",
@@ -6669,30 +6724,90 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-w6gybeqn2ttydqx"
+                    },
+                    {
+                      "type": "cites",
                       "to": "s-kag2m9tzdnduxdx"
                     },
                     {
                       "type": "cites",
                       "to": "s-9w3u3wn37wksyxd"
-                    },
-                    {
-                      "type": "cites",
-                      "to": "s-w6gybeqn2ttydqx"
                     }
                   ],
-                  "reason": "Whether two terms are bound, and how, shows how the entities (§s-9w3u3wn37wksyxd) that they name relate to one another. The specification's owners decide that, so the refusal sends whoever wrote the link to them, rather than suggesting a type.",
+                  "reason": "How the entities (§s-9w3u3wn37wksyxd) that two terms name relate to one another is for the specification's owners to decide. So the refusal sends whoever wrote the link to them, rather than suggesting a type.",
                   "examples": [
-                    "A term cites another term and declares a `cites` link to it. `sheriff validate` refuses that link and sends the author to the owners. They decide whether the terms are bound by a `term-relation` link, and with which `ratio`, or by a `uses` link."
+                    "The definition of the term \"export run\" cites the term \"account export\", and \"export run\" declares a `refines` link to it. `sheriff validate` refuses that link and sends the author to the owners. They decide whether a `cites` link is enough, or whether the terms are linked by a `term-relation` link, and with which `ratio`, or by a `uses` link."
                   ],
                   "meta": {
                     "tests": [
+                      "skills/tools/test/unit/validate.test.ts::@spec s-pvnnr844f3y964m accepts a cites link, a term-relation link and a uses link between two terms",
                       "skills/tools/test/unit/validate.test.ts::@spec s-pvnnr844f3y964m leaves a term-relation whose target is not a node to the check on a link's target",
-                      "skills/tools/test/unit/validate.test.ts::@spec s-pvnnr844f3y964m refuses a term-relation that does not bind two terms, and a link of another type that binds two terms, naming the link's type and target and referring the link's author to the specification's owners"
+                      "skills/tools/test/unit/validate.test.ts::@spec s-pvnnr844f3y964m refuses a term-relation link and a uses link declared by a node in a cell of a TableRule",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-pvnnr844f3y964m refuses a term-relation link and a uses link from a term to a node that is not a term",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-pvnnr844f3y964m refuses a uses link that does not bind two terms, and a link of a type other than cites, term-relation and uses that binds two terms, naming the node by its file, its sid and its location, and the link's type and target, and referring the link's author to the specification's owners"
+                    ],
+                    "decisions": [
+                      {
+                        "date": "2026-12-24",
+                        "problem": "The check refused a `cites` link between two terms.",
+                        "ruling": "The owner ruled that the definition of a term must cite every other term that it mentions, so the check accepts a `cites` link between two terms.",
+                        "type": "textual"
+                      }
                     ]
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.17",
+                  "location": "_guidelines/tools/33.1.18",
+                  "sid": "s-vhhqu8s2ahdksz4",
+                  "kind": "TextRule",
+                  "title": "Circular definitions of terms",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "c2d47e4f2c314f204751fe56c7791a15e8e4ffd25227d9bdfacc288042ee1ce4",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-24T18:23:48Z"
+                  },
+                  "text": "`sheriff validate` refuses definitions of terms that form a circle (§s-5g8aq6f8gpsmj8n, §s-nr9zss5n8eggdwz). Definitions form a circle where their citations of other terms lead from a term node (§s-ypa92gpcj3f5zj8) through one or more other term nodes back to the first one.\n\n`sheriff validate` reads the definition of each term node in the files that the repository keeps. The definition is the node's text (§s-m6vd3ghvmh4qymx), so `sheriff validate` follows only the citations in that text.\n\nThe refusal names the terms of one circle, in the order in which each definition cites the next. It also names the node of the first of those terms by its file, its sid and its location (§s-kag2m9tzdnduxdx).\n\n`sheriff validate` runs this check regardless of whether the specification is approved or a draft (§s-5g8aq6f8gpsmj8n).",
+                  "refs": [
+                    {
+                      "type": "implements",
+                      "to": "s-5g8aq6f8gpsmj8n"
+                    },
+                    {
+                      "type": "implements",
+                      "to": "s-nr9zss5n8eggdwz"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-ypa92gpcj3f5zj8"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-m6vd3ghvmh4qymx"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-kag2m9tzdnduxdx"
+                    }
+                  ],
+                  "reason": "Each definition in a circle looks correct when read alone, so a circle is found only by following the citations from one definition to the next.",
+                  "examples": [
+                    "The definition of the term \"account export\" cites the term \"export run\", and the definition of \"export run\" cites \"account export\". `sheriff validate` refuses the two definitions and names both terms. In another project, only the definition of \"export run\" cites the other term, and \"account export\" declares a `term-relation` link to \"export run\". There `sheriff validate` accepts the definitions. The most likely mistake is to follow the links between terms too, and so to refuse the definitions of the second project."
+                  ],
+                  "meta": {
+                    "tests": [
+                      "skills/tools/test/unit/validate.test.ts::@spec s-vhhqu8s2ahdksz4 accepts definitions that cite other terms without forming a circle, links in both directions between two terms whose definitions do not cite each other, a citation of another term outside a definition, and a citation of a rule that cites the term",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-vhhqu8s2ahdksz4 names one circle where the definitions form several",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-vhhqu8s2ahdksz4 refuses a circle of definitions both in an approved specification and in a draft one",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-vhhqu8s2ahdksz4 refuses a circle of three definitions kept in different files, names its terms in the order in which each definition cites the next, and leaves out a term that only leads to the circle",
+                      "skills/tools/test/unit/validate.test.ts::@spec s-vhhqu8s2ahdksz4 refuses the definitions of two terms that cite each other, naming both terms in the order of the citations, and the node of the first one by its file, its sid and its location"
+                    ]
+                  }
+                },
+                {
+                  "location": "_guidelines/tools/33.1.19",
                   "sid": "s-68zhvb5vfprznmd",
                   "kind": "TextRule",
                   "title": "The bounds of a range in a ratio",
@@ -6731,7 +6846,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.18",
+                  "location": "_guidelines/tools/33.1.20",
                   "sid": "s-agc6fb3vx46pc23",
                   "kind": "TextRule",
                   "title": "Values built from other nodes",
@@ -6808,7 +6923,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.19",
+                  "location": "_guidelines/tools/33.1.21",
                   "sid": "s-8esbyvaj2yx5eqf",
                   "kind": "TextRule",
                   "title": "One header for each domain",
@@ -6852,7 +6967,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.20",
+                  "location": "_guidelines/tools/33.1.22",
                   "sid": "s-e2vdhfsndy5stq9",
                   "kind": "TextRule",
                   "title": "A run of words in capitals",
@@ -6901,7 +7016,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.21",
+                  "location": "_guidelines/tools/33.1.23",
                   "sid": "s-zhen42p6mnaxu7w",
                   "kind": "TextRule",
                   "title": "A section with a rule in it",
@@ -6955,7 +7070,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.22",
+                  "location": "_guidelines/tools/33.1.24",
                   "sid": "s-qvgzubkrafadqgf",
                   "kind": "TextRule",
                   "title": "`exempts` links",
@@ -7017,7 +7132,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.23",
+                  "location": "_guidelines/tools/33.1.25",
                   "sid": "s-p3n666zfjdrrw6a",
                   "kind": "TextRule",
                   "title": "`consumes` links",
@@ -7072,7 +7187,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.24",
+                  "location": "_guidelines/tools/33.1.26",
                   "sid": "s-75r4pg4wdqu3gw5",
                   "kind": "TextRule",
                   "title": "A link from the SpecSheriff guidelines to an extension of the guidelines",
@@ -7119,7 +7234,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.25",
+                  "location": "_guidelines/tools/33.1.27",
                   "sid": "s-vuujweu57sxsa58",
                   "kind": "TextRule",
                   "title": "Domains that use one another in a cycle",
@@ -7159,7 +7274,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.26",
+                  "location": "_guidelines/tools/33.1.28",
                   "sid": "s-uxmkwbnpgtjzkgv",
                   "kind": "TextRule",
                   "title": "The level in a domain's header",
@@ -7219,7 +7334,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.27",
+                  "location": "_guidelines/tools/33.1.29",
                   "sid": "s-cdachayybfvg4na",
                   "kind": "TextRule",
                   "title": "An object in a list",
@@ -7270,7 +7385,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.28",
+                  "location": "_guidelines/tools/33.1.30",
                   "sid": "s-6bmnsbskg6en4nf",
                   "kind": "TextRule",
                   "title": "Copies of the files that the SpecSheriff plugin delivers",
@@ -7318,7 +7433,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.29",
+                  "location": "_guidelines/tools/33.1.31",
                   "sid": "s-yprj7d6tnvauggr",
                   "kind": "TextRule",
                   "title": "`implements` and `refines` links in the appendices and in a project's own guidelines",
@@ -7409,7 +7524,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.30",
+                  "location": "_guidelines/tools/33.1.32",
                   "sid": "s-gvafe6bnstwab8b",
                   "kind": "TextRule",
                   "title": "Files of the technical appendix named after the domains",
@@ -7450,7 +7565,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.31",
+                  "location": "_guidelines/tools/33.1.33",
                   "sid": "s-g7auhqvzzbkw644",
                   "kind": "TextRule",
                   "title": "Sections of the technical appendix matched to the base specification",
@@ -7514,7 +7629,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.32",
+                  "location": "_guidelines/tools/33.1.34",
                   "sid": "s-7pk89t8z6wymmj9",
                   "kind": "TextRule",
                   "title": "How a project's own check is run",
@@ -8197,8 +8312,10 @@
                   "title": "The SpecTags the tests carry",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "c2301fb02b2838196204b1a1d0026482ab0397c9e59ccf7ea6f0d9c44151071a",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "c902fc66120d935eb91fd4e44926161237c3740fb069d0cdc7c5bacd9d6e57f8",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-24T18:06:21Z"
                   },
                   "text": "`sheriff binding` refuses each of the following tests of the system's code (§s-hheus6f395ynqvc), whether the specification is approved or a draft:\n- a test that the commit adds or changes (§s-2x58az67bm6cxq2) and that declares no SpecTag (§s-5z5gnu7pahr82xp) in the place set for the test's language (§s-zrsc6asgmhv8tnc, §s-ay6wntm2dxcgpnp);\n- a test that the commit adds or changes and whose SpecTag names a node of the model of the specification (§s-w6gybeqn2ttydqx) that is not a rule (§s-5z5gnu7pahr82xp).\n\nEach refusal names the test, its file and its line.\n\nA test whose name or mark holds a bare sid (§s-gb8s9657a65hqmv) declares no SpecTag. The refusal of such a test names `sheriff reindex`, which writes the SpecTag.\n\n`sheriff binding` reads the tests in each file that the glob patterns for tests in `sheriff.config.json` match, where a description covers the file's language (§s-33fw3ga4ctd94dq). For a test that the commit leaves unchanged and that declares no SpecTag, or whose SpecTag names a node that is not a rule, the check of code and tests outside the commit applies instead (§s-3xx2eukc8gtd2tx).",
                   "refs": [
@@ -8253,7 +8370,7 @@
                   ],
                   "reason": "A test counts toward the rule that its SpecTag names when the SpecSheriff tools judge whether that rule is implemented (§s-6fw72j65jkqrfpf). A test with no SpecTag, or with one that names a section or a term, counts toward no rule.",
                   "examples": [
-                    "A commit adds a test that begins its name with `@spec s-…`, where the sid is that of the term `request`. `sheriff binding` refuses the test, since a term is not a rule. The most likely mistake is to accept the test because the term exists."
+                    "A commit adds a test that begins its name with `@spec s-…`, where the sid is that of the term `guest account`. `sheriff binding` refuses the test, since a term is not a rule. The most likely mistake is to accept the test because the term exists."
                   ],
                   "meta": {
                     "tests": [
@@ -8262,6 +8379,14 @@
                       "skills/tools/test/unit/binding.test.ts::@spec s-utf4mbt7ref8g9c refuses a test that the commit adds and whose SpecTag names a node that is not a rule: a section, or a node of a project's own kind whose nodes need no code, whatever the kind is named",
                       "skills/tools/test/unit/binding.test.ts::@spec s-utf4mbt7ref8g9c refuses a test without a SpecTag that the commit changes, and leaves one that it leaves unchanged to the check of code outside the commit",
                       "skills/tools/test/unit/code.test.ts::@spec s-utf4mbt7ref8g9c reads a sid a test carries bare, opening its name or as its mark, as no SpecTag, and keeps it to name"
+                    ],
+                    "decisions": [
+                      {
+                        "date": "2026-12-24",
+                        "problem": "An example used a single ordinary word as the name of a term.",
+                        "ruling": "The owner ruled that an ordinary word cannot be the name of a term, so the term in the example has a name that shows which particular entity is meant.",
+                        "type": "textual"
+                      }
                     ]
                   }
                 },
@@ -8516,10 +8641,12 @@
                   "title": "A node's location outside the specification",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "0c560103253b6c787d888b0dabf2c30f53d9988d27723c302dcd114b0d3dcfc2",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "bb17727e9311da0901d560dabd8092335cac20b1e347d57b3f3bc3e3e6da98a7",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-24T18:06:21Z"
                   },
-                  "text": "`sheriff binding` refuses each location of a node (§s-kag2m9tzdnduxdx) written in a file that the repository keeps outside `specs/`, the folder that holds the files of the specification (§s-zefk589ykh37b8u, §s-u5hfbygfyqv4wmf). The refusal names the file, the line and the location, and says that a node is cited by its sid (§s-9spq78kdwsxr759).\n\n`sheriff binding` treats each of the following as a location, regardless of letter case:\n- text in the form of a numbered node's location (§s-ygg5kpcxgzq3m7w), such as `base/3.2` or `_guidelines/spec/1.3.4`, whether or not a node is at that location now;\n- the location that the model of the specification (§s-w6gybeqn2ttydqx) assigns to a term (§s-khqsmy6mhejkrhg), such as `contracts/request`;\n- the location that the model of the specification assigns to the first top-level node of a file of the guidelines, of the appendix of the tools (§s-a4rbry4hsu34hy8) or of the technical appendix (§s-tj38pvm38nepaf5), such as `tech/stack`.\n\nText has the form of a numbered node's location where it consists of one of the following, followed by a slash and one or more numbers separated by dots:\n- the name of a folder under `specs/` that holds files of the base specification (§s-5x737t9nee4zgaa);\n- the location of the first top-level node of a file of the guidelines, of the appendix of the tools or of the technical appendix.\n\n`sheriff binding` treats text as a location only where the text stands alone, not as part of a longer path or name, such as `tech/stack` within `specs/tech/stack.json`.\n\n`sheriff binding` leaves out each file that the project's own guidelines (§s-u7tw6m8npxmv5tu) list as a fixture of the tests of a check that reads citations or locations (§s-6hha5en226aj8hu).\n\n`sheriff binding` runs this check regardless of whether the specification is approved or a draft (§s-u5hfbygfyqv4wmf).",
+                  "text": "`sheriff binding` refuses each location of a node (§s-kag2m9tzdnduxdx) written in a file that the repository keeps outside `specs/`, the folder that holds the files of the specification (§s-zefk589ykh37b8u, §s-u5hfbygfyqv4wmf). The refusal names the file, the line and the location, and says that a node is cited by its sid (§s-9spq78kdwsxr759).\n\n`sheriff binding` treats each of the following as a location, regardless of letter case:\n- text in the form of a numbered node's location (§s-ygg5kpcxgzq3m7w), such as `base/3.2` or `_guidelines/spec/1.3.4`, whether or not a node is at that location now;\n- the location that the model of the specification (§s-w6gybeqn2ttydqx) assigns to a term (§s-khqsmy6mhejkrhg), such as `contracts/guest account`;\n- the location that the model of the specification assigns to the first top-level node of a file of the guidelines, of the appendix of the tools (§s-a4rbry4hsu34hy8) or of the technical appendix (§s-tj38pvm38nepaf5), such as `tech/stack`.\n\nText has the form of a numbered node's location where it consists of one of the following, followed by a slash and one or more numbers separated by dots:\n- the name of a folder under `specs/` that holds files of the base specification (§s-5x737t9nee4zgaa);\n- the location of the first top-level node of a file of the guidelines, of the appendix of the tools or of the technical appendix.\n\n`sheriff binding` treats text as a location only where the text stands alone, not as part of a longer path or name, such as `tech/stack` within `specs/tech/stack.json`.\n\n`sheriff binding` leaves out each file that the project's own guidelines (§s-u7tw6m8npxmv5tu) list as a fixture of the tests of a check that reads citations or locations (§s-6hha5en226aj8hu).\n\n`sheriff binding` runs this check regardless of whether the specification is approved or a draft (§s-u5hfbygfyqv4wmf).",
                   "refs": [
                     {
                       "type": "implements",
@@ -8555,15 +8682,15 @@
                     },
                     {
                       "type": "cites",
-                      "to": "s-5x737t9nee4zgaa"
-                    },
-                    {
-                      "type": "cites",
                       "to": "s-a4rbry4hsu34hy8"
                     },
                     {
                       "type": "cites",
                       "to": "s-tj38pvm38nepaf5"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-5x737t9nee4zgaa"
                     },
                     {
                       "type": "cites",
@@ -8580,6 +8707,14 @@
                       "skills/tools/test/unit/binding.test.ts::@spec s-nh8b2hjvzasdxmd refuses a location of the new form in a file of the technical appendix, and leaves a location that a longer path or name continues",
                       "skills/tools/test/unit/binding.test.ts::@spec s-nh8b2hjvzasdxmd refuses a node's location in a file outside the specification",
                       "skills/tools/test/unit/binding.test.ts::@spec s-nh8b2hjvzasdxmd refuses a node's location in any file the repository keeps outside the specification, a term's and a file's included"
+                    ],
+                    "decisions": [
+                      {
+                        "date": "2026-12-24",
+                        "problem": "An example used a single ordinary word as the name of a term.",
+                        "ruling": "The owner ruled that an ordinary word cannot be the name of a term, so the term in the example has a name that shows which particular entity is meant.",
+                        "type": "textual"
+                      }
                     ]
                   }
                 },
@@ -12764,10 +12899,12 @@
               "title": "A proposed name",
               "status": "approved",
               "approval": {
-                "fingerprint": "9e268784aef67ad0b08bfd49b1fc407031da463ef6a57523d796fa7ce056a643",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "9a240b50c39d72a447ef48725f6178e32de3081114e85c291330c2c4b8ee7b9c",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T18:06:21Z"
               },
-              "text": "Before the agent proposes a name for an entity (§s-9w3u3wn37wksyxd), `spec-review` has the agent read every occurrence of the ordinary word for that entity in the specification and the documentation, and count the occurrences in which the word has a different sense. The agent proposes the name to the owners together with that count. Where the different sense appears in only a few places, and those places are themselves loosely worded, the agent proposes, instead of a coined name, rewording those places so that the ordinary word can be kept.",
+              "text": "Before the agent proposes a name for an entity (§s-9w3u3wn37wksyxd), `spec-review` has the agent read every occurrence of the ordinary word for that entity in the specification and the documentation, and count the occurrences in which the word has a different sense. The agent proposes the name to the owners together with that count. Where the different sense appears in only a few places, and those places are themselves loosely worded, the agent proposes, instead of a coined name, rewording those places so that the ordinary word can be kept.\n\nThis rule does not apply to the name of a term in a project's specification (§s-9pj7y7pbz3x5cx8).",
               "refs": [
                 {
                   "type": "implements",
@@ -12776,17 +12913,87 @@
                 {
                   "type": "cites",
                   "to": "s-9w3u3wn37wksyxd"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9pj7y7pbz3x5cx8"
                 }
               ],
               "reason": "A name is coined only where the ordinary word is also used in another sense (§s-cmnbwa273v2fhva). The count shows the owners whether that is the case, so that their decision rests on what the text contains rather than on a guess.",
               "meta": {
                 "tests": [
-                  "skills/tools/test/e2e/codex.test.ts::@spec s-27htacsbfafr6sy spec-review counts the occurrences of the ordinary word in another sense before it proposes a name, and proposes rewording them instead where they are few and loosely worded"
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-27htacsbfafr6sy spec-review has the agent count, in the specification and the documentation, the occurrences of the ordinary word in another sense before it proposes a name, and propose to reword those places, rather than propose a name, only where they are few and loosely worded",
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-27htacsbfafr6sy spec-review leaves the name of a term in a project's specification to its section on proposing a term"
+                ],
+                "decisions": [
+                  {
+                    "date": "2026-12-24",
+                    "problem": "The rule had the agent keep the ordinary word as the name of any entity. The owner ruled that an ordinary word cannot be the name of a term.",
+                    "ruling": "A separate rule governs how the name of a term is proposed.",
+                    "type": "textual"
+                  }
                 ]
               }
             },
             {
               "location": "_guidelines/tools/47.4",
+              "sid": "s-9pj7y7pbz3x5cx8",
+              "kind": "TextRule",
+              "title": "A proposed term",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "02f5107350604760c2f3ce0cc81e652711a8028bff3ba10fcd593ceb5555f819",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T18:23:48Z"
+              },
+              "text": "Before the agent proposes to define a term in a project's specification, `spec-review` has the agent read every occurrence, in the specification and in the documentation, of each word or phrase used for the entity (§s-9w3u3wn37wksyxd) that the term would name. The agent then does one of the following:\n- where the project's rules need to refer to the entity, and the entity is specific to the project (§s-3eeu92qk9ka94db), the agent proposes a term whose name shows which entity is meant (§s-jgyd9v56kkhd66e) and has one or two words (§s-ru4x9b95ct2nx95);\n- in every other case, the agent proposes no term.\n\nThe agent shows the owners the name of the proposed term, its definition (§s-m6vd3ghvmh4qymx) and the rules that need the term.\n\nThe agent does the same where it intends to rename a term. If no term is needed, the agent proposes to remove that term instead.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-3eeu92qk9ka94db"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-jgyd9v56kkhd66e"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-ru4x9b95ct2nx95"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9w3u3wn37wksyxd"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m6vd3ghvmh4qymx"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-27htacsbfafr6sy"
+                }
+              ],
+              "reason": "No script can tell the name of a term from an ordinary word, so only the agent and the owners can keep needless terms out of the specification. The owners can judge whether a term is needed once they see what it adds to the ordinary word and which rules rely on it.",
+              "examples": [
+                "Several rules say that a user exports records, and two rules concern the copying of all the records of one account to a CSV file. The agent proposes the term \"account export\" and names those two rules. In the other rules, \"export\" keeps its ordinary meaning. The most likely mistake is to propose the term \"export\" because so many rules use the word."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-24",
+                    "problem": "No rule had the agent ask whether a term is needed at all.",
+                    "ruling": "The owner ruled that a word does not become a term merely because several rules use it, and that a term's name must show its special meaning.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-9pj7y7pbz3x5cx8 spec-review has the agent read every occurrence of the words used for an entity before it proposes a term for it, propose a term only for an entity that is specific to the project and that the rules need to refer to, show the owners the name, the definition and the rules that need the term, and do the same before it renames a term"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/47.5",
               "sid": "s-x23exz5n43avevw",
               "kind": "TextRule",
               "title": "How nodes are shown and how a part of the specification is reread",
@@ -12826,7 +13033,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/47.5",
+              "location": "_guidelines/tools/47.6",
               "sid": "s-4e6arzc3gk582z9",
               "kind": "TextRule",
               "title": "Recording an approval",
@@ -12884,12 +13091,12 @@
           "title": "The skill `spec-adopt`",
           "status": "approved",
           "approval": {
-            "fingerprint": "236e4ba8afae9b07e57e446250a76ba52cddb079b44483d6a8abb2393b44e1ed",
+            "fingerprint": "1c9a4234ec0b64ebacf6513b2412f1afba492d77eed88a46cbb03dc0aec567e7",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-19T15:44:37Z"
+            "updatedAt": "2026-12-24T18:23:48Z"
           },
-          "text": "`spec-adopt` has an agent bring a project's existing documents into the nodes of its specification, and bind the project's existing code and tests to its rules with SpecTags (§s-8xw4mgvpexyvw5q). The description of `spec-adopt`, by which an agent decides when to load the skill, names one occasion: a project that already has documents or code adopts SpecSheriff.\n\n`spec-adopt` has the agent load `spec` (§s-napfbkb4dv28vg7) first. Where the repository has no `sheriff.config.json`, the agent then uses the skill `spec-init` (§s-ttsc8tpnu46q53s).\n\n`spec-adopt` has the agent do the following, in this order:\n1. ask the owner for the directory in the repository that holds the project's current documentation;\n2. ask the owner whether agents read as instructions any file other than the instruction files for agents (§s-z9f8jwrp7w9vp4z), and add a glob pattern for each such file under the key `instructionFiles` in `sheriff.config.json` (§s-tjsv2wv4j2cuapa);\n3. list every file in the directory that the owner named, at any depth, with its first heading and the part of the specification where the agent proposes to place it, marking each file that is not readable as text. In place of a part, the agent marks each instruction file for agents as such;\n4. ask the owner which of the listed files, other than the instruction files for agents, to bring into which parts;\n5. write each file that the owner has chosen into nodes, in the part that the owner has chosen for it: in the specification file that the rule on where a project's files are kept specifies for that part (§s-zefk589ykh37b8u) or, where that rule specifies a directory, in a new file in that directory named after the file that is brought in;\n6. run `sheriff reindex` (§s-ztseyetus7np6br), which gives each new node its sid and its location;\n7. wherever a node, the code, the tests or the rest of the documentation refers, by number, identifier or heading, to a place in a file brought into the nodes, cite instead, by its sid, the node that now holds the content of that place, and give each citing node a link to the cited node (§s-cxtt6jvhqcey2k9);\n8. once every file that the owner has chosen has been written into nodes and `sheriff validate` (§s-6uqu6vn5fnp7fwb) passes, delete those files in the commit that adds the nodes;\n9. use the skill `spec-doctor` (§s-4xhnj5v8nd5vgb5), which has the owner settle what the instruction files for agents say;\n10. go over the nodes with the owner using `spec-review` (§s-49tybqcw5ruk76e);\n11. once the rules of a part are approved, bind that part's code and tests to their rules, guided by what `sheriff binding` (§s-p34692nwceaxq2p) reports they lack.\n\nIn step 5, the agent writes each file into nodes exactly as the file is worded:\n- each heading that has a requirement or another heading under it becomes a section, whose text is whatever the file holds under the heading before the first requirement or heading under it;\n- each heading that has neither a requirement nor another heading under it becomes a rule with that heading as its title and all that the file holds under the heading as its text;\n- each requirement, numbered or otherwise identified, becomes a rule, and the paragraphs, tables and code blocks that continue it become part of the rule's text;\n- a reason that the file gives for a requirement, such as a paragraph headed \"Rationale\", becomes the rule's reason;\n- each definition of a word, such as an entry in a glossary, becomes a term (§s-khqsmy6mhejkrhg) in the contracts section (§s-z6tq6a3btnvvwx7);\n- the wording is kept word for word as it is in the file, and nothing is dropped, merged or reordered, except that each definition of a word goes to the contracts section;\n- every new node is a draft.\n\nAs an exception to the way in which the agent writes a file into nodes in step 5, where the schema of the specification (§s-eferktypcj7njt5) or `sheriff validate` refuses a node brought in from a file, the agent changes that node only as far as the refusal requires: by adding a title or a link, by changing the title of a section or by moving the node. The agent lists each change for the review in step 10.\n\nWhere any of the system's code (§s-hheus6f395ynqvc), other than technical code (§s-2jcmb9xe9d64t2t), implements no rule, `spec-adopt` has the agent show that code to the owner, who decides whether a rule is missing or the code should be removed.\n\nOnce SpecTags bind all of the system's code, its tests included (§s-kgbzk2ph9e6jfb4, §s-nrjxfvpkq3m8hzm), `spec-adopt` has the agent tell the owner that the specification can be approved with the skill `spec-settings` (§s-h343yq2mua648eg).",
+          "text": "`spec-adopt` has an agent bring a project's existing documents into the nodes of its specification, and bind the project's existing code and tests to its rules with SpecTags (§s-8xw4mgvpexyvw5q). The description of `spec-adopt`, by which an agent decides when to load the skill, names one occasion: a project that already has documents or code adopts SpecSheriff.\n\n`spec-adopt` has the agent load `spec` (§s-napfbkb4dv28vg7) first. Where the repository has no `sheriff.config.json`, the agent then uses the skill `spec-init` (§s-ttsc8tpnu46q53s).\n\n`spec-adopt` has the agent do the following, in this order:\n1. ask the owner for the directory in the repository that holds the project's current documentation;\n2. ask the owner whether agents read as instructions any file other than the instruction files for agents (§s-z9f8jwrp7w9vp4z), and add a glob pattern for each such file under the key `instructionFiles` in `sheriff.config.json` (§s-tjsv2wv4j2cuapa);\n3. list every file in the directory that the owner named, at any depth, with its first heading and the part of the specification where the agent proposes to place it, marking each file that is not readable as text. In place of a part, the agent marks each instruction file for agents as such;\n4. ask the owner which of the listed files, other than the instruction files for agents, to bring into which parts;\n5. write each file that the owner has chosen into nodes, in the part that the owner has chosen for it: in the specification file that the rule on where a project's files are kept specifies for that part (§s-zefk589ykh37b8u) or, where that rule specifies a directory, in a new file in that directory named after the file that is brought in;\n6. run `sheriff reindex` (§s-ztseyetus7np6br), which gives each new node its sid and its location;\n7. wherever a node, the code, the tests or the rest of the documentation refers, by number, identifier or heading, to a place in a file brought into the nodes, cite instead, by its sid, the node that now holds the content of that place, and give each citing node a link to the cited node (§s-cxtt6jvhqcey2k9);\n8. once every file that the owner has chosen has been written into nodes and `sheriff validate` (§s-6uqu6vn5fnp7fwb) passes, delete those files in the commit that adds the nodes;\n9. use the skill `spec-doctor` (§s-4xhnj5v8nd5vgb5), which has the owner settle what the instruction files for agents say;\n10. go over the nodes with the owner using `spec-review` (§s-49tybqcw5ruk76e), and propose to do the following:\n    - remove each term that no rule needs or that only repeats the ordinary meaning of a word (§s-3eeu92qk9ka94db);\n    - rename each other term whose name is an ordinary word (§s-jgyd9v56kkhd66e);\n    - cite, in each definition of a term, the other terms that the definition mentions (§s-m6vd3ghvmh4qymx), and reword the definitions whose citations would then form a circle (§s-nr9zss5n8eggdwz);\n11. once the rules of a part are approved, bind that part's code and tests to their rules, guided by what `sheriff binding` (§s-p34692nwceaxq2p) reports they lack.\n\nIn step 5, the agent writes each file into nodes exactly as the file is worded:\n- each heading that has a requirement or another heading under it becomes a section, whose text is whatever the file holds under the heading before the first requirement or heading under it;\n- each heading that has neither a requirement nor another heading under it becomes a rule with that heading as its title and all that the file holds under the heading as its text;\n- each requirement, numbered or otherwise identified, becomes a rule, and the paragraphs, tables and code blocks that continue it become part of the rule's text;\n- a reason that the file gives for a requirement, such as a paragraph headed \"Rationale\", becomes the rule's reason;\n- each definition of a word, such as an entry in a glossary, becomes a term (§s-khqsmy6mhejkrhg) in the contracts section (§s-z6tq6a3btnvvwx7);\n- the wording is kept word for word as it is in the file, and nothing is dropped, merged or reordered, except that each definition of a word goes to the contracts section;\n- every new node is a draft.\n\nAs an exception to the way in which the agent writes a file into nodes in step 5, where the schema of the specification (§s-eferktypcj7njt5) or `sheriff validate` refuses a node brought in from a file, the agent changes that node. The agent changes it only as far as the refusal requires, in one or more of these ways:\n- by adding a title or a link;\n- by changing the title of a section;\n- by shortening the name of a term (§s-ru4x9b95ct2nx95);\n- by replacing a citation that closes a circle of definitions (§s-nr9zss5n8eggdwz) with the name of the cited term, and removing the matching `cites` link;\n- by moving the node.\n\nThe agent lists each change for the review in step 10.\n\nWhere any of the system's code (§s-hheus6f395ynqvc), other than technical code (§s-2jcmb9xe9d64t2t), implements no rule, `spec-adopt` has the agent show that code to the owner, who decides whether a rule is missing or the code should be removed.\n\nOnce SpecTags bind all of the system's code, its tests included (§s-kgbzk2ph9e6jfb4, §s-nrjxfvpkq3m8hzm), `spec-adopt` has the agent tell the owner that the specification can be approved with the skill `spec-settings` (§s-h343yq2mua648eg).",
           "refs": [
             {
               "type": "implements",
@@ -12901,15 +13108,23 @@
             },
             {
               "type": "cites",
-              "to": "s-napfbkb4dv28vg7"
-            },
-            {
-              "type": "cites",
               "to": "s-8xw4mgvpexyvw5q"
             },
             {
               "type": "cites",
+              "to": "s-napfbkb4dv28vg7"
+            },
+            {
+              "type": "cites",
               "to": "s-ttsc8tpnu46q53s"
+            },
+            {
+              "type": "cites",
+              "to": "s-z9f8jwrp7w9vp4z"
+            },
+            {
+              "type": "cites",
+              "to": "s-tjsv2wv4j2cuapa"
             },
             {
               "type": "cites",
@@ -12929,7 +13144,23 @@
             },
             {
               "type": "cites",
+              "to": "s-4xhnj5v8nd5vgb5"
+            },
+            {
+              "type": "cites",
               "to": "s-49tybqcw5ruk76e"
+            },
+            {
+              "type": "cites",
+              "to": "s-3eeu92qk9ka94db"
+            },
+            {
+              "type": "cites",
+              "to": "s-jgyd9v56kkhd66e"
+            },
+            {
+              "type": "cites",
+              "to": "s-m6vd3ghvmh4qymx"
             },
             {
               "type": "cites",
@@ -12949,6 +13180,14 @@
             },
             {
               "type": "cites",
+              "to": "s-ru4x9b95ct2nx95"
+            },
+            {
+              "type": "cites",
+              "to": "s-nr9zss5n8eggdwz"
+            },
+            {
+              "type": "cites",
               "to": "s-hheus6f395ynqvc"
             },
             {
@@ -12957,23 +13196,11 @@
             },
             {
               "type": "cites",
-              "to": "s-h343yq2mua648eg"
-            },
-            {
-              "type": "cites",
-              "to": "s-z9f8jwrp7w9vp4z"
-            },
-            {
-              "type": "cites",
-              "to": "s-tjsv2wv4j2cuapa"
-            },
-            {
-              "type": "cites",
-              "to": "s-4xhnj5v8nd5vgb5"
-            },
-            {
-              "type": "cites",
               "to": "s-nrjxfvpkq3m8hzm"
+            },
+            {
+              "type": "cites",
+              "to": "s-h343yq2mua648eg"
             },
             {
               "type": "cites",
@@ -12989,8 +13216,17 @@
             "tests": [
               "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt adds a pattern under instructionFiles for each other file that agents read as instructions, marks each instruction file for agents instead of proposing a part for it, brings none of them into the nodes, keeps them, and uses spec-doctor before the review with the owner",
               "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt has the agent load the skill spec first, use spec-init where the repository has no sheriff.config.json, and then carry out every step of its rule in order",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt has the agent propose, in the review with the owner, to remove needless terms, to rename terms named by an ordinary word and to cite in each definition the other terms that it mentions",
               "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt lists every file in the documentation directory, turns the files that the owner chose into draft nodes word for word, changes a node only as far as a refusal requires, deletes the originals in the commit that adds the nodes, and binds the code, guided by what sheriff binding reports as missing",
               "skills/tools/test/e2e/codex.test.ts::@spec s-qd9fprmeg8pe6n6 spec-adopt turns a file into nodes according to every rule of its step 5, lists, for the review in step 10, each change that a refusal made necessary, shows the owner the system's code that implements no rule, unless that code is technical code, and says that the specification can be approved only once SpecTags bind all of the system's code"
+            ],
+            "decisions": [
+              {
+                "date": "2026-12-24",
+                "problem": "A glossary brought in word for word can hold terms named by ordinary words, three-word names and definitions that form a circle. The rules on terms no longer allow any of these.",
+                "ruling": "Anything that `sheriff validate` refuses is changed only as much as is needed for it to be accepted. What happens to the terms that no script can judge is settled in the review with the owner, so that nothing is dropped before the owner has seen it.",
+                "type": "textual"
+              }
             ]
           },
           "examples": [

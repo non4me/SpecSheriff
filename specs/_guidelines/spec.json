@@ -3200,6 +3200,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-rjsepxxuhsshmnx"
+                },
+                {
+                  "type": "cites",
                   "from": "s-yauyedny2yzvs4c"
                 },
                 {
@@ -3209,12 +3213,66 @@
                 {
                   "type": "cites",
                   "from": "s-pvnnr844f3y964m"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vhhqu8s2ahdksz4"
                 }
               ],
               "reason": "A term that is defined once, in a place where every rule that needs it can cite it, means the same thing in each of those rules."
             },
             {
               "location": "_guidelines/spec/3.3",
+              "sid": "s-3eeu92qk9ka94db",
+              "kind": "TextRule",
+              "title": "When a term is defined",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "a1b8d970e0fa76173b12e9511808d192cdf6b47de0b227d84feb7e605711ed6e",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T17:57:08Z"
+              },
+              "text": "Whoever writes a project's specification defines a term (§s-khqsmy6mhejkrhg) only if its rules need to refer to an entity (§s-9w3u3wn37wksyxd) that is specific to the project, such as an export of one particular kind. A word or phrase used in its ordinary meaning stays ordinary, however many rules use it. The ordinary meaning includes the technical meaning that everyone who writes software knows, such as that of \"repository\".",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-khqsmy6mhejkrhg"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9w3u3wn37wksyxd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-jgyd9v56kkhd66e"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-9pj7y7pbz3x5cx8"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qd9fprmeg8pe6n6"
+                }
+              ],
+              "reason": "A term for a word in its ordinary meaning tells the reader nothing new, but makes the reader look for a special meaning in every rule that uses the word.",
+              "examples": [
+                "A rule says that a user can export records, and \"export\" means there what it means everywhere. So it is an ordinary word, and no term defines it. In the same specification, \"account export\" is a term, because it names one particular export: the copying of all the records of one account to a CSV file. The most likely mistake is to define \"export\" as a term because many rules use the word."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-24",
+                    "problem": "No rule said which words become terms. In one project, words used in their ordinary meaning, such as \"repository\" and \"branch\", were defined as terms.",
+                    "ruling": "The owner ruled that a word used in its ordinary meaning is not a term. A term names something that is specific to the project, such as an export of one particular kind. The owner also applied Occam's razor: a word does not become a term merely because several rules use it, and a term is needed only to give something a special meaning within the project. The sentence on the technical meaning was added by the agent and follows from the owner's example, the word \"repository\".",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/3.4",
               "sid": "s-khqsmy6mhejkrhg",
               "kind": "TextRule",
               "title": "What a term states",
@@ -3227,7 +3285,27 @@
               "refs": [
                 {
                   "type": "cites",
+                  "from": "s-3eeu92qk9ka94db"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-m6vd3ghvmh4qymx"
+                },
+                {
+                  "type": "cites",
                   "from": "s-sn6au3vcr9uy5pm"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-76dutms9uv6uha2"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-jgyd9v56kkhd66e"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ru4x9b95ct2nx95"
                 },
                 {
                   "type": "cites",
@@ -3255,6 +3333,110 @@
                 }
               ],
               "reason": "Behaviour written into a term applies in every rule that uses the word, yet none of them states it. Whoever reads such a rule does not see what it requires."
+            },
+            {
+              "location": "_guidelines/spec/3.5",
+              "sid": "s-m6vd3ghvmh4qymx",
+              "kind": "TextRule",
+              "title": "The definition of a term",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "0d7180272f9cc8ca217a61e9a140a57b70d4a15b7acedceb111b1b4d6449acd2",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T17:57:08Z"
+              },
+              "text": "By default, the definition of a term (§s-khqsmy6mhejkrhg) explains the term by itself, in ordinary words. The definition is the text of the term's node. It says what distinguishes the entity (§s-9w3u3wn37wksyxd) that the term names from every other entity.\n\nA definition mentions another term only if the entity cannot be explained without that term, for example because the entity is a part, a kind or a run of what the other term names. The definition then cites the other term.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-khqsmy6mhejkrhg"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9w3u3wn37wksyxd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-nr9zss5n8eggdwz"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-5g8aq6f8gpsmj8n"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vhhqu8s2ahdksz4"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-9pj7y7pbz3x5cx8"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qd9fprmeg8pe6n6"
+                }
+              ],
+              "reason": "A definition that needs no other term can be understood and changed on its own. Each term that it mentions adds a definition that the reader has to know and whose change can make this one wrong.",
+              "examples": [
+                "The term \"account export\" is defined as \"the copying of all the records of one account to a CSV file\". The term \"export run\" is defined as \"one run of an account export\" and cites the term \"account export\". The most likely mistake is to add to the definition of \"account export\" that an operator starts each export run. An account export can be explained without that, so a rule states it."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-24",
+                    "problem": "When the definition of a term may mention another term. In one project, 37 of 40 definitions mentioned another term, and most of those mentions stated what the system does.",
+                    "ruling": "The owner ruled that a term is a self-sufficient unit, defined in ordinary words. Its definition mentions another term only where the term being defined names a part, a kind or a run of what the other term names, and it always cites that term. These three cases are given as examples of one condition, because other entities need another term too. For example, an access key cannot be explained without mentioning whoever issues it. The rule also requires the definition to say what distinguishes the entity from every other entity, so that a definition shortened to comply with this rule keeps what identifies the entity.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/3.6",
+              "sid": "s-nr9zss5n8eggdwz",
+              "kind": "TextRule",
+              "title": "Circular definitions",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "40410d5fc3346c1354d54c69b7541c64759642fe7f63e379b9c5b80905ba0fdc",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T17:57:08Z"
+              },
+              "text": "The citations of other terms in the definitions of terms (§s-m6vd3ghvmh4qymx) lead only from a term to simpler terms. Whoever follows these citations from one definition to the next always ends at a definition that cites no other term.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-m6vd3ghvmh4qymx"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-5g8aq6f8gpsmj8n"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-vhhqu8s2ahdksz4"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qd9fprmeg8pe6n6"
+                }
+              ],
+              "reason": "Where definitions form a circle, each term in the circle is explained only through the others. A reader who knows none of these terms cannot learn any of them.",
+              "examples": [
+                "The term \"account export\" is defined as \"what an export run does\", and the term \"export run\" as \"one run of an account export\". Each definition cites the other term, so the two form a circle. With \"account export\" defined as \"the copying of all the records of one account to a CSV file\", only the definition of \"export run\" cites another term."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-24",
+                    "problem": "Whether the definitions of terms may form a circle. In one project, 15 terms were defined in terms of one another.",
+                    "ruling": "The owner ruled that citations lead only from a compound term to a simpler one, and that the SpecSheriff tools refuse definitions that form a circle. ISO 704:2022 also names circular definitions as one kind of deficient definition.",
+                    "type": "textual"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -3684,10 +3866,12 @@
               "title": "What a link is",
               "status": "approved",
               "approval": {
-                "fingerprint": "fcbd8497927d81b8f27d6784af39e1f2661ac28bc12efb1b193ef8ff225ab0a3",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "b2c5435e536b26c9283a0d7c2b82158352cf6065c9173cb3dbf055f278bcfa0e",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T17:57:08Z"
               },
-              "text": "A link is a directed relation from one node to another. Every link states its meaning through its type. The types of link are:\n- `implements` — the linking node states how the linked one is implemented.\n- `refines` — the linking node states more precisely what the linked node states, states it for a narrower case, or extends the linked node. A node extends another when it adds a requirement on something that the other leaves open within its own subject, such as a value that the other leaves to each project. The linking node leaves every requirement of the linked node in force.\n- `constrains` — the linking node states a condition the linked rule depends on.\n- `exempts` — the linking node exempts the linked rule, or every rule under the linked section, from being implemented (§s-gf6n8ge4mke3pr2).\n- `checks` — the linking node is a check, and it verifies that the linked rule is followed. Such a link is written by hand.\n- `cites` — the linking node cites the linked one (§s-cxtt6jvhqcey2k9), and no other type says how the two relate to each other. So the linking node has no link of another type to the linked one.\n- `term-relation` — the linking term (§s-khqsmy6mhejkrhg) and the linked term are bound, for as long as both exist, in the ratio the link carries (§s-bckzdwd35d2nefa).\n- `uses` — what the linking term names makes use of what the linked term names while taking part in a process. The link carries no ratio. A term that only starts a process, such as an operator who starts an export, uses nothing the process uses.\n\nAn extension of the guidelines (§s-mbmnsnxenmavu3z) or a project's own guidelines (§s-u7tw6m8npxmv5tu) may define further types of link. Each such type states its meaning and contradicts no rule of the SpecSheriff guidelines.",
+              "text": "A link is a directed relation from one node to another. Every link states its meaning through its type. The types of link are:\n- `implements` — the linking node states how the linked one is implemented.\n- `refines` — the linking node states more precisely what the linked node states, states it for a narrower case, or extends the linked node. A node extends another when it adds a requirement on something that the other leaves open within its own subject, such as a value that the other leaves to each project. The linking node leaves every requirement of the linked node in force.\n- `constrains` — the linking node states a condition the linked rule depends on.\n- `exempts` — the linking node exempts the linked rule, or every rule under the linked section, from being implemented (§s-gf6n8ge4mke3pr2).\n- `checks` — the linking node is a check, and it verifies that the linked rule is followed. Such a link is written by hand.\n- `cites` — the linking node cites the linked one (§s-cxtt6jvhqcey2k9) and declares no link of another type to it. A node declares a `cites` link only where no other type says how the two relate to each other, or where a link that the other node declares already says so.\n- `term-relation` — the linking term (§s-khqsmy6mhejkrhg) and the linked term are bound, for as long as both exist, in the ratio the link carries (§s-bckzdwd35d2nefa).\n- `uses` — what the linking term names makes use of what the linked term names while taking part in a process. The link carries no ratio. An entity that only starts a process, such as an operator who starts an export, uses nothing the process uses.\n\nAn extension of the guidelines (§s-mbmnsnxenmavu3z) or a project's own guidelines (§s-u7tw6m8npxmv5tu) may define further types of link. Each such type states its meaning and contradicts no rule of the SpecSheriff guidelines.",
               "refs": [
                 {
                   "type": "cites",
@@ -3696,10 +3880,6 @@
                 {
                   "type": "cites",
                   "to": "s-cxtt6jvhqcey2k9"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-u7tw6m8npxmv5tu"
                 },
                 {
                   "type": "cites",
@@ -3712,6 +3892,10 @@
                 {
                   "type": "cites",
                   "to": "s-mbmnsnxenmavu3z"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-u7tw6m8npxmv5tu"
                 },
                 {
                   "type": "cites",
@@ -3812,7 +3996,7 @@
               ],
               "reason": "A link without a type records only that somebody thought of two nodes together. No check can evaluate it. No diagram can show it. A type named without its meaning is the same guess, one step removed.",
               "examples": [
-                "`uses`: a user fills in a form while signing up.",
+                "`uses`: a guest user fills in a registration form.",
                 "`refines`, extending a rule: a rule of a project's own guidelines lists the fixtures of the tests of a check that reads citations, a list that the rule it refines leaves to each project. The most likely mistake is an `implements` link from the project's rule: that rule does not state how the rule it refines is implemented."
               ],
               "list": {
@@ -3831,6 +4015,22 @@
                   "file": "specs/_schema/node.schema.json",
                   "pointer": "#/$defs/ref/properties/type"
                 }
+              },
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-24",
+                    "problem": "The text and an example used a single ordinary word as the name of a term: an operator, a user, a form.",
+                    "ruling": "The owner ruled that an ordinary word cannot be the name of a term. The text now speaks of the entity instead of the term, and the example names particular entities.",
+                    "type": "textual"
+                  },
+                  {
+                    "date": "2026-12-24",
+                    "problem": "Whether a node must declare a `cites` link to a node that it cites where only the cited node declares a link between the two. The text could be read either way.",
+                    "ruling": "The citing node declares the `cites` link. Only the links that the citing node itself declares decide whether it needs one.",
+                    "type": "textual"
+                  }
+                ]
               }
             },
             {
@@ -3997,11 +4197,17 @@
               "title": "Links between terms",
               "status": "approved",
               "approval": {
-                "fingerprint": "5c1400f1e5efb7d169203128fb2b592748bce528e8fc01a91b39213360e7b067",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "db46a2d0971f9e925491576d9b9795225989ed1fb483b7e14502afe8a832f70c",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T17:57:08Z"
               },
-              "text": "A `term-relation` link and a `uses` link bind two terms. No other type of link, not even `cites`, binds two terms of the specification: a term citing another term holds a `term-relation` or a `uses` link to it.",
+              "text": "Two terms (§s-khqsmy6mhejkrhg) of the specification are linked only by a link of type `cites`, `term-relation` or `uses`. A `term-relation` link and a `uses` link always link two terms.",
               "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-khqsmy6mhejkrhg"
+                },
                 {
                   "type": "cites",
                   "to": "s-9w3u3wn37wksyxd"
@@ -4015,7 +4221,20 @@
                   "from": "s-pvnnr844f3y964m"
                 }
               ],
-              "reason": "A link between two terms says how the entities (§s-9w3u3wn37wksyxd) that the terms name relate, while every other type of link says how two nodes relate."
+              "reason": "A `term-relation` or a `uses` link says how the entities (§s-9w3u3wn37wksyxd) that two terms name relate, whereas a `cites` link says only that the node of one term cites the other. A term states no requirement, so no link that says how one requirement relates to another can link two terms.",
+              "examples": [
+                "The term \"account export\" declares a `term-relation` link to the term \"export run\". The definition of \"export run\" cites \"account export\", so \"export run\" declares a `cites` link to \"account export\". The most likely mistake is to leave that link out because \"account export\" already declares a link to \"export run\"."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-24",
+                    "problem": "Whether a `cites` link may join two terms. A definition can mention a term with which the term being defined has no `term-relation` or `uses` link.",
+                    "ruling": "A `cites` link may join two terms. This replaces the earlier ruling that no type of link other than `term-relation` and `uses`, not even `cites`, binds two terms.",
+                    "type": "textual"
+                  }
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/6.6",
@@ -4024,8 +4243,10 @@
               "title": "How a ratio is written",
               "status": "approved",
               "approval": {
-                "fingerprint": "5e38e8c3f1b206c602a89b1991cbec051287821d21e48566ca8604149fd9e410",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "566b3c576bd771c2bd4843770784a371ede301e71072074b881ddd488863c1ff",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T17:57:08Z"
               },
               "text": "A ratio gives the multiplicity of each end in UML notation: a whole number, such as `1` or `2`, or a range of whole numbers, such as `0..1` or `1..3`, whose upper bound may be `*`, meaning no upper bound. In a range, the lower bound is not greater than the upper one. The linking term's end comes first. Read from the linked term, the ratio is reversed.",
               "refs": [
@@ -4056,12 +4277,20 @@
               ],
               "reason": "A ratio gives both ends because neither end's multiplicity follows from the other's. With the ends swapped, the same multiplicities mean something different, so the order is fixed.\n\nAny multiplicity in that notation can be written, since an exact number, such as the two teams of a match, is as much a part of the relation as \"one\" or \"many\".",
               "examples": [
-                "`user 1:0..* session` says that a user has any number of sessions and that a session belongs to exactly one user.",
-                "`match 0..*:2 team` says that a match has exactly two teams and that a team plays any number of matches."
+                "`guest account 1:0..* guest session` says that a guest account has any number of guest sessions and that a guest session belongs to exactly one guest account.",
+                "`cup match 0..*:2 youth team` says that a cup match has exactly two youth teams and that a youth team plays any number of cup matches."
               ],
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/schema.test.ts::@spec s-bckzdwd35d2nefa accepts a ratio in UML notation and refuses one written in the notation of earlier releases"
+                ],
+                "decisions": [
+                  {
+                    "date": "2026-12-24",
+                    "problem": "An example used a single ordinary word as the name of a term.",
+                    "ruling": "The owner ruled that an ordinary word cannot be the name of a term, so each term in the example has a name that shows which particular entity is meant.",
+                    "type": "textual"
+                  }
                 ]
               }
             }
@@ -4088,10 +4317,12 @@
               "title": "The goal, the reader and the scope",
               "status": "approved",
               "approval": {
-                "fingerprint": "aa3afd7cf66cc006695b9d10ad77dbf2b7290a2d1e46e99e1824ea3eb9703595",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "ddea9bdc34c816ac109c9210c1cd4e2a10f3f2f00e9cc21a83e770f3f0ddd669",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T17:57:08Z"
               },
-              "text": "Whoever writes a node chooses its wording so that whoever applies the node understands it correctly on first reading and with the least effort. The other rules of this section serve this goal. Where two of them conflict, the writer chooses the wording that serves the goal better.\n\nThe reader of a node is whoever applies it:\n- for a node that describes the system, whoever writes tests and code from the node;\n- for a node that governs how the specification is kept and implemented, whoever writes the specification, the tests or the code in accordance with the node.\n\nWhoever writes a node assumes that its reader:\n- learns what the node means only from the specification;\n- sees the whole node;\n- can read the nodes that the node links to;\n- knows the rest of the specification only in part.\n\nEach of the other rules of this section applies to the parts of a node that it names. A rule that names none applies to the node's title, text, reason, list members and table cells, except the citations in them.\n\nA node may use the following terms without explaining them, since every reader is given their definitions: node, sid, rule, title, text, reason, link, citation, section, specification, guidelines, owner, draft, approved.",
+              "text": "Whoever writes a node chooses its wording so that whoever applies the node understands it correctly on first reading and with the least effort. The other rules of this section serve this goal. Where two of them conflict, the writer chooses the wording that serves the goal better.\n\nThe reader of a node is whoever applies it:\n- for a node that describes the system, whoever writes tests and code from the node;\n- for a node that governs how the specification is kept and implemented, whoever writes the specification, the tests or the code in accordance with the node.\n\nWhoever writes a node assumes that its reader:\n- learns what the node means only from the specification;\n- sees the whole node;\n- can read the nodes that the node links to;\n- knows the rest of the specification only in part.\n\nEach of the other rules of this section applies to the parts of a node that it names. A rule that names none applies to the node's title, text, reason, list members and table cells, except the citations in them.\n\nA node may use the following words without explaining them, since every reader is given their definitions: node, sid, rule, title, text, reason, link, citation, section, specification, guidelines, owner, draft, approved.",
               "refs": [
                 {
                   "type": "cites",
@@ -4106,7 +4337,17 @@
                   "from": "s-5sv8d7uh259gkz2"
                 }
               ],
-              "reason": "Those who write or review nodes apply the rules of this section in the same way only when they share the goal, the reader and the scope that this node sets out."
+              "reason": "Those who write or review nodes apply the rules of this section in the same way only when they share the goal, the reader and the scope that this node sets out.",
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-24",
+                    "problem": "The node referred to the words of the guidelines, such as \"node\" and \"link\", as terms, although no term node defines them.",
+                    "ruling": "They are called words, because the rules on terms hold only for the terms of a project's specification.",
+                    "type": "textual"
+                  }
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/7.2",
@@ -4201,11 +4442,21 @@
                   "title": "Naming",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "c67e2a7dc619b840f8d15e5593fc48d952df8f3ad26d93c55ccbb6c9890efe9e",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "c3f657f68c8d4a3dde5a3ce50bd4ce2bba425979612327e1532ecf9720007212",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-24T17:57:08Z"
                   },
-                  "text": "A name is the word or phrase by which the specification refers to an entity on its own. An entity is anything that the specification defines, for example:\n- a concept from the subject area, such as a user, a record or a request;\n- a procedure or a constant;\n- a concept from the guidelines, such as a node or a link;\n- a property of another entity, such as a field of a record.\n\nA name means the same thing in every node that uses it.\n\nThe table gives the principles that a name follows. Its last two columns hold examples, which state no requirement.",
+                  "text": "A name is the word or phrase by which the specification refers to an entity on its own. An entity is anything that the specification defines, for example:\n- a concept from the subject area, such as an account export or a guest account;\n- a procedure or a constant;\n- a concept from the guidelines, such as a node or a link;\n- a property of another entity, such as a field of a record.\n\nA name means the same thing in every node that uses it.\n\nThe table gives the principles that a name follows. Its last two columns hold examples, which state no requirement.",
                   "refs": [
+                    {
+                      "type": "cites",
+                      "from": "s-3eeu92qk9ka94db"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-m6vd3ghvmh4qymx"
+                    },
                     {
                       "type": "cites",
                       "from": "s-76dutms9uv6uha2"
@@ -4224,6 +4475,14 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-jgyd9v56kkhd66e"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-ru4x9b95ct2nx95"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-gbx4638nvehj2kp"
                     },
                     {
@@ -4237,11 +4496,15 @@
                     {
                       "type": "cites",
                       "from": "s-27htacsbfafr6sy"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-9pj7y7pbz3x5cx8"
                     }
                   ],
                   "reason": "A name is read in every node that uses it, far from its definition. A reader applies those nodes correctly only if the name means the same thing in all of them.",
                   "examples": [
-                    "A term node titled \"request\" names an entity, so the rules on names apply to its title. The mistake closest to that case is to apply them to the title of a rule, such as \"Limits\", which names no entity."
+                    "A term node titled \"account export\" names an entity, so the rules on names apply to its title. The mistake closest to that case is to apply them to the title of a rule, such as \"Limits\", which names no entity."
                   ],
                   "columns": [
                     {
@@ -4281,21 +4544,37 @@
                                 "kind": "TextRule",
                                 "status": "approved",
                                 "approval": {
-                                  "fingerprint": "184766a3608fb7e1a934478ab9d8c804152461c16cee8114cfecf7cec3c562bf",
-                                  "by": "vladimir.troyanenko@gmail.com"
+                                  "fingerprint": "02aa6186dbcf42ffd5c27b64dba9dc3ae1422e79fcac99f030df6a86b34f52fc",
+                                  "by": "vladimir.troyanenko@gmail.com",
+                                  "byReviewer": true,
+                                  "updatedAt": "2026-12-24T17:57:08Z"
                                 },
-                                "text": "Whoever writes a node coins a name (§s-9w3u3wn37wksyxd) for an entity only if the ordinary word for that entity also appears in the specification in another sense.",
+                                "text": "Whoever writes a node coins a name (§s-9w3u3wn37wksyxd) for an entity only if the ordinary word for that entity also appears in the specification in another sense. This rule does not apply to the name of a term in a project's specification (§s-jgyd9v56kkhd66e).",
                                 "refs": [
                                   {
                                     "type": "cites",
                                     "to": "s-9w3u3wn37wksyxd"
                                   },
                                   {
+                                    "type": "cites",
+                                    "to": "s-jgyd9v56kkhd66e"
+                                  },
+                                  {
                                     "type": "implements",
                                     "from": "s-27htacsbfafr6sy"
                                   }
                                 ],
-                                "reason": "A coined name that nobody needs suggests a special meaning to the reader that is not there. It is also one more name that every reader has to learn."
+                                "reason": "A coined name that nobody needs suggests a special meaning to the reader that is not there. It is also one more name that every reader has to learn.",
+                                "meta": {
+                                  "decisions": [
+                                    {
+                                      "date": "2026-12-24",
+                                      "problem": "The rule keeps the ordinary word as the name of an entity wherever the specification uses that word in one sense only. The owner ruled that an ordinary word cannot be the name of a term.",
+                                      "ruling": "The name of a term follows its own rule instead of this one.",
+                                      "type": "textual"
+                                    }
+                                  ]
+                                }
                               }
                             },
                             "typicalCase": {
@@ -4379,11 +4658,141 @@
                         {
                           "cells": {
                             "principle": {
-                              "text": "Properties"
+                              "text": "A term's name and ordinary words"
                             },
                             "rule": {
                               "node": {
                                 "location": "_guidelines/spec/7.2.4.4",
+                                "sid": "s-jgyd9v56kkhd66e",
+                                "kind": "TextRule",
+                                "status": "approved",
+                                "approval": {
+                                  "fingerprint": "c017564054a67b3108a91e5c59d59fb5094513d2e5f8c500bfa9a3dda11e747b",
+                                  "by": "vladimir.troyanenko@gmail.com",
+                                  "byReviewer": true,
+                                  "updatedAt": "2026-12-24T17:57:08Z"
+                                },
+                                "text": "Whoever defines a term (§s-khqsmy6mhejkrhg) in a project's specification gives the term a name (§s-9w3u3wn37wksyxd) that shows, in every rule that uses the name, that a particular entity is meant. Such a name is one of the following:\n- an ordinary word (§s-3eeu92qk9ka94db) together with another word that shows which particular entity is meant, such as \"account\" in \"account export\";\n- a word or an abbreviation that has no ordinary meaning, such as an abbreviation that only the project uses.",
+                                "refs": [
+                                  {
+                                    "type": "cites",
+                                    "to": "s-khqsmy6mhejkrhg"
+                                  },
+                                  {
+                                    "type": "cites",
+                                    "to": "s-9w3u3wn37wksyxd"
+                                  },
+                                  {
+                                    "type": "cites",
+                                    "to": "s-3eeu92qk9ka94db"
+                                  },
+                                  {
+                                    "type": "cites",
+                                    "from": "s-cmnbwa273v2fhva"
+                                  },
+                                  {
+                                    "type": "implements",
+                                    "from": "s-9pj7y7pbz3x5cx8"
+                                  },
+                                  {
+                                    "type": "cites",
+                                    "from": "s-qd9fprmeg8pe6n6"
+                                  }
+                                ],
+                                "reason": "In a rule, far from the definition, an ordinary word is read in its ordinary meaning, so the special meaning that the term gives it is lost.",
+                                "meta": {
+                                  "decisions": [
+                                    {
+                                      "date": "2026-12-24",
+                                      "problem": "Whether the name of a term may be an ordinary word. An agent that reads such a word in a rule cannot tell whether the word is a term or is used in its ordinary meaning.",
+                                      "ruling": "The owner ruled that an ordinary word cannot be the name of a term but can be a part of such a name, together with another word that shows which particular thing is meant. A single word can be the name of a term if it has a unique meaning, as an abbreviation specific to the project does.",
+                                      "type": "textual"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "typicalCase": {
+                              "text": "\"account export\", for the copying of all the records of one account to a CSV file."
+                            },
+                            "closestMistake": {
+                              "text": "\"export\", for the same copying: whoever reads the word in a rule understands it as any transfer of data out of the system."
+                            }
+                          }
+                        },
+                        {
+                          "cells": {
+                            "principle": {
+                              "text": "The length of a term's name"
+                            },
+                            "rule": {
+                              "node": {
+                                "location": "_guidelines/spec/7.2.4.5",
+                                "sid": "s-ru4x9b95ct2nx95",
+                                "kind": "TextRule",
+                                "status": "approved",
+                                "approval": {
+                                  "fingerprint": "adb26badc396514986f3b7ef4564c5252f5c634a5f4ef972ff80f73f109541a4",
+                                  "by": "vladimir.troyanenko@gmail.com",
+                                  "byReviewer": true,
+                                  "updatedAt": "2026-12-24T17:57:08Z"
+                                },
+                                "text": "The name (§s-9w3u3wn37wksyxd) that a term (§s-khqsmy6mhejkrhg) gives to an entity has one or two words. Words are separated by spaces, so a name written without spaces is one word, and so is a hyphenated compound.",
+                                "refs": [
+                                  {
+                                    "type": "cites",
+                                    "to": "s-9w3u3wn37wksyxd"
+                                  },
+                                  {
+                                    "type": "cites",
+                                    "to": "s-khqsmy6mhejkrhg"
+                                  },
+                                  {
+                                    "type": "checks",
+                                    "from": "s-qgcttfk74sx48v7"
+                                  },
+                                  {
+                                    "type": "implements",
+                                    "from": "s-rjsepxxuhsshmnx"
+                                  },
+                                  {
+                                    "type": "implements",
+                                    "from": "s-9pj7y7pbz3x5cx8"
+                                  },
+                                  {
+                                    "type": "cites",
+                                    "from": "s-qd9fprmeg8pe6n6"
+                                  }
+                                ],
+                                "reason": "A name of three or more words gets lost in a sentence: its reader cannot tell where the name begins and ends, and takes its words for ordinary ones.",
+                                "meta": {
+                                  "decisions": [
+                                    {
+                                      "date": "2026-12-24",
+                                      "problem": "How long the name of a term may be. Names of three words got lost in the sentences that used them.",
+                                      "ruling": "The owner ruled that a term's name has one or two words, and that the SpecSheriff tools refuse a longer one. The rule also holds for the terms that were approved before it. A hyphenated compound is one word, so that the length of a name can be checked by counting only its spaces.",
+                                      "type": "textual"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "typicalCase": {
+                              "text": "\"refusal log\", for the log of the requests that the system refused."
+                            },
+                            "closestMistake": {
+                              "text": "\"refused request log\", for the same log: in a sentence, it reads as a log of requests that was itself refused."
+                            }
+                          }
+                        },
+                        {
+                          "cells": {
+                            "principle": {
+                              "text": "Properties"
+                            },
+                            "rule": {
+                              "node": {
+                                "location": "_guidelines/spec/7.2.4.6",
                                 "sid": "s-gbx4638nvehj2kp",
                                 "kind": "TextRule",
                                 "status": "approved",
@@ -4420,7 +4829,7 @@
                             },
                             "rule": {
                               "node": {
-                                "location": "_guidelines/spec/7.2.4.5",
+                                "location": "_guidelines/spec/7.2.4.7",
                                 "sid": "s-cmht96qc3w8guqt",
                                 "kind": "TextRule",
                                 "status": "approved",
@@ -4493,8 +4902,10 @@
                   "title": "Words that take their meaning from the specification",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "c95aa81a20431465fd59d72810823badb3429ac152a1e7609c63b8c542a5e9ab",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "84476e4d9be255f1cea70591bca3fae9683db8dca492eaf3ed54dafb8f0c5ae7",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-24T17:57:08Z"
                   },
                   "text": "A node explains each word or phrase that takes its meaning from the specification, or cites the node that defines it. The explanation or the citation appears where the node first uses that word or phrase. This applies to the node's text, reason, list members and table cells.\n\nA word or phrase takes its meaning from the specification if it is either of the following:\n- a name that means something only within the specification, such as SpecTag (§s-8xw4mgvpexyvw5q);\n- a common word or phrase to which the specification gives a meaning that differs from its everyday meaning, such as a narrower meaning.\n\nWords and phrases whose definitions every reader is given are exempt (§s-qeensty237e6mmm).",
                   "refs": [
@@ -4514,8 +4925,18 @@
                   "reason": "Where a word that takes its meaning from the specification is left unexplained, the reader gives it whatever meaning they know or guess. Nothing shows that meaning to be wrong, so the node is applied in a sense its writer never meant.",
                   "examples": [
                     "A rule requires every test to carry a SpecTag, and cites, right after \"SpecTag\", the node that defines it. The mistake closest to that case: \"SpecTag\" appears with neither an explanation nor a citation, and only a node that the reader reaches later defines it.",
-                    "A project's rule limits each user to a quota of requests, and cites, right after \"quota\", the term that defines a quota as the number of requests a user may send per day. The mistake closest to that case: \"quota\" appears with neither an explanation nor a citation, and the reader takes it in its everyday sense, a limit of any kind."
-                  ]
+                    "A project's rule limits each user to a quota of requests, and explains, right after \"quota\", that it is the number of requests that a user may send per day. The mistake closest to that case: \"quota\" appears with neither an explanation nor a citation, and the reader takes it in its everyday sense, a limit of any kind."
+                  ],
+                  "meta": {
+                    "decisions": [
+                      {
+                        "date": "2026-12-24",
+                        "problem": "An example used a single ordinary word as the name of a term.",
+                        "ruling": "The owner ruled that an ordinary word cannot be the name of a term, so the rule in the example explains the word instead of citing a term.",
+                        "type": "textual"
+                      }
+                    ]
+                  }
                 }
               ]
             },
@@ -5060,6 +5481,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-rjsepxxuhsshmnx"
+                },
+                {
+                  "type": "cites",
                   "from": "s-yauyedny2yzvs4c"
                 },
                 {
@@ -5101,6 +5526,10 @@
                 {
                   "type": "cites",
                   "from": "s-pvnnr844f3y964m"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vhhqu8s2ahdksz4"
                 },
                 {
                   "type": "cites",
@@ -6067,10 +6496,10 @@
               "title": "The main table of checks",
               "status": "approved",
               "approval": {
-                "fingerprint": "752d5bdaae5ea236c70ed6eae2c084b033e8b7b899c3e7b5464e3df85008990e",
+                "fingerprint": "b28590c5b72c6f51aee1995418905a3e7e72f2ae937662df526af1a7bb062bb3",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-18T01:17:10Z"
+                "updatedAt": "2026-12-24T17:57:08Z"
               },
               "text": "This table contains the complete list of the checks of the SpecSheriff guidelines that run after an edit to the specification or to the code, including its tests.",
               "refs": [
@@ -6439,6 +6868,38 @@
                         "check": {
                           "node": {
                             "location": "_guidelines/spec/10.1.7",
+                            "sid": "s-qgcttfk74sx48v7",
+                            "kind": "TextRule",
+                            "status": "approved",
+                            "approval": {
+                              "fingerprint": "c644c1b170248fa0ad7001d5143ada12d0c732d545f8b4633ae6079eb19261f9",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-24T17:57:08Z"
+                            },
+                            "text": "The name of every term of the specification has one or two words (§s-ru4x9b95ct2nx95)",
+                            "refs": [
+                              {
+                                "type": "checks",
+                                "to": "s-ru4x9b95ct2nx95"
+                              },
+                              {
+                                "type": "implements",
+                                "from": "s-rjsepxxuhsshmnx"
+                              }
+                            ]
+                          }
+                        },
+                        "cost": {
+                          "text": "refused"
+                        }
+                      }
+                    },
+                    {
+                      "cells": {
+                        "check": {
+                          "node": {
+                            "location": "_guidelines/spec/10.1.8",
                             "sid": "s-cey3k9xxjvkpyqz",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6480,7 +6941,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.8",
+                            "location": "_guidelines/spec/10.1.9",
                             "sid": "s-acacahc8c9estmr",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6510,7 +6971,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.9",
+                            "location": "_guidelines/spec/10.1.10",
                             "sid": "s-k3hrk8u9uz9mpz7",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6540,7 +7001,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.10",
+                            "location": "_guidelines/spec/10.1.11",
                             "sid": "s-qb79dcw694x2h63",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6574,7 +7035,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.11",
+                            "location": "_guidelines/spec/10.1.12",
                             "sid": "s-x8usyy38qa56k6a",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6608,7 +7069,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.12",
+                            "location": "_guidelines/spec/10.1.13",
                             "sid": "s-vwyke96ggxx79je",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6638,7 +7099,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.13",
+                            "location": "_guidelines/spec/10.1.14",
                             "sid": "s-whftqmshzc5wzhw",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6673,15 +7134,17 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.14",
+                            "location": "_guidelines/spec/10.1.15",
                             "sid": "s-s79v9mmyw56hgpx",
                             "kind": "TextRule",
                             "status": "approved",
                             "approval": {
-                              "fingerprint": "8d34cbc06e0128728b281ab55c42824e7dfce0032f8a7ed13178c314fcdaee0b",
-                              "by": "vladimir.troyanenko@gmail.com"
+                              "fingerprint": "bada80e2f694a98f4620906950f06ecfa354aac3ac8c820865303a5207bbf944",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-24T17:57:08Z"
                             },
-                            "text": "Terms of the specification are linked to one another only by links of type `term-relation` or `uses`, which are reserved for terms",
+                            "text": "Terms of the specification are linked to one another only by links of type `cites`, `term-relation` or `uses`, of which `term-relation` and `uses` are reserved for terms",
                             "refs": [
                               {
                                 "type": "checks",
@@ -6703,7 +7166,43 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.15",
+                            "location": "_guidelines/spec/10.1.16",
+                            "sid": "s-5g8aq6f8gpsmj8n",
+                            "kind": "TextRule",
+                            "status": "approved",
+                            "approval": {
+                              "fingerprint": "8f73b15514a76808ecc11ab76789892fcfb65fcce5141077fce901677f84e45e",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-24T17:57:08Z"
+                            },
+                            "text": "The citations of other terms in the definitions of terms (§s-m6vd3ghvmh4qymx) never lead from one term through others back to the same term",
+                            "refs": [
+                              {
+                                "type": "checks",
+                                "to": "s-nr9zss5n8eggdwz"
+                              },
+                              {
+                                "type": "cites",
+                                "to": "s-m6vd3ghvmh4qymx"
+                              },
+                              {
+                                "type": "implements",
+                                "from": "s-vhhqu8s2ahdksz4"
+                              }
+                            ]
+                          }
+                        },
+                        "cost": {
+                          "text": "refused"
+                        }
+                      }
+                    },
+                    {
+                      "cells": {
+                        "check": {
+                          "node": {
+                            "location": "_guidelines/spec/10.1.17",
                             "sid": "s-azkbyq7unknavse",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6733,7 +7232,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.16",
+                            "location": "_guidelines/spec/10.1.18",
                             "sid": "s-xdk44dt9uxdeb2b",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6763,7 +7262,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.17",
+                            "location": "_guidelines/spec/10.1.19",
                             "sid": "s-83natrftdsmttsu",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6796,7 +7295,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.18",
+                            "location": "_guidelines/spec/10.1.20",
                             "sid": "s-exxuckgakfxkycp",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6834,7 +7333,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.19",
+                            "location": "_guidelines/spec/10.1.21",
                             "sid": "s-6u54kfn4ze29r6h",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6873,7 +7372,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.20",
+                            "location": "_guidelines/spec/10.1.22",
                             "sid": "s-zyaf34chxugtjyn",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6903,7 +7402,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.21",
+                            "location": "_guidelines/spec/10.1.23",
                             "sid": "s-694brc6fytwxc5v",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6937,7 +7436,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.22",
+                            "location": "_guidelines/spec/10.1.24",
                             "sid": "s-ujnb23vbw3y8cne",
                             "kind": "TextRule",
                             "status": "approved",
@@ -6979,7 +7478,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.23",
+                            "location": "_guidelines/spec/10.1.25",
                             "sid": "s-9c8t99cz34p28sg",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7009,7 +7508,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.24",
+                            "location": "_guidelines/spec/10.1.26",
                             "sid": "s-3dashdedvu4xgfb",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7043,7 +7542,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.25",
+                            "location": "_guidelines/spec/10.1.27",
                             "sid": "s-rnbm4v8hsta6heq",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7073,7 +7572,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.26",
+                            "location": "_guidelines/spec/10.1.28",
                             "sid": "s-4p9amamvp2bry7b",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7126,7 +7625,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.27",
+                            "location": "_guidelines/spec/10.1.29",
                             "sid": "s-k6dzuajejrw4cej",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7168,7 +7667,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.28",
+                            "location": "_guidelines/spec/10.1.30",
                             "sid": "s-ay6wntm2dxcgpnp",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7206,7 +7705,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.29",
+                            "location": "_guidelines/spec/10.1.31",
                             "sid": "s-ffkv5qnqvet7bga",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7236,7 +7735,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.30",
+                            "location": "_guidelines/spec/10.1.32",
                             "sid": "s-pa8t49pqpwscuq7",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7275,7 +7774,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.31",
+                            "location": "_guidelines/spec/10.1.33",
                             "sid": "s-y5w6xwvwh857azx",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7305,7 +7804,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.32",
+                            "location": "_guidelines/spec/10.1.34",
                             "sid": "s-dxzq5rd6eeteza4",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7335,7 +7834,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.33",
+                            "location": "_guidelines/spec/10.1.35",
                             "sid": "s-j5qmmdq4m26mdvw",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7375,7 +7874,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.34",
+                            "location": "_guidelines/spec/10.1.36",
                             "sid": "s-w4g56n2bs753rt3",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7405,7 +7904,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.35",
+                            "location": "_guidelines/spec/10.1.37",
                             "sid": "s-69pwmwyrk6efag2",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7439,7 +7938,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.36",
+                            "location": "_guidelines/spec/10.1.38",
                             "sid": "s-wpadgy2budcxa3v",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7469,7 +7968,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.37",
+                            "location": "_guidelines/spec/10.1.39",
                             "sid": "s-m82tz4mp3f9r3fg",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7499,7 +7998,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.38",
+                            "location": "_guidelines/spec/10.1.40",
                             "sid": "s-tqdmk6jakx97wra",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7529,7 +8028,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.39",
+                            "location": "_guidelines/spec/10.1.41",
                             "sid": "s-f5mm7tagez38ffz",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7572,7 +8071,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.40",
+                            "location": "_guidelines/spec/10.1.42",
                             "sid": "s-cgkkksc7efxhcst",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7610,7 +8109,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.41",
+                            "location": "_guidelines/spec/10.1.43",
                             "sid": "s-yuu4ccgch68yzxb",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7640,7 +8139,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.42",
+                            "location": "_guidelines/spec/10.1.44",
                             "sid": "s-ujm7nfxkk9j3464",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7670,7 +8169,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.43",
+                            "location": "_guidelines/spec/10.1.45",
                             "sid": "s-vj67ztqkuhxbv7s",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7709,7 +8208,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.44",
+                            "location": "_guidelines/spec/10.1.46",
                             "sid": "s-yn5tdx2bp4f5rq7",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7747,7 +8246,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.45",
+                            "location": "_guidelines/spec/10.1.47",
                             "sid": "s-u5hfbygfyqv4wmf",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7781,7 +8280,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.46",
+                            "location": "_guidelines/spec/10.1.48",
                             "sid": "s-e84nggntkrcyumq",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7815,7 +8314,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.47",
+                            "location": "_guidelines/spec/10.1.49",
                             "sid": "s-dwxjxb7rw4w5yn3",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7849,7 +8348,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.48",
+                            "location": "_guidelines/spec/10.1.50",
                             "sid": "s-f8fmudceuyaj942",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7883,7 +8382,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.49",
+                            "location": "_guidelines/spec/10.1.51",
                             "sid": "s-ddd2e96uke4y83j",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7922,7 +8421,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.50",
+                            "location": "_guidelines/spec/10.1.52",
                             "sid": "s-c4y63t285gg7jz7",
                             "kind": "TextRule",
                             "status": "approved",
@@ -7972,7 +8471,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.51",
+                            "location": "_guidelines/spec/10.1.53",
                             "sid": "s-7sk3s553ukzwtbm",
                             "kind": "TextRule",
                             "status": "approved",
@@ -8002,7 +8501,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.52",
+                            "location": "_guidelines/spec/10.1.54",
                             "sid": "s-zn4vrdpnv9bch62",
                             "kind": "TextRule",
                             "status": "approved",
@@ -8044,7 +8543,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.53",
+                            "location": "_guidelines/spec/10.1.55",
                             "sid": "s-eqqzhb7tu4cmsg7",
                             "kind": "TextRule",
                             "status": "approved",
@@ -8093,7 +8592,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.54",
+                            "location": "_guidelines/spec/10.1.56",
                             "sid": "s-nudrdn5xvcg262k",
                             "kind": "TextRule",
                             "status": "approved",
@@ -8136,7 +8635,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.55",
+                            "location": "_guidelines/spec/10.1.57",
                             "sid": "s-td4e3rdga6azav9",
                             "kind": "TextRule",
                             "status": "approved",
@@ -8174,7 +8673,7 @@
                       "cells": {
                         "check": {
                           "node": {
-                            "location": "_guidelines/spec/10.1.56",
+                            "location": "_guidelines/spec/10.1.58",
                             "sid": "s-aufnqn6t7y2me7a",
                             "kind": "TextRule",
                             "status": "approved",

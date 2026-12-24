@@ -84,6 +84,10 @@ export function validate(root: string, { before, strict = false }: ValidateOptio
   const held = ({ node, path }: { node: SpecNode; path: string }) => `${path} (${node.location})`;
   count(live.map((l) => [l.node.sid, held(l)]), (v) => `sid ${v} is held by more than one node`);
   count(live.filter(({ node }) => node.kind === "term").map((l) => [l.node.title.toLowerCase(), held(l)]), (v) => `term "${v}" is named by more than one term node`);
+  // The name of a term has one or two words (s-rjsepxxuhsshmnx).
+  for (const [sid, { node }] of kept) {
+    if (node.kind === "term" && node.title.trim().split(/\s+/).length > 2) refuse(sid, `the term's name "${node.title}" has more than two words`);
+  }
   // A term node is kept in the contracts section, or in a domain's folder where the Domains extension is chosen (s-yauyedny2yzvs4c).
   for (const [sid, { node, file }] of kept) {
     const { part } = partOf(file.path);
@@ -117,9 +121,14 @@ export function validate(root: string, { before, strict = false }: ValidateOptio
   }
   if (before) findings.push(...archiveFindings(spec, before, writes));
 
+  const isTerm = (sid: string) => spec.nodes.get(sid)?.node.kind === "term";
+  // The definitions of terms, which are the texts of their nodes, form no circle by citing one another (s-vhhqu8s2ahdksz4).
+  const mentions = new Map(kept.filter(([sid]) => isTerm(sid)).map(([sid, { node }]) => [sid, new Set(citations({ sid, text: node.text } as SpecNode).sids.filter(isTerm))]));
+  const circle = findCycle(mentions);
+  if (circle) refuse(circle[0]!, `the definitions of terms form a circle: ${circle.map((sid) => spec.nodes.get(sid)!.node.title).join(" → ")}`);
+
   // Links and citations (s-c4rn9fj4czk768b, s-qzyacnqwvaeaps4, s-pvnnr844f3y964m).
   const built = incoming(spec);
-  const isTerm = (sid: string) => spec.nodes.get(sid)?.node.kind === "term";
   for (const [sid, { node }] of kept) {
     const out = node.refs.filter((r) => r.to);
     for (const r of out) if (!spec.nodes.has(r.to!)) refuse(sid, `its ${r.type} link to ${r.to} names no node`);
@@ -133,7 +142,7 @@ export function validate(root: string, { before, strict = false }: ValidateOptio
     for (const r of out.filter((r) => spec.nodes.has(r.to!))) {
       const twoTerms = isTerm(sid) && isTerm(r.to!);
       if ((r.type === "term-relation" || r.type === "uses") && !twoTerms) refuse(sid, `its ${r.type} link to ${r.to} does not bind two terms; settle it with the specification's owners`);
-      if (r.type !== "term-relation" && r.type !== "uses" && twoTerms) refuse(sid, `its ${r.type} link to ${r.to} binds two terms; settle it with the specification's owners`);
+      if (twoTerms && !["cites", "term-relation", "uses"].includes(r.type)) refuse(sid, `its ${r.type} link to ${r.to} binds two terms; settle it with the specification's owners`);
     }
     // In a ratio, the lower bound of each range is not greater than its upper bound, compared as numbers (s-68zhvb5vfprznmd).
     for (const r of out.filter((r) => typeof r.ratio === "string")) {
@@ -429,6 +438,7 @@ function domains(root: string, spec: Specification, kept: Array<[string, Located
   }
 }
 
+/** Finds a cycle in a graph whose nodes are the keys of `uses`, each with links to the members of the set that `uses` holds for it. Returns the nodes of the cycle in order, the first one repeated at the end. */
 function findCycle(uses: Map<string, Set<string>>): string[] | null {
   const state = new Map<string, "open" | "done">();
   const path: string[] = [];
