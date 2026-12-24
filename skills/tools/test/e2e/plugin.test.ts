@@ -1552,7 +1552,7 @@ function specInitCommand(data: string | null, grokData: string | null = null): s
   return command;
 }
 
-test("@spec s-ttsc8tpnu46q53s in Copilot, Cursor and Grok Build, spec-init copies no SpecSheriff tools and writes nothing into the user's git configuration before it runs sheriff init. It recognises that it runs in one of them where its content still holds the placeholder for the path to Claude Code's data directory, or no longer holds the placeholder for the path to Grok Build's. It then checks whether any directory in which the git hooks look for the tools of the plugin for Claude Code holds a copy of them. Where none does, it tells the user to start a new session of the agent and to run spec-init again there, and stops", () => {
+test("@spec s-ttsc8tpnu46q53s in Copilot, Cursor and Grok Build, spec-init copies no SpecSheriff tools and writes nothing into the user's git configuration before it runs sheriff init. It recognises that it runs in one of them where its content still holds the placeholder for the path to Claude Code's data directory, or no longer holds the placeholder for the path to Grok Build's. It then checks whether any directory in which the git hooks look for the tools of the plugin for Claude Code or of the npm package holds a copy of them. Where none does, it tells the user to start a new session of the agent and to run spec-init again there, and stops", () => {
   const text = read(`${PLUGIN}/skills/spec-init/SKILL.md`);
   const from = text.indexOf("Before step 1, run the command just above step 1");
   const at = text.indexOf("--plugin-only");
@@ -1563,7 +1563,7 @@ test("@spec s-ttsc8tpnu46q53s in Copilot, Cursor and Grok Build, spec-init copie
   assert.match(said, /leave each of these placeholders that is still in the command as it is/);
 
   const root = gitRepo(true);
-  const keys = ["specsheriff.claudePluginData", "specsheriff.copilotPluginData", "specsheriff.grokPluginData"];
+  const keys = ["specsheriff.claudePluginData", "specsheriff.copilotPluginData", "specsheriff.grokPluginData", "specsheriff.npmPluginData"];
   for (const shell of SHELLS) {
     // Grok Build puts its own directory in place of both placeholders where the user runs spec-init as a slash command.
     for (const slash of [false, true]) {

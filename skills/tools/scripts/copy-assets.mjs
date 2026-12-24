@@ -1,6 +1,6 @@
 // Copies into the package what it carries beside its code — the SpecSheriff guidelines and their
-// schema — and then lays the built tools out in the two plugins, with a package.json and a
-// package-lock.json at each plugin's root that name the packages the tools need at runtime. The plugin for
+// schema — and then lays the built tools out in the two plugins and in the npm package `specsheriff`. Each plugin gets a package.json and a
+// package-lock.json at its root that name the packages the tools need at runtime. The npm package holds those packages itself. The plugin for
 // Claude Code is the source of the skills and the agent hooks' scripts; the plugin for Codex CLI takes
 // them from it, each skill with what Codex needs of its own.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -84,17 +84,21 @@ const plugin = json(join(claude, ".claude-plugin/plugin.json")).version;
 // project and of each of its parts.
 const built = `${version} built ${new Date().toISOString()}\nproject ${project.version}, guidelines ${project.guidelinesVersion}, tools ${version}, plugin ${plugin}\n`;
 
-/** Lays the built tools out in a plugin's `tools/`, naming beside the release the agent whose runner they take. */
-function layOut(plugin, agent) {
-  const tools = join(plugin, "tools");
+/** Lays the built tools out in the folder `tools`. */
+function layOut(tools) {
   rmSync(tools, { recursive: true, force: true });
   for (const part of ["package.json", "check-node.sh", "dist", "languages", "guidelines", "assets", "hooks", "map", "removed"]) if (existsSync(join(pkg, part))) cpSync(join(pkg, part), join(tools, part), { recursive: true });
-  // The release the session start and the git hooks compare, and the agent whose runner the tools take.
+  // The release the session start and the git hooks compare.
   writeFileSync(join(tools, "release"), built);
-  writeFileSync(join(tools, "agent"), `${agent}\n`);
 }
-layOut(claude, "claude");
-layOut(codex, "codex");
+for (const [plugin, agent] of [[claude, "claude"], [codex, "codex"]]) {
+  const tools = join(plugin, "tools");
+  layOut(tools);
+  // The agent whose runner the plugin's tools take.
+  writeFileSync(join(tools, "agent"), `${agent}\n`);
+  // The program that only the commands of the npm package run.
+  rmSync(join(tools, "dist", "npm.js"));
+}
 
 /**
  * The packages that the SpecSheriff tools need when they run, as this repository's package-lock.json pins them. They are the
@@ -152,9 +156,8 @@ const lock = {
   },
 };
 const UNUSED = new Set(["prebuilds", "src", "bindings", "build", "debug"]);
-for (const root of [claude, codex]) {
-  writeFileSync(join(root, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
-  writeFileSync(join(root, "package-lock.json"), JSON.stringify(lock, null, 2) + "\n");
+/** Copies the packages that the SpecSheriff tools need into node_modules/ in the folder `root`. */
+function copyPackages(root) {
   rmSync(join(root, "node_modules"), { recursive: true, force: true });
   for (const [key, path] of found) {
     const from = join(repo, path);
@@ -168,6 +171,39 @@ for (const root of [claude, codex]) {
     });
   }
 }
+for (const root of [claude, codex]) {
+  writeFileSync(join(root, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
+  writeFileSync(join(root, "package-lock.json"), JSON.stringify(lock, null, 2) + "\n");
+  copyPackages(root);
+}
+
+// The npm package `specsheriff` (s-vbj3whcmhceq69y): the built tools, and in node_modules/ every package that they need. Its package.json
+// names those packages in bundleDependencies, so that npm puts them into the archive and downloads none of them.
+const npm = join(pkg, "npm", "package");
+layOut(npm);
+copyPackages(npm);
+const bundled = {};
+for (const key of [...found.keys()].sort()) {
+  const { version: installedVersion, hasInstallScript } = packages[found.get(key)];
+  if (key.lastIndexOf("node_modules/") === 0) bundled[key.slice("node_modules/".length)] = installedVersion;
+  if (!hasInstallScript) continue;
+  // The install scripts of the grammars compile native code that the tools never load. npm runs such a script itself where it finds binding.gyp.
+  const { scripts, ...entry } = json(join(npm, key, "package.json"));
+  writeFileSync(join(npm, key, "package.json"), JSON.stringify({ ...entry, gypfile: false }, null, 2) + "\n");
+  rmSync(join(npm, key, "binding.gyp"), { force: true });
+}
+const { description, license, type, engines } = json(join(pkg, "package.json"));
+writeFileSync(join(npm, "package.json"), JSON.stringify({
+  name: "specsheriff", version, description, license, type,
+  homepage: "https://specsheriff.com",
+  repository: { type: "git", url: "git+https://github.com/non4me/SpecSheriff.git" },
+  bugs: { url: "https://github.com/non4me/SpecSheriff/issues" },
+  bin: { specsheriff: "dist/npm.js", sheriff: "dist/npm.js" },
+  engines, dependencies: bundled, bundleDependencies: Object.keys(bundled),
+}, null, 2) + "\n");
+cpSync(join(repo, "LICENSE"), join(npm, "LICENSE"));
+// The README.md names the version of the npm package that holds it (s-ghnh4dgx5aw8ddp).
+writeFileSync(join(npm, "README.md"), readFileSync(join(pkg, "npm", "README.md"), "utf8").replaceAll("<version>", version));
 
 /**
  * What a skill of the plugin for Codex CLI holds in place of what the same skill of the plugin for Claude Code holds.

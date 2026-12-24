@@ -10,7 +10,7 @@ guidelines and the SpecSheriff tools. The worked example, the saloon, is a repos
 `non4me/specsheriff-saloon`, which this one links to. `npm install` at the root builds the tools in
 `skills/tools/`, links `sheriff`, and copies the built tools into both plugins:
 into `skills/claude-code/tools/`, and into `skills/codex/` together with the skills and hook scripts it copies there from the
-plugin for Claude Code. On `main`, git ignores all these copies in both plugins; they are committed only on the `release` branch. `npm test` builds
+plugin for Claude Code. It also lays out the npm package `specsheriff` in `skills/tools/npm/package/`. On `main`, git ignores all these copies; those in the plugins are committed only on the `release` branch. `npm test` builds
 the tools again and runs their unit and end-to-end tests and those of `skills/pytest-specsheriff/`
 (Python 3.10 or later with pytest). This repository is checked by its own tools. Only one thing tells them that it is the
 repository where the SpecSheriff guidelines are written: the environment variable `SPECSHERIFF_GUIDELINES_REPO`, whose value is

@@ -9,6 +9,7 @@ skills/claude-code/package-lock.json
 skills/codex/package.json
 skills/codex/package-lock.json
 skills/tools/map/
+skills/tools/npm/package/
 __pycache__/
 .pytest_cache/
 *.egg-info/

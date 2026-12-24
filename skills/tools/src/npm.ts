@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+// What the commands `specsheriff` and `sheriff` of the npm package run (s-zdrpbbjuwna7w2w): `sheriff` from the SpecSheriff tools in the
+// npm package. For `sheriff mcp` and `sheriff init`, this program also prepares the machine for the git hooks, which cannot find the
+// SpecSheriff tools in npm's cache.
+//
+// Everything that the program says goes to standard error, because the MCP server exchanges the messages of its protocol over standard output.
+import { execFile } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { cp, mkdir, readdir, rename, rm } from "node:fs/promises";
+import { homedir } from "node:os";
+import { basename, dirname, join } from "node:path";
+import { setTimeout } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { repositoryRoot } from "./repository.ts";
+import { compareReleases } from "./viewer-life.ts";
+
+// Windows looks for a program in the current directory, here the project, before it looks on the PATH. This variable turns that off, so that
+// no git.exe in a project runs in place of git. cli.ts sets it too, but this program runs git before cli.ts is loaded.
+process.env.NoDefaultCurrentDirectoryInExePath = "1";
+
+const say = (text: string) => process.stderr.write(`SpecSheriff: ${text}\n`);
+
+const execute = promisify(execFile);
+
+/** Runs git and returns what it prints, without the last line break. Where git fails, throws an error with what git said. */
+async function git(...args: string[]): Promise<string> {
+  try {
+    return (await execute("git", args, { windowsHide: true })).stdout.replace(/\r?\n$/, "");
+  } catch (error) {
+    throw new Error((error as { stderr?: string }).stderr?.trim() || (error as Error).message);
+  }
+}
+
+/** What git prints, or null where it fails, as it does where its configuration lacks the key that it is asked for. */
+const asked = (...args: string[]) => git(...args).catch(() => null);
+
+/** The version with which the `release` file of the SpecSheriff tools in `dir` begins, or null where `dir` holds no such file. */
+const releaseOf = (dir: string) => (existsSync(join(dir, "release")) ? readFileSync(join(dir, "release"), "utf8").split(/\s/)[0]! : null);
+
+/** Whether the process `id` is running. */
+function running(id: number): boolean {
+  try {
+    process.kill(id, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+/**
+ * Copies the SpecSheriff tools in the folder `from`, with their packages, to the folder `to`, where `to` contains no copy or a copy of a
+ * lower version than that of the tools in `from` (s-9hc55sfxyaxudej). The copy is made in a folder beside `to`, whose name ends in the ID of this process, and
+ * replaces `to` only once it is complete. Such folders left by processes that are no longer running are deleted.
+ */
+async function keepCopy(from: string, to: string): Promise<void> {
+  const parent = dirname(to);
+  await mkdir(parent, { recursive: true });
+  const remove = (path: string) => rm(path, { recursive: true, force: true, maxRetries: 3 });
+  for (const name of await readdir(parent)) {
+    const left = /^(.+)\.(?:new|old)\.(\d+)$/.exec(name);
+    if (left?.[1] === basename(to) && !running(Number(left[2]))) await remove(join(parent, name));
+  }
+  const own = releaseOf(from)!;
+  const enough = () => {
+    const kept = releaseOf(to);
+    return kept !== null && compareReleases(kept, own) >= 0;
+  };
+  if (enough()) return;
+  const [fresh, old] = [`${to}.new.${process.pid}`, `${to}.old.${process.pid}`];
+  try {
+    await cp(from, fresh, { recursive: true });
+    // The earlier copy is moved aside whole, so that a git hook never finds a part of it.
+    if (existsSync(to) && !enough()) await rename(to, old);
+    if (!existsSync(to)) await rename(fresh, to);
+  } catch (error) {
+    // Another session that started at the same time may have made the copy first.
+    if (!enough()) throw error;
+  } finally {
+    await remove(fresh);
+    if (existsSync(to)) await remove(old);
+  }
+}
+
+/** Records in the user's git configuration where the git hooks find the copy of the SpecSheriff tools (s-9hc55sfxyaxudej). */
+async function record(folder: string): Promise<void> {
+  const [key, path] = ["specsheriff.npmPluginData", folder.replaceAll("\\", "/")];
+  for (let tries = 1; (await asked("config", "--global", "--get", key)) !== path; tries++) {
+    try {
+      await git("config", "--global", key, path);
+    } catch (error) {
+      // git locks the file while another process, such as another session that is starting, writes to it.
+      if (tries === 5) throw error;
+      await setTimeout(100);
+    }
+  }
+}
+
+/** Turns the git hooks on in the repository in which the harness works (s-zzyezavpg3k69e6). */
+async function turnGitHooksOn(): Promise<void> {
+  const root = repositoryRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+  if (!root || !existsSync(join(root, "sheriff.config.json"))) return;
+  // git refuses to work in a repository that belongs to another user of the computer.
+  if ((await asked("-C", root, "rev-parse", "--git-dir")) === null) return;
+  if ((await asked("-C", root, "config", "--get", "core.hooksPath")) !== null) return;
+  await git("-C", root, "config", "core.hooksPath", ".githooks");
+  say(`the git hooks of ${root} are turned on: core.hooksPath is .githooks`);
+}
+
+/** Carries out one step in preparing the machine for the git hooks. Where that step fails, the command that the user or the harness has started runs all the same. */
+async function step(failure: string, work: () => Promise<void>): Promise<void> {
+  try {
+    await work();
+  } catch (error) {
+    say(`${failure}: ${(error as Error).message}`);
+  }
+}
+
+const own = dirname(dirname(fileURLToPath(import.meta.url)));
+const copy = join(homedir(), ".specsheriff", "tools");
+
+/** Prepares what the git hooks need on this machine: a copy of the SpecSheriff tools, and the path to it. */
+async function prepare(): Promise<void> {
+  await step("the git hooks may find no SpecSheriff tools, because the copy for them could not be made", () => keepCopy(own, copy));
+  await step("the git hooks may find no SpecSheriff tools, because the path to the copy could not be recorded in the user's git configuration", () => record(copy));
+}
+
+const command = process.argv[2];
+if (command === "init") await prepare();
+// The MCP server runs each command of the SpecSheriff tools with the script that its own process was started with.
+process.argv[1] = join(own, "dist", "cli.js");
+const ran = import("./cli.ts");
+if (command === "mcp") {
+  await step("the git hooks could not be turned on", turnGitHooksOn);
+  await prepare();
+}
+await ran;

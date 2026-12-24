@@ -1978,6 +1978,10 @@
                     {
                       "type": "implements",
                       "from": "s-2pdy9gw2jrjvfb4"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-vbj3whcmhceq69y"
                     }
                   ],
                   "reason": "Not every system needs every rule. Rules a project does not use only add to what its agent has to read, so they are kept apart from the rules every project shares, and each extension is kept apart from the others. The rules of an extension are carried out by tools, so the two are delivered together."
@@ -2968,6 +2972,22 @@
                 {
                   "type": "implements",
                   "from": "s-xhu2jh3a22gv8xs"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-vbj3whcmhceq69y"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-9f6nfsdhnmeae9r"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-zdrpbbjuwna7w2w"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-ghnh4dgx5aw8ddp"
                 }
               ],
               "reason": "Because they come in full with the SpecSheriff tools, the SpecSheriff guidelines and their extensions read the same in every project on the same release. For the same reason, they stand approved there as they were approved where they are written. A copy changed in one project would be a second version that none of their authors reads.",
@@ -8304,6 +8324,14 @@
                 {
                   "type": "implements",
                   "from": "s-u29jvhueah3b2cp"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-9hc55sfxyaxudej"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-zzyezavpg3k69e6"
                 }
               ],
               "reason": "Each check except the tests runs at the earliest moment at which everything it reads is available, so a mistake is caught and fixed where it is made."
