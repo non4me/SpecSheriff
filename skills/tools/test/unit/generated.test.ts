@@ -393,7 +393,20 @@ test("@spec s-jk8v3srrved7ram sheriff guide prints the nodes of the guidelines a
   const out = guide(loadSpecification(root), settingsOf(root));
   for (const name of ["base", "base rule", "project", "our levels"]) assert.ok(out.includes(`\`${sid(name)}\` ·`), name);
   assert.ok(!out.includes(sid("shared rule")));
-  assert.match(out, /^The specification is a draft\.$/m);
+  assert.match(guide(loadSpecification(root), { ...settingsOf(root), approved: false }), /^The specification is a draft\.$/m);
+  assert.match(guide(loadSpecification(root), { ...settingsOf(root), approved: true }), /^The specification is approved\.$/m);
+});
+
+test("@spec s-jk8v3srrved7ram sheriff guide prints how many nodes each part of the specification holds and how many of those nodes are approved, counting them each time it runs", () => {
+  const root = project();
+  const counts = () => [...guide(loadSpecification(root), settingsOf(root)).matchAll(/^- (\S+): (\d+) nodes, (\d+) approved$/gm)].map(([, part, nodes, approved]) => [part, Number(nodes), Number(approved)]);
+  const expected = [["_guidelines", 4, 4], ["alpha", 3, 0], ["contracts", 2, 0], ["helper", 1, 1], ["tech", 2, 0], ["zeta", 3, 0]];
+  assert.deepEqual(counts(), expected);
+  approve(root, [sid("shared rule")], { me: OWNER });
+  reindex(root);
+  assert.deepEqual(counts(), expected.map((row) => (row[0] === "contracts" ? ["contracts", 2, 2] : row)), "the rule and the section that holds it are approved");
+  rmSync(join(root, "specs", "helper"), { recursive: true });
+  assert.deepEqual(counts().map(([part]) => part), ["_guidelines", "alpha", "contracts", "tech", "zeta"], "a part that is gone is no longer counted");
 });
 
 test("@spec s-jk8v3srrved7ram sheriff guide prints in full every node of the guidelines that this repository follows, lists every node of its appendix of the tools, and names every extension that it has not chosen", () => {

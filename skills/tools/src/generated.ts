@@ -205,7 +205,7 @@ export function guide(spec: Specification, settings: { approved: boolean; strict
   out.push(...followed.flatMap((f) => f.data.nodes.map((n) => nodeMarkdown(spec, n, 1, { metadata: false, incoming: false }))));
 
   const others = extensions.filter((f) => !chosen.includes(f)).map((f) => `- \`${extensionOf(f.path)}\`: ${f.data.nodes[0]?.text ?? ""}`);
-  if (others.length) out.push(`# The other extensions of the guidelines\n\nThe plugin delivers these extensions, and the project has not chosen them.\n\n${others.join("\n")}`);
+  if (others.length) out.push(`# The other extensions of the guidelines\n\nThe project has not chosen these extensions.\n\n${others.join("\n")}`);
 
   const inOrder = (nodes: SpecNode[]): SpecNode[] => nodes.flatMap((n) => [n, ...inOrder([...(n.children ?? []), ...cellNodes(n).map((c) => c.node)])]);
   const listed = files.filter((f) => f.path === APPENDIX_FILE).flatMap((f) => inOrder(f.data.nodes)).map((n) => `- ${n.location}${n.title ? ` ${n.title}` : ""} (${n.sid})`);

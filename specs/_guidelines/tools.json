@@ -1761,6 +1761,7 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide lists the nodes of the appendix of the tools after the guidelines, in the order of their locations, each with its location, title and sid",
+                  "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints how many nodes each part of the specification holds and how many of those nodes are approved, counting them each time it runs",
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints in full every node of the guidelines that this repository follows, lists every node of its appendix of the tools, and names every extension that it has not chosen",
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints the nodes of each extension that the project has chosen, and the name and purpose of each extension that the plugin delivers and the project has not chosen",
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints the nodes of the guidelines and no node of the base specification, and whether the specification is approved",
