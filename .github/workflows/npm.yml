@@ -7,28 +7,52 @@ on:
 
 permissions:
   contents: read
-  # npm accepts the package from this workflow without a token (https://docs.npmjs.com/trusted-publishers).
-  id-token: write
 
 jobs:
-  publish:
+  # This job runs code from other packages, so it has no permission to publish.
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run build -w specsheriff-tools
+      - run: node --test skills/tools/test/e2e/npm.test.ts
+      - run: npm pack ./skills/tools/npm/package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: specsheriff-*.tgz
+          if-no-files-found: error
+
+  # This job only publishes the archive that the job `build` has packed. It runs no code from the repository or from a package.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      # npm accepts the package from this workflow without a token (https://docs.npmjs.com/trusted-publishers).
+      id-token: write
+    steps:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      # The installation also builds the SpecSheriff tools and the npm package.
-      - run: npm ci
-      - run: node --test skills/tools/test/e2e/npm.test.ts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
       - name: Publish the npm package unless the registry has this version
-        working-directory: skills/tools/npm/package
         run: |
-          version=$(node -p 'require("./package.json").version')
+          archive=$(echo specsheriff-*.tgz)
+          version=${archive#specsheriff-}
+          version=${version%.tgz}
           if [ "$(npm view "specsheriff@$version" version)" = "$version" ]; then
             echo "The npm registry already has specsheriff $version."
           else
-            npm publish
+            npm publish "./$archive" --ignore-scripts
           fi

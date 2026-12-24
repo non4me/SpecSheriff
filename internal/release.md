@@ -218,8 +218,8 @@ stops at that step until the field is raised.
 
 The `release` branch holds only releases, so a project's marketplace never reads the work in progress on `main`. Claude
 Code offers the new release once the version in `plugin.json` has changed. When the marketplace's `autoUpdate` is on,
-Claude Code installs the release in the background. Codex CLI installs it when `codex plugin marketplace upgrade` is
-run.
+Claude Code installs the release in the background. Codex CLI installs it in the background when the next session starts.
+The command `codex plugin marketplace upgrade` installs it immediately.
 
 ### The npm package
 
@@ -228,6 +228,9 @@ package `specsheriff` from the tagged commit, runs the tests of the npm package 
 publishes nothing if the registry already has the version that the workflow has built. That is the case after a release that left the tools'
 version unchanged. If the workflow fails, the release of the plugins still stands, and the workflow can be run again from its page on
 GitHub.
+
+The job that builds, tests and packs the npm package runs code from other packages, so it has no permission to publish. Another job, which
+runs no code from the repository or from a package, publishes the packed archive.
 
 The repository stores no npm token. npm trusts the workflow itself. npm calls this trusted publishing. The owner sets
 it up once, in the settings of the npm package on npmjs.com:
