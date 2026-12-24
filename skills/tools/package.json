@@ -19,6 +19,13 @@
   "engines": {
     "node": ">=22.11"
   },
+  "imports": {
+    "#ajv": "ajv/dist/2020.js",
+    "#minimatch": "minimatch",
+    "#mcp": "@modelcontextprotocol/server",
+    "#mcp/stdio": "@modelcontextprotocol/server/stdio",
+    "#web-tree-sitter": "web-tree-sitter"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/build-removed.mjs && node scripts/copy-assets.mjs",
     "prepare": "npm run build",

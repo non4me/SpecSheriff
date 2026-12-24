@@ -103,5 +103,5 @@ Report a problem at https://github.com/non4me/SpecSheriff/issues.
 
 ## License
 
-[Apache License 2.0](https://github.com/non4me/SpecSheriff/blob/main/LICENSE). Each package in `node_modules/` is under its own
-licence, which is in that package's folder.
+[Apache License 2.0](https://github.com/non4me/SpecSheriff/blob/main/LICENSE). The code in `vendor/` that comes from other
+packages is under the licences of those packages, which are in `vendor/LICENSES.txt`.

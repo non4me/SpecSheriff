@@ -22,8 +22,9 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   the plugins' tools. `npm install` at the root runs the build.
 
   The build also lays out the npm package `specsheriff` in `skills/tools/npm/package/`, which git ignores. The npm package
-  contains the same tools as the plugins, but no file `agent`. It also contains its own program `dist/npm.js` and, in `node_modules/`,
-  every package that the tools need. Its `README.md` is made from `skills/tools/npm/README.md`.
+  contains the same tools as the plugins, but not the file `agent`. It also contains its own program `dist/npm.js` and, in `vendor/`,
+  the files that the tools need from other packages. `skills/tools/scripts/vendor.mjs` writes `vendor/`, with the licence of each of those packages in
+  `vendor/LICENSES.txt`. The npm package's `README.md` is made from `skills/tools/npm/README.md`.
 - `skills/claude-code/` — the plugin for Claude Code: its manifest, the skills, `hooks/hooks.json` and
   the scripts it names, the manifests and the declarations of hooks for Cursor and for Grok Build, `.mcp.json`, which declares the MCP server, and `tools/`, `package.json` and `package-lock.json`, which `.gitignore` keeps out
   of `main` and only a release commits. The build makes the skills and the hook

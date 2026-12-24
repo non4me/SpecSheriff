@@ -14,6 +14,7 @@ import { loadConfig, ownerSettings, strictDefault } from "../../src/config.ts";
 import { REPO } from "../repo.ts";
 import { file, loc, node, OWNER, repo, sid, table, taking } from "../fixture.ts";
 import { LEVELS_RULE } from "../../src/model.ts";
+import { markmapView, packagesInD3, RELEASES_IN_D3, RELEASES_IN_MARKMAP_VIEW } from "../embedded.ts";
 
 function project(): string {
   const root = repo({
@@ -304,11 +305,12 @@ test("@spec s-rpv4fkdqqguptqd the map's page carries markmap and every library i
   // An address stands only as a namespace of XML or inside a library's notice, where nothing loads it.
   const hosts = new Set([...page.matchAll(/https?:\/\/([^/"'\s>)]+)/g)].map((m) => m[1]!));
   assert.deepEqual([...hosts].filter((h) => !["www.w3.org", "d3js.org", "unlicense.org", "www.apache.org"].includes(h)), []);
-  // d3's file contains the code of the packages that d3 needs, and some of them have licences other than d3's.
-  const d3 = JSON.parse(readFileSync(new URL("../../../../node_modules/d3/package.json", import.meta.url), "utf8")) as { dependencies: Record<string, string> };
-  for (const library of ["d3", ...Object.keys(d3.dependencies), "internmap", "delaunator", "robust-predicates", "markmap-view", "markmap-common", "@gera2ld/jsx-dom", "d3-flextree"]) {
-    assert.match(page, new RegExp(`^ \\* ${library.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")} \\d+\\.\\d+\\.\\d+$`, "m"), library);
-  }
+  // The two files contain the code of other packages too, and some of these packages have licences other than d3's.
+  const noticed = [...page.matchAll(/^ \* (\S+ \d+\.\d+\.\d+)$/gm)].map((m) => m[1]!);
+  const inView = RELEASES_IN_MARKMAP_VIEW.map(([release]) => release);
+  for (const [release, code] of RELEASES_IN_MARKMAP_VIEW) assert.match(markmapView(), code, release);
+  for (const release of [...RELEASES_IN_D3, ...inView]) assert.ok(noticed.includes(release), release);
+  assert.deepEqual(noticed.filter((release) => !inView.includes(release)).map((release) => release.split(" ")[0]).sort(), ["d3", "markmap-view", ...packagesInD3()].sort());
   for (const notice of ["Mike Bostock", "Robert Penner", "Charles Karney", "Cynthia Brewer", "Observable, Inc.", "Gerald", "Mapbox", "unencumbered", "Sam Hocevar"]) assert.ok(page.includes(notice), notice);
 });
 

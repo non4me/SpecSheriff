@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Ajv2020 } from "ajv/dist/2020.js";
+import { Ajv2020 } from "#ajv";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
 import { CARRIED, extensionDelivered, schemaDir, specPaths, toolsVersion, writesGuidelines } from "./spec-files.ts";
 import { isProjectKind, partOf } from "./model.ts";

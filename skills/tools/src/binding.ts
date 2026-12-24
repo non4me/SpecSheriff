@@ -12,7 +12,7 @@ import { APPROVAL_RULE, fixtureGlobs, isFixture, isProjectKind, locations, partO
 import { needsCode, ruleKinds, schemaRefusals, versionRefusals } from "./schema.ts";
 import { clashes, runGenerators } from "./generators.ts";
 import { judgedHere } from "./reindex.ts";
-import { Ajv2020 } from "ajv/dist/2020.js";
+import { Ajv2020 } from "#ajv";
 import { approvedWordings } from "./approved-wording.ts";
 import { loadSpecification, specificationOf, specPaths, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 import type { Finding } from "./validate.ts";

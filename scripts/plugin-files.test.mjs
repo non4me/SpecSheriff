@@ -40,7 +40,8 @@ for (const [name, dir] of [["Claude Code", plugin], ["Codex CLI", fileURLToPath(
 }
 
 test("tools/dist/ of the plugin for Claude Code contains every module that a hook or a skill of the plugin runs", () => {
-  const built = ["tools/dist/", "tools/map/"];
+  // tools/package.json also names modules of other packages, in its field `imports`.
+  const built = ["tools/dist/", "tools/map/", "tools/package.json"];
   const named = new Set(
     files(plugin)
       .filter((f) => !built.some((dir) => relative(plugin, f).replaceAll("\\", "/").startsWith(dir)))

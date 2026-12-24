@@ -1,4 +1,4 @@
-import { minimatch } from "minimatch";
+import { minimatch } from "#minimatch";
 
 // The options with which Node's own `path.posix.matchesGlob` calls the minimatch that Node bundles. Node.js 18, 21 and 22.0
 // to 22.4 lack `path.matchesGlob`, so the SpecSheriff tools call minimatch themselves, and match every glob pattern as that

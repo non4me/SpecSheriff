@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
-import { Language, Parser, type Node } from "web-tree-sitter";
+import { Language, Parser, type Node } from "#web-tree-sitter";
 import { installedPackage } from "./packages.ts";
 
 /** A description of a language: what counts as a symbol, an import and a test in it. */

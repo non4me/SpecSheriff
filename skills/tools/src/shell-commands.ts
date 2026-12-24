@@ -1,4 +1,4 @@
-import type { Node } from "web-tree-sitter";
+import type { Node } from "#web-tree-sitter";
 import { parse } from "./code.ts";
 
 /** The shells for which the agent's hook that runs before a shell command has a grammar to parse the command (s-wmzzwuqkjwdjx7m). */

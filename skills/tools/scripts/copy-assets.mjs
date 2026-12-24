@@ -1,11 +1,12 @@
 // Copies into the package what it carries beside its code — the SpecSheriff guidelines and their
 // schema — and then lays the built tools out in the two plugins and in the npm package `specsheriff`. Each plugin gets a package.json and a
-// package-lock.json at its root that name the packages the tools need at runtime. The npm package holds those packages itself. The plugin for
+// package-lock.json at its root that name the packages the tools need at runtime. The npm package holds the files that they need from those packages. The plugin for
 // Claude Code is the source of the skills and the agent hooks' scripts; the plugin for Codex CLI takes
 // them from it, each skill with what Codex needs of its own.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { embeddedIn, IMPORTS, vendor } from "./vendor.mjs";
 
 const guidelines = new URL("../guidelines/", import.meta.url);
 mkdirSync(guidelines, { recursive: true });
@@ -46,29 +47,20 @@ function installedAt(name) {
 // The libraries that the map's web page includes, so that the page loads nothing from the network. Each library is a file of
 // an npm package that the SpecSheriff tools need, and the tools read that file from the installed package when they write the
 // page. The build writes the licence notice of every library that each file contains, and the tools put the notice before the
-// file. markmap-view's file contains two libraries that no package installs, and their notices are kept beside this script.
-// The build stops where the file contains another release of either library. A plugin installs the release of each package
-// that this repository's package-lock.json names, so the build checks the files that the plugin's tools read.
+// file. A plugin installs the release of each package that this repository's package-lock.json names, so the notices describe the files that the
+// plugin's tools read.
 const map = new URL("../map/", import.meta.url);
 rmSync(map, { recursive: true, force: true });
 mkdirSync(map, { recursive: true });
-const installed = (name) => {
-  const dir = installedAt(name);
-  return { name, version: JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).version, licence: readFileSync(join(dir, "LICENSE"), "utf8") };
+/** The licence notices of the package `name` and of each package whose code is part of its file. */
+const notices = (name) => {
+  const { version } = JSON.parse(readFileSync(join(installedAt(name), "package.json"), "utf8"));
+  const licences = { [`${name} ${version}`]: readFileSync(join(installedAt(name), "LICENSE"), "utf8"), ...embeddedIn(name, version) };
+  return `/*!\n${Object.entries(licences).map(([release, licence]) => [` * ${release}`, " *", ...licence.trimEnd().split(/\r?\n/).map((line) => ` * ${line}`.trimEnd())].join("\n")).join("\n *\n")}\n */\n`;
 };
-const kept = (name, version) => ({ name, version, licence: readFileSync(new URL(`bundled-licences/${name.replace("/", "-")}-${version}`, import.meta.url), "utf8") });
-const notices = (libraries) =>
-  `/*!\n${libraries.map((l) => [` * ${l.name} ${l.version}`, " *", ...l.licence.trimEnd().split(/\r?\n/).map((line) => ` * ${line}`.trimEnd())].join("\n")).join("\n *\n")}\n */\n`;
-const view = readFileSync(join(installedAt("markmap-view"), "dist", "browser", "index.js"), "utf8");
-if (!view.includes("@gera2ld/jsx-dom v2.2.2")) throw new Error("markmap-view holds another release of @gera2ld/jsx-dom: keep its notice in scripts/bundled-licences/");
-if (!/const version\$?\d* = "2\.1\.2";[^]{0,1000}?function flextree\(/.test(view)) throw new Error("markmap-view holds another release of d3-flextree: keep its notice in scripts/bundled-licences/");
-// d3's file contains the code of every package that d3 needs, and some of them have licences other than d3's.
-const { dependencies: d3Packages } = JSON.parse(readFileSync(join(installedAt("d3"), "package.json"), "utf8"));
-const carried = [
-  { notice: "d3-notice.txt", text: notices(["d3", ...Object.keys(d3Packages), "internmap", "delaunator", "robust-predicates"].map(installed)), file: readFileSync(join(installedAt("d3"), "dist", "d3.min.js"), "utf8") },
-  { notice: "markmap-view-notice.txt", text: notices([installed("markmap-view"), installed("markmap-common"), kept("@gera2ld/jsx-dom", "2.2.2"), kept("d3-flextree", "2.1.2")]), file: view },
-];
-for (const { notice, text, file } of carried) {
+for (const [notice, name, path] of [["d3-notice.txt", "d3", "dist/d3.min.js"], ["markmap-view-notice.txt", "markmap-view", "dist/browser/index.js"]]) {
+  const text = notices(name);
+  const file = readFileSync(join(installedAt(name), path), "utf8");
   // A script ends at the first `</script` the page holds, whatever the script's own syntax.
   if (/<\/script/i.test(text + file)) throw new Error(`the library whose notice is ${notice} contains </script and cannot be included in the map's web page`);
   writeFileSync(new URL(notice, map), text);
@@ -179,21 +171,11 @@ for (const root of [claude, codex]) {
   copyPackages(root);
 }
 
-// The npm package `specsheriff` (s-vbj3whcmhceq69y): the built tools, and in node_modules/ every package that they need. Its package.json
-// names those packages in bundleDependencies, so that npm puts them into the archive and downloads none of them.
+// The npm package `specsheriff` (s-vbj3whcmhceq69y): the built tools, and in vendor/ the files that they need from other packages. Its
+// package.json names no other package, and its field `imports` maps the imports of the tools to files in vendor/.
 const npm = join(pkg, "npm", "package");
 layOut(npm);
-copyPackages(npm);
-const bundled = {};
-for (const key of [...found.keys()].sort()) {
-  const { version: installedVersion, hasInstallScript } = packages[found.get(key)];
-  if (key.lastIndexOf("node_modules/") === 0) bundled[key.slice("node_modules/".length)] = installedVersion;
-  if (!hasInstallScript) continue;
-  // The install scripts of the grammars compile native code that the tools never load. npm runs such a script itself where it finds binding.gyp.
-  const { scripts, ...entry } = json(join(npm, key, "package.json"));
-  writeFileSync(join(npm, key, "package.json"), JSON.stringify({ ...entry, gypfile: false }, null, 2) + "\n");
-  rmSync(join(npm, key, "binding.gyp"), { force: true });
-}
+vendor(join(npm, "vendor"), packages);
 const { description, license, type, engines } = json(join(pkg, "package.json"));
 writeFileSync(join(npm, "package.json"), JSON.stringify({
   name: "specsheriff", version, description, license, type,
@@ -201,7 +183,7 @@ writeFileSync(join(npm, "package.json"), JSON.stringify({
   repository: { type: "git", url: "git+https://github.com/non4me/SpecSheriff.git" },
   bugs: { url: "https://github.com/non4me/SpecSheriff/issues" },
   bin: { specsheriff: "dist/npm.js", sheriff: "dist/npm.js" },
-  engines, dependencies: bundled, bundleDependencies: Object.keys(bundled),
+  engines, imports: IMPORTS,
 }, null, 2) + "\n");
 cpSync(join(repo, "LICENSE"), join(npm, "LICENSE"));
 // The README.md names the version of the npm package that holds it (s-ghnh4dgx5aw8ddp).

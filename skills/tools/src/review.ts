@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { delimiter, isAbsolute, join } from "node:path";
-import { Ajv2020 } from "ajv/dist/2020.js";
+import { Ajv2020 } from "#ajv";
 import { addedApprovals } from "./approvals.ts";
 import { implementing, parentSpecification, readCommit, type Commit } from "./binding.ts";
 import type { CodeComment, CodeFile, CodeSymbol, CodeTest, Tag } from "./code.ts";

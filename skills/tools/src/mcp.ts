@@ -3,8 +3,8 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
-import { fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
-import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { fromJsonSchema, McpServer } from "#mcp";
+import { serveStdio } from "#mcp/stdio";
 import { git } from "./diff.ts";
 import { INSTRUCTIONS, TOOLS, type ToolArguments, type ToolName } from "./mcp-tools.ts";
 import { real, repositoryRoot, within } from "./repository.ts";

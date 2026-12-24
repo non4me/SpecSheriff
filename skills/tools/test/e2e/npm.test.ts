@@ -17,6 +17,7 @@ import { codeProject, OPEN, put } from "../code-project.ts";
 import { BASE, file, node, NONE, OWN, OWNER, repo, sid } from "../fixture.ts";
 import { nodesIn, PLUGIN, slashed } from "../plugin.ts";
 import { REPO } from "../repo.ts";
+import { markmapView, packagesInD3, RELEASES_IN_D3, RELEASES_IN_MARKMAP_VIEW } from "../embedded.ts";
 
 /** The npm package, as this repository builds it. */
 const PACKAGE = slashed(join(REPO, "skills", "tools", "npm", "package"));
@@ -134,38 +135,146 @@ before(() => {
 
 test("@spec s-vbj3whcmhceq69y the npm package holds the SpecSheriff tools, with each file common to every project at the same path as in a plugin's SpecSheriff tools", () => {
   assert.equal(installation.status, 0, installation.stderr);
-  const own = /^(node_modules\/|(LICENSE|README\.md|dist\/npm\.js)$)/;
+  const own = /^(vendor\/|(LICENSE|README\.md|dist\/npm\.js)$)/;
   assert.deepEqual(filesIn(installed, own), filesIn(`${PLUGIN}/tools`, /^agent$/));
   for (const path of filesIn(`${PLUGIN}/tools`).filter((name) => !["agent", "package.json"].includes(name))) assert.ok(readFileSync(`${installed}/${path}`).equals(readFileSync(`${PLUGIN}/tools/${path}`)), path);
   for (const path of ["guidelines/spec.json", "guidelines/tools.json", "guidelines/extensions/domains.json", "guidelines/_schema/node.schema.json", "assets/githook"]) assert.ok(existsSync(`${installed}/${path}`), path);
   assert.equal(json(`${installed}/package.json`).engines.node, json(`${PLUGIN}/tools/package.json`).engines.node);
 });
 
-test("@spec s-vbj3whcmhceq69y the npm package holds every package that the SpecSheriff tools need, at the version that the package-lock.json of each SpecSheriff plugin names, and npm installs them without a network", () => {
+test("@spec s-vbj3whcmhceq69y the npm package depends on no other npm package: its package.json names none, and npm installs it without network access and installs nothing else", () => {
+  assert.equal(installation.status, 0, installation.stderr);
+  const manifest = json(`${installed}/package.json`);
+  for (const field of ["dependencies", "optionalDependencies", "peerDependencies", "bundleDependencies", "bundledDependencies"]) assert.ok(!(field in manifest), field);
+  assert.deepEqual(Object.keys(json(`${installed}/../.package-lock.json`).packages), ["node_modules/specsheriff"]);
+  assert.deepEqual(filesIn(installed).filter((path) => path.includes("node_modules/")), []);
+});
+
+/** The packages that the package-lock.json of a plugin names, each with its version. */
+const lockOf = (plugin: string) =>
+  Object.fromEntries(Object.entries(json(join(REPO, "skills", plugin, "package-lock.json")).packages as Record<string, { version: string }>)
+    .filter(([path]) => path).map(([path, { version }]) => [path.replace(/^node_modules\//, ""), version]));
+
+/** The name of the package that contains the file at `path`. */
+const packageOf = (path: string) => /^.*node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(path)![1]!;
+
+/** The package files from which the build has made the bundles in vendor/. esbuild names each of these files in a comment before the file's code. */
+function bundled(): string[] {
+  const bundles = filesIn(`${installed}/vendor`).filter((path) => /^[^/]+\.js$/.test(path));
+  assert.ok(bundles.length > 0);
+  return bundles.flatMap((path) => [...read(`${installed}/vendor/${path}`).matchAll(/^\s*\/\/ (\S*node_modules\/\S+)$/gm)].map((match) => match[1]!.replace(/^(\.\.\/)+/, "")));
+}
+
+/** The files in vendor/ that the build has copied from a package, each with the name of the package and the path in the package. */
+const copied = () =>
+  filesIn(`${installed}/vendor`).filter((path) => path.includes("/")).map((path) => {
+    const [, name, file] = /^((?:@[^/]+\/)?[^/]+)\/(.+)$/.exec(path) as unknown as [string, string, string];
+    return { path, name, file };
+  });
+
+test("@spec s-vbj3whcmhceq69y each file in vendor/ is copied or built from packages at the versions that the package-lock.json of each SpecSheriff plugin names", async () => {
+  const names = [...new Set([...bundled().map(packageOf), ...copied().map(({ name }) => name)])];
+  for (const name of ["ajv", "minimatch", "@modelcontextprotocol/server", "web-tree-sitter", "d3", "markmap-view", "tree-sitter-typescript"]) assert.ok(names.includes(name), name);
   for (const plugin of ["claude-code", "codex"]) {
-    const { packages } = json(join(REPO, "skills", plugin, "package-lock.json")) as { packages: Record<string, { version: string }> };
-    const needed = Object.entries(packages).filter(([path]) => path);
-    assert.ok(needed.length > 50);
-    for (const [path, { version }] of needed) assert.equal(json(`${installed}/${path}/package.json`).version, version, path);
-    const held = filesIn(`${installed}/node_modules`).filter((path) => /(^|\/)node_modules\/(@[^/]+\/)?[^/]+\/package\.json$|^(@[^/]+\/)?[^/]+\/package\.json$/.test(path)).map((path) => `node_modules/${path.replace(/\/package\.json$/, "")}`);
-    assert.deepEqual(held.sort(), needed.map(([path]) => path).sort());
+    const versions = lockOf(plugin);
+    const root = join(REPO, "skills", plugin, "node_modules");
+    for (const name of names) assert.equal(json(join(root, name, "package.json")).version, versions[name], `${plugin}: ${name}`);
+    for (const { path, name, file } of copied()) assert.ok(readFileSync(`${installed}/vendor/${path}`).equals(readFileSync(join(root, name, file))), path);
+  }
+  // The build stops where the package from which it would copy or build a file is installed at another version than package-lock.json names.
+  const { vendor } = await import(pathToFileURL(join(REPO, "skills", "tools", "scripts", "vendor.mjs")).href);
+  const { packages } = json(join(REPO, "package-lock.json"));
+  for (const name of ["ajv", "zod", "d3"]) {
+    const other = { ...packages, [`node_modules/${name}`]: { ...packages[`node_modules/${name}`], version: "0.0.1" } };
+    assert.throws(() => vendor(folder("vendor"), other), new RegExp(`${name}.*0\\.0\\.1`), name);
   }
 });
 
-test("@spec s-vbj3whcmhceq69y when npm installs the npm package, it runs no script of the npm package or of any package in it, and compiles nothing", () => {
-  const { packages } = json(`${installed}/../.package-lock.json`) as { packages: Record<string, { hasInstallScript?: boolean; inBundle?: boolean }> };
-  assert.ok(Object.keys(packages).length > 50);
-  for (const [path, entry] of Object.entries(packages)) {
-    assert.ok(!entry.hasInstallScript, `${path}: npm sees an install script`);
-    if (path !== "node_modules/specsheriff") assert.ok(entry.inBundle, `${path}: npm did not take it from the npm package`);
+test("@spec s-vbj3whcmhceq69y vendor/LICENSES.txt holds the name, the version and the licence text of each package whose code is in vendor/, including each package whose code was already part of another package's file", () => {
+  const versions = lockOf("claude-code");
+  const installedLicence = (name: string) => {
+    const dir = join(REPO, "node_modules", name);
+    return read(join(dir, readdirSync(dir).find((file) => /^licen[cs]e(\.\w+)?$/i.test(file))!)).replaceAll("\r\n", "\n").trim();
+  };
+  const files = bundled();
+  const whole = new Set([...files.map(packageOf), ...copied().map(({ name }) => name)]);
+  const expected = new Map([...whole].map((name) => [`${name} ${versions[name]}`, installedLicence(name)]));
+  // Most of the releases whose code was already part of another package's file are not installed. For all of them, the test looks only for a word that the licence contains.
+  const says = /Copyright|Permission|unencumbered/i;
+  const embedded = new Set(RELEASES_IN_MARKMAP_VIEW.map(([release]) => release));
+  for (const [release, code] of RELEASES_IN_MARKMAP_VIEW) assert.match(markmapView(), code, release);
+  // The files of the MCP SDK name each package whose code they contain, with its version.
+  const regions = files.filter((path) => path.includes("@modelcontextprotocol/")).flatMap((path) => [...read(join(REPO, path)).matchAll(/#region \S*\.pnpm\/((?:@[^/@]+[+])?[^/@]+)@([^/_]+)\S*\/node_modules\//g)]);
+  assert.ok(regions.length > 0);
+  for (const [, name, version] of regions) if (!expected.has(`${name} ${version}`)) embedded.add(`${name!.replace("+", "/")} ${version}`);
+
+  const [, ...sections] = read(`${installed}/vendor/LICENSES.txt`).split(/^={80}\n/m);
+  const held = new Map(sections.map((section) => {
+    const [title, ...text] = section.split("\n");
+    return [title!, text.join("\n").trim()];
+  }));
+  assert.equal(held.size, sections.length, "each package is named once");
+  for (const release of [...expected.keys(), ...embedded, ...RELEASES_IN_D3]) assert.ok(held.has(release), release);
+  const inD3 = [...held.keys()].filter((release) => !expected.has(release) && !embedded.has(release));
+  assert.deepEqual(inD3.map((release) => release.split(" ")[0]).sort(), packagesInD3().sort());
+  for (const [title, text] of expected) assert.equal(held.get(title), text, title);
+  for (const title of [...embedded, ...inD3]) assert.match(held.get(title)!, says, title);
+});
+
+test("@spec s-vbj3whcmhceq69y the build stops where nobody has recorded which packages' code the installed release of d3 or of markmap-view contains", async () => {
+  const { embeddedIn } = await import(pathToFileURL(join(REPO, "skills", "tools", "scripts", "vendor.mjs")).href);
+  for (const name of ["d3", "markmap-view"]) {
+    const { version } = json(join(REPO, "node_modules", name, "package.json"));
+    assert.ok(Object.keys(embeddedIn(name, version)).length > 0, name);
+    assert.throws(() => embeddedIn(name, "99.0.0"), new RegExp(`${name} 99\\.0\\.0`), name);
   }
-  const files = filesIn(installed);
-  for (const path of files.filter((name) => /(^|\/)package\.json$/.test(name))) {
-    const { scripts = {} } = json(`${installed}/${path}`);
-    // The install scripts are the only ones that npm runs for a package that it installs from an archive.
-    if (/^(.*node_modules\/(@[^/]+\/)?[^/]+\/)?package\.json$/.test(path)) for (const name of ["preinstall", "install", "postinstall"]) assert.ok(!(name in scripts), `${path}: ${name}`);
-  }
-  assert.deepEqual(files.filter((path) => /(^|\/)binding\.gyp$|\.node$/.test(path)), []);
+});
+
+test("@spec s-vbj3whcmhceq69y vendor/ holds the files that the SpecSheriff tools need from other packages: on a machine with no other package installed, these tools read code in every language that they support, check the specification, write the map's web page and serve MCP", async (t: TestContext) => {
+  assert.deepEqual(readdirSync(`${installed}/..`).filter((name) => !name.startsWith(".")), ["specsheriff"]);
+  const { parse } = await import(pathToFileURL(`${installed}/dist/code.js`).href);
+  const samples: Record<string, string> = {
+    typescript: "const a: number = 1;", tsx: "const a = <b />;", javascript: "const a = 1;", python: "a = 1", json: '{ "a": 1 }', yaml: "a: 1", css: "a { color: red }",
+    bash: "echo a", powershell: "Write-Output a",
+  };
+  // Every grammar that vendor/ holds is tried here.
+  assert.deepEqual(copied().map(({ file }) => file).filter((file) => /^tree-sitter-.*\.wasm$/.test(file)).sort(), Object.keys(samples).map((name) => `tree-sitter-${name}.wasm`).sort());
+  for (const [name, text] of Object.entries(samples)) assert.equal((await parse(`tree-sitter-${name}.wasm`, text)).rootNode.hasError, false, name);
+
+  const m = machineWithCopy();
+  const root = folder("project");
+  git(root, m, "init", "-q");
+  writeFileSync(`${root}/sheriff.config.json`, JSON.stringify({ code: ["src/**"], tests: [], extensions: [{ name: "views", chosen: true, by: "owner@example.org" }] }, null, 2) + "\n");
+  assert.equal(run(m, root, ["init"], installed).status, 0);
+  for (const dir of ["src", "specs/contracts"]) mkdirSync(`${root}/${dir}`, { recursive: true });
+  writeFileSync(`${root}/src/a.ts`, "export const a = 1;\n");
+  writeFileSync(`${root}/specs/contracts/c.json`, JSON.stringify(file("contracts", "c", node("rules", { kind: "section", text: "Rules.", children: [node("a rule")] })), null, 2) + "\n");
+  assert.equal(run(m, root, ["reindex"], installed).status, 0);
+  // minimatch finds the files of the system's code, and ajv checks the structure of the specification.
+  const checked = run(m, root, ["untagged"], installed);
+  assert.match(checked.stdout + checked.stderr, /src\/a\.ts/);
+  const nodes = json(`${root}/specs/contracts/c.json`);
+  writeFileSync(`${root}/specs/contracts/broken.json`, JSON.stringify({ ...nodes, section: "broken", unknown: 1 }, null, 2) + "\n");
+  assert.match(run(m, root, ["validate"], installed).stdout, /broken\.json.*unknown/);
+  rmSync(`${root}/specs/contracts/broken.json`);
+  const drawn = run(m, root, ["map"], installed);
+  assert.equal(drawn.status, 0, drawn.stdout + drawn.stderr);
+  const page = read(`${root}/specs/_map/index.html`);
+  for (const file of ["d3/dist/d3.min.js", "markmap-view/dist/browser/index.js"]) assert.ok(page.includes(read(`${installed}/vendor/${file}`)), file);
+
+  const client = new Client({ name: "test", version: "0" }, { versionNegotiation: { mode: "auto" } });
+  t.after(() => client.close());
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [`${installed}/dist/npm.js`, "mcp"], cwd: root, env: m.env, stderr: "pipe" }));
+  const { content } = (await client.callTool({ name: "show", arguments: { node: sid("a rule") } })) as { content: Array<{ text: string }> };
+  assert.match(content[0]!.text, /a rule\n/);
+});
+
+test("@spec s-vbj3whcmhceq69y when npm installs the npm package, it runs no script and compiles nothing", () => {
+  assert.ok(!json(`${installed}/../.package-lock.json`).packages["node_modules/specsheriff"].hasInstallScript);
+  // The install scripts are the only ones that npm runs for a package that it installs from an archive.
+  const { scripts = {} } = json(`${installed}/package.json`);
+  for (const name of ["preinstall", "install", "postinstall"]) assert.ok(!(name in scripts), name);
+  assert.deepEqual(filesIn(installed).filter((path) => /(^|\/)binding\.gyp$|\.node$/.test(path)), []);
 });
 
 test("@spec s-vbj3whcmhceq69y the version of the npm package is the version of the SpecSheriff tools that it holds", () => {
@@ -239,8 +348,7 @@ test("@spec s-ghnh4dgx5aw8ddp the README.md of the npm package gives the command
 test("@spec s-9f6nfsdhnmeae9r the SpecSheriff tools of the npm package take the SpecSheriff guidelines and the extensions from the npm package, and a repository keeps no copy of them", () => {
   const m = machineWithCopy();
   const pkg = folder("package");
-  cpSync(PACKAGE, pkg, { recursive: true, filter: (from) => !slashed(from).startsWith(`${PACKAGE}/node_modules`) });
-  symlinkSync(`${PACKAGE}/node_modules`, `${pkg}/node_modules`, "junction");
+  cpSync(PACKAGE, pkg, { recursive: true });
   // What only this copy of the npm package says shows where its SpecSheriff tools read the guidelines and an extension.
   const marked = Object.fromEntries(["spec.json", "extensions/domains.json"].map((name) => {
     const nodes = json(`${pkg}/guidelines/${name}`);
@@ -382,7 +490,7 @@ test("@spec s-9f6nfsdhnmeae9r on a machine without a SpecSheriff plugin, each gi
   assert.ok(existsSync(tested), "the tests run");
 });
 
-test("@spec s-9hc55sfxyaxudej when the npm package runs sheriff mcp or sheriff init, and only then, it keeps a copy of its SpecSheriff tools with their packages in ~/.specsheriff/tools/ and writes the path to it into the user's git configuration", async (t: TestContext) => {
+test("@spec s-9hc55sfxyaxudej when the npm package runs sheriff mcp or sheriff init, and only then, it keeps a copy of its SpecSheriff tools in ~/.specsheriff/tools/, with vendor/ and an empty node_modules/ beside dist/, and writes the path to the copy into the user's git configuration", async (t: TestContext) => {
   const all = filesIn(PACKAGE);
   for (const command of ["mcp", "init"]) {
     const m = machine();
@@ -393,7 +501,8 @@ test("@spec s-9hc55sfxyaxudej when the npm package runs sheriff mcp or sheriff i
     if (command === "mcp") await start(t, m, root).end();
     else assert.equal(run(m, root, ["init"]).status, 0);
     assert.deepEqual(filesIn(m.tools), all, command);
-    for (const path of ["release", "dist/cli.js", "hooks/pre-commit", "node_modules/ajv/package.json"]) assert.equal(read(`${m.tools}/${path}`), read(`${PACKAGE}/${path}`), path);
+    for (const path of ["release", "dist/cli.js", "hooks/pre-commit", "vendor/ajv.js"]) assert.equal(read(`${m.tools}/${path}`), read(`${PACKAGE}/${path}`), path);
+    assert.deepEqual(readdirSync(`${m.tools}/node_modules`), [], command);
     assert.deepEqual(readdirSync(`${m.home}/.specsheriff`), ["tools"], command);
     assert.equal(m.setting("specsheriff.npmPluginData"), m.tools, command);
   }
@@ -452,6 +561,7 @@ test("@spec s-9hc55sfxyaxudej the npm package makes the copy in another director
   };
   await until(() => ![null, "0.0.1 an earlier release\n"].includes(release()), "the copy is in its place");
   assert.equal(filesIn(m.tools).length, all);
+  assert.ok(existsSync(`${m.tools}/node_modules`), "node_modules/ is made before the copy is moved into its place");
   await next.end();
   assert.deepEqual(readdirSync(beside).sort(), ["tools", running].sort());
 });
@@ -603,7 +713,7 @@ test("@spec s-4mej6ccn7xu3d3p on a machine without a plugin, a git hook finds th
   const bad = commit();
   assert.notEqual(bad.status, 0);
   assert.match(bad.stdout + bad.stderr, /project\.json/);
-  // Without the packages beside dist/, the copy cannot run. The hook lets the commit through and says so.
+  // Without node_modules/ beside dist/, the hook considers the packages not installed. It lets the commit through and says so.
   rmSync(`${m.tools}/node_modules`, { recursive: true });
   const unchecked = commit();
   assert.equal(unchecked.status, 0, unchecked.stderr);

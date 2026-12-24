@@ -49,9 +49,10 @@ function running(id: number): boolean {
 }
 
 /**
- * Copies the SpecSheriff tools in the folder `from`, with their packages, to the folder `to`, where `to` contains no copy or a copy of a
+ * Copies the SpecSheriff tools in the folder `from`, with vendor/, to the folder `to`, if `to` contains no copy or a copy of a
  * lower version than that of the tools in `from` (s-9hc55sfxyaxudej). The copy is made in a folder beside `to`, whose name ends in the ID of this process, and
- * replaces `to` only once it is complete. Such folders left by processes that are no longer running are deleted.
+ * replaces `to` only once it is complete. Such folders left by processes that are no longer running are deleted. The copy gets an empty
+ * node_modules/, because a git hook runs a copy of the SpecSheriff tools only where that folder exists (s-4mej6ccn7xu3d3p). The npm package itself cannot contain it, because npm does not pack empty folders.
  */
 async function keepCopy(from: string, to: string): Promise<void> {
   const parent = dirname(to);
@@ -70,6 +71,7 @@ async function keepCopy(from: string, to: string): Promise<void> {
   const [fresh, old] = [`${to}.new.${process.pid}`, `${to}.old.${process.pid}`];
   try {
     await cp(from, fresh, { recursive: true });
+    await mkdir(join(fresh, "node_modules"), { recursive: true });
     // The earlier copy is moved aside whole, so that a git hook never finds a part of it.
     if (existsSync(to) && !enough()) await rename(to, old);
     if (!existsSync(to)) await rename(fresh, to);
