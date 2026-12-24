@@ -11688,12 +11688,12 @@
           "title": "A git hook runs the SpecSheriff tools that are kept on the machine",
           "status": "approved",
           "approval": {
-            "fingerprint": "68c7bfc78483dc0d5fd23e20b1765aad3ea925d7fcaf555e8e6c3dac6f02f4c0",
+            "fingerprint": "77985cf3e19ae55a195daa09e0f6564884b526af6ea46b04be11ca35ac131e1b",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-24T01:04:06Z"
+            "updatedAt": "2026-12-24T03:01:25Z"
           },
-          "text": "Each git hook that `sheriff init` writes (§s-7unxytshhc4md54) does the following:\n- it looks for the SpecSheriff tools of each plugin and of the npm package `specsheriff` (§s-vbj3whcmhceq69y);\n- where it finds SpecSheriff tools that can run, as defined below, it calls the script for that hook in their `hooks/`;\n- where it finds none, it runs the project's own tools for that hook (§s-n4m5zvh96yb299p).\n\nThe hook looks for the SpecSheriff tools of the plugin for Claude Code (§s-zh2vcr3xjumppg5) in each of the following directories:\n- each one that the user's git configuration names under a key of the form `specsheriff.<harness>PluginData`, where `<harness>` stands for a harness that runs the plugin;\n- `<plugins>/data/specsheriff-specsheriff-marketplace/`.\n\n`<plugins>` is the directory that `CLAUDE_CODE_PLUGIN_CACHE_DIR` names, where that variable is set in the hook's environment, and `plugins/` in Claude Code's configuration directory otherwise. Claude Code's configuration directory is the one that `CLAUDE_CONFIG_DIR` names, where that variable is set in the hook's environment, and `~/.claude` otherwise.\n\nWhen a session starts, the plugin for Claude Code copies the SpecSheriff tools that it holds into its data directory, together with the packages installed in the plugin's root (§s-9acdarufnkp3wkk). It puts those packages into `node_modules/` beside the copy's `dist/`. It makes that copy only after the packages are installed, and only in the following cases:\n- the data directory holds no copy of the SpecSheriff tools;\n- the data directory holds a copy whose `release` file begins with a version lower than the version of the plugin's own SpecSheriff tools, with the versions compared as semantic versions.\n\nClaude Code, Copilot (§s-4h648t7483wv67w) and Grok Build (§s-5yejpmsuqsndd5z) each give the plugin for Claude Code a data directory of its own. The environment variable `CLAUDE_PLUGIN_DATA` names that directory. Cursor (§s-th8crfjnkbugbzy) gives the plugin none, so in Cursor the plugin uses the directory that Claude Code gives it. That is the directory that the user's git configuration names under the key `specsheriff.claudePluginData` or, where the configuration lacks that key, `<plugins>/data/specsheriff-specsheriff-marketplace/`.\n\nThe key for the data directory in the user's git configuration depends on the harness that the plugin recognises (§s-gp5r2hrv4bdjpyu):\n- `specsheriff.copilotPluginData` in Copilot;\n- `specsheriff.grokPluginData` in Grok Build;\n- `specsheriff.claudePluginData` in Claude Code and in Cursor.\n\nAt each session start, the plugin writes, under that key, the path to the directory, with `git config --global`, whenever the configuration lacks the key or holds a different path under it.\n\nThe plugin for Codex CLI (§s-2pdy9gw2jrjvfb4) keeps its SpecSheriff tools only in its directory in Codex's cache, `<Codex home>/plugins/cache/<marketplace>/specsheriff/<version>/tools/`. `<Codex home>` is `CODEX_HOME` where that variable is set, and `~/.codex` otherwise. `<marketplace>` is the name of the marketplace from which the plugin was installed. The hook looks for these SpecSheriff tools with the name of each directory in `<Codex home>/plugins/cache/` in place of `<marketplace>`.\n\nThe hook looks for the SpecSheriff tools of the npm package in the directory that the user's git configuration names under the key `specsheriff.npmPluginData` (§s-9hc55sfxyaxudej).\n\n`~` is the user's home directory, which on Windows is the user's profile directory.\n\nA set of SpecSheriff tools can run only where both of the following hold:\n- the `PATH` holds Node.js of the version that the `engines` field of the `package.json` in the folder of those SpecSheriff tools names, or of a later version;\n- the packages that they need (§s-9acdarufnkp3wkk) are installed: in a data directory of the plugin for Claude Code and in the npm package's copy, in `node_modules/` beside `dist/`, and in Codex's cache, in `node_modules/` at the root of the plugin's release. A release of the SpecSheriff tools earlier than 1.11.0 carries those packages in its own code, so this condition holds for it.\n\nWhere the hook finds more than one set of SpecSheriff tools that can run, it takes the set whose `release` file begins with the highest version, with the versions compared as semantic versions. Where more than one such set has that version, the hook takes any one of them.\n\nThe script for the hook runs what the list of the hooks specifies for that hook (§s-477gtdrkw34dzxw), including the project's own tools for that hook.\n\nWhere the hook finds no set of SpecSheriff tools that can run, it lets the commit or the push through unless one of the project's own tools fails (§s-pcnyfp7gev7syax). The pre-commit and pre-push hooks then say that the SpecSheriff tools ran no check, and why:\n- the hook found no SpecSheriff tools of either plugin in the directories where it looks for them;\n- Node.js is missing or older than the version that the SpecSheriff tools need, which the hooks name;\n- the packages that the SpecSheriff tools need are not installed.\n\nWhere the packages are not installed, the pre-commit and pre-push hooks also say that the agent's next session installs them (§s-9acdarufnkp3wkk).",
+          "text": "Each git hook that `sheriff init` writes (§s-7unxytshhc4md54) does the following:\n- it looks for the SpecSheriff tools of each plugin and of the npm package `specsheriff` (§s-vbj3whcmhceq69y);\n- where it finds SpecSheriff tools that can run, as defined below, it calls the script for that hook in their `hooks/`;\n- where it finds none, it runs the project's own tools for that hook (§s-n4m5zvh96yb299p).\n\nThe hook looks for the SpecSheriff tools of the plugin for Claude Code (§s-zh2vcr3xjumppg5) in each of the following directories:\n- each one that the user's git configuration names under a key of the form `specsheriff.<harness>PluginData`, where `<harness>` stands for a harness that runs the plugin;\n- `<plugins>/data/specsheriff-specsheriff-marketplace/`.\n\n`<plugins>` is the directory that `CLAUDE_CODE_PLUGIN_CACHE_DIR` names, where that variable is set in the hook's environment, and `plugins/` in Claude Code's configuration directory otherwise. Claude Code's configuration directory is the one that `CLAUDE_CONFIG_DIR` names, where that variable is set in the hook's environment, and `~/.claude` otherwise.\n\nWhen a session starts, the plugin for Claude Code copies the SpecSheriff tools that it holds into its data directory, together with the packages installed in the plugin's root (§s-9acdarufnkp3wkk). It puts those packages into `node_modules/` beside the copy's `dist/`. It makes that copy only after the packages are installed, and only in the following cases:\n- the data directory holds no copy of the SpecSheriff tools;\n- the data directory holds a copy whose `release` file begins with a version lower than the version of the plugin's own SpecSheriff tools, with the versions compared as semantic versions.\n\nClaude Code, Copilot (§s-4h648t7483wv67w) and Grok Build (§s-5yejpmsuqsndd5z) each give the plugin for Claude Code a data directory of its own. The environment variable `CLAUDE_PLUGIN_DATA` names that directory. Cursor (§s-th8crfjnkbugbzy) gives the plugin none, so in Cursor the plugin uses the directory that Claude Code gives it. That is the directory that the user's git configuration names under the key `specsheriff.claudePluginData` or, where the configuration lacks that key, `<plugins>/data/specsheriff-specsheriff-marketplace/`.\n\nThe key for the data directory in the user's git configuration depends on the harness that the plugin recognises (§s-gp5r2hrv4bdjpyu):\n- `specsheriff.copilotPluginData` in Copilot;\n- `specsheriff.grokPluginData` in Grok Build;\n- `specsheriff.claudePluginData` in Claude Code and in Cursor.\n\nAt each session start, the plugin writes, under that key, the path to the directory, with `git config --global`, whenever the configuration lacks the key or holds a different path under it.\n\nThe plugin for Codex CLI (§s-2pdy9gw2jrjvfb4) keeps its SpecSheriff tools only in its directory in Codex's cache, `<Codex home>/plugins/cache/<marketplace>/specsheriff/<version>/tools/`. `<Codex home>` is `CODEX_HOME` where that variable is set, and `~/.codex` otherwise. `<marketplace>` is the name of the marketplace from which the plugin was installed. The hook looks for these SpecSheriff tools with the name of each directory in `<Codex home>/plugins/cache/` in place of `<marketplace>`.\n\nThe hook looks for the SpecSheriff tools of the npm package in the directory that the user's git configuration names under the key `specsheriff.npmPluginData` (§s-9hc55sfxyaxudej).\n\n`~` is the user's home directory, which on Windows is the user's profile directory.\n\nA set of SpecSheriff tools can run only where both of the following hold:\n- the `PATH` holds Node.js of the version that the `engines` field of the `package.json` in the folder of those SpecSheriff tools names, or of a later version;\n- the packages that they need (§s-9acdarufnkp3wkk) are installed. In a data directory of the plugin for Claude Code and in the npm package's copy, they are in `node_modules/` beside `dist/`. In Codex's cache, they are in `node_modules/` at the root of the plugin's release. A release of the SpecSheriff tools earlier than 1.11.0 carries those packages in its own code, so this condition holds for it.\n\nWhere the hook finds more than one set of SpecSheriff tools that can run, it takes the set whose `release` file begins with the highest version, with the versions compared as semantic versions. Where more than one such set has that version, the hook takes any one of them.\n\nThe script for the hook runs what the list of the hooks specifies for that hook (§s-477gtdrkw34dzxw), including the project's own tools for that hook.\n\nWhere the hook finds no set of SpecSheriff tools that can run, it lets the commit or the push through unless one of the project's own tools fails (§s-pcnyfp7gev7syax). The pre-commit and pre-push hooks then say that the SpecSheriff tools ran no check, and why:\n- the hook found no SpecSheriff tools of either plugin in the directories where it looks for them;\n- Node.js is missing or older than the version that the SpecSheriff tools need, which the hooks name;\n- the packages that the SpecSheriff tools need are not installed.\n\nWhere the packages are not installed, the pre-commit and pre-push hooks also say that the agent's next session installs them (§s-9acdarufnkp3wkk).",
           "refs": [
             {
               "type": "implements",
@@ -11812,7 +11812,7 @@
               "from": "s-9hc55sfxyaxudej"
             }
           ],
-          "reason": "A git hook written once into a project finds the SpecSheriff tools wherever a machine keeps them and whether they come from a plugin or from the npm package, so that the checks keep up with each release without any change to the project. Where those tools cannot run, the project's own tools keep guarding the commit and the push, as the rule on the order of tools and checks requires (§s-pcnyfp7gev7syax).\n\nThe git hooks of every project on the machine can use a copy in one of the plugin's data directories. The plugin makes each copy only after the packages are installed, so that after a failed installation the git hooks keep running the same release. If the plugin copied its SpecSheriff tools whenever the releases differed, a session that runs the hooks of an earlier release could replace a copy of a later release. The checks of every project would then fall back to that earlier release.",
+          "reason": "A git hook written once into a project finds the SpecSheriff tools wherever a machine keeps them, whether they come from a plugin or from the npm package, so that the checks keep up with each release without any change to the project. Where those tools cannot run, the project's own tools keep guarding the commit and the push, as the rule on the order of tools and checks requires (§s-pcnyfp7gev7syax).\n\nThe git hooks of every project on the machine can use a copy in one of the plugin's data directories. The plugin makes each copy only after the packages are installed, so that after a failed installation the git hooks keep running the same release. If the plugin copied its SpecSheriff tools whenever the releases differed, a session that runs the hooks of an earlier release could replace a copy of a later release. The checks of every project would then fall back to that earlier release.",
           "examples": [
             "A user has both plugins: the plugin for Claude Code at release 0.7.0 and the plugin for Codex CLI at release 0.6.0. Each git hook runs the SpecSheriff tools of 0.7.0 from the data directory of the plugin for Claude Code, even when the commit is made from Codex. The most likely mistake is to take the tools of the agent that is running, so that a commit made from Codex is checked by the earlier release.",
             "A user starts Claude Code through an alias that sets `CLAUDE_CONFIG_DIR` for the Claude Code process only, and commits from another terminal. The git hook finds the SpecSheriff tools in the directory that the user's git configuration names in `specsheriff.claudePluginData`. The most likely mistake is to derive the data directory from the hook's own environment alone, with the result that none of SpecSheriff's checks runs on the commit.",
@@ -14805,12 +14805,12 @@
               "title": "How a SpecSheriff plugin starts the MCP server",
               "status": "approved",
               "approval": {
-                "fingerprint": "37c466544074d2463f2a79da3b5080728e752e948b0cc43a9f7bd0c78613444f",
+                "fingerprint": "7a65ca37ab52a98dd5d4885a6aeffe963440526cb2cbb590d3c3e3cad638e8f5",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T01:04:06Z"
+                "updatedAt": "2026-12-24T03:01:25Z"
               },
-              "text": "The declaration of the MCP server in the plugin for Claude Code (§s-dpzk6pfa3mjt5xa) or in the plugin for Codex CLI (§s-bhmr2v2hhc2tfhr) has the agent's harness run a script of that plugin with Node.js. That script runs `sheriff mcp` (§s-5ck7pr66axygaue) from the SpecSheriff tools in the plugin.\n\nIn each of the following cases, the script instead writes the reason to its standard error and exits with code 1:\n- the version of Node.js is lower than the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649);\n- the plugin's root does not contain every package that the SpecSheriff tools need, each at the version that the plugin's `package-lock.json` names (§s-9acdarufnkp3wkk).\n\nWhere a package is missing, the script also writes that the hook that runs when a session starts or the skill `spec-init` (§s-ttsc8tpnu46q53s) installs these packages, and that the MCP server will start in the first session that begins once they are installed.",
+              "text": "The declaration of the MCP server in the plugin for Claude Code (§s-dpzk6pfa3mjt5xa) or in the plugin for Codex CLI (§s-bhmr2v2hhc2tfhr) has the agent's harness run a script of that plugin with Node.js. That script runs `sheriff mcp` (§s-5ck7pr66axygaue) from the SpecSheriff tools in the plugin.\n\nIn each of the following cases, the script instead writes the reason to its standard error and exits with code 1:\n- the version of Node.js is lower than the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649);\n- the plugin's root does not contain every package that the SpecSheriff tools need, each at the version that the plugin's `package-lock.json` names (§s-9acdarufnkp3wkk).\n\nWhere a package is missing, the script also writes that the hook that runs when a session starts or the skill `spec-init` (§s-ttsc8tpnu46q53s) installs the packages, and that the MCP server will start in the first session that begins once they are installed.",
               "refs": [
                 {
                   "type": "implements",
@@ -14962,10 +14962,10 @@
               "title": "What the npm package holds",
               "status": "approved",
               "approval": {
-                "fingerprint": "53187dd769f339b194d7452d092718c09dd063ca7d853ec2a787fd5dcdbb71e6",
+                "fingerprint": "f1bed498724e1fd23f1967dd292102c6a5204ec7feaad2793355b378d7419731",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T01:04:06Z"
+                "updatedAt": "2026-12-24T03:01:25Z"
               },
               "text": "The npm package `specsheriff` holds the following:\n- the SpecSheriff tools, with each file common to every project at its path in the folder of the SpecSheriff tools (§s-zefk589ykh37b8u);\n- every package that the SpecSheriff tools need when they run, at the version that the `package-lock.json` of each SpecSheriff plugin names (§s-9acdarufnkp3wkk).\n\nWhen npm installs the npm package, it runs no script of the npm package or of any package in it, and compiles nothing.\n\nThe version of the npm package is the version of the SpecSheriff tools that it holds.",
               "refs": [
@@ -15020,7 +15020,7 @@
               ],
               "reason": "Through the npm package, a project can use SpecSheriff in a harness for which there is no SpecSheriff plugin. The npm package gives every machine the packages with which the release was tested.",
               "examples": [
-                "A new version of a package that the SpecSheriff tools need is published. A user who installs the npm package after that still gets the version with which the release was tested. The most likely mistake is to have npm install these packages from the registry, where npm chooses their versions itself."
+                "A new version of a package that the SpecSheriff tools need is published. A user who installs the npm package after that still gets the version with which the release was tested. The most likely mistake is to have npm install these packages from the registry, in which case npm chooses their versions itself."
               ],
               "meta": {
                 "decisions": [
@@ -15046,12 +15046,12 @@
               "title": "The npm package in place of a SpecSheriff plugin",
               "status": "approved",
               "approval": {
-                "fingerprint": "61aba63a42144f291a3262d63145b083fd05caa1dfd13ed4880fe0473cbf9d3f",
+                "fingerprint": "a17391cc252106043b57d034753eb4f9c4ec65b5f4944854f7ef8599daac78b5",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T01:04:06Z"
+                "updatedAt": "2026-12-24T03:01:25Z"
               },
-              "text": "Where the SpecSheriff tools come from the npm package `specsheriff` (§s-vbj3whcmhceq69y), each of the following rules applies to the npm package as it does to the SpecSheriff plugin that the rule names:\n- the rule on which SpecSheriff tools each git hook runs (§s-477gtdrkw34dzxw);\n- the rules on the files common to every project: where the SpecSheriff tools find these files (§s-zefk589ykh37b8u), what their nodes leave out (§s-ja2ktbsdvk7svbx), and that a repository keeps no copy of them (§s-6bmnsbskg6en4nf);\n- the rules that say what the commands do with the nodes that a project takes from the plugin (§s-w6gybeqn2ttydqx, §s-jk8v3srrved7ram, §s-e3495enbc5h75c3, §s-upkur92ry6332y5, §s-xybjqp2rxh8gszf);\n- the rules on the extensions of the guidelines that the plugin delivers (§s-mhsb6fjsq5xn6c9, §s-st6td4mua9uqt9z, §s-chsfpkgpmfk4fft, §s-n4ny597qdv9c9bu, §s-se34aku98z34rcw);\n- the rule on the version of the structure of a file (§s-w4dgedsxjrq9fdh).",
+              "text": "Where the SpecSheriff tools come from the npm package `specsheriff` (§s-vbj3whcmhceq69y), each of the following rules applies to the npm package as it does to the SpecSheriff plugin that the rule names:\n- the rule that says which SpecSheriff tools each git hook runs (§s-477gtdrkw34dzxw);\n- the rules on the files common to every project: where the SpecSheriff tools find these files (§s-zefk589ykh37b8u), what their nodes leave out (§s-ja2ktbsdvk7svbx), and that a repository keeps no copy of them (§s-6bmnsbskg6en4nf);\n- the rules that say what the commands do with the nodes that a project takes from the plugin (§s-w6gybeqn2ttydqx, §s-jk8v3srrved7ram, §s-e3495enbc5h75c3, §s-upkur92ry6332y5, §s-xybjqp2rxh8gszf);\n- the rules on the extensions of the guidelines that the plugin delivers (§s-mhsb6fjsq5xn6c9, §s-st6td4mua9uqt9z, §s-chsfpkgpmfk4fft, §s-n4ny597qdv9c9bu, §s-se34aku98z34rcw);\n- the rule on the version of the structure of a file (§s-w4dgedsxjrq9fdh).",
               "refs": [
                 {
                   "type": "implements",
@@ -15137,10 +15137,10 @@
               "title": "The commands of the npm package",
               "status": "approved",
               "approval": {
-                "fingerprint": "ca03d1063b94c2a32d43dd9f7efeb630bad23deb85ba5e6fd4a69e32a8c5e622",
+                "fingerprint": "8a9eae801a2d2feee52abd40012005bc047731a78e95574d04c3c6e1e162339b",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T01:04:06Z"
+                "updatedAt": "2026-12-24T03:01:25Z"
               },
               "text": "The npm package `specsheriff` (§s-vbj3whcmhceq69y) provides the commands `specsheriff` and `sheriff`. Each of them runs `sheriff` from the SpecSheriff tools in the npm package, with the arguments that it is given.",
               "refs": [
@@ -15157,7 +15157,7 @@
                   "from": "s-ghnh4dgx5aw8ddp"
                 }
               ],
-              "reason": "npx runs the command that has the name of the npm package. The SpecSheriff guidelines and the messages of the SpecSheriff tools name the command `sheriff`, so a user who installs the npm package can run what they name.",
+              "reason": "npx runs the command that has the same name as the npm package. The SpecSheriff guidelines and the messages of the SpecSheriff tools name the command `sheriff`, so a user who installs the npm package can run the command that they name.",
               "meta": {
                 "tests": [
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zdrpbbjuwna7w2w the npm package provides the commands specsheriff and sheriff, and each of them runs sheriff from the npm package with the arguments that it is given"
@@ -15171,10 +15171,10 @@
               "title": "How a harness starts the MCP server from the npm package",
               "status": "approved",
               "approval": {
-                "fingerprint": "439b8df67efc2aaa9cfc631b93fd893eb235caf2c439e96c3465c7fb49f0e185",
+                "fingerprint": "7ea087197603a94059dee196369f576017e9b8a464dec4d7b2f1e9f15e5592f0",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T01:04:06Z"
+                "updatedAt": "2026-12-24T03:01:25Z"
               },
               "text": "The `README.md` of the npm package `specsheriff` (§s-vbj3whcmhceq69y) gives the command with which a harness without a SpecSheriff plugin starts the MCP server (§s-5ck7pr66axygaue):\n\n`npx -y --fetch-retries=0 specsheriff@<version> mcp`\n\n`<version>` is the version of the npm package that holds the `README.md`. `npx` is a command that comes with npm. It downloads that version of the npm package where the machine does not have it yet, and then runs the command `specsheriff` (§s-zdrpbbjuwna7w2w) with the argument `mcp`.",
               "refs": [
@@ -15195,7 +15195,7 @@
                   "to": "s-zdrpbbjuwna7w2w"
                 }
               ],
-              "reason": "A harness starts the MCP server where nobody can answer a question, and waits for it only for a limited time. With this command, npx asks nothing and does not repeat a failed request. Every user of a project runs the same release of the MCP server.",
+              "reason": "A harness starts the MCP server where nobody can answer a question, and waits for it only for a limited time. With this command, npx asks nothing and does not retry a failed request. Every user of a project runs the same release of the MCP server.",
               "meta": {
                 "decisions": [
                   {
@@ -15217,12 +15217,12 @@
               "title": "The npm package's copy of the SpecSheriff tools",
               "status": "approved",
               "approval": {
-                "fingerprint": "1b8b63313d9e80f7e3eb7ebf06bca212d62a7570b04a3046bbb5ee9159f5de6d",
+                "fingerprint": "939d8b23deb37431d55524ca741275cff1fcc59e4a92cb6579bf97c8a146249d",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T01:04:06Z"
+                "updatedAt": "2026-12-24T03:01:25Z"
               },
-              "text": "When the npm package `specsheriff` (§s-vbj3whcmhceq69y) runs `sheriff mcp` (§s-5ck7pr66axygaue) or `sheriff init` (§s-7unxytshhc4md54), it keeps a copy of its SpecSheriff tools in the directory `~/.specsheriff/tools/`, where the git hooks find it (§s-4mej6ccn7xu3d3p). `~` is the user's home directory, which on Windows is the user's profile directory. The copy includes the packages that the SpecSheriff tools need, in `node_modules/` beside the copy's `dist/`.\n\nThe npm package makes the copy only in the following cases:\n- the directory holds no copy of the SpecSheriff tools;\n- the directory holds a copy whose `release` file begins with a version lower than the version of the npm package, with the versions compared as semantic versions.\n\nThe npm package makes the copy in another directory beside `~/.specsheriff/tools/`, and moves the copy to `~/.specsheriff/tools/` only once it is complete. It deletes each unfinished copy beside that directory if the process that was making it no longer runs.\n\nThe npm package writes the path to `~/.specsheriff/tools/` into the user's git configuration, with `git config --global`, under the key `specsheriff.npmPluginData`, whenever the configuration lacks the key or holds a different path under it.\n\n`sheriff init` starts only after this work is done. `sheriff mcp` answers the harness without waiting for it. Where part of this work fails, the npm package says why on its standard error, and `sheriff init` or `sheriff mcp` runs all the same.",
+              "text": "When the npm package `specsheriff` (§s-vbj3whcmhceq69y) runs `sheriff mcp` (§s-5ck7pr66axygaue) or `sheriff init` (§s-7unxytshhc4md54), it keeps a copy of its SpecSheriff tools in the directory `~/.specsheriff/tools/`, where the git hooks find it (§s-4mej6ccn7xu3d3p). `~` is the user's home directory, which on Windows is the user's profile directory. The copy includes the packages that the SpecSheriff tools need, in `node_modules/` beside the copy's `dist/`.\n\nThe npm package makes the copy only in the following cases:\n- the directory holds no copy of the SpecSheriff tools;\n- the directory holds a copy whose `release` file begins with a version lower than the version of the npm package, with the versions compared as semantic versions.\n\nThe npm package makes the copy in another directory beside `~/.specsheriff/tools/`, and moves the copy to `~/.specsheriff/tools/` only once it is complete. The npm package deletes each unfinished copy beside `~/.specsheriff/tools/` if the process that was making that copy is no longer running.\n\nThe npm package writes the path to `~/.specsheriff/tools/` into the user's git configuration, with `git config --global`, under the key `specsheriff.npmPluginData`, whenever the configuration lacks the key or holds a different path under it.\n\n`sheriff init` starts only after this work is done. `sheriff mcp` answers the harness without waiting for it. Where part of this work fails, the npm package says why on its standard error, and `sheriff init` or `sheriff mcp` runs all the same.",
               "refs": [
                 {
                   "type": "implements",
@@ -15249,7 +15249,7 @@
                   "from": "s-4mej6ccn7xu3d3p"
                 }
               ],
-              "reason": "On a machine without a SpecSheriff plugin, the git hooks would otherwise find no SpecSheriff tools and check nothing. npm keeps a package that npx has downloaded only in its cache, in a directory whose name depends on the version and which the user can delete at any time.",
+              "reason": "On a machine without a SpecSheriff plugin, the git hooks would otherwise find no SpecSheriff tools and check nothing. npm keeps a package downloaded by npx only in npm's cache, in a directory whose name depends on the version and which the user can delete at any time.",
               "examples": [
                 "A user works in one project with version 1.13.0 of the npm package and in another with version 1.14.0. The directory `~/.specsheriff/tools/` holds the copy of 1.14.0, and the git hooks of both projects run it. The most likely mistake is to replace the copy whenever the versions differ, so that the session that started last decides which checks the git hooks of every project run."
               ],
@@ -15281,12 +15281,12 @@
               "title": "How the npm package turns the git hooks on",
               "status": "approved",
               "approval": {
-                "fingerprint": "7c3d40a18baca0b90f5432b36db61b40a9c61f185c205b5d3b22c389e23b34d9",
+                "fingerprint": "80d42fee6dbdb9d0779350fa2932f54dbc4f53a140c1e33dbc3f6f59ab5a824a",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T01:04:06Z"
+                "updatedAt": "2026-12-24T03:01:25Z"
               },
-              "text": "When the npm package `specsheriff` (§s-vbj3whcmhceq69y) runs `sheriff mcp` (§s-5ck7pr66axygaue), it sets git's `core.hooksPath` to `.githooks` in a repository's git configuration, and says so on its standard error. It does so only where all of the following hold:\n- the harness works in that repository, that is, the repository contains the folder that `CLAUDE_PROJECT_DIR` names or, where that variable is not set, the folder in which the harness runs the MCP server (§s-kfppcmny6fppx6d);\n- the root of the repository contains `sheriff.config.json`;\n- git does not refuse to work in the repository, as it does where the repository belongs to another user of the computer;\n- `core.hooksPath` is unset.\n\n`sheriff mcp` answers the harness without waiting for this. Where git cannot set `core.hooksPath`, the npm package says why on its standard error.",
+              "text": "When the npm package `specsheriff` (§s-vbj3whcmhceq69y) runs `sheriff mcp` (§s-5ck7pr66axygaue), it sets git's `core.hooksPath` to `.githooks` in a repository's git configuration, and says so on its standard error. It does so only where all of the following hold:\n- the harness works in that repository, that is, the repository contains the folder that `CLAUDE_PROJECT_DIR` names or, where that variable is not set, the folder in which the harness runs the MCP server (§s-kfppcmny6fppx6d);\n- the root of the repository contains `sheriff.config.json`;\n- git does not refuse to work in the repository. Git refuses where, for example, the repository belongs to another user of the computer;\n- `core.hooksPath` is unset.\n\n`sheriff mcp` answers the harness without waiting for `core.hooksPath` to be set. Where git cannot set `core.hooksPath`, the npm package says why on its standard error.",
               "refs": [
                 {
                   "type": "implements",
@@ -15309,9 +15309,9 @@
                   "to": "s-jgcveum8dwdnyzr"
                 }
               ],
-              "reason": "Git does not copy `core.hooksPath` into a clone. On a machine without a SpecSheriff plugin, no hook of the agent turns the git hooks on (§s-jgcveum8dwdnyzr), so in a new clone no check would run on a commit. The git hooks run commands that the repository names, so the npm package turns them on only in the repository that the user has opened in the harness.",
+              "reason": "Git does not copy `core.hooksPath` into a clone. On a machine without a SpecSheriff plugin, no agent hook turns the git hooks on (§s-jgcveum8dwdnyzr), so in a new clone no check would run on a commit. The git hooks run commands that the repository names, so the npm package turns the git hooks on only in the repository that the user has opened in the harness.",
               "examples": [
-                "An agent works in one repository and calls `show` for a project in another, whose `core.hooksPath` is unset. The MCP server reads that project and leaves its `core.hooksPath` unset. The most likely mistake is to turn the git hooks on in every repository that a tool of the MCP server reads."
+                "An agent works in one repository and calls `show` for a project in another, whose `core.hooksPath` is unset. The MCP server reads that project and leaves `core.hooksPath` unset in that repository. The most likely mistake is to turn the git hooks on in every repository that a tool of the MCP server reads."
               ],
               "meta": {
                 "decisions": [
