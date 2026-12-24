@@ -12387,12 +12387,12 @@
           "title": "The packages that the SpecSheriff tools need",
           "status": "approved",
           "approval": {
-            "fingerprint": "3ed7c7ee1a2e643b0ff23b9865e2da2b2cfa4ff253597a0da6bb729aa2f93c56",
+            "fingerprint": "706057a3af267db26a30f213a0a9fa54ab1b9ea857f0961bc53b60ff2b44c688",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-24T01:04:06Z"
+            "updatedAt": "2026-12-24T09:45:28Z"
           },
-          "text": "The packages that a plugin's SpecSheriff tools need when they run are installed from the npm registry into `node_modules/` at the root of the plugin. For the plugin for Claude Code, that root is the directory that `CLAUDE_PLUGIN_ROOT` names in every harness that runs the plugin. For the plugin for Codex CLI, it is the directory of the plugin's release in Codex's cache (§s-4mej6ccn7xu3d3p). The `package.json` and the `package-lock.json` there name each such package at an exact version (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4). Each of the following installs the packages:\n- Claude Code, whenever it copies the plugin for Claude Code into its cache, such as when it installs or updates the plugin;\n- the hook that runs when a session starts (§s-477gtdrkw34dzxw), where the plugin's root lacks any of them at the version that its `package-lock.json` names;\n- `spec-init`, under the same condition as that hook, before it sets a repository up (§s-ttsc8tpnu46q53s).\n\nThe hook that runs when a session starts installs the packages only where the version of Node.js is at least the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649). It runs `npm ci --ignore-scripts` in a separate directory. It moves the resulting `node_modules/` into the plugin's root only after the installation has succeeded.\n\nIn a repository whose root holds `sheriff.config.json`, where npm is not on the `PATH` or the installation fails, the hook that runs when a session starts has the agent tell the user the following:\n- that the agent's hooks and skills cannot run the SpecSheriff tools of this release, so the hooks that run before an edit and before a shell command refuse every edit and every shell command (§s-zgt989rnrc9nvhj);\n- why: npm is missing, or npm reported an error, which the agent quotes;\n- that the hook tries the installation again when each new session starts.",
+          "text": "The packages that a plugin's SpecSheriff tools need when they run are installed from the npm registry into `node_modules/` at the root of the plugin. For the plugin for Claude Code, that root is the directory that `CLAUDE_PLUGIN_ROOT` names in every harness that runs the plugin. For the plugin for Codex CLI, it is the directory of the plugin's release in Codex's cache (§s-4mej6ccn7xu3d3p). The `package.json` and the `package-lock.json` there name each such package at an exact version (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4). Each of the following installs the packages:\n- Claude Code, whenever it copies the plugin for Claude Code into its cache, such as when it installs or updates the plugin;\n- the hook that runs when a session starts (§s-477gtdrkw34dzxw), where the plugin's root lacks any of them at the version that its `package-lock.json` names;\n- `spec-init`, under the same condition as that hook, before it sets a repository up (§s-ttsc8tpnu46q53s);\n- the script of each hook that runs `sheriff hook` (§s-gp5r2hrv4bdjpyu), under the same condition as the hook that runs when a session starts, but only after `sheriff hook` has stopped with an error (§s-zgt989rnrc9nvhj).\n\nThe hook that runs when a session starts and the script of each hook that runs `sheriff hook` install the packages only where the version of Node.js is at least the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649). Each of them runs `npm ci --ignore-scripts` in a separate directory. Each moves the resulting `node_modules/` into the plugin's root only after the installation has succeeded.\n\nThe script of a hook that runs `sheriff hook` starts the installation in the background, so the script answers the harness without waiting for the installation to finish. It starts the installation only where no other installation into the plugin's root is in progress. An installation that started more than 10 minutes earlier and has not finished is considered interrupted.\n\nIn a repository whose root holds `sheriff.config.json`, where npm is not on the `PATH` or the installation fails, the hook that runs when a session starts has the agent tell the user the following:\n- that the agent's hooks and skills cannot run the SpecSheriff tools of this release, so the hooks that run before an edit and before a shell command refuse every edit and every shell command (§s-zgt989rnrc9nvhj);\n- why: npm is missing, or npm reported an error, which the agent quotes;\n- that the hook tries the installation again when each new session starts.",
           "refs": [
             {
               "type": "implements",
@@ -12425,6 +12425,14 @@
             {
               "type": "cites",
               "to": "s-zgt989rnrc9nvhj"
+            },
+            {
+              "type": "cites",
+              "to": "s-gp5r2hrv4bdjpyu"
+            },
+            {
+              "type": "cites",
+              "to": "s-m2qsxzzws6yz85t"
             },
             {
               "type": "cites",
@@ -12463,9 +12471,10 @@
               "from": "s-vbj3whcmhceq69y"
             }
           ],
-          "reason": "The scan of the Anthropic Software Directory could not read the plugin's WebAssembly files and minified code, so the Directory refused a release of the plugin. The packages are installed from the npm registry rather than shipped in the plugin, so the plugin holds only code that the scan can read. The `package-lock.json` gives every machine the packages with which the release was tested. Each release needs its packages installed only once, so no session start repeats an installation that has succeeded.",
+          "reason": "The scan of the Anthropic Software Directory could not read the plugin's WebAssembly files and minified code, so the Directory refused a release of the plugin. The packages are installed from the npm registry rather than shipped in the plugin, so the plugin holds only code that the scan can read. The `package-lock.json` gives every machine the packages with which the release was tested.\n\nWithout the packages, the agent's hooks refuse every edit and every shell command. Codex can replace the directory of the plugin's release while a session runs, so the packages in it can be lost during the session. If the packages were installed only when a session starts, the agent could then make no edit until the next session.",
           "examples": [
-            "A user updates the plugin for Codex CLI to a new release. At the next session start in a project set up for Codex, the hook finds no `node_modules/` in the new release's directory. It runs `npm ci --ignore-scripts` in a separate directory and then moves `node_modules/` into the release's directory. The most likely mistake is to run `npm ci` in the release's directory itself, in which case an installation interrupted halfway leaves a `node_modules/` that the next session takes to be complete."
+            "A user updates the plugin for Codex CLI to a new release. At the next session start in a project set up for Codex, the hook finds no `node_modules/` in the new release's directory. It runs `npm ci --ignore-scripts` in a separate directory and then moves `node_modules/` into the release's directory. The most likely mistake is to run `npm ci` in the release's directory itself, in which case an installation interrupted halfway leaves a `node_modules/` that the next session takes to be complete.",
+            "A new release of the plugin for Codex CLI is published. When the next session starts, the hook that runs at that moment finds every package in the directory of the installed release. A few seconds later, Codex replaces that directory with the directory of the new release, which holds no `node_modules/`. The agent then tries to edit a file. The hook that runs before the edit refuses the edit and starts the installation in the background. A minute later, the agent tries again, and the hook judges the edit. The most likely mistake is to have the hook wait for the installation, which can take longer than the harness lets the hook run."
           ],
           "meta": {
             "decisions": [
@@ -12474,15 +12483,24 @@
                 "problem": "The Claude plugin directory refused release 1.10.1 of the plugin for Claude Code automatically. Its scan could not read the plugin's WebAssembly grammars and its minified copy of d3, and it could not inspect the bundle of the SpecSheriff tools that contained ajv.",
                 "ruling": "The owner ruled that the packages that the SpecSheriff tools need are installed from npm when the plugin is installed, and not at every session start. Claude Code installs a plugin's packages itself when it installs or updates the plugin, so the hook that runs when a session starts installs them only where they are missing. The agent keeps the copy of the SpecSheriff tools in the data directory of the plugin for Claude Code, now together with the packages, so that the git hooks keep finding those tools where they already look, including the tools of a plugin synced from claude.ai.",
                 "type": "textual"
+              },
+              {
+                "date": "2026-12-24",
+                "problem": "Codex CLI replaces the directory of the plugin's release during the first session after the plugin is installed and during the first session after each new release. The packages installed there are lost, so every edit and every shell command is refused until the next session.",
+                "ruling": "The script of a hook that finds the packages missing starts their installation in the background and does not wait for it. This replaces the part of the ruling of 2026-12-22 under which the hooks that run before an edit and before a shell command did not install the packages (§s-m2qsxzzws6yz85t). An installation can take longer than a hook's time limit, but that limit does not apply to an installation in the background.",
+                "type": "textual"
               }
             ],
             "tests": [
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk in Copilot, in Cursor and in Grok Build, the hook that runs when a session starts installs the packages at the root of the plugin for Claude Code that the harness names in CLAUDE_PLUGIN_ROOT",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk of the scripts of several hooks that run at the same moment, only one installs the packages",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk package.json and package-lock.json at the root of each plugin name, at an exact version, each package that the SpecSheriff tools need when they run, with the URL in the npm registry from which Claude Code installs that package when it copies the plugin into its cache",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk spec-init, before it sets a repository up, installs the packages where the plugin's root lacks any of them at the version that its package-lock.json names, and runs no npm where every package is installed at that version",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk the hook that runs when a session starts installs no package where Node.js is older than the version that the SpecSheriff tools need",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk the script of a hook that runs sheriff hook installs no packages where sheriff hook has not stopped with an error, where the plugin's root contains every package at the version that its package-lock.json names, where Node.js is older than the version that the SpecSheriff tools need, or while another installation into the plugin's root is in progress. An installation that started more than 10 minutes ago and has not finished is considered interrupted, so the script starts another",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk where npm is not on the PATH, the hook that runs when a session starts in a repository whose root holds sheriff.config.json has the agent tell the user that the SpecSheriff tools of this release cannot run, because npm is not on the PATH",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk where npm reports an error, no node_modules/ is created in the plugin's root. In a repository whose root holds sheriff.config.json, the hook that runs when a session starts then has the agent tell the user that the agent's hooks and skills cannot run the SpecSheriff tools of this release, so the hooks that run before an edit and before a shell command refuse every edit and every shell command. The agent quotes npm's error and says that the hook tries to install the packages again at the start of each new session. In any other repository, the hook says nothing",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk where sheriff hook stops with an error and the plugin's root lacks any of the packages at the version that its package-lock.json names, the script of each hook that runs sheriff hook starts npm ci --ignore-scripts in a separate directory in the background, and answers the harness before the installation has finished. node_modules/ is moved into the plugin's root only after the installation has succeeded, and from then on the hooks do their work",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk where the plugin's root lacks a package that its package-lock.json names, or holds it at a different version, the hook that runs when a session starts installs the packages with npm ci --ignore-scripts in a separate directory and moves node_modules/ into the plugin's root; where every package is installed at the version that package-lock.json names, the hook does not run npm"
             ]
           }
@@ -13670,6 +13688,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-9acdarufnkp3wkk"
+                },
+                {
+                  "type": "cites",
                   "from": "s-wmzzwuqkjwdjx7m"
                 },
                 {
@@ -13828,6 +13850,10 @@
                 {
                   "type": "cites",
                   "to": "s-5yejpmsuqsndd5z"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-9acdarufnkp3wkk"
                 }
               ],
               "reason": "Grok Build lets the agent work before the hook that runs when a session starts has finished (§s-5yejpmsuqsndd5z). So, in the first session after the plugin is installed, the agent can try to make an edit while the packages are still being installed. From a Node.js error about a missing package, the agent could not tell that it only has to wait.",
@@ -13836,7 +13862,7 @@
                   {
                     "date": "2026-12-22",
                     "problem": "In the first session after the plugin was installed in Grok Build, every edit and every shell command was refused until the packages were installed. The refusal quoted a Node.js error about a missing package.",
-                    "ruling": "The refusal says that the installation of the packages may still be in progress and tells the agent what to do. The hooks that run before an edit and before a shell command neither wait for the packages nor install them, since an installation can take longer than such a hook's time limit.",
+                    "ruling": "The refusal says that the installation of the packages may still be in progress and tells the agent what to do. The hooks that run before an edit and before a shell command do not wait for the packages, since an installation can take longer than such a hook's time limit.",
                     "type": "textual"
                   }
                 ],

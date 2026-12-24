@@ -3,14 +3,15 @@
 // Before an edit, before a shell command and after either of them, in a repository whose root contains sheriff.config.json,
 // `sheriff hook` does the work and answers in the hook protocol of the agent that harness.mjs names (s-gp5r2hrv4bdjpyu).
 // Where `sheriff hook` cannot start, or exits with a code other than 0, which no hook protocol specifies for an answer, this
-// script answers with the error (s-zgt989rnrc9nvhj).
+// script answers with the error (s-zgt989rnrc9nvhj). Where the plugin then lacks a package that the SpecSheriff tools need, this
+// script also starts the installation of the packages in the background (s-9acdarufnkp3wkk).
 //
 // Claude Code, Codex CLI, Copilot and Grok Build read the same JSON for a refusal, and Cursor reads a different JSON object
 // (s-th8crfjnkbugbzy). For what the hook hands the agent after an edit or a shell command, Copilot (s-4h648t7483wv67w) and
 // Cursor each read a JSON object different from the one that the other harnesses read.
 //
 // An exit code other than 0 means that this script has failed. The command that runs it then runs without-node.sh.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { agent, missing, needed, newer, plugin, project, takeKept } from "./harness.mjs";
 
@@ -21,9 +22,9 @@ const FAILURES = {
 };
 /** What a refusal tells the agent while the plugin lacks a package that the SpecSheriff tools need (s-m2qsxzzws6yz85t). */
 const LACKING =
-  "the plugin lacks packages that the SpecSheriff tools need. The hook that runs when a session starts may still be installing them, " +
-  "so wait a minute and then try again. If the packages are still missing then, tell the user so, and ask the user to start a new session, " +
-  "in which that hook tries the installation again";
+  "the plugin lacks packages that the SpecSheriff tools need. Their installation may still be in progress, so wait a minute and then try again. " +
+  "If the packages are still missing then, tell the user so, and ask the user to start a new session, in which the hook that runs when a session " +
+  "starts tries the installation again";
 /** What a hook writes where it has nothing to tell the harness. Cursor treats a hook that writes nothing as failed. */
 const NOTHING = agent === "cursor" ? "{}" : "";
 const kind = process.argv[2];
@@ -65,15 +66,26 @@ function judged(root) {
       encoding: "utf8", stdio: [input, "pipe", "pipe"], maxBuffer: Infinity, windowsHide: true,
     });
     if (run.status === 0) return run.stdout;
-    if (kind !== "after-edit" && installing()) return answer(`${FAILURES[kind]}: ${LACKING}`);
+    const lacking = installable();
+    if (lacking) install();
+    if (lacking && kind !== "after-edit") return answer(`${FAILURES[kind]}: ${LACKING}`);
     return answer(`${FAILURES[kind]}: ${run.error?.message || run.stderr?.trim() || `exit code ${run.status ?? run.signal}`}`);
   } catch (error) {
     return answer(`${FAILURES[kind]}: ${error.message}`);
   }
 }
 
-/** Whether the plugin lacks a package that the hook run at the start of a session can install. That hook installs none where the running version of Node.js is too old. */
-function installing() {
+/**
+ * Starts the installation of the packages in the background, where no other installation is in progress. The installation goes on after
+ * this script has answered and ended, since it can take longer than the harness lets a hook run.
+ */
+function install() {
+  spawn(process.execPath, [`${plugin}/hooks/packages.mjs`, plugin, "--unless-in-progress"], { cwd: plugin, detached: true, stdio: "ignore", windowsHide: true })
+    .on("error", () => {}).unref();
+}
+
+/** Whether the plugin lacks a package and the running version of Node.js is new enough for the SpecSheriff tools. Where it is too old, no package is installed. */
+function installable() {
   try {
     return missing(plugin).length > 0 && !newer(needed(`${plugin}/tools`), process.versions.node);
   } catch {

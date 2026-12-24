@@ -23,10 +23,14 @@ this guide says what differs for Codex.
   agent makes with `apply_patch` is refused, and so is every shell command that it runs.
 - npm, which comes with Node.js, and access to the npm registry. The SpecSheriff tools need packages from the npm
   registry, which the guide to the plugin for Claude Code lists under
-  [What it fetches](../claude-code/README.md#what-it-fetches). They are installed once per release of the plugin,
-  into the directory of that release in Codex's cache. `spec-init` installs them, and so does the start of a session in
-  a repository set up with `spec-init`. If the packages cannot be installed, the agent tells you why. Until they are
-  installed, every edit that the agent makes with `apply_patch` in such a repository is refused.
+  [What it fetches](../claude-code/README.md#what-it-fetches). These packages are installed into the directory of the
+  plugin's release in Codex's cache. `spec-init` installs them, and so does the start of a session in a repository set up with
+  `spec-init`. If the packages cannot be installed, the agent tells you why. Until they are installed, every edit that the
+  agent makes with `apply_patch` in such a repository is refused, and so is every shell command that it runs.
+- A minute of patience in the first session after you install the plugin, and in the first session after each new
+  release. During such a session, Codex replaces the directory of the plugin's release, and the packages in that directory
+  are lost. The first edit or shell command after that is refused, and the hook that refuses it installs the packages again in
+  the background. The agent is told to wait a minute and then try again. The plugin's MCP server starts in the next session.
 
 ## Installing it
 

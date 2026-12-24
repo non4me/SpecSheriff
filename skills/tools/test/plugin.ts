@@ -175,16 +175,18 @@ export function pluginCopy(from = PLUGIN): string {
 /**
  * A directory that contains a fake npm, to be put first on a test's PATH. `npm --version` prints a version. `npm ci` copies
  * node_modules/ from the plugin for Claude Code, as this repository builds it, into its working directory. Where `fails` is
- * given, `npm ci` instead writes part of node_modules/, prints `fails` and exits with 1. `calls` lists each call with its
- * arguments and its working directory.
+ * given, `npm ci` instead writes part of node_modules/, prints `fails` and exits with 1. Where `held` is true, `npm ci` does
+ * nothing until the test calls `release`. `calls` lists each call with its arguments and its working directory.
  */
-export function fakeNpm(fails?: string): { dir: string; calls: () => Array<{ args: string; cwd: string }> } {
+export function fakeNpm(fails?: string, held = false): { dir: string; calls: () => Array<{ args: string; cwd: string }>; release: () => void } {
   const dir = slashed(mkdtempSync(join(tmpdir(), "sheriff-npm-")));
   const log = `${dir}/calls.jsonl`;
   writeFileSync(`${dir}/npm.mjs`, [
-    'import { appendFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";',
+    'import { appendFileSync, cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";',
     `appendFileSync(${JSON.stringify(log)}, JSON.stringify({ args: process.argv.slice(2).join(" "), cwd: process.cwd().replaceAll("\\\\", "/") }) + "\\n");`,
     'if (process.argv[2] === "--version") { console.log("10.9.0"); process.exit(0); }',
+    // A test that fails never calls `release`, so npm waits for no longer than two minutes.
+    held ? `for (const end = Date.now() + 120_000; !existsSync(${JSON.stringify(`${dir}/released`)}) && Date.now() < end; ) await new Promise((next) => setTimeout(next, 20));` : "",
     fails === undefined
       ? `cpSync(${JSON.stringify(`${PLUGIN}/node_modules`)}, "node_modules", { recursive: true });`
       : `mkdirSync("node_modules/ajv", { recursive: true }); writeFileSync("node_modules/ajv/package.json", "{}"); console.error(${JSON.stringify(fails)}); process.exit(1);`,
@@ -193,7 +195,7 @@ export function fakeNpm(fails?: string): { dir: string; calls: () => Array<{ arg
   writeFileSync(`${dir}/npm`, `#!/bin/sh\nexec "${slashed(process.execPath)}" "${dir}/npm.mjs" "$@"\n`, { mode: 0o755 });
   writeFileSync(`${dir}/npm.cmd`, `@"${process.execPath}" "${dir}/npm.mjs" %*\r\n`);
   const calls = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : []);
-  return { dir, calls };
+  return { dir, calls, release: () => writeFileSync(`${dir}/released`, "") };
 }
 
 /**

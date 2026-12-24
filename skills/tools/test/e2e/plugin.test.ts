@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
 import { gitConfig, REPO } from "../repo.ts";
 import { CODEX_PLUGIN, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, handed, harnessHook, hookCommand, inShell, nodesIn, pathWithNode, pathWithoutNpm, pathWithRunners, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutMeta, withoutNode } from "../plugin.ts";
 
@@ -1810,19 +1811,142 @@ test("@spec s-9acdarufnkp3wkk where npm reports an error, no node_modules/ is cr
   assert.match(hookSpecificOutput.permissionDecisionReason, /sheriff hook could not judge the shell command, which is therefore refused/);
 });
 
+/** The calls that asked the fake npm that `npm` describes to install packages. */
+const installs = (npm: ReturnType<typeof fakeNpm>) => npm.calls().filter((call) => call.args !== "--version");
+
+/** Waits until `holds` returns true. */
+async function until(holds: () => boolean, what: string): Promise<void> {
+  for (const started = Date.now(); !holds(); await wait(20)) assert.ok(Date.now() - started < 60_000, `waited a minute until ${what}`);
+}
+
+/** A plugin whose `sheriff hook` is `cli`. Its package-lock.json names the packages a and b, each at version 1.0.0, and its root holds the packages in `installed`, each at the version given there. */
+function pluginWithTwoPackages(cli: string, installed: Record<string, string>): string {
+  const plugin = pluginWithTools("claude", cli);
+  writeFileSync(`${plugin}/package.json`, "{}");
+  writeFileSync(`${plugin}/package-lock.json`, JSON.stringify({ packages: { "": {}, "node_modules/a": { version: "1.0.0" }, "node_modules/b": { version: "1.0.0" } } }));
+  for (const [name, version] of Object.entries(installed)) {
+    mkdirSync(`${plugin}/node_modules/${name}`, { recursive: true });
+    writeFileSync(`${plugin}/node_modules/${name}/package.json`, JSON.stringify({ version }));
+  }
+  return plugin;
+}
+/** A `sheriff hook` that stops with an error, whichever packages are installed. */
+const BROKEN = "process.stderr.write('the tools are broken'); process.exit(1);\n";
+
+test("@spec s-9acdarufnkp3wkk where sheriff hook stops with an error and the plugin's root lacks any of the packages at the version that its package-lock.json names, the script of each hook that runs sheriff hook starts npm ci --ignore-scripts in a separate directory in the background, and answers the harness before the installation has finished. node_modules/ is moved into the plugin's root only after the installation has succeeded, and from then on the hooks do their work", async () => {
+  const root = gitRepo(true);
+  for (const [agent, from, kinds] of [["claude", PLUGIN, Object.keys(REFUSALS)], ["codex", CODEX_PLUGIN, ["before-edit"]]] as const) {
+    for (const kind of kinds) {
+      const plugin = pluginCopy(from);
+      const npm = fakeNpm(undefined, true);
+      const run = () => runAs(agent, plugin, kind, root, inputs(root)[kind]!, current(withNpm(plugins(), npm).env));
+      // npm ci does not finish until the test releases it, so the script answers while the installation is still in progress.
+      assert.match(errorOf(kind, run()), REFUSALS[kind]!, `${agent}, ${kind}`);
+      await until(() => installs(npm).length > 0, "npm ci starts");
+      assert.ok(!existsSync(`${plugin}/node_modules`));
+      npm.release();
+      await until(() => existsSync(`${plugin}/node_modules`), "node_modules/ is in the plugin's root");
+      const locked = lockedVersions(plugin);
+      assert.deepEqual(installedVersions(plugin, locked), locked, `${agent}, ${kind}`);
+      assert.deepEqual(installs(npm).map((call) => call.args), ["ci --ignore-scripts"]);
+      assert.notEqual(installs(npm)[0]!.cwd, plugin, "npm ran in a separate directory, not in the plugin's root");
+      const next = run();
+      assert.equal(next.status, 0, next.stderr);
+      assert.doesNotMatch(next.stdout, REFUSALS[kind]!, `${agent}, ${kind}`);
+    }
+  }
+
+  // One package missing, or installed at another version, is enough. The version of Node.js is the lowest on which the SpecSheriff tools run.
+  const lowest = json(`${PLUGIN}/tools/package.json`).engines.node.replace(">=", "");
+  for (const installed of [{ a: "1.0.0" }, { a: "1.0.0", b: "0.9.0" }] as Array<Record<string, string>>) {
+    const npm = fakeNpm("npm error network");
+    const p = withPath(plugins(), [npm.dir, pathWithNode(lowest)].join(delimiter));
+    pluginHook("before-edit", p, root, inputs(root)["before-edit"], pluginWithTwoPackages(BROKEN, installed));
+    await until(() => installs(npm).length > 0, `npm ci starts where the plugin's root holds ${JSON.stringify(installed)}`);
+  }
+
+  const plugin = pluginCopy();
+  const failing = fakeNpm("npm error network");
+  pluginHook("before-edit", withNpm(plugins(), failing), root, inputs(root)["before-edit"], plugin);
+  await until(() => installs(failing).length > 0 && !existsSync(installs(failing)[0]!.cwd), "the installation has failed");
+  assert.ok(!existsSync(`${plugin}/node_modules`), "the part of node_modules/ that npm wrote stays out of the plugin's root");
+});
+
+test("@spec s-9acdarufnkp3wkk the script of a hook that runs sheriff hook installs no packages where sheriff hook has not stopped with an error, where the plugin's root contains every package at the version that its package-lock.json names, where Node.js is older than the version that the SpecSheriff tools need, or while another installation into the plugin's root is in progress. An installation that started more than 10 minutes ago and has not finished is considered interrupted, so the script starts another", async () => {
+  const root = gitRepo(true);
+  const edited = (p: ReturnType<typeof plugins>, plugin: string, cwd = root) => pluginHook("before-edit", p, cwd, inputs(cwd)["before-edit"], plugin);
+  const none = fakeNpm();
+  const p = withNpm(plugins(), none);
+  assert.equal(edited(p, pluginWithTwoPackages("", {})).stdout, "", "sheriff hook has let the edit through");
+  assert.equal(edited(p, pluginCopy(), gitRepo(false)).stdout, "", "sheriff hook does not run where the root contains no sheriff.config.json");
+  assert.match(errorOf("before-edit", edited(p, pluginWithTwoPackages(BROKEN, { a: "1.0.0", b: "1.0.0" }))), /the tools are broken/);
+  assert.match(errorOf("before-edit", edited(withPath(p, [none.dir, pathWithNode("18.0.0")].join(delimiter)), pluginCopy())), REFUSALS["before-edit"]!);
+
+  // The first installation is started by the hook that runs when a session starts, and the second by the script of another hook.
+  const plugin = pluginCopy();
+  const npm = fakeNpm(undefined, true);
+  const session = spawn("sh", ["-c", hookCommand("session-start", plugin)], { cwd: root, stdio: "ignore", env: { ...current(withNpm(plugins(), npm).env), CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_PROJECT_DIR: slashed(root) } });
+  const ended = new Promise((resolve) => session.on("close", resolve));
+  await until(() => installs(npm).length === 1, "the hook that runs when a session starts runs npm ci");
+  /** Runs a hook, and then a hook of another plugin. Once the second hook's npm ci has started, the first hook has had time to start its own. */
+  const hooked = async () => {
+    edited(withNpm(plugins(), npm), plugin);
+    const other = fakeNpm("npm error network");
+    edited(withNpm(plugins(), other), pluginCopy());
+    await until(() => installs(other).length === 1, "the hook of the other plugin runs npm ci");
+  };
+  const started = (index: number, secondsAgo: number) => utimesSync(installs(npm)[index]!.cwd, new Date(), new Date(Date.now() - secondsAgo * 1000));
+  await hooked();
+  assert.equal(installs(npm).length, 1, "the installation that the hook that runs when a session starts has begun is in progress");
+  // The test may be slow, so the installation is 9 minutes old rather than closer to 10.
+  started(0, 9 * 60);
+  await hooked();
+  assert.equal(installs(npm).length, 1, "an installation that started 9 minutes earlier is in progress");
+  started(0, 10 * 60 + 1);
+  await hooked();
+  await until(() => installs(npm).length === 2, "the hook starts another installation");
+  await hooked();
+  assert.equal(installs(npm).length, 2, "the installation that the script of a hook has begun is in progress");
+  started(1, 10 * 60 + 1);
+  await hooked();
+  await until(() => installs(npm).length === 3, "the hook starts another installation");
+  assert.deepEqual(none.calls(), []);
+  npm.release();
+  await ended;
+  await until(() => installs(npm).every((call) => !existsSync(call.cwd)), "each installation has finished");
+  const locked = lockedVersions(plugin);
+  assert.deepEqual(installedVersions(plugin, locked), locked);
+});
+
+test("@spec s-9acdarufnkp3wkk of the scripts of several hooks that run at the same moment, only one installs the packages", async () => {
+  const root = gitRepo(true);
+  const plugin = pluginCopy();
+  const npm = fakeNpm(undefined, true);
+  const env = { ...current(withNpm(plugins(), npm).env), CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_PROJECT_DIR: slashed(root) };
+  await Promise.all(Array.from({ length: 6 }, () => new Promise((resolve) => {
+    const hook = spawn("sh", ["-c", hookCommand("before-command", plugin)], { cwd: root, stdio: ["pipe", "ignore", "ignore"], env });
+    hook.on("close", resolve);
+    hook.stdin.end(inputs(root)["before-command"]);
+  })));
+  await until(() => installs(npm).length > 0, "npm ci starts");
+  npm.release();
+  await until(() => existsSync(`${plugin}/node_modules`) && !existsSync(installs(npm)[0]!.cwd), "the installation has finished");
+  assert.equal(installs(npm).length, 1);
+});
+
 test("@spec s-m2qsxzzws6yz85t while the plugin's root lacks a package that the SpecSheriff tools need, the refusal of an edit and of a shell command tells the agent that the installation of the packages may still be in progress and that the agent should try again after a minute and, if the packages are still missing then, tell the user so and ask the user to start a new session", () => {
   const plugin = pluginCopy();
   const root = gitRepo(true);
-  const p = plugins();
-  const wait = /the plugin lacks packages that the SpecSheriff tools need\. .*may still be installing them.* wait a minute and then try again\. .*still missing.* tell the user so, and ask the user to start a new session.* tries the installation again/;
+  const p = withNpm(plugins(), fakeNpm("npm error network"));
+  const lacking = /the plugin lacks packages that the SpecSheriff tools need\. Their installation may still be in progress, so wait a minute and then try again\. .*still missing.* tell the user so, and ask the user to start a new session.* tries the installation again/;
   const refusing = (kinds: Record<string, string>) => Object.entries(kinds).filter(([kind]) => kind !== "after-edit");
   for (const [kind, input] of refusing(inputs(root))) {
     const reason = errorOf(kind, pluginHook(kind, p, root, input, plugin));
     assert.match(reason, REFUSALS[kind]!, kind);
-    assert.match(reason, wait, kind);
+    assert.match(reason, lacking, kind);
   }
   for (const harness of DECLARED) {
-    for (const [kind, input] of refusing(inputsIn(harness, root))) assert.match(saidIn(harness, kind, inHarness(harness, kind, root, input, { plugin })), wait, `${harness} ${kind}`);
+    for (const [kind, input] of refusing(inputsIn(harness, root))) assert.match(saidIn(harness, kind, inHarness(harness, kind, root, input, { plugin, env: p.env })), lacking, `${harness} ${kind}`);
   }
   const refusal = (plugin: string, env = p) => errorOf("before-edit", pluginHook("before-edit", env, root, inputs(root)["before-edit"], plugin));
   // The hook that runs when a session starts installs nothing where Node.js is too old, so waiting would not help.
@@ -1830,10 +1954,10 @@ test("@spec s-m2qsxzzws6yz85t while the plugin's root lacks a package that the S
   // A package is missing where the plugin's root holds it at a version other than the one that package-lock.json names.
   const broken = pluginWithTools("claude", "process.stderr.write('the tools are broken'); process.exit(1);\n");
   writeFileSync(`${broken}/package-lock.json`, JSON.stringify({ packages: { "": {}, "node_modules/a": { version: "1.0.0" } } }));
-  assert.match(refusal(broken), wait, "the package is not there");
+  assert.match(refusal(broken), lacking, "the package is not there");
   mkdirSync(`${broken}/node_modules/a`, { recursive: true });
   writeFileSync(`${broken}/node_modules/a/package.json`, JSON.stringify({ version: "0.9.0" }));
-  assert.match(refusal(broken), wait, "the package has another version");
+  assert.match(refusal(broken), lacking, "the package has another version");
   writeFileSync(`${broken}/node_modules/a/package.json`, JSON.stringify({ version: "1.0.0" }));
   assert.match(refusal(broken), /the tools are broken/, "no package is missing");
   assert.doesNotMatch(refusal(broken), /wait a minute/, "no package is missing");

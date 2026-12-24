@@ -677,7 +677,9 @@ web-tree-sitter, ajv, minimatch, d3, markmap-view, `@modelcontextprotocol/server
 code, together with the packages that those packages need in turn. d3 and markmap-view draw the map of the specification.
 `@modelcontextprotocol/server` is the MCP SDK, which only `sheriff mcp` uses. Claude Code installs the
 packages when it installs or updates the plugin. Where any of them is missing, the hook that runs when a session starts
-installs them with `npm ci --ignore-scripts`, which runs no script of any package, and so does `spec-init`.
+installs them with `npm ci --ignore-scripts`, which runs no script of any package. `spec-init` installs them in the same way.
+So does a hook that runs before or after an edit or a shell command in a repository set up with `spec-init`, if the hook cannot do
+its work because any of them is missing. That hook installs them in the background.
 
 If Node.js is missing, the agent gives you a command that
 installs it. That command fetches the following, and only when you run it. On Windows, it uses winget to install the
