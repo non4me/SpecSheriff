@@ -5174,12 +5174,12 @@
           "title": "The settings of each runner when a session starts",
           "status": "approved",
           "approval": {
-            "fingerprint": "b7050b795458bc2b18bbd7e2b916639c156123a39338514bda6a3f1c778a354d",
+            "fingerprint": "083b985f24a3f36f7ec2f4ab30222ab6b46155e818637ebd9be28dfbd653f0de",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-22T19:35:19Z"
+            "updatedAt": "2026-12-24T01:04:06Z"
           },
-          "text": "In Claude Code, the hook that runs when a session starts writes into the user's git configuration, with `git config --global`, each setting of the runner `claude` (§s-tnz9zgqx8c629a7) that the user has set in the options of the plugin for Claude Code (§s-zbetn7hsz4cp2xn). It does so in any repository, whenever the configuration lacks the setting or holds a value different from the option's.\n\nWhere the user has set every setting of the runner `claude` in the options of the plugin for Claude Code, the hook that runs when a session starts also records that the user has been asked about those settings. It does so in any repository, by setting `specsheriff.review.claudeAsked` to `true` in the user's git configuration.\n\nThen, in a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) names each setting of the runner that `sheriff review` would run on a commit there (§s-xr5xxa9cxf2mq5u), where the user's git configuration lacks that setting.\n\nThat runner is the one that `review.runner` in `sheriff.config.json` names, or otherwise the runner of the SpecSheriff plugin whose tools the git hooks would use there (§s-4mej6ccn7xu3d3p). For each setting, the hook names the default that `sheriff review` uses for it. It asks the agent to do the following:\n- to offer the user each default to confirm or replace;\n- to write, with `git config --global`, the value that the user gives in reply, even where that value is the default.\n\nThe hook makes this request once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.claudeAsked` or `specsheriff.review.codexAsked`, to `true` in the user's git configuration. The hook stops making the request about a runner once that runner's key is `true`.\n\nIn a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts also checks each setting of the runner that `sheriff review` would run there: it compares the setting's value in the user's git configuration with the setting's default. For each setting whose value in the user's git configuration differs from its default, the hook names the setting and its default. It asks the agent to tell the user how to reset each such setting to its default:\n- where the user has set the setting in the options of the plugin for Claude Code, by selecting the default in the dialog in which Claude Code asks for the plugin's options (§s-zbetn7hsz4cp2xn); the selection takes effect when the next session starts;\n- otherwise, by writing the default with `git config --global`.\n\nThe hook makes this comparison once for each runner on each machine. After making it, the hook sets the runner's key `specsheriff.review.claudeComparedWithDefaults` or `specsheriff.review.codexComparedWithDefaults` to `true` in the user's git configuration. The hook stops making the comparison for a runner once that runner's key is `true`.",
+          "text": "In Claude Code, the hook that runs when a session starts writes into the user's git configuration, with `git config --global`, each setting of the runner `claude` (§s-tnz9zgqx8c629a7) that the user has set in the options of the plugin for Claude Code (§s-zbetn7hsz4cp2xn). It does so in any repository, whenever the configuration lacks the setting or holds a value different from the option's.\n\nWhere the user has set every setting of the runner `claude` in the options of the plugin for Claude Code, the hook that runs when a session starts also records that the user has been asked about those settings. It does so in any repository, by setting `specsheriff.review.claudeAsked` to `true` in the user's git configuration.\n\nThen, in a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) names each setting of the runner that `sheriff review` would run on a commit there (§s-xr5xxa9cxf2mq5u), where the user's git configuration lacks that setting.\n\nThat runner is the one that `review.runner` in `sheriff.config.json` names, or otherwise the default runner of the SpecSheriff tools that the git hooks would use there (§s-4mej6ccn7xu3d3p, §s-xr5xxa9cxf2mq5u). For each setting, the hook names the default that `sheriff review` uses for it. It asks the agent to do the following:\n- to offer the user each default to confirm or replace;\n- to write, with `git config --global`, the value that the user gives in reply, even where that value is the default.\n\nThe hook makes this request once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.claudeAsked` or `specsheriff.review.codexAsked`, to `true` in the user's git configuration. The hook stops making the request about a runner once that runner's key is `true`.\n\nIn a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts also checks each setting of the runner that `sheriff review` would run there: it compares the setting's value in the user's git configuration with the setting's default. For each setting whose value in the user's git configuration differs from its default, the hook names the setting and its default. It asks the agent to tell the user how to reset each such setting to its default:\n- where the user has set the setting in the options of the plugin for Claude Code, by selecting the default in the dialog in which Claude Code asks for the plugin's options (§s-zbetn7hsz4cp2xn); the selection takes effect when the next session starts;\n- otherwise, by writing the default with `git config --global`.\n\nThe hook makes this comparison once for each runner on each machine. After making it, the hook sets the runner's key `specsheriff.review.claudeComparedWithDefaults` or `specsheriff.review.codexComparedWithDefaults` to `true` in the user's git configuration. The hook stops making the comparison for a runner once that runner's key is `true`.",
           "refs": [
             {
               "type": "implements",
@@ -5236,6 +5236,7 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, in which case Claude Code passes no value to the hook",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names a runner, the session-start hook reports the settings of that runner, whichever plugin's tools the git hooks would use",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and the git hooks would use the npm package's copy of the SpecSheriff tools, the session-start hook reports the settings of the default runner of that copy",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner, the session-start hook reports the settings of the runner of the plugin whose tools the git hooks would use, including the plugin for Codex CLI under any marketplace in Codex's cache"
             ],
             "decisions": [
@@ -10382,11 +10383,12 @@
               "title": "Which runner runs the reviewer",
               "status": "approved",
               "approval": {
-                "fingerprint": "5b3ca8cc9d14416427785ddceb876ea11d022a0985c9ffa7693b04febcf4d2ac",
+                "fingerprint": "bf682056176e612845febfae6dc30701f2a27273a3184cb77274d8cdc88ab61c",
                 "by": "vladimir.troyanenko@gmail.com",
-                "updatedAt": "2026-12-07T00:50:32Z"
+                "byReviewer": true,
+                "updatedAt": "2026-12-24T01:04:06Z"
               },
-              "text": "`sheriff review` hands everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given (§s-nyh9yk22ba6g77q) to a runner. A runner is an agent's CLI that `sheriff review` starts for each review (§s-avvnasjhsfkgajh). A runner is either `claude` (§s-3wh8uhgn9jr2k74) or `codex` (§s-u2n5hwwqkb6zk4z).\n\n`sheriff review` runs the runner that `review.runner` in `sheriff.config.json` names (§s-zefk589ykh37b8u). The default of `review.runner` is the runner of the SpecSheriff plugin whose tools run `sheriff review`. The build of each SpecSheriff plugin writes the file `agent` into the folder of the plugin's SpecSheriff tools. That file names the plugin's runner:\n- `claude` for the plugin for Claude Code (§s-zh2vcr3xjumppg5);\n- `codex` for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nSpecSheriff tools that have no file `agent` use `claude`.\n\nThe project-wide settings of the reviewer in `sheriff.config.json` are `review.runner` and `review.minutes`. `review.minutes` sets the time limit of a run of the reviewer (§s-wgedv32rdaqca9k).",
+              "text": "`sheriff review` hands everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given (§s-nyh9yk22ba6g77q) to a runner. A runner is an agent's CLI that `sheriff review` starts for each review (§s-avvnasjhsfkgajh). A runner is either `claude` (§s-3wh8uhgn9jr2k74) or `codex` (§s-u2n5hwwqkb6zk4z).\n\n`sheriff review` runs the runner that `review.runner` in `sheriff.config.json` names (§s-zefk589ykh37b8u). The default of `review.runner` is the runner of the SpecSheriff plugin whose tools run `sheriff review`. The build of each SpecSheriff plugin writes the file `agent` into the folder of the plugin's SpecSheriff tools. That file names the plugin's runner:\n- `claude` for the plugin for Claude Code (§s-zh2vcr3xjumppg5);\n- `codex` for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nSpecSheriff tools that have no file `agent`, such as those in the npm package `specsheriff` (§s-vbj3whcmhceq69y), use `codex` where the Codex CLI is installed and the Claude Code CLI is not. Otherwise, they use `claude`.\n\nThe project-wide settings of the reviewer in `sheriff.config.json` are `review.runner` and `review.minutes`. `review.minutes` sets the time limit of a run of the reviewer (§s-wgedv32rdaqca9k).",
               "refs": [
                 {
                   "type": "implements",
@@ -10423,6 +10425,10 @@
                 {
                   "type": "cites",
                   "to": "s-wgedv32rdaqca9k"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-vbj3whcmhceq69y"
                 },
                 {
                   "type": "cites",
@@ -10491,9 +10497,12 @@
                   }
                 ],
                 "tests": [
-                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u the build writes beside each plugin's release the agent whose runner its tools take",
-                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u reads the reviewer's runner from the project's settings, and reads no model or effort from them",
-                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u takes the runner of the plugin whose tools run unless the settings name one, and claude for tools naming no agent"
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review ends a run of the reviewer that takes longer than the number of minutes that review.minutes in sheriff.config.json gives",
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review from the npm package, whose SpecSheriff tools have no file named agent, starts claude where the CLIs of both runners are installed and codex where only the Codex CLI is installed",
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u the build writes the name of each plugin's runner into the file named agent of that plugin's SpecSheriff tools, and sheriff review starts that runner, unless sheriff.config.json names another, and gives the runner the reviewer's input",
+                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u SpecSheriff tools that have no file named agent use codex as the runner where the Codex CLI is installed and the Claude Code CLI is not, and claude otherwise",
+                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u reads the reviewer's runner and the time limit of its runs from the project's settings, and reads no model or effort from them",
+                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the SpecSheriff tools use the runner of the plugin that contains them"
                 ]
               }
             },
@@ -14863,6 +14872,10 @@
                 {
                   "type": "cites",
                   "to": "s-9acdarufnkp3wkk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xr5xxa9cxf2mq5u"
                 },
                 {
                   "type": "cites",

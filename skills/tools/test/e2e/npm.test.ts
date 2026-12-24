@@ -117,9 +117,6 @@ async function until(holds: () => boolean, what: string): Promise<void> {
   for (const started = Date.now(); !holds(); await wait(5)) assert.ok(Date.now() - started < 60_000, `waited a minute until ${what}`);
 }
 
-/** The ID of a process that is no longer running. */
-const ended = () => spawnSync(process.execPath, ["-e", ""]).pid;
-
 // The archive of the npm package, and a folder in which npm has installed the archive without a network.
 let archive = "";
 let installed = "";

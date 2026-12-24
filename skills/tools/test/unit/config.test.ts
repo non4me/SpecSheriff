@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,6 +8,7 @@ import { writeLists } from "../../src/reindex.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
 import { codeProject, put } from "../code-project.ts";
 import { sid } from "../fixture.ts";
+import { pathWithRunners } from "../plugin.ts";
 import { REPO } from "../repo.ts";
 
 function withConfig(text: string): string {
@@ -60,9 +61,11 @@ test("@spec s-b6qdtghnyha3fhk reads the command that runs the tests of the syste
   assert.equal(loadConfig(withConfig('{ "code": [], "tests": [], "testCommand": "npm test" }')).testCommand, "npm test");
 });
 
-test("@spec s-xr5xxa9cxf2mq5u reads the reviewer's runner from the project's settings, and reads no model or effort from them", () => {
+test("@spec s-xr5xxa9cxf2mq5u reads the reviewer's runner and the time limit of its runs from the project's settings, and reads no model or effort from them", () => {
   assert.equal(loadConfig(withConfig('{ "code": [], "tests": [], "review": { "runner": "codex" } }')).review.runner, "codex");
+  assert.equal(loadConfig(withConfig('{ "code": [], "tests": [], "review": { "minutes": 7 } }')).review.minutes, 7);
   assert.throws(() => loadConfig(withConfig('{ "code": [], "tests": [], "review": { "runner": "other" } }')), /runner/);
+  for (const key of ["model", "effort"]) assert.throws(() => loadConfig(withConfig(`{ "code": [], "tests": [], "review": { "${key}": "high" } }`)), new RegExp(`review\\.${key}`));
   assert.throws(() => loadConfig(withConfig('{ "code": [], "tests": [], "review": { "colour": 1 } }')), /colour/);
 });
 
@@ -82,12 +85,26 @@ test("@spec s-zefk589ykh37b8u refuses a model or an effort in the project's sett
   }
 });
 
-test("@spec s-xr5xxa9cxf2mq5u takes the runner of the plugin whose tools run unless the settings name one, and claude for tools naming no agent", () => {
+test("@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the SpecSheriff tools use the runner of the plugin that contains them", () => {
   const root = withConfig('{ "code": [], "tests": [] }');
   assert.equal(loadConfig(root, "codex").review.runner, "codex");
   assert.equal(loadConfig(root, "claude").review.runner, "claude");
-  assert.equal(loadConfig(root, null).review.runner, "claude");
   assert.equal(loadConfig(withConfig('{ "code": [], "tests": [], "review": { "runner": "claude" } }'), "codex").review.runner, "claude");
+});
+
+test("@spec s-xr5xxa9cxf2mq5u SpecSheriff tools that have no file named agent use codex as the runner where the Codex CLI is installed and the Claude Code CLI is not, and claude otherwise", (t: TestContext) => {
+  const path = process.env.PATH;
+  t.after(() => (process.env.PATH = path));
+  const root = withConfig('{ "code": [], "tests": [] }');
+  for (const [installed, runner] of [[["codex"], "codex"], [["claude"], "claude"], [["claude", "codex"], "claude"], [[], "claude"]] as const) {
+    process.env.PATH = path;
+    process.env.PATH = pathWithRunners(...installed);
+    assert.equal(loadConfig(root, null).review.runner, runner, `installed: ${installed.join(", ")}`);
+    // Neither a plugin's tools nor a project whose settings name a runner depend on what is installed.
+    assert.equal(loadConfig(root, "claude").review.runner, "claude");
+    assert.equal(loadConfig(root, "codex").review.runner, "codex");
+    assert.equal(loadConfig(withConfig('{ "code": [], "tests": [], "review": { "runner": "codex" } }'), null).review.runner, "codex");
+  }
 });
 
 test("@spec s-zefk589ykh37b8u accepts the setting writesSpecSheriffGuidelines that an earlier release wrote, and ignores it", () => {

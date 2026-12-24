@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
-import { CODEX_PLUGIN, codexHome, codexHook, PLUGIN, withoutMeta, withoutNode } from "../plugin.ts";
+import { fakeRunners } from "../fake-runners.ts";
+import { CODEX_PLUGIN, codexHome, codexHook, pathWithRunners, PLUGIN, withoutMeta, withoutNode } from "../plugin.ts";
 import { SCHEMA_VERSION } from "../fixture.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -386,21 +387,62 @@ test("@spec s-4xhnj5v8nd5vgb5 spec-doctor moves a rule about the system into the
   }
 });
 
-test("@spec s-xr5xxa9cxf2mq5u the build writes beside each plugin's release the agent whose runner its tools take", () => {
-  assert.equal(read(`${PLUGIN}/tools/agent`), "claude\n");
-  assert.equal(read(`${CODEX_PLUGIN}/tools/agent`), "codex\n");
-  // A commit message stating that a rule's implementation needs no change requires a review. With only git on the PATH,
-  // the review cannot find its runner's program, and names that program.
+/** A project whose commit message, in message.txt, requires a review, with a stand-in for the CLI of each runner. */
+function toReview() {
   const root = setUpForCodex();
   git(root, "add", "-A");
   git(root, "commit", "-qm", "SpecSheriff set up");
-  const sid = /"sid": "(s-[2-9a-hjkmnp-z]{15})"/.exec(read(join(root, "specs", "_guidelines", "project.json")))![1];
-  writeFileSync(join(root, "message.txt"), `A commit\n\nImplementation-Needs-No-Change: ${sid}\n`);
-  const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== "PATH"));
-  env.PATH = git(root, "--exec-path").stdout.trim();
-  const review = (tools: string) => spawnSync(process.execPath, [`${tools}/dist/cli.js`, "review", "message.txt"], { cwd: root, encoding: "utf8", env }).stdout;
-  assert.match(review(`${PLUGIN}/tools`), /, claude, is not installed/);
-  assert.match(review(`${CODEX_PLUGIN}/tools`), /, codex, is not installed/);
+  // A commit message stating that a rule's implementation needs no change requires a review.
+  const rule = JSON.parse(read(join(root, "specs", "_guidelines", "project.json"))).nodes[0].children.find((n: { kind: string }) => n.kind === "TextRule");
+  writeFileSync(join(root, "message.txt"), `A commit for the reviewer\n\nImplementation-Needs-No-Change: ${rule.sid}\n`);
+  const { env, ran } = fakeRunners();
+  const settings = JSON.parse(read(join(root, "sheriff.config.json")));
+  return {
+    rule, env, ran,
+    review: (tools: string) => spawnSync(process.execPath, [`${tools}/dist/cli.js`, "review", "message.txt"], { cwd: root, encoding: "utf8", env }).stdout,
+    set: (review: object) => {
+      writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ ...settings, review }, null, 2) + "\n");
+      git(root, "add", "-A");
+    },
+  };
+}
+
+test("@spec s-xr5xxa9cxf2mq5u the build writes the name of each plugin's runner into the file named agent of that plugin's SpecSheriff tools, and sheriff review starts that runner, unless sheriff.config.json names another, and gives the runner the reviewer's input", () => {
+  assert.equal(read(`${PLUGIN}/tools/agent`), "claude\n");
+  assert.equal(read(`${CODEX_PLUGIN}/tools/agent`), "codex\n");
+  const { rule, ran, review, set } = toReview();
+  const runs = (tools: string, runner: string) => {
+    review(tools);
+    const run = ran();
+    assert.equal(run.runner, runner);
+    for (const given of ["A commit for the reviewer", rule.sid, rule.title, rule.text]) assert.ok(run.input.includes(given), `${runner}: ${given}`);
+  };
+  runs(`${PLUGIN}/tools`, "claude");
+  runs(`${CODEX_PLUGIN}/tools`, "codex");
+  set({ runner: "codex" });
+  runs(`${PLUGIN}/tools`, "codex");
+  set({ runner: "claude" });
+  runs(`${CODEX_PLUGIN}/tools`, "claude");
+});
+
+test("@spec s-xr5xxa9cxf2mq5u sheriff review from the npm package, whose SpecSheriff tools have no file named agent, starts claude where the CLIs of both runners are installed and codex where only the Codex CLI is installed", () => {
+  const npmPackage = `${REPO}/skills/tools/npm/package`;
+  assert.ok(!existsSync(`${npmPackage}/agent`));
+  const { env, ran, review } = toReview();
+  const bin = env.PATH!.split(delimiter)[0]!;
+  env.PATH = [bin, pathWithRunners()].join(delimiter);
+  review(npmPackage);
+  assert.equal(ran().runner, "claude");
+  for (const file of ["claude", "claude.cmd"]) rmSync(join(bin, file));
+  review(npmPackage);
+  assert.equal(ran().runner, "codex");
+});
+
+test("@spec s-xr5xxa9cxf2mq5u sheriff review ends a run of the reviewer that takes longer than the number of minutes that review.minutes in sheriff.config.json gives", () => {
+  const { env, review, set } = toReview();
+  writeFileSync(join(env.PATH!.split(delimiter)[0]!, "fake-runner.mjs"), "setInterval(() => {}, 1000);\n");
+  set({ minutes: 0.02 });
+  assert.match(review(`${PLUGIN}/tools`), /the review did not end within 0\.02 minutes/);
 });
 
 test("@spec s-n76wt2bkqdmh78x each of the agent's hooks for Codex holds only the lookup of the plugin in Codex's cache and a call to its script, and does nothing where it finds no plugin", () => {

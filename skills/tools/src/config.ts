@@ -1,15 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { matchesGlob } from "./glob.ts";
+import { defaultRunner, isRunner, type Runner } from "./runner.ts";
 import { schemaDir, type Specification } from "./spec-files.ts";
-
-/** The runners the reviewer's input can be handed to: the Claude Code CLI and the Codex CLI. */
-export const RUNNERS = ["claude", "codex"] as const;
 
 /** The reviewer's settings a project shares; the models and efforts of its runs are each user's, in their git configuration. */
 export interface ReviewSettings {
   /** The runner the reviewer's input is handed to. */
-  runner: (typeof RUNNERS)[number];
+  runner: Runner;
   /** The time after which a run is ended, in minutes. */
   minutes: number;
 }
@@ -66,7 +64,10 @@ const ENTRIES = {
   strict: { on: (v: unknown) => typeof v === "boolean" },
   extensions: { name: (v: unknown) => typeof v === "string" && v.length > 0, chosen: (v: unknown) => typeof v === "boolean" },
 } as const;
-/** Reads the settings of the SpecSheriff tools; unless they name the reviewer's runner, it is that of the agent `agent` names, and claude where it names none. */
+/**
+ * Reads the settings of the SpecSheriff tools. Where the settings name no runner for the reviewer, the runner is the default one of a set of
+ * SpecSheriff tools whose file `agent` contains the value of the parameter `agent`.
+ */
 export function loadConfig(root: string, agent: string | null = AGENT): Config {
   let raw: Record<string, unknown>;
   try {
@@ -181,11 +182,11 @@ function readReview(raw: unknown, agent: string | null): ReviewSettings {
     if (key in MOVED) throw new Error(`${FILE}: review.${key} is each user's to confirm, in their git configuration: ${MOVED[key]}`);
     if (key !== "runner" && key !== "minutes") throw new Error(`${FILE}: review.${key} is no setting of the reviewer`);
   }
-  const runner = review.runner ?? ((RUNNERS as readonly unknown[]).includes(agent) ? agent : "claude");
-  if (!(RUNNERS as readonly unknown[]).includes(runner)) throw new Error(`${FILE}: review.runner names no runner the SpecSheriff tools describe: ${runner}`);
+  const runner = review.runner ?? defaultRunner(agent);
+  if (!isRunner(runner)) throw new Error(`${FILE}: review.runner names no runner the SpecSheriff tools describe: ${runner}`);
   const minutes = review.minutes ?? 20;
   if (typeof minutes !== "number" || minutes <= 0) throw new Error(`${FILE}: review.minutes must be a number of minutes`);
-  return { runner: runner as ReviewSettings["runner"], minutes };
+  return { runner, minutes };
 }
 
 /** How a file, by its path from the root with forward slashes, is read: a test wins over code where both name it. */

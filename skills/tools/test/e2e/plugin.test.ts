@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
-import { CODEX_PLUGIN, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, handed, harnessHook, hookCommand, inShell, nodesIn, pathWithNode, pathWithoutNpm, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutMeta, withoutNode } from "../plugin.ts";
+import { CODEX_PLUGIN, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, handed, harnessHook, hookCommand, inShell, nodesIn, pathWithNode, pathWithoutNpm, pathWithRunners, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutMeta, withoutNode } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -1474,6 +1474,20 @@ test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner, the ses
   writeFileSync(`${newer.env.CODEX_HOME}/plugins/cache/openai-curated-remote/specsheriff/99.0.0/tools/package.json`, JSON.stringify({ engines: { node: ">=99.0.0" } }));
   const tooOld = pluginHook("session-start", newer, gitRepo(true));
   assert.match(tooOld.stdout, /These settings of its runner claude are not confirmed on this machine/);
+});
+
+test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and the git hooks would use the npm package's copy of the SpecSheriff tools, the session-start hook reports the settings of the default runner of that copy", () => {
+  for (const [installed, runner] of [[["codex"], "codex"], [["claude", "codex"], "claude"]] as const) {
+    const m = userMachine();
+    const copy = `${m.dir}/npm copy`;
+    mkdirSync(`${copy}/node_modules`, { recursive: true });
+    writeFileSync(`${copy}/release`, "99.0.0 built 2026-12-24T00:00:00.000Z\n");
+    spawnSync("git", ["config", "--file", m.env.GIT_CONFIG_GLOBAL!, "specsheriff.npmPluginData", copy]);
+    m.env.PATH = pathWithRunners(...installed);
+    const start = pluginHook("session-start", m, gitRepo(true));
+    assert.equal(start.status, 0, start.stderr);
+    assert.match(start.stdout, new RegExp(`These settings of its runner ${runner} are not confirmed on this machine`), installed.join(", "));
+  }
 });
 
 test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook has the agent tell the user which settings of each runner differ from their defaults, and how to reset them", () => {

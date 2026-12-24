@@ -12,7 +12,7 @@ export interface FakeRun {
 }
 
 /**
- * Stand-ins for the CLIs of both runners, in a folder of their own, for the tests of `sheriff request-approval`. Each answers that the
+ * Stand-ins for the CLIs of both runners, in a folder of their own, for the tests of `sheriff request-approval` and `sheriff review`. To a request for an approval, each answers that the
  * nodes whose sids are listed in `falls` fall under the case that the request names, and that any other node does not.
  * `env` is the environment of this process with that folder first on its PATH, and `ran` reads what the last run recorded.
  */

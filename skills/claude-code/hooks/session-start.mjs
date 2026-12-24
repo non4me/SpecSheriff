@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } 
 import { cp } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname } from "node:path";
+import { defaultRunner } from "../tools/dist/runner.js";
 import { agent, keep, madeFor, needed, newer, plugin, project } from "./harness.mjs";
 
 const env = process.env;
@@ -204,8 +205,8 @@ function inProject(root) {
 
 /**
  * The runner that `sheriff review` would use for a commit in the project at `root`. It is the project's review.runner or, where
- * the project names none, the agent of the set of SpecSheriff tools that the git hooks use. The git hooks use the set of the
- * highest release among those that can run.
+ * the project names none, the default runner of the set of SpecSheriff tools that the git hooks use. The git hooks use the set with
+ * the highest release number among those that can run.
  */
 function runnerOf(root) {
   let runner = json(`${root}/sheriff.config.json`).review?.runner;
@@ -227,7 +228,7 @@ function runnerOf(root) {
         consider(`${dir}/tools`, `${dir}/node_modules`);
       }
     }
-    runner = read(`${found}/agent`).trim();
+    runner = defaultRunner(read(`${found}/agent`).trim());
   }
   return runner === "codex" ? "codex" : "claude";
 }

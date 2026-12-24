@@ -1,4 +1,4 @@
-// Stands in for the CLI of either runner, `claude` or `codex`, when a test runs `sheriff request-approval`. The function
+// Stands in for the CLI of either runner, `claude` or `codex`, when a test runs `sheriff request-approval` or `sheriff review`. The function
 // `fakeRunners` of test/fake-runners.ts copies this file into a folder of its own. There, this program records in run.json what
 // it was given. For each node to judge, it answers that the node falls under the case only if falls.json lists the node's sid.
 import { readFileSync, writeFileSync } from "node:fs";

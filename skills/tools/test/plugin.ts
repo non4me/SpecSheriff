@@ -197,14 +197,28 @@ export function fakeNpm(fails?: string): { dir: string; calls: () => Array<{ arg
 }
 
 /**
- * A PATH on which npm is missing and Node.js can be found: the test's PATH without each directory that contains npm, after a
- * directory whose `node` runs this test's Node.js.
+ * A PATH on which Node.js can be found and no program in `names` can. It is the test's PATH without any directory that contains one of
+ * those programs, preceded by a directory whose `node` runs this test's Node.js.
  */
-export function pathWithoutNpm(): string {
-  const dir = slashed(mkdtempSync(join(tmpdir(), "sheriff-no-npm-")));
+function pathWithout(...names: string[]): string {
+  const dir = slashed(mkdtempSync(join(tmpdir(), "sheriff-path-")));
   writeFileSync(`${dir}/node`, `#!/bin/sh\nexec "${slashed(process.execPath)}" "$@"\n`, { mode: 0o755 });
-  const rest = (process.env.PATH ?? "").split(delimiter).filter((d) => !["npm", "npm.cmd"].some((name) => existsSync(join(d, name))));
+  const files = names.flatMap((name) => [name, `${name}.cmd`, `${name}.exe`]);
+  const rest = (process.env.PATH ?? "").split(delimiter).filter((d) => !files.some((name) => existsSync(join(d, name))));
   return [dir, ...rest].join(delimiter);
+}
+
+/** A PATH on which npm is missing and Node.js can be found. */
+export const pathWithoutNpm = () => pathWithout("npm");
+
+/** A PATH on which Node.js can be found and, of the CLIs of the reviewer's runners, only those in `installed`, as npm installs them. */
+export function pathWithRunners(...installed: Array<"claude" | "codex">): string {
+  const dir = mkdtempSync(join(tmpdir(), "sheriff-runners-"));
+  for (const name of installed) {
+    writeFileSync(join(dir, name), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    if (process.platform === "win32") writeFileSync(join(dir, `${name}.cmd`), "@exit /b 1\r\n");
+  }
+  return [dir, pathWithout("claude", "codex")].join(delimiter);
 }
 
 /** Where Codex keeps the installed version of the plugin for Codex CLI, in the Codex home `home`. */
