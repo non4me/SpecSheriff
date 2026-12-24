@@ -275,10 +275,11 @@ for (const skill of readdirSync(join(claude, "skills"))) {
   writeFileSync(join(codex, "skills", skill, "SKILL.md"), text);
 }
 
-// The scripts the agent's hooks for Codex call; Codex reads its hooks from the project, never from the plugin.
+// The scripts the agent's hooks for Codex call, and mcp.mjs, which starts the MCP server. Codex reads its hooks from the project, never
+// from the plugin.
 rmSync(join(codex, "hooks"), { recursive: true, force: true });
 mkdirSync(join(codex, "hooks"));
-for (const script of ["hook.mjs", "harness.mjs", "session-start.mjs", "without-node.sh", "packages.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));
+for (const script of ["hook.mjs", "harness.mjs", "session-start.mjs", "without-node.sh", "packages.mjs", "mcp.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));
 // The entries that `sheriff init` writes into a project's .codex/hooks.json call the scripts below. Codex asks the user to trust a
 // hook again whenever its entry changes, so the names of these scripts stay as they are.
 for (const [script, kind] of Object.entries({ "session-start.sh": "session-start", "guard.sh": "before-edit", "before-command.sh": "before-command", "after-edit.sh": "after-edit" })) {

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "specsheriff": {
+      "command": "node",
+      "args": [
+        "-e",
+        "const { existsSync, readdirSync, readFileSync } = require(\"node:fs\"), { join } = require(\"node:path\"); const cache = join(process.env.CODEX_HOME || join(require(\"node:os\").homedir(), \".codex\"), \"plugins\", \"cache\"); const part = (id) => /^[0-9]+$/.test(id) ? \"0\" + id.padStart(16, \"0\") : \"1\" + id; const rank = (version) => { const [release, preRelease] = version.split(\"+\")[0].split(/-(.*)/); return [...release.split(\".\").map(part), ...(preRelease ? preRelease.split(\".\").map(part) : [\"2\"])].join(\" \"); }; const read = (dir) => { try { return [{ script: join(dir, \"hooks\", \"mcp.mjs\"), rank: rank(JSON.parse(readFileSync(join(dir, \".codex-plugin\", \"plugin.json\"), \"utf8\")).version) }]; } catch { return []; } }; const inside = (dir) => existsSync(dir) ? readdirSync(dir).map((name) => join(dir, name)) : []; const [latest] = inside(cache).flatMap((marketplace) => inside(join(marketplace, \"specsheriff\"))).flatMap(read).filter(({ script }) => existsSync(script)).sort((a, b) => a.rank < b.rank ? 1 : -1); if (!latest) throw new Error(\"no SpecSheriff plugin with hooks/mcp.mjs in \" + cache); import(require(\"node:url\").pathToFileURL(latest.script).href);"
+      ],
+      "env_vars": [
+        "CODEX_HOME"
+      ]
+    }
+  }
+}

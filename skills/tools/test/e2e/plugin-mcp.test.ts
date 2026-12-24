@@ -1,13 +1,13 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { BASE, file, node, OWN, repo, sid } from "../fixture.ts";
-import { fakeNpm, pathWithNode, PLUGIN, pluginCopy } from "../plugin.ts";
+import { CODEX_PLUGIN, codexHome, fakeNpm, pathWithNode, PLUGIN, pluginCopy } from "../plugin.ts";
 
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 
@@ -106,7 +106,79 @@ test("@spec s-xhu2jh3a22gv8xs where the plugin's root lacks a package or has it 
     const npm = fakeNpm();
     const run = start(plugin, { ...environment(), PATH: [npm.dir, process.env.PATH].join(delimiter) });
     assert.deepEqual([run.status, run.stdout], [1, ""], run.stderr);
-    for (const said of [names, installed, /The hook that runs when a session starts installs them\./, /The MCP server will start in the first session that begins once they are installed\./]) assert.match(run.stderr, said);
+    for (const said of [names, installed, /The hook that runs when a session starts or the skill spec-init installs them\./, /The MCP server will start in the first session that begins once they are installed\./]) assert.match(run.stderr, said);
     assert.deepEqual(npm.calls(), []);
   }
+});
+
+/** What the plugin for Codex CLI declares for the MCP server. */
+const inCodex = (): { command: string; args: string[]; env_vars: string[]; cwd?: string } => json(`${CODEX_PLUGIN}/.mcp.json`).mcpServers.specsheriff;
+
+/** The environment in which Codex runs a declared command: a few variables that every program needs, and those that the declaration passes on. */
+function codexEnvironment(env: NodeJS.ProcessEnv): Record<string, string> {
+  const passed = ["PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "TEMP", "TMP", ...inCodex().env_vars];
+  return Object.fromEntries(Object.entries(env).filter(([key, value]) => value !== undefined && passed.includes(key.toUpperCase()))) as Record<string, string>;
+}
+
+/** Puts a copy of the plugin for Codex CLI into the cache of the Codex home `home`. Its script prints `says` and the folder in which it runs. */
+function cached(home: string, folder: string, version: string | null, says: string, script = true) {
+  const dir = `${home}/plugins/cache/${folder}`;
+  mkdirSync(`${dir}/.codex-plugin`, { recursive: true });
+  mkdirSync(`${dir}/hooks`);
+  if (version !== null) writeFileSync(`${dir}/.codex-plugin/plugin.json`, JSON.stringify({ name: "specsheriff", version }));
+  if (script) writeFileSync(`${dir}/hooks/mcp.mjs`, `console.log(${JSON.stringify(says)}); console.log(process.cwd());\n`);
+}
+
+/** Runs the command that the plugin for Codex CLI declares, in the folder `cwd`, as Codex runs it. */
+function startInCodex(env: NodeJS.ProcessEnv, cwd: string) {
+  const { command, args } = inCodex();
+  assert.equal(command, "node");
+  return spawnSync(process.execPath, args, { cwd, env: codexEnvironment(env), encoding: "utf8", input: "", timeout: 30_000 });
+}
+
+test("@spec s-bhmr2v2hhc2tfhr the file .mcp.json at the root of the plugin for Codex CLI declares one MCP server named specsheriff, passes CODEX_HOME on to it and names no folder in which to run the server, and the plugin's manifest names that file", () => {
+  assert.equal(json(`${CODEX_PLUGIN}/.codex-plugin/plugin.json`).mcpServers, "./.mcp.json");
+  assert.deepEqual(Object.keys(json(`${CODEX_PLUGIN}/.mcp.json`)), ["mcpServers"]);
+  assert.deepEqual(Object.keys(json(`${CODEX_PLUGIN}/.mcp.json`).mcpServers), ["specsheriff"]);
+  assert.deepEqual(inCodex().env_vars, ["CODEX_HOME"]);
+  assert.equal("cwd" in inCodex(), false);
+});
+
+test("@spec s-bhmr2v2hhc2tfhr among the copies of the plugin in Codex's cache that contain the script which starts the MCP server, the declared program picks the one whose manifest gives the highest version, whatever its marketplace or folder name, and runs its script in the session's working directory", () => {
+  const home = mkdtempSync(join(tmpdir(), "sheriff-codex-"));
+  const session = realpathSync.native(mkdtempSync(join(tmpdir(), "sheriff-session-")));
+  const answers = () => startInCodex({ ...process.env, CODEX_HOME: home }, session).stdout.split(/\r?\n/).slice(0, 2);
+  cached(home, "specsheriff-marketplace/specsheriff/1.9.0", "1.9.0", "1.9.0");
+  assert.deepEqual(answers(), ["1.9.0", session]);
+  // Each copy below is the one to run once it is in the cache.
+  for (const [i, version] of ["1.10.0", "1.13.0-7", "1.13.0-10", "1.13.0-Beta", "1.13.0-alpha", "1.13.0-beta", "1.13.0-beta.2", "1.13.0-beta.10", "1.13.0-beta.x", "1.13.0-beta10", "1.13.0-beta2"].entries()) {
+    cached(home, `specsheriff-marketplace/specsheriff/${i}`, version, version);
+    assert.deepEqual(answers(), [version, session]);
+  }
+  cached(home, "openai-curated-remote/specsheriff/1.0.0", "1.13.0", "1.13.0 in the folder 1.0.0");
+  assert.deepEqual(answers(), ["1.13.0 in the folder 1.0.0", session]);
+  // The program passes over each of these: an earlier release of the plugin, which has no such script, a copy without a manifest, another
+  // plugin, and a file.
+  cached(home, "specsheriff-marketplace/specsheriff/2.0.0", "2.0.0", "", false);
+  cached(home, "specsheriff-marketplace/specsheriff/3.0.0", null, "no manifest");
+  cached(home, "specsheriff-marketplace/another/4.0.0", "4.0.0", "another plugin");
+  writeFileSync(`${home}/plugins/cache/notes.txt`, "");
+  assert.deepEqual(answers(), ["1.13.0 in the folder 1.0.0", session]);
+});
+
+test("@spec s-bhmr2v2hhc2tfhr where CODEX_HOME is not set, the declared program looks in .codex in the user's home directory", () => {
+  const user = mkdtempSync(join(tmpdir(), "sheriff-home-"));
+  cached(`${user}/.codex`, "specsheriff-marketplace/specsheriff/1.13.0", "1.13.0", "found");
+  const { CODEX_HOME, ...env } = process.env;
+  const run = startInCodex({ ...env, HOME: user, USERPROFILE: user }, tmpdir());
+  assert.match(run.stdout, /^found\r?\n/, run.stderr);
+});
+
+test("@spec s-bhmr2v2hhc2tfhr in Codex, the MCP server finds the project in the session's working directory, so the agent gets a node without naming the project", async (t: TestContext) => {
+  const client = new Client({ name: "test", version: "0" }, { versionNegotiation: { mode: "auto" } });
+  t.after(() => client.close());
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: inCodex().args, cwd: project(), env: codexEnvironment(codexHome().env) }));
+  const shown = (await client.callTool({ name: "show", arguments: { node: sid("a rule") } })) as { content: Array<{ text: string }>; isError?: boolean };
+  assert.ok(!shown.isError, shown.content[0]!.text);
+  assert.match(shown.content[0]!.text, /a rule\n/);
 });

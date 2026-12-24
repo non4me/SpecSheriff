@@ -86,6 +86,18 @@ the plugin is not installed, the hooks do nothing. On Windows, Codex runs a shel
 runs before a shell command parses the command as PowerShell. On other operating systems, the hook parses the command as
 Bash.
 
+**The MCP server.** The plugin declares an MCP server named `specsheriff`, which Codex starts on your machine when a session
+starts. Through it, the agent can:
+- print a node, alone or together with the nodes linked to it;
+- print the guidelines that the project follows;
+- run `sheriff validate`, `sheriff binding` and `sheriff citations`. `sheriff validate` also runs the project's own checks, which
+  `sheriff.config.json` names. The server runs these three commands only in the repository in which the session started and in the
+  worktrees of that repository.
+
+The server exchanges messages only with Codex, over standard input and standard output, and listens on no port. If the
+packages that the SpecSheriff tools need are not installed when a session starts, the server does not start in that session.
+It starts in the first session that begins once they are installed.
+
 **For everyone else.** A teammate who clones the repository installs the plugin, opens Codex in the repository
 and trusts the project and its hooks. The hook that runs when a session starts turns the git hooks on in the first
 session that starts after the teammate has trusted that hook.

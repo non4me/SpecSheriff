@@ -7,8 +7,9 @@ import { createServer } from "node:http";
  * A scenario is `{ agent, reviewer }`:
  * - `agent` lists the agent's steps, each `{ tool, input }` or `{ text }`. The reply to a request is the step whose index,
  *   counted from zero, equals the number of tool results in the request. Each session therefore starts at the first step.
- *   Codex CLI offers some tools, such as `apply_patch`, as custom tools, whose input is text rather than JSON. The input
- *   of such a tool is the text that the tool takes.
+ *   Codex CLI offers some tools, such as `apply_patch`, as custom tools, whose input is text rather than JSON. In a
+ *   step that calls such a tool, `input` is that text. Codex CLI offers the tools of an MCP server only once the agent has found them with
+ *   the tool `tool_search`. A step that calls a tool of an MCP server also gives the tool's `namespace`.
  * - `reviewer` lists the verdicts that the commit reviewer returns, one per review, in order.
  * A request that offers no tools, such as one that asks for a title for the session, gets a short text reply.
  */
@@ -20,7 +21,7 @@ export function startModel(scenario) {
 
   const agentStep = (results, tools) => {
     const step = scenario.agent?.[results];
-    if (step?.tool && tools.includes(step.tool)) return step;
+    if (step?.tool && (step.namespace || tools.includes(step.tool))) return step;
     if (step?.text) return step;
     return { text: "Done." };
   };
@@ -78,15 +79,17 @@ export function startModel(scenario) {
 
   function openai(res, body) {
     const tools = (body.tools ?? []).map((t) => t.name ?? t.type);
-    const results = (Array.isArray(body.input) ? body.input : []).filter((i) => i.type === "function_call_output" || i.type === "custom_tool_call_output").length;
+    const results = (Array.isArray(body.input) ? body.input : []).filter((i) => ["function_call_output", "custom_tool_call_output", "tool_search_output"].includes(i.type)).length;
     const reviewing = Boolean(body.text?.format?.schema);
     const step = reviewing ? { text: JSON.stringify(scenario.reviewer?.[reviews++] ?? {}) } : agentStep(results, tools);
     const id = ++n;
     const custom = step.tool && (body.tools ?? []).some((t) => t.type === "custom" && t.name === step.tool);
     const item = custom
       ? { type: "custom_tool_call", id: `ctc_${id}`, call_id: `call_${id}`, name: step.tool, input: step.input, status: "completed" }
+      : step.tool === "tool_search"
+      ? { type: "tool_search_call", id: `tsc_${id}`, call_id: `call_${id}`, execution: "client", arguments: step.input, status: "completed" }
       : step.tool
-      ? { type: "function_call", id: `fc_${id}`, call_id: `call_${id}`, name: step.tool, arguments: JSON.stringify(step.input), status: "completed" }
+      ? { type: "function_call", id: `fc_${id}`, call_id: `call_${id}`, ...(step.namespace && { namespace: step.namespace }), name: step.tool, arguments: JSON.stringify(step.input), status: "completed" }
       : { type: "message", id: `msg_${id}`, role: "assistant", status: "completed", content: [{ type: "output_text", text: step.text, annotations: [] }] };
     const usage = { input_tokens: 10, input_tokens_details: { cached_tokens: 0 }, output_tokens: 5, output_tokens_details: { reasoning_tokens: 0 }, total_tokens: 15 };
     const ev = sse(res);

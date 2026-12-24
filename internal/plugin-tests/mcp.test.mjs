@@ -1,9 +1,10 @@
-// The tests of the MCP server that the plugin for Claude Code declares, in three harnesses that read that declaration: Claude Code,
-// Copilot CLI and Grok Build. In each of them, the agent calls the tool `show` of the MCP server.
+// The tests of the MCP server that each plugin declares. The declaration in the plugin for Claude Code is tested in three harnesses that
+// read it: Claude Code, Copilot CLI and Grok Build. The declaration in the plugin for Codex CLI is tested in Codex CLI. In each of these
+// harnesses, the agent calls the tool `show` of the MCP server.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { keepRealConfig } from "./harness/profile.mjs";
-import { claude } from "./harness/agent.mjs";
+import { claude, codex } from "./harness/agent.mjs";
 import { pluginRoot } from "./harness/install.mjs";
 import * as copilotCli from "./harness/copilot.mjs";
 import * as grokBuild from "./harness/grok.mjs";
@@ -49,5 +50,17 @@ test("in Grok Build, the agent gets a node from the plugin's MCP server without 
     const r = await grokBuild.grok(profile, dir);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(grokBuild.toolOutputs(model)[0] ?? "", SHOWN);
+  });
+});
+
+test("in Codex CLI, the agent gets a node from the plugin's MCP server without naming the project", async () => {
+  const scenario = { agent: [] };
+  await withStandIns(scenario, async (profile, github, model) => {
+    const { dir, sid } = await projectWithRule(profile, github, { agent: "codex" });
+    scenario.agent.push({ tool: "tool_search", input: { query: "specsheriff show a node" } }, { tool: "show", namespace: "mcp__specsheriff", input: { node: sid } });
+    const r = await codex(profile, dir, ["exec", "--dangerously-bypass-approvals-and-sandbox", "--dangerously-bypass-hook-trust", "show the rule"]);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const [shown] = model.requests.flatMap((q) => (Array.isArray(q.body.input) ? q.body.input : [])).filter((i) => i.type === "function_call_output");
+    assert.match(JSON.stringify(shown?.output ?? "").replaceAll("\\n", "\n"), SHOWN);
   });
 });

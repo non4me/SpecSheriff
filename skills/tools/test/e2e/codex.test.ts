@@ -30,7 +30,7 @@ const patch = (...lines: string[]) => JSON.stringify({ tool_name: "apply_patch",
 /** What Codex hands a hook that runs before a shell command. */
 const shellCommand = (command: string) => JSON.stringify({ tool_name: "Bash", tool_input: { command } });
 
-test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, and the SpecSheriff tools, and declares no hooks", () => {
+test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, the SpecSheriff tools and the declaration of the MCP server, and declares no hooks", () => {
   const manifest = json(`${CODEX_PLUGIN}/.codex-plugin/plugin.json`);
   assert.equal(manifest.name, "specsheriff");
   assert.equal(manifest.version, json(`${PLUGIN}/.claude-plugin/plugin.json`).version);
@@ -43,11 +43,12 @@ test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the S
   // The manifest names no hooks, and Codex finds none where it looks when a manifest names none: OpenAI's plugin
   // directory refuses a plugin that contains lifecycle hooks.
   assert.equal("hooks" in manifest, false);
+  assert.ok(existsSync(`${CODEX_PLUGIN}/.mcp.json`));
   assert.ok(!existsSync(`${CODEX_PLUGIN}/hooks/hooks.json`));
-  // The four .sh scripts that the agent's hooks for Codex call exist only in this plugin. The scripts that those four run are the
-  // same as in the plugin for Claude Code.
-  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "guard.sh", "harness.mjs", "hook.mjs", "packages.mjs", "session-start.mjs", "session-start.sh", "without-node.sh"]);
-  for (const script of ["harness.mjs", "hook.mjs", "packages.mjs", "session-start.mjs", "without-node.sh"]) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
+  // The four .sh scripts that the agent's hooks for Codex call exist only in this plugin. The scripts that those four run, and the
+  // script that starts the MCP server, are the same as in the plugin for Claude Code.
+  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "guard.sh", "harness.mjs", "hook.mjs", "mcp.mjs", "packages.mjs", "session-start.mjs", "session-start.sh", "without-node.sh"]);
+  for (const script of ["harness.mjs", "hook.mjs", "mcp.mjs", "packages.mjs", "session-start.mjs", "without-node.sh"]) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
   for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", name))), name);
   for (const name of readdirSync(join(REPO, "specs", "_guidelines", "extensions"))) {
     assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/extensions/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", "extensions", name))), name);
