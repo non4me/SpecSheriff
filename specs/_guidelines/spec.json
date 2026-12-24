@@ -3228,10 +3228,10 @@
               "title": "When a term is defined",
               "status": "approved",
               "approval": {
-                "fingerprint": "a1b8d970e0fa76173b12e9511808d192cdf6b47de0b227d84feb7e605711ed6e",
+                "fingerprint": "cd25477cba827cc05591eb44764e848f59e1044e7e44a421106e5114292a7402",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T17:57:08Z"
+                "updatedAt": "2026-12-24T18:47:41Z"
               },
               "text": "Whoever writes a project's specification defines a term (§s-khqsmy6mhejkrhg) only if its rules need to refer to an entity (§s-9w3u3wn37wksyxd) that is specific to the project, such as an export of one particular kind. A word or phrase used in its ordinary meaning stays ordinary, however many rules use it. The ordinary meaning includes the technical meaning that everyone who writes software knows, such as that of \"repository\".",
               "refs": [
@@ -3256,9 +3256,9 @@
                   "from": "s-qd9fprmeg8pe6n6"
                 }
               ],
-              "reason": "A term for a word in its ordinary meaning tells the reader nothing new, but makes the reader look for a special meaning in every rule that uses the word.",
+              "reason": "A term defined for a word used in its ordinary meaning tells the reader nothing new, but makes the reader look for a special meaning in every rule that uses the word.",
               "examples": [
-                "A rule says that a user can export records, and \"export\" means there what it means everywhere. So it is an ordinary word, and no term defines it. In the same specification, \"account export\" is a term, because it names one particular export: the copying of all the records of one account to a CSV file. The most likely mistake is to define \"export\" as a term because many rules use the word."
+                "A rule says that a user can export records, and \"export\" means there what it means everywhere. So it is an ordinary word, and no term is defined for it. In the same specification, \"account export\" is a term, because it names one particular export: the copying of all the records of one account to a CSV file. The most likely mistake is to define \"export\" as a term because many rules use the word."
               ],
               "meta": {
                 "decisions": [
@@ -3341,12 +3341,12 @@
               "title": "The definition of a term",
               "status": "approved",
               "approval": {
-                "fingerprint": "0d7180272f9cc8ca217a61e9a140a57b70d4a15b7acedceb111b1b4d6449acd2",
+                "fingerprint": "779e2148317024b95a813bc4c315fdf9e32e235488b01e51ff26f67f63eaa26e",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T17:57:08Z"
+                "updatedAt": "2026-12-24T18:49:22Z"
               },
-              "text": "By default, the definition of a term (§s-khqsmy6mhejkrhg) explains the term by itself, in ordinary words. The definition is the text of the term's node. It says what distinguishes the entity (§s-9w3u3wn37wksyxd) that the term names from every other entity.\n\nA definition mentions another term only if the entity cannot be explained without that term, for example because the entity is a part, a kind or a run of what the other term names. The definition then cites the other term.",
+              "text": "By default, the definition of a term (§s-khqsmy6mhejkrhg) explains the term in ordinary words, without relying on other terms. The definition is the text of the term's node. It says what distinguishes the entity (§s-9w3u3wn37wksyxd) that the term names from every other entity.\n\nA definition mentions another term only if the entity cannot be explained without that term, for example because the entity is a part, a kind or a run of what the other term names. The definition then cites the other term.",
               "refs": [
                 {
                   "type": "cites",
@@ -3377,9 +3377,9 @@
                   "from": "s-qd9fprmeg8pe6n6"
                 }
               ],
-              "reason": "A definition that needs no other term can be understood and changed on its own. Each term that it mentions adds a definition that the reader has to know and whose change can make this one wrong.",
+              "reason": "A definition that needs no other term can be understood and changed on its own. Each other term that a definition mentions adds a definition that the reader has to know. A change to the added definition can make the first one wrong.",
               "examples": [
-                "The term \"account export\" is defined as \"the copying of all the records of one account to a CSV file\". The term \"export run\" is defined as \"one run of an account export\" and cites the term \"account export\". The most likely mistake is to add to the definition of \"account export\" that an operator starts each export run. An account export can be explained without that, so a rule states it."
+                "The term \"account export\" is defined as \"the copying of all the records of one account to a CSV file\". The term \"export run\" is defined as \"one run of an account export\" and cites the term \"account export\". The most likely mistake is to add to the definition of \"account export\" that an operator starts each export run. An account export can be explained without this statement, which therefore belongs in a rule."
               ],
               "meta": {
                 "decisions": [
@@ -3866,12 +3866,12 @@
               "title": "What a link is",
               "status": "approved",
               "approval": {
-                "fingerprint": "b2c5435e536b26c9283a0d7c2b82158352cf6065c9173cb3dbf055f278bcfa0e",
+                "fingerprint": "40a633916201bb97cb3bd03a6dc1c5768e1085cbc0ec20378b722a0acfd03a70",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T17:57:08Z"
+                "updatedAt": "2026-12-24T18:47:41Z"
               },
-              "text": "A link is a directed relation from one node to another. Every link states its meaning through its type. The types of link are:\n- `implements` — the linking node states how the linked one is implemented.\n- `refines` — the linking node states more precisely what the linked node states, states it for a narrower case, or extends the linked node. A node extends another when it adds a requirement on something that the other leaves open within its own subject, such as a value that the other leaves to each project. The linking node leaves every requirement of the linked node in force.\n- `constrains` — the linking node states a condition the linked rule depends on.\n- `exempts` — the linking node exempts the linked rule, or every rule under the linked section, from being implemented (§s-gf6n8ge4mke3pr2).\n- `checks` — the linking node is a check, and it verifies that the linked rule is followed. Such a link is written by hand.\n- `cites` — the linking node cites the linked one (§s-cxtt6jvhqcey2k9) and declares no link of another type to it. A node declares a `cites` link only where no other type says how the two relate to each other, or where a link that the other node declares already says so.\n- `term-relation` — the linking term (§s-khqsmy6mhejkrhg) and the linked term are bound, for as long as both exist, in the ratio the link carries (§s-bckzdwd35d2nefa).\n- `uses` — what the linking term names makes use of what the linked term names while taking part in a process. The link carries no ratio. An entity that only starts a process, such as an operator who starts an export, uses nothing the process uses.\n\nAn extension of the guidelines (§s-mbmnsnxenmavu3z) or a project's own guidelines (§s-u7tw6m8npxmv5tu) may define further types of link. Each such type states its meaning and contradicts no rule of the SpecSheriff guidelines.",
+              "text": "A link is a directed relation from one node to another. Every link states its meaning through its type. The types of link are:\n- `implements` — the linking node states how the linked one is implemented.\n- `refines` — the linking node states more precisely what the linked node states, states it for a narrower case, or extends the linked node. A node extends another when it adds a requirement on something that the other leaves open within its own subject, such as a value that the other leaves to each project. The linking node leaves every requirement of the linked node in force.\n- `constrains` — the linking node states a condition the linked rule depends on.\n- `exempts` — the linking node exempts the linked rule, or every rule under the linked section, from being implemented (§s-gf6n8ge4mke3pr2).\n- `checks` — the linking node is a check, and it verifies that the linked rule is followed. Such a link is written by hand.\n- `cites` — the linking node cites the linked one (§s-cxtt6jvhqcey2k9) and declares no link of another type to it. A node declares a `cites` link only where no other type says how the two relate to each other, or where a link that the other node declares already says how they relate.\n- `term-relation` — the linking term (§s-khqsmy6mhejkrhg) and the linked term are bound, for as long as both exist, in the ratio the link carries (§s-bckzdwd35d2nefa).\n- `uses` — what the linking term names makes use of what the linked term names while taking part in a process. The link carries no ratio. An entity that only starts a process, such as an operator who starts an export, uses nothing the process uses.\n\nAn extension of the guidelines (§s-mbmnsnxenmavu3z) or a project's own guidelines (§s-u7tw6m8npxmv5tu) may define further types of link. Each such type states its meaning and contradicts no rule of the SpecSheriff guidelines.",
               "refs": [
                 {
                   "type": "cites",
@@ -4732,10 +4732,10 @@
                                 "kind": "TextRule",
                                 "status": "approved",
                                 "approval": {
-                                  "fingerprint": "adb26badc396514986f3b7ef4564c5252f5c634a5f4ef972ff80f73f109541a4",
+                                  "fingerprint": "4c5e717db4a915d016ed0fca7dcc33e6b7231f620fdc8a9621aa227eca115c3d",
                                   "by": "vladimir.troyanenko@gmail.com",
                                   "byReviewer": true,
-                                  "updatedAt": "2026-12-24T17:57:08Z"
+                                  "updatedAt": "2026-12-24T18:47:41Z"
                                 },
                                 "text": "The name (§s-9w3u3wn37wksyxd) that a term (§s-khqsmy6mhejkrhg) gives to an entity has one or two words. Words are separated by spaces, so a name written without spaces is one word, and so is a hyphenated compound.",
                                 "refs": [
@@ -4764,7 +4764,7 @@
                                     "from": "s-qd9fprmeg8pe6n6"
                                   }
                                 ],
-                                "reason": "A name of three or more words gets lost in a sentence: its reader cannot tell where the name begins and ends, and takes its words for ordinary ones.",
+                                "reason": "A name of three or more words gets lost in a sentence: the reader cannot tell where the name begins and ends, and takes its words for ordinary ones.",
                                 "meta": {
                                   "decisions": [
                                     {
