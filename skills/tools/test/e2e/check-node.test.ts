@@ -8,7 +8,7 @@ import { REPO } from "../repo.ts";
 import { CODEX_PLUGIN, PLUGIN, slashed } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
-const CHECK = `${PLUGIN}/tools/check-node.sh`;
+const CHECK = `${PLUGIN}/hooks/check-node.sh`;
 /** The install script of the nvm release that check-node.sh specifies, identical to the copy that nvm publishes. */
 const NVM_INSTALL = slashed(join(REPO, "skills", "tools", "test", "fixtures", "nvm-install-v0.42.0.sh"));
 const NVM_URL = "https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh";
@@ -103,9 +103,9 @@ function machine(system: string, shell: string, fakes: { curl?: string; winget?:
   return { dir, home, shellHome, log: () => read(log), check, command, run };
 }
 
-test("@spec s-stpqhcxcs6svsvk each SpecSheriff plugin contains, in the folder of its SpecSheriff tools, the script that prints the command that installs Node.js", () => {
+test("@spec s-stpqhcxcs6svsvk each SpecSheriff plugin contains the script that prints the command that installs Node.js", () => {
   assert.ok(existsSync(CHECK));
-  assert.equal(read(`${CODEX_PLUGIN}/tools/check-node.sh`), read(CHECK));
+  assert.equal(read(`${CODEX_PLUGIN}/hooks/check-node.sh`), read(CHECK));
 });
 
 test("@spec s-stpqhcxcs6svsvk where Node.js is on the PATH, the script prints no command that installs Node.js, whether that Node.js is of the version that the SpecSheriff tools need or older", () => {

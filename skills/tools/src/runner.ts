@@ -1,6 +1,5 @@
 // The runners of the independent reviewer, and the runner that the SpecSheriff tools use where the project's settings name none
-// (s-xr5xxa9cxf2mq5u). The hook that runs when a session starts imports this module while the packages that the SpecSheriff tools need may
-// not be installed yet, so the module uses only what Node.js itself provides.
+// (s-xr5xxa9cxf2mq5u). The hook that runs when a session starts imports this module too.
 import { existsSync } from "node:fs";
 import { delimiter, join } from "node:path";
 

@@ -1,7 +1,7 @@
 // What the scripts of the agent's hooks need to know about the harness that runs them: the plugin's folder, the name of the
 // agent whose hook protocol the harness has (s-gp5r2hrv4bdjpyu), and the folder in which the session runs. In Grok Build, the
 // text written when a session starts also waits here for a hook that can hand it to the agent (s-5yejpmsuqsndd5z). The scripts
-// also share the functions here that find which version of Node.js the SpecSheriff tools need, and which packages the plugin lacks.
+// also share the functions here that find which version of Node.js the SpecSheriff tools need, and whether the plugin's root lacks these tools.
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,10 +10,13 @@ const env = process.env;
 
 export const plugin = env.CLAUDE_PLUGIN_ROOT || dirname(dirname(fileURLToPath(import.meta.url)));
 
-/** The agent that the plugin is made for, as the file `agent` in the plugin's folder tools/ names it, or "" where that file cannot be read. */
+/** The folder of the SpecSheriff tools that npm installs in the plugin's root (s-9acdarufnkp3wkk). */
+export const tools = `${plugin}/node_modules/specsheriff`;
+
+/** The agent that the plugin is made for, as the plugin's file `agent` names it, or "" where that file cannot be read. */
 export const madeFor = (() => {
   try {
-    return readFileSync(`${plugin}/tools/agent`, "utf8").trim();
+    return readFileSync(`${plugin}/agent`, "utf8").trim();
   } catch {
     return "";
   }
@@ -45,7 +48,10 @@ export const newer = (a, b) => {
   return false;
 };
 
-/** The lowest version of Node.js on which the SpecSheriff tools in `dir` run, or "" where the package.json there cannot be read or names none. */
+/**
+ * The lowest version of Node.js that the package.json in `dir` names, or "" where that file cannot be read or names none. The package.json of the
+ * plugin names the version that the SpecSheriff tools in the plugin's root need, and so does the package.json of those tools.
+ */
 export const needed = (dir) => {
   try {
     return String(JSON.parse(readFileSync(`${dir}/package.json`, "utf8")).engines?.node ?? "").replace(/^>=\s*/, "");
@@ -54,17 +60,15 @@ export const needed = (dir) => {
   }
 };
 
-/** The packages that package-lock.json names and that are missing from the plugin's root, the folder `root`, or installed there at a different version. */
-export function missing(root) {
-  const lock = JSON.parse(readFileSync(`${root}/package-lock.json`, "utf8"));
-  return Object.entries(lock.packages).filter(([path, entry]) => {
-    if (!path.startsWith("node_modules/")) return false;
-    try {
-      return JSON.parse(readFileSync(`${root}/${path}/package.json`, "utf8")).version !== entry.version;
-    } catch {
-      return true;
-    }
-  });
+/** The version of the SpecSheriff tools that package-lock.json names and that the plugin's root, the folder `root`, lacks, or "" where that version is installed there. */
+export function lacking(root) {
+  const path = "node_modules/specsheriff";
+  const { version } = JSON.parse(readFileSync(`${root}/package-lock.json`, "utf8")).packages[path];
+  try {
+    return JSON.parse(readFileSync(`${root}/${path}/package.json`, "utf8")).version === version ? "" : version;
+  } catch {
+    return version;
+  }
 }
 
 /** The file in which the text written when this session started waits in Grok Build, or "" in any other harness. */

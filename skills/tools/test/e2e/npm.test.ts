@@ -4,7 +4,7 @@ import { after, before, test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -15,7 +15,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { codeProject, OPEN, put } from "../code-project.ts";
 import { BASE, file, node, NONE, OWN, OWNER, repo, sid } from "../fixture.ts";
-import { nodesIn, PLUGIN, slashed } from "../plugin.ts";
+import { ARCHIVE, CODEX_PLUGIN, filesIn, nodesIn, PLUGIN, pluginCopy, slashed, toolsOf, withoutMeta } from "../plugin.ts";
 import { REPO } from "../repo.ts";
 import { markmapView, packagesInD3, RELEASES_IN_D3, RELEASES_IN_MARKMAP_VIEW } from "../embedded.ts";
 
@@ -28,9 +28,6 @@ const folder = (name: string) => slashed(mkdtempSync(join(tmpdir(), `sheriff-${n
 /** The version of the SpecSheriff tools in this repository. */
 const VERSION: string = json(join(REPO, "skills", "tools", "package.json")).version;
 
-/** The paths of all files under `dir`, relative to it, except those that `without` matches. */
-const filesIn = (dir: string, without = /^$/) =>
-  readdirSync(dir, { recursive: true, encoding: "utf8" }).map(slashed).filter((path) => !without.test(path) && statSync(join(dir, path)).isFile()).sort();
 
 /** A machine without a SpecSheriff plugin: a new home directory, and a user-level git configuration that names only the user. */
 interface Machine {
@@ -118,28 +115,33 @@ async function until(holds: () => boolean, what: string): Promise<void> {
   for (const started = Date.now(); !holds(); await wait(5)) assert.ok(Date.now() - started < 60_000, `waited a minute until ${what}`);
 }
 
-// The archive of the npm package, and a folder in which npm has installed the archive without a network.
-let archive = "";
+// A folder in which npm has installed the tarball of the npm package without a network.
 let installed = "";
 let installation: ReturnType<typeof npm>;
 before(() => {
   const m = machine();
-  const packed = npm(`pack "${PACKAGE}" --pack-destination "${m.home}"`, m.home, m.env);
-  assert.equal(packed.status, 0, packed.stderr);
-  archive = `${m.home}/specsheriff-${VERSION}.tgz`;
   const at = folder("installed");
   writeFileSync(`${at}/package.json`, '{ "private": true }\n');
-  installation = npm(`install --offline --no-audit --no-fund "${archive}"`, at, m.env);
+  installation = npm(`install --offline --no-audit --no-fund "${ARCHIVE}"`, at, m.env);
   installed = `${at}/node_modules/specsheriff`;
 });
 
-test("@spec s-vbj3whcmhceq69y the npm package holds the SpecSheriff tools, with each file common to every project at the same path as in a plugin's SpecSheriff tools", () => {
+test("@spec s-vbj3whcmhceq69y the npm package holds the SpecSheriff tools, with each file common to every project at its path in the folder of the SpecSheriff tools", () => {
   assert.equal(installation.status, 0, installation.stderr);
-  const own = /^(vendor\/|(LICENSE|README\.md|dist\/npm\.js)$)/;
-  assert.deepEqual(filesIn(installed, own), filesIn(`${PLUGIN}/tools`, /^agent$/));
-  for (const path of filesIn(`${PLUGIN}/tools`).filter((name) => !["agent", "package.json"].includes(name))) assert.ok(readFileSync(`${installed}/${path}`).equals(readFileSync(`${PLUGIN}/tools/${path}`)), path);
-  for (const path of ["guidelines/spec.json", "guidelines/tools.json", "guidelines/extensions/domains.json", "guidelines/_schema/node.schema.json", "assets/githook"]) assert.ok(existsSync(`${installed}/${path}`), path);
-  assert.equal(json(`${installed}/package.json`).engines.node, json(`${PLUGIN}/tools/package.json`).engines.node);
+  const tools = join(REPO, "skills", "tools");
+  const parts = ["dist", "languages", "assets", "hooks", "map", "guidelines"];
+  assert.deepEqual(readdirSync(installed).filter((name) => name !== "removed").sort(), [...parts, "LICENSE", "README.md", "package.json", "release", "vendor"].sort());
+  for (const part of parts) {
+    assert.deepEqual(filesIn(`${installed}/${part}`), filesIn(join(tools, part)), part);
+    for (const path of filesIn(`${installed}/${part}`)) assert.ok(readFileSync(`${installed}/${part}/${path}`).equals(readFileSync(join(tools, part, path))), `${part}/${path}`);
+  }
+  const specs = join(REPO, "specs");
+  const extensions = readdirSync(join(specs, "_guidelines", "extensions")).map((name) => `extensions/${name}`);
+  assert.ok(extensions.includes("extensions/domains.json"));
+  for (const name of ["spec.json", "tools.json", ...extensions]) assert.equal(read(`${installed}/guidelines/${name}`), withoutMeta(read(join(specs, "_guidelines", name))), name);
+  const schemas = ["node.schema.json", "section-file.schema.json", "archive-file.schema.json", "extension.schema.json", "config.schema.json", ...readdirSync(join(specs, "_schema", "extensions")).map((name) => `extensions/${name}`)];
+  for (const name of schemas) assert.equal(read(`${installed}/guidelines/_schema/${name}`), read(join(specs, "_schema", name)), name);
+  assert.equal(json(`${installed}/package.json`).engines.node, json(join(tools, "package.json")).engines.node);
 });
 
 test("@spec s-vbj3whcmhceq69y the npm package depends on no other npm package: its package.json names none, and npm installs it without network access and installs nothing else", () => {
@@ -150,10 +152,8 @@ test("@spec s-vbj3whcmhceq69y the npm package depends on no other npm package: i
   assert.deepEqual(filesIn(installed).filter((path) => path.includes("node_modules/")), []);
 });
 
-/** The packages that the package-lock.json of a plugin names, each with its version. */
-const lockOf = (plugin: string) =>
-  Object.fromEntries(Object.entries(json(join(REPO, "skills", plugin, "package-lock.json")).packages as Record<string, { version: string }>)
-    .filter(([path]) => path).map(([path, { version }]) => [path.replace(/^node_modules\//, ""), version]));
+/** The version of the package `name` in the folder node_modules/ at the root of this repository, as the package-lock.json at that root names it. */
+const lockedAt = (name: string): string => json(join(REPO, "package-lock.json")).packages[`node_modules/${name}`].version;
 
 /** The name of the package that contains the file at `path`. */
 const packageOf = (path: string) => /^.*node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(path)![1]!;
@@ -172,15 +172,12 @@ const copied = () =>
     return { path, name, file };
   });
 
-test("@spec s-vbj3whcmhceq69y each file in vendor/ is copied or built from packages at the versions that the package-lock.json of each SpecSheriff plugin names", async () => {
+test("@spec s-vbj3whcmhceq69y each file in vendor/ is copied or built from packages at the versions named in the package-lock.json at the root of the repository where the SpecSheriff guidelines are written", async () => {
   const names = [...new Set([...bundled().map(packageOf), ...copied().map(({ name }) => name)])];
   for (const name of ["ajv", "minimatch", "@modelcontextprotocol/server", "web-tree-sitter", "d3", "markmap-view", "tree-sitter-typescript"]) assert.ok(names.includes(name), name);
-  for (const plugin of ["claude-code", "codex"]) {
-    const versions = lockOf(plugin);
-    const root = join(REPO, "skills", plugin, "node_modules");
-    for (const name of names) assert.equal(json(join(root, name, "package.json")).version, versions[name], `${plugin}: ${name}`);
-    for (const { path, name, file } of copied()) assert.ok(readFileSync(`${installed}/vendor/${path}`).equals(readFileSync(join(root, name, file))), path);
-  }
+  const root = join(REPO, "node_modules");
+  for (const name of names) assert.equal(json(join(root, name, "package.json")).version, lockedAt(name), name);
+  for (const { path, name, file } of copied()) assert.ok(readFileSync(`${installed}/vendor/${path}`).equals(readFileSync(join(root, name, file))), path);
   // The build stops where the package from which it would copy or build a file is installed at another version than package-lock.json names.
   const { vendor } = await import(pathToFileURL(join(REPO, "skills", "tools", "scripts", "vendor.mjs")).href);
   const { packages } = json(join(REPO, "package-lock.json"));
@@ -191,14 +188,13 @@ test("@spec s-vbj3whcmhceq69y each file in vendor/ is copied or built from packa
 });
 
 test("@spec s-vbj3whcmhceq69y vendor/LICENSES.txt holds the name, the version and the licence text of each package whose code is in vendor/, including each package whose code was already part of another package's file", () => {
-  const versions = lockOf("claude-code");
   const installedLicence = (name: string) => {
     const dir = join(REPO, "node_modules", name);
     return read(join(dir, readdirSync(dir).find((file) => /^licen[cs]e(\.\w+)?$/i.test(file))!)).replaceAll("\r\n", "\n").trim();
   };
   const files = bundled();
   const whole = new Set([...files.map(packageOf), ...copied().map(({ name }) => name)]);
-  const expected = new Map([...whole].map((name) => [`${name} ${versions[name]}`, installedLicence(name)]));
+  const expected = new Map([...whole].map((name) => [`${name} ${lockedAt(name)}`, installedLicence(name)]));
   // Most of the releases whose code was already part of another package's file are not installed. For all of them, the test looks only for a word that the licence contains.
   const says = /Copyright|Permission|unencumbered/i;
   const embedded = new Set(RELEASES_IN_MARKMAP_VIEW.map(([release]) => release));
@@ -297,13 +293,13 @@ test("@spec s-zdrpbbjuwna7w2w the npm package provides the commands specsheriff 
   }
 });
 
-/** A stand-in for the npm registry that offers only the npm package. `asked` lists the paths that npm has requested. */
-async function registry(t: TestContext): Promise<{ url: string; asked: string[]; server: Server }> {
+/** A stand-in for the npm registry that offers only the npm package, whose tarball is `bytes`. `asked` lists the paths that npm has requested. */
+async function registry(t: TestContext, bytes = readFileSync(ARCHIVE)): Promise<{ url: string; asked: string[]; server: Server }> {
   const asked: string[] = [];
-  const bytes = readFileSync(archive);
   const server = createServer((request, response) => {
     asked.push(request.url!);
-    if (request.url === "/specsheriff.tgz") return void response.end(bytes);
+    // The second path is the one at which the npm registry keeps the tarball.
+    if (["/specsheriff.tgz", `/specsheriff/-/specsheriff-${VERSION}.tgz`].includes(request.url!)) return void response.end(bytes);
     if (request.url !== "/specsheriff") return void response.writeHead(404).end("{}");
     const dist = { tarball: `${url}/specsheriff.tgz`, integrity: `sha512-${createHash("sha512").update(bytes).digest("base64")}` };
     response.setHeader("content-type", "application/json");
@@ -314,6 +310,32 @@ async function registry(t: TestContext): Promise<{ url: string; asked: string[];
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return { url, asked, server };
 }
+
+test("@spec s-9acdarufnkp3wkk the hook that runs when a session starts has npm install the SpecSheriff tools from the npm registry into the plugin's root, and npm refuses a tarball whose checksum differs from the one in the plugin's package-lock.json", async (t: TestContext) => {
+  // The same npm package in another tarball: gzip ignores the zeros at the end.
+  const other = Buffer.concat([readFileSync(ARCHIVE), Buffer.alloc(1024)]);
+  for (const from of [PLUGIN, CODEX_PLUGIN]) {
+    for (const bytes of [readFileSync(ARCHIVE), other]) {
+      const plugin = pluginCopy(from);
+      const m = machine();
+      const { url, asked } = await registry(t, bytes);
+      const child = spawn(process.execPath, [`${plugin}/hooks/packages.mjs`, plugin], { cwd: m.home, env: { ...m.env, npm_config_registry: url, npm_config_audit: "false" } });
+      let said = "";
+      for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (text: string) => (said += text));
+      const status = await new Promise((done) => child.on("close", done));
+      assert.deepEqual([...new Set(asked)], [`/specsheriff/-/specsheriff-${VERSION}.tgz`]);
+      if (bytes === other) {
+        assert.notEqual(status, 0);
+        assert.match(said, /EINTEGRITY/);
+        assert.ok(!existsSync(`${plugin}/node_modules`));
+        continue;
+      }
+      assert.equal(status, 0, said);
+      assert.deepEqual(filesIn(toolsOf(plugin)), filesIn(PACKAGE));
+      for (const path of filesIn(PACKAGE)) assert.ok(readFileSync(`${toolsOf(plugin)}/${path}`).equals(readFileSync(`${PACKAGE}/${path}`)), path);
+    }
+  }
+});
 
 test("@spec s-ghnh4dgx5aw8ddp the README.md of the npm package gives the command that starts the MCP server from that version of the npm package. The command downloads the npm package where the machine does not have it, and works without a network where the machine has it", async (t: TestContext) => {
   const readme = read(`${installed}/README.md`);

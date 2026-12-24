@@ -1,25 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
 import { fakeRunners } from "../fake-runners.ts";
-import { CODEX_PLUGIN, codexHome, codexHook, pathWithRunners, PLUGIN, withoutMeta, withoutNode } from "../plugin.ts";
+import { CODEX_PLUGIN, CODEX_TOOLS, codexHome, codexHook, pathWithRunners, PLUGIN, withoutNode, TOOLS } from "../plugin.ts";
 import { SCHEMA_VERSION } from "../fixture.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
 
-/** A repository set up by the sheriff init the plugin for Codex CLI carries, for Codex, holding `sheriff.config.json` where `taking`. */
+/** A repository set up for Codex by the command `sheriff init` of the SpecSheriff tools installed in the plugin for Codex CLI. It contains `sheriff.config.json` if `taking` is true. */
 function setUpForCodex(taking = true): string {
   const root = mkdtempSync(join(tmpdir(), "sheriff-codex-project-"));
   git(root, "init", "-q");
   git(root, "config", "user.email", "owner@example.org");
   git(root, "config", "user.name", "Owner");
-  const run = spawnSync(process.execPath, [`${CODEX_PLUGIN}/tools/dist/cli.js`, "init", "--agent", "codex"], { cwd: root, encoding: "utf8" });
+  const run = spawnSync(process.execPath, [`${CODEX_TOOLS}/dist/cli.js`, "init", "--agent", "codex"], { cwd: root, encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   git(root, "config", "--unset", "core.hooksPath");
   if (!taking) rmSync(join(root, "sheriff.config.json"));
@@ -30,7 +30,7 @@ const patch = (...lines: string[]) => JSON.stringify({ tool_name: "apply_patch",
 /** What Codex hands a hook that runs before a shell command. */
 const shellCommand = (command: string) => JSON.stringify({ tool_name: "Bash", tool_input: { command } });
 
-test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the SpecSheriff guidelines, each extension of them, the appendix of the tools, their schemas, the SpecSheriff tools and the declaration of the MCP server, and declares no hooks", () => {
+test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI holds the skills, the wording of the guidelines, the scripts of the agent's hooks, the declaration of the MCP server, the agent file, a package.json and a package-lock.json, and declares no hooks", () => {
   const manifest = json(`${CODEX_PLUGIN}/.codex-plugin/plugin.json`);
   assert.equal(manifest.name, "specsheriff");
   assert.equal(manifest.version, json(`${PLUGIN}/.claude-plugin/plugin.json`).version);
@@ -45,18 +45,14 @@ test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI carries the skills, the S
   assert.equal("hooks" in manifest, false);
   assert.ok(existsSync(`${CODEX_PLUGIN}/.mcp.json`));
   assert.ok(!existsSync(`${CODEX_PLUGIN}/hooks/hooks.json`));
-  // The four .sh scripts that the agent's hooks for Codex call exist only in this plugin. The scripts that those four run, and the
-  // script that starts the MCP server, are the same as in the plugin for Claude Code.
-  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), ["after-edit.sh", "before-command.sh", "guard.sh", "harness.mjs", "hook.mjs", "mcp.mjs", "packages.mjs", "session-start.mjs", "session-start.sh", "without-node.sh"]);
-  for (const script of ["harness.mjs", "hook.mjs", "mcp.mjs", "packages.mjs", "session-start.mjs", "without-node.sh"]) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
-  for (const name of ["spec.json", "tools.json"]) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", name))), name);
-  for (const name of readdirSync(join(REPO, "specs", "_guidelines", "extensions"))) {
-    assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/extensions/${name}`), withoutMeta(read(join(REPO, "specs", "_guidelines", "extensions", name))), name);
-  }
-  const schemaFiles = readdirSync(join(REPO, "specs", "_schema"), { recursive: true, encoding: "utf8" }).filter((n) => statSync(join(REPO, "specs", "_schema", n)).isFile());
-  for (const name of schemaFiles) assert.equal(read(`${CODEX_PLUGIN}/tools/guidelines/_schema/${name}`), read(join(REPO, "specs", "_schema", name)), name);
-  const version = spawnSync(process.execPath, [`${CODEX_PLUGIN}/tools/dist/cli.js`, "--version"], { encoding: "utf8" });
-  assert.equal(version.stdout.trim(), json(join(REPO, "skills", "tools", "package.json")).version, version.stderr);
+  // The four .sh scripts that the agent's hooks for Codex call exist only in this plugin. The other scripts are the same as in the plugin for Claude Code.
+  const shared = ["check-node.sh", "harness.mjs", "hook.mjs", "mcp.mjs", "packages.mjs", "session-start.mjs", "sheriff.mjs", "without-node.sh"];
+  assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), [...shared, "after-edit.sh", "before-command.sh", "guard.sh", "session-start.sh"].sort());
+  for (const script of shared) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
+  // Installing the SpecSheriff tools writes node_modules/ and tools/ into the plugin's root, and neither of them is a part of the plugin.
+  assert.deepEqual(readdirSync(CODEX_PLUGIN).filter((name) => !["node_modules", "tools"].includes(name)).sort(), [
+    ".codex-plugin", ".mcp.json", "LICENSE", "README.md", "agent", "assets", "guidelines", "hooks", "package-lock.json", "package.json", "skills",
+  ]);
 });
 
 test("@spec s-2pdy9gw2jrjvfb4 the marketplace lists the plugin for Codex CLI by the relative path of its directory, beside the file listing the plugin for Claude Code", () => {
@@ -72,10 +68,11 @@ test("@spec s-2pdy9gw2jrjvfb4 the guide to the plugin for Codex CLI gives the co
   assert.ok(guide.includes("codex plugin add specsheriff@specsheriff-marketplace"));
 });
 
-test("@spec s-2pdy9gw2jrjvfb4 the skills run sheriff from the tools beside them, which they locate from the path of their SKILL.md", () => {
+test("@spec s-2pdy9gw2jrjvfb4 the skills run sheriff through the plugin's script hooks/sheriff.mjs, which they locate from the path of their SKILL.md", () => {
   for (const skill of readdirSync(`${CODEX_PLUGIN}/skills`)) {
     const text = read(`${CODEX_PLUGIN}/skills/${skill}/SKILL.md`);
-    assert.match(text, /node "<plugin>\/tools\/dist\/cli\.js"/, skill);
+    assert.match(text, /node "<plugin>\/hooks\/sheriff\.mjs"/, skill);
+    assert.doesNotMatch(text, /cli\.js|node_modules|\/tools\//, skill);
     assert.match(text, /<plugin>\/skills\/<skill>\/SKILL\.md/, skill);
     assert.doesNotMatch(text, /CLAUDE_PLUGIN_ROOT|Claude Code|Copilot|begins with `\$`/, skill);
   }
@@ -449,8 +446,8 @@ function toReview() {
 }
 
 test("@spec s-xr5xxa9cxf2mq5u the build writes the name of each plugin's runner into the file named agent of that plugin's SpecSheriff tools, and sheriff review starts that runner, unless sheriff.config.json names another, and gives the runner the reviewer's input", () => {
-  assert.equal(read(`${PLUGIN}/tools/agent`), "claude\n");
-  assert.equal(read(`${CODEX_PLUGIN}/tools/agent`), "codex\n");
+  assert.equal(read(`${PLUGIN}/agent`), "claude\n");
+  assert.equal(read(`${CODEX_PLUGIN}/agent`), "codex\n");
   const { rule, ran, review, set } = toReview();
   const runs = (tools: string, runner: string) => {
     review(tools);
@@ -458,12 +455,12 @@ test("@spec s-xr5xxa9cxf2mq5u the build writes the name of each plugin's runner 
     assert.equal(run.runner, runner);
     for (const given of ["A commit for the reviewer", rule.sid, rule.title, rule.text]) assert.ok(run.input.includes(given), `${runner}: ${given}`);
   };
-  runs(`${PLUGIN}/tools`, "claude");
-  runs(`${CODEX_PLUGIN}/tools`, "codex");
+  runs(TOOLS, "claude");
+  runs(CODEX_TOOLS, "codex");
   set({ runner: "codex" });
-  runs(`${PLUGIN}/tools`, "codex");
+  runs(TOOLS, "codex");
   set({ runner: "claude" });
-  runs(`${CODEX_PLUGIN}/tools`, "claude");
+  runs(CODEX_TOOLS, "claude");
 });
 
 test("@spec s-xr5xxa9cxf2mq5u sheriff review from the npm package, whose SpecSheriff tools have no file named agent, starts claude where the CLIs of both runners are installed and codex where only the Codex CLI is installed", () => {
@@ -483,7 +480,7 @@ test("@spec s-xr5xxa9cxf2mq5u sheriff review ends a run of the reviewer that tak
   const { env, review, set } = toReview();
   writeFileSync(join(env.PATH!.split(delimiter)[0]!, "fake-runner.mjs"), "setInterval(() => {}, 1000);\n");
   set({ minutes: 0.02 });
-  assert.match(review(`${PLUGIN}/tools`), /the review did not end within 0\.02 minutes/);
+  assert.match(review(TOOLS), /the review did not end within 0\.02 minutes/);
 });
 
 test("@spec s-n76wt2bkqdmh78x each of the agent's hooks for Codex holds only the lookup of the plugin in Codex's cache and a call to its script, and does nothing where it finds no plugin", () => {
@@ -844,6 +841,7 @@ test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the codex runner 
   for (const key of ["codexModel", "codexEffort", "codexAsked"]) assert.match(init, new RegExp(`specsheriff\\.review\\.${key}`), key);
   assert.doesNotMatch(init, /specsheriff\.review\.claude/);
   assert.match(init, /`specsheriff\.review\.codexEffort` \(default `high`\)/);
+  assert.match(init, /Where `sheriff\.config\.json` names another runner as\s+`review\.runner`, use that runner's settings instead/);
   assert.match(init, /Where one\s+is missing and the flag is not `true`, show the user the default of each missing setting and ask\s+them to confirm it or name another/);
   assert.match(init, /Write each value they give, including a default that they confirm, with\s+`git config --global specsheriff\.review\.<setting> <value>`/);
   assert.match(init, /Then set the flag to `true` with `git config --global`/);
@@ -857,7 +855,7 @@ test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no Sp
 
 test("@spec s-ttsc8tpnu46q53s before anything else, spec-init in the plugin for Codex CLI runs the script that the plugin contains to compare the version of Node.js on the PATH with the version that the SpecSheriff tools need. Where the script prints anything, spec-init does what the output says and stops before its other steps", () => {
   const init = read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`);
-  assert.match(init, /```sh\nsh "<plugin>\/tools\/check-node\.sh"\n```/);
+  assert.match(init, /```sh\nsh "<plugin>\/hooks\/check-node\.sh"\n```/);
   assert.doesNotMatch(init, /CLAUDE_PLUGIN_ROOT/);
   assert.ok(init.indexOf("check-node.sh") < init.indexOf("Run `sheriff init --agent codex`"), "the check comes before sheriff init");
   assert.match(init, /run `spec-init` again from a new terminal once the version of Node\.js/);

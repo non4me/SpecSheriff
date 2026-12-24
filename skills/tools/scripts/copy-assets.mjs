@@ -1,12 +1,25 @@
 // Copies into the package what it carries beside its code — the SpecSheriff guidelines and their
-// schema — and then lays the built tools out in the two plugins and in the npm package `specsheriff`. Each plugin gets a package.json and a
-// package-lock.json at its root that name the packages the tools need at runtime. The npm package holds the files that they need from those packages. The plugin for
+// schema — and then lays the built tools out in the npm package `specsheriff`, with the files that they need from other packages, and packs that package
+// into a tarball. Each of the two plugins gets a package.json and a package-lock.json at its root that name the npm package and the checksum of its
+// tarball, and the wording of the guidelines. The plugin for
 // Claude Code is the source of the skills and the agent hooks' scripts; the plugin for Codex CLI takes
 // them from it, each skill with what Codex needs of its own.
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { NOT_WORDING } from "../dist/spec-files.js";
 import { embeddedIn, IMPORTS, vendor } from "./vendor.mjs";
+
+/**
+ * The tarball of the npm package from an earlier release, where the environment variable SPECSHERIFF_TARBALL names it. `npm run release` names it for a
+ * release that leaves the tools' version unchanged. The npm registry has that tarball and accepts no other for the same version, so the build then
+ * takes the npm package from the tarball instead of making it anew.
+ */
+const earlier = process.env.SPECSHERIFF_TARBALL;
+const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+if (earlier && basename(earlier) !== `specsheriff-${version}.tgz`) throw new Error(`${earlier} is not the tarball of version ${version} of the npm package specsheriff`);
 
 const guidelines = new URL("../guidelines/", import.meta.url);
 mkdirSync(guidelines, { recursive: true });
@@ -45,10 +58,9 @@ function installedAt(name) {
 }
 
 // The libraries that the map's web page includes, so that the page loads nothing from the network. Each library is a file of
-// an npm package that the SpecSheriff tools need, and the tools read that file from the installed package when they write the
+// an npm package that the SpecSheriff tools need, and the tools read that file when they write the
 // page. The build writes the licence notice of every library that each file contains, and the tools put the notice before the
-// file. A plugin installs the release of each package that this repository's package-lock.json names, so the notices describe the files that the
-// plugin's tools read.
+// file. The npm package `specsheriff` holds a copy of each of these files in vendor/, taken from the same installed packages as the notices.
 const map = new URL("../map/", import.meta.url);
 rmSync(map, { recursive: true, force: true });
 mkdirSync(map, { recursive: true });
@@ -71,135 +83,129 @@ const repo = join(pkg, "../..");
 const claude = fileURLToPath(new URL("../../claude-code/", import.meta.url));
 const codex = fileURLToPath(new URL("../../codex/", import.meta.url));
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
-const { version } = json(join(pkg, "package.json"));
-const project = json(join(repo, "package.json"));
 const plugin = json(join(claude, ".claude-plugin/plugin.json")).version;
-// The hooks read the tools' version from the first line of tools/release. The second line names the versions of the
-// project and of each of its parts.
-const built = `${version} built ${new Date().toISOString()}\nproject ${project.version}, guidelines ${project.guidelinesVersion}, tools ${version}, plugin ${plugin}\n`;
+const writeJson = (path, data) => writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
 
-/** Lays the built tools out in the folder `tools`. */
-function layOut(tools) {
-  rmSync(tools, { recursive: true, force: true });
-  for (const part of ["package.json", "check-node.sh", "dist", "languages", "guidelines", "assets", "hooks", "map", "removed"]) if (existsSync(join(pkg, part))) cpSync(join(pkg, part), join(tools, part), { recursive: true });
-  // The release the session start and the git hooks compare.
-  writeFileSync(join(tools, "release"), built);
-}
-for (const [plugin, agent] of [[claude, "claude"], [codex, "codex"]]) {
-  const tools = join(plugin, "tools");
-  layOut(tools);
-  // The agent whose runner the plugin's tools take.
-  writeFileSync(join(tools, "agent"), `${agent}\n`);
-  // The program that only the commands of the npm package run.
-  rmSync(join(tools, "dist", "npm.js"));
+const npm = join(pkg, "npm", "package");
+const tarballs = join(pkg, "npm", "tarball");
+const tarball = `specsheriff-${version}.tgz`;
+const { description, license, type, engines } = json(join(pkg, "package.json"));
+for (const folder of [npm, tarballs]) rmSync(folder, { recursive: true, force: true });
+mkdirSync(tarballs);
+/** Runs `command` in skills/tools/npm/tarball/, through a shell, because on Windows npm is a .cmd script, which can be run only through one. */
+function run(command) {
+  const { status, stdout, stderr } = spawnSync(command, { cwd: tarballs, shell: true, encoding: "utf8", windowsHide: true });
+  if (status !== 0) throw new Error(`\`${command}\` failed:\n${stdout}${stderr}`);
 }
 
 /**
- * The packages that the SpecSheriff tools need when they run, as this repository's package-lock.json pins them. They are the
- * dependencies of the tools' package.json and each package that one of those needs in turn, except optional peer dependencies.
- * The map is keyed by each package's path relative to a plugin's root, and each value is the path relative to this
- * repository's root at which npm installed that package.
+ * Lays out the npm package `specsheriff` (s-vbj3whcmhceq69y) in skills/tools/npm/package/ and packs its tarball. The package holds the built tools, and in
+ * vendor/ the files that they need from other packages. Its package.json names no other package, and its field `imports` maps the imports of the tools to
+ * files in vendor/.
  */
-function runtimePackages() {
-  const { packages } = json(join(repo, "package-lock.json"));
-  const workspace = "skills/tools";
-  // Node looks for a package that the code in the folder `from` imports in node_modules/ of `from` and of each folder above it.
-  const find = (from, name) => {
-    for (let at = from; ; ) {
-      const path = at ? `${at}/node_modules/${name}` : `node_modules/${name}`;
-      if (packages[path]) return path;
-      if (!at) return null;
-      at = at.replace(/(^|\/)(?:node_modules\/)?(?:@[^/]+\/)?[^/]+$/, "");
-    }
-  };
-  const found = new Map();
-  const queue = Object.keys(packages[workspace].dependencies).map((name) => [workspace, name]);
-  while (queue.length) {
-    const [from, name] = queue.shift();
-    const path = find(from, name);
-    if (!path) throw new Error(`${name}, which ${from} needs, is not in package-lock.json: run npm install`);
-    const key = path.startsWith(`${workspace}/`) ? path.slice(workspace.length + 1) : path;
-    if (found.has(key)) {
-      if (found.get(key) !== path) throw new Error(`${key} is installed both at ${found.get(key)} and at ${path}`);
-      continue;
-    }
-    found.set(key, path);
-    const entry = packages[path];
-    const optionalPeers = Object.entries(entry.peerDependenciesMeta ?? {}).filter(([, meta]) => meta.optional).map(([peer]) => peer);
-    for (const dependency of Object.keys({ ...entry.dependencies, ...entry.peerDependencies })) if (!optionalPeers.includes(dependency)) queue.push([path, dependency]);
-    for (const dependency of Object.keys(entry.optionalDependencies ?? {})) if (find(path, dependency)) queue.push([path, dependency]);
-  }
-  return { packages, found };
+function makePackage() {
+  for (const part of ["dist", "languages", "guidelines", "assets", "hooks", "map", "removed"]) if (existsSync(join(pkg, part))) cpSync(join(pkg, part), join(npm, part), { recursive: true });
+  // The hooks read the tools' version from the first line of the file `release`. The second line also names the version of the guidelines.
+  writeFileSync(join(npm, "release"), `${version} built ${new Date().toISOString()}\nguidelines ${json(join(repo, "package.json")).guidelinesVersion}, tools ${version}\n`);
+  vendor(join(npm, "vendor"), json(join(repo, "package-lock.json")).packages);
+  writeJson(join(npm, "package.json"), {
+    name: "specsheriff", version, description, license, type,
+    homepage: "https://specsheriff.com",
+    repository: { type: "git", url: "git+https://github.com/non4me/SpecSheriff.git" },
+    bugs: { url: "https://github.com/non4me/SpecSheriff/issues" },
+    bin: { specsheriff: "dist/npm.js", sheriff: "dist/npm.js" },
+    engines, imports: IMPORTS,
+  });
+  cpSync(join(repo, "LICENSE"), join(npm, "LICENSE"));
+  // The README.md names the version of the npm package that holds it (s-ghnh4dgx5aw8ddp).
+  writeFileSync(join(npm, "README.md"), readFileSync(join(pkg, "npm", "README.md"), "utf8").replaceAll("<version>", version));
+  run(`npm pack "${npm}" --ignore-scripts`);
 }
 
-// Each plugin's package.json and package-lock.json name each package that the SpecSheriff tools need at an exact version
-// (s-9acdarufnkp3wkk). In this repository the build also installs those packages into each plugin's node_modules/, copied
-// from this repository's node_modules/, so that the tests can run the plugins' tools. The copy leaves out the native code
-// and the sources of the grammars, which the tools never load: they read each grammar's WebAssembly file.
-const { packages, found } = runtimePackages();
-const dependencies = Object.fromEntries(Object.keys(packages["skills/tools"].dependencies).sort().map((name) => [name, packages[found.get(`node_modules/${name}`)].version]));
-const manifest = { name: "specsheriff", version: plugin, private: true, license: "Apache-2.0", dependencies };
-const lock = {
-  name: manifest.name, version: plugin, lockfileVersion: 3, requires: true,
-  packages: {
-    "": { name: manifest.name, version: plugin, license: manifest.license, dependencies },
-    ...Object.fromEntries([...found.keys()].sort().map((key) => {
-      const { dev, devOptional, ...entry } = packages[found.get(key)];
-      return [key, entry];
-    })),
-  },
-};
-const UNUSED = new Set(["prebuilds", "src", "bindings", "build", "debug"]);
-/** Copies the packages that the SpecSheriff tools need into node_modules/ in the folder `root`. */
-function copyPackages(root) {
-  rmSync(join(root, "node_modules"), { recursive: true, force: true });
-  for (const [key, path] of found) {
-    const from = join(repo, path);
-    const grammar = /^tree-sitter-|^@tree-sitter-grammars\//.test(key.replace(/^.*node_modules\//, ""));
-    cpSync(from, join(root, key), {
-      recursive: true,
-      filter: (source) => {
-        const inside = relative(from, source).split(sep);
-        return inside[0] !== "node_modules" && !(grammar && inside.some((part) => UNUSED.has(part)));
-      },
+/** Takes the npm package from the tarball of an earlier release: copies the tarball to skills/tools/npm/tarball/ and unpacks it into skills/tools/npm/package/. */
+function takePackage() {
+  cpSync(earlier, join(tarballs, tarball));
+  // The name is relative, because the tar of Git for Windows takes the part of a path before a colon for the name of a machine.
+  run(`tar -xzf ${tarball}`);
+  renameSync(join(tarballs, "package"), npm);
+}
+
+if (earlier) takePackage();
+else makePackage();
+/** The checksum of the tarball, as a package-lock.json states it. */
+const integrity = `sha512-${createHash("sha512").update(readFileSync(join(tarballs, tarball))).digest("base64")}`;
+
+/** A copy of `value`, part of a file of the specification, in which each node keeps only its sid, its wording without the kind, and the nodes under it. */
+function wording(value) {
+  if (Array.isArray(value)) return value.map(wording);
+  if (!value || typeof value !== "object") return value;
+  const kept = (key) => typeof value.sid !== "string" || key === "sid" || key === "children" || (key !== "kind" && !NOT_WORDING.has(key));
+  return Object.fromEntries(Object.entries(value).filter(([key]) => kept(key)).map(([key, part]) => [key, wording(part)]));
+}
+
+/** The greatest size of a file in `guidelines/` of a plugin, in bytes. Anthropic's plugin directory has a person review a plugin with a file of 256 KiB or more. */
+const LARGEST = 256 * 1024 - 1;
+
+/**
+ * Writes `guidelines/` at the root of the plugin in the folder `root`: the wording of each node of the guidelines in the npm package (s-fx3fej4vcdsuyxu).
+ * A file that would be larger than LARGEST is divided into several, each of which holds some of the nodes directly under the top node.
+ */
+function writeWording(root) {
+  const into = join(root, "guidelines");
+  rmSync(into, { recursive: true, force: true });
+  mkdirSync(into);
+  const from = join(npm, "guidelines");
+  for (const path of ["spec.json", "tools.json", ...readdirSync(join(from, "extensions")).map((name) => `extensions/${name}`)]) {
+    const [{ children = [], ...top }, ...others] = wording(json(join(from, path)).nodes);
+    if (others.length) throw new Error(`${path} has more than one top node`);
+    const parts = [{ ...top, children: [] }];
+    const size = (part) => Buffer.byteLength(JSON.stringify(part, null, 2)) + 1;
+    for (const child of children) {
+      if (size({ ...parts.at(-1), children: [...parts.at(-1).children, child] }) > LARGEST) parts.push({ children: [] });
+      parts.at(-1).children.push(child);
+    }
+    parts.forEach((part, i) => {
+      if (size(part) > LARGEST) throw new Error(`${path}: a node directly under the top node is too large for a file of ${LARGEST} bytes`);
+      writeJson(join(into, path.replace("extensions/", "").replace(".json", parts.length > 1 ? `-${i + 1}.json` : ".json")), part);
     });
   }
 }
-for (const root of [claude, codex]) {
-  writeFileSync(join(root, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
-  writeFileSync(join(root, "package-lock.json"), JSON.stringify(lock, null, 2) + "\n");
-  copyPackages(root);
-}
 
-// The npm package `specsheriff` (s-vbj3whcmhceq69y): the built tools, and in vendor/ the files that they need from other packages. Its
-// package.json names no other package, and its field `imports` maps the imports of the tools to files in vendor/.
-const npm = join(pkg, "npm", "package");
-layOut(npm);
-vendor(join(npm, "vendor"), packages);
-const { description, license, type, engines } = json(join(pkg, "package.json"));
-writeFileSync(join(npm, "package.json"), JSON.stringify({
-  name: "specsheriff", version, description, license, type,
-  homepage: "https://specsheriff.com",
-  repository: { type: "git", url: "git+https://github.com/non4me/SpecSheriff.git" },
-  bugs: { url: "https://github.com/non4me/SpecSheriff/issues" },
-  bin: { specsheriff: "dist/npm.js", sheriff: "dist/npm.js" },
-  engines, imports: IMPORTS,
-}, null, 2) + "\n");
-cpSync(join(repo, "LICENSE"), join(npm, "LICENSE"));
-// The README.md names the version of the npm package that holds it (s-ghnh4dgx5aw8ddp).
-writeFileSync(join(npm, "README.md"), readFileSync(join(pkg, "npm", "README.md"), "utf8").replaceAll("<version>", version));
+// What each plugin holds to install the SpecSheriff tools: a package.json and a package-lock.json that name the npm package `specsheriff` at an
+// exact version, with the checksum of its tarball (s-9acdarufnkp3wkk). The SpecSheriff tools recognize the plugin by the name in its package.json.
+// In this repository, the build also puts into the plugin's root what an installation leaves there, so that the tests can run the plugin.
+const dependencies = { specsheriff: version };
+for (const [root, agent] of [[claude, "claude"], [codex, "codex"]]) {
+  const manifest = { name: "specsheriff-plugin", version: plugin, private: true, license: "Apache-2.0", engines, dependencies };
+  writeJson(join(root, "package.json"), manifest);
+  writeJson(join(root, "package-lock.json"), {
+    name: manifest.name, version: plugin, lockfileVersion: 3, requires: true,
+    packages: {
+      "": { name: manifest.name, version: plugin, license: manifest.license, dependencies, engines },
+      "node_modules/specsheriff": { version, resolved: `https://registry.npmjs.org/specsheriff/-/specsheriff-${version}.tgz`, integrity, license },
+    },
+  });
+  writeFileSync(join(root, "agent"), `${agent}\n`);
+  writeWording(root);
+  for (const installed of ["node_modules", "tools"]) rmSync(join(root, installed), { recursive: true, force: true });
+  cpSync(npm, join(root, "node_modules", "specsheriff"), { recursive: true });
+  if (agent !== "codex") continue;
+  // The copy for the git hooks, which the plugin for Codex CLI makes when it installs the SpecSheriff tools (s-4mej6ccn7xu3d3p).
+  cpSync(npm, join(root, "tools"), { recursive: true });
+  cpSync(join(root, "agent"), join(root, "tools", "agent"));
+}
 
 /**
  * What a skill of the plugin for Codex CLI holds in place of what the same skill of the plugin for Claude Code holds.
  * The text or pattern that each overlay replaces must occur exactly once in each skill that the overlay names. So a change to a skill
  * that leaves an overlay out of date stops the build rather than slipping through unnoticed.
  */
-const SHERIFF = '`node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`';
+const SHERIFF = '`node "${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs"`';
 const OVERLAYS = [
   {
     skills: ["spec", "spec-review", "spec-adopt", "spec-init", "spec-remove", "spec-settings", "spec-doctor"],
     from: SHERIFF,
-    to: '`node "<plugin>/tools/dist/cli.js"`, `<plugin>` being the directory\nof this plugin, which holds this skill as `<plugin>/skills/<skill>/SKILL.md`',
+    to: '`node "<plugin>/hooks/sheriff.mjs"`, `<plugin>` being the directory\nof this plugin, which holds this skill as `<plugin>/skills/<skill>/SKILL.md`',
   },
   {
     // Codex fills in no path, so the text above already tells the agent where the plugin's root is.
@@ -208,10 +214,10 @@ const OVERLAYS = [
     to: "",
   },
   { skills: ["spec-init"], from: "its git hooks, the plugin declared for every clone,", to: "its git hooks, the agent's hooks for Codex," },
-  { skills: ["spec-init"], from: 'sh "${CLAUDE_PLUGIN_ROOT}/tools/check-node.sh"', to: 'sh "<plugin>/tools/check-node.sh"' },
+  { skills: ["spec-init"], from: 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/check-node.sh"', to: 'sh "<plugin>/hooks/check-node.sh"' },
   { skills: ["spec-init"], from: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/packages.mjs" "${CLAUDE_PLUGIN_ROOT}"', to: 'node "<plugin>/hooks/packages.mjs" "<plugin>"' },
   {
-    // The plugin for Codex CLI keeps no copy of the SpecSheriff tools and has no options.
+    // In the plugin for Codex CLI, packages.mjs makes the copy for the git hooks, and the plugin has no options.
     skills: ["spec-init"],
     from: /\nBefore step 1, run the command just above step 1[\s\S]*?--plugin-only[^\n]*\n```\n/,
     to: "",
@@ -259,11 +265,11 @@ for (const skill of readdirSync(join(claude, "skills"))) {
   writeFileSync(join(codex, "skills", skill, "SKILL.md"), text);
 }
 
-// The scripts the agent's hooks for Codex call, and mcp.mjs, which starts the MCP server. Codex reads its hooks from the project, never
-// from the plugin.
+// The scripts that the agent's hooks for Codex call, those that the skills run, and mcp.mjs, which starts the MCP server. Codex reads its hooks from
+// the project, never from the plugin.
 rmSync(join(codex, "hooks"), { recursive: true, force: true });
 mkdirSync(join(codex, "hooks"));
-for (const script of ["hook.mjs", "harness.mjs", "session-start.mjs", "without-node.sh", "packages.mjs", "mcp.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));
+for (const script of ["hook.mjs", "harness.mjs", "session-start.mjs", "without-node.sh", "check-node.sh", "packages.mjs", "sheriff.mjs", "mcp.mjs"]) cpSync(join(claude, "hooks", script), join(codex, "hooks", script));
 // The entries that `sheriff init` writes into a project's .codex/hooks.json call the scripts below. Codex asks the user to trust a
 // hook again whenever its entry changes, so the names of these scripts stay as they are.
 for (const [script, kind] of Object.entries({ "session-start.sh": "session-start", "guard.sh": "before-edit", "before-command.sh": "before-command", "after-edit.sh": "after-edit" })) {

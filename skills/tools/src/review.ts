@@ -10,9 +10,9 @@ import { loadConfig, ownerSettings, strictDefault, type Config, type ReviewSetti
 import { base, changes, git } from "./diff.ts";
 import { runGenerators } from "./generators.ts";
 import { messageText, noChangeTrailers } from "./message.ts";
-import { NOT_WORDING, partOf } from "./model.ts";
+import { partOf } from "./model.ts";
 import { cellPlace } from "./show.ts";
-import { loadSpecification, type SpecNode, type Specification } from "./spec-files.ts";
+import { loadSpecification, NOT_WORDING, type SpecNode, type Specification } from "./spec-files.ts";
 import type { Finding } from "./validate.ts";
 
 export type RunResult = { status: "ok"; out: string } | { status: "missing" | "timeout" | "failed"; detail: string };

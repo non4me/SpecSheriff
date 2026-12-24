@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { matchesGlob } from "./glob.ts";
+import { PLUGIN_ROOT } from "./plugin.ts";
 import { defaultRunner, isRunner, type Runner } from "./runner.ts";
 import { schemaDir, type Specification } from "./spec-files.ts";
 
@@ -12,10 +13,13 @@ export interface ReviewSettings {
   minutes: number;
 }
 
-/** The agent of the plugin whose tools these are, which the `agent` file the build writes beside `release` names; null where there is none. */
+/**
+ * The agent that the file `agent` names, or null where there is no such file. The build writes that file at the root of each plugin, and the
+ * plugin puts it beside `dist/` in its copy of the SpecSheriff tools (s-xr5xxa9cxf2mq5u).
+ */
 export const AGENT: string | null = (() => {
   try {
-    return readFileSync(new URL("../agent", import.meta.url), "utf8").trim() || null;
+    return readFileSync(PLUGIN_ROOT ? join(PLUGIN_ROOT, "agent") : new URL("../agent", import.meta.url), "utf8").trim() || null;
   } catch {
     return null;
   }

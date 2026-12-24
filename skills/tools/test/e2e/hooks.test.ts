@@ -10,7 +10,7 @@ import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, records, recordsDir } from "../../src/viewer-life.ts";
 import { FIXTURES_RULE, ORDER_RULE } from "../../src/model.ts";
 import { approveSpecification, codeProject, OPEN, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
-import { current, handed, hookCommand, PLUGIN, pluginHook, plugins, slashed } from "../plugin.ts";
+import { current, handed, hookCommand, PLUGIN, pluginHook, plugins, slashed, TOOLS } from "../plugin.ts";
 
 const machine = plugins();
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", env: current(machine.env) });
@@ -26,14 +26,14 @@ function hooked(): string {
   const settings = join(root, "sheriff.config.json");
   const withdrawn = { ...JSON.parse(readFileSync(settings, "utf8")), extensions: [{ name: "views", chosen: false, by: OWNER }] };
   writeFileSync(settings, JSON.stringify(withdrawn, null, 2) + "\n");
-  spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, "init"], { cwd: root, encoding: "utf8" });
+  spawnSync(process.execPath, [`${TOOLS}/dist/cli.js`, "init"], { cwd: root, encoding: "utf8" });
   pluginHook("session-start", machine, root);
   writeFileSync(join(root, ".gitignore"), "md-version/\nspecs/_map/\n");
   git(root, "add", "-A");
   return root;
 }
 const commit = (root: string, message: string) => git(root, "commit", "-qm", message);
-const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, ...args], { cwd: root, encoding: "utf8" });
+const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [`${TOOLS}/dist/cli.js`, ...args], { cwd: root, encoding: "utf8" });
 
 /**
  * A project that sheriff init has set up, whose generator prints the title of the node "open" as the text of gen/titles.txt, the file written
@@ -492,7 +492,7 @@ test("@spec s-zefk589ykh37b8u the SpecSheriff tools that a hook runs in its copy
   // The plugin's tools are bundled, so `writesGuidelines` cannot be imported from the plugin. The node that the test
   // starts imports it from its source file.
   const recognised = `node -e "import(process.argv[1]).then((m) => console.log(m.writesGuidelines(process.cwd())))" "${new URL("../../src/spec-files.ts", import.meta.url).href}"`;
-  const run = spawnSync("sh", ["-c", `. "${PLUGIN}/tools/hooks/staged.sh" && cd "$GIT_WORK_TREE" && ${recognised}`], {
+  const run = spawnSync("sh", ["-c", `. "${TOOLS}/hooks/staged.sh" && cd "$GIT_WORK_TREE" && ${recognised}`], {
     cwd: root, encoding: "utf8", env: { ...process.env, TMPDIR: linked, SPECSHERIFF_GUIDELINES_REPO: root },
   });
   assert.equal(run.stdout.trim(), "true", run.stderr);
@@ -715,7 +715,7 @@ function hookFromHarness(kind: string, root: string, script = "harness.mjs"): { 
   mkdirSync(dirname(harness), { recursive: true });
   writeFileSync(harness, [
     'import { spawnSync } from "node:child_process";',
-    `import { processTable } from ${JSON.stringify(pathToFileURL(join(PLUGIN, "tools", "dist", "viewer-life.js")).href)};`,
+    `import { processTable } from ${JSON.stringify(pathToFileURL(join(TOOLS, "dist", "viewer-life.js")).href)};`,
     'spawnSync("sh", ["-c", process.env.HOOK_COMMAND], { input: JSON.stringify({ session_id: "a-session" }) });',
     "console.log(JSON.stringify({ pid: process.pid, started: processTable().get(process.pid).started }));",
     "",
@@ -736,14 +736,14 @@ test("@spec s-8hp4kz9xthqc6u8 the process that the agent's hooks record when a s
 });
 
 test("@spec s-wyy7j3cmte47wag in a session of Claude Code or of Codex CLI, the agent's hooks record the process of that harness, with its start time, the release of the SpecSheriff tools and the path to their dist/cli.js", () => {
-  const { version } = JSON.parse(readFileSync(`${PLUGIN}/tools/package.json`, "utf8"));
+  const { version } = JSON.parse(readFileSync(`${TOOLS}/package.json`, "utf8"));
   for (const script of ["@anthropic-ai/claude-code/cli.mjs", "@openai/codex/bin/codex.mjs"]) {
     for (const kind of ["session-start", "after-edit"]) {
       const root = viewsProject();
       const dir = serving(root);
       const harness = hookFromHarness(kind, root, script);
       const recorded = records(dir).map(({ sessions, ...rest }) => ({ ...rest, cli: slashed(rest.cli) }));
-      assert.deepEqual(recorded, [{ ...harness, release: version, cli: `${PLUGIN}/tools/dist/cli.js` }], `${script}, ${kind}`);
+      assert.deepEqual(recorded, [{ ...harness, release: version, cli: `${TOOLS}/dist/cli.js` }], `${script}, ${kind}`);
     }
   }
 });

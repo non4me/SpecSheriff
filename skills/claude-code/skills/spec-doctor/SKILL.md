@@ -7,8 +7,8 @@ description: Checking a repository's setup for SpecSheriff and going over its in
 
 `sheriff doctor` finds faults in a repository's setup and finds rules about the system in its instruction files for
 agents, but changes nothing. Fixing a fault or moving a rule can need decisions that only the user can make, so with
-this skill, you put those decisions to the user. `sheriff` here is the command of the SpecSheriff tools this plugin
-carries: `node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
+this skill, you put those decisions to the user. `sheriff` here is the command of the SpecSheriff tools installed in this plugin's
+root: `node "${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs"`.
 
 If the path in that command begins with `$`, your harness has not filled it in. In that case, put the path
 to the plugin's root in place of `$`, the braces after it and the name inside them. Do the same in every

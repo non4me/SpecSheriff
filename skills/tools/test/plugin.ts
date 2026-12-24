@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -28,6 +28,22 @@ export const PLUGIN = slashed(join(REPO, "skills", "claude-code"));
 
 /** The plugin for Codex CLI, as this repository builds it. */
 export const CODEX_PLUGIN = slashed(join(REPO, "skills", "codex"));
+
+/** The folder of the SpecSheriff tools installed in the root of the plugin at `plugin`. */
+export const toolsOf = (plugin: string) => `${plugin}/node_modules/specsheriff`;
+
+/** The SpecSheriff tools that this repository's build installs in the root of the plugin for Claude Code. */
+export const TOOLS = toolsOf(PLUGIN);
+
+/** The SpecSheriff tools that this repository's build installs in the root of the plugin for Codex CLI. */
+export const CODEX_TOOLS = toolsOf(CODEX_PLUGIN);
+
+/** The tarball of the npm package `specsheriff`, as this repository's build packs it. */
+export const ARCHIVE = slashed(join(REPO, "skills", "tools", "npm", "tarball", `specsheriff-${JSON.parse(readFileSync(join(REPO, "skills", "tools", "package.json"), "utf8")).version}.tgz`));
+
+/** The paths of all files under `dir`, relative to it, except those that `without` matches. */
+export const filesIn = (dir: string, without = /^$/): string[] =>
+  readdirSync(dir, { recursive: true, encoding: "utf8" }).map(slashed).filter((path) => !without.test(path) && statSync(join(dir, path)).isFile()).sort();
 
 /**
  * A separate plugins directory, as Claude Code keeps one, and the environment that points the git hooks at it, with a
@@ -163,12 +179,12 @@ export function shellPath(): string {
 }
 
 /**
- * A copy of the plugin `from`, as this repository builds it, in a separate directory. The copy lacks the packages that the
- * SpecSheriff tools need: its root has no node_modules/.
+ * A copy of the plugin `from`, as this repository builds it, in a separate directory. Unless `installed` is true, the copy is as a marketplace
+ * delivers the plugin: it holds neither the SpecSheriff tools in node_modules/ nor, in the plugin for Codex CLI, the copy of them in tools/.
  */
-export function pluginCopy(from = PLUGIN): string {
+export function pluginCopy(from = PLUGIN, installed = false): string {
   const dir = slashed(join(mkdtempSync(join(tmpdir(), "sheriff-plugin-")), "plugin"));
-  cpSync(from, dir, { recursive: true, filter: (path) => slashed(path) !== `${from}/node_modules` });
+  cpSync(from, dir, { recursive: true, filter: (path) => installed || ![`${from}/node_modules`, `${from}/tools`].includes(slashed(path)) });
   return dir;
 }
 
@@ -189,7 +205,7 @@ export function fakeNpm(fails?: string, held = false): { dir: string; calls: () 
     held ? `for (const end = Date.now() + 120_000; !existsSync(${JSON.stringify(`${dir}/released`)}) && Date.now() < end; ) await new Promise((next) => setTimeout(next, 20));` : "",
     fails === undefined
       ? `cpSync(${JSON.stringify(`${PLUGIN}/node_modules`)}, "node_modules", { recursive: true });`
-      : `mkdirSync("node_modules/ajv", { recursive: true }); writeFileSync("node_modules/ajv/package.json", "{}"); console.error(${JSON.stringify(fails)}); process.exit(1);`,
+      : `mkdirSync("node_modules/specsheriff", { recursive: true }); writeFileSync("node_modules/specsheriff/package.json", "{}"); console.error(${JSON.stringify(fails)}); process.exit(1);`,
     "",
   ].join("\n"));
   writeFileSync(`${dir}/npm`, `#!/bin/sh\nexec "${slashed(process.execPath)}" "${dir}/npm.mjs" "$@"\n`, { mode: 0o755 });
@@ -269,7 +285,7 @@ export function nodesIn(data: unknown, inCell = false): Array<{ node: Record<str
   return [...own, ...Object.entries(object).flatMap(([key, value]) => nodesIn(value, inCell || key === "cells"))];
 }
 
-/** Returns the text of a file of the specification as it is kept in a SpecSheriff plugin: each node without its `meta`, in the format of the files under specs/. */
+/** Returns the text of a file of the specification as the SpecSheriff tools hold it: each node without its `meta`, in the format of the files under specs/. */
 export function withoutMeta(text: string): string {
   const data = JSON.parse(text);
   for (const { node } of nodesIn(data)) delete node.meta;

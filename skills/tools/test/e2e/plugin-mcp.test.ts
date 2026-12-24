@@ -1,13 +1,13 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { BASE, file, node, OWN, repo, sid } from "../fixture.ts";
-import { CODEX_PLUGIN, codexHome, fakeNpm, pathWithNode, PLUGIN, pluginCopy } from "../plugin.ts";
+import { CODEX_PLUGIN, codexCache, codexHome, fakeNpm, pathWithNode, PLUGIN, pluginCopy, toolsOf } from "../plugin.ts";
 
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 
@@ -27,11 +27,14 @@ function start(plugin: string, env: Record<string, string>) {
   return spawnSync("sh", ["-c", [command, ...args].map((word) => `"${word}"`).join(" ")], { cwd: plugin, env, encoding: "utf8", input: "", timeout: 30_000 });
 }
 
-/** A copy of the plugin with the packages that this repository's build installed. */
-function withPackages(): string {
-  const plugin = pluginCopy();
-  symlinkSync(`${PLUGIN}/node_modules`, `${plugin}/node_modules`, "junction");
-  return plugin;
+/** A copy of the plugin in whose root the SpecSheriff tools are installed. */
+const withTools = () => pluginCopy(PLUGIN, true);
+
+/** Writes `version` into the package-lock.json of the plugin at `plugin` as the version of the SpecSheriff tools. */
+function lockAt(plugin: string, version: string): void {
+  const lock = json(`${plugin}/package-lock.json`);
+  lock.packages["node_modules/specsheriff"].version = version;
+  writeFileSync(`${plugin}/package-lock.json`, JSON.stringify(lock));
 }
 
 /** The root of a git repository that uses SpecSheriff and has one rule, "a rule". */
@@ -73,40 +76,55 @@ test("@spec s-zh2vcr3xjumppg5 the plugin for Claude Code contains the declaratio
   assert.match(readFileSync(`${PLUGIN}/hooks/mcp.mjs`, "utf8"), /s-xhu2jh3a22gv8xs/);
 });
 
-test("@spec s-xhu2jh3a22gv8xs the declared command uses Node.js to run a script of the plugin, which runs sheriff mcp from the SpecSheriff tools in the plugin", async (t: TestContext) => {
-  // A version that only this plugin's tools have.
-  const plugin = withPackages();
-  writeFileSync(`${plugin}/tools/package.json`, JSON.stringify({ ...json(`${plugin}/tools/package.json`), version: "99.0.0" }));
+/** Gives the SpecSheriff tools installed in the root of the plugin at `plugin` a version that no other copy of them has. */
+function markTools(plugin: string): void {
+  writeFileSync(`${toolsOf(plugin)}/package.json`, JSON.stringify({ ...json(`${toolsOf(plugin)}/package.json`), version: "99.0.0" }));
+  lockAt(plugin, "99.0.0");
+}
+
+test("@spec s-xhu2jh3a22gv8xs the command that the plugin for Claude Code declares uses Node.js to run a script of the plugin, which runs sheriff mcp from the SpecSheriff tools installed in the plugin's root", async (t: TestContext) => {
+  const plugin = withTools();
+  markTools(plugin);
   const { client, show } = await connected(t, plugin);
   assert.deepEqual([client.getServerVersion()?.name, client.getServerVersion()?.version], ["specsheriff", "99.0.0"]);
   assert.match((await show({ project: project() })).content[0]!.text, /a rule\n/);
 });
 
+test("@spec s-xhu2jh3a22gv8xs the command that the plugin for Codex CLI declares uses Node.js to run a script of the plugin, which runs sheriff mcp from the SpecSheriff tools installed in the plugin's root", async (t: TestContext) => {
+  const { home, env } = codexHome(false);
+  const plugin = `${codexCache(home)}/0.0.0`;
+  cpSync(pluginCopy(CODEX_PLUGIN, true), plugin, { recursive: true });
+  markTools(plugin);
+  assert.equal(inCodex().command, "node");
+  const client = new Client({ name: "test", version: "0" }, { versionNegotiation: { mode: "auto" } });
+  t.after(() => client.close());
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: inCodex().args, cwd: project(), env: codexEnvironment(env) }));
+  assert.deepEqual([client.getServerVersion()?.name, client.getServerVersion()?.version], ["specsheriff", "99.0.0"]);
+});
+
 test("@spec s-kfppcmny6fppx6d a tool of the MCP server that the plugin's script starts in the plugin's folder does not read that folder, and tells the agent to pass the argument project", async (t: TestContext) => {
-  const { show } = await connected(t, withPackages());
+  const { show } = await connected(t, withTools());
   const lost = await show({});
   assert.ok(lost.isError, lost.content[0]!.text);
   assert.match(lost.content[0]!.text, /does not know which project .* pass the absolute path of the project's folder in the argument project/);
 });
 
 test("@spec s-xhu2jh3a22gv8xs where Node.js is older than the SpecSheriff tools need, the script writes the reason to its standard error and exits with code 1", () => {
-  const run = start(withPackages(), { ...environment(), PATH: pathWithNode("18.0.0") });
+  const run = start(withTools(), { ...environment(), PATH: pathWithNode("18.0.0") });
   assert.deepEqual([run.status, run.stdout], [1, ""], run.stderr);
-  const lowest = json(`${PLUGIN}/tools/package.json`).engines.node.replace(">=", "");
+  const lowest = json(`${PLUGIN}/package.json`).engines.node.replace(">=", "");
   assert.ok(run.stderr.includes(`the SpecSheriff tools need Node.js ${lowest} or later, and this is Node.js 18.0.0`), run.stderr);
 });
 
-test("@spec s-xhu2jh3a22gv8xs where the plugin's root lacks a package or has it at another version, the script installs nothing. It writes to its standard error the reason, what installs the packages and when the server will start, and exits with code 1", () => {
+test("@spec s-xhu2jh3a22gv8xs where the plugin's root lacks the SpecSheriff tools or has them at a version other than the one that package-lock.json names, the script installs nothing. It writes to its standard error why the MCP server does not start, what installs the SpecSheriff tools and when the MCP server will start, and exits with code 1", () => {
   const without = pluginCopy();
-  const another = withPackages();
-  const lock = json(`${another}/package-lock.json`);
-  lock.packages["node_modules/ajv"].version = "99.0.0";
-  writeFileSync(`${another}/package-lock.json`, JSON.stringify(lock));
-  for (const [plugin, names, installed] of [[without, /lacks packages that the SpecSheriff tools need: .*ajv \d/, /@modelcontextprotocol\/server \d/], [another, /lacks packages that the SpecSheriff tools need: ajv 99\.0\.0\./, /ajv 99/]] as const) {
+  const another = withTools();
+  for (const plugin of [without, another]) {
+    lockAt(plugin, "99.0.0");
     const npm = fakeNpm();
     const run = start(plugin, { ...environment(), PATH: [npm.dir, process.env.PATH].join(delimiter) });
     assert.deepEqual([run.status, run.stdout], [1, ""], run.stderr);
-    for (const said of [names, installed, /The hook that runs when a session starts or the skill spec-init installs them\./, /The MCP server will start in the first session that begins once they are installed\./]) assert.match(run.stderr, said);
+    for (const said of [/lacks the SpecSheriff tools of version 99\.0\.0\./, /The hook that runs when a session starts or the skill spec-init installs them\./, /The MCP server will start in the first session that begins once they are installed\./]) assert.match(run.stderr, said);
     assert.deepEqual(npm.calls(), []);
   }
 });

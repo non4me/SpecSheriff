@@ -1,16 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
 import { binding, parentSpecification } from "../../src/binding.ts";
+import { readBindings } from "../../src/bindings.ts";
 import { guard } from "../../src/guard.ts";
 import { message } from "../../src/message.ts";
 import { reindex } from "../../src/reindex.ts";
 import { missingExtensions } from "../../src/schema.ts";
 import { loadSpecification, type SpecNode } from "../../src/spec-files.ts";
-import { fingerprint, LEVELS_RULE } from "../../src/model.ts";
+import { fingerprint, isDomain, LEVELS_RULE } from "../../src/model.ts";
 import { validate } from "../../src/validate.ts";
 import { REPO } from "../repo.ts";
 import { ALL_EXTENSIONS, file, loc, node, NONE, OWNER, repo, sid, table, taking, writing } from "../fixture.ts";
@@ -812,6 +813,73 @@ test(`@spec s-gvafe6bnstwab8b leaves the names of the files of the technical app
   writeFileSync(join(root, "specs/tech/ledger.json"), JSON.stringify(file("tech", "ledger", node("ledger tech", { kind: "section", text: "Ledger, built.", children: [node("posting", { refs: [{ type: "implements", to: sid("open") }] })] })), null, 2) + "\n");
   reindex(root);
   assert.ok(!messages(root).some((m) => /named after no domain/.test(m)), messages(root).join("\n"));
+});
+
+test("@spec s-zefk589ykh37b8u finds the bindings file only at sheriff.bindings.json in the root of the repository, and the project's extension of the schema only at specs/_schema/project.schema.json", () => {
+  const root = good();
+  const entries = JSON.stringify({ "db/accounts.sql": [`@spec ${sid("open")}`] });
+  writeFileSync(join(root, "specs", "sheriff.bindings.json"), entries);
+  assert.equal(readBindings(root).entries.size, 0);
+  writeFileSync(join(root, "sheriff.bindings.json"), entries);
+  assert.deepEqual([...readBindings(root).entries.keys()], ["db/accounts.sql"]);
+  rmSync(join(root, "specs", "sheriff.bindings.json"));
+
+  edit(root, "specs/bank/a.json", (d) => d.nodes[0].children.push(node("nightly", { kind: "job" })));
+  const kinds = JSON.stringify({ kinds: { job: { needsCode: false, schema: {} } } });
+  writeFileSync(join(root, "project.schema.json"), kinds);
+  assert.ok(messages(root).some((m) => /kind: must be equal to one of the allowed values/.test(m)), messages(root).join("\n"));
+  writeFileSync(join(root, "specs", "_schema", "project.schema.json"), kinds);
+  reindex(root);
+  assert.ok(!messages(root).some((m) => /kind: must be/.test(m)), messages(root).join("\n"));
+});
+
+test("@spec s-zefk589ykh37b8u finds the sections of the technical appendix for the stack, the technical debt and a domain at specs/tech/stack.json, specs/tech/debt.json and specs/tech/<domain>.json", () => {
+  const root = good();
+  const move = (from: string, to: string) => {
+    edit(root, `specs/tech/${from}.json`, (d) => (d.section = to));
+    renameSync(join(root, "specs", "tech", `${from}.json`), join(root, "specs", "tech", `${to}.json`));
+    reindex(root);
+  };
+  // Only a node of the stack or of the technical debt implements no node of the base specification.
+  assert.deepEqual(messages(root), []);
+  move("stack", "debt");
+  assert.deepEqual(messages(root), []);
+  move("debt", "runtime");
+  assert.ok(messages(root).some((m) => m.startsWith("specs/tech/runtime.json") && /implements no node of the base specification/.test(m)), messages(root).join("\n"));
+  move("runtime", "stack");
+  move("bank", "ledger");
+  assert.ok(messages(root).includes("specs/tech/ledger.json: a file of the technical appendix named after no domain"), messages(root).join("\n"));
+});
+
+test("@spec s-zefk589ykh37b8u where the project has not chosen the Domains extension, finds the base specification in specs/base/ and the section of the technical appendix that implements it at specs/tech/base.json", () => {
+  const written = (base: string, tech: string) => {
+    const root = repo({
+      "sheriff.config.json": NO_EXTENSIONS,
+      "specs/_guidelines/spec.json": file("_guidelines", "spec", node("base", { kind: "section", text: "The base.", children: [node("base rule")] })),
+      "specs/_guidelines/project.json": file("_guidelines", "project", node("project", { kind: "section", owners: [OWNER], text: "Ours.", children: [node("ours", { refs: [{ type: "refines", to: sid("base rule") }] })] })),
+      [`specs/${base}/a.json`]: file(base, "a", node("accounts", { kind: "section", text: "Accounts.", children: [node("open")] })),
+      [`specs/tech/${tech}.json`]: file("tech", tech, node("base tech", { kind: "section", text: "Built.", children: [
+        node("accounts built", { kind: "section", title: "accounts", text: "Built.", children: [node("opened", { refs: [{ type: "implements", to: sid("open") }] })] }),
+      ] })),
+    });
+    reindex(root);
+    return messages(root);
+  };
+  assert.deepEqual(written("base", "base"), []);
+  // The section that implements the base specification is recognized by its path: its own title need not be that of a section of the base specification.
+  for (const [base, tech] of [["base", "other"], ["other", "base"]] as const) assert.ok(written(base, tech).some((m) => /"base tech" whose path of titles/.test(m)), `${base}, ${tech}`);
+});
+
+test("@spec s-zefk589ykh37b8u does not treat a folder under specs/ as a domain if the folder is named stack or debt or has the name of a directory that the rule places under specs/, so sheriff validate requires no domain's header in it", () => {
+  for (const name of ["stack", "debt", "base", "contracts", "tech", "_guidelines", "_schema", "_archive", "_map"]) assert.equal(isDomain(name), false, name);
+  assert.equal(isDomain("bank"), true);
+  const root = good();
+  for (const name of ["stack", "debt", "loans"]) {
+    mkdirSync(join(root, "specs", name));
+    writeFileSync(join(root, "specs", name, "a.json"), JSON.stringify(file(name, "a", node(`${name} section`, { kind: "section", text: "Rules.", children: [node(`${name} rule`)] })), null, 2) + "\n");
+  }
+  reindex(root);
+  assert.deepEqual(messages(root).filter((m) => /has no header/.test(m)), ["specs/loans/: domain loans has no header"]);
 });
 
 test(`@spec s-g7auhqvzzbkw644 refuses a section of the technical appendix that lies below the first node of a file named after a folder of the base specification and whose path of titles leads to no section of that folder`, () => {

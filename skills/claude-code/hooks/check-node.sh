@@ -1,5 +1,5 @@
 #!/bin/sh
-# Compares the version of Node.js on the PATH with the version that the engines field of the package.json beside this script
+# Compares the version of Node.js on the PATH with the version that the engines field of the plugin's package.json
 # names, and prints what the agent is to tell the user where that Node.js is missing or older (s-3pn9jcjwsuhs649). Where it is
 # missing, the script prints the command that installs the latest LTS release of Node.js on this machine, for the user to run
 # in their own terminal, and what that command changes (s-stpqhcxcs6svsvk). It prints nothing where that Node.js is of
@@ -23,7 +23,7 @@ newer() {
   return 1
 }
 
-need=$(sed -n 's/.*"node": *">=\([0-9][0-9.]*\).*/\1/p' "$(dirname "$0")/package.json")
+need=$(sed -n 's/.*"node": *">=\([0-9][0-9.]*\).*/\1/p' "$(dirname "$0")/../package.json")
 if command -v node >/dev/null 2>&1; then
   have=$(node -p process.versions.node 2>/dev/null)
   newer "$need" "$have" || exit 0

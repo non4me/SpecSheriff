@@ -19,10 +19,10 @@ up and built with SpecSheriff from the start.
   a version of Node.js older than 22.11, the git hooks run none of SpecSheriff's checks and say so when you commit and
   when you push. In a repository set up with `spec-init`, if Node.js cannot run `sheriff hook` at all, every
   edit that the agent makes with `Edit`, `MultiEdit` or `Write` is refused, and so is every shell command that it runs.
-- npm, which comes with Node.js, and access to the npm registry. The SpecSheriff tools need packages from npm,
-  which [What it fetches](#what-it-fetches) lists. If the packages cannot be installed, the agent tells you why. Until
-  they are installed, every edit that the agent makes with `Edit`, `MultiEdit` or `Write` in a repository set up with
-  `spec-init` is refused.
+- npm, which comes with Node.js, and access to the npm registry. The plugin installs the SpecSheriff tools from there,
+  as [What it fetches](#what-it-fetches) says. If the SpecSheriff tools cannot be installed, the agent tells you why. Until
+  they are installed, in a repository set up with `spec-init`, every edit that the agent makes with `Edit`, `MultiEdit` or
+  `Write` is refused, and so is every shell command that it runs.
 
 ## Installing it
 
@@ -571,8 +571,8 @@ which you signed in to Codex CLI. If Node.js is missing, the agent gives you a c
     run them in any repository.
 
   The server exchanges messages only with the program that started it, over standard input and standard output, and listens on
-  no port. If the packages that the SpecSheriff tools need are not installed when a session starts, the server does not start
-  in that session. It starts in the first session that begins once they are installed.
+  no port. If the SpecSheriff tools are not installed when a session starts, the server does not start in that session. It starts in
+  the first session that begins once they are installed.
 - **The skills.** They have the agent run `sheriff` and `git` in your session. `spec-init` also tells the agent to run
   `sh check-node.sh`, which compares the version of Node.js on the `PATH` with the version that the
   SpecSheriff tools need. Claude Code asks your permission for each such command unless your settings allow it.
@@ -671,20 +671,22 @@ nothing else, and SpecSheriff has no online service that receives data from it.
 
 ### What it fetches
 
-The SpecSheriff tools themselves fetch nothing from the network. The packages that they need come from the npm registry,
-`registry.npmjs.org`, at the exact versions that the plugin's `package-lock.json` names. These packages are
-web-tree-sitter, ajv, minimatch, d3, markmap-view, `@modelcontextprotocol/server` and the grammars with which the tools parse
-code, together with the packages that those packages need in turn. d3 and markmap-view draw the map of the specification.
-`@modelcontextprotocol/server` is the MCP SDK, which only `sheriff mcp` uses. Claude Code installs the
-packages when it installs or updates the plugin. Where any of them is missing, the hook that runs when a session starts
-installs them with `npm ci --ignore-scripts`, which runs no script of any package. `spec-init` installs them in the same way.
+The SpecSheriff tools are the npm package `specsheriff`, which comes from the npm registry, `registry.npmjs.org`. The plugin's
+`package-lock.json` names the exact version of the package and the checksum of its archive, and npm refuses an archive with any
+other checksum. The package depends on no other package and has no installation scripts. It contains the files that the tools need
+from web-tree-sitter, ajv, minimatch, d3, markmap-view, `@modelcontextprotocol/server` and the grammars with which the tools
+parse code. The licences of these packages are in the package's `vendor/LICENSES.txt`. The plugin itself contains the text of every
+guideline that the agent reads, in `guidelines/`. The SpecSheriff tools themselves fetch nothing from the network.
+
+Claude Code installs the npm package when it installs or updates the plugin. If the package is missing, the hook that runs when a session
+starts installs it with `npm ci --ignore-scripts`, which runs no script of any package. `spec-init` installs it in the same way.
 So does a hook that runs before or after an edit or a shell command in a repository set up with `spec-init`, if the hook cannot do
-its work because any of them is missing. That hook installs them in the background.
+its work because the package is missing. That hook installs it in the background.
 
 If Node.js is missing, the agent gives you a command that
 installs it. That command fetches the following, and only when you run it. On Windows, it uses winget to install the
 package `OpenJS.NodeJS.LTS`, which winget downloads. On macOS and Linux, it downloads, from `raw.githubusercontent.com`,
-the install script of the nvm release that is named in the plugin's `tools/check-node.sh`. It runs that script only if
+the install script of the nvm release that is named in the plugin's `hooks/check-node.sh`. It runs that script only if
 the script's SHA-256 checksum matches the checksum stored in `check-node.sh`. That script then downloads nvm from
 GitHub, and nvm downloads the latest LTS release of Node.js from nodejs.org. Claude Code fetches the plugin from the `release`
 branch of `non4me/SpecSheriff` on GitHub. It also fetches each update from there automatically, because the
@@ -726,7 +728,7 @@ branch as the commit being made:
 git clone --depth 1 --branch v1.12.0 https://github.com/non4me/SpecSheriff "$RUNNER_TEMP/specsheriff"
 plugin="$RUNNER_TEMP/specsheriff/skills/claude-code"
 node "$plugin/hooks/packages.mjs" "$plugin"
-hooks="$plugin/tools/hooks"
+hooks="$plugin/node_modules/specsheriff/hooks"
 base=$(git merge-base HEAD origin/main)
 git log --format=%B "$base..HEAD" > "$RUNNER_TEMP/message"
 git reset --soft "$base"
@@ -735,7 +737,7 @@ sh "$hooks/commit-msg" "$RUNNER_TEMP/message"
 sh -c "$(node -p "require('./sheriff.config.json').testCommand")"
 ```
 
-Running `packages.mjs` installs the npm packages that the SpecSheriff tools need, as `spec-init` does on a user's
+Running `packages.mjs` installs the SpecSheriff tools from the npm registry, as `spec-init` does on a user's
 machine. The CI job's checkout of the project must contain the history of both the branch and `main`. The recipe
 combines the branch's commit messages into one commit message. The reviewer runs Claude Code, or Codex CLI where
 `review.runner` in `sheriff.config.json` is set to `codex`, so the job must install the CLI that the reviewer runs and

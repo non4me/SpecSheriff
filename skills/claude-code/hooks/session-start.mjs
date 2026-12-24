@@ -1,10 +1,10 @@
 // The work of the agent's hook that runs when a session starts (s-477gtdrkw34dzxw). hook.mjs imports it. It uses only what
-// Node.js itself provides, since the packages that the SpecSheriff tools need may not be installed yet.
+// Node.js itself provides, since the SpecSheriff tools may not be installed yet.
 //
-// In every repository, it installs those packages at the plugin's root wherever that root lacks any of them. The plugin for
-// Claude Code then copies its SpecSheriff tools into its data directory, where the git hooks find them, and writes the
-// reviewer's settings that the user set in the plugin's options where the git hooks read them. The plugin for Codex CLI
-// keeps no copy, since its tools stay in Codex's cache. With --plugin-only, as the skill spec-init runs it, only this is done, and
+// In every repository, it installs the SpecSheriff tools at the plugin's root wherever that root lacks them. The plugin for
+// Claude Code then copies them into its data directory, where the git hooks find them, and writes the
+// reviewer's settings that the user set in the plugin's options where the git hooks read them. In the plugin for Codex CLI, packages.mjs
+// makes the copy for the git hooks. With --plugin-only, as the skill spec-init runs it, only this is done, and
 // only in Claude Code. In any other harness, the script then only checks whether the git hooks have a copy to run.
 //
 // In a repository that uses the method, it also turns the git hooks on, checks the repository's setup, and has the agent
@@ -17,15 +17,14 @@
 // It throws where Node.js is older than the SpecSheriff tools need. The hook's command then runs without-node.sh, which has
 // the agent tell the user so.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { cp } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname } from "node:path";
-import { defaultRunner } from "../tools/dist/runner.js";
-import { agent, keep, madeFor, needed, newer, plugin, project } from "./harness.mjs";
+import { pathToFileURL } from "node:url";
+import { agent, keep, madeFor, needed, newer, plugin, project, tools } from "./harness.mjs";
 
 const env = process.env;
-const tools = `${plugin}/tools`;
 const home = env.HOME || homedir();
 const claudeConfig = env.CLAUDE_CONFIG_DIR || `${home}/.claude`;
 /** The default for the plugin's data directory in Claude Code, used where the user's git configuration names none. */
@@ -93,7 +92,7 @@ const script = (path, ...args) => {
 /** The version that the release file of the set of SpecSheriff tools in `dir` states. */
 const releaseOf = (dir) => read(`${dir}/release`).split(/\s/)[0];
 
-const need = needed(tools);
+const need = needed(plugin);
 if (newer(need, process.versions.node)) throw new Error(`the SpecSheriff tools need Node.js ${need} or later, and this machine runs Node.js ${process.versions.node}`);
 
 if (forSkill && !data) {
@@ -104,10 +103,10 @@ if (forSkill && !data) {
   process.exit(0);
 }
 
-// The packages that the SpecSheriff tools need (s-9acdarufnkp3wkk). The reason why they could not be installed is kept for
+// The SpecSheriff tools (s-9acdarufnkp3wkk). The reason why they could not be installed is kept for
 // the agent, which is told it only in a repository that uses the method.
-const packages = spawnSync(process.execPath, [`${plugin}/hooks/packages.mjs`, plugin], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], windowsHide: true });
-const installed = packages.status === 0;
+const installation = spawnSync(process.execPath, [`${plugin}/hooks/packages.mjs`, plugin], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], windowsHide: true });
+const installed = installation.status === 0;
 
 if (data) {
   await copyTools();
@@ -121,7 +120,7 @@ if (!forSkill) {
   if (root && existsSync(`${root}/sheriff.config.json`)) {
     let done = false;
     try {
-      inProject(root);
+      await inProject(root);
       done = true;
     } finally {
       // Where this script fails in Cursor, without-node.sh writes an answer too, and Cursor reads only one JSON object.
@@ -138,19 +137,20 @@ function give(text) {
 }
 
 /**
- * Copies the SpecSheriff tools into the data directory, with their packages in node_modules/ beside the copy's dist/. It does so
- * only once the packages are installed, and only where the directory holds no copy or one of an earlier release
+ * Copies the SpecSheriff tools into the data directory, and puts the plugin's file `agent` and an empty node_modules/ beside the copy's dist/. The
+ * git hooks run a copy only where node_modules/ exists. The script makes the copy
+ * only once the SpecSheriff tools are installed, and only where the directory holds no copy or one of an earlier release
  * (s-4mej6ccn7xu3d3p). A session may still run an earlier release, for example in a Claude Code process started before the
- * plugin was updated. Such a session then never takes the git hooks of every project back to its release.
+ * plugin was updated. This way, such a session never makes the git hooks of every project run its earlier release again.
  */
 async function copyTools() {
   if (!installed || (existsSync(`${data}/release`) && !newer(releaseOf(tools), releaseOf(data)))) return;
   const fresh = `${data}.new.${process.pid}`;
   mkdirSync(dirname(data), { recursive: true });
   rmSync(fresh, { recursive: true, force: true });
-  const options = { recursive: true, verbatimSymlinks: true };
-  await cp(tools, fresh, options);
-  await cp(`${plugin}/node_modules`, `${fresh}/node_modules`, options);
+  await cp(tools, fresh, { recursive: true });
+  copyFileSync(`${plugin}/agent`, `${fresh}/agent`);
+  mkdirSync(`${fresh}/node_modules`);
   // The texts that wait there for other sessions of Grok Build are kept.
   if (existsSync(`${data}/sessions`)) renameSync(`${data}/sessions`, `${fresh}/sessions`);
   rmSync(data, { recursive: true, force: true });
@@ -184,18 +184,18 @@ function writeOptions() {
 }
 
 /** Carries out the steps of a session start that apply only to a repository that uses SpecSheriff, here the one at `root`. */
-function inProject(root) {
+async function inProject(root) {
   // The git hooks are turned on before the checks of the repository's setup (s-jgcveum8dwdnyzr).
   if (!git("-C", root, "config", "core.hooksPath") && git("-C", root, "config", "core.hooksPath", ".githooks") !== null) {
     tell("SpecSheriff: the git hooks are turned on: core.hooksPath is .githooks");
   }
   if (!installed) {
-    tell(`SpecSheriff: the agent's hooks and skills cannot run the SpecSheriff tools of this release, because the packages that the SpecSheriff tools need could not be installed into ${plugin}. So the hooks that run before an edit and before a shell command refuse every edit and every shell command. Why: ${packages.stdout?.trim() || packages.error?.message}`);
+    tell(`SpecSheriff: the agent's hooks and skills cannot run the SpecSheriff tools of this release, because these tools could not be installed into ${plugin}. So the hooks that run before an edit and before a shell command refuse every edit and every shell command. Why: ${installation.stdout?.trim() || installation.error?.message}`);
     tell("Tell the user all of this, quoting why, and tell the user that this hook tries the installation again when each new session starts.");
   }
   // The checks of the repository's setup, for the agent of this plugin, each fault named for the user (s-y8rg2exffxayph4).
   if (installed) script(`${tools}/dist/session-checks.js`, root, madeFor);
-  reviewerSettings(runnerOf(root));
+  reviewerSettings(await runnerOf(root));
   if (!installed) return;
   // Each chosen extension of the guidelines that the plugin does not deliver, with what can be done about it (s-eajb9dhnynmz77u).
   script(`${tools}/dist/missing-extensions.js`, root);
@@ -208,10 +208,10 @@ function inProject(root) {
  * the project names none, the default runner of the set of SpecSheriff tools that the git hooks use. The git hooks use the set with
  * the highest release number among those that can run.
  */
-function runnerOf(root) {
+async function runnerOf(root) {
   let runner = json(`${root}/sheriff.config.json`).review?.runner;
   if (!runner) {
-    let found = tools;
+    let found = plugin;
     let version = "";
     // A set of tools can run as the git hooks judge it. A release earlier than 1.11.0 carries its packages in its own code.
     const consider = (dir, modules) => {
@@ -228,7 +228,8 @@ function runnerOf(root) {
         consider(`${dir}/tools`, `${dir}/node_modules`);
       }
     }
-    runner = defaultRunner(read(`${found}/agent`).trim());
+    // Only the npm package's copy has no file `agent`. The code of the SpecSheriff tools then chooses the runner (s-xr5xxa9cxf2mq5u).
+    runner = read(`${found}/agent`).trim() || (await import(pathToFileURL(`${installed ? tools : found}/dist/runner.js`).href)).defaultRunner(null);
   }
   return runner === "codex" ? "codex" : "claude";
 }

@@ -61,7 +61,7 @@ test("@spec s-8ms6e658up8p6gs for each check that fails, sheriff doctor prints t
   assert.match(result.out, /^ {2}- the git hook \.githooks\/commit-msg, which sheriff init writes, is missing\. Running sheriff init again writes it\.$/m);
 });
 
-test("@spec s-8ms6e658up8p6gs sheriff doctor runs the checks for the agent that the option --agent names, or else for the agent that the file agent in the folder of its SpecSheriff tools names, or else for claude", () => {
+test("@spec s-8ms6e658up8p6gs sheriff doctor runs the checks for the agent named by the option --agent, or else for the agent named in the agent file, or else for claude", () => {
   const root = setUp("claude");
   const codexFault = /\.codex\/hooks\.json/;
   assert.match(run(root, ["--agent", "codex"]).out, codexFault);

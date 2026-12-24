@@ -1048,6 +1048,10 @@
                     {
                       "type": "cites",
                       "from": "s-x23exz5n43avevw"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-fx3fej4vcdsuyxu"
                     }
                   ],
                   "reason": "A node requires only what its wording states. Its kind is part of that wording, since the kind decides, for example, whether code must implement the node. So an approval lapses when that wording changes, and not otherwise. Everything else about a node changes as the specification grows around it.",
@@ -1980,6 +1984,10 @@
                       "from": "s-2pdy9gw2jrjvfb4"
                     },
                     {
+                      "type": "cites",
+                      "from": "s-fx3fej4vcdsuyxu"
+                    },
+                    {
                       "type": "implements",
                       "from": "s-vbj3whcmhceq69y"
                     }
@@ -2670,7 +2678,15 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-2pdy9gw2jrjvfb4"
+                },
+                {
+                  "type": "cites",
                   "from": "s-napfbkb4dv28vg7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-fx3fej4vcdsuyxu"
                 },
                 {
                   "type": "implements",
@@ -2964,6 +2980,10 @@
                 {
                   "type": "implements",
                   "from": "s-ja2ktbsdvk7svbx"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-fx3fej4vcdsuyxu"
                 },
                 {
                   "type": "implements",

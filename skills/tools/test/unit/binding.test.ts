@@ -437,6 +437,14 @@ test("@spec s-m8nmfsxkcfu7cjp refuses a sid that names no node of the model, an 
   assert.ok(!found.some((m) => m.includes("README.md")), found.join("\n"));
 });
 
+test("@spec s-zefk589ykh37b8u finds the documentation in every Markdown file that the repository keeps outside specs/, whatever folder it is in, and in no file under specs/", async () => {
+  const root = project();
+  const documentation = [".github/notes.md", "README.md", "docs/deep/guide.md", "src/notes.md"];
+  for (const path of [...documentation, "specs/notes.md", "ignored/notes.md"]) put(root, path, `See §${NONE}.\n`);
+  put(root, ".gitignore", "ignored/\n");
+  assert.deepEqual((await citationsOutside(root)).map((f) => `${f.where}: ${f.message}`).sort(), documentation.map((path) => `${path}:1: ${NONE} names no node`));
+});
+
 test("@spec s-m8nmfsxkcfu7cjp leaves to the check of SpecTags the SpecTags in the system's code and the bindings file, and leaves out binary files", async () => {
   const root = project();
   put(root, "src/gone.ts", `/** @spec ${NONE} */\nexport const gone = 1;\n`);

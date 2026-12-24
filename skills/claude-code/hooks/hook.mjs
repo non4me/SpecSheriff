@@ -3,8 +3,8 @@
 // Before an edit, before a shell command and after either of them, in a repository whose root contains sheriff.config.json,
 // `sheriff hook` does the work and answers in the hook protocol of the agent that harness.mjs names (s-gp5r2hrv4bdjpyu).
 // Where `sheriff hook` cannot start, or exits with a code other than 0, which no hook protocol specifies for an answer, this
-// script answers with the error (s-zgt989rnrc9nvhj). Where the plugin then lacks a package that the SpecSheriff tools need, this
-// script also starts the installation of the packages in the background (s-9acdarufnkp3wkk).
+// script answers with the error (s-zgt989rnrc9nvhj). Where the plugin's root then lacks the SpecSheriff tools, this script also starts
+// their installation in the background (s-9acdarufnkp3wkk).
 //
 // Claude Code, Codex CLI, Copilot and Grok Build read the same JSON for a refusal, and Cursor reads a different JSON object
 // (s-th8crfjnkbugbzy). For what the hook hands the agent after an edit or a shell command, Copilot (s-4h648t7483wv67w) and
@@ -13,17 +13,17 @@
 // An exit code other than 0 means that this script has failed. The command that runs it then runs without-node.sh.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { agent, missing, needed, newer, plugin, project, takeKept } from "./harness.mjs";
+import { agent, lacking, needed, newer, plugin, project, takeKept, tools } from "./harness.mjs";
 
 const FAILURES = {
   "before-edit": "sheriff hook could not judge the edit, which is therefore refused",
   "before-command": "sheriff hook could not judge the shell command, which is therefore refused",
   "after-edit": "sheriff hook could not run the checks after the edit or the shell command",
 };
-/** What a refusal tells the agent while the plugin lacks a package that the SpecSheriff tools need (s-m2qsxzzws6yz85t). */
+/** What a refusal tells the agent while the plugin's root lacks the SpecSheriff tools (s-m2qsxzzws6yz85t). */
 const LACKING =
-  "the plugin lacks packages that the SpecSheriff tools need. Their installation may still be in progress, so wait a minute and then try again. " +
-  "If the packages are still missing then, tell the user so, and ask the user to start a new session, in which the hook that runs when a session " +
+  "the plugin's root lacks the SpecSheriff tools. Their installation may still be in progress, so wait a minute and then try again. " +
+  "If they are still missing then, tell the user so, and ask the user to start a new session, in which the hook that runs when a session " +
   "starts tries the installation again";
 /** What a hook writes where it has nothing to tell the harness. Cursor treats a hook that writes nothing as failed. */
 const NOTHING = agent === "cursor" ? "{}" : "";
@@ -59,16 +59,16 @@ function judged(root) {
     if (kind === "after-edit") {
       // The session is recorded for the viewer of the specification whatever the checks find (s-8hp4kz9xthqc6u8). That reads the
       // hook's input, which sheriff hook after-edit does not need.
-      spawnSync(process.execPath, [`${plugin}/tools/dist/viewer-session.js`, "join", root], { stdio: ["inherit", "ignore", "ignore"], windowsHide: true });
+      spawnSync(process.execPath, [`${tools}/dist/viewer-session.js`, "join", root], { stdio: ["inherit", "ignore", "ignore"], windowsHide: true });
       input = "ignore";
     }
-    const run = spawnSync(process.execPath, [`${plugin}/tools/dist/cli.js`, "hook", kind, "--agent", agent], {
+    const run = spawnSync(process.execPath, [`${plugin}/hooks/sheriff.mjs`, "hook", kind, "--agent", agent], {
       encoding: "utf8", stdio: [input, "pipe", "pipe"], maxBuffer: Infinity, windowsHide: true,
     });
     if (run.status === 0) return run.stdout;
-    const lacking = installable();
-    if (lacking) install();
-    if (lacking && kind !== "after-edit") return answer(`${FAILURES[kind]}: ${LACKING}`);
+    const missing = installable();
+    if (missing) install();
+    if (missing && kind !== "after-edit") return answer(`${FAILURES[kind]}: ${LACKING}`);
     return answer(`${FAILURES[kind]}: ${run.error?.message || run.stderr?.trim() || `exit code ${run.status ?? run.signal}`}`);
   } catch (error) {
     return answer(`${FAILURES[kind]}: ${error.message}`);
@@ -76,7 +76,7 @@ function judged(root) {
 }
 
 /**
- * Starts the installation of the packages in the background, where no other installation is in progress. The installation goes on after
+ * Starts the installation of the SpecSheriff tools in the background, where no other installation is in progress. The installation goes on after
  * this script has answered and ended, since it can take longer than the harness lets a hook run.
  */
 function install() {
@@ -84,10 +84,10 @@ function install() {
     .on("error", () => {}).unref();
 }
 
-/** Whether the plugin lacks a package and the running version of Node.js is new enough for the SpecSheriff tools. Where it is too old, no package is installed. */
+/** Whether the plugin's root lacks the SpecSheriff tools and the running version of Node.js is new enough for them. Where it is too old, nothing is installed. */
 function installable() {
   try {
-    return missing(plugin).length > 0 && !newer(needed(`${plugin}/tools`), process.versions.node);
+    return lacking(plugin) !== "" && !newer(needed(plugin), process.versions.node);
   } catch {
     return false;
   }

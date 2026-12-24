@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { matchesGlob } from "./glob.ts";
-import { cellNodes, type CellPlace, type SpecNode, type Specification } from "./spec-files.ts";
+import { cellNodes, NOT_WORDING, type CellPlace, type SpecNode, type Specification } from "./spec-files.ts";
 
 /** The sid of the base's rule on levels, which the rule of a project's own guidelines listing them refines. */
 export const LEVELS_RULE = "s-nkyty4dy9x2v2a4";
@@ -290,11 +290,13 @@ export function levelsOf(spec: Specification, wordings: Wordings): string[] {
 }
 
 /**
- * Whether a file's part is a domain. It is not one if it is the guidelines, the contracts section, the technical appendix,
- * the archive, or `base`, which is the folder of the base specification of a project that has not chosen the Domains extension
- * (s-zefk589ykh37b8u).
+ * The names under `specs/` that no domain can have (s-zefk589ykh37b8u): those of the directories that the tools keep there for other purposes, and `stack`
+ * and `debt`, because `specs/tech/stack.json` and `specs/tech/debt.json` are the sections of the technical appendix for the stack and the technical debt.
  */
-export const isDomain = (part: string) => !["_guidelines", "contracts", "tech", "_archive", "base"].includes(part);
+const NOT_DOMAINS = ["_guidelines", "_schema", "_archive", "_map", "base", "contracts", "tech", "stack", "debt"];
+
+/** Whether `part`, the part of the specification that a file belongs to, is a domain. */
+export const isDomain = (part: string) => !NOT_DOMAINS.includes(part);
 
 /** The diagram of the domains (s-jzm6qw992j3bnxt): its rows from top to bottom, each with its label and its domains in their order, and an arrow from each domain to each domain that it uses. */
 export interface DomainDiagram {
@@ -361,12 +363,9 @@ export function domainDiagram(spec: Specification, levels: string[]): DomainDiag
   return { rows, arrows };
 }
 
-/** What a node holds beside its wording: its place, status, links, metadata, owners, and what the reindex builds. */
 /** The name under which earlier releases wrote a kind that is now written under a different name, and which a fingerprint still uses (s-f5brvuuu6xmkj6t). */
 const EARLIER_KINDS: Record<string, string> = { header: "domain" };
 
-/** The keys of a node that are not part of its wording. A node's wording is what an approval covers (s-5ah25f6gy99panq). */
-export const NOT_WORDING = new Set(["location", "sid", "status", "approval", "refs", "meta", "children", "owner", "owners", "sections", "archived"]);
 
 /** Puts a list's `jsonSchema` or `valueList`, where the list holds only one of the two, under `declaredIn`, the key under which earlier releases wrote them. */
 function earlierList(list: unknown): unknown {

@@ -5,8 +5,8 @@ description: Setting a repository up for SpecSheriff — its git hooks, the plug
 
 # spec-init
 
-`sheriff` here is the command of the SpecSheriff tools this plugin carries:
-`node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
+`sheriff` here is the command of the SpecSheriff tools installed in this plugin's root:
+`node "${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs"`.
 
 If the path in that command begins with `$`, your harness has not filled it in. In that case, put the path
 to the plugin's root in place of `$`, the braces after it and the name inside them. Do the same in every
@@ -20,7 +20,7 @@ run `check-node.sh` with the `bin/sh.exe` that is in the folder where Git is ins
 Bash tool, run each command of this skill with the shell tool that you have.
 
 ```sh
-sh "${CLAUDE_PLUGIN_ROOT}/tools/check-node.sh"
+sh "${CLAUDE_PLUGIN_ROOT}/hooks/check-node.sh"
 ```
 
 If the command prints nothing, continue with this skill. If it prints anything, do what its output says.
@@ -29,8 +29,8 @@ SpecSheriff tools need, or a later version, is installed. Stop there, without ca
 steps of this skill.
 
 Then run the following command with the Bash tool, exactly as it is written here. The command installs
-the packages that the SpecSheriff tools need into the plugin's root, if the root lacks any of them.
-The plugin's hook does the same when a session starts. The command prints nothing once the packages are installed.
+the SpecSheriff tools into the plugin's root, if the root lacks them. The plugin's hook does the same when a
+session starts. The command prints nothing once the SpecSheriff tools are installed.
 
 ```sh
 node "${CLAUDE_PLUGIN_ROOT}/hooks/packages.mjs" "${CLAUDE_PLUGIN_ROOT}"

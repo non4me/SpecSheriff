@@ -6,8 +6,8 @@ description: How to work on the specification with its owners — drafting a nod
 # spec-review
 
 A node is approved only by one of its owners or on an owner's behalf (s-67vekyup7y8smap). Load the skill
-`spec` first. `sheriff` here is the command that runs the SpecSheriff tools this plugin carries:
-`node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
+`spec` first. `sheriff` here is the command that runs the SpecSheriff tools installed in this plugin's root:
+`node "${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs"`.
 
 If the path in that command begins with `$`, your harness has not filled it in. In that case, put the path
 to the plugin's root in place of `$`, the braces after it and the name inside them. Do the same in every

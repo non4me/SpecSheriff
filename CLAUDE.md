@@ -5,12 +5,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repository is
 
 SpecSheriff is a method of spec-anchored development, and this repository is upstream of what a project installs
-from it: the plugins for Claude Code and for Codex CLI, each carrying the skills, the SpecSheriff
-guidelines and the SpecSheriff tools. The worked example, the saloon, is a repository of its own,
+from it: the npm package `specsheriff`, which contains the SpecSheriff tools, and the plugins for Claude Code and for Codex CLI. Each plugin
+contains the skills and the wording of the SpecSheriff guidelines, and installs the SpecSheriff tools from that npm package. The worked example, the saloon, is a repository of its own,
 `non4me/specsheriff-saloon`, which this one links to. `npm install` at the root builds the tools in
-`skills/tools/`, links `sheriff`, and copies the built tools into both plugins:
-into `skills/claude-code/tools/`, and into `skills/codex/` together with the skills and hook scripts it copies there from the
-plugin for Claude Code. It also lays out the npm package `specsheriff` in `skills/tools/npm/package/`. On `main`, git ignores all these copies; those in the plugins are committed only on the `release` branch. `npm test` builds
+`skills/tools/`, links `sheriff`, lays out the npm package in `skills/tools/npm/package/` and packs its tarball into `skills/tools/npm/tarball/`.
+It then writes into both plugins the wording of the guidelines and the files that name the npm package and the tarball's checksum, and copies the skills and
+hook scripts of the plugin for Claude Code into `skills/codex/`. On `main`, git ignores all these files, and only the `release` branch
+contains the tarball and the files written into the plugins. `npm test` builds
 the tools again and runs their unit and end-to-end tests and those of `skills/pytest-specsheriff/`
 (Python 3.10 or later with pytest). This repository is checked by its own tools. Only one thing tells them that it is the
 repository where the SpecSheriff guidelines are written: the environment variable `SPECSHERIFF_GUIDELINES_REPO`, whose value is

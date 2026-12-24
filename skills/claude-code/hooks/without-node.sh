@@ -18,7 +18,7 @@ if [ -n "$2" ]; then
   unset $(git rev-parse --local-env-vars)
 fi
 project=. harness=
-if [ "$(cat "$here/../tools/agent" 2>/dev/null)" = claude ]; then
+if [ "$(cat "$here/../agent" 2>/dev/null)" = claude ]; then
   if [ -n "$COPILOT_PLUGIN_ROOT" ]; then
     harness=copilot project=${COPILOT_PROJECT_DIR:-.}
   elif [ -n "$GROK_PLUGIN_ROOT" ]; then
@@ -62,7 +62,7 @@ if [ "$kind" = session-start ]; then
     git -C "$root" config core.hooksPath .githooks && told="SpecSheriff: the git hooks are turned on: core.hooksPath is .githooks"
   fi
   # Where the version of Node.js is not the cause, the harness shows the failure and what hook.mjs wrote to standard error.
-  notice=$(sh "$here/../tools/check-node.sh")
+  notice=$(sh "$here/check-node.sh")
   text=$told
   [ -n "$notice" ] && text="$told${told:+
 }$notice"

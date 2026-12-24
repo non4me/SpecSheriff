@@ -5,8 +5,8 @@ description: Showing and changing the settings that only an owner of the specifi
 
 # spec-settings
 
-`sheriff` here is the command of the SpecSheriff tools this plugin carries:
-`node "${CLAUDE_PLUGIN_ROOT}/tools/dist/cli.js"`.
+`sheriff` here is the command of the SpecSheriff tools installed in this plugin's root:
+`node "${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs"`.
 
 If the path in that command begins with `$`, your harness has not filled it in. In that case, put the path
 to the plugin's root in place of `$`, the braces after it and the name inside them. Do the same in every

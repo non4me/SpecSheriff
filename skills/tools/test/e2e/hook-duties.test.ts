@@ -8,14 +8,14 @@ import { file, node, OWNER, repo, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
 import { approveSpecification, codeProject, OPEN, OWN_GENERATORS, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
-import { CODEX_PLUGIN, codexHome, codexHook, current, handed, pathWithNode, PLUGIN, plugins, slashed } from "../plugin.ts";
+import { CODEX_TOOLS, codexHome, codexHook, current, handed, pathWithNode, PLUGIN, plugins, slashed, TOOLS } from "../plugin.ts";
 
 // Each test runs a hook as it is installed: an agent's hook by the command that the hooks file of the plugin for Claude Code
 // declares, and a git hook as git runs the hook that sheriff init writes into .githooks/.
 
 const machine = plugins();
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", env: current(machine.env) });
-const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, ...args], { cwd: root, encoding: "utf8" });
+const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [`${TOOLS}/dist/cli.js`, ...args], { cwd: root, encoding: "utf8" });
 const commit = (root: string, message: string) => git(root, "commit", "-qm", message);
 
 /**
@@ -44,7 +44,7 @@ const call = (tool: string, toolInput: Record<string, unknown>, session = "a-ses
 
 /** Adds Codex CLI to the agents that the project at `root` is set up for. The project then contains the agent's hooks for Codex. */
 function codexInit(root: string): void {
-  const init = spawnSync(process.execPath, [`${CODEX_PLUGIN}/tools/dist/cli.js`, "init", "--agent", "codex"], { cwd: root, encoding: "utf8" });
+  const init = spawnSync(process.execPath, [`${CODEX_TOOLS}/dist/cli.js`, "init", "--agent", "codex"], { cwd: root, encoding: "utf8" });
   assert.equal(init.status, 0, init.stderr);
 }
 
@@ -144,7 +144,7 @@ test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook replaces t
   writeFileSync(`${p.data}/release`, "0.0.0 an earlier release\n");
   const start = claudeHook("SessionStart", p, project());
   assert.equal(start.status, 0, start.stderr);
-  assert.equal(readFileSync(`${p.data}/release`, "utf8"), readFileSync(`${PLUGIN}/tools/release`, "utf8"));
+  assert.equal(readFileSync(`${p.data}/release`, "utf8"), readFileSync(`${TOOLS}/release`, "utf8"));
   assert.ok(existsSync(`${p.data}/dist/cli.js`));
 });
 
@@ -203,7 +203,7 @@ test("@spec s-477gtdrkw34dzxw on Windows, the agent's hook that runs before an e
   delete p.env.NoDefaultCurrentDirectoryInExePath;
   const edit = call("Edit", { file_path: join(root, "specs", "contracts", "c.json"), old_string: "What open requires.", new_string: "What open requires, reworded." });
   const hook = claudeHook("PreToolUse", p, root, edit);
-  const command = spawnSync(process.execPath, [`${PLUGIN}/tools/dist/cli.js`, "hook", "before-edit", "--agent", "claude"], { cwd: root, input: edit, encoding: "utf8", env: current(p.env) });
+  const command = spawnSync(process.execPath, [`${TOOLS}/dist/cli.js`, "hook", "before-edit", "--agent", "claude"], { cwd: root, input: edit, encoding: "utf8", env: current(p.env) });
   for (const run of [hook, command]) {
     assert.equal(run.status, 0, run.stderr);
     assert.notEqual(run.stdout, "", "the edit was let through");
@@ -212,8 +212,8 @@ test("@spec s-477gtdrkw34dzxw on Windows, the agent's hook that runs before an e
 });
 
 test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or after a shell command, the agent's hook runs sheriff hook after-edit, which writes the files that a project's generator produces from the nodes, runs the checks, and reports to the agent the problems that the checks find", () => {
-  // The script of the hook leaves this work to sheriff hook after-edit, which the plugin's SpecSheriff tools carry.
-  assert.match(readFileSync(`${PLUGIN}/hooks/hook.mjs`, "utf8"), /tools\/dist\/cli\.js`, "hook", kind, "--agent", agent/);
+  // The script of the hook leaves this work to sheriff hook after-edit of the SpecSheriff tools installed in the plugin's root.
+  assert.match(readFileSync(`${PLUGIN}/hooks/hook.mjs`, "utf8"), /hooks\/sheriff\.mjs`, "hook", kind, "--agent", agent/);
   const root = hooked();
   withGenerator(root);
   claudeHook("PostToolUse", machine, root, call("Write", { file_path: join(root, "gen.mjs"), content: readFileSync(join(root, "gen.mjs"), "utf8") }));
@@ -487,7 +487,7 @@ test("@spec s-4mej6ccn7xu3d3p where the SpecSheriff tools cannot run, the pre-pu
   // A machine whose plugin for Claude Code keeps its copy of the SpecSheriff tools, which the Node.js on the PATH may not run.
   const p = plugins();
   claudeHook("SessionStart", p, root);
-  const need = JSON.parse(readFileSync(`${PLUGIN}/tools/package.json`, "utf8")).engines.node.replace(/^>=\s*/, "").replaceAll(".", "\\.");
+  const need = JSON.parse(readFileSync(`${TOOLS}/package.json`, "utf8")).engines.node.replace(/^>=\s*/, "").replaceAll(".", "\\.");
   const cases: Array<[NodeJS.ProcessEnv, RegExp]> = [
     [plugins().env, /the hook found no plugin's SpecSheriff tools in the directories where it looks for them/],
     [{ ...p.env, PATH: pathWithNode("18.0.0") }, new RegExp(`the SpecSheriff tools need Node\\.js ${need} or later, and this machine runs Node\\.js 18\\.0\\.0`)],

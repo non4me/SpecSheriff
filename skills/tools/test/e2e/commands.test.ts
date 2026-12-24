@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
@@ -10,7 +10,7 @@ import { loadSpecification } from "../../src/spec-files.ts";
 import { fakeRunners } from "../fake-runners.ts";
 import { BASE, file, loc, node, OWN, OWNER, repo, sid, taking } from "../fixture.ts";
 import { codeProject, editSpec, nodeIn, put, withGenerator } from "../code-project.ts";
-import { PLUGIN, pluginCopy } from "../plugin.ts";
+import { PLUGIN, pluginCopy, toolsOf } from "../plugin.ts";
 
 const CLI = fileURLToPath(new URL("../../src/cli.ts", import.meta.url));
 const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: "utf8" });
@@ -326,10 +326,9 @@ test("@spec s-chsfpkgpmfk4fft at a terminal, sheriff settings with no arguments 
 });
 
 test("@spec s-chsfpkgpmfk4fft at a terminal, sheriff settings with no arguments shows each chosen extension whose removal manifest the SpecSheriff tools keep, and lets the person who runs it withdraw the choice of that extension", async () => {
-  const plugin = pluginCopy();
-  symlinkSync(`${PLUGIN}/node_modules`, `${plugin}/node_modules`, "junction");
-  mkdirSync(`${plugin}/tools/removed`, { recursive: true });
-  writeFileSync(`${plugin}/tools/removed/audit.json`, JSON.stringify({ name: "audit", file: file("_guidelines/extensions", "audit"), schema: {}, things: [], generated: [] }) + "\n");
+  const plugin = pluginCopy(PLUGIN, true);
+  mkdirSync(`${toolsOf(plugin)}/removed`, { recursive: true });
+  writeFileSync(`${toolsOf(plugin)}/removed/audit.json`, JSON.stringify({ name: "audit", file: file("_guidelines/extensions", "audit"), schema: {}, things: [], generated: [] }) + "\n");
   const root = taking({ "sheriff.config.json": { code: [], tests: [] } });
   const path = join(root, "sheriff.config.json");
   writeFileSync(path, JSON.stringify({ code: [], tests: [], extensions: [{ name: "audit", chosen: true, by: OWNER }] }, null, 2) + "\n");
@@ -338,7 +337,7 @@ test("@spec s-chsfpkgpmfk4fft at a terminal, sheriff settings with no arguments 
   git(root, "config", "user.name", "Owner");
   git(root, "add", "-A");
   git(root, "commit", "-qm", "a project that chose an extension that is no longer delivered");
-  const run = await settingsAtTerminal(root, [[WHICH, "5"], [WHICH, ""]], `${plugin}/tools/dist/cli.js`);
+  const run = await settingsAtTerminal(root, [[WHICH, "5"], [WHICH, ""]], `${toolsOf(plugin)}/dist/cli.js`);
   assert.deepEqual(run.notAsked, [], run.out);
   assert.equal(run.status, 0, run.out);
   assert.ok(run.out.startsWith("1. status: draft\n2. strict: off\n3. extension domains: not chosen\n4. extension views: not chosen\n5. extension audit: chosen\n"), run.out);

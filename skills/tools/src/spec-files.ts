@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PLUGIN_ROOT } from "./plugin.ts";
 
 export interface SpecNode {
   sid: string;
@@ -144,6 +145,12 @@ export function readableSpecFile(root: string, path: string): boolean {
   }
 }
 
+/**
+ * The keys of a node that are not part of its wording: its place, status, links, metadata, owners, and what `sheriff reindex` builds. A node's
+ * wording is what an approval covers (s-5ah25f6gy99panq).
+ */
+export const NOT_WORDING = new Set(["location", "sid", "status", "approval", "refs", "meta", "children", "owner", "owners", "sections", "archived"]);
+
 /** The SpecSheriff guidelines and their schema as the SpecSheriff tools carry them. */
 export const CARRIED = fileURLToPath(new URL("../guidelines/", import.meta.url));
 
@@ -195,7 +202,36 @@ export function withTaken(root: string, own: SpecFile[]): Specification {
   // The base of the guidelines, the appendix of the tools and every extension of the guidelines, as the plugin delivers them.
   const extensions = readdirSync(join(CARRIED, "extensions")).filter((n) => n.endsWith(".json")).sort().map((n) => `extensions/${n}`);
   const taken = ["spec.json", "tools.json", ...extensions].map((name) => ({ path: `specs/_guidelines/${name}`, data: JSON.parse(readFileSync(join(CARRIED, name), "utf8")), taken: true as const }));
+  if (PLUGIN_ROOT) takeWording(taken, join(PLUGIN_ROOT, "guidelines"));
   return specificationOf([...own.filter((f) => !taken.some((t) => t.path === f.path)), ...taken]);
+}
+
+/**
+ * Gives each node of the files `taken` its wording from the JSON files in the folder `from`, `guidelines/` at the root of the plugin
+ * (s-fx3fej4vcdsuyxu). Those files hold each node's wording, without the kind, beside the node's sid. Everything else about a node stays as it is.
+ */
+function takeWording(taken: SpecFile[], from: string): void {
+  const held = new Map<string, SpecNode>();
+  const collect = (value: unknown): void => {
+    if (!value || typeof value !== "object") return;
+    if ("sid" in value) held.set((value as SpecNode).sid, value as SpecNode);
+    Object.values(value).forEach(collect);
+  };
+  for (const name of readdirSync(from).filter((n) => n.endsWith(".json"))) collect(JSON.parse(readFileSync(join(from, name), "utf8")));
+
+  const nodes = taken.flatMap(nodesOf).map(({ node }) => node);
+  const lacking = nodes.find(({ sid }) => !held.has(sid));
+  if (lacking) throw new Error(`${lacking.sid}: the plugin's ${from.replaceAll("\\", "/")}/ lacks the wording of this node`);
+  for (const node of nodes) {
+    const inCells = new Map(cellNodes(node).map((at) => [at.node.sid, at.node]));
+    const { sid: _sid, children: _children, ...wording } = held.get(node.sid)!;
+    for (const key of Object.keys(node)) if (!NOT_WORDING.has(key) && key !== "kind" && !(key in wording)) delete node[key];
+    Object.assign(node, wording);
+    // A cell that holds a node keeps that node, which has a wording of its own.
+    for (const { rows } of (node.groups as TableGroup[] | undefined) ?? []) {
+      for (const { cells } of rows) for (const cell of Object.values(cells)) if (cell.node) cell.node = inCells.get(cell.node.sid);
+    }
+  }
 }
 
 /** The one formatting of a file of the specification: two spaces, keys in their order, text as it is, LF. */
