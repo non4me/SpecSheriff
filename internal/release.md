@@ -20,15 +20,19 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   `package-lock.json` pins. The packages are installed from npm on the user's machine (s-9acdarufnkp3wkk). In this
   repository the build also copies them into each plugin's `node_modules/`, which git ignores, so that the tests can run
   the plugins' tools. `npm install` at the root runs the build.
+
+  The build also lays out the npm package `specsheriff` in `skills/tools/npm/package/`, which git ignores. The npm package
+  contains the same tools as the plugins, but no file `agent`. It also contains its own program `dist/npm.js` and, in `node_modules/`,
+  every package that the tools need. Its `README.md` is made from `skills/tools/npm/README.md`.
 - `skills/claude-code/` — the plugin for Claude Code: its manifest, the skills, `hooks/hooks.json` and
   the scripts it names, the manifests and the declarations of hooks for Cursor and for Grok Build, `.mcp.json`, which declares the MCP server, and `tools/`, `package.json` and `package-lock.json`, which `.gitignore` keeps out
   of `main` and only a release commits. The build makes the skills and the hook
   scripts of the plugin for Codex CLI from those of this plugin.
-- `skills/codex/` — the plugin for Codex CLI: its manifest `.codex-plugin/plugin.json`, its guide and
-  licence. The build writes the following into it, all of which are kept out of `main` and committed only by a release:
+- `skills/codex/` — the plugin for Codex CLI: its manifest `.codex-plugin/plugin.json`, `.mcp.json`, which declares
+  the MCP server, its guide and licence. The build writes the following into it, all of which are kept out of `main` and committed only by a release:
   - `skills/`, each skill of the plugin for Claude Code, adapted for Codex by the overlays in
     `skills/tools/scripts/copy-assets.mjs`, each of which must find its text exactly once;
-  - `hooks/`, the scripts that the agent's hooks for Codex call;
+  - `hooks/`, the scripts that the agent's hooks for Codex call and the script that starts the MCP server;
   - `tools/`;
   - `package.json` and `package-lock.json`.
 - `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` — the marketplace, for
@@ -102,7 +106,8 @@ run release -- --dry-run`:
 | The plugins | `skills/claude-code/`, `skills/codex/`, `.claude-plugin/`, `.agents/plugins/` | `plugin.json` in `.claude-plugin/`, `.cursor-plugin/` and `.grok-plugin/` of `skills/claude-code/`, and `skills/codex/.codex-plugin/plugin.json` |
 | The project | every file | the field `version` of the root `package.json` and of the root `package-lock.json` |
 
-The npm package of the tools and the plugin for pytest share one version, since they are released together. The plugins
+The tools, the npm package `specsheriff`, which contains them, and the plugin for pytest share one version, since they are
+released together. The plugins
 for Claude Code and for Codex CLI share one version, since they are built from one source. A file that belongs to no
 part, such as a file in `docs/` or `README.md`, affects only the project's version. The root `package-lock.json` belongs
 to the tools, since it pins the versions of the packages that the build copies into the plugins. A moved file counts as
@@ -203,7 +208,7 @@ stops at that step until the field is raised.
 9. It runs the plugin tests on the tagged release, as the section "Testing the plugins" describes. If they fail, it
    pushes nothing and stops, and its error message names the commands that undo the release.
 10. It pushes `main`, `release` and the tag in one atomic push. The pre-push hook first runs the checks that SpecSheriff
-    runs before a push.
+    runs before a push. Pushing the tag makes GitHub Actions publish the npm package, as the section "The npm package" describes.
 11. It packs the plugin for Codex CLI from the tagged release into the ZIP file
     `dist/specsheriff-codex-<project version>.zip`, whose root is the plugin's root. It prints the file's path. The owner
     uploads that file to OpenAI's plugin directory at https://platform.openai.com/plugins. `scripts/plugin-files.test.mjs`
@@ -215,6 +220,32 @@ The `release` branch holds only releases, so a project's marketplace never reads
 Code offers the new release once the version in `plugin.json` has changed. When the marketplace's `autoUpdate` is on,
 Claude Code installs the release in the background. Codex CLI installs it when `codex plugin marketplace upgrade` is
 run.
+
+### The npm package
+
+Pushing a release tag starts the workflow `.github/workflows/npm.yml` on GitHub Actions. The workflow builds the npm
+package `specsheriff` from the tagged commit, runs the tests of the npm package and publishes it to the npm registry. The workflow
+publishes nothing if the registry already has the version that the workflow has built. That is the case after a release that left the tools'
+version unchanged. If the workflow fails, the release of the plugins still stands, and the workflow can be run again from its page on
+GitHub.
+
+The repository stores no npm token. npm trusts the workflow itself. npm calls this trusted publishing. The owner sets
+it up once, in the settings of the npm package on npmjs.com:
+
+- as the trusted publisher, GitHub Actions with the user `non4me`, the repository `SpecSheriff` and the workflow `npm.yml`,
+  allowed to run `npm publish`;
+- under "Publishing access", "Require two-factor authentication and disallow tokens".
+
+npm offers these settings only for a package that is already in the registry, so the owner publishes the first version by hand. After
+`npm run build -w specsheriff-tools`, the owner runs `npm login` and then `npm publish` in `skills/tools/npm/package/`. The trusted
+publisher expires unless the workflow publishes a version within two days after the trusted publisher is set up. So the owner sets it up just before a
+release that raises the tools' version.
+
+A published version can never be replaced, and its number can never be used again. A broken version is therefore fixed by
+the next release, and `npm deprecate specsheriff@<version> "<reason>"` warns everyone who installs the broken one. A prerelease
+such as `1.13.0-beta.1` must never be published, because the git hooks would take it for a higher version than `1.13.0`.
+
+`npm publish --dry-run` in `skills/tools/npm/package/` shows what would be published, and publishes nothing.
 
 ### The changelog
 

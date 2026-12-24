@@ -110,6 +110,7 @@ const zip = publish({
   pluginTests: (tag) => spawnSync(process.execPath, ["internal/plugin-tests/run.mjs"], { stdio: "inherit", env: { ...process.env, PLUGIN_TESTS_RELEASE: tag } }).status,
 });
 console.log(`The plugin for Codex CLI, ready for upload to OpenAI's plugin directory: ${zip}`);
+console.log(`GitHub Actions now publishes the npm package specsheriff ${versions.tools}, unless the npm registry has that version: https://github.com/non4me/SpecSheriff/actions/workflows/npm.yml`);
 
 // Tier 3, the live run of the skills' test cases, takes hours, so this script starts it in the background once the push
 // has succeeded.
