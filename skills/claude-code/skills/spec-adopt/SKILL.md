@@ -8,7 +8,7 @@ description: Turning a project's existing documents — a specification, require
 The existing documents become nodes first, exactly as they are worded, and are reworded only in the
 review with the owner. A document rewritten while it is being brought in can lose content without anyone
 noticing. Agents follow the instruction files for agents in every session, so those files are kept.
-Load the skill `spec` first. `sheriff` here is the command that runs the SpecSheriff tools installed in this
+`sheriff` here is the command that runs the SpecSheriff tools installed in this
 plugin's root: `node "${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs"`.
 
 If the path in that command begins with `$`, your harness has not filled it in. In that case, put the path
@@ -16,7 +16,8 @@ to the plugin's root in place of `$`, the braces after it and the name inside th
 other command of this skill, and change nothing else in the commands. Derive that path from the path of
 this file, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.
 
-Where the repository has no `sheriff.config.json`, use the skill `spec-init` before the steps below.
+Before the steps below, load the skill `spec`. Where the repository has no `sheriff.config.json`, use the skill
+`spec-init` before you load `spec`.
 
 ## The steps
 

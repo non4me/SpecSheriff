@@ -276,7 +276,7 @@ test("@spec s-qd9fprmeg8pe6n6 spec-adopt lists every file in the documentation d
     const { description, body } = skill(plugin, "spec-adopt");
     assert.match(description, /a project that already has documents or code adopts SpecSheriff/, plugin);
     for (const phrase of [
-      /Where the repository has no `sheriff\.config\.json`, use the skill `spec-init`/,
+      /Where the repository has no `sheriff\.config\.json`, use the skill\s+`spec-init`/,
       /List every file in that directory, at any depth/,
       /Point out each file that is not\s+readable as text/,
       /s-zefk589ykh37b8u/,
@@ -309,12 +309,11 @@ test("@spec s-qd9fprmeg8pe6n6 spec-adopt adds a pattern under instructionFiles f
   }
 });
 
-test("@spec s-qd9fprmeg8pe6n6 spec-adopt has the agent load the skill spec first, use spec-init where the repository has no sheriff.config.json, and then carry out every step of its rule in order", () => {
+test("@spec s-qd9fprmeg8pe6n6 spec-adopt has the agent load the skill spec before its steps, use spec-init before that where the repository has no sheriff.config.json, and carry out every step of its rule in order", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const body = skill(plugin, "spec-adopt").body.replace(/\s+/g, " ");
     const parts = [
-      /Load the skill `spec` first/,
-      /Where the repository has no `sheriff\.config\.json`, use the skill `spec-init` before the steps below/,
+      /Before the steps below, load the skill `spec`\. Where the repository has no `sheriff\.config\.json`, use the skill `spec-init` before you load `spec`\./,
       /1\. Ask the owner which directory of the repository holds the project's current documentation/,
       /2\. Ask the owner whether agents read any other file as instructions/,
       /3\. List every file in that directory, at any depth, with its first heading and the part of the specification where you propose to place it/,
