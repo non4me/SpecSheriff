@@ -11,7 +11,6 @@
   "repository": "https://github.com/non4me/SpecSheriff",
   "keywords": ["specification", "spec-anchored-development", "requirements", "traceability", "testing", "code-review"],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
   "requires_local_executor": true,
   "interface": {
     "displayName": "SpecSheriff",

@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -290,4 +291,26 @@ export function withoutMeta(text: string): string {
   const data = JSON.parse(text);
   for (const { node } of nodesIn(data)) delete node.meta;
   return JSON.stringify(data, null, 2) + "\n";
+}
+
+/**
+ * Asserts that the SpecSheriff plugin at `plugin` contains the following:
+ * - in the folder `guidelines/`, the wording of every node of the SpecSheriff guidelines, of their extensions and of the appendix of the tools;
+ * - a file `agent` that names `runner`;
+ * - a script `hooks/check-node.sh` that prints a command that installs Node.js.
+ */
+export function assertHeldIn(plugin: string, runner: string): void {
+  const nodes = (dir: string) => filesIn(dir, /(?<!\.json)$/).flatMap((path) => nodesIn(JSON.parse(readFileSync(join(dir, path), "utf8"))).map(({ node }) => node));
+  const held = new Map(nodes(`${plugin}/guidelines`).map((node) => [node.sid, node]));
+  const guidelines = join(REPO, "specs", "_guidelines");
+  const extensions = readdirSync(join(guidelines, "extensions"));
+  assert.ok(extensions.length > 0);
+  for (const name of ["spec.json", "tools.json", ...extensions.map((extension) => `extensions/${extension}`)]) {
+    for (const { node } of nodesIn(JSON.parse(readFileSync(join(guidelines, name), "utf8")))) {
+      for (const field of ["title", "text", "reason"]) assert.equal(held.get(node.sid)?.[field], node[field], `${plugin}: ${field} of ${node.sid} in ${name}`);
+    }
+  }
+  assert.equal(readFileSync(`${plugin}/agent`, "utf8"), `${runner}\n`);
+  const printed = spawnSync("sh", [`${plugin}/hooks/check-node.sh`], { encoding: "utf8", env: withoutNode(process.env) }).stdout;
+  assert.match(printed, /^mkdir -p .* && nvm install --lts$/m, plugin);
 }

@@ -124,18 +124,6 @@ test("@spec s-kfppcmny6fppx6d each tool reads the project whose folder the agent
   }
 });
 
-test("@spec s-kfppcmny6fppx6d a tool does not read the folder in which the MCP server runs where it is the folder of the plugin that starts the server or is inside it", () => {
-  const clone = folder({ uses: true });
-  const plugin = inside(clone, "skills/plugin");
-  for (const cwd of [plugin, inside(plugin, "tools")]) {
-    assert.throws(() => projectRoot("show", undefined, { env: { SPECSHERIFF_PLUGIN_ROOT: plugin }, cwd }), /does not know which project.*absolute path.*argument project/, cwd);
-  }
-  const beside = inside(clone, "skills/plugin-of-another-name");
-  for (const cwd of [clone, beside]) assert.equal(projectRoot("show", undefined, { env: { SPECSHERIFF_PLUGIN_ROOT: plugin }, cwd }), clone, cwd);
-  const env = { SPECSHERIFF_PLUGIN_ROOT: plugin, CLAUDE_PROJECT_DIR: clone };
-  assert.equal(projectRoot("show", undefined, { env, cwd: plugin }), clone, "CLAUDE_PROJECT_DIR comes first");
-});
-
 test("@spec s-kfppcmny6fppx6d check reads only the repository that contains the folder that CLAUDE_PROJECT_DIR names or, without it, the folder in which the MCP server runs, and every other tool reads any repository that the agent passes", () => {
   const [named, running, other] = [folder({ uses: true }), folder({ uses: true }), folder({ uses: true })];
   const env = { CLAUDE_PROJECT_DIR: inside(named, "src") };
@@ -209,10 +197,8 @@ test("@spec s-kfppcmny6fppx6d check reads each worktree that git worktree list l
 
 test("@spec s-kfppcmny6fppx6d where the harness is not working in any repository, check reads any repository that the agent passes", () => {
   const [passed, running, nowhere] = [folder({ uses: true }), folder({ uses: true }), folder()];
-  const plugin = inside(running, "plugin");
   for (const surroundings of [
     { env: {}, cwd: nowhere },
-    { env: { SPECSHERIFF_PLUGIN_ROOT: plugin }, cwd: plugin },
     { env: { CLAUDE_PROJECT_DIR: nowhere }, cwd: running },
   ]) assert.equal(projectRoot("check", passed, surroundings), passed, JSON.stringify(surroundings));
 });
@@ -235,9 +221,7 @@ test("@spec s-kfppcmny6fppx6d a path in the argument project that is not absolut
 
 test("@spec s-kfppcmny6fppx6d in each case in which the MCP server answers with an error, it runs none of the tool's commands", async () => {
   const uses = folder({ uses: true });
-  const env = { SPECSHERIFF_PLUGIN_ROOT: uses };
   const cases = {
-    "no folder is given": [{}, { env, cwd: uses }],
     "the path is not absolute": [{ project: "some/project" }, { env: {}, cwd: uses }],
     "no repository contains the folder": [{ project: folder() }, { env: {}, cwd: uses }],
     "the project does not use SpecSheriff": [{ project: folder({ repository: true }) }, { env: {}, cwd: uses }],

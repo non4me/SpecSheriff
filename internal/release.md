@@ -32,14 +32,13 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   In this repository the build also puts the npm package into each plugin's `node_modules/`, and into `tools/` of the plugin for Codex CLI, as an
   installation does, so that the tests can run the plugins. Git ignores all three folders.
 - `skills/claude-code/` — the plugin for Claude Code: its manifest, the skills, `hooks/hooks.json` and
-  the scripts it names, the manifests and the declarations of hooks for Cursor and for Grok Build, `.mcp.json`, which declares the MCP server, as well as `agent`, `guidelines/`, `package.json` and `package-lock.json`. `.gitignore` keeps these last four out
+  the scripts it names, the manifests and the declarations of hooks for Cursor and for Grok Build, as well as `agent`, `guidelines/`, `package.json` and `package-lock.json`. `.gitignore` keeps these last four out
   of `main`, and only a release commits them. The build makes the skills and the hook
   scripts of the plugin for Codex CLI from those of this plugin.
-- `skills/codex/` — the plugin for Codex CLI: its manifest `.codex-plugin/plugin.json`, `.mcp.json`, which declares
-  the MCP server, its guide and licence. The build writes the following into it, all of which are kept out of `main` and committed only by a release:
+- `skills/codex/` — the plugin for Codex CLI: its manifest `.codex-plugin/plugin.json`, its guide and licence. The build writes the following into it, all of which are kept out of `main` and committed only by a release:
   - `skills/`, each skill of the plugin for Claude Code, adapted for Codex by the overlays in
     `skills/tools/scripts/skills.mjs`, each of which must find the text that it replaces exactly once;
-  - `hooks/`, the scripts that the agent's hooks for Codex and the skills call, and the script that starts the MCP server;
+  - `hooks/`, the scripts that the skills and the agent's hooks for Codex call;
   - `agent` and `guidelines/`;
   - `assets/`, the plugin's icon;
   - `package.json` and `package-lock.json`.
@@ -420,8 +419,6 @@ The tests cover these cases:
 - the plugin for Claude Code in Copilot CLI: what its hooks refuse and report, the data directory whose path the plugin records, and the commands of its skills;
 - the plugin for Claude Code in Grok Build, installed with the command in the plugin's guide: what its hooks refuse and report, and
   the data directory whose path the plugin records;
-- the MCP server that the plugin for Claude Code declares: the agent gets a node from it in Claude Code, in Copilot CLI and
-  in Grok Build;
 - a project set up on Windows and cloned on Linux, where the git hooks refuse a commit of code without a SpecTag.
 
 `internal/plugin-tests/run.mjs` runs the tests on this machine and in a Linux container. The time-limit test runs first, on one system at

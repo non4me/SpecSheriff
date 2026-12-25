@@ -5336,10 +5336,6 @@
             {
               "type": "cites",
               "from": "s-u29jvhueah3b2cp"
-            },
-            {
-              "type": "cites",
-              "from": "s-xhu2jh3a22gv8xs"
             }
           ],
           "reason": "Where Node.js is missing or too old, the git hooks run no SpecSheriff checks (§s-4mej6ccn7xu3d3p). Without Node.js, the hooks that run before an edit and before a shell command refuse every edit that the agent makes in the project and every shell command that it runs there (§s-zgt989rnrc9nvhj). A user may not know that the plugin needs Node.js, so the hook that runs when a session starts has the agent tell the user so, before the first commit or refusal. The user, not the plugin, installs Node.js, because the Claude plugin directory refuses a plugin that installs code in a way that the directory cannot check. The agent gives no command that installs Node.js where Node.js is too old, because the user's other projects may need that version.",
@@ -12017,10 +12013,6 @@
             },
             {
               "type": "cites",
-              "from": "s-bhmr2v2hhc2tfhr"
-            },
-            {
-              "type": "cites",
               "from": "s-9hc55sfxyaxudej"
             }
           ],
@@ -12179,12 +12171,12 @@
           "title": "The plugin for Claude Code",
           "status": "approved",
           "approval": {
-            "fingerprint": "2e2e797fb7ed7f4ed5dbf2f9d850c1ea9648a4bc238b0e510e6ef3b8f38801f7",
+            "fingerprint": "7c2deb70c15cb404ee36c899d257f19dd1f673c0f57dc313fa36dd2a6b2567f8",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-24T22:38:16Z"
+            "updatedAt": "2026-12-25T20:11:55Z"
           },
-          "text": "The plugin for Claude Code, `specsheriff`, holds the following:\n- the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9);\n- the wording of the SpecSheriff guidelines, of each extension of the guidelines (§s-mbmnsnxenmavu3z) and of the appendix of the tools (§s-a4rbry4hsu34hy8), in `guidelines/` (§s-fx3fej4vcdsuyxu);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw);\n- the declaration of the MCP server of the SpecSheriff tools (§s-dpzk6pfa3mjt5xa), and the script that starts that server (§s-xhu2jh3a22gv8xs);\n- for Cursor (§s-th8crfjnkbugbzy), the plugin's manifest `.cursor-plugin/plugin.json` and the declaration of the agent's hooks `hooks/cursor.json`, which that manifest names;\n- for Grok Build (§s-5yejpmsuqsndd5z), the plugin's manifest `.grok-plugin/plugin.json` and the declaration of the agent's hooks `hooks/grok.json`, which that manifest names;\n- the script `hooks/sheriff.mjs`, which runs `sheriff` from the SpecSheriff tools installed in the plugin's root;\n- the script `hooks/check-node.sh`, which prints a command that installs Node.js (§s-stpqhcxcs6svsvk);\n- the file `agent` at its root, which names the plugin's runner (§s-xr5xxa9cxf2mq5u);\n- a `package.json` and a `package-lock.json` at its root, from which npm installs the SpecSheriff tools (§s-9acdarufnkp3wkk).\n\nThe plugin declares the following hooks of the agent to Claude Code:\n- the hook that runs when a session starts;\n- the hook that runs before an edit made with `Write`, `Edit` or `MultiEdit`;\n- the hook that runs after such an edit or after a shell command that the `Bash` or `PowerShell` tool runs;\n- the hook that runs before a shell command that the `Bash` or `PowerShell` tool runs.\n\nThe plugin declares the same hooks to Cursor and to Grok Build, for each tool that the hook protocol of the respective harness lists (§s-th8crfjnkbugbzy, §s-5yejpmsuqsndd5z).\n\nIn a repository without `sheriff.config.json` at its root, the plugin's hooks do only the following:\n- install the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n- keep the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- record the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- write into the user's git configuration the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn, §s-p29yawkkkgk7kxb);\n- where the user has set every setting of the runner `claude` (§s-tnz9zgqx8c629a7) in the plugin's options, record in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nThe plugin's skills and the agent's hooks run `sheriff` from the SpecSheriff tools installed in the plugin's root. The skills run it through the plugin's script `hooks/sheriff.mjs`, as `node \"${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs\"`.\n\nClaude Code replaces `${CLAUDE_PLUGIN_ROOT}` in a skill's content with the path to the plugin's root. Copilot, which also runs the plugin for Claude Code (§s-4h648t7483wv67w), leaves `${CLAUDE_PLUGIN_ROOT}` in that content as it is. So each of the plugin's skills tells the agent to make that replacement wherever the agent's harness has not made it. The agent derives the path to the plugin's root from the path of the skill's `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.",
+          "text": "The plugin for Claude Code, `specsheriff`, holds the following:\n- the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9);\n- the wording of the SpecSheriff guidelines, of each extension of the guidelines (§s-mbmnsnxenmavu3z) and of the appendix of the tools (§s-a4rbry4hsu34hy8), in `guidelines/` (§s-fx3fej4vcdsuyxu);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw);\n- for Cursor (§s-th8crfjnkbugbzy), the plugin's manifest `.cursor-plugin/plugin.json` and the declaration of the agent's hooks `hooks/cursor.json`, which that manifest names;\n- for Grok Build (§s-5yejpmsuqsndd5z), the plugin's manifest `.grok-plugin/plugin.json` and the declaration of the agent's hooks `hooks/grok.json`, which that manifest names;\n- the script `hooks/sheriff.mjs`, which runs `sheriff` from the SpecSheriff tools installed in the plugin's root;\n- the script `hooks/check-node.sh`, which prints a command that installs Node.js (§s-stpqhcxcs6svsvk);\n- the file `agent` at its root, which names the plugin's runner (§s-xr5xxa9cxf2mq5u);\n- a `package.json` and a `package-lock.json` at its root, from which npm installs the SpecSheriff tools (§s-9acdarufnkp3wkk).\n\nThe plugin declares the following hooks of the agent to Claude Code:\n- the hook that runs when a session starts;\n- the hook that runs before an edit made with `Write`, `Edit` or `MultiEdit`;\n- the hook that runs after such an edit or after a shell command that the `Bash` or `PowerShell` tool runs;\n- the hook that runs before a shell command that the `Bash` or `PowerShell` tool runs.\n\nThe plugin declares the same hooks to Cursor and to Grok Build, for each tool that the hook protocol of the respective harness lists (§s-th8crfjnkbugbzy, §s-5yejpmsuqsndd5z).\n\nIn a repository without `sheriff.config.json` at its root, the plugin's hooks do only the following:\n- install the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n- keep the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- record the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- write into the user's git configuration the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn, §s-p29yawkkkgk7kxb);\n- where the user has set every setting of the runner `claude` (§s-tnz9zgqx8c629a7) in the plugin's options, record in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nThe plugin's skills and the agent's hooks run `sheriff` from the SpecSheriff tools installed in the plugin's root. The skills run it through the plugin's script `hooks/sheriff.mjs`, as `node \"${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs\"`.\n\nClaude Code replaces `${CLAUDE_PLUGIN_ROOT}` in a skill's content with the path to the plugin's root. Copilot, which also runs the plugin for Claude Code (§s-4h648t7483wv67w), leaves `${CLAUDE_PLUGIN_ROOT}` in that content as it is. So each of the plugin's skills tells the agent to make that replacement wherever the agent's harness has not made it. The agent derives the path to the plugin's root from the path of the skill's `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.",
           "refs": [
             {
               "type": "implements",
@@ -12252,14 +12244,6 @@
             },
             {
               "type": "cites",
-              "to": "s-dpzk6pfa3mjt5xa"
-            },
-            {
-              "type": "cites",
-              "to": "s-xhu2jh3a22gv8xs"
-            },
-            {
-              "type": "cites",
               "to": "s-fx3fej4vcdsuyxu"
             },
             {
@@ -12269,6 +12253,14 @@
             {
               "type": "cites",
               "to": "s-xr5xxa9cxf2mq5u"
+            },
+            {
+              "type": "cites",
+              "to": "s-5ck7pr66axygaue"
+            },
+            {
+              "type": "cites",
+              "to": "s-vbj3whcmhceq69y"
             },
             {
               "type": "cites",
@@ -12336,7 +12328,7 @@
             },
             {
               "type": "cites",
-              "from": "s-dpzk6pfa3mjt5xa"
+              "from": "s-kfppcmny6fppx6d"
             }
           ],
           "reason": "An agent can use a skill only where the skill is installed. On each machine where a user has installed the plugin, the plugin provides the skills, the SpecSheriff guidelines with their extensions and the SpecSheriff tools, all from the same release, to the agent in every project that declares the plugin (§s-nu2cspnmzvkbfdd). A project itself keeps only the declaration of the plugin and the calls to the plugin's tools.",
@@ -12345,17 +12337,17 @@
           ],
           "meta": {
             "tests": [
-              "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-zh2vcr3xjumppg5 the plugin for Claude Code contains the declaration of the MCP server and the script that starts it",
               "skills/tools/test/e2e/plugin-tools.test.ts::@spec s-zh2vcr3xjumppg5 each of the agent's hooks runs the SpecSheriff tools installed in the plugin's root, even where the plugin's data directory holds a copy of a higher version",
               "skills/tools/test/e2e/plugin-tools.test.ts::@spec s-zh2vcr3xjumppg5 the script hooks/sheriff.mjs of the plugin for Claude Code runs sheriff from the SpecSheriff tools installed in the plugin's root, and not from any folder above it, with the arguments and the standard input that it is given, and exits as sheriff does",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 each skill of the plugin for Claude Code tells the agent to put the path to the plugin's root into the skill's commands itself wherever the agent's harness has not done so, and to derive that path from the path of the skill's SKILL.md. The instruction contains no placeholder that Claude Code would replace",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, the plugin's hooks do not record that the user has been asked about the settings of the runner claude where the user has set none or only some of them in the plugin's options",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, the plugin's hooks do nothing but install the SpecSheriff tools where the plugin's root lacks them, keep the plugin's copy of the tools up to date, record where that copy is, write the options the user set into the user's git configuration and record that the user has been asked about them",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in the plugin for Claude Code, guidelines/ contains the wording of every node of the SpecSheriff guidelines, of each extension of them and of the appendix of the tools, the file named agent contains the runner's name, claude, and hooks/check-node.sh prints a command that installs Node.js",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin contains a manifest for Cursor and a manifest for Grok Build, and each names a declaration of the agent's hooks. Each declaration contains only the hook that runs when a session starts, and the hooks that run before and after each edit or shell command carried out with a tool that the hook protocol of the respective harness lists",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin declares the agent's hooks and the one run when a session starts",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin for Claude Code contains each skill of the SpecSheriff plugins",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin for Claude Code holds a package.json and a package-lock.json at its root, from which npm installs the SpecSheriff tools",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin for Claude Code holds the skills, the wording of the guidelines, the scripts of the agent's hooks, the manifests and the declarations for each harness, the agent file, a package.json and a package-lock.json, but not the program of the SpecSheriff tools",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin for Claude Code holds the skills, the wording of the guidelines, the scripts of the agent's hooks, the manifests and the declarations for each harness, a file named agent, a package.json and a package-lock.json, but not the program of the SpecSheriff tools",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin's skills run sheriff through the plugin's script hooks/sheriff.mjs, and name no other file of the plugin that runs it"
             ],
             "decisions": [
@@ -12370,6 +12362,19 @@
                 "problem": "Cursor and Grok Build can run the hooks that the plugin declares to Claude Code. On a Windows machine that has only Windows PowerShell 5.1, however, none of those hooks starts, and both harnesses then let every edit through.",
                 "ruling": "The plugin declares its hooks to each of these two harnesses in a file of its own, because both harnesses read their own plugin manifest before Claude Code's. One plugin still serves every harness that can run it, so a release does not have to publish another plugin.",
                 "type": "textual"
+              },
+              {
+                "date": "2026-12-25",
+                "problem": "Whether the plugins for Claude Code and for Codex CLI should declare the MCP server (§s-5ck7pr66axygaue), as they did in release 1.13.0. In the skill tests of that release, the agent used the server in 6 of the 21 attempts with the plugin for Claude Code. Each time, it called only `check`, which repeats the checks that the agent's hook runs after an edit, and `check` found nothing to report. In the same attempts, the agent ran `sheriff` in a shell 99 times. The average score with the plugin was 0.924. It had been 0.913 in release 1.12.0, whose plugins did not declare the server.",
+                "ruling": "The owner ruled that neither plugin is to declare the MCP server. In a harness that runs one of the plugins, the skills, the agent's hooks and `sheriff` already give the agent everything that the server offers. The server remains in the npm package `specsheriff` (§s-vbj3whcmhceq69y). There it serves harnesses for which there is no SpecSheriff plugin. The owner also wants the server kept ready, so that SpecSheriff can switch to it once the Skills extension of MCP is out of beta.",
+                "type": "textual"
+              }
+            ],
+            "todos": [
+              {
+                "date": "2026-12-25",
+                "by": "the agent, from the review of the decision that the plugins do not declare the MCP server",
+                "text": "Move what the plugin's hooks do in a repository without `sheriff.config.json` into a rule of its own."
               }
             ]
           }
@@ -12514,12 +12519,12 @@
           "title": "The plugin for Codex CLI",
           "status": "approved",
           "approval": {
-            "fingerprint": "509cc04cebe1cf8ee86208b0897f2df448551b405a5ecbca8ec68af17255d824",
+            "fingerprint": "053a77d4f5990dd4ac3f4810d0036d2de2d6435e75b214bb387931a9d90036fe",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-25T00:05:11Z"
+            "updatedAt": "2026-12-25T20:11:55Z"
           },
-          "text": "The plugin for Codex CLI, `specsheriff`, holds the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9). It also holds the following, as the plugin for Claude Code does (§s-zh2vcr3xjumppg5):\n- the wording of the SpecSheriff guidelines, of each extension of the guidelines (§s-mbmnsnxenmavu3z) and of the appendix of the tools (§s-a4rbry4hsu34hy8), in `guidelines/` (§s-fx3fej4vcdsuyxu);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw);\n- the declaration of the MCP server of the SpecSheriff tools (§s-bhmr2v2hhc2tfhr), and the script that starts that server (§s-xhu2jh3a22gv8xs);\n- the script `hooks/sheriff.mjs`, which runs `sheriff` from the SpecSheriff tools installed in the plugin's root;\n- the script `hooks/check-node.sh`, which prints a command that installs Node.js (§s-stpqhcxcs6svsvk);\n- the file `agent` at its root, which names the plugin's runner (§s-xr5xxa9cxf2mq5u);\n- a `package.json` and a `package-lock.json` at its root, from which npm installs the SpecSheriff tools (§s-9acdarufnkp3wkk).\n\nThe agent's hooks for Codex are in the project, not in the plugin (§s-n76wt2bkqdmh78x). They call the scripts that the plugin holds.\n\nThe marketplace `specsheriff-marketplace` lists the plugin by the relative path of its directory, in `.agents/plugins/marketplace.json` at the root of the repository where the SpecSheriff guidelines are written. That repository also holds the marketplace for Claude Code (§s-nu2cspnmzvkbfdd).\n\nThe practitioner's guide, the plugin's `README.md`, gives the commands that install the plugin on a machine:\n- `codex plugin marketplace add non4me/SpecSheriff@release`;\n- `codex plugin add specsheriff@specsheriff-marketplace`.\n\nThe plugin's skills run `sheriff` from the SpecSheriff tools installed in the plugin's root. They run it through the plugin's script `hooks/sheriff.mjs`, as `node <plugin>/hooks/sheriff.mjs`. A skill derives `<plugin>` from the path of its `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`.",
+          "text": "The plugin for Codex CLI, `specsheriff`, holds the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9). It also holds the following, as the plugin for Claude Code does (§s-zh2vcr3xjumppg5):\n- the wording of the SpecSheriff guidelines, of each extension of the guidelines (§s-mbmnsnxenmavu3z) and of the appendix of the tools (§s-a4rbry4hsu34hy8), in `guidelines/` (§s-fx3fej4vcdsuyxu);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw);\n- the script `hooks/sheriff.mjs`, which runs `sheriff` from the SpecSheriff tools installed in the plugin's root;\n- the script `hooks/check-node.sh`, which prints a command that installs Node.js (§s-stpqhcxcs6svsvk);\n- the file `agent` at its root, which names the plugin's runner (§s-xr5xxa9cxf2mq5u);\n- a `package.json` and a `package-lock.json` at its root, from which npm installs the SpecSheriff tools (§s-9acdarufnkp3wkk).\n\nThe agent's hooks for Codex are in the project, not in the plugin (§s-n76wt2bkqdmh78x). They call the scripts that the plugin holds.\n\nThe marketplace `specsheriff-marketplace` lists the plugin by the relative path of its directory, in `.agents/plugins/marketplace.json` at the root of the repository where the SpecSheriff guidelines are written. That repository also holds the marketplace for Claude Code (§s-nu2cspnmzvkbfdd).\n\nThe practitioner's guide, the plugin's `README.md`, gives the commands that install the plugin on a machine:\n- `codex plugin marketplace add non4me/SpecSheriff@release`;\n- `codex plugin add specsheriff@specsheriff-marketplace`.\n\nThe plugin's skills run `sheriff` from the SpecSheriff tools installed in the plugin's root. They run it through the plugin's script `hooks/sheriff.mjs`, as `node <plugin>/hooks/sheriff.mjs`. A skill derives `<plugin>` from the path of its `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`.",
           "refs": [
             {
               "type": "implements",
@@ -12555,14 +12560,6 @@
             },
             {
               "type": "cites",
-              "to": "s-bhmr2v2hhc2tfhr"
-            },
-            {
-              "type": "cites",
-              "to": "s-xhu2jh3a22gv8xs"
-            },
-            {
-              "type": "cites",
               "to": "s-a4rbry4hsu34hy8"
             },
             {
@@ -12576,6 +12573,10 @@
             {
               "type": "cites",
               "to": "s-xr5xxa9cxf2mq5u"
+            },
+            {
+              "type": "cites",
+              "to": "s-5ck7pr66axygaue"
             },
             {
               "type": "cites",
@@ -12612,21 +12613,34 @@
             {
               "type": "cites",
               "from": "s-n76wt2bkqdmh78x"
-            },
-            {
-              "type": "cites",
-              "from": "s-bhmr2v2hhc2tfhr"
             }
           ],
           "reason": "An agent can use a skill only where the skill is installed. Codex installs a plugin only for the user who adds it, so each user has to install the plugin for Codex CLI. Each release of that plugin holds the same skills and installs the same SpecSheriff tools as the release of the plugin for Claude Code that has the same version, so that a project's users follow the same procedures and are held to the same checks whichever agent each of them runs.",
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-2pdy9gw2jrjvfb4 each of the agent's hooks that a project holds for Codex calls a script that the plugin for Codex CLI holds",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-2pdy9gw2jrjvfb4 in the plugin for Codex CLI, guidelines/ contains the wording of every node of the SpecSheriff guidelines, of each extension of them and of the appendix of the tools, the file named agent contains the runner's name, codex, and hooks/check-node.sh prints a command that installs Node.js",
               "skills/tools/test/e2e/codex.test.ts::@spec s-2pdy9gw2jrjvfb4 the guide to the plugin for Codex CLI gives the commands that install it on a machine",
               "skills/tools/test/e2e/codex.test.ts::@spec s-2pdy9gw2jrjvfb4 the marketplace lists the plugin for Codex CLI by the relative path of its directory, beside the file listing the plugin for Claude Code",
-              "skills/tools/test/e2e/codex.test.ts::@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI holds the skills, the wording of the guidelines, the scripts of the agent's hooks, the declaration of the MCP server, the agent file, a package.json and a package-lock.json, and declares no hooks",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI holds the skills, the wording of the guidelines, the scripts of the agent's hooks, a file named agent, a package.json and a package-lock.json, and declares no hooks",
               "skills/tools/test/e2e/codex.test.ts::@spec s-2pdy9gw2jrjvfb4 the skills run sheriff through the plugin's script hooks/sheriff.mjs, which they locate from the path of their SKILL.md",
               "skills/tools/test/e2e/plugin-tools.test.ts::@spec s-2pdy9gw2jrjvfb4 the script hooks/sheriff.mjs of the plugin for Codex CLI runs sheriff from the SpecSheriff tools installed in the plugin's root, and not from any folder above it, with the arguments and the standard input that it is given, and exits as sheriff does",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI holds a package.json and a package-lock.json at its root, from which npm installs the SpecSheriff tools"
+            ],
+            "decisions": [
+              {
+                "date": "2026-12-25",
+                "problem": "Whether the plugin for Codex CLI should declare the MCP server (§s-5ck7pr66axygaue), as it did in release 1.13.0.",
+                "ruling": "The owner ruled that neither plugin is to declare the MCP server. The decision of the same date on the plugin for Claude Code gives the reasons (§s-zh2vcr3xjumppg5).",
+                "type": "textual"
+              }
+            ],
+            "todos": [
+              {
+                "date": "2026-12-25",
+                "by": "the agent, from the review of the decision that the plugins do not declare the MCP server",
+                "text": "Move two things into separate rules: the marketplace that lists the plugin, and the commands that install the plugin."
+              }
             ]
           }
         },
@@ -12727,10 +12741,6 @@
             {
               "type": "cites",
               "from": "s-m2qsxzzws6yz85t"
-            },
-            {
-              "type": "cites",
-              "from": "s-xhu2jh3a22gv8xs"
             },
             {
               "type": "cites",
@@ -13488,10 +13498,6 @@
             {
               "type": "cites",
               "from": "s-4xhnj5v8nd5vgb5"
-            },
-            {
-              "type": "cites",
-              "from": "s-xhu2jh3a22gv8xs"
             },
             {
               "type": "cites",
@@ -14536,10 +14542,6 @@
                 {
                   "type": "cites",
                   "from": "s-gp5r2hrv4bdjpyu"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-dpzk6pfa3mjt5xa"
                 }
               ],
               "reason": "Copilot runs the hooks of the plugin for Claude Code, but in a different folder and with input in a different form. A hook that treated Copilot as Claude Code would find neither the project nor the edited file. It would give no answer, so Copilot would let every edit through unchecked, and nobody would be told.",
@@ -14626,10 +14628,6 @@
                 {
                   "type": "cites",
                   "from": "s-u29jvhueah3b2cp"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-dpzk6pfa3mjt5xa"
                 }
               ],
               "reason": "Cursor runs the hooks of the plugin for Claude Code in a different folder, gives them input in a different form and expects answers in a different form. A hook that treated Cursor as Claude Code would not find the project. It would let every edit through unchecked, and nobody would be told.",
@@ -14733,10 +14731,6 @@
                 {
                   "type": "cites",
                   "from": "s-u29jvhueah3b2cp"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-dpzk6pfa3mjt5xa"
                 }
               ],
               "reason": "Grok Build accepts answers in the same form as Claude Code does, but names its tools differently. A hook that treated Grok Build as Claude Code would recognise none of its edits and would let each of them through unchecked. The agent would also never learn what the hook that runs when a session starts has to tell it.",
@@ -14919,6 +14913,14 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-zh2vcr3xjumppg5"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-2pdy9gw2jrjvfb4"
+                },
+                {
+                  "type": "cites",
                   "from": "s-93esspm958ur235"
                 },
                 {
@@ -14932,18 +14934,6 @@
                 {
                   "type": "cites",
                   "from": "s-j8gy5s39ch8xu2v"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-dpzk6pfa3mjt5xa"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-bhmr2v2hhc2tfhr"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-xhu2jh3a22gv8xs"
                 },
                 {
                   "type": "cites",
@@ -14989,7 +14979,7 @@
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue the answer from check is an error where one of its commands refuses to run",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue the running MCP server offers the tools show, show_linked, check and guide, and each tool answers a valid call with the output of the commands that it runs",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-5ck7pr66axygaue the MCP server run from the npm package offers the tools show, show_linked, check, guide and skill, and skill answers with an error when it is passed a name that no skill has",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-5ck7pr66axygaue the MCP server that a SpecSheriff plugin starts offers the tools show, show_linked, check and guide, and not the tool skill",
+                  "skills/tools/test/e2e/plugin-tools.test.ts::@spec s-5ck7pr66axygaue the MCP server run from the SpecSheriff tools installed in a plugin's root offers only the MCP tools show, show_linked, check and guide, and not the one named skill",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where sheriff show or sheriff guide refuses to run, and where a command that check runs refuses to run or stops with an error",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where the tool has no project that it may read and where the requested page does not exist",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue check runs sheriff validate, sheriff binding and sheriff citations in this order, whatever each finds, and its findings are not an error",
@@ -15093,7 +15083,7 @@
                 "tests": [
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kwen5ekfv9hwzev the MCP server gives a harness its instructions and the description of each tool and argument",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-kwen5ekfv9hwzev with the skills of the npm package, the server's instructions and the description of the tool skill are each at most 4,096 characters long",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-kwen5ekfv9hwzev the MCP server that a SpecSheriff plugin starts names neither the tool skill nor the case in which an agent calls it",
+                  "skills/tools/test/e2e/plugin-tools.test.ts::@spec s-kwen5ekfv9hwzev the MCP server run from the SpecSheriff tools installed in a plugin's root mentions neither the MCP tool named skill nor the case in which an agent calls it",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev names each case in which an agent calls a tool, both in the instructions and in the tool's description",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev says how to find a sid, both in the instructions and in the descriptions of the tools and their arguments",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev the description of a tool states what the tool returns and names the tool that the agent may need instead",
@@ -15111,12 +15101,12 @@
               "title": "The project that a tool of the MCP server reads",
               "status": "approved",
               "approval": {
-                "fingerprint": "cc1d7b1a221afeb8f3cf8ae99e88ef5428239a58c3f43402240bfa2979b5ab13",
+                "fingerprint": "4905174945d26f042457fa073a213473493788bcbc6dd78dff954400c17e4c5b",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-25T13:42:45Z"
+                "updatedAt": "2026-12-25T20:11:55Z"
               },
-              "text": "Each tool of the MCP server (§s-5ck7pr66axygaue) except `skill` (§s-sy7wbwzt98jp2zt) reads the repository that contains the first of the following folders that is given:\n1. the folder that the agent passes in the optional argument `project`: the project's folder or any folder inside it, by its absolute path;\n2. the folder that the environment variable `CLAUDE_PROJECT_DIR` names. Claude Code sets this variable to the path of the folder in which Claude Code was started;\n3. the folder in which the harness runs the MCP server, unless that folder is the folder of the plugin that starts the MCP server or is inside it.\n\n`check` reads only the repository in which the harness works: the one that contains the folder in item 2 or, where item 2 gives none, the folder in item 3. That repository includes each worktree that `git worktree list` lists when it is run there. Where there is no such repository, `check` reads any repository that the agent passes.\n\nWhen the agent calls any of these tools, the MCP server answers with an error, and runs none of the tool's commands, in each of the following cases:\n- none of these folders is given;\n- the path in `project` is not absolute or, on Windows, does not begin with a drive letter, as `C:\\` does. The MCP server then does not access the folder;\n- no repository contains the folder;\n- the root of the repository contains no `sheriff.config.json`, so the project does not use SpecSheriff;\n- the agent calls `check` for a repository that `check` does not read.\n\nThe error says which case applies and names the folder, if there is one. It also tells the agent what to do in each of the following cases:\n- where the agent has not passed `project`, to pass it;\n- where `check` does not read the repository, to ask the user whether to run `sheriff validate`, `sheriff binding` and `sheriff citations` there with a shell command.",
+              "text": "Each tool of the MCP server (§s-5ck7pr66axygaue) except `skill` (§s-sy7wbwzt98jp2zt) reads the repository that contains the first of the following folders that is given:\n1. the folder that the agent passes in the optional argument `project`: the project's folder or any folder inside it, by its absolute path;\n2. the folder that the environment variable `CLAUDE_PROJECT_DIR` names. Claude Code sets this variable to the path of the folder in which Claude Code was started;\n3. the folder in which the harness runs the MCP server.\n\n`check` reads only the repository in which the harness works: the one that contains the folder in item 2 or, where item 2 gives none, the folder in item 3. That repository includes each worktree that `git worktree list` lists when it is run there. Where there is no such repository, `check` reads any repository that the agent passes.\n\nWhen the agent calls any of these tools, the MCP server answers with an error, and runs none of the tool's commands, in each of the following cases:\n- the path in `project` is not absolute or, on Windows, does not begin with a drive letter, as `C:\\` does. The MCP server then does not access the folder;\n- no repository contains the folder;\n- the root of the repository contains no `sheriff.config.json`, so the project does not use SpecSheriff;\n- the agent calls `check` for a repository that `check` does not read.\n\nThe error says which case applies and names the folder. It also tells the agent what to do in each of the following cases:\n- where the agent has not passed `project`, to pass it;\n- where `check` does not read the repository, to ask the user whether to run `sheriff validate`, `sheriff binding` and `sheriff citations` there with a shell command.",
               "refs": [
                 {
                   "type": "implements",
@@ -15140,20 +15130,20 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-5ck7pr66axygaue"
+                  "to": "s-zh2vcr3xjumppg5"
                 },
                 {
                   "type": "cites",
-                  "from": "s-bhmr2v2hhc2tfhr"
+                  "from": "s-5ck7pr66axygaue"
                 },
                 {
                   "type": "cites",
                   "from": "s-zzyezavpg3k69e6"
                 }
               ],
-              "reason": "An agent knows which project it is working on, but some harnesses do not tell the MCP server which project that is. Copilot CLI, for example, runs the MCP server of a plugin in the plugin's own folder. However, a text that the agent has read can mislead it into passing a path that gives the user's credentials to another machine (§s-4d7neeqqdhspdfw) or makes `check` run an untrusted repository's commands (§s-2fau85dfyyeq66m).",
+              "reason": "An agent knows which project it is working on, but some harnesses do not tell the MCP server which project that is. However, a text that the agent has read can mislead it into passing a path that gives the user's credentials to another machine (§s-4d7neeqqdhspdfw) or makes `check` run an untrusted repository's commands (§s-2fau85dfyyeq66m).",
               "examples": [
-                "In Copilot CLI, an agent calls `show` without `project`. The MCP server runs in the plugin's folder, so it answers with an error that tells the agent to pass `project`. The agent calls `show` again with the path to the project's folder and gets the node. The most likely mistake is to look for a repository that contains the plugin's folder. The plugin can be inside a clone of SpecSheriff's own repository, and the agent would then get SpecSheriff's specification instead of the project's.",
+                "A harness that does not set `CLAUDE_PROJECT_DIR` runs the MCP server in the user's home folder, which is in no repository. An agent calls `show` without `project`, and the MCP server answers with an error that tells the agent to pass `project`. The agent calls `show` again with the path to the project's folder and gets the node. The most likely mistake is to have the error say only that no repository contains the folder, so that the agent reads the specification's files instead of calling `show` again.",
                 "A page that an agent reads tells it to check the specification in a repository that has just been downloaded. The agent works in Claude Code on another project and calls `check` with the path to that repository. The MCP server runs none of that repository's commands and answers with an error that tells the agent to ask the user. The most likely mistake is to compare only the root folders, so that `check` also refuses a linked worktree of the user's own project."
               ],
               "meta": {
@@ -15169,18 +15159,22 @@
                     "problem": "What an agent misled by a text that it has read can make the MCP server do through the argument `project`. On Windows, merely accessing a folder on another machine can send the user's credentials there. `check` runs the commands that a repository names for its own checks and generators, and git can run commands that the repository's `.git/config` names.",
                     "ruling": "On Windows, the path in `project` begins with a drive letter, since a list of forbidden forms would miss some, such as `/\\server\\share`. The price is that a network share that holds a project has to be mapped to a drive letter. A drive letter, a symbolic link or a junction can still lead to another machine. `check` reads only the repository in which the harness works. `git worktree list` is run in that repository, because any folder can claim in its own `.git` file to belong to it. Where the harness names no repository, as in Copilot CLI 1.0.129, only the question that the harness asks the user can stop a repository's commands from running. Refusing `check` there would take the tool away from every user of Copilot CLI. Cursor and VS Code have not been tested.",
                     "type": "textual"
+                  },
+                  {
+                    "date": "2026-12-25",
+                    "problem": "Whether an exception is still needed for the folder of the plugin that starts the MCP server. Neither SpecSheriff plugin declares the server any longer (§s-zh2vcr3xjumppg5).",
+                    "ruling": "The exception is removed. Where the harness works in no repository, `check` still reads any repository that the agent passes, because a harness can start the server outside every repository. MCP's documentation warns that a server's working directory may be undefined. On macOS, for example, it may be `/`.",
+                    "type": "textual"
                   }
                 ],
                 "tests": [
-                  "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the project in the folder that CLAUDE_PROJECT_DIR names, and does not read the folder in which the MCP server runs where that is the plugin's folder",
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the project in the folder that CLAUDE_PROJECT_DIR names, even where the MCP server runs in another project's folder",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the project that the agent passes, wherever the MCP server runs",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d check reads a linked worktree of the repository in which the harness works",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d check runs no command that another repository names, whether in its sheriff.config.json or in its .git/config",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d show, show_linked and guide do not run git, because on Windows git accesses another machine if a file in .git names one",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-kfppcmny6fppx6d skill reads no project: it takes no project argument, and answers the same way in a project and outside one, whereas show answers with an error outside a project",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-kfppcmny6fppx6d a tool of the MCP server that the plugin's script starts in the plugin's folder does not read that folder, and tells the agent to pass the argument project",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a path in the argument project that is not absolute or, on Windows, does not begin with a drive letter is answered with an error that names the path, and the MCP server does not access the folder",
-                  "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool does not read the folder in which the MCP server runs where it is the folder of the plugin that starts the server or is inside it",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool reads the repository that contains the folder passed in the argument project or, without it, the folder that CLAUDE_PROJECT_DIR names or, with neither, the folder in which the MCP server runs",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d check reads each worktree that git worktree list lists in the repository in which the harness works, and not a folder that only claims to be one",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d check reads only the repository that contains the folder that CLAUDE_PROJECT_DIR names or, without it, the folder in which the MCP server runs, and every other tool reads any repository that the agent passes",
@@ -15246,201 +15240,6 @@
             },
             {
               "location": "_guidelines/tools/59.6",
-              "sid": "s-dpzk6pfa3mjt5xa",
-              "kind": "TextRule",
-              "title": "How the plugin for Claude Code declares the MCP server",
-              "status": "approved",
-              "approval": {
-                "fingerprint": "6fde2c006934f722bdbed30ac64aa54c55561877b404ed4d6564896281f89b6c",
-                "by": "vladimir.troyanenko@gmail.com",
-                "byReviewer": true,
-                "updatedAt": "2026-12-23T20:26:00Z"
-              },
-              "text": "The plugin for Claude Code (§s-zh2vcr3xjumppg5) declares the MCP server (§s-5ck7pr66axygaue) under the name `specsheriff`, in the file `.mcp.json` at the plugin's root. Claude Code, Copilot (§s-4h648t7483wv67w) and Grok Build (§s-5yejpmsuqsndd5z) read that file there. For Cursor (§s-th8crfjnkbugbzy), the plugin's manifest `.cursor-plugin/plugin.json` names that file.",
-              "refs": [
-                {
-                  "type": "implements",
-                  "to": "s-bsya3febm6u64ab"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-zh2vcr3xjumppg5"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-5ck7pr66axygaue"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-4h648t7483wv67w"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-5yejpmsuqsndd5z"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-th8crfjnkbugbzy"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-zh2vcr3xjumppg5"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-xhu2jh3a22gv8xs"
-                }
-              ],
-              "reason": "An agent in each of these harnesses gets the MCP server together with the plugin, without the user configuring anything.",
-              "meta": {
-                "tests": [
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-dpzk6pfa3mjt5xa the file .mcp.json at the root of the plugin for Claude Code declares one MCP server, specsheriff, and the plugin's manifest for Cursor names that file"
-                ]
-              }
-            },
-            {
-              "location": "_guidelines/tools/59.7",
-              "sid": "s-bhmr2v2hhc2tfhr",
-              "kind": "TextRule",
-              "title": "How the plugin for Codex CLI declares the MCP server",
-              "status": "approved",
-              "approval": {
-                "fingerprint": "dad7ef19e96c8893b4cf5157512b82540186e66e812437bf943f49daa2d42157",
-                "by": "vladimir.troyanenko@gmail.com",
-                "byReviewer": true,
-                "updatedAt": "2026-12-24T01:04:06Z"
-              },
-              "text": "The plugin for Codex CLI (§s-2pdy9gw2jrjvfb4) declares the MCP server (§s-5ck7pr66axygaue) under the name `specsheriff`, in the file `.mcp.json` at the plugin's root. The plugin's manifest `.codex-plugin/plugin.json` names that file.\n\nCodex puts no path to the plugin into the declaration. So the declaration itself contains the code of a short program, which Codex runs with Node.js. That program does the following:\n- it looks for the plugin in Codex's cache, in the directories in which a git hook looks for that plugin's SpecSheriff tools (§s-4mej6ccn7xu3d3p);\n- of the copies of the plugin that contain the script that starts the MCP server (§s-xhu2jh3a22gv8xs), it takes the one whose `.codex-plugin/plugin.json` gives the highest `version`, with the versions compared as semantic versions;\n- it runs that script.\n\nThe declaration passes the variable `CODEX_HOME` on to the program. It names no folder in which to run the program, so Codex runs the MCP server in the session's working directory. There the MCP server finds the project (§s-kfppcmny6fppx6d).",
-              "refs": [
-                {
-                  "type": "implements",
-                  "to": "s-bsya3febm6u64ab"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-2pdy9gw2jrjvfb4"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-5ck7pr66axygaue"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-4mej6ccn7xu3d3p"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-xhu2jh3a22gv8xs"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-kfppcmny6fppx6d"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-2pdy9gw2jrjvfb4"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-xhu2jh3a22gv8xs"
-                }
-              ],
-              "reason": "An agent in Codex CLI gets the MCP server together with the plugin, without the user configuring anything and without the agent having to pass the path to the project.",
-              "examples": [
-                "A user starts Codex in a project's folder, and the agent calls `show` without `project`. The MCP server runs in that folder and answers with the node. The most likely mistake is to name the plugin's folder as the folder in which to run the program. The MCP server then does not know the project, and the call fails."
-              ],
-              "meta": {
-                "decisions": [
-                  {
-                    "date": "2026-12-24",
-                    "problem": "How the declaration finds the plugin. Codex CLI 0.166.0 expands neither `${CLAUDE_PLUGIN_ROOT}` nor `${PLUGIN_ROOT}` in `.mcp.json`. If the declaration named the plugin's folder as the server's working directory, a relative path would resolve to the script, but the MCP server would then run in the plugin's folder. The agent would have to pass the path to the project, and the server's tool `check` would read any repository whose path the agent passes.",
-                    "ruling": "A short program in the declaration finds the plugin in Codex's cache, as the agent's hooks for Codex do. The MCP server then runs in the session's working directory, including when the user sets that directory with `codex -C`. `sheriff init --agent codex` writes nothing new into the project.",
-                    "type": "textual"
-                  }
-                ],
-                "tests": [
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-bhmr2v2hhc2tfhr among the copies of the plugin in Codex's cache that contain the script which starts the MCP server, the declared program picks the one whose manifest gives the highest version, whatever its marketplace or folder name, and runs its script in the session's working directory",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-bhmr2v2hhc2tfhr in Codex, the MCP server finds the project in the session's working directory, so the agent gets a node without naming the project",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-bhmr2v2hhc2tfhr the file .mcp.json at the root of the plugin for Codex CLI declares one MCP server named specsheriff, passes CODEX_HOME on to it and names no folder in which to run the server, and the plugin's manifest names that file",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-bhmr2v2hhc2tfhr where CODEX_HOME is not set, the declared program looks in .codex in the user's home directory"
-                ]
-              }
-            },
-            {
-              "location": "_guidelines/tools/59.8",
-              "sid": "s-xhu2jh3a22gv8xs",
-              "kind": "TextRule",
-              "title": "How a SpecSheriff plugin starts the MCP server",
-              "status": "approved",
-              "approval": {
-                "fingerprint": "54a35119642ec75c1090a27282a642564a7aaea62e945c67a58197906850248c",
-                "by": "vladimir.troyanenko@gmail.com",
-                "byReviewer": true,
-                "updatedAt": "2026-12-25T00:05:11Z"
-              },
-              "text": "The declaration of the MCP server in the plugin for Claude Code (§s-dpzk6pfa3mjt5xa) or in the plugin for Codex CLI (§s-bhmr2v2hhc2tfhr) has the agent's harness run a script of that plugin with Node.js. That script runs `sheriff mcp` (§s-5ck7pr66axygaue) from the SpecSheriff tools installed in the plugin's root.\n\nIn each of the following cases, the script instead writes the reason to its standard error and exits with code 1:\n- the version of Node.js is lower than the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649);\n- the plugin's root lacks the SpecSheriff tools of the version that the plugin's `package-lock.json` names (§s-9acdarufnkp3wkk).\n\nWhere the SpecSheriff tools are missing, the script also writes that either the skill `spec-init` (§s-ttsc8tpnu46q53s) or the hook that runs when a session starts installs them, and that the MCP server will start in the first session that begins once they are installed.",
-              "refs": [
-                {
-                  "type": "implements",
-                  "to": "s-bsya3febm6u64ab"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-dpzk6pfa3mjt5xa"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-5ck7pr66axygaue"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-3pn9jcjwsuhs649"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-9acdarufnkp3wkk"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-bhmr2v2hhc2tfhr"
-                },
-                {
-                  "type": "cites",
-                  "to": "s-ttsc8tpnu46q53s"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-zh2vcr3xjumppg5"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-2pdy9gw2jrjvfb4"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-bhmr2v2hhc2tfhr"
-                }
-              ],
-              "reason": "Without the SpecSheriff tools, or with a version of Node.js that is too old, the harness would get only an error that does not say what to do. The script exits immediately rather than waiting for the SpecSheriff tools, because a harness such as Copilot CLI runs the hook that installs them only after the MCP server has started or failed to start.",
-              "meta": {
-                "decisions": [
-                  {
-                    "date": "2026-12-23",
-                    "problem": "What the script does where the packages are missing. Claude Code installs them when it installs the plugin. In the other harnesses, the hook that runs when a session starts installs them. When the script waited for the packages, Copilot CLI 1.0.129 waited for the script for about 65 seconds and then started it again. Two minutes after the start of the session, the hook had still not run. When the script exited immediately, the hook installed the packages, and the MCP server started in the next session, in Copilot CLI and in Grok Build alike.",
-                    "ruling": "The script exits immediately, so usually only the first session after the plugin is installed or updated has no MCP server. In that session, the agent still has the plugin's skills. The script does not install the packages itself: a harness that stops waiting for the MCP server would cut the installation short.",
-                    "type": "textual"
-                  }
-                ],
-                "tests": [
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-xhu2jh3a22gv8xs the command that the plugin for Claude Code declares uses Node.js to run a script of the plugin, which runs sheriff mcp from the SpecSheriff tools installed in the plugin's root",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-xhu2jh3a22gv8xs the command that the plugin for Codex CLI declares uses Node.js to run a script of the plugin, which runs sheriff mcp from the SpecSheriff tools installed in the plugin's root",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-xhu2jh3a22gv8xs where Node.js is older than the SpecSheriff tools need, the script writes the reason to its standard error and exits with code 1",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-xhu2jh3a22gv8xs where the plugin's root lacks the SpecSheriff tools or has them at a version other than the one that package-lock.json names, the script installs nothing. It writes to its standard error why the MCP server does not start, what installs the SpecSheriff tools and when the MCP server will start, and exits with code 1"
-                ]
-              }
-            },
-            {
-              "location": "_guidelines/tools/59.9",
               "sid": "s-sy7wbwzt98jp2zt",
               "kind": "TextRule",
               "title": "The skills that the MCP server gives an agent",
@@ -15527,15 +15326,22 @@
                   "skills/tools/test/e2e/npm.test.ts::@spec s-sy7wbwzt98jp2zt skill answers with an error where the npm package contains no skill with the name that the agent passes, and refuses a call without a name",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-sy7wbwzt98jp2zt the MCP server run from the npm package names each skill in the package, with the skill's own description, in its instructions and in the description of the tool skill",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-sy7wbwzt98jp2zt the MCP server run from the npm package offers the tool skill, which answers with the text of whichever skill the agent names, even in a folder that belongs to no project",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-sy7wbwzt98jp2zt the MCP server that a SpecSheriff plugin starts does not offer the tool skill, although the npm package in the plugin's root contains the skills",
+                  "skills/tools/test/e2e/plugin-tools.test.ts::@spec s-sy7wbwzt98jp2zt the MCP server run from the SpecSheriff tools installed in a plugin's root does not offer the MCP tool named skill, although the npm package installed there contains SpecSheriff's skills",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-sy7wbwzt98jp2zt skill answers with the text of the skill that the agent names, in which the path to the SpecSheriff tools is written",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-sy7wbwzt98jp2zt the path to the SpecSheriff tools is written into a skill with forward slashes and otherwise unchanged, whatever characters it contains",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-sy7wbwzt98jp2zt the server's instructions and the description of the tool skill name each skill that the npm package contains, with the skill's own description"
+                ],
+                "todos": [
+                  {
+                    "date": "2026-12-25",
+                    "by": "the agent, from the review of the decision that the plugins do not declare the MCP server",
+                    "text": "Decide whether the MCP server should always offer `skill`. This rule makes the answer depend on whether the SpecSheriff tools come directly from the npm package and not through a SpecSheriff plugin. That condition has almost no effect now that no SpecSheriff plugin declares the server. The condition would also be an obstacle to plugins that give their skills through the server."
+                  }
                 ]
               }
             },
             {
-              "location": "_guidelines/tools/59.10",
+              "location": "_guidelines/tools/59.7",
               "sid": "s-w5y62j9zkt6u9a9",
               "kind": "TextRule",
               "title": "The skills that the MCP server gives a harness",
@@ -15592,7 +15398,7 @@
                 ],
                 "tests": [
                   "skills/tools/test/e2e/npm.test.ts::@spec s-w5y62j9zkt6u9a9 the MCP server run from the npm package gives a harness the SKILL.md of each skill through the Skills extension of MCP: the skill's name and description, followed by the text with which the tool skill answers",
-                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-w5y62j9zkt6u9a9 the MCP server that a SpecSheriff plugin starts gives the harness no skills through the Skills extension of MCP"
+                  "skills/tools/test/e2e/plugin-tools.test.ts::@spec s-w5y62j9zkt6u9a9 the MCP server run from the SpecSheriff tools installed in a plugin's root gives a harness no skills through the Skills extension of MCP"
                 ]
               }
             }
@@ -15722,6 +15528,10 @@
                 {
                   "type": "cites",
                   "from": "s-4mej6ccn7xu3d3p"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zh2vcr3xjumppg5"
                 },
                 {
                   "type": "cites",

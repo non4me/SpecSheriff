@@ -17,6 +17,5 @@
     "testing",
     "code-review"
   ],
-  "hooks": "./hooks/cursor.json",
-  "mcpServers": "./.mcp.json"
+  "hooks": "./hooks/cursor.json"
 }

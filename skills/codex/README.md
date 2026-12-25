@@ -30,7 +30,7 @@ this guide says what differs for Codex.
 - A minute of patience in the first session after you install the plugin, and in the first session after each new
   release. During such a session, Codex replaces the directory of the plugin's release, and the SpecSheriff tools in that directory
   are lost. The first edit or shell command after that is refused, and the hook that refuses it installs them again in
-  the background. The agent is told to wait a minute and then try again. The plugin's MCP server starts in the next session.
+  the background. The agent is told to wait a minute and then try again.
 
 ## Installing it
 
@@ -89,18 +89,6 @@ trusted too, just as the hook that release 0.8.0 added had to be trusted. That h
 the plugin is not installed, the hooks do nothing. On Windows, Codex runs a shell command in PowerShell, so the hook that
 runs before a shell command parses the command as PowerShell. On other operating systems, the hook parses the command as
 Bash.
-
-**The MCP server.** The plugin declares an MCP server named `specsheriff`, which Codex starts on your machine when a session
-starts. Through it, the agent can:
-- print a node, alone or together with the nodes linked to it;
-- print the guidelines that the project follows;
-- run `sheriff validate`, `sheriff binding` and `sheriff citations`. `sheriff validate` also runs the project's own checks, which
-  `sheriff.config.json` names. The server runs these three commands only in the repository in which the session started and in the
-  worktrees of that repository.
-
-The server exchanges messages only with Codex, over standard input and standard output, and listens on no port. If the
-SpecSheriff tools are not installed when a session starts, the server does not start in that session.
-It starts in the first session that begins once they are installed.
 
 **For everyone else.** A teammate who clones the repository installs the plugin, opens Codex in the repository
 and trusts the project and its hooks. The hook that runs when a session starts turns the git hooks on in the first

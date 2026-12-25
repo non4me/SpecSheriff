@@ -250,7 +250,8 @@ def complete_with_arm(env_dir: Path, project: Path, package: Path) -> None:
       checksum, even if this version has not been released and is therefore not in the npm registry;
     - install that package into the plugin's root, as Claude Code does when a user installs the plugin. SkillEvaluator
       leaves the plugin's node_modules/ out of the image, and `--plugin-dir` installs nothing. The hook that runs when a
-      session starts would install the package too late: the plugin's MCP server starts at the same moment and would fail;
+      session starts would install the package too late: the agent could make its first edit before the package is installed, and
+      the plugin's hooks would refuse that edit;
     - convert SkillEvaluator's generated scripts to LF line endings;
     - write the reviewer's settings into the global git configuration;
     - put claude-wrapper.sh in place of claude, so that the reviewer that a git hook starts uses the Claude

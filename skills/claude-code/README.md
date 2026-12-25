@@ -561,18 +561,6 @@ which you signed in to Codex CLI. If Node.js is missing, the agent gives you a c
 - **The viewer of the specification.** It is a web server that listens only on `127.0.0.1`, so only your own
   machine can reach it. It runs only when you or the agent start it, or in every session where
   `sheriff.config.json` sets `"viewerAutostart": true`.
-- **The MCP server.** The plugin declares an MCP server named `specsheriff`, which the command `sheriff mcp` runs. Claude Code,
-  GitHub Copilot, Cursor and Grok Build start it on your machine when a session starts. Through it, the agent can:
-  - print a node, alone or together with the nodes linked to it;
-  - print the guidelines that the project follows;
-  - run `sheriff validate`, `sheriff binding` and `sheriff citations`. `sheriff validate` also runs the project's own checks, which
-    `sheriff.config.json` names. The server runs these three commands only in the repository in which the session started and in the
-    worktrees of that repository. Copilot CLI does not tell the server which repository that is, so there the agent can have the server
-    run them in any repository.
-
-  The server exchanges messages only with the program that started it, over standard input and standard output, and listens on
-  no port. If the SpecSheriff tools are not installed when a session starts, the server does not start in that session. It starts in
-  the first session that begins once they are installed.
 - **The skills.** They have the agent run `sheriff` and `git` in your session. `spec-init` also tells the agent to run
   `sh check-node.sh`, which compares the version of Node.js on the `PATH` with the version that the
   SpecSheriff tools need. Claude Code asks your permission for each such command unless your settings allow it.

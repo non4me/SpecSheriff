@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
 import { fakeRunners } from "../fake-runners.ts";
-import { CODEX_PLUGIN, CODEX_TOOLS, codexHome, codexHook, pathWithRunners, PLUGIN, withoutNode, TOOLS } from "../plugin.ts";
+import { assertHeldIn, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, codexHook, pathWithRunners, PLUGIN, withoutNode, TOOLS } from "../plugin.ts";
 import { SCHEMA_VERSION } from "../fixture.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -30,7 +30,7 @@ const patch = (...lines: string[]) => JSON.stringify({ tool_name: "apply_patch",
 /** What Codex hands a hook that runs before a shell command. */
 const shellCommand = (command: string) => JSON.stringify({ tool_name: "Bash", tool_input: { command } });
 
-test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI holds the skills, the wording of the guidelines, the scripts of the agent's hooks, the declaration of the MCP server, the agent file, a package.json and a package-lock.json, and declares no hooks", () => {
+test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI holds the skills, the wording of the guidelines, the scripts of the agent's hooks, a file named agent, a package.json and a package-lock.json, and declares no hooks", () => {
   const manifest = json(`${CODEX_PLUGIN}/.codex-plugin/plugin.json`);
   assert.equal(manifest.name, "specsheriff");
   assert.equal(manifest.version, json(`${PLUGIN}/.claude-plugin/plugin.json`).version);
@@ -43,16 +43,33 @@ test("@spec s-2pdy9gw2jrjvfb4 the plugin for Codex CLI holds the skills, the wor
   // The manifest names no hooks, and Codex finds none where it looks when a manifest names none: OpenAI's plugin
   // directory refuses a plugin that contains lifecycle hooks.
   assert.equal("hooks" in manifest, false);
-  assert.ok(existsSync(`${CODEX_PLUGIN}/.mcp.json`));
+  assert.equal("mcpServers" in manifest, false);
   assert.ok(!existsSync(`${CODEX_PLUGIN}/hooks/hooks.json`));
   // The four .sh scripts that the agent's hooks for Codex call exist only in this plugin. The other scripts are the same as in the plugin for Claude Code.
-  const shared = ["check-node.sh", "harness.mjs", "hook.mjs", "mcp.mjs", "packages.mjs", "session-start.mjs", "sheriff.mjs", "without-node.sh"];
+  const shared = ["check-node.sh", "harness.mjs", "hook.mjs", "packages.mjs", "session-start.mjs", "sheriff.mjs", "without-node.sh"];
   assert.deepEqual(readdirSync(`${CODEX_PLUGIN}/hooks`).sort(), [...shared, "after-edit.sh", "before-command.sh", "guard.sh", "session-start.sh"].sort());
   for (const script of shared) assert.equal(read(`${CODEX_PLUGIN}/hooks/${script}`), read(`${PLUGIN}/hooks/${script}`), script);
   // Installing the SpecSheriff tools writes node_modules/ and tools/ into the plugin's root, and neither of them is a part of the plugin.
   assert.deepEqual(readdirSync(CODEX_PLUGIN).filter((name) => !["node_modules", "tools"].includes(name)).sort(), [
-    ".codex-plugin", ".mcp.json", "LICENSE", "README.md", "agent", "assets", "guidelines", "hooks", "package-lock.json", "package.json", "skills",
+    ".codex-plugin", "LICENSE", "README.md", "agent", "assets", "guidelines", "hooks", "package-lock.json", "package.json", "skills",
   ]);
+});
+
+test("@spec s-2pdy9gw2jrjvfb4 in the plugin for Codex CLI, guidelines/ contains the wording of every node of the SpecSheriff guidelines, of each extension of them and of the appendix of the tools, the file named agent contains the runner's name, codex, and hooks/check-node.sh prints a command that installs Node.js", () => assertHeldIn(CODEX_PLUGIN, "codex"));
+
+test("@spec s-2pdy9gw2jrjvfb4 each of the agent's hooks that a project holds for Codex calls a script that the plugin for Codex CLI holds", () => {
+  const root = setUpForCodex();
+  const codex = codexHome(false);
+  const plugin = `${codexCache(codex.home)}/0.0.0`;
+  mkdirSync(`${plugin}/.codex-plugin`, { recursive: true });
+  mkdirSync(`${plugin}/hooks`);
+  writeFileSync(`${plugin}/.codex-plugin/plugin.json`, JSON.stringify({ name: "specsheriff", version: "0.0.0" }));
+  // In place of each script that the plugin holds, a script that prints its own name.
+  for (const script of readdirSync(`${CODEX_PLUGIN}/hooks`)) writeFileSync(`${plugin}/hooks/${script}`, `echo "called ${script}"\n`);
+  const added = patch("*** Add File: a.txt", "+a");
+  const calls = [["SessionStart", "{}", "session-start.sh"], ["PreToolUse", added, "guard.sh"], ["PreToolUse", shellCommand("ls"), "before-command.sh"], ["PostToolUse", added, "after-edit.sh"], ["PostToolUse", shellCommand("ls"), "after-edit.sh"]] as const;
+  assert.deepEqual([...new Set(calls.map(([event]) => event))].sort(), Object.keys(json(join(root, ".codex", "hooks.json")).hooks).sort());
+  for (const [event, input, script] of calls) assert.equal(codexHook(event, codex, root, input).stdout.trim(), `called ${script}`, event);
 });
 
 test("@spec s-2pdy9gw2jrjvfb4 the marketplace lists the plugin for Codex CLI by the relative path of its directory, beside the file listing the plugin for Claude Code", () => {

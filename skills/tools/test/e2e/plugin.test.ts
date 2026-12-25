@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { gitConfig, REPO } from "../repo.ts";
-import { ARCHIVE, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, filesIn, handed, harnessHook, hookCommand, inShell, nodesIn, pathWithNode, pathWithoutNpm, pathWithRunners, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutNode, TOOLS, toolsOf } from "../plugin.ts";
+import { ARCHIVE, assertHeldIn, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, filesIn, handed, harnessHook, hookCommand, inShell, nodesIn, pathWithNode, pathWithoutNpm, pathWithRunners, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutNode, TOOLS, toolsOf } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -21,16 +21,20 @@ function gitRepo(config: boolean): string {
   return root;
 }
 
-test("@spec s-zh2vcr3xjumppg5 the plugin for Claude Code holds the skills, the wording of the guidelines, the scripts of the agent's hooks, the manifests and the declarations for each harness, the agent file, a package.json and a package-lock.json, but not the program of the SpecSheriff tools", () => {
+test("@spec s-zh2vcr3xjumppg5 the plugin for Claude Code holds the skills, the wording of the guidelines, the scripts of the agent's hooks, the manifests and the declarations for each harness, a file named agent, a package.json and a package-lock.json, but not the program of the SpecSheriff tools", () => {
   assert.equal(json(`${PLUGIN}/.claude-plugin/plugin.json`).name, "specsheriff");
   // node_modules/ is what npm installs in the plugin's root, and not a part of the plugin.
   assert.deepEqual(readdirSync(PLUGIN).filter((name) => name !== "node_modules").sort(), [
-    ".claude-plugin", ".cursor-plugin", ".grok-plugin", ".mcp.json", "LICENSE", "README.md", "agent", "guidelines", "hooks", "package-lock.json", "package.json", "skills",
+    ".claude-plugin", ".cursor-plugin", ".grok-plugin", "LICENSE", "README.md", "agent", "guidelines", "hooks", "package-lock.json", "package.json", "skills",
   ]);
   assert.deepEqual(readdirSync(`${PLUGIN}/hooks`).sort(), [
-    "check-node.sh", "cursor.json", "grok.json", "harness.mjs", "hook.mjs", "hooks.json", "mcp.mjs", "packages.mjs", "session-start.mjs", "sheriff.mjs", "without-node.sh",
+    "check-node.sh", "cursor.json", "grok.json", "harness.mjs", "hook.mjs", "hooks.json", "packages.mjs", "session-start.mjs", "sheriff.mjs", "without-node.sh",
   ]);
+  // A manifest can also contain the declaration of an MCP server itself.
+  for (const manifest of [".claude-plugin", ".cursor-plugin", ".grok-plugin"]) assert.equal("mcpServers" in json(`${PLUGIN}/${manifest}/plugin.json`), false, manifest);
 });
+
+test("@spec s-zh2vcr3xjumppg5 in the plugin for Claude Code, guidelines/ contains the wording of every node of the SpecSheriff guidelines, of each extension of them and of the appendix of the tools, the file named agent contains the runner's name, claude, and hooks/check-node.sh prints a command that installs Node.js", () => assertHeldIn(PLUGIN, "claude"));
 
 test("@spec s-ja2ktbsdvk7svbx in the SpecSheriff tools that each plugin installs, each node of the specification, including a node in a cell of a TableRule, has no `meta` and otherwise holds every property that it holds in this repository's specs/", () => {
   const names = ["spec.json", "tools.json", ...readdirSync(join(REPO, "specs", "_guidelines", "extensions")).map((name) => `extensions/${name}`)];

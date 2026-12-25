@@ -11,7 +11,7 @@ import { git } from "./diff.ts";
 import { type Skill, skillsIn } from "./mcp-skills.ts";
 import { instructionsWith, type SkillArguments, skillTool, type ToolArguments, type ToolDeclaration, type ToolName, TOOLS } from "./mcp-tools.ts";
 import { PLUGIN_ROOT } from "./plugin.ts";
-import { real, repositoryRoot, within } from "./repository.ts";
+import { real, repositoryRoot } from "./repository.ts";
 
 /** What a command of the SpecSheriff tools printed, and its exit code, which is null where the command did not run to completion. */
 interface Run {
@@ -64,24 +64,19 @@ function sameRepository(root: string, own: string): boolean {
   return [own, ...listed.map((line) => line.slice("worktree ".length))].some((path) => real(path) === real(root));
 }
 
-/**
- * The root of the repository that a tool reads (s-kfppcmny6fppx6d). `project` is the folder that the agent passed, if it passed one.
- * The script that starts the MCP server of a plugin sets SPECSHERIFF_PLUGIN_ROOT to the path of the plugin's folder.
- */
+/** The root of the repository that a tool reads (s-kfppcmny6fppx6d). `project` is the folder that the agent passed, if it passed one. */
 export function projectRoot(tool: ToolName, project: string | undefined, { env, cwd }: Pick<Surroundings, "env" | "cwd">): string {
   const pass = project === undefined ? " Call the tool again and pass the absolute path of the project's folder in the argument project." : "";
   if (project !== undefined && !isAbsolute(project)) throw new Error(`The path in the argument project is not absolute: ${project}`);
   // On Windows, a path without a drive letter can name another machine, and merely accessing it can send the user's credentials there.
   if (project !== undefined && process.platform === "win32" && !/^[a-z]:/i.test(project)) throw new Error(`The path in the argument project does not begin with a drive letter, as C:\\ does: ${project}`);
-  const inPlugin = env.SPECSHERIFF_PLUGIN_ROOT && within(cwd, env.SPECSHERIFF_PLUGIN_ROOT);
-  const given = env.CLAUDE_PROJECT_DIR || (inPlugin ? null : cwd);
+  const given = env.CLAUDE_PROJECT_DIR || cwd;
   const folder = project ?? given;
-  if (folder === null) throw new Error(`The MCP server does not know which project you are working on.${pass}`);
   const root = repositoryRoot(folder);
   if (!root) throw new Error(`No git repository contains the folder ${folder}.${pass}`);
   if (!existsSync(join(root, "sheriff.config.json"))) throw new Error(`The folder ${folder} is in a project that does not use SpecSheriff: the root of its repository, ${root}, contains no sheriff.config.json.${pass}`);
   // check runs commands that the repository names, so an agent misled by a text that it has read must not choose the repository.
-  const own = tool === "check" && project !== undefined && given !== null ? repositoryRoot(given) : null;
+  const own = tool === "check" && project !== undefined ? repositoryRoot(given) : null;
   if (own && !sameRepository(root, own)) {
     throw new Error(`check does not read the repository ${root}, which contains the folder ${folder}. It runs commands that a repository names, so it reads only the repository in which this session is running, ${own}, and the worktrees of that repository. Ask the user whether to run sheriff validate, sheriff binding and sheriff citations in ${root} with a shell command.`);
   }

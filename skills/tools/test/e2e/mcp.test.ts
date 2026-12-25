@@ -34,7 +34,7 @@ function project(): string {
  * the version of the protocol. The client is closed when the test ends.
  */
 async function connected(t: TestContext, cwd: string, mode: "auto" | "legacy" = "auto", set: Record<string, string> = {}): Promise<Client> {
-  const { CLAUDE_PROJECT_DIR, SPECSHERIFF_PLUGIN_ROOT, ...rest } = process.env;
+  const { CLAUDE_PROJECT_DIR, ...rest } = process.env;
   const env = { ...rest, ...set } as Record<string, string>;
   const client = new Client({ name: "test", version: "0" }, { versionNegotiation: { mode } });
   t.after(() => client.close());
@@ -106,14 +106,11 @@ test("@spec s-5ck7pr66axygaue show and show_linked refuse a call without a node,
   }
 });
 
-test("@spec s-kfppcmny6fppx6d a tool reads the project in the folder that CLAUDE_PROJECT_DIR names, and does not read the folder in which the MCP server runs where that is the plugin's folder", async (t) => {
+test("@spec s-kfppcmny6fppx6d a tool reads the project in the folder that CLAUDE_PROJECT_DIR names, even where the MCP server runs in another project's folder", async (t) => {
   const [root, elsewhere] = [project(), project()];
   const named = await connected(t, elsewhere, "auto", { CLAUDE_PROJECT_DIR: root });
   rmSync(join(elsewhere, "specs"), { recursive: true });
   assert.deepEqual(await call(named, "show", { node: sid("cited rule") }), { text: sheriff(root, "show", sid("cited rule")).stdout, isError: false });
-  const plugin = await connected(t, root, "auto", { SPECSHERIFF_PLUGIN_ROOT: root });
-  const lost = await call(plugin, "show", { node: sid("cited rule") });
-  assert.ok(lost.isError && /does not know which project/.test(lost.text), lost.text);
 });
 
 test("@spec s-kfppcmny6fppx6d a tool reads the project that the agent passes, wherever the MCP server runs", async (t) => {

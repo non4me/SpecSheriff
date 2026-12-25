@@ -95,9 +95,9 @@ them, and keeps beside them guidelines of its own that refine them (§s-bsya3feb
 guidelines that a project follows and lists the nodes of the appendix. `sheriff show <sid>` prints one node.
 
 `sheriff mcp` runs an MCP server, through which an agent gets the same answers. MCP is the Model Context Protocol. The agent
-can print the guidelines, or a node with the nodes linked to it, and can run the checks of the specification. The plugin for
-Claude Code declares this server. An agent whose harness has no SpecSheriff plugin starts the server from the npm package `specsheriff`. The
-server then also gives that agent the skills described below (§s-sy7wbwzt98jp2zt).
+can print the guidelines, or a node with the nodes linked to it, and can run the checks of the specification. A harness for
+which there is no SpecSheriff plugin starts the server from the npm package `specsheriff`. The server then also gives the agent
+the skills described below (§s-sy7wbwzt98jp2zt).
 
 ## The skills the method needs
 

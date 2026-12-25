@@ -1,11 +1,14 @@
 // The SpecSheriff tools that a plugin installs in its root: where they take the wording of the guidelines from, how the plugin's skills run
 // them, and the copy of them that the plugin for Codex CLI keeps for the git hooks.
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
+import { Client } from "@modelcontextprotocol/client";
+import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { BASE, file, node, OWN, repo, sid, writing } from "../fixture.ts";
 import { CODEX_PLUGIN, codexCache, codexHome, current, fakeNpm, filesIn, nodesIn, PLUGIN, pluginCopy, pluginHook, plugins, slashed, toolsOf } from "../plugin.ts";
 import { REPO } from "../repo.ts";
@@ -294,4 +297,37 @@ test("@spec s-4mej6ccn7xu3d3p a git hook runs the copy of the SpecSheriff tools 
   write(`${release}/package-lock.json`, { packages: { "node_modules/specsheriff": { version: "99.0.0" } } });
   start(fakeNpm("npm error network"));
   assert.equal(read(`${release}/tools/release`), kept);
+});
+
+/** For each plugin, runs the MCP server from the SpecSheriff tools installed in the plugin's root and connects a client to that server. Returns each plugin with its client. The clients are closed when the test ends. */
+async function serversOfPlugins(t: TestContext): Promise<Array<[string, Client]>> {
+  const cwd = project();
+  return Promise.all([PLUGIN, CODEX_PLUGIN].map(async (plugin): Promise<[string, Client]> => {
+    const client = new Client({ name: "test", version: "0" }, { versionNegotiation: { mode: "auto" } });
+    t.after(() => client.close());
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [`${plugin}/hooks/sheriff.mjs`, "mcp"], cwd, env: current(process.env) as Record<string, string> }));
+    return [plugin, client];
+  }));
+}
+
+/** Asserts that the MCP server run from a plugin's SpecSheriff tools does not offer the MCP tool `skill`. The npm package installed in the plugin's root does contain SpecSheriff's skills. */
+async function offersNoSkill(t: TestContext): Promise<void> {
+  for (const [plugin, client] of await serversOfPlugins(t)) {
+    assert.ok(existsSync(`${toolsOf(plugin)}/skills/spec/SKILL.md`), plugin);
+    assert.deepEqual((await client.listTools()).tools.map(({ name }) => name), ["show", "show_linked", "check", "guide"], plugin);
+  }
+}
+
+test("@spec s-sy7wbwzt98jp2zt the MCP server run from the SpecSheriff tools installed in a plugin's root does not offer the MCP tool named skill, although the npm package installed there contains SpecSheriff's skills", offersNoSkill);
+
+test("@spec s-5ck7pr66axygaue the MCP server run from the SpecSheriff tools installed in a plugin's root offers only the MCP tools show, show_linked, check and guide, and not the one named skill", offersNoSkill);
+
+test("@spec s-kwen5ekfv9hwzev the MCP server run from the SpecSheriff tools installed in a plugin's root mentions neither the MCP tool named skill nor the case in which an agent calls it", async (t: TestContext) => {
+  for (const [plugin, client] of await serversOfPlugins(t)) {
+    for (const text of [client.getInstructions()!, ...(await client.listTools()).tools.map(({ description }) => description!)]) assert.doesNotMatch(text, /call skill|there is a skill/i, plugin);
+  }
+});
+
+test("@spec s-w5y62j9zkt6u9a9 the MCP server run from the SpecSheriff tools installed in a plugin's root gives a harness no skills through the Skills extension of MCP", async (t: TestContext) => {
+  for (const [plugin, client] of await serversOfPlugins(t)) assert.equal(new SkillsClient(client).supported, false, plugin);
 });
