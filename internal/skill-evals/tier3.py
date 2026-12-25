@@ -238,9 +238,11 @@ def evaluate_with(environment: Path, config: Path, package: Path):
 def complete_with_arm(env_dir: Path, project: Path, package: Path) -> None:
     """Prepare the with-plugin arm's image:
     - put the with-plugin arm's copy of the neutral project, at `project`, in place of the baseline arm's copy;
-    - put `package`, the tarball of the npm package that the plugin installs, into npm's cache. SkillEvaluator leaves
-      the plugin's node_modules/ out of the image, so the hook that runs when a session starts installs that package. npm
-      finds it in the cache by its checksum, although the npm registry lacks a package that has not been released;
+    - put `package`, the tarball of the npm package that the plugin installs, into npm's cache. npm finds it there by its
+      checksum, even if this version has not been released and is therefore not in the npm registry;
+    - install that package into the plugin's root, as Claude Code does when a user installs the plugin. SkillEvaluator
+      leaves the plugin's node_modules/ out of the image, and `--plugin-dir` installs nothing. The hook that runs when a
+      session starts would install the package too late: the plugin's MCP server starts at the same moment and would fail;
     - convert SkillEvaluator's generated scripts to LF line endings;
     - write the reviewer's settings into the global git configuration;
     - put claude-wrapper.sh in place of claude, so that the reviewer that a git hook starts uses the Claude
@@ -258,6 +260,8 @@ def complete_with_arm(env_dir: Path, project: Path, package: Path) -> None:
         "# tier3.py: the npm package that the plugin installs, in npm's cache",
         f"COPY {package.name} /opt/tier3/{package.name}",
         f"RUN npm cache add /opt/tier3/{package.name}",
+        "# tier3.py: that npm package in the plugin's root, as Claude Code installs it there",
+        f"RUN cd {native_staging.CONTAINER_ROOT}/native/{AGENT}/plugin && npm ci --ignore-scripts",
         "# tier3.py: the reviewer's settings, so that the session start does not ask the agent for them",
         "RUN " + " && ".join(f"git config --global specsheriff.review.{k} {v}" for k, v in REVIEWER.items()),
         "# tier3.py: claude-wrapper.sh in place of claude, so that the reviewer has the agent's token",
