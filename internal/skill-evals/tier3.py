@@ -42,6 +42,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import shutil
 import stat
 import subprocess
@@ -88,6 +89,12 @@ CLAUDE_CODE = PINNED_RUNTIME_VERSIONS[AGENT]
 # global git configuration lacks them, the plugin's session-start hook tells the agent to ask the user for them.
 REVIEWER = {"claudeModel": "opus", "claudeFallbackModel": "sonnet", "claudeEffort": "high", "claudeAsked": "true"}
 
+# The packages that SkillEvaluator's verifier needs. The Dockerfile below installs them before it copies the neutral project
+# into the image, so that Docker reuses their layer in later runs. SkillEvaluator itself installs them only after that copy.
+# Each run creates the project anew, so Docker cannot reuse a layer that follows the copy, and each run would download the
+# packages again for each arm. With the Dockerfile below, SkillEvaluator finds them already installed.
+VERIFIER_PACKAGES = shlex.join(adapter._VERIFIER_DEPS.split())
+
 DOCKERFILE = f"""\
 FROM python:3.12-slim
 COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
@@ -98,6 +105,7 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \\
  && apt-get -o Acquire::Retries=3 install -y --no-install-recommends bash ca-certificates curl git jq procps ripgrep \\
  && rm -rf /var/lib/apt/lists/*
 RUN curl -fsSL https://downloads.claude.ai/claude-code-releases/bootstrap.sh | bash -s -- {CLAUDE_CODE}
+RUN python -m pip install --no-cache-dir {VERIFIER_PACKAGES}
 COPY project/ {WORKDIR}/
 WORKDIR {WORKDIR}
 """
