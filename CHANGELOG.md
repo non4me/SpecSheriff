@@ -105,7 +105,7 @@ Carries Guidelines 1.13.0.
 - SpecSheriff tools: the npm package turns the git hooks on only in the repository in which the harness works
 - SpecSheriff tools: sheriff guide no longer says that the plugin delivers the extensions that the project has not chosen
 - SpecSheriff tools: a test of the npm package no longer fails when it reads the copy at the moment when the copy is replaced
-- SpecSheriff tools: the map's web page carries the licence notice of every library whose code it contains, and its outline nests and orders the nodes as says
+- SpecSheriff tools: the map's web page carries the licence notice of every library whose code it contains, and its outline nests and orders the nodes as the specification requires
 
 ### Plugin 1.13.0
 
@@ -118,7 +118,7 @@ Carries Tools 1.13.0.
 
 - Release tests: the test of the ZIP of the plugin for Codex CLI no longer depends on the time at which the ZIP is made
 - Release script: the npm package `specsheriff` is published before the plugins that install it
-- Skill evals: the live run installs the npm package `specsheriff` into the plugin while the image is built
+- Skill evals: the live run installs the npm package `specsheriff` into the plugin while the Docker image is being built
 
 ## [1.12.0] - 2026-12-23
 

@@ -252,8 +252,9 @@ it up once, in the settings of the npm package on npmjs.com:
   allowed to run `npm publish`;
 - under "Publishing access", "Require two-factor authentication and disallow tokens".
 
-The trusted publisher expires unless the workflow publishes a version within two days after the trusted publisher is set up. So the owner sets
-it up just before a release that raises the tools' version. Without it, the workflow fails, and the release stops at step 11.
+A new trusted publisher expires unless the workflow publishes a version within two days after the trusted publisher is set up. The current one
+no longer expires, because the workflow published version 1.13.0 on 2026-12-25. If the trusted publisher ever has to be set up again, the owner does so just
+before a release that raises the tools' version. Without a trusted publisher, the workflow fails, and the release stops at step 11.
 
 The trusted publisher and "Publishing access" can be set only for a package that is already in the registry. So the owner published the first version, 1.12.1, by hand on
 2026-12-24. npm accepted it, but at first the registry showed only npm's own placeholder, `0.0.0-stage`. Version 1.12.1 contains the tools from the commit
