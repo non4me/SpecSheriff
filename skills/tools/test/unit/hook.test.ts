@@ -193,7 +193,7 @@ function followsCases(agent: string, names: string[]): void {
   }
 }
 
-test("@spec s-th8crfjnkbugbzy in Cursor's hook protocol, sheriff hook finds the root of the git repository that contains the folder that CURSOR_PROJECT_DIR names, turns the input of Write, Delete and Shell into the form that the checks read, refuses an edit or a shell command with permission deny and the reason for the user and for the agent, hands the agent what it has for it after an edit or a shell command as additional_context, and otherwise writes nothing, always with exit code 0", async () => {
+test("@spec s-th8crfjnkbugbzy in Cursor's hook protocol, sheriff hook finds the root of the git repository that contains the folder that CURSOR_PROJECT_DIR names, turns the input of Write, Delete and Shell into the form that the checks read, refuses an edit or a shell command by answering with permission set to deny and with the reason for the user and for the agent, hands the agent the findings after an edit or a shell command as additional_context, and otherwise writes nothing, always with exit code 0", async () => {
   const root = project();
   const plugin = outsideGit();
   await inCursor(join(root, "specs", "contracts"), () => assert.equal(resolve(PROTOCOLS.cursor!.root(plugin, unread)!), realpathSync.native(root)));
@@ -252,7 +252,7 @@ test("@spec s-th8crfjnkbugbzy in Cursor, sheriff hook stops with an error before
   }
 });
 
-test("@spec s-th8crfjnkbugbzy in Cursor, sheriff hook before-command never answers ask: it denies a command that approves a node, and parses each command with the grammar of PowerShell on Windows and with that of Bash elsewhere", async () => {
+test("@spec s-th8crfjnkbugbzy in Cursor, sheriff hook before-command never answers with ask: it denies a command that approves a node, and parses each command with the grammar of PowerShell on Windows and with that of Bash elsewhere", async () => {
   const root = project();
   const run = (text: string) => inCursor(root, () => runHook("before-command", "cursor", JSON.stringify({ tool_name: "Shell", tool_input: { command: text }, cwd: root }), root));
   const denied = async (text: string) => {
