@@ -1,0 +1,12 @@
+{
+  "name": "specsheriff-plugin",
+  "version": "1.13.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.11"
+  },
+  "dependencies": {
+    "specsheriff": "1.13.0"
+  }
+}
