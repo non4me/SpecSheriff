@@ -223,7 +223,7 @@ test("@spec s-d3nkw9b6mn98vuw gives the model the approval status that the last 
   assert.equal(flags([{ status: "approved", by: OWNER }, { status: "draft", by: OWNER }]).approved, false);
 });
 
-test("@spec s-f5brvuuu6xmkj6t fingerprints a node's wording and the values its kind adds, not its owners or what the reindex builds", () => {
+test("@spec s-f5brvuuu6xmkj6t fingerprints a node's wording and the values its kind adds, not its owners or what sheriff reindex builds", () => {
   const base = node("f", { kind: "section", reason: "why" });
   const same = fingerprint(base);
   assert.match(same, /^[0-9a-f]{64}$/);

@@ -1700,7 +1700,7 @@ test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts does not 
   assert.doesNotMatch(start.stdout, /pre-commit\.d/);
 });
 
-/** The version that package-lock.json at the root of the plugin `plugin` gives for each npm package that it names, keyed by the path at which npm installs the package. */
+/** The versions that package-lock.json at the root of the plugin `plugin` gives for the npm packages that it names, keyed by the path at which npm installs each package. */
 function lockedVersions(plugin: string): Record<string, string> {
   return Object.fromEntries(Object.entries(json(`${plugin}/package-lock.json`).packages as Record<string, { version: string }>)
     .filter(([path]) => path.startsWith("node_modules/"))
@@ -1921,7 +1921,7 @@ test("@spec s-9acdarufnkp3wkk of the scripts of several hooks that run at the sa
   assert.equal(installs(npm).length, 1);
 });
 
-test("@spec s-m2qsxzzws6yz85t while the plugin's root lacks the SpecSheriff tools, the refusal of an edit and of a shell command tells the agent that the installation of the SpecSheriff tools may still be in progress and that the agent should try the edit or the command again after a minute and, if the tools are still missing then, tell the user so and ask the user to start a new session", () => {
+test("@spec s-m2qsxzzws6yz85t while the plugin's root lacks the SpecSheriff tools, the refusal of an edit or of a shell command tells the agent that the installation of the SpecSheriff tools may still be in progress and that the agent should try the edit or the command again after a minute and, if the tools are still missing then, tell the user so and ask the user to start a new session", () => {
   const plugin = pluginCopy();
   const root = gitRepo(true);
   const p = withNpm(plugins(), fakeNpm("npm error network"));

@@ -143,7 +143,7 @@ function wording(value) {
   return Object.fromEntries(Object.entries(value).filter(([key]) => kept(key)).map(([key, part]) => [key, wording(part)]));
 }
 
-/** The greatest size of a file in `guidelines/` of a plugin, in bytes. Anthropic's plugin directory has a person review a plugin with a file of 256 KiB or more. */
+/** The maximum size of a file in `guidelines/` of a plugin, in bytes. Anthropic's plugin directory has a person review a plugin with a file of 256 KiB or more. */
 const LARGEST = 256 * 1024 - 1;
 
 /**

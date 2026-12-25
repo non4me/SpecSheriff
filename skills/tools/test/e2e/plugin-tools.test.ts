@@ -21,7 +21,7 @@ const GUIDELINES = join(REPO, "specs", "_guidelines");
 /** The files of the guidelines, of each extension of them and of the appendix of the tools, relative to the folder of the guidelines. */
 const FILES = ["spec.json", "tools.json", ...readdirSync(join(GUIDELINES, "extensions")).map((name) => `extensions/${name}`)];
 
-/** The properties of a node that are not part of its wording. Also the sid, which `guidelines/` gives beside the wording, and the kind, which it leaves out. */
+/** The properties of a node that are not part of its wording in `guidelines/`. They include the sid, which `guidelines/` gives beside the wording, and the kind, which `guidelines/` does not contain. */
 const NOT_WORDING = new Set(["location", "sid", "status", "approval", "refs", "meta", "children", "owners", "archived", "kind"]);
 
 /** The wording of a node without its kind. A cell of a table that holds a node is left out, since that node has a wording of its own. */
