@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -419,6 +419,8 @@ test("@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook treats an edit_file c
   assert.equal(after("A B", ["A", "1"], ["B", "2"], ["A", "1"]), "1 2");
   // The characters that stand for a Target until every Target has been found are ones that no Target and no Replacement contains.
   assert.equal(after("A B\ufdd0\ufdd1", ["A", "\ufdd0"], ["\ufdd1", "B"], ["B", "C"]), "\ufdd0 C\ufdd0B");
+  // The file may already contain such characters, in any order.
+  for (const found of ["\ufdd0\ufdd1", "\ufdd0\ufdd1\ufdd0", "\ufdd0\ufdd1\ufdd1\ufdd0"]) assert.equal(after(`${found}A B`, ["A", "B"], ["B", "C"]), `${found}B C`, JSON.stringify(found));
 });
 
 test("@spec s-zxj7zu5attznvtd in Antigravity, a line break in Target matches a line break in the file, whether each of them is written as LF or as CRLF", () => {
@@ -486,6 +488,35 @@ test("@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook before-edit refuses a
   }
   assert.deepEqual(await run("write_file", { Path: file, Content: whole }), { stdout: "{}", stderr: "", code: 0 });
   assert.deepEqual(await run("edit_file", { Path: join(root, "notes.md"), Target: "a", Replacement: "b" }), { stdout: "{}", stderr: "", code: 0 });
+});
+
+test("@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook turns a URI that begins with file:// into the path that the URI names, and keeps every .. segment in that path, so that the check before an edit judges a .. segment that follows a link to a folder as it does in a path that is not written as a URI", async () => {
+  const windows = process.platform === "win32";
+  const pathOf = (Path: string) => PROTOCOLS.antigravity!.read({ toolCall: { name: "write_file", args: { Path, Content: "" } } }).tool_input!.file_path;
+  const [folder, uri] = windows ? ["C:/a", "file:///C:/a"] : ["/a", "file:///a"];
+  for (const [given, path] of [
+    [`${uri}/b.txt`, `${folder}/b.txt`],
+    [`${uri}/b%20c%2Etxt`, `${folder}/b c.txt`],
+    [`${uri}%2Fb.txt`, `${folder}/b.txt`],
+    [`${uri}/link/../b.txt`, `${folder}/link/../b.txt`],
+    [`${uri}/link/%2E%2e/b.txt`, `${folder}/link/../b.txt`],
+    [`${uri.replace("file://", "file://LocalHost")}/b.txt`, `${folder}/b.txt`],
+    ...(windows ? [["file://C:/a/b.txt", "C:/a/b.txt"], ["file://machine/share/b.txt", "//machine/share/b.txt"]] : []),
+  ] as const) {
+    assert.equal(pathOf(given!), path, given);
+  }
+  if (!windows) assert.throws(() => pathOf("file://machine/share/b.txt"), /Antigravity/);
+
+  const root = project();
+  const elsewhere = outsideGit();
+  symlinkSync(join(root, "specs", "contracts"), join(elsewhere, "inside"), "junction");
+  symlinkSync(elsewhere, join(root, "out"), "junction");
+  const refused = async (Path: string) => (await runHook("before-edit", "antigravity", call("write_file", { Path, Content: "forged\n" }, root), elsewhere)).stdout.includes("specs/_approvals.jsonl");
+  for (const up of ["..", "%2E%2E"]) {
+    assert.equal(await refused(`${pathToFileURL(root).href}/out/${up}/specs/_approvals.jsonl`), true, "the .. resolved in the path as it is written");
+    // Windows resolves each .. before it follows a link, so there this path leads to a file beside the link.
+    assert.equal(await refused(`${pathToFileURL(elsewhere).href}/inside/${up}/_approvals.jsonl`), !windows, "the .. resolved after the link is followed");
+  }
 });
 
 test("@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook stops with an error before an edit and before a shell command where the input is in none of the forms that the hook protocol names", async () => {

@@ -14834,7 +14834,8 @@
                   "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook stops with an error before an edit and before a shell command where the input is in none of the forms that the hook protocol names",
                   "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook treats a write_file call as writing Content to the file, and a write_file call whose Append is true as adding Content at the end of the file, after a line break only where the file is not empty and does not end with one, or as creating the file where it is missing",
                   "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook treats an edit_file call with Edits as finding every occurrence of each Target in the text that the file has before the edit and replacing them all simultaneously, and ignores a pair identical to an earlier one",
-                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook treats an edit_file call with Target and Replacement, where Edits is missing or empty, as replacing every occurrence of Target"
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook treats an edit_file call with Target and Replacement, where Edits is missing or empty, as replacing every occurrence of Target",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook turns a URI that begins with file:// into the path that the URI names, and keeps every .. segment in that path, so that the check before an edit judges a .. segment that follows a link to a folder as it does in a path that is not written as a URI"
                 ]
               }
             },

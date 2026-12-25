@@ -1,6 +1,6 @@
 // The hook protocol of Antigravity, Google's coding agent, for the hooks that Antigravity calls native (s-zxj7zu5attznvtd).
+import { randomBytes } from "node:crypto";
 import { isAbsolute } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Edit, HookInput } from "../guard.ts";
 import { gitRoot, systemShell, type HookProtocol } from "./protocol.ts";
 
@@ -13,11 +13,22 @@ interface Input {
   result?: unknown;
 }
 
-/** The absolute path that the argument `Path` names, or null where it is neither an absolute path nor a URI that begins with `file://`. */
+/**
+ * The absolute path that the argument `Path` names, or null where it is neither an absolute path nor a URI that begins with `file://`.
+ * Each `..` in a URI stays in the path, because the check before an edit judges both ways of resolving a `..` that follows a link
+ * (s-4d7neeqqdhspdfw). Node's `fileURLToPath` would resolve the `..` first.
+ */
 function pathOf(given: unknown): string | null {
   if (typeof given !== "string") return null;
-  if (given.startsWith("file://")) return fileURLToPath(given);
-  return isAbsolute(given) ? given : null;
+  const path = given.startsWith("file://") ? pathOfUri(given) : given;
+  return isAbsolute(path) ? path : null;
+}
+
+/** The path that a URI beginning with `file://` names. On Windows, a machine's name in the URI becomes the start of a network path, as in Antigravity. */
+function pathOfUri(uri: string): string {
+  const path = decodeURIComponent(uri.slice("file://".length)).replace(/^localhost(?=[\\/])/i, "");
+  if (process.platform !== "win32") return path;
+  return path.replace(/^[\\/]+(?=[a-z]:)/i, "").replace(/^(?![a-z]:)(?=[^\\/])/i, "//");
 }
 
 /**
@@ -41,14 +52,15 @@ function replacements(args: Record<string, unknown>): Edit[] | null {
  * The edits of a `MultiEdit` that have the effect of making all the replacements simultaneously, although the checks apply the edits
  * of a `MultiEdit` one after another. The first half of the edits puts a mark in place of each text to replace, and the second half puts
  * each new text in place of its mark. A mark consists of characters that Unicode sets aside for a program's internal use, and only of
- * those that none of the texts contains.
+ * those that none of the texts contains. The characters follow one another in a random order, so that nobody can write a mark into the
+ * file beforehand.
  */
 function atOnce(edits: Edit[]): Edit[] {
   const texts = edits.map((e) => e.old_string + e.new_string).join("");
-  const [end, fill] = Array.from({ length: 32 }, (_, i) => String.fromCharCode(0xfdd0 + i)).filter((c) => !texts.includes(c));
-  if (!end || !fill) throw new Error("Antigravity passed an edit whose texts contain the characters that sheriff hook needs to judge it");
-  const mark = (i: number) => end + fill.repeat(i + 1) + end;
-  return [...edits.map((e, i) => ({ ...e, new_string: mark(i) })), ...edits.map((e, i) => ({ ...e, old_string: mark(i) }))];
+  const free = Array.from({ length: 32 }, (_, i) => String.fromCharCode(0xfdd0 + i)).filter((c) => !texts.includes(c));
+  if (free.length < 2) throw new Error("Antigravity passed an edit whose texts contain the characters that sheriff hook needs to judge it");
+  const marks = edits.map(() => Array.from(randomBytes(128), (byte) => free[byte % free.length]).join(""));
+  return [...edits.map((e, i) => ({ ...e, new_string: marks[i]! })), ...edits.map((e, i) => ({ ...e, old_string: marks[i]! }))];
 }
 
 export const antigravity: HookProtocol = {
