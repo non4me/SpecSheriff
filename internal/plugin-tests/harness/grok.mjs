@@ -81,7 +81,7 @@ export async function installInGrok(profile, model) {
   const roots = readdirSync(installed).map((name) => join(installed, name, "skills", "claude-code")).filter((dir) => existsSync(dir));
   if (roots.length !== 1) throw new Error(`Grok Build installed ${roots.length} plugins`);
   const packages = await run(process.execPath, [join(roots[0], "hooks", "packages.mjs"), roots[0]], { cwd: profile.dir, env, timeout: 120000 });
-  if (packages.status !== 0) throw new Error(`the plugin's packages could not be installed:\n${packages.stdout}${packages.stderr}`);
+  if (packages.status !== 0) throw new Error(`the SpecSheriff tools could not be installed:\n${packages.stdout}${packages.stderr}`);
 }
 
 /**

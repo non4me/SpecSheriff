@@ -2,11 +2,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { keepRealConfig } from "./harness/profile.mjs";
 import { claude, git } from "./harness/agent.mjs";
-import { previousRelease, publishRelease, ROOT } from "./harness/release.mjs";
+import { changeTools, previousRelease, publishRelease, ROOT } from "./harness/release.mjs";
 import { initProject, installPlugin, pluginData, pluginRoot } from "./harness/install.mjs";
 import { must, sheriff, startSession, withStandIns } from "./harness/setup.mjs";
 
@@ -53,13 +53,19 @@ function followPrevious(dir, previous) {
   const before = previous.replace(/^v/, "");
   if (!higher(plugin.version, before)) plugin.version = nextPatch(before);
   writeFileSync(file, JSON.stringify(plugin, null, 2) + "\n");
-  const release = join(dir, "skills", "claude-code", "tools", "release");
-  const [first, ...rest] = readFileSync(release, "utf8").split("\n");
-  const tools = first.split(" ")[0];
-  const kept = execFileSync("git", ["show", `${previous}:skills/claude-code/tools/release`], { cwd: ROOT, encoding: "utf8", windowsHide: true }).split(" ")[0];
-  if (!higher(tools, kept)) writeFileSync(release, [first.replace(tools, nextPatch(kept)), ...rest].join("\n"));
-  const hook = join(dir, "skills", "claude-code", "tools", "hooks", "pre-commit");
-  writeFileSync(hook, readFileSync(hook, "utf8").replace("#!/bin/sh\n", `#!/bin/sh\necho "${MARKER}" >&2\n`));
+  // The version of the tools in each release is the one in skills/tools/package.json.
+  const kept = JSON.parse(execFileSync("git", ["show", `${previous}:skills/tools/package.json`], { cwd: ROOT, encoding: "utf8", windowsHide: true })).version;
+  changeTools(dir, (tools) => {
+    const manifest = join(tools, "package.json");
+    const data = JSON.parse(readFileSync(manifest, "utf8"));
+    if (!higher(data.version, kept)) {
+      const release = join(tools, "release");
+      writeFileSync(release, readFileSync(release, "utf8").replace(data.version, nextPatch(kept)));
+      writeFileSync(manifest, JSON.stringify({ ...data, version: nextPatch(kept) }, null, 2) + "\n");
+    }
+    const hook = join(tools, "hooks", "pre-commit");
+    writeFileSync(hook, readFileSync(hook, "utf8").replace("#!/bin/sh\n", `#!/bin/sh\necho "${MARKER}" >&2\n`));
+  });
 }
 
 test("after the guide's commands that install a new release immediately, the next session runs the tools of the release under test, and so do the project's git hooks", async () => {
@@ -79,7 +85,9 @@ test("after the guide's commands that install a new release immediately, the nex
     await startSession(profile, project);
     const now = readFileSync(data, "utf8");
     assert.notEqual(now, old, "the plugin's data directory has the tools of the release under test");
-    assert.equal(now, readFileSync(join(pluginRoot(profile), "tools", "release"), "utf8"));
+    const root = pluginRoot(profile);
+    assert.equal(now, readFileSync(join(root, "node_modules", "specsheriff", "release"), "utf8"));
+    assert.ok(!existsSync(join(root, "tools")), "the plugin contains no SpecSheriff tools of its own");
 
     // The notes on upgrading in the plugin's guide say to run `sheriff reindex` once, after the plugin is updated to a new
     // release. They also say to commit the files that it rewrites before committing anything else. If `sheriff reindex`

@@ -7,20 +7,26 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BUILT } from "./release-publish.mjs";
 
 const plugin = fileURLToPath(new URL("../skills/claude-code/", import.meta.url));
+const tools = join(plugin, "node_modules", "specsheriff");
 
 /**
- * The files of a plugin as a plugin directory receives them. On the user's machine, the packages that the SpecSheriff tools
- * need are installed into node_modules/ at the plugin's root, so these files do not include the plugin's node_modules/. In
- * this repository the build fills that folder so that the tests can run the plugins' tools, and git ignores it.
+ * The files of a plugin as a plugin directory receives them. The SpecSheriff tools are installed on the user's machine, into
+ * node_modules/ at the plugin's root, and the plugin for Codex CLI then copies them into tools/. So these files include neither
+ * folder. In this repository the build fills both so that the tests can run the plugins, and git ignores them.
  */
 function files(dir, root = dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    if (e.isDirectory()) return dir === root && e.name === "node_modules" ? [] : files(join(dir, e.name), root);
+    if (e.isDirectory()) return dir === root && ["node_modules", "tools"].includes(e.name) ? [] : files(join(dir, e.name), root);
     return [join(dir, e.name)];
   });
 }
+
+test("the release commit contains neither node_modules/ nor tools/ of a plugin", () => {
+  assert.deepEqual(BUILT.filter((path) => /^skills\/[^/]+\/(node_modules|tools)$/.test(path)), []);
+});
 
 test("the plugin for Claude Code holds no node_modules folder and no source map", () => {
   const found = files(plugin)
@@ -39,35 +45,29 @@ for (const [name, dir] of [["Claude Code", plugin], ["Codex CLI", fileURLToPath(
   });
 }
 
-test("tools/dist/ of the plugin for Claude Code contains every module that a hook or a skill of the plugin runs", () => {
-  // tools/package.json also names modules of other packages, in its field `imports`.
-  const built = ["tools/dist/", "tools/map/", "tools/package.json"];
+test("the SpecSheriff tools that the plugin for Claude Code installs contain every module that a hook or a skill of the plugin or a git hook runs", () => {
   const named = new Set(
-    files(plugin)
-      .filter((f) => !built.some((dir) => relative(plugin, f).replaceAll("\\", "/").startsWith(dir)))
-      .flatMap((f) => [...readFileSync(f, "utf8").matchAll(/\bdist\/([\w-]+\.js)\b/g)].map((m) => m[1])),
+    [...files(plugin), ...files(join(tools, "hooks"))].flatMap((f) => [...readFileSync(f, "utf8").matchAll(/\bdist\/([\w-]+\.js)\b/g)].map((m) => m[1])),
   );
   assert.ok(named.has("cli.js"), "the hooks run dist/cli.js");
-  const missing = [...named].filter((name) => !existsSync(join(plugin, "tools", "dist", name)));
+  const missing = [...named, "viewer-session.js", "own-tools.js", "push-mode.js", "place-ignored.js"].filter((name) => !existsSync(join(tools, "dist", name)));
   assert.deepEqual(missing, []);
 });
 
-test("the tools of the plugin for Claude Code, with the packages installed at its root, check this repository as the built tools do", () => {
-  for (const entry of ["cli.js", "viewer-session.js", "own-tools.js", "push-mode.js", "place-ignored.js"]) {
-    assert.ok(existsSync(join(plugin, "tools", "dist", entry)), `tools/dist/${entry}`);
-  }
+test("the SpecSheriff tools installed in the root of the plugin for Claude Code check this repository as the built tools do", () => {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const env = { ...process.env, SPECSHERIFF_GUIDELINES_REPO: root };
   for (const command of ["validate", "binding"]) {
-    const shipped = spawnSync(process.execPath, [join(plugin, "tools", "dist", "cli.js"), command], { cwd: root, env, encoding: "utf8" });
+    const shipped = spawnSync(process.execPath, [join(plugin, "hooks", "sheriff.mjs"), command], { cwd: root, env, encoding: "utf8" });
     const built = spawnSync(process.execPath, [join(root, "skills", "tools", "dist", "cli.js"), command], { cwd: root, env, encoding: "utf8" });
     assert.deepEqual([shipped.status, shipped.stdout], [built.status, built.stdout], `sheriff ${command}: ${shipped.stderr}`);
   }
 });
 
-test("no file in the plugin for Claude Code is 5 MiB or larger", () => {
+// Anthropic's plugin directory holds a plugin with a larger file for a reviewer.
+test("each file in the plugin for Claude Code is smaller than 256 KiB", () => {
   const large = files(plugin)
-    .filter((f) => statSync(f).size >= 5 * 1024 * 1024)
+    .filter((f) => statSync(f).size >= 256 * 1024)
     .map((f) => relative(plugin, f).replaceAll("\\", "/"));
   assert.deepEqual(large, []);
 });

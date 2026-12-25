@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { COPILOT_VERSION } from "./harness/copilot.mjs";
 import { GROK } from "./harness/grok.mjs";
-import { ROOT } from "./harness/release.mjs";
+import { previousRelease, ROOT } from "./harness/release.mjs";
 
 const IMAGE = "specsheriff-plugin-tests";
 const FOLDER = "internal/plugin-tests";
@@ -39,8 +39,9 @@ function version(program) {
  * Builds the image from the `Dockerfile`, with the same versions of Claude Code and Codex CLI as those installed on this
  * machine, and with the versions of Copilot CLI and Grok Build that `copilot.json` and `grok.json` name. Besides
  * the `Dockerfile`, the build context contains the package.json and package-lock.json files of the saloon and of the plugin
- * under test. The saloon's files are taken as of the commit that `saloon.json` names. The build puts the packages that
- * these files list into the image's npm cache.
+ * for Claude Code of the previous release. The saloon's files are taken as of the commit that `saloon.json` names. The build
+ * puts the packages that these files list into the image's npm cache. The tests themselves put there the npm package that the
+ * plugin under test installs.
  */
 function buildImage() {
   const context = mkdtempSync(join(tmpdir(), "plugin-tests-image-"));
@@ -50,13 +51,10 @@ function buildImage() {
     for (const file of ["package.json", "package-lock.json"]) {
       writeFileSync(join(context, "saloon", file), execFileSync("git", ["show", `${commit}:${file}`], { cwd: SALOON, windowsHide: true }));
     }
-    // The plugin of the release under test installs from npm the packages that the SpecSheriff tools need. The release's
-    // package.json and package-lock.json come from its tag, or from the build in the working tree when no tag is named.
-    const release = process.env.PLUGIN_TESTS_RELEASE;
+    // The test of the update starts from the plugin of the previous release.
     mkdirSync(join(context, "plugin"));
     for (const file of ["package.json", "package-lock.json"]) {
-      const path = `skills/claude-code/${file}`;
-      writeFileSync(join(context, "plugin", file), release ? execFileSync("git", ["show", `${release}:${path}`], { cwd: ROOT, windowsHide: true }) : readFileSync(join(ROOT, path)));
+      writeFileSync(join(context, "plugin", file), execFileSync("git", ["show", `${previousRelease()}:skills/claude-code/${file}`], { cwd: ROOT, windowsHide: true }));
     }
     const pty = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).devDependencies["@lydell/node-pty"];
     const args = {

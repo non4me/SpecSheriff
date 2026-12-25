@@ -23,7 +23,7 @@ test("the guide's commands install the plugin from the branch release, and a ses
     assert.equal(r.status, 0, r.stderr);
     assert.equal((await git(profile, project, "config", "core.hooksPath")).stdout.trim(), ".githooks");
     const data = pluginData(profile);
-    assert.equal(readFileSync(join(data, "release"), "utf8"), readFileSync(join(pluginRoot(profile), "tools", "release"), "utf8"));
+    assert.equal(readFileSync(join(data, "release"), "utf8"), readFileSync(join(pluginRoot(profile), "node_modules", "specsheriff", "release"), "utf8"));
     assert.equal(await globalConfig(profile, "specsheriff.claudePluginData"), data.replaceAll("\\", "/"));
   });
 });

@@ -1,5 +1,5 @@
 // Tests setup-project.mjs, which sets up the neutral project in which the test cases of the SpecSheriff skills run. The
-// script uses the SpecSheriff tools that the plugin for Claude Code delivers, so `npm run build -w specsheriff-tools`
+// script uses the SpecSheriff tools that the build installs in the root of the plugin for Claude Code, so `npm run build -w specsheriff-tools`
 // must have run first.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setupProject, withoutPlugin } from "./setup-project.mjs";
 
-const TOOLS = fileURLToPath(new URL("../../skills/claude-code/tools", import.meta.url));
+const TOOLS = fileURLToPath(new URL("../../skills/claude-code/node_modules/specsheriff", import.meta.url));
 const git = (cwd, ...args) => spawnSync("git", args, { cwd, encoding: "utf8" }).stdout.trim();
 
 /** Sets up the neutral project in a temporary folder that the test removes, with SPECSHERIFF_GUIDELINES_REPO unset for the duration of the test. */

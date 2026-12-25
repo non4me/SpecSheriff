@@ -9,8 +9,8 @@
 //
 //   node internal/skill-evals/setup-project.mjs <tools> <target> [<target without the plugin>]
 //
-// <tools> is the folder of the built SpecSheriff tools that the plugin for Claude Code delivers, such as
-// skills/claude-code/tools. Each target is an empty folder or one that does not exist yet. The project in <target> is as
+// <tools> is the folder of the SpecSheriff tools that the build installs in the root of the plugin for Claude Code,
+// skills/claude-code/node_modules/specsheriff. Each target is an empty folder or one that does not exist yet. The project in <target> is as
 // `sheriff init` leaves it, including the plugin's declarations and SpecSheriff's block of instructions. The checks of the
 // repository's setup therefore report no faults in the arm with the plugin. The copy in <target without the plugin>, for the
 // arm without the plugin, lacks both.

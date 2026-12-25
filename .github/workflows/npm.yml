@@ -1,17 +1,19 @@
-# Publishes the npm package `specsheriff` when a release tag is pushed, as internal/release.md describes.
+# Publishes the npm package `specsheriff` when a release tag is pushed, as internal/release.md describes. The tagged commit contains the
+# package's tarball. The release's plugin tests ran with that tarball, and the package-lock.json of each plugin names its checksum. So
+# this workflow publishes the tarball as it is, and runs no code from the repository or from a package.
 name: npm package
 
 on:
   push:
     tags: ["v*"]
 
-permissions:
-  contents: read
-
 jobs:
-  # This job runs code from other packages, so it has no permission to publish.
-  build:
+  publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm accepts the package from this workflow without a token (https://docs.npmjs.com/trusted-publishers).
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -19,34 +21,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-          package-manager-cache: false
-      - run: npm ci --ignore-scripts
-      - run: npm run build -w specsheriff-tools
-      - run: node --test skills/tools/test/e2e/npm.test.ts
-      - run: npm pack ./skills/tools/npm/package
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: npm-package
-          path: specsheriff-*.tgz
-          if-no-files-found: error
-
-  # This job only publishes the archive that the job `build` has packed. It runs no code from the repository or from a package.
-  publish:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      # npm accepts the package from this workflow without a token (https://docs.npmjs.com/trusted-publishers).
-      id-token: write
-    steps:
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: npm-package
       - name: Publish the npm package unless the registry has this version
+        working-directory: skills/tools/npm/tarball
         run: |
           archive=$(echo specsheriff-*.tgz)
           version=${archive#specsheriff-}

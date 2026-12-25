@@ -200,7 +200,12 @@ def build_inputs(root: Path, cases: Path, only: list[str], temp: Path) -> tuple[
 
 
 def tools(root: Path) -> Path:
-    return root / "skills" / "claude-code" / "tools"
+    return root / "skills" / "claude-code" / "node_modules" / "specsheriff"
+
+
+def tarball(root: Path) -> Path:
+    """The tarball of the npm package that the plugin installs."""
+    return next((root / "skills" / "tools" / "npm" / "tarball").glob("specsheriff-*.tgz"))
 
 
 def with_plugin(environment: Path) -> Path:
@@ -208,7 +213,7 @@ def with_plugin(environment: Path) -> Path:
     return environment.parent / "project-with-plugin"
 
 
-def evaluate_with(environment: Path, config: Path):
+def evaluate_with(environment: Path, config: Path, package: Path):
     """Return a function that first adds files to the generated wrapper and to the tasks of the with-plugin arm, and
     then calls SkillEvaluator's engine."""
 
@@ -222,7 +227,7 @@ def evaluate_with(environment: Path, config: Path):
         def stage(agent, task_dirs):
             stage_with_arm(agent, task_dirs)
             for task in task_dirs:
-                complete_with_arm(task / "environment", with_plugin(environment))
+                complete_with_arm(task / "environment", with_plugin(environment), package)
 
         hooks.stage_with_arm = stage
         return EvaluationService().evaluate(options, progress_reporter=PlainProgressReporter())
@@ -230,9 +235,12 @@ def evaluate_with(environment: Path, config: Path):
     return evaluate
 
 
-def complete_with_arm(env_dir: Path, project: Path) -> None:
+def complete_with_arm(env_dir: Path, project: Path, package: Path) -> None:
     """Prepare the with-plugin arm's image:
     - put the with-plugin arm's copy of the neutral project, at `project`, in place of the baseline arm's copy;
+    - put `package`, the tarball of the npm package that the plugin installs, into npm's cache. SkillEvaluator leaves
+      the plugin's node_modules/ out of the image, so the hook that runs when a session starts installs that package. npm
+      finds it in the cache by its checksum, although the npm registry lacks a package that has not been released;
     - convert SkillEvaluator's generated scripts to LF line endings;
     - write the reviewer's settings into the global git configuration;
     - put claude-wrapper.sh in place of claude, so that the reviewer that a git hook starts uses the Claude
@@ -244,8 +252,12 @@ def complete_with_arm(env_dir: Path, project: Path) -> None:
         script.write_bytes(script.read_bytes().replace(b"\r\n", b"\n"))
     wrapper = (Path(__file__).parent / "claude-wrapper.sh").read_bytes().replace(b"\r\n", b"\n")
     (env_dir / "claude-wrapper.sh").write_bytes(wrapper)
+    shutil.copyfile(package, env_dir / package.name)
     lines = [
         "",
+        "# tier3.py: the npm package that the plugin installs, in npm's cache",
+        f"COPY {package.name} /opt/tier3/{package.name}",
+        f"RUN npm cache add /opt/tier3/{package.name}",
         "# tier3.py: the reviewer's settings, so that the session start does not ask the agent for them",
         "RUN " + " && ".join(f"git config --global specsheriff.review.{k} {v}" for k, v in REVIEWER.items()),
         "# tier3.py: claude-wrapper.sh in place of claude, so that the reviewer has the agent's token",
@@ -315,7 +327,7 @@ def main() -> None:
             work_dir=temp,
             load="native",
             evals_source=source,
-            evaluate=evaluate_with(environment, config),
+            evaluate=evaluate_with(environment, config, tarball(root)),
         )
     if reason := EvaluationService.failure_reason(outcome.result):
         fail(f"SkillEvaluator's run failed: {reason}")

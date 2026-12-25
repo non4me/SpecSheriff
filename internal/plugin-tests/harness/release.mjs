@@ -1,14 +1,15 @@
 // The release under test, published on the stand-in for GitHub. The profile's git configuration redirects every github.com
 // URL to the stand-in. The guides' commands therefore run unchanged, and the project settings that `sheriff init` writes
 // work unchanged.
-import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { execFileSync, execSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { git } from "./agent.mjs";
 import { startForge } from "./forge.mjs";
-// The files that the build writes into the two plugins and that a release commit adds to the tree of `main`.
-import { BUILT } from "../../../scripts/release-publish.mjs";
+// The files that a release commit adds to the tree of `main`, among them the tarball of the npm package `specsheriff`.
+import { BUILT, TARBALL } from "../../../scripts/release-publish.mjs";
 
 /** The root of this repository. */
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -48,6 +49,49 @@ export function previousRelease() {
 }
 
 /**
+ * Changes the SpecSheriff tools of the release in `dir`. The function `change(tools)` is called with the folder into which the
+ * tarball of the npm package `specsheriff` is unpacked. The changed npm package is then packed into a new tarball, and each
+ * plugin is made to name the version and the checksum of that tarball.
+ */
+export function changeTools(dir, change) {
+  const folder = join(dir, TARBALL);
+  const [earlier] = readdirSync(folder);
+  // The name is relative, because the tar of Git for Windows takes the part of a path before a colon for the name of a machine.
+  execFileSync("tar", ["-xzf", earlier], { cwd: folder, windowsHide: true });
+  rmSync(join(folder, earlier));
+  change(join(folder, "package"));
+  const { version } = JSON.parse(readFileSync(join(folder, "package", "package.json"), "utf8"));
+  execSync("npm pack ./package --ignore-scripts", { cwd: folder, stdio: "ignore", windowsHide: true });
+  rmSync(join(folder, "package"), { recursive: true });
+  const tarball = `specsheriff-${version}.tgz`;
+  const integrity = `sha512-${createHash("sha512").update(readFileSync(join(folder, tarball))).digest("base64")}`;
+  for (const plugin of ["claude-code", "codex"]) {
+    const edit = (name, of) => {
+      const file = join(dir, "skills", plugin, name);
+      const data = JSON.parse(readFileSync(file, "utf8"));
+      of(data);
+      writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+    };
+    edit("package.json", (manifest) => (manifest.dependencies.specsheriff = version));
+    edit("package-lock.json", ({ packages }) => {
+      packages[""].dependencies.specsheriff = version;
+      Object.assign(packages["node_modules/specsheriff"], { version, resolved: `https://registry.npmjs.org/specsheriff/-/${tarball}`, integrity });
+    });
+  }
+}
+
+/**
+ * Puts the tarball of the npm package `specsheriff` in the release in `dir` into npm's cache. npm looks for a tarball there by
+ * its checksum before it asks the npm registry, which lacks a version that has not been published yet. A release up to 1.12.0
+ * contains no tarball.
+ */
+function cacheTools(profile, dir) {
+  const folder = join(dir, TARBALL);
+  if (!existsSync(folder)) return;
+  for (const name of readdirSync(folder)) execSync(`npm cache add "${join(folder, name)}"`, { cwd: profile.dir, env: profile.env, stdio: ["ignore", "ignore", "inherit"], windowsHide: true });
+}
+
+/**
  * Publishes a release on the branch `release` of `non4me/SpecSheriff` on the stand-in for GitHub.
  * - With `ref`, the release is the commit of this repository that `ref` names. `ref` can be, for example, the tag of an
  *   earlier release.
@@ -69,6 +113,7 @@ export async function publishRelease(profile, github, { ref = process.env.PLUGIN
   if (ref) await must(git(profile, src, "checkout", "-q", "--detach", ref));
   else for (const path of BUILT) cpSync(join(ROOT, path), join(src, path), { recursive: true });
   if (change) await change(src);
+  cacheTools(profile, src);
   if (!ref || change) {
     await must(git(profile, src, "add", "-A"));
     if (!ref) await must(git(profile, src, "add", "-f", ...BUILT));

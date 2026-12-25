@@ -14,27 +14,33 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   `claude-<key>-…` for a declaration, `codex-<event>-…` for an entry in `.codex/hooks.json`.
   `npm run build -w specsheriff-tools` compiles them into `dist/`, copies the SpecSheriff guidelines and
   their schema into `guidelines/`, writes into `map/` the licence notices of the libraries that the map's web page
-  carries, then lays all of it out in each plugin as `tools/`. Beside `dist/` are `release`, the version and the time
-  of the build, and `agent`, naming the plugin's agent. At each plugin's root the build writes `package.json` and
-  `package-lock.json`, which name each package that the tools need at runtime, at the exact version that the root
-  `package-lock.json` pins. The packages are installed from npm on the user's machine (s-9acdarufnkp3wkk). In this
-  repository the build also copies them into each plugin's `node_modules/`, which git ignores, so that the tests can run
-  the plugins' tools. `npm install` at the root runs the build.
+  carries. `npm install` at the root runs the build.
 
-  The build also lays out the npm package `specsheriff` in `skills/tools/npm/package/`, which git ignores. The npm package
-  contains the same tools as the plugins, but not the file `agent`. It also contains its own program `dist/npm.js` and, in `vendor/`,
+  The build then lays all of it out as the npm package `specsheriff` in `skills/tools/npm/package/`. Beside `dist/` is the file `release`, whose
+  first line gives the version of the tools and the time of the build. The npm package also contains, in `vendor/`,
   the files that the tools need from other packages. `skills/tools/scripts/vendor.mjs` writes `vendor/`, with the licence of each of those packages in
-  `vendor/LICENSES.txt`. The npm package's `README.md` is made from `skills/tools/npm/README.md`.
+  `vendor/LICENSES.txt`. The npm package's `README.md` is made from `skills/tools/npm/README.md`. The build packs the npm package into the
+  tarball `skills/tools/npm/tarball/specsheriff-<version>.tgz`. Git ignores the npm package and the tarball on `main`.
+
+  Neither plugin contains the SpecSheriff tools. On the user's machine, they are installed from the npm registry
+  (s-9acdarufnkp3wkk). At each plugin's root the build writes:
+  - `package.json` and `package-lock.json`, which name the npm package `specsheriff` at its exact version, with the checksum of the tarball;
+  - `agent`, which names the plugin's agent;
+  - `guidelines/`, the wording of the guidelines that the plugin has the agent follow (s-fx3fej4vcdsuyxu).
+
+  In this repository the build also puts the npm package into each plugin's `node_modules/`, and into `tools/` of the plugin for Codex CLI, as an
+  installation does, so that the tests can run the plugins. Git ignores all three folders.
 - `skills/claude-code/` — the plugin for Claude Code: its manifest, the skills, `hooks/hooks.json` and
-  the scripts it names, the manifests and the declarations of hooks for Cursor and for Grok Build, `.mcp.json`, which declares the MCP server, and `tools/`, `package.json` and `package-lock.json`, which `.gitignore` keeps out
-  of `main` and only a release commits. The build makes the skills and the hook
+  the scripts it names, the manifests and the declarations of hooks for Cursor and for Grok Build, `.mcp.json`, which declares the MCP server, as well as `agent`, `guidelines/`, `package.json` and `package-lock.json`. `.gitignore` keeps these last four out
+  of `main`, and only a release commits them. The build makes the skills and the hook
   scripts of the plugin for Codex CLI from those of this plugin.
 - `skills/codex/` — the plugin for Codex CLI: its manifest `.codex-plugin/plugin.json`, `.mcp.json`, which declares
   the MCP server, its guide and licence. The build writes the following into it, all of which are kept out of `main` and committed only by a release:
   - `skills/`, each skill of the plugin for Claude Code, adapted for Codex by the overlays in
     `skills/tools/scripts/copy-assets.mjs`, each of which must find its text exactly once;
-  - `hooks/`, the scripts that the agent's hooks for Codex call and the script that starts the MCP server;
-  - `tools/`;
+  - `hooks/`, the scripts that the agent's hooks for Codex and the skills call, and the script that starts the MCP server;
+  - `agent` and `guidelines/`;
+  - `assets/`, the plugin's icon;
   - `package.json` and `package-lock.json`.
 - `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` — the marketplace, for
   Claude Code and for Codex CLI, each listing its plugin by its relative path.
@@ -97,6 +103,8 @@ run release -- --dry-run`:
   guidelines is incompatible with the previous release.
 - `--notes <file>` names a file that contains the changelog entry for a major version, as rewritten by the agent from
   the generated entry. It is accepted only together with `--major`.
+- `--finish` completes a release that stopped after it had been tagged and had passed the plugin tests, as the section "An interrupted
+  release" describes. No other option can be given with it.
 
 ### The parts and their versions
 
@@ -111,7 +119,7 @@ The tools, the npm package `specsheriff`, which contains them, and the plugin fo
 released together. The plugins
 for Claude Code and for Codex CLI share one version, since they are built from one source. A file that belongs to no
 part, such as a file in `docs/` or `README.md`, affects only the project's version. The root `package-lock.json` belongs
-to the tools, since it pins the versions of the packages that the build copies into the plugins. A moved file counts as
+to the tools, since it pins the versions of the packages whose files the build copies into the npm package. A moved file counts as
 a change at its old path and at its new one. The build outputs that git ignores on `main` are never compared with the
 previous release.
 
@@ -126,7 +134,7 @@ The versions written in that commit are raised as follows:
   guidelines changed while none of their rules did.
 - The tools' version gets at least the bump that the guidelines' version gets, since the tools' package contains a copy
   of the guidelines. If a file that belongs to the tools changed, the tools' version gets at least a patch version bump.
-- The plugins' version gets at least the bump that the tools' version gets, since the plugins contain the tools. If a
+- The plugins' version gets at least the bump that the tools' version gets, since each plugin installs the tools at an exact version. If a
   file that belongs to the plugins changed, the plugins' version gets at least a patch version bump.
 - The project's version gets the same bump as the part whose version is raised the most. If a file that
   belongs to no part changed, the project's version gets at least a patch version bump.
@@ -149,9 +157,9 @@ Versioning 2.0.0 requires.
   versions of the structure.
 - The history of `main` does not contain the commit `Release: <version>` of the newest release. A release is made from
   `main`, so the tag of that release was created by mistake. The error message names the command that deletes the tag.
-- The last commit on `main` is a commit `Release: <version>` whose release was never tagged, or the newest release tag
-  has not been pushed to `origin`. Either is left behind by a release that stopped partway, as the section "An
-  interrupted release" describes.
+- The last commit on `main` is a commit `Release: <version>` whose release was never tagged, the newest release tag
+  has not been pushed to `origin`, or the branch `release` on `origin` does not point to that tag. Each of these states is left behind by a
+  release that stopped partway, as the section "An interrupted release" describes.
 - The changelog entry contains a sid or the number of a node. Outside `specs/`, `sheriff citations` refuses the number
   of a node, and it refuses a sid once the node that the sid names is removed.
 
@@ -198,23 +206,26 @@ stops at that step until the field is raised.
    the tools from the same release as the plugin that the project uses. It writes the changelog entry into
    `CHANGELOG.md`. It commits these changes on `main` as `Release: <project version>`, with the git hooks running, as
    they do for any other commit. The commit's message names the versions of the guidelines, the tools and the plugins.
-6. It builds the tools. The build writes the file `tools/release` into each plugin. The file's first line is
-   `<tools version> built <time>`. The git hooks and the hook that runs at the start of a session read that line. The
-   second line names the versions of the project, the guidelines, the tools and the plugins.
-7. It makes the release commit. Its tree is the tree of the commit made in step 5, with `skills/claude-code/tools/`,
-   `skills/codex/skills/`, `skills/codex/hooks/`, `skills/codex/tools/` and `skills/codex/assets/` added. Its parents are that commit and the
+6. It builds the tools, the tarball of the npm package and the plugins. The npm registry never accepts a version twice. So, where the
+   tools' version was not raised, the build takes the tarball from the previous release's tag, and the plugins install that tarball. The script then looks up the
+   tools' version in the npm registry, and stops if the registry has that version with a different checksum.
+7. It makes the release commit. Its tree is the tree of the commit made in step 5, with the files that the build writes into the plugins and the
+   tarball added, as `BUILT` in `scripts/release-publish.mjs` lists them. Its parents are that commit and the
    last commit on the `release` branch, if there is one. Its message names the versions of the guidelines, the tools and the
    plugins. It also says which tiers of the skill tests passed and whether tier 2 was skipped.
 8. It tags the release commit `v<project version>` and moves `release` to it.
 9. It runs the plugin tests on the tagged release, as the section "Testing the plugins" describes. If they fail, it
    pushes nothing and stops, and its error message names the commands that undo the release.
-10. It pushes `main`, `release` and the tag in one atomic push. The pre-push hook first runs the checks that SpecSheriff
+10. It pushes `main` and the tag in one atomic push. The pre-push hook first runs the checks that SpecSheriff
     runs before a push. Pushing the tag makes GitHub Actions publish the npm package, as the section "The npm package" describes.
-11. It packs the plugin for Codex CLI from the tagged release into the ZIP file
+11. It asks the npm registry every 20 seconds, for at most 30 minutes, whether it has the npm package with the checksum that the plugins name.
+    Once the registry has it, the script pushes `release`, and the pre-push hook runs its checks again. Users get the plugins from `release`, and a plugin
+    cannot work until the npm package can be installed. So `release` is pushed last.
+12. It packs the plugin for Codex CLI from the tagged release into the ZIP file
     `dist/specsheriff-codex-<project version>.zip`, whose root is the plugin's root. It prints the file's path. The owner
     uploads that file to OpenAI's plugin directory at https://platform.openai.com/plugins. `scripts/plugin-files.test.mjs`
     checks the plugin against the limits that the directory sets on a plugin's files and manifest.
-12. It starts tier 3 of the skill tests in the background, as the section "Testing the skills" describes. It prints
+13. It starts tier 3 of the skill tests in the background, as the section "Testing the skills" describes. It prints
     where the run will write its report and its log.
 
 The `release` branch holds only releases, so a project's marketplace never reads the work in progress on `main`. Claude
@@ -224,14 +235,14 @@ The command `codex plugin marketplace upgrade` installs it immediately.
 
 ### The npm package
 
-Pushing a release tag starts the workflow `.github/workflows/npm.yml` on GitHub Actions. The workflow builds the npm
-package `specsheriff` from the tagged commit, runs the tests of the npm package and publishes it to the npm registry. The workflow
-publishes nothing if the registry already has the version that the workflow has built. That is the case after a release that left the tools'
-version unchanged. If the workflow fails, the release of the plugins still stands, and the workflow can be run again from its page on
-GitHub.
+Pushing a release tag starts the workflow `.github/workflows/npm.yml` on GitHub Actions. The workflow publishes the tarball of the npm
+package `specsheriff` that the tagged commit contains. It neither builds the npm package nor packs it, because the plugins name the
+checksum of the tarball with which the plugin tests ran, and a new build would have a different checksum. The workflow
+publishes nothing if the registry already has the tarball's version. That is the case after a release that left the tools'
+version unchanged. If the workflow fails, it can be run again from its page on GitHub. Until it succeeds, users keep getting the previous
+release.
 
-The job that builds, tests and packs the npm package runs code from other packages, so it has no permission to publish. Another job, which
-runs no code from the repository or from a package, publishes the packed archive.
+The workflow runs no code from the repository or from a package, since it has permission to publish.
 
 The repository stores no npm token. npm trusts the workflow itself. npm calls this trusted publishing. The owner sets
 it up once, in the settings of the npm package on npmjs.com:
@@ -241,7 +252,7 @@ it up once, in the settings of the npm package on npmjs.com:
 - under "Publishing access", "Require two-factor authentication and disallow tokens".
 
 The trusted publisher expires unless the workflow publishes a version within two days after the trusted publisher is set up. So the owner sets
-it up just before a release that raises the tools' version.
+it up just before a release that raises the tools' version. Without it, the workflow fails, and the release stops at step 11.
 
 The trusted publisher and "Publishing access" can be set only for a package that is already in the registry. So the owner published the first version, 1.12.1, by hand on
 2026-12-24. npm accepted it, but at first the registry showed only npm's own placeholder, `0.0.0-stage`. Version 1.12.1 contains the tools from the commit
@@ -264,7 +275,7 @@ version was bumped gets a section of its own, unless the section would have noth
   in the section on the tools. A rule in a table's cell has no title. It is named by the table's title followed by the
   text of the first cell of its row. Where the table's first column holds rules, the rule's own first sentence is used
   in place of that text.
-- The tools contain a copy of the guidelines, and the plugins contain the tools. The section on the tools says, for
+- The tools contain a copy of the guidelines, and the plugins install the tools. The section on the tools says, for
   example, "Carries Guidelines 1.1.0." when the same release bumped the guidelines' version. The section on the plugins
   says, for example, "Carries Tools 1.1.0." when the same release bumped the tools' version.
 - Under Fixed, each part's section lists the first line of each commit that changed no rule. Such a commit is listed
@@ -295,13 +306,17 @@ How to recover from a release that stopped partway depends on the point at which
   changed the files that it writes. `git restore .` undoes the changes. If git does not track `CHANGELOG.md` yet, delete that file as well.
 - **After the commit `Release: <version>` and before the tag.** `npm run release` refuses to start until
   `git reset --hard HEAD^` has removed that commit.
-- **After the tag, when the plugin tests failed.** Nothing has been pushed, and `npm run release` refuses to start while
-  the tag exists here but not on `origin`. To undo the release, run the three commands that the error message names:
+- **After the release was tagged, when the plugin tests failed.** Nothing has been pushed, and `npm run release` refuses to start while
+  the tag exists locally but not on `origin`. To undo the release, run the three commands that the error message names:
   `git tag -d v<version>`, `git reset --hard HEAD^` and `git branch -f release origin/release`. Then fix the defect on
   `main` and make the release again. No version number is used up, since the tag was never pushed.
-- **After the tag, when the push failed.** `npm run release` refuses to start while the tag exists here but not on
-  `origin`. If the plugin tests passed, `git push --atomic origin main release v<version>` completes the push. To undo
+- **After the release was tagged, when the push of `main` and the tag failed.** `npm run release` refuses to start while the tag exists locally but not on
+  `origin`. If the plugin tests passed, `npm run release -- --finish` takes steps 10 to 13. To undo
   the release instead, run `git tag -d v<version>`, `git reset --hard HEAD^` and `git branch -f release origin/release`.
+- **After the push of `main` and the tag.** Either the npm registry did not get the npm package within 30 minutes, or the push of `release` failed. `npm run
+  release` refuses to start while the branch `release` on `origin` does not point to the newest tag. If the workflow failed, fix the
+  cause and run the workflow again from its page on GitHub. Then `npm run release -- --finish` completes the release. It repeats no step
+  that has already been done.
 
 If a changelog entry turns out to be wrong after the release is published, correct it with an ordinary commit to
 `CHANGELOG.md`.

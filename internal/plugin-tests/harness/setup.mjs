@@ -7,7 +7,7 @@ import { startModel } from "./model.mjs";
 import { makeProfile } from "./profile.mjs";
 import { claude, git, run } from "./agent.mjs";
 import { publishRelease, startGitHub } from "./release.mjs";
-import { initProject, installCodexPlugin, installPlugin, toolsRoot } from "./install.mjs";
+import { initProject, installCodexPlugin, installPlugin, sheriffIn, toolsRoot } from "./install.mjs";
 
 /**
  * Runs `body(profile, github, model)` with a new profile, the stand-in for the model and the stand-in for GitHub, and
@@ -28,7 +28,7 @@ export async function withStandIns(scenario, body) {
 
 /** Runs the installed plugin's `sheriff` with `args` in `dir`. */
 export function sheriff(profile, dir, ...args) {
-  return run(process.execPath, [join(toolsRoot(profile), "tools", "dist", "cli.js"), ...args], { cwd: dir, env: profile.env });
+  return run(process.execPath, [sheriffIn(toolsRoot(profile)), ...args], { cwd: dir, env: profile.env });
 }
 
 /** Waits for the result of a program, which `pending` will deliver, and returns the result. If the program's exit code is not 0, the function throws an error whose message includes `what` and the program's output. */

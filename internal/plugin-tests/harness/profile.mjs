@@ -31,9 +31,10 @@ export function keepRealConfig() {
 const DROPPED = /^(ANTHROPIC_|CLAUDE_|CODEX_|COPILOT_|CURSOR_|GROK_|XAI_|OPENAI_|GITHUB_TOKEN$|GH_TOKEN$|GIT_|SPECSHERIFF_|SKILLEVAL_)/i;
 
 /**
- * The npm cache of the user who runs the tests. A profile's own home folder would give npm an empty cache. The Linux
- * container has no network. There, the build of the image puts the plugin's packages into this cache, and npm installs them
- * from it.
+ * The npm cache of the user who runs the tests. A profile's own home folder would give npm an empty cache. The plugin under
+ * test installs the npm package `specsheriff` from this cache, into which `publishRelease` puts the tarball of the release
+ * under test. The Linux container has no network. There, the build of the image puts into this cache what the plugin of the
+ * previous release installs.
  */
 const NPM_CACHE = execSync("npm config get cache", { encoding: "utf8", windowsHide: true }).trim();
 

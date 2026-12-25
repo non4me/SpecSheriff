@@ -48,7 +48,7 @@ test("the guide's commands install the plugin for Codex CLI, and the plugin's ho
   const scenario = { agent: [], reviewer: [] };
   await withStandIns(scenario, async (profile, github, model) => {
     const { dir, file, sid } = await project(profile, github);
-    assert.equal(readFileSync(join(codexPluginRoot(profile), "tools", "agent"), "utf8").trim(), "codex");
+    assert.equal(readFileSync(join(codexPluginRoot(profile), "agent"), "utf8").trim(), "codex");
     const before = readFileSync(file, "utf8");
     const line = before.split("\n").find((l) => l.includes("The system keeps each record"));
     const patch = ["*** Begin Patch", "*** Update File: specs/base/records.json", "@@", `-${line}`, `+${line.replace("each", "every")}`, "*** End Patch"].join("\n");

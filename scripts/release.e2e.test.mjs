@@ -1,11 +1,14 @@
-// End-to-end tests of scripts/release.mjs and scripts/release-files.mjs. Each test of release.mjs runs the script in a
-// temporary git repository that holds the files of every part and has a previous release. Together, these tests check
+// End-to-end tests of scripts/release.mjs, scripts/release-files.mjs and scripts/release-publish.mjs. Each test of release.mjs runs
+// the script in a temporary git repository that holds the files of every part and has a previous release. Together, these tests check
 // the versions that the script computes and the cases in which the script refuses to make a release. Each test of
-// release-files.mjs writes a release's versions into a temporary directory laid out like this repository's root.
+// release-files.mjs writes a release's versions into a temporary directory laid out like this repository's root. The tests of
+// release-publish.mjs publish a release to a bare repository that stands in for GitHub, with a function that stands in for the npm registry.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -140,16 +143,53 @@ test("a major version without notes writes the generated entry as a draft and ch
   assert.deepEqual(git(dir, "tag", "--list"), "v0.9.0");
 });
 
-test("the built release file of each plugin names the version of the project and of each part", () => {
+test("the file release of the built npm package names the versions of the SpecSheriff tools and of the guidelines", () => {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const json = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
-  const project = json("package.json");
-  const named = `project ${project.version}, guidelines ${project.guidelinesVersion}, tools ${json("skills/tools/package.json").version}, plugin ${json("skills/claude-code/.claude-plugin/plugin.json").version}`;
-  for (const plugin of ["claude-code", "codex"]) {
-    const [first, second] = readFileSync(join(root, "skills", plugin, "tools", "release"), "utf8").split("\n");
-    assert.match(first, /^\d+\.\d+\.\d+ built \S+$/, plugin);
-    assert.equal(second, named, plugin);
+  const tools = json("skills/tools/package.json").version;
+  const [first, second] = readFileSync(join(root, "skills/tools/npm/package/release"), "utf8").split("\n");
+  assert.match(first, /^\d+\.\d+\.\d+ built \S+$/);
+  assert.equal(first.split(" ")[0], tools);
+  assert.equal(second, `guidelines ${json("package.json").guidelinesVersion}, tools ${tools}`);
+});
+
+/** The checksum of the file at `path`, as a package-lock.json states it. */
+const checksum = (path) => `sha512-${createHash("sha512").update(readFileSync(path)).digest("base64")}`;
+
+test("a build given the tarball of an earlier release makes plugins that install that very tarball", (t) => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), "release-build-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const left = new Set(["node_modules", "npm", "test"].map((name) => join(root, "skills/tools", name)).concat(["claude-code", "codex"].map((plugin) => join(root, "skills", plugin, "node_modules"))));
+  for (const path of ["skills/tools", "skills/claude-code", "skills/codex", "specs", "package.json", "package-lock.json", "LICENSE", ".github"]) {
+    cpSync(join(root, path), join(dir, path), { recursive: true, filter: (from) => !left.has(from) });
   }
+  mkdirSync(join(dir, "skills/tools/npm"));
+  cpSync(join(root, "skills/tools/npm/README.md"), join(dir, "skills/tools/npm/README.md"));
+  symlinkSync(join(root, "node_modules"), join(dir, "node_modules"), "junction");
+  const [name] = readdirSync(join(root, "skills/tools/npm/tarball"));
+  const earlier = join(dir, name);
+  cpSync(join(root, "skills/tools/npm/tarball", name), earlier);
+  const built = spawnSync(process.execPath, ["skills/tools/scripts/copy-assets.mjs"], { cwd: dir, encoding: "utf8", env: { ...process.env, SPECSHERIFF_TARBALL: earlier } });
+  assert.equal(built.status, 0, built.stderr);
+  assert.deepEqual(readdirSync(join(dir, "skills/tools/npm/tarball")), [name]);
+  assert.equal(checksum(join(dir, "skills/tools/npm/tarball", name)), checksum(earlier));
+  const release = (path) => readFileSync(join(path, "release"), "utf8");
+  for (const plugin of ["claude-code", "codex"]) {
+    const { packages } = JSON.parse(readFileSync(join(dir, "skills", plugin, "package-lock.json"), "utf8"));
+    assert.equal(packages["node_modules/specsheriff"].integrity, checksum(earlier), plugin);
+    assert.equal(release(join(dir, "skills", plugin, "node_modules/specsheriff")), release(join(root, "skills/tools/npm/package")), plugin);
+  }
+});
+
+test("a build given the tarball of another version of the SpecSheriff tools stops", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "release-build-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  write(dir, "specsheriff-0.0.1.tgz", "");
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const built = spawnSync(process.execPath, [join(root, "skills/tools/scripts/copy-assets.mjs")], { encoding: "utf8", env: { ...process.env, SPECSHERIFF_TARBALL: join(dir, "specsheriff-0.0.1.tgz") } });
+  assert.notEqual(built.status, 0);
+  assert.match(built.stderr, /specsheriff-0\.0\.1\.tgz is not the tarball of version /);
 });
 
 /** A temporary directory laid out like this repository's root, with every file into which a release writes a version. */
@@ -283,10 +323,10 @@ test("a previous release whose tag is not on origin stops the release, saying ho
   const r = run(dir, "--dry-run");
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /v0\.9\.1 is tagged here but not on origin/);
-  assert.ok(r.stderr.includes("git push --atomic origin main release v0.9.1"));
+  assert.ok(r.stderr.includes("npm run release -- --finish"));
 });
 
-test("a previous release whose tag is on origin does not stop the release", (t) => {
+test("a previous release that is on origin, with the branch release at its tag, does not stop the release, and one with that branch elsewhere does, saying how to finish it", (t) => {
   const dir = repository(t);
   const origin = mkdtempSync(join(tmpdir(), "origin-"));
   t.after(() => rmSync(origin, { recursive: true, force: true }));
@@ -295,6 +335,11 @@ test("a previous release whose tag is on origin does not stop the release", (t) 
   git(dir, "push", "-q", "origin", "main", "v0.9.0");
   write(dir, "skills/codex/README.md", "The guide, corrected.\n");
   commitAll(dir, "Guides: a sentence corrected");
+  const unfinished = run(dir, "--dry-run");
+  assert.notEqual(unfinished.status, 0);
+  assert.match(unfinished.stderr, /the branch release on origin does not point to v0\.9\.0/);
+  assert.ok(unfinished.stderr.includes("npm run release -- --finish"));
+  git(dir, "push", "-q", "origin", "v0.9.0^{commit}:refs/heads/release");
   const r = run(dir, "--dry-run");
   assert.equal(r.status, 0, r.stderr);
 });
@@ -361,45 +406,134 @@ function readyToPublish(t) {
   git(dir, "branch", "release", "v0.9.0");
   git(dir, "push", "-q", "origin", "main", "release", "v0.9.0");
   write(dir, "skills/codex/README.md", "The guide, corrected.\n");
-  // On main, as in this repository, git ignores what the build writes into the plugins.
-  write(dir, ".gitignore", "skills/claude-code/tools/\nskills/claude-code/package.json\nskills/claude-code/package-lock.json\nskills/codex/skills/\nskills/codex/hooks/\nskills/codex/tools/\nskills/codex/assets/\nskills/codex/package.json\nskills/codex/package-lock.json\n");
+  // On main, as in this repository, git ignores what the build writes.
+  write(dir, ".gitignore", BUILT.map((path) => `/${path}\n`).join(""));
   commitAll(dir, "Guides: a sentence corrected");
   write(dir, "CHANGELOG.md", "# Changelog\n");
   commitAll(dir, "Release: 0.9.1");
   return { dir, origin };
 }
+const LOCKS = ["skills/claude-code/package-lock.json", "skills/codex/package-lock.json"];
 const BUILT = [
-  "skills/claude-code/tools/sheriff.js", "skills/claude-code/package.json", "skills/claude-code/package-lock.json",
-  "skills/codex/skills/spec/SKILL.md", "skills/codex/hooks/hooks.json", "skills/codex/tools/sheriff.js", "skills/codex/assets/specsheriff.svg", "skills/codex/package.json", "skills/codex/package-lock.json",
+  ...LOCKS,
+  "skills/claude-code/agent", "skills/claude-code/guidelines/spec.json", "skills/claude-code/package.json",
+  "skills/codex/agent", "skills/codex/guidelines/spec.json", "skills/codex/package.json",
+  "skills/codex/skills/spec/SKILL.md", "skills/codex/hooks/hook.mjs", "skills/codex/assets/specsheriff.svg",
+  "skills/tools/npm/tarball/specsheriff-0.9.0.tgz",
 ];
-const build = (dir) => () => { for (const path of BUILT) write(dir, path, `built ${path}\n`); };
+const CHECKSUM = "sha512-the checksum of the tarball";
+const contentOf = (path) => (LOCKS.includes(path) ? `${JSON.stringify({ packages: { "node_modules/specsheriff": { version: "0.9.0", integrity: CHECKSUM } } }, null, 2)}\n` : `built ${path}\n`);
+const build = (dir) => () => { for (const path of BUILT) write(dir, path, contentOf(path)); };
 const MESSAGE = ["Release 0.9.1: the plugins", "Guidelines 0.9.0, tools 0.9.0, plugin 0.9.1."];
+/** What each test of `publish` gives it. The npm registry has the npm package from the start, as after a release that left the tools' version unchanged. */
+const given = (dir) => ({ root: dir, version: "0.9.1", message: MESSAGE, build: build(dir), pluginTests: () => 0, checksumOnNpm: async () => CHECKSUM, every: 1, within: 2000 });
 
-test("the release runs the plugin tests on its tag before it pushes, and pushes main, the release commit and the tag once they pass", async (t) => {
+test("the release runs the plugin tests on its tag before it pushes, then pushes main and the tag, and moves the branch release on origin only once the npm registry has the tarball", async (t) => {
   const { publish } = await import("./release-publish.mjs");
   const { dir, origin } = readyToPublish(t);
   const main = git(dir, "rev-parse", "main");
-  const seen = [];
-  publish({ root: dir, version: "0.9.1", message: MESSAGE, build: build(dir), pluginTests: (tag) => {
-    seen.push({ tag, here: git(dir, "rev-parse", `${tag}^{commit}`), release: git(dir, "rev-parse", "release"), onOrigin: git(dir, "ls-remote", "origin", `refs/tags/${tag}`) });
+  const previous = git(origin, "rev-parse", "release");
+  const tested = [];
+  const asked = [];
+  await publish({ ...given(dir), pluginTests: (tag) => {
+    tested.push({ tag, here: git(dir, "rev-parse", `${tag}^{commit}`), release: git(dir, "rev-parse", "release"), onOrigin: git(dir, "ls-remote", "origin", `refs/tags/${tag}`) });
     return 0;
+  }, checksumOnNpm: async (version) => {
+    asked.push({ version, tested: tested.length, tag: git(origin, "tag", "--list", "v0.9.1"), main: git(origin, "rev-parse", "main"), release: git(origin, "rev-parse", "release") });
+    if (asked.length === 3) throw new Error("the npm registry does not answer");
+    return asked.length < 5 ? null : CHECKSUM;
   } });
-  assert.equal(seen.length, 1);
-  assert.equal(seen[0].tag, "v0.9.1");
-  assert.equal(seen[0].release, seen[0].here);
-  assert.equal(seen[0].onOrigin, "");
+  assert.equal(tested.length, 1);
+  assert.equal(tested[0].tag, "v0.9.1");
+  assert.equal(tested[0].release, tested[0].here);
+  assert.equal(tested[0].onOrigin, "");
+  // The registry is asked once before the plugin tests, and after them until it has the tarball, even where it once does not answer.
+  assert.deepEqual(asked.map((a) => a.version), Array(5).fill("0.9.0"));
+  assert.deepEqual(asked.map((a) => a.tested), [0, 1, 1, 1, 1]);
+  for (const a of asked.slice(1)) assert.deepEqual([a.tag, a.main, a.release], ["v0.9.1", main, previous]);
   const released = git(origin, "rev-parse", "v0.9.1^{commit}");
-  assert.equal(released, seen[0].here);
+  assert.equal(released, tested[0].here);
   assert.equal(git(origin, "rev-parse", "release"), released);
   assert.equal(git(origin, "rev-parse", "main"), main);
   assert.deepEqual(git(origin, "rev-list", "--parents", "-n", "1", released).split(" ").slice(1), [main, git(origin, "rev-parse", "v0.9.0^{commit}")]);
-  for (const path of BUILT) assert.equal(git(origin, "show", `${released}:${path}`), `built ${path}`);
+  for (const path of BUILT) assert.equal(git(origin, "show", `${released}:${path}`), contentOf(path).trim());
+});
+
+test("where the npm registry has the version with another checksum, the release stops before its tag, with nothing pushed", async (t) => {
+  const { publish } = await import("./release-publish.mjs");
+  const { dir, origin } = readyToPublish(t);
+  const before = git(origin, "for-each-ref");
+  await assert.rejects(publish({ ...given(dir), checksumOnNpm: async () => "sha512-another" }), /the npm registry has version 0\.9\.0 of specsheriff with another checksum/);
+  assert.equal(git(origin, "for-each-ref"), before);
+  assert.equal(git(dir, "tag", "--list", "v0.9.1"), "");
+});
+
+test("where the npm registry does not get the tarball in time, the branch release on origin stays, the next release stops, and finishing the release completes it", async (t) => {
+  const { finish, publish } = await import("./release-publish.mjs");
+  const { dir, origin } = readyToPublish(t);
+  const previous = git(origin, "rev-parse", "release");
+  await assert.rejects(publish({ ...given(dir), checksumOnNpm: async () => null, within: 20 }), (error) => {
+    assert.match(error.message, /the npm registry does not have version 0\.9\.0 of specsheriff yet/);
+    assert.ok(error.message.includes("npm run release -- --finish"));
+    return true;
+  });
+  assert.equal(git(origin, "tag", "--list", "v0.9.1"), "v0.9.1");
+  assert.equal(git(origin, "rev-parse", "release"), previous);
+  const r = run(dir, "--dry-run");
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /the branch release on origin does not point to v0\.9\.1/);
+  // Work on main may go on before the release is finished.
+  write(dir, "docs/README.md", "The docs, longer.\n");
+  commitAll(dir, "Docs: a paragraph added");
+  const zip = await finish({ root: dir, version: "0.9.1", checksumOnNpm: async () => CHECKSUM, every: 1, within: 2000 });
+  assert.equal(git(origin, "rev-parse", "release"), git(dir, "rev-parse", "v0.9.1^{commit}"));
+  assert.equal(git(origin, "rev-parse", "main"), git(dir, "rev-parse", "main^"));
+  assert.ok(existsSync(zip));
+});
+
+test("a release whose push of main and the tag failed is finished with that push", async (t) => {
+  const { finish, publish } = await import("./release-publish.mjs");
+  const { dir, origin } = readyToPublish(t);
+  write(origin, "hooks/pre-receive", "#!/bin/sh\nexit 1\n");
+  spawnSync("chmod", ["+x", join(origin, "hooks/pre-receive")]);
+  await assert.rejects(publish(given(dir)));
+  assert.equal(git(origin, "tag", "--list", "v0.9.1"), "");
+  rmSync(join(origin, "hooks/pre-receive"));
+  await finish({ root: dir, version: "0.9.1", checksumOnNpm: async () => CHECKSUM });
+  assert.equal(git(origin, "rev-parse", "main"), git(dir, "rev-parse", "main"));
+  assert.equal(git(origin, "rev-parse", "release"), git(dir, "rev-parse", "v0.9.1^{commit}"));
+});
+
+test("the checksum of a version comes from the npm registry, is null where the registry lacks the version, and any other answer is an error", async (t) => {
+  const { checksumOnNpm } = await import("./release-publish.mjs");
+  const server = createServer((request, response) => {
+    if (request.url === "/specsheriff/0.9.0") response.end(JSON.stringify({ version: "0.9.0", dist: { integrity: CHECKSUM } }));
+    else response.writeHead(request.url === "/specsheriff/0.9.1" ? 404 : 503).end("{}");
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const registry = `http://127.0.0.1:${server.address().port}`;
+  assert.equal(await checksumOnNpm("0.9.0", registry), CHECKSUM);
+  assert.equal(await checksumOnNpm("0.9.1", registry), null);
+  await assert.rejects(checksumOnNpm("0.9.2", registry), /503/);
+});
+
+test("a release that leaves the tools' version unchanged takes the tarball of the previous release, byte for byte", async (t) => {
+  const { tarballOf } = await import("./release-publish.mjs");
+  const dir = repository(t, { tagged: false });
+  const bytes = Buffer.from([0x1f, 0x8b, 0x00, 0xff, 0x0d, 0x0a, 0x80]);
+  mkdirSync(join(dir, "skills/tools/npm/tarball"), { recursive: true });
+  writeFileSync(join(dir, "skills/tools/npm/tarball/specsheriff-0.9.0.tgz"), bytes);
+  release(dir, "0.9.0");
+  const path = tarballOf(dir, "v0.9.0");
+  assert.match(path, /[\\/]specsheriff-0\.9\.0\.tgz$/);
+  assert.deepEqual(readFileSync(path), bytes);
 });
 
 test("after the push, the release writes the ZIP of the plugin for Codex CLI from its tag, with the plugin's root at the root of the archive", async (t) => {
   const { publish } = await import("./release-publish.mjs");
   const { dir } = readyToPublish(t);
-  const zip = publish({ root: dir, version: "0.9.1", message: MESSAGE, build: build(dir), pluginTests: () => 0 });
+  const zip = await publish(given(dir));
   assert.equal(zip, join(dir, "dist", "specsheriff-codex-0.9.1.zip"));
   const expected = join(dir, "expected.zip");
   git(dir, "archive", "--format=zip", "-o", expected, "v0.9.1:skills/codex");
@@ -418,7 +552,7 @@ test("after the push, the release writes the ZIP of the plugin for Codex CLI fro
   const entries = entriesOf(zip);
   assert.deepEqual(entries, entriesOf(expected));
   const names = entries.map((entry) => entry.name);
-  for (const path of [".codex-plugin/plugin.json", "assets/specsheriff.svg", "skills/spec/SKILL.md", "tools/sheriff.js"]) assert.ok(names.includes(path), `the archive lacks ${path}`);
+  for (const path of [".codex-plugin/plugin.json", "agent", "assets/specsheriff.svg", "guidelines/spec.json", "hooks/hook.mjs", "package-lock.json", "skills/spec/SKILL.md"]) assert.ok(names.includes(path), `the archive lacks ${path}`);
   assert.deepEqual(names.filter((name) => name.startsWith("skills/codex/")), []);
 });
 
@@ -426,7 +560,7 @@ test("a failure of the plugin tests pushes nothing and names the commands that u
   const { publish } = await import("./release-publish.mjs");
   const { dir, origin } = readyToPublish(t);
   const before = git(origin, "for-each-ref");
-  assert.throws(() => publish({ root: dir, version: "0.9.1", message: MESSAGE, build: build(dir), pluginTests: () => 1 }), (error) => {
+  await assert.rejects(publish({ ...given(dir), pluginTests: () => 1 }), (error) => {
     assert.match(error.message, /plugin tests failed on v0\.9\.1/);
     assert.equal(git(origin, "for-each-ref"), before);
     assert.ok(git(dir, "tag", "--list", "v0.9.1"));

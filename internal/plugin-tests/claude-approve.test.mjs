@@ -28,13 +28,13 @@ const ruleIn = (file) => JSON.parse(readFileSync(file, "utf8")).nodes[0].childre
 /**
  * Sets up a project with `projectWithRule`, rewords the project's rule and sets the rule's status to draft. Then runs `sheriff reindex`,
  * as the agent's hooks do after an edit. Returns the project's fields plus one more field, `approve`: the shell command
- * that approves the rule with the `sheriff` that the plugin for Claude Code contains.
+ * that approves the rule with the script that the skills of the plugin for Claude Code run.
  */
 async function draftRule(profile, github) {
   const project = await projectWithRule(profile, github);
   writeFileSync(project.file, reworded(project.file));
   await must(sheriff(profile, project.dir, "reindex"), "sheriff reindex");
-  return { ...project, approve: `node "${join(pluginRoot(profile), "tools", "dist", "cli.js")}" approve ${project.sid}` };
+  return { ...project, approve: `node "${join(pluginRoot(profile), "hooks", "sheriff.mjs")}" approve ${project.sid}` };
 }
 
 test("the agent's hook denies the sheriff approve command that the agent runs in the bypassPermissions permission mode, names sheriff request-approval in its reason, and the rule stays a draft", async () => {

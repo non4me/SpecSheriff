@@ -49,7 +49,7 @@ export function pluginRoot(profile, marketplace = "specsheriff-marketplace") {
  * Installs the plugin for Codex CLI with the two commands given in its guide. The first adds the marketplace, and the second adds the plugin.
  *
  * In the first session after a user has installed the plugin, Codex upgrades the marketplace in the background. That upgrade replaces the
- * plugin's folder, and the packages installed in the folder are lost. The tests install the packages before they start a session. So this
+ * plugin's folder, and the SpecSheriff tools installed in the folder are lost. The tests install these tools before they start a session. So this
  * function also runs the command that upgrades the marketplace, and Codex has no reason to replace the folder later.
  */
 export async function installCodexPlugin(profile) {
@@ -80,12 +80,18 @@ export function pluginData(profile, marketplace = "specsheriff-marketplace") {
   return join(profile.claude, "plugins", "data", `specsheriff-${marketplace.replace(/[^A-Za-z0-9_-]/g, "-")}`);
 }
 
+/** The first of `paths`, relative to the folder `root` of an installed plugin, that exists there. */
+const firstIn = (root, ...paths) => paths.map((path) => join(root, path)).find((path) => existsSync(path));
+
+/** The program that runs `sheriff` from the plugin in the folder `root`. A release up to 1.12.0 contains the SpecSheriff tools in tools/ and has no script that runs them. */
+export const sheriffIn = (root) => firstIn(root, "hooks/sheriff.mjs", "tools/dist/cli.js");
+
 /**
  * A new repository set up by the installed plugin's `sheriff init`, with the files that `sheriff init` wrote committed. The
  * commands are run in the order in which the plugin's skill `spec-init` runs them. The first is the script that installs the
- * packages that the SpecSheriff tools need if the plugin does not have them. The second is `sheriff init`, which gets
- * `--agent codex` when the installed plugin is the plugin for Codex CLI. A release before 1.11.0 carries its packages and has
- * no such script, so for such a release only `sheriff init` is run.
+ * SpecSheriff tools if the plugin's root lacks them. The second is `sheriff init`, which gets
+ * `--agent codex` when the installed plugin is the plugin for Codex CLI. A release before 1.11.0 contains everything that its
+ * tools need and has no such script, so for such a release only `sheriff init` is run.
  */
 export async function initProject(profile, name = "project") {
   const dir = join(profile.dir, name);
@@ -95,10 +101,11 @@ export async function initProject(profile, name = "project") {
   const script = join(root, "hooks", "packages.mjs");
   if (existsSync(script)) {
     const packages = await run(process.execPath, [script, root], { cwd: dir, env: profile.env });
-    if (packages.status !== 0 || packages.stdout.trim()) throw new Error(`the plugin's packages could not be installed:\n${packages.stdout}${packages.stderr}`);
+    if (packages.status !== 0 || packages.stdout.trim()) throw new Error(`the SpecSheriff tools could not be installed:\n${packages.stdout}${packages.stderr}`);
   }
-  const agent = readFileSync(join(root, "tools", "agent"), "utf8").trim();
-  const r = await run(process.execPath, [join(root, "tools", "dist", "cli.js"), "init", ...(agent === "codex" ? ["--agent", "codex"] : [])], { cwd: dir, env: profile.env });
+  // A release up to 1.12.0 contains the file `agent` in tools/.
+  const agent = readFileSync(firstIn(root, "agent", "tools/agent"), "utf8").trim();
+  const r = await run(process.execPath, [sheriffIn(root), "init", ...(agent === "codex" ? ["--agent", "codex"] : [])], { cwd: dir, env: profile.env });
   if (r.status !== 0) throw new Error(`sheriff init failed:\n${r.stdout}${r.stderr}`);
   for (const args of [["add", "-A"], ["commit", "-q", "-m", "SpecSheriff: the repository set up by sheriff init"]]) {
     const done = await git(profile, dir, ...args);
