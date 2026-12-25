@@ -2,6 +2,124 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.13.0] - 2026-12-25
+
+Guidelines 1.13.0 · Tools 1.13.0 · Plugin 1.13.0
+
+### Guidelines 1.13.0
+
+#### Added
+- When a term is defined
+- The definition of a term
+- Circular definitions
+- Naming: A term's name and ordinary words
+- Naming: The length of a term's name
+- The main table of checks: The name of every term of the specification has one or two words
+- The main table of checks: The citations of other terms in the definitions of terms never lead from one term through others back to the same term
+
+#### Changed
+- A term defined in a domain
+- What an extension of the guidelines is
+- Configuring extensions
+- How a project uses the SpecSheriff guidelines and their extensions
+- What a link is
+- Links between terms
+- How a ratio is written
+- The goal, the reader and the scope
+- Naming
+- Naming: Coined names
+- Words that take their meaning from the specification
+- The main table of checks
+- The main table of checks: Terms of the specification are linked to one another only by links of type `cites`, `term-relation` or `uses`, of which `term-relation` and `uses` are reserved for terms
+- The main table of checks: The installed release of the SpecSheriff tools includes every extension that the project has chosen
+
+### Tools 1.13.0
+
+Carries Guidelines 1.13.0.
+
+#### Added
+- The length of a term's name
+- Circular definitions of terms
+- A proposed term
+- The wording of the guidelines in a SpecSheriff plugin
+- The tools of the MCP server
+- What the MCP server declares about its tools
+- How the MCP server tells an agent which tool to call
+- The project that a tool of the MCP server reads
+- Long answers from the MCP server
+- How the plugin for Claude Code declares the MCP server
+- How the plugin for Codex CLI declares the MCP server
+- How a SpecSheriff plugin starts the MCP server
+- The skills that the MCP server gives an agent
+- The skills that the MCP server gives a harness
+- Printing a node together with the nodes linked to it
+- What the npm package holds
+- The npm package in place of a SpecSheriff plugin
+- The commands of the npm package
+- How a harness starts the MCP server from the npm package
+- The npm package's copy of the SpecSheriff tools
+- How the npm package turns the git hooks on
+- The skills in the npm package
+
+#### Changed
+- Where the files are
+- The commands that `sheriff` accepts
+- The version of the structure of a file
+- Checking a repository's setup on request
+- The checks of a repository's setup
+- How long the `sheriff view` process runs
+- How a node is written in Markdown
+- The hooks
+- A chosen extension that the plugin does not deliver, when a session starts
+- The settings of each runner when a session starts
+- Node.js missing or too old when a session starts
+- The command that installs Node.js
+- The chosen extensions and the installed plugin
+- Terms defined in a domain
+- Links between terms
+- The SpecTags the tests carry
+- A node's location outside the specification
+- An edit judged before it is made
+- Which runner runs the reviewer
+- An agent's command that records an owner's own approval
+- A git hook runs the SpecSheriff tools that are kept on the machine
+- The plugin for Claude Code
+- The plugin for Codex CLI
+- How a SpecSheriff plugin gets the SpecSheriff tools
+- A proposed name
+- The skill `spec-adopt`
+- The skill `spec-init`
+- The nodes in the files of the SpecSheriff tools
+- The core command of the agent's hooks
+- The refusal while the SpecSheriff tools are missing
+
+#### Fixed
+- SpecSheriff tools: sheriff review now follows the rule on the reviewer's verdict in two more cases
+- SpecSheriff tools: the commit reviewer can judge a commit that approves many nodes of the technical appendix
+- SpecSheriff tools: where the reviewer's run fails, the refusal states the reason that the runner's CLI reports
+- SpecSheriff tools: a commit that only removes code bound to no rule is no longer sent to the reviewer
+- SpecSheriff tools: the viewer now hands over only to the latest of the later releases
+- SpecSheriff tools: the MCP server finds the root of a repository without running git
+- SpecSheriff tools: the MCP server's `check` tool runs nothing in a repository that git refuses to work in
+- SpecSheriff tools: the MCP server no longer reports the results of checks that it has not run
+- SpecSheriff tools: the npm package turns the git hooks on only in the repository in which the harness works
+- SpecSheriff tools: sheriff guide no longer says that the plugin delivers the extensions that the project has not chosen
+- SpecSheriff tools: a test of the npm package no longer fails when it reads the copy at the moment when the copy is replaced
+- SpecSheriff tools: the map's web page carries the licence notice of every library whose code it contains, and its outline nests and orders the nodes as says
+
+### Plugin 1.13.0
+
+Carries Tools 1.13.0.
+
+#### Fixed
+- Plugin tests: the marketplace of the plugin for Codex CLI is upgraded before the packages are installed
+
+### Other files
+
+- Release tests: the test of the ZIP of the plugin for Codex CLI no longer depends on the time at which the ZIP is made
+- Release script: the npm package `specsheriff` is published before the plugins that install it
+- Skill evals: the live run installs the npm package `specsheriff` into the plugin while the image is built
+
 ## [1.12.0] - 2026-12-23
 
 Guidelines 1.12.0 · Tools 1.12.0 · Plugin 1.12.0

@@ -725,7 +725,7 @@ checks to apply to a branch, whatever machine it came from, runs the same hooks 
 branch as the commit being made:
 
 ```sh
-git clone --depth 1 --branch v1.12.0 https://github.com/non4me/SpecSheriff "$RUNNER_TEMP/specsheriff"
+git clone --depth 1 --branch v1.13.0 https://github.com/non4me/SpecSheriff "$RUNNER_TEMP/specsheriff"
 plugin="$RUNNER_TEMP/specsheriff/skills/claude-code"
 node "$plugin/hooks/packages.mjs" "$plugin"
 hooks="$plugin/node_modules/specsheriff/hooks"
