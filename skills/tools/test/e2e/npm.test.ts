@@ -12,6 +12,7 @@ import { delimiter, join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { Client } from "@modelcontextprotocol/client";
+import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { codeProject, OPEN, put } from "../code-project.ts";
 import { BASE, file, node, NONE, OWN, OWNER, repo, sid } from "../fixture.ts";
@@ -130,7 +131,7 @@ test("@spec s-vbj3whcmhceq69y the npm package holds the SpecSheriff tools, with 
   assert.equal(installation.status, 0, installation.stderr);
   const tools = join(REPO, "skills", "tools");
   const parts = ["dist", "languages", "assets", "hooks", "map", "guidelines"];
-  assert.deepEqual(readdirSync(installed).filter((name) => name !== "removed").sort(), [...parts, "LICENSE", "README.md", "package.json", "release", "vendor"].sort());
+  assert.deepEqual(readdirSync(installed).filter((name) => name !== "removed").sort(), [...parts, "LICENSE", "README.md", "package.json", "release", "skills", "vendor"].sort());
   for (const part of parts) {
     assert.deepEqual(filesIn(`${installed}/${part}`), filesIn(join(tools, part)), part);
     for (const path of filesIn(`${installed}/${part}`)) assert.ok(readFileSync(`${installed}/${part}/${path}`).equals(readFileSync(join(tools, part, path))), `${part}/${path}`);
@@ -263,6 +264,201 @@ test("@spec s-vbj3whcmhceq69y vendor/ holds the files that the SpecSheriff tools
   await client.connect(new StdioClientTransport({ command: process.execPath, args: [`${installed}/dist/npm.js`, "mcp"], cwd: root, env: m.env, stderr: "pipe" }));
   const { content } = (await client.callTool({ name: "show", arguments: { node: sid("a rule") } })) as { content: Array<{ text: string }> };
   assert.match(content[0]!.text, /a rule\n/);
+});
+
+/** The names of the skills of the plugin for Claude Code. */
+const SKILLS = readdirSync(`${PLUGIN}/skills`).sort();
+
+/** The file SKILL.md of the skill `name` in the installed npm package, with every run of whitespace written as one space. */
+const skillFile = (name: string) => read(`${installed}/skills/${name}/SKILL.md`).replace(/\s+/g, " ");
+
+/** A client connected to the installed npm package's `sheriff mcp`, which runs in `cwd`. The client is closed when the test ends. */
+async function connected(t: TestContext, cwd: string, mode: "auto" | "legacy" = "auto"): Promise<Client> {
+  const client = new Client({ name: "test", version: "0" }, { versionNegotiation: { mode } });
+  t.after(() => client.close());
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [`${installed}/dist/npm.js`, "mcp"], cwd, env: machineWithCopy().env, stderr: "pipe" }));
+  return client;
+}
+
+test("@spec s-f5rz6b7dhxejjts where there is no SpecSheriff plugin, an agent also gets SpecSheriff's skills through sheriff mcp: from the tool skill, or from its harness, which reads them through the Skills extension of MCP", async (t: TestContext) => {
+  const client = await connected(t, folder("no-project"));
+  const title = "# spec-init\n";
+  assert.ok((await loaded(client, { name: "spec-init" })).text.startsWith(title));
+  const given = new SkillsClient(client);
+  const entry = (await given.list()).skills.find(({ frontmatter }) => frontmatter.name === "spec-init")!;
+  assert.ok((await given.read(entry)).text!.includes(title));
+});
+
+/** What the tool `skill` answers. */
+async function loaded(client: Client, args: Record<string, unknown>): Promise<{ text: string; isError: boolean }> {
+  const { content, isError } = (await client.callTool({ name: "skill", arguments: args })) as { content: Array<{ text: string }>; isError?: boolean };
+  return { text: content[0]!.text, isError: isError === true };
+}
+
+test("@spec s-vbj3whcmhceq69y the npm package contains, in skills/, the skills that the MCP server gives an agent", async (t: TestContext) => {
+  assert.deepEqual(filesIn(`${installed}/skills`), SKILLS.map((name) => `${name}/SKILL.md`).sort());
+  const client = await connected(t, folder("no-project"));
+  for (const name of SKILLS) assert.ok(read(`${installed}/skills/${name}/SKILL.md`).replaceAll("<tools>", slashed(installed)).endsWith((await loaded(client, { name })).text), name);
+});
+
+test("@spec s-sy7wbwzt98jp2zt the MCP server run from the npm package offers the tool skill, which answers with the text of whichever skill the agent names, even in a folder that belongs to no project", async (t: TestContext) => {
+  const client = await connected(t, folder("no-project"));
+  for (const name of SKILLS) {
+    const { text, isError } = await loaded(client, { name });
+    assert.equal(isError, false, text);
+    assert.ok(text.startsWith(`# ${name}\n`), `${name}: ${text.slice(0, 80)}`);
+    assert.doesNotMatch(text, /<tools>/, name);
+    // The path in the skill leads to the SpecSheriff tools that run the server.
+    const [, script] = /`node "([^"]+)"`/.exec(text)!;
+    assert.equal(script, `${slashed(installed)}/dist/npm.js`, name);
+    assert.equal(spawnSync(process.execPath, [script!, "--version"], { encoding: "utf8" }).stdout.trim(), VERSION, name);
+  }
+});
+
+test("@spec s-sy7wbwzt98jp2zt skill answers with an error where the npm package contains no skill with the name that the agent passes, and refuses a call without a name", async (t: TestContext) => {
+  const client = await connected(t, folder("no-project"));
+  const unknown = await loaded(client, { name: "spec-paint" });
+  assert.ok(unknown.isError && unknown.text.includes('no skill named "spec-paint"'), unknown.text);
+  const tool = (await client.listTools()).tools.find(({ name }) => name === "skill")!;
+  assert.deepEqual(tool.inputSchema.required, ["name"]);
+  assert.equal((await loaded(client, {})).isError, true);
+});
+
+test("@spec s-sy7wbwzt98jp2zt the MCP server run from the npm package names each skill in the package, with the skill's own description, in its instructions and in the description of the tool skill", async (t: TestContext) => {
+  const client = await connected(t, folder("no-project"));
+  const { description } = (await client.listTools()).tools.find(({ name }) => name === "skill")!;
+  for (const text of [client.getInstructions()!, description!]) {
+    for (const name of SKILLS) {
+      const [, own] = /^description: (.+)$/m.exec(read(`${installed}/skills/${name}/SKILL.md`))!;
+      assert.ok(text.includes(`\n- ${name}: ${own}`), `${name}: ${text}`);
+    }
+  }
+});
+
+test("@spec s-kwen5ekfv9hwzev with the skills of the npm package, the server's instructions and the description of the tool skill are each at most 4,096 characters long", async (t: TestContext) => {
+  const client = await connected(t, folder("no-project"));
+  const { description } = (await client.listTools()).tools.find(({ name }) => name === "skill")!;
+  for (const text of [client.getInstructions()!, description!]) assert.ok(text.length > 0 && text.length <= 4_096, String(text.length));
+});
+
+test("@spec s-5ck7pr66axygaue the MCP server run from the npm package offers the tools show, show_linked, check, guide and skill, and skill answers with an error when it is passed a name that no skill has", async (t: TestContext) => {
+  const client = await connected(t, folder("no-project"));
+  assert.deepEqual((await client.listTools()).tools.map(({ name }) => name), ["show", "show_linked", "check", "guide", "skill"]);
+  const { text, isError } = await loaded(client, { name: "no-such-skill" });
+  assert.ok(isError && text.includes("no-such-skill"), text);
+  // The SDK's client throws an error of the protocol, and returns an error of the tool.
+  const unnamed = await loaded(client, {}).catch((error: Error) => ({ text: error.message, isError: true }));
+  assert.ok(unnamed.isError, unnamed.text);
+});
+
+test("@spec s-93esspm958ur235 the MCP server declares the title of skill and the hint that it only reads", async (t: TestContext) => {
+  const client = await connected(t, folder("no-project"));
+  const { title, annotations } = (await client.listTools()).tools.find(({ name }) => name === "skill")!;
+  assert.deepEqual([title, annotations], ["Load a skill", { title: "Load a skill", readOnlyHint: true }]);
+});
+
+test("@spec s-kfppcmny6fppx6d skill reads no project: it takes no project argument, and answers the same way in a project and outside one, whereas show answers with an error outside a project", async (t: TestContext) => {
+  const [inside, outside] = [await connected(t, clone()), await connected(t, folder("no-project"))];
+  const { inputSchema } = (await outside.listTools()).tools.find(({ name }) => name === "skill")!;
+  assert.deepEqual(Object.keys(inputSchema.properties!), ["name", "page"]);
+  assert.deepEqual(await loaded(inside, { name: "spec-init" }), await loaded(outside, { name: "spec-init" }));
+  assert.equal((await outside.callTool({ name: "show", arguments: { node: sid("a rule") } }) as { isError?: boolean }).isError, true);
+});
+
+test("@spec s-w5y62j9zkt6u9a9 the MCP server run from the npm package gives a harness the SKILL.md of each skill through the Skills extension of MCP: the skill's name and description, followed by the text with which the tool skill answers", async (t: TestContext) => {
+  for (const mode of ["auto", "legacy"] as const) {
+    const client = await connected(t, folder("no-project"), mode);
+    assert.ok("io.modelcontextprotocol/skills" in (client.getServerCapabilities()!.extensions ?? {}), mode);
+    const given = new SkillsClient(client);
+    const { skills } = await given.list();
+    assert.deepEqual(skills.map(({ frontmatter }) => frontmatter.name).sort(), SKILLS, mode);
+    for (const entry of skills) {
+      const name = entry.frontmatter.name as string;
+      const [, description] = /^description: (.+)$/m.exec(read(`${installed}/skills/${name}/SKILL.md`))!;
+      assert.deepEqual(entry.frontmatter, { name, description }, `${mode}: ${name}`);
+      const file = await given.read(entry);
+      assert.equal(file.text, `---\nname: ${name}\ndescription: ${description}\n---\n\n${(await loaded(client, { name })).text}`, `${mode}: ${name}`);
+    }
+  }
+});
+
+test("@spec s-p83tx24zu8tydw6 the npm package contains the same skills as the SpecSheriff plugins, and none of these skills relies on a plugin's folder or its scripts", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) assert.deepEqual(readdirSync(`${installed}/skills`).sort(), readdirSync(`${plugin}/skills`).sort(), plugin);
+  for (const name of SKILLS) {
+    const text = skillFile(name);
+    assert.doesNotMatch(text, /PLUGIN|<plugin>|this plugin|plugin's|hooks\/|begins with `\$`/, name);
+    assert.ok(text.startsWith(`--- name: ${name} description: `), name);
+  }
+});
+
+/** The paragraphs and list items of a skill's SKILL.md in the folder `dir`, each with every run of whitespace written as one space. */
+const passages = (dir: string, name: string) =>
+  read(`${dir}/${name}/SKILL.md`).replaceAll("${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs", "<tools>/dist/npm.js").split(/\n\s*\n|\n(?=\s*(?:-|\d+\.) )/).map((passage) => passage.replace(/\s+/g, " ").trim());
+
+/** The beginning of each passage that a skill in the npm package leaves out or words in its own way. The first two are in every skill. */
+const COMMAND = /`sheriff` here is the command .*installed in this plugin's root:/;
+const PLACEHOLDER = /^If the path in that command begins with `\$`/;
+const DIFFERENT: Record<string, RegExp[]> = {
+  spec: [/^Run `sheriff guide` and read everything/, /^After the guidelines, `sheriff guide` lists/, /^Where the text of any node leaves you unsure/],
+  "spec-init": [
+    /^First, run the following command/, /^```sh sh .*check-node\.sh"/, /^If the command prints nothing, continue with this skill/,
+    /^Then run the following command/, /^```sh node .*packages\.mjs"/, /^If the command prints anything, tell the user what it printed/,
+    /^Before step 1, run the command just above step 1/, /^In Claude Code, the command does the work that the plugin's hook does/, /^In Copilot, Cursor and Grok Build, the plugin's hook/, /^```sh node .*session-start --plugin-only/,
+    /^3\. The independent reviewer runs on each commit/,
+  ],
+  "spec-remove": [/^2\. Also offer to remove the plugin from this machine/, /^- `claude plugin uninstall <id> --scope project`/, /^- `claude plugin uninstall <id>`,/, /^`<id>` is the id that `claude plugin list` shows/],
+  "spec-review": [/^Once an owner has read a node in full and agreed to the wording/],
+  "spec-settings": [/^1\. Run `sheriff settings`/],
+};
+
+test("@spec s-p83tx24zu8tydw6 the skills in the npm package keep each passage of the skills of the plugin for Claude Code word for word, in the same order, except the passages that rely on a plugin or its hooks", () => {
+  for (const name of SKILLS) {
+    const [inPlugin, inPackage] = [passages(`${PLUGIN}/skills`, name), passages(`${installed}/skills`, name)];
+    const different = inPlugin.filter((passage) => !inPackage.includes(passage));
+    const expected = [COMMAND, PLACEHOLDER, ...(DIFFERENT[name] ?? [])];
+    assert.equal(different.length, expected.length, `${name}: ${different.join("\n")}`);
+    for (const [i, passage] of different.entries()) assert.match(passage, expected[i]!, name);
+    assert.deepEqual(inPackage.filter((passage) => inPlugin.includes(passage)), inPlugin.filter((passage) => inPackage.includes(passage)), name);
+  }
+});
+
+test("@spec s-p83tx24zu8tydw6 wherever a skill in the npm package has the agent run sheriff, the agent runs the npm package's sheriff command", () => {
+  for (const name of SKILLS) {
+    assert.match(skillFile(name), /`sheriff` here is the command .*the SpecSheriff tools in the npm package `specsheriff`: `node "<tools>\/dist\/npm\.js"`/, name);
+    assert.deepEqual(new Set([...skillFile(name).matchAll(/node "[^"]*"/g)].map(([command]) => command)), new Set(['node "<tools>/dist/npm.js"']), name);
+  }
+});
+
+test("@spec s-p83tx24zu8tydw6 the skill spec in the npm package has the agent read the guidelines with the tool guide and a node with the tool show, not with sheriff guide and sheriff show", () => {
+  const text = skillFile("spec");
+  assert.match(text, /Call the tool `guide` of the MCP server `specsheriff` and read every page of its answer before you do anything else\./);
+  assert.equal(text.match(/read the node with the tool `show`/g)?.length, 2, text);
+  assert.doesNotMatch(text, /sheriff guide|sheriff show/);
+});
+
+test("@spec s-p83tx24zu8tydw6 spec-init in the npm package begins with sheriff init, does none of the work that precedes it in a plugin, and asks about the settings of the runner that would run the reviewer", () => {
+  const text = skillFile("spec-init");
+  const before = text.slice(0, text.indexOf("1. Run `sheriff init` at the root of the repository"));
+  assert.ok(before.length < text.length);
+  assert.doesNotMatch(before, /Run |run /, "nothing is run before sheriff init");
+  assert.doesNotMatch(text, /check-node|packages\.mjs|session-start/);
+  assert.match(text, /runner is `codex` if the Codex CLI is installed on this machine and the Claude Code CLI is not, and `claude` otherwise/);
+  for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "claudeAsked", "codexModel", "codexEffort", "codexAsked"]) assert.ok(text.includes(`specsheriff.review.${key}`), key);
+});
+
+test("@spec s-p83tx24zu8tydw6 spec-review in the npm package has the agent give the owner the command that records the owner's approval, and never run that command itself", () => {
+  const text = skillFile("spec-review");
+  assert.match(text, /give the owner the command that records the owner's approval, `node "<tools>\/dist\/npm\.js" approve <sid>\.\.\.`\. The owner runs it in a terminal/);
+  assert.match(text, /Never run this command yourself/);
+  assert.doesNotMatch(text, /record the owner's approval with|asks the user to confirm the shell command|`sheriff approve/);
+});
+
+test("@spec s-p83tx24zu8tydw6 spec-remove in the npm package offers to remove the declaration of the MCP server from the settings of the user's harness, instead of offering to remove a plugin", () => {
+  const steps = skillFile("spec-remove").split(/ (?=\d\. )/).slice(1);
+  assert.match(steps[0]!, /^1\. Run `sheriff remove`/);
+  assert.match(steps[1]!, /^2\. Also offer to remove the declaration of the MCP server `specsheriff` from the settings of the harness/);
+  assert.match(steps[1]!, /If the user agrees/);
+  assert.doesNotMatch(steps[1]!, /plugin/);
 });
 
 test("@spec s-vbj3whcmhceq69y when npm installs the npm package, it runs no script and compiles nothing", () => {

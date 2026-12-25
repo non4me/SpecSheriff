@@ -5,6 +5,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSy
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
+import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { BASE, file, node, OWN, repo, sid } from "../fixture.ts";
 import { CODEX_PLUGIN, codexCache, codexHome, fakeNpm, pathWithNode, PLUGIN, pluginCopy, toolsOf } from "../plugin.ts";
@@ -199,4 +200,34 @@ test("@spec s-bhmr2v2hhc2tfhr in Codex, the MCP server finds the project in the 
   const shown = (await client.callTool({ name: "show", arguments: { node: sid("a rule") } })) as { content: Array<{ text: string }>; isError?: boolean };
   assert.ok(!shown.isError, shown.content[0]!.text);
   assert.match(shown.content[0]!.text, /a rule\n/);
+});
+
+/** The MCP server of the plugin for Claude Code and that of the plugin for Codex CLI, each with a client connected to it. */
+async function ofBothPlugins(t: TestContext): Promise<Array<[string, Client]>> {
+  const codex = new Client({ name: "test", version: "0" }, { versionNegotiation: { mode: "auto" } });
+  t.after(() => codex.close());
+  await codex.connect(new StdioClientTransport({ command: process.execPath, args: inCodex().args, cwd: project(), env: codexEnvironment(codexHome().env) }));
+  return [["Claude Code", (await connected(t, withTools())).client], ["Codex CLI", codex]];
+}
+
+/** Asserts that neither plugin's MCP server offers the tool `skill`, although the npm package in the plugin's root contains the skills. */
+async function offersNoSkill(t: TestContext): Promise<void> {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) assert.ok(readFileSync(`${toolsOf(plugin)}/skills/spec/SKILL.md`, "utf8").length > 0, plugin);
+  for (const [harness, client] of await ofBothPlugins(t)) {
+    assert.deepEqual((await client.listTools()).tools.map(({ name }) => name), ["show", "show_linked", "check", "guide"], harness);
+  }
+}
+
+test("@spec s-sy7wbwzt98jp2zt the MCP server that a SpecSheriff plugin starts does not offer the tool skill, although the npm package in the plugin's root contains the skills", offersNoSkill);
+
+test("@spec s-5ck7pr66axygaue the MCP server that a SpecSheriff plugin starts offers the tools show, show_linked, check and guide, and not the tool skill", offersNoSkill);
+
+test("@spec s-kwen5ekfv9hwzev the MCP server that a SpecSheriff plugin starts names neither the tool skill nor the case in which an agent calls it", async (t: TestContext) => {
+  for (const [harness, client] of await ofBothPlugins(t)) {
+    for (const text of [client.getInstructions()!, ...(await client.listTools()).tools.map(({ description }) => description!)]) assert.doesNotMatch(text, /call skill|there is a skill/i, harness);
+  }
+});
+
+test("@spec s-w5y62j9zkt6u9a9 the MCP server that a SpecSheriff plugin starts gives the harness no skills through the Skills extension of MCP", async (t: TestContext) => {
+  for (const [harness, client] of await ofBothPlugins(t)) assert.equal(new SkillsClient(client).supported, false, harness);
 });

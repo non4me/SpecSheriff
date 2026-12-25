@@ -1,13 +1,13 @@
 # SpecSheriff
 
 SpecSheriff is a method of spec-anchored development: every piece of code implements a rule that its owner has approved.
-This package brings the SpecSheriff tools to an agent whose harness has no SpecSheriff plugin. It contains the command
-`sheriff`, the SpecSheriff guidelines and an MCP server.
+This package brings SpecSheriff to an agent whose harness has no SpecSheriff plugin. It contains the command
+`sheriff`, the SpecSheriff guidelines, SpecSheriff's skills and an MCP server that gives them to the agent.
 [The overview of the method](https://github.com/non4me/SpecSheriff/blob/main/docs/README.md) says what the method is and why
 it exists.
 
-If your harness is one of the following, install the plugin instead. The plugin also contains skills and checks every edit
-that the agent makes:
+A SpecSheriff plugin also checks every edit that the agent makes. If your harness is one of the following, install its
+plugin instead of this package:
 
 - Claude Code, GitHub Copilot, Cursor or Grok Build:
   [the plugin for Claude Code](https://github.com/non4me/SpecSheriff/blob/release/skills/claude-code/README.md);
@@ -44,16 +44,22 @@ everyone who works on the project runs the same version.
 
 The first time the MCP server starts, npm downloads the package. If a network error interrupts that download, the server does not start until the next session.
 
-The MCP server gives the agent four tools:
+The MCP server gives the agent these tools:
 
 - `show` returns one node of the specification, with a list of its links;
 - `show_linked` returns a node together with the nodes linked to it;
 - `guide` returns the guidelines that the project follows;
-- `check` checks the specification, and the code and the tests bound to it.
+- `check` checks the specification, and the code and the tests bound to it;
+- `skill` returns one of SpecSheriff's skills. Each skill tells the agent how to do one kind of work with SpecSheriff, such as
+  setting a project up or going over the specification with its owners.
+
+If your harness supports the Skills extension of MCP, it also lists SpecSheriff's skills together with its other skills.
 
 ## Setting a project up
 
-Run this command once, at the root of the project's repository:
+Ask the agent to set the project up for SpecSheriff. It then follows the skill `spec-init`, which also asks you about the project's settings.
+
+To set the project up yourself, run this command once, at the root of the project's repository:
 
 ```sh
 npx -y specsheriff@<version> init

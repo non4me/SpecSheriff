@@ -10,6 +10,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, r
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NOT_WORDING } from "../dist/spec-files.js";
+import { CODEX, NPM_PACKAGE, writeSkills } from "./skills.mjs";
 import { embeddedIn, IMPORTS, vendor } from "./vendor.mjs";
 
 /**
@@ -99,14 +100,15 @@ function run(command) {
 }
 
 /**
- * Lays out the npm package `specsheriff` (s-vbj3whcmhceq69y) in skills/tools/npm/package/ and packs its tarball. The package holds the built tools, and in
- * vendor/ the files that they need from other packages. Its package.json names no other package, and its field `imports` maps the imports of the tools to
- * files in vendor/.
+ * Lays out the npm package `specsheriff` (s-vbj3whcmhceq69y) in skills/tools/npm/package/ and packs its tarball. The package contains the built
+ * tools. It also contains, in skills/, the skills that the MCP server gives an agent, and, in vendor/, the files that the tools need from other packages.
+ * Its package.json names no other package, and its field `imports` maps the imports of the tools to files in vendor/.
  */
 function makePackage() {
   for (const part of ["dist", "languages", "guidelines", "assets", "hooks", "map", "removed"]) if (existsSync(join(pkg, part))) cpSync(join(pkg, part), join(npm, part), { recursive: true });
   // The hooks read the tools' version from the first line of the file `release`. The second line also names the version of the guidelines.
   writeFileSync(join(npm, "release"), `${version} built ${new Date().toISOString()}\nguidelines ${json(join(repo, "package.json")).guidelinesVersion}, tools ${version}\n`);
+  writeSkills(join(npm, "skills"), NPM_PACKAGE, "the npm package");
   vendor(join(npm, "vendor"), json(join(repo, "package-lock.json")).packages);
   writeJson(join(npm, "package.json"), {
     name: "specsheriff", version, description, license, type,
@@ -195,75 +197,7 @@ for (const [root, agent] of [[claude, "claude"], [codex, "codex"]]) {
   cpSync(join(root, "agent"), join(root, "tools", "agent"));
 }
 
-/**
- * What a skill of the plugin for Codex CLI holds in place of what the same skill of the plugin for Claude Code holds.
- * The text or pattern that each overlay replaces must occur exactly once in each skill that the overlay names. So a change to a skill
- * that leaves an overlay out of date stops the build rather than slipping through unnoticed.
- */
-const SHERIFF = '`node "${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs"`';
-const OVERLAYS = [
-  {
-    skills: ["spec", "spec-review", "spec-adopt", "spec-init", "spec-remove", "spec-settings", "spec-doctor"],
-    from: SHERIFF,
-    to: '`node "<plugin>/hooks/sheriff.mjs"`, `<plugin>` being the directory\nof this plugin, which holds this skill as `<plugin>/skills/<skill>/SKILL.md`',
-  },
-  {
-    // Codex fills in no path, so the text above already tells the agent where the plugin's root is.
-    skills: ["spec", "spec-review", "spec-adopt", "spec-init", "spec-remove", "spec-settings", "spec-doctor"],
-    from: /\nIf the path in that command begins with `\$`[\s\S]*?is the plugin's root\.\n/,
-    to: "",
-  },
-  { skills: ["spec-init"], from: "its git hooks, the plugin declared for every clone,", to: "its git hooks, the agent's hooks for Codex," },
-  { skills: ["spec-init"], from: 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/check-node.sh"', to: 'sh "<plugin>/hooks/check-node.sh"' },
-  { skills: ["spec-init"], from: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/packages.mjs" "${CLAUDE_PLUGIN_ROOT}"', to: 'node "<plugin>/hooks/packages.mjs" "<plugin>"' },
-  {
-    // In the plugin for Codex CLI, packages.mjs makes the copy for the git hooks, and the plugin has no options.
-    skills: ["spec-init"],
-    from: /\nBefore step 1, run the command just above step 1[\s\S]*?--plugin-only[^\n]*\n```\n/,
-    to: "",
-  },
-  { skills: ["spec-init"], from: "Run `sheriff init` at the root", to: "Run `sheriff init --agent codex` at the root" },
-  { skills: ["spec-doctor"], from: "run `sheriff init` once.", to: "run `sheriff init --agent codex` once." },
-  {
-    skills: ["spec-init"],
-    from: "For this plugin's\n   runner, `claude`, the settings are `specsheriff.review.claudeModel` (default `opus`),\n   `specsheriff.review.claudeFallbackModel` (default `sonnet`) and `specsheriff.review.claudeEffort`\n   (default `high`), and the flag that records that the user has been asked about these settings is\n   `specsheriff.review.claudeAsked`.",
-    to: "For this plugin's\n   runner, `codex`, the settings are `specsheriff.review.codexModel` (default empty, the model Codex\n   chooses for the signed-in account) and `specsheriff.review.codexEffort` (default `high`), and the\n   flag that records that the user has been asked about these settings is\n   `specsheriff.review.codexAsked`.",
-  },
-  {
-    skills: ["spec-init"],
-    from: " A setting that the user set as an option of this plugin must be changed\n   in `/config`, since at the start of each session the plugin overwrites that setting in the git\n   configuration with the option's value.",
-    to: "",
-  },
-  {
-    // `sheriff request-approval` reads only Claude Code's transcripts, which contain no message typed in Codex CLI (s-kjb577kk334zqaa).
-    skills: ["spec-review"],
-    from: "`sheriff request-approval` finds such a message only in the transcripts that\n  Claude Code keeps. Use this option only for a decision that the owner made in a Claude Code session.",
-    to: "`sheriff request-approval` cannot find a message that the owner typed in\n  Codex CLI. Never use this option for a decision that the owner made in a Codex CLI session.",
-  },
-  {
-    skills: ["spec-review"],
-    from: "Claude Code asks the user to confirm the shell command before it runs.",
-    to: "The hook that runs before a shell command refuses such a command, and you ask the user to run it.",
-  },
-  { skills: ["spec-remove"], from: "its git hooks, the plugin declared for every clone", to: "its git hooks, the agent's hooks for Codex" },
-  {
-    skills: ["spec-remove"],
-    from: "2. Also offer to remove the plugin from this machine. If the user agrees, run these commands at the root of\n   the repository:\n   - `claude plugin uninstall <id> --scope project`, which removes the plugin from this project's scope. Claude\n     Code installs it there when a session starts in this project if the plugin is installed in the user scope;\n   - `claude plugin uninstall <id>`, which removes the plugin from the user scope.\n\n   `<id>` is the id that `claude plugin list` shows for the plugin `specsheriff`. That id is\n   `specsheriff@specsheriff-marketplace`, unless the plugin was installed from another marketplace, such as\n   Anthropic's plugin directory. Any other project whose Claude Code settings declare the plugin keeps the plugin\n   installed in its own scope, and the git hooks of such a project keep running the SpecSheriff tools.",
-    to: "2. Offer to remove the plugin from this machine as well, with `codex plugin remove specsheriff@<marketplace>`,\n   and run that command only if the user agrees. `<marketplace>` is the name of the marketplace from which the\n   plugin was installed. That name is the name of the folder that holds `specsheriff/` in `plugins/cache/` of Codex's\n   home, `$CODEX_HOME` or `~/.codex`. It is `specsheriff-marketplace`, unless the plugin was installed from another\n   marketplace, such as OpenAI's plugin directory. The plugin is installed for the user, not only for this project,\n   so uninstalling it also takes it away from every other project that uses SpecSheriff on this machine.",
-  },
-];
-
-rmSync(join(codex, "skills"), { recursive: true, force: true });
-for (const skill of readdirSync(join(claude, "skills"))) {
-  let text = readFileSync(join(claude, "skills", skill, "SKILL.md"), "utf8");
-  for (const overlay of OVERLAYS.filter((o) => o.skills.includes(skill))) {
-    const found = text.split(overlay.from).length - 1;
-    if (found !== 1) throw new Error(`skills/${skill}/SKILL.md holds ${found} times what the plugin for Codex CLI replaces: ${overlay.from}`);
-    text = text.replace(overlay.from, () => overlay.to);
-  }
-  mkdirSync(join(codex, "skills", skill), { recursive: true });
-  writeFileSync(join(codex, "skills", skill, "SKILL.md"), text);
-}
+writeSkills(join(codex, "skills"), CODEX, "the plugin for Codex CLI");
 
 // The scripts that the agent's hooks for Codex call, those that the skills run, and mcp.mjs, which starts the MCP server. Codex reads its hooks from
 // the project, never from the plugin.

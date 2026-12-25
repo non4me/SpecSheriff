@@ -24,6 +24,7 @@
     "#minimatch": "minimatch",
     "#mcp": "@modelcontextprotocol/server",
     "#mcp/stdio": "@modelcontextprotocol/server/stdio",
+    "#mcp/skills": "@modelcontextprotocol/server/ext/skills",
     "#web-tree-sitter": "web-tree-sitter"
   },
   "scripts": {

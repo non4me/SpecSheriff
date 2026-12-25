@@ -17,8 +17,9 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   carries. `npm install` at the root runs the build.
 
   The build then lays all of it out as the npm package `specsheriff` in `skills/tools/npm/package/`. Beside `dist/` is the file `release`, whose
-  first line gives the version of the tools and the time of the build. The npm package also contains, in `vendor/`,
-  the files that the tools need from other packages. `skills/tools/scripts/vendor.mjs` writes `vendor/`, with the licence of each of those packages in
+  first line gives the version of the tools and the time of the build. The npm package also contains, in `skills/`,
+  the skills that the MCP server gives an agent without a SpecSheriff plugin, and, in `vendor/`, the files that the tools need from other packages.
+  `skills/tools/scripts/skills.mjs` writes `skills/` from the skills of the plugin for Claude Code. `skills/tools/scripts/vendor.mjs` writes `vendor/`, with the licence of each of those packages in
   `vendor/LICENSES.txt`. The npm package's `README.md` is made from `skills/tools/npm/README.md`. The build packs the npm package into the
   tarball `skills/tools/npm/tarball/specsheriff-<version>.tgz`. Git ignores the npm package and the tarball on `main`.
 
@@ -37,7 +38,7 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
 - `skills/codex/` — the plugin for Codex CLI: its manifest `.codex-plugin/plugin.json`, `.mcp.json`, which declares
   the MCP server, its guide and licence. The build writes the following into it, all of which are kept out of `main` and committed only by a release:
   - `skills/`, each skill of the plugin for Claude Code, adapted for Codex by the overlays in
-    `skills/tools/scripts/copy-assets.mjs`, each of which must find its text exactly once;
+    `skills/tools/scripts/skills.mjs`, each of which must find the text that it replaces exactly once;
   - `hooks/`, the scripts that the agent's hooks for Codex and the skills call, and the script that starts the MCP server;
   - `agent` and `guidelines/`;
   - `assets/`, the plugin's icon;

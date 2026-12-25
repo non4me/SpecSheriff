@@ -666,12 +666,12 @@
               "title": "The commands that `sheriff` accepts",
               "status": "approved",
               "approval": {
-                "fingerprint": "e8bf16ac8753b016fc2f8b170de937b077b75bf63bafbf68a1a3b9d1e04e1ba3",
+                "fingerprint": "b18534b440da49475b46e52f6f7b56ce90265c44d4a8cca9bbce2bd69f9dd64a",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T20:26:00Z"
+                "updatedAt": "2026-12-25T13:42:45Z"
               },
-              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2), alone or together with the nodes linked to it (§s-38rzvkxyh2fmj9g);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh);\n- `sheriff mcp`: runs the MCP server, through which an agent prints a node, the nodes linked to it or the guidelines, and runs the checks of `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-5ck7pr66axygaue).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
+              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2), alone or together with the nodes linked to it (§s-38rzvkxyh2fmj9g);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh);\n- `sheriff mcp`: runs the MCP server, through which an agent prints a node, the nodes linked to it or the guidelines, and runs the checks of `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-5ck7pr66axygaue). Where there is no SpecSheriff plugin, the agent also gets SpecSheriff's skills through it (§s-sy7wbwzt98jp2zt, §s-w5y62j9zkt6u9a9).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
               "refs": [
                 {
                   "type": "implements",
@@ -823,6 +823,14 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-w5y62j9zkt6u9a9"
+                },
+                {
+                  "type": "cites",
                   "from": "s-bv6sfnm7q65pwk2"
                 }
               ],
@@ -852,6 +860,7 @@
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff validate passes what holds together and refuses what does not, naming where",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff request-approval with its options",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-f5rz6b7dhxejjts sheriff mcp runs the MCP server, through which an agent prints a node, the nodes linked to it and the guidelines, and runs the checks",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-f5rz6b7dhxejjts where there is no SpecSheriff plugin, an agent also gets SpecSheriff's skills through sheriff mcp: from the tool skill, or from its harness, which reads them through the Skills extension of MCP",
                   "skills/tools/test/unit/json-text.test.ts::@spec s-f5rz6b7dhxejjts keeps text it does not merge exactly as JSON.parse reads it",
                   "skills/tools/test/unit/json-text.test.ts::@spec s-f5rz6b7dhxejjts merges two lists into one holding the first's members, then the second's the first lacks",
                   "skills/tools/test/unit/json-text.test.ts::@spec s-f5rz6b7dhxejjts merges two objects key by key, each key where it was first written",
@@ -3173,6 +3182,10 @@
             {
               "type": "cites",
               "from": "s-9hc55sfxyaxudej"
+            },
+            {
+              "type": "cites",
+              "from": "s-p83tx24zu8tydw6"
             }
           ],
           "reason": "Adopting the method and removing it each take one command, so that nobody has to know every file and setting that the SpecSheriff tools need. What `sheriff init` writes reaches every clone through git, so the checks run the same way for everyone who works on the project (§s-epaw9sgyaajzn8g). Each command changes only what serves the SpecSheriff tools, and leaves the rest of the repository to the project. The Views extension is chosen from the start, so that whoever works on the project can see its specification in the viewer without first learning that the extension exists.",
@@ -11398,6 +11411,10 @@
                 {
                   "type": "cites",
                   "from": "s-9f6nfsdhnmeae9r"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p83tx24zu8tydw6"
                 }
               ],
               "reason": "Recording every owner's own approval through one command lets the SpecSheriff tools check, before an approval is recorded, that whoever gives it is an owner of the node (§s-67vekyup7y8smap). An owner who has read and agreed to a node that the reviewer approved records that agreement by approving the node themselves.",
@@ -12717,6 +12734,10 @@
             },
             {
               "type": "cites",
+              "from": "s-sy7wbwzt98jp2zt"
+            },
+            {
+              "type": "cites",
               "from": "s-vbj3whcmhceq69y"
             },
             {
@@ -12832,6 +12853,10 @@
             {
               "type": "cites",
               "from": "s-2pdy9gw2jrjvfb4"
+            },
+            {
+              "type": "cites",
+              "from": "s-p83tx24zu8tydw6"
             }
           ],
           "reason": "The skills give the same procedures to the agent that each SpecSheriff plugin is written for, at a cost that only the user who pays for the session chooses.",
@@ -12896,6 +12921,10 @@
             {
               "type": "cites",
               "from": "s-qd9fprmeg8pe6n6"
+            },
+            {
+              "type": "cites",
+              "from": "s-p83tx24zu8tydw6"
             }
           ],
           "reason": "An agent cannot follow rules that it has not read. The rules that a project follows depend on the release of its plugin and on the extensions that the project has chosen (§s-bsya3febm6u64ab). The skill exists so that an agent begins any work on the specification, the tests or the code by reading exactly those rules.",
@@ -13179,6 +13208,10 @@
                 {
                   "type": "cites",
                   "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p83tx24zu8tydw6"
                 }
               ],
               "reason": "The owners decide whether a node is approved (§s-t5uw8zfxzhfdg86), so they are told of every approval obtained on their behalf and of every refusal whose cause only they can remove. The agent's hook that runs before a shell command looks only at the text of the shell command (§s-bv6sfnm7q65pwk2), so the user can confirm an owner's approval knowingly only where that text contains a call to `sheriff approve` and names the sids.",
@@ -13453,6 +13486,10 @@
             {
               "type": "cites",
               "from": "s-xhu2jh3a22gv8xs"
+            },
+            {
+              "type": "cites",
+              "from": "s-p83tx24zu8tydw6"
             }
           ],
           "reason": "The user decides where the project keeps its code and its tests, which command runs the tests and which settings the reviewer runs with. The user pays for the reviewer's first run, so `spec-init` asks the user before that run.\n\nIn the session in which `spec-init` sets a project up, the hook that runs when a session starts has not done all of its work, so `spec-init` does that work itself. That session started before the project had `sheriff.config.json`, so the hook neither checked Node.js (§s-3pn9jcjwsuhs649) nor had the agent ask the user for the settings of the reviewer's runner (§s-p29yawkkkgk7kxb). If the user installed the plugin during that session, the hook has not run in that session at all. In Codex CLI, none of the agent's hooks runs in a project before `spec-init` writes the hooks there (§s-n76wt2bkqdmh78x), so the SpecSheriff tools might not be installed yet. If `spec-init` did not do that work, the user would be asked a second time for the settings that the user has set in the plugin's options. The git hooks would also find no copy of the SpecSheriff tools, so no SpecSheriff check would run on the commit that sets the project up (§s-4mej6ccn7xu3d3p). Copilot and Cursor never give `spec-init` the path to the plugin's data directory, and Grok Build does so only where the user runs `spec-init` as a slash command. So, in these harnesses, `spec-init` leaves that copy to the hook.",
@@ -13526,6 +13563,10 @@
             {
               "type": "cites",
               "from": "s-kq6wmdud9c7j2k9"
+            },
+            {
+              "type": "cites",
+              "from": "s-p83tx24zu8tydw6"
             }
           ],
           "reason": "A user who takes SpecSheriff out of one repository may still need the plugin in other repositories on the same machine. So `spec-remove` only offers to remove the plugin and leaves that choice to the user.",
@@ -14827,12 +14868,12 @@
               "title": "The tools of the MCP server",
               "status": "approved",
               "approval": {
-                "fingerprint": "d76b34ffa86d95dfa9a05bd2d184acec585afd7213899f853ce79b1a58f2a52a",
+                "fingerprint": "ef86b259b678b2574436d442880f5ef46390e0d63fd3ae7922e2534750e633d4",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T21:42:19Z"
+                "updatedAt": "2026-12-25T13:42:45Z"
               },
-              "text": "`sheriff mcp` is the MCP server of the SpecSheriff tools: a process that offers an agent tools, that is, functions that the agent can call, through the Model Context Protocol (MCP). The agent's harness starts that process. The harness and the process exchange the protocol's messages over the process's standard input and standard output.\n\nEach tool of the MCP server runs commands of the SpecSheriff tools at the root of the project's repository (§s-kfppcmny6fppx6d). It answers with what those commands print to their standard output and standard error. The MCP server offers the agent the following tools:\n- `show` runs `sheriff show` (§s-2dhbqy43tcm6qj2) for the node whose sid or location the agent passes in the argument `node`;\n- `show_linked` runs `sheriff show --outgoing` or `sheriff show --incoming` (§s-38rzvkxyh2fmj9g) for the node whose sid or location the agent passes in the argument `node`. The agent passes the direction in the required argument `direction`: `outgoing` or `incoming`;\n- `check` runs `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-4kd2pave7vm4hmd), in this order. It runs each of them regardless of what the others have found;\n- `guide` runs `sheriff guide` (§s-jk8v3srrved7ram).\n\nWhere the commands that `check` runs print nothing, `check` answers that they found nothing to report.\n\nThe MCP server sets an answer's `isError` to `true` in each of the following cases:\n- `sheriff show` refuses the argument or refuses to run;\n- `sheriff guide` refuses to run;\n- a command that `check` runs refuses to run or stops with an error;\n- the tool has no project that it may read (§s-kfppcmny6fppx6d), or the page that the agent asks for does not exist (§s-j8gy5s39ch8xu2v).",
+              "text": "`sheriff mcp` is the MCP server of the SpecSheriff tools: a process that offers an agent tools, that is, functions that the agent can call, through the Model Context Protocol (MCP). The agent's harness starts that process. The harness and the process exchange the protocol's messages over the process's standard input and standard output.\n\nThe MCP server offers the agent the following tools. Each of them runs commands of the SpecSheriff tools at the root of the project's repository (§s-kfppcmny6fppx6d), and answers with what those commands print to their standard output and standard error:\n- `show` runs `sheriff show` (§s-2dhbqy43tcm6qj2) for the node whose sid or location the agent passes in the argument `node`;\n- `show_linked` runs `sheriff show --outgoing` or `sheriff show --incoming` (§s-38rzvkxyh2fmj9g) for the node whose sid or location the agent passes in the argument `node`. The agent passes the direction in the required argument `direction`: `outgoing` or `incoming`;\n- `check` runs `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-4kd2pave7vm4hmd), in this order. It runs each of them regardless of what the others have found;\n- `guide` runs `sheriff guide` (§s-jk8v3srrved7ram).\n\nThe MCP server also offers the tool `skill`, which runs no command, but only where the SpecSheriff tools that run the server come directly from the npm package `specsheriff` (§s-sy7wbwzt98jp2zt).\n\nWhere the commands that `check` runs print nothing, `check` answers that they found nothing to report.\n\nThe MCP server sets an answer's `isError` to `true` in each of the following cases:\n- `sheriff show` refuses the argument or refuses to run;\n- `sheriff guide` refuses to run;\n- a command that `check` runs refuses to run or stops with an error;\n- the npm package contains no skill of the name that the agent passes to `skill` (§s-sy7wbwzt98jp2zt);\n- the tool has no project that it may read (§s-kfppcmny6fppx6d), or the page that the agent asks for does not exist (§s-j8gy5s39ch8xu2v).",
               "refs": [
                 {
                   "type": "implements",
@@ -14861,6 +14902,10 @@
                 {
                   "type": "cites",
                   "to": "s-j8gy5s39ch8xu2v"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sy7wbwzt98jp2zt"
                 },
                 {
                   "type": "cites",
@@ -14896,6 +14941,14 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-w5y62j9zkt6u9a9"
+                },
+                {
+                  "type": "cites",
                   "from": "s-ghnh4dgx5aw8ddp"
                 },
                 {
@@ -14905,6 +14958,10 @@
                 {
                   "type": "cites",
                   "from": "s-zzyezavpg3k69e6"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p83tx24zu8tydw6"
                 }
               ],
               "reason": "Through the MCP server, an agent can read and check the specification in any harness that supports MCP, including a harness that runs none of SpecSheriff's hooks.",
@@ -14925,11 +14982,14 @@
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue show and show_linked refuse a call without a node, and show_linked refuses one without a direction or with an unknown direction",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue the answer from check is an error where one of its commands refuses to run",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue the running MCP server offers the tools show, show_linked, check and guide, and each tool answers a valid call with the output of the commands that it runs",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-5ck7pr66axygaue the MCP server run from the npm package offers the tools show, show_linked, check, guide and skill, and skill answers with an error when it is passed a name that no skill has",
+                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-5ck7pr66axygaue the MCP server that a SpecSheriff plugin starts offers the tools show, show_linked, check and guide, and not the tool skill",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where sheriff show or sheriff guide refuses to run, and where a command that check runs refuses to run or stops with an error",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue an answer is an error where the tool has no project that it may read and where the requested page does not exist",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue check runs sheriff validate, sheriff binding and sheriff citations in this order, whatever each finds, and its findings are not an error",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue check says that its commands found nothing to report where they print nothing",
-                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue show, show_linked and guide each run their command and answer with what it prints to its standard output and its standard error"
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue show, show_linked and guide each run their command and answer with what it prints to its standard output and its standard error",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue skill answers with an error where the npm package contains no skill with the name that the agent passes"
                 ]
               }
             },
@@ -14940,12 +15000,12 @@
               "title": "What the MCP server declares about its tools",
               "status": "approved",
               "approval": {
-                "fingerprint": "29b00f681dda0da4efb8f26fa4cdbe0bb4a7d2700b78e08390938e4fbf1e3497",
+                "fingerprint": "591602655705c289f8c0eb5f6ecb8d03f8299cc1f778a0127e8b5a4c4f8159f4",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T21:58:29Z"
+                "updatedAt": "2026-12-25T13:59:01Z"
               },
-              "text": "For each of its tools (§s-5ck7pr66axygaue), the MCP server declares to the agent's harness a title and the hints that the table gives. MCP defines these hints.\n\n| Tool | Title | `readOnlyHint` | `destructiveHint` |\n|---|---|---|---|\n| `show` | Show a node | `true` | not declared |\n| `show_linked` | Show a node with its linked nodes | `true` | not declared |\n| `guide` | Print the guidelines | `true` | not declared |\n| `check` | Check the specification | `false` | `true` |\n\n`show`, `show_linked` and `guide` change nothing. `check` runs commands that the project chooses, so it may change or destroy something.",
+              "text": "For each of its tools (§s-5ck7pr66axygaue), the MCP server declares to the agent's harness a title and the hints that the table gives. MCP defines these hints.\n\n| Tool | Title | `readOnlyHint` | `destructiveHint` |\n|---|---|---|---|\n| `show` | Show a node | `true` | not declared |\n| `show_linked` | Show a node with its linked nodes | `true` | not declared |\n| `guide` | Print the guidelines | `true` | not declared |\n| `skill` (§s-sy7wbwzt98jp2zt) | Load a skill | `true` | not declared |\n| `check` | Check the specification | `false` | `true` |\n\n`show`, `show_linked`, `guide` and `skill` change nothing. `check` runs commands that the project chooses, so it may change or destroy something.",
               "refs": [
                 {
                   "type": "implements",
@@ -14958,6 +15018,10 @@
                 {
                   "type": "cites",
                   "to": "s-2fau85dfyyeq66m"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sy7wbwzt98jp2zt"
                 }
               ],
               "reason": "A harness uses these hints to decide whether to run a tool without asking the user. If `check` passed for a tool that only reads, a harness could run, without asking, the commands that an untrusted repository names as its own checks (§s-2fau85dfyyeq66m).",
@@ -14971,7 +15035,8 @@
                   }
                 ],
                 "tests": [
-                  "skills/tools/test/e2e/mcp.test.ts::@spec s-93esspm958ur235 the MCP server declares the title and the hints of each of its tools"
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-93esspm958ur235 the MCP server declares the title and the hints of each of its tools",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-93esspm958ur235 the MCP server declares the title of skill and the hint that it only reads"
                 ]
               }
             },
@@ -14982,12 +15047,12 @@
               "title": "How the MCP server tells an agent which tool to call",
               "status": "approved",
               "approval": {
-                "fingerprint": "0ad313c3341b01feaa4bbda98fa18a26ac62ba9673135e3bf5c2e8f39b9f655a",
+                "fingerprint": "352611ca1a561d0ad67fd82c35d83905c5a11b9deca6986a00f5bb8880dadec5",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T21:58:29Z"
+                "updatedAt": "2026-12-25T13:42:45Z"
               },
-              "text": "The MCP server tells an agent which of its tools (§s-5ck7pr66axygaue) to call in each of the following cases:\n\n| The agent's task | Tool | `direction` |\n|---|---|---|\n| to read one node | `show` | |\n| to write code or a test for a node | `show_linked` | `outgoing` |\n| to check a new wording of a node against the nodes that it refers to | `show_linked` | `outgoing` |\n| to change or remove a node | `show_linked` | `incoming` |\n| to see how other nodes implement or refine a node | `show_linked` | `incoming` |\n| to check the specification after a change to a node, or to code or a test bound to a node | `check` | |\n| to learn the project's guidelines before the session's first change to a node, or to code or a test bound to a node | `guide` | |\n| to answer a question about how the project keeps and implements its specification | `guide` | |\n\nWhere the agent knows neither the sid nor the location of a node, the MCP server tells the agent to find the sid in the files of the specification and to pass it to the tool that the table names for the agent's task.\n\nThe MCP server names every case in the table, and says how to find a sid, both in its instructions and in the descriptions of its tools and their arguments. So an agent that gets only one of the two knows which tool to call. The instructions are a text about the server as a whole that MCP lets a server give an agent.\n\nThe description of a tool also states what the tool returns. Where the agent may need another tool instead, the description names that tool. The description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it.\n\nThe instructions and the description of each tool are each at most 4,096 characters long.",
+              "text": "The MCP server tells an agent which of its tools (§s-5ck7pr66axygaue) to call in each of the following cases:\n\n| The agent's task | Tool | `direction` |\n|---|---|---|\n| to read one node | `show` | |\n| to write code or a test for a node | `show_linked` | `outgoing` |\n| to check a new wording of a node against the nodes that it refers to | `show_linked` | `outgoing` |\n| to change or remove a node | `show_linked` | `incoming` |\n| to see how other nodes implement or refine a node | `show_linked` | `incoming` |\n| to check the specification after a change to a node, or to code or a test bound to a node | `check` | |\n| to learn the project's guidelines before the session's first change to a node, or to code or a test bound to a node | `guide` | |\n| to answer a question about how the project keeps and implements its specification | `guide` | |\n| to do work for which there is a skill | `skill` (§s-sy7wbwzt98jp2zt) | |\n\nWhere the agent knows neither the sid nor the location of a node, the MCP server tells the agent to find the sid in the files of the specification and to pass it to the tool that the table names for the agent's task.\n\nThe MCP server names every case in the table, and says how to find a sid, both in its instructions and in the descriptions of its tools and their arguments. So an agent that gets only one of the two knows which tool to call. Where the MCP server does not offer `skill`, it names neither that tool nor its case. The instructions are a text about the server as a whole that MCP lets a server give an agent.\n\nThe description of a tool also states what the tool returns. Where the agent may need another tool instead, the description names that tool. The description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it.\n\nThe instructions and the description of each tool are each at most 4,096 characters long.",
               "refs": [
                 {
                   "type": "implements",
@@ -14996,6 +15061,14 @@
                 {
                   "type": "cites",
                   "to": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sy7wbwzt98jp2zt"
                 }
               ],
               "reason": "An agent chooses a tool by what the MCP server says about its tools, but not every harness passes all of that to the agent. When a session starts, Claude Code gives the agent the instructions and the names of the tools, but no descriptions. Copilot CLI gives the agent the descriptions, but never the instructions.",
@@ -15013,11 +15086,15 @@
                 ],
                 "tests": [
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kwen5ekfv9hwzev the MCP server gives a harness its instructions and the description of each tool and argument",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-kwen5ekfv9hwzev with the skills of the npm package, the server's instructions and the description of the tool skill are each at most 4,096 characters long",
+                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-kwen5ekfv9hwzev the MCP server that a SpecSheriff plugin starts names neither the tool skill nor the case in which an agent calls it",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev names each case in which an agent calls a tool, both in the instructions and in the tool's description",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev says how to find a sid, both in the instructions and in the descriptions of the tools and their arguments",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev the description of a tool states what the tool returns and names the tool that the agent may need instead",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev the description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it",
-                  "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev the instructions and the description of each tool are at most 4,096 characters long"
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev the instructions and the description of each tool are at most 4,096 characters long",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev where the MCP server does not offer skill, it names neither that tool nor the case in which an agent calls it",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev where the MCP server offers skill, it tells the agent, both in the instructions and in the tool's description, to call skill before doing work for which there is a skill"
                 ]
               }
             },
@@ -15028,12 +15105,12 @@
               "title": "The project that a tool of the MCP server reads",
               "status": "approved",
               "approval": {
-                "fingerprint": "452653a61a053916d912df0f7cd45b84218c06a35bf3b4a2b1022682fc584468",
+                "fingerprint": "cc1d7b1a221afeb8f3cf8ae99e88ef5428239a58c3f43402240bfa2979b5ab13",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-23T21:42:19Z"
+                "updatedAt": "2026-12-25T13:42:45Z"
               },
-              "text": "Each tool of the MCP server (§s-5ck7pr66axygaue) reads the repository that contains the first of the following folders that is given:\n1. the folder that the agent passes in the optional argument `project`: the project's folder or any folder inside it, by its absolute path;\n2. the folder that the environment variable `CLAUDE_PROJECT_DIR` names. Claude Code sets this variable to the path of the folder in which Claude Code was started;\n3. the folder in which the harness runs the MCP server, unless that folder is the folder of the plugin that starts the MCP server or is inside it.\n\n`check` reads only the repository in which the harness works: the one that contains the folder in item 2 or, where item 2 gives none, the folder in item 3. That repository includes each worktree that `git worktree list` lists when it is run there. Where there is no such repository, `check` reads any repository that the agent passes.\n\nThe MCP server answers with an error, and runs none of the tool's commands, in each of the following cases:\n- none of these folders is given;\n- the path in `project` is not absolute or, on Windows, does not begin with a drive letter, as `C:\\` does. The MCP server then does not access the folder;\n- no repository contains the folder;\n- the root of the repository contains no `sheriff.config.json`, so the project does not use SpecSheriff;\n- the agent calls `check` for a repository that `check` does not read.\n\nThe error says which case applies and names the folder, if there is one. It also tells the agent what to do in each of the following cases:\n- where the agent has not passed `project`, to pass it;\n- where `check` does not read the repository, to ask the user whether to run `sheriff validate`, `sheriff binding` and `sheriff citations` there with a shell command.",
+              "text": "Each tool of the MCP server (§s-5ck7pr66axygaue) except `skill` (§s-sy7wbwzt98jp2zt) reads the repository that contains the first of the following folders that is given:\n1. the folder that the agent passes in the optional argument `project`: the project's folder or any folder inside it, by its absolute path;\n2. the folder that the environment variable `CLAUDE_PROJECT_DIR` names. Claude Code sets this variable to the path of the folder in which Claude Code was started;\n3. the folder in which the harness runs the MCP server, unless that folder is the folder of the plugin that starts the MCP server or is inside it.\n\n`check` reads only the repository in which the harness works: the one that contains the folder in item 2 or, where item 2 gives none, the folder in item 3. That repository includes each worktree that `git worktree list` lists when it is run there. Where there is no such repository, `check` reads any repository that the agent passes.\n\nWhen the agent calls any of these tools, the MCP server answers with an error, and runs none of the tool's commands, in each of the following cases:\n- none of these folders is given;\n- the path in `project` is not absolute or, on Windows, does not begin with a drive letter, as `C:\\` does. The MCP server then does not access the folder;\n- no repository contains the folder;\n- the root of the repository contains no `sheriff.config.json`, so the project does not use SpecSheriff;\n- the agent calls `check` for a repository that `check` does not read.\n\nThe error says which case applies and names the folder, if there is one. It also tells the agent what to do in each of the following cases:\n- where the agent has not passed `project`, to pass it;\n- where `check` does not read the repository, to ask the user whether to run `sheriff validate`, `sheriff binding` and `sheriff citations` there with a shell command.",
               "refs": [
                 {
                   "type": "implements",
@@ -15050,6 +15127,10 @@
                 {
                   "type": "cites",
                   "to": "s-2fau85dfyyeq66m"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sy7wbwzt98jp2zt"
                 },
                 {
                   "type": "cites",
@@ -15090,6 +15171,7 @@
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d check reads a linked worktree of the repository in which the harness works",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d check runs no command that another repository names, whether in its sheriff.config.json or in its .git/config",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-kfppcmny6fppx6d show, show_linked and guide do not run git, because on Windows git accesses another machine if a file in .git names one",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-kfppcmny6fppx6d skill reads no project: it takes no project argument, and answers the same way in a project and outside one, whereas show answers with an error outside a project",
                   "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-kfppcmny6fppx6d a tool of the MCP server that the plugin's script starts in the plugin's folder does not read that folder, and tells the agent to pass the argument project",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a path in the argument project that is not absolute or, on Windows, does not begin with a drive letter is answered with an error that names the path, and the MCP server does not access the folder",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kfppcmny6fppx6d a tool does not read the folder in which the MCP server runs where it is the folder of the plugin that starts the server or is inside it",
@@ -15151,7 +15233,8 @@
                   "skills/tools/test/unit/mcp.test.ts::@spec s-j8gy5s39ch8xu2v a line longer than 19,000 bytes is divided between pages, and no character is divided",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-j8gy5s39ch8xu2v an answer of up to 19,000 bytes is given whole, and a longer one in pages of as many whole lines as fit into 19,000 bytes",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-j8gy5s39ch8xu2v each page states its number and the number of pages, and each but the last tells the agent how to get the next",
-                  "skills/tools/test/unit/mcp.test.ts::@spec s-j8gy5s39ch8xu2v each tool accepts an argument named page, and answers a request for a page that does not exist with an error that states the number of pages"
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-j8gy5s39ch8xu2v each tool accepts an argument named page, and answers a request for a page that does not exist with an error that states the number of pages",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-j8gy5s39ch8xu2v skill accepts a page argument, and answers a request for a page that does not exist with an error that states the number of pages"
                 ]
               }
             },
@@ -15349,6 +15432,163 @@
                   "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-xhu2jh3a22gv8xs where the plugin's root lacks the SpecSheriff tools or has them at a version other than the one that package-lock.json names, the script installs nothing. It writes to its standard error why the MCP server does not start, what installs the SpecSheriff tools and when the MCP server will start, and exits with code 1"
                 ]
               }
+            },
+            {
+              "location": "_guidelines/tools/59.9",
+              "sid": "s-sy7wbwzt98jp2zt",
+              "kind": "TextRule",
+              "title": "The skills that the MCP server gives an agent",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "672c406054698b9a3b1d81a5e082690b3dd77a40b2a940e11a15055c84649515",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-25T13:42:45Z"
+              },
+              "text": "The MCP server (§s-5ck7pr66axygaue) gives an agent skills through the tool `skill`. A skill is a text that tells an agent how to do one kind of work and that the agent loads before doing it. The MCP server offers this tool only where the SpecSheriff tools that run the server come directly from the npm package `specsheriff` (§s-vbj3whcmhceq69y), not through a SpecSheriff plugin (§s-9acdarufnkp3wkk).\n\nThe agent passes the name of a skill in the required argument `name`. `skill` answers with the text of that skill in the npm package (§s-p83tx24zu8tydw6). The MCP server writes into that text the path to the SpecSheriff tools that run the server. `skill` runs no command and reads no project, so it also answers where the project does not use SpecSheriff yet. Where the npm package contains no skill of that name, the MCP server answers with an error.\n\nWhere the MCP server offers `skill`, it names each skill in the npm package, with the skill's own description, both in the server's instructions (§s-kwen5ekfv9hwzev) and in the description of `skill`. A skill's description says when to use the skill.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-bsya3febm6u64ab"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-vbj3whcmhceq69y"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9acdarufnkp3wkk"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-p83tx24zu8tydw6"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-kwen5ekfv9hwzev"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-w5y62j9zkt6u9a9"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-93esspm958ur235"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kwen5ekfv9hwzev"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kfppcmny6fppx6d"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-w5y62j9zkt6u9a9"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p83tx24zu8tydw6"
+                }
+              ],
+              "reason": "In a harness for which there is no SpecSheriff plugin, an agent gets SpecSheriff's skills only from the MCP server. In a harness that runs a SpecSheriff plugin, the agent has the plugin's skills already, so `skill` would offer each of them a second time.",
+              "examples": [
+                "An agent in a harness without a SpecSheriff plugin is asked to set a repository up for SpecSheriff. It calls `skill` with `name` set to `spec-init` and follows the text that it gets. The most likely mistake is to have `skill` look for the project first, as the MCP server's other tools do. `skill` would then answer with an error, because `sheriff.config.json` is missing until `spec-init` has done its work."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-25",
+                    "problem": "How the MCP server gives an agent SpecSheriff's skills in a harness that does not support the Skills extension of MCP (§s-w5y62j9zkt6u9a9). Many harnesses read skills from the folder `.agents/skills/` of a project.",
+                    "ruling": "The MCP server gives the skills through a tool, because a tool reaches the agent in every harness that supports MCP tools. With the skills in `.agents/skills/`, every project would have a copy of them, and each copy would fall behind the releases. Some harnesses would also show those skills beside the same skills from the plugin.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-sy7wbwzt98jp2zt skill answers with an error where the npm package contains no skill with the name that the agent passes, and refuses a call without a name",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-sy7wbwzt98jp2zt the MCP server run from the npm package names each skill in the package, with the skill's own description, in its instructions and in the description of the tool skill",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-sy7wbwzt98jp2zt the MCP server run from the npm package offers the tool skill, which answers with the text of whichever skill the agent names, even in a folder that belongs to no project",
+                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-sy7wbwzt98jp2zt the MCP server that a SpecSheriff plugin starts does not offer the tool skill, although the npm package in the plugin's root contains the skills",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-sy7wbwzt98jp2zt skill answers with the text of the skill that the agent names, in which the path to the SpecSheriff tools is written",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-sy7wbwzt98jp2zt the path to the SpecSheriff tools is written into a skill with forward slashes and otherwise unchanged, whatever characters it contains",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-sy7wbwzt98jp2zt the server's instructions and the description of the tool skill name each skill that the npm package contains, with the skill's own description"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/59.10",
+              "sid": "s-w5y62j9zkt6u9a9",
+              "kind": "TextRule",
+              "title": "The skills that the MCP server gives a harness",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "4b87d9524a7a85a6c6a43027bc7e8c583d6c9f81ec93a85f42499c384026be3f",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-25T13:42:45Z"
+              },
+              "text": "The MCP server (§s-5ck7pr66axygaue) gives the skills in the npm package (§s-p83tx24zu8tydw6) to the agent's harness, through the Skills extension of MCP, `io.modelcontextprotocol/skills`. It does so wherever it offers the tool `skill` (§s-sy7wbwzt98jp2zt). A harness that supports this extension of MCP offers these skills to the agent and the user together with its other skills.\n\nThe harness gets the `SKILL.md` of each skill: the skill's name and description, followed by the same text as the one with which `skill` answers.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-bsya3febm6u64ab"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-p83tx24zu8tydw6"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p83tx24zu8tydw6"
+                }
+              ],
+              "reason": "In a harness that supports the Skills extension of MCP, the user and the agent use SpecSheriff's skills in the same way as the harness's other skills. Not every harness supports that extension of MCP, so it does not replace `skill`.",
+              "examples": [
+                "A harness for which there is no SpecSheriff plugin supports the Skills extension of MCP. The user picks `spec-init` from the harness's list of skills, and the harness loads its text, in which each command names the path to the SpecSheriff tools. The most likely mistake is to give the harness each `SKILL.md` as it is in the npm package, without that path. The agent then cannot run the commands in it."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-25",
+                    "problem": "Whether the MCP server should already give the skills through the Skills extension of MCP. That extension is in beta. Of the harnesses examined in December 2026, only Claude Code and VS Code support it, and both run the plugin for Claude Code.",
+                    "ruling": "The MCP server gives the skills both through the tool `skill` and through the Skills extension of MCP. A harness that begins to support that extension then shows the skills immediately. Giving the skills in both ways has two costs. The SpecSheriff tools have to keep up with each change to the format of that extension of MCP. In a harness that supports it, the agent is offered each skill twice.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-w5y62j9zkt6u9a9 the MCP server run from the npm package gives a harness the SKILL.md of each skill through the Skills extension of MCP: the skill's name and description, followed by the text with which the tool skill answers",
+                  "skills/tools/test/e2e/plugin-mcp.test.ts::@spec s-w5y62j9zkt6u9a9 the MCP server that a SpecSheriff plugin starts gives the harness no skills through the Skills extension of MCP"
+                ]
+              }
             }
           ]
         },
@@ -15442,12 +15682,12 @@
               "title": "What the npm package holds",
               "status": "approved",
               "approval": {
-                "fingerprint": "12124314a65b9705af22164baf9dea65b0f7763bdf53275373624b597dbab301",
+                "fingerprint": "4e36fc947891b2b33eac2fecc9b362fc921668677432d0494b1815fae867e8b7",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-25T00:05:11Z"
+                "updatedAt": "2026-12-25T13:59:01Z"
               },
-              "text": "The npm package `specsheriff` depends on no other npm package. It holds the following:\n- the SpecSheriff tools, with each file common to every project at its path in the folder of the SpecSheriff tools (§s-zefk589ykh37b8u);\n- in `vendor/`, beside `dist/`, the files that the SpecSheriff tools need from other packages when they run, each copied or built from packages at the versions named in the `package-lock.json` at the root of the repository where the SpecSheriff guidelines are written;\n- in `vendor/LICENSES.txt`, the name, the version and the licence text of each package whose code is in `vendor/`, including each package whose code was already part of another package's file.\n\nWhen npm installs the npm package, it runs no script and compiles nothing.\n\nThe version of the npm package is the version of the SpecSheriff tools that it holds.",
+              "text": "The npm package `specsheriff` depends on no other npm package. It holds the following:\n- the SpecSheriff tools, with each file common to every project at its path in the folder of the SpecSheriff tools (§s-zefk589ykh37b8u);\n- in `skills/`, the skills that the MCP server gives an agent (§s-p83tx24zu8tydw6);\n- in `vendor/`, beside `dist/`, the files that the SpecSheriff tools need from other packages when they run, each copied or built from packages at the versions named in the `package-lock.json` at the root of the repository where the SpecSheriff guidelines are written;\n- in `vendor/LICENSES.txt`, the name, the version and the licence text of each package whose code is in `vendor/`, including each package whose code was already part of another package's file.\n\nWhen npm installs the npm package, it runs no script and compiles nothing.\n\nThe version of the npm package is the version of the SpecSheriff tools that it holds.",
               "refs": [
                 {
                   "type": "implements",
@@ -15467,6 +15707,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-p83tx24zu8tydw6"
+                },
+                {
+                  "type": "cites",
                   "from": "s-xr5xxa9cxf2mq5u"
                 },
                 {
@@ -15480,6 +15724,10 @@
                 {
                   "type": "cites",
                   "from": "s-ttsc8tpnu46q53s"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sy7wbwzt98jp2zt"
                 },
                 {
                   "type": "cites",
@@ -15500,6 +15748,10 @@
                 {
                   "type": "cites",
                   "from": "s-zzyezavpg3k69e6"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p83tx24zu8tydw6"
                 }
               ],
               "reason": "Through the npm package, a project can use SpecSheriff in a harness for which there is no SpecSheriff plugin. The npm package gives every machine exactly the code that was tested for the release.\n\nThe Claude plugin directory refuses a plugin that installs a package with an install script or with other packages listed in its `bundleDependencies`. The npm package `specsheriff` has neither, so a SpecSheriff plugin can install it too (§s-9acdarufnkp3wkk).",
@@ -15524,6 +15776,7 @@
                 "tests": [
                   "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y each file in vendor/ is copied or built from packages at the versions named in the package-lock.json at the root of the repository where the SpecSheriff guidelines are written",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y the build stops where nobody has recorded which packages' code the installed release of d3 or of markmap-view contains",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y the npm package contains, in skills/, the skills that the MCP server gives an agent",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y the npm package depends on no other npm package: its package.json names none, and npm installs it without network access and installs nothing else",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y the npm package holds the SpecSheriff tools, with each file common to every project at its path in the folder of the SpecSheriff tools",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y the version of the npm package is the version of the SpecSheriff tools that it holds",
@@ -15661,6 +15914,10 @@
                 {
                   "type": "cites",
                   "from": "s-zzyezavpg3k69e6"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p83tx24zu8tydw6"
                 }
               ],
               "reason": "npx runs the command that has the same name as the npm package. The SpecSheriff guidelines and the messages of the SpecSheriff tools name the command `sheriff`, so a user who installs the npm package can run the command that they name.",
@@ -15851,6 +16108,113 @@
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 the npm package turns the git hooks on in a linked worktree, in a submodule and in a repository whose git directory is outside its root",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 when the npm package runs sheriff mcp, it turns the git hooks on in the repository that contains the folder that CLAUDE_PROJECT_DIR names or, where that variable is not set, the folder in which the npm package runs, and says so on its standard error",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zzyezavpg3k69e6 where git cannot set core.hooksPath, the npm package says why on its standard error, and the MCP server runs all the same"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/61.7",
+              "sid": "s-p83tx24zu8tydw6",
+              "kind": "TextRule",
+              "title": "The skills in the npm package",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "f599e355eb50dd34a6f4a380f5c809915cce42cd2c731d9d9403d217a5321dd8",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-25T13:42:45Z"
+              },
+              "text": "The npm package `specsheriff` (§s-vbj3whcmhceq69y) contains the same skills as the SpecSheriff plugins (§s-kq6wmdud9c7j2k9), for the MCP server to give to an agent (§s-sy7wbwzt98jp2zt) and to its harness (§s-w5y62j9zkt6u9a9). The rules on these skills also apply to the skills in the npm package, with the following differences:\n- wherever a skill has the agent run `sheriff`, the agent runs the command `sheriff` of the npm package (§s-zdrpbbjuwna7w2w);\n- `spec` (§s-napfbkb4dv28vg7) has the agent read the guidelines with the tool `guide` and a node with the tool `show` (§s-5ck7pr66axygaue), instead of running `sheriff guide` and `sheriff show` itself;\n- `spec-init` (§s-ttsc8tpnu46q53s) begins with `sheriff init` (§s-7unxytshhc4md54) and does none of the work that precedes it in a plugin;\n- `spec-review` has the agent give the owner the command that records the owner's approval (§s-4e6arzc3gk582z9, §s-upkur92ry6332y5), and the owner runs it. The agent never runs that command itself;\n- `spec-remove` (§s-jn3rauw6a8zeefn) offers to remove the declaration of the MCP server from the settings of the user's harness, instead of a plugin.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-bsya3febm6u64ab"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-vbj3whcmhceq69y"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-kq6wmdud9c7j2k9"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-w5y62j9zkt6u9a9"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zdrpbbjuwna7w2w"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-napfbkb4dv28vg7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-ttsc8tpnu46q53s"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-7unxytshhc4md54"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-4e6arzc3gk582z9"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-upkur92ry6332y5"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-jn3rauw6a8zeefn"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-ctkr3q6j9fpf4sw"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-w5y62j9zkt6u9a9"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vbj3whcmhceq69y"
+                }
+              ],
+              "reason": "An agent follows the same procedures in every harness. Without a SpecSheriff plugin, a skill that relied on the plugin or its hooks would ask for what cannot be done, or let the agent record an approval that no owner has confirmed (§s-ctkr3q6j9fpf4sw). An agent that gets a skill from the MCP server can also call the server's tool `guide`, which divides the guidelines into pages, so the harness does not cut them short.",
+              "examples": [
+                "In a harness without a SpecSheriff plugin, an owner reads a rule and agrees to it. Following `spec-review`, the agent gives the owner the command that approves the rule, and the owner runs it in a terminal. The most likely mistake is to have the agent run that command, as `spec-review` does in Claude Code. No SpecSheriff hook would then have the owner confirm it, so an agent could record an approval that no owner gave."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-25",
+                    "problem": "How the skills in the npm package keep up with those of the plugins.",
+                    "ruling": "The build makes the skills of the npm package from those of the plugin for Claude Code, as it makes those of the plugin for Codex CLI, so that a change to a skill reaches all three. It stops where a passage that it is to replace is no longer in a skill.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 spec-init in the npm package begins with sheriff init, does none of the work that precedes it in a plugin, and asks about the settings of the runner that would run the reviewer",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 spec-remove in the npm package offers to remove the declaration of the MCP server from the settings of the user's harness, instead of offering to remove a plugin",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 spec-review in the npm package has the agent give the owner the command that records the owner's approval, and never run that command itself",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 the npm package contains the same skills as the SpecSheriff plugins, and none of these skills relies on a plugin's folder or its scripts",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 the skill spec in the npm package has the agent read the guidelines with the tool guide and a node with the tool show, not with sheriff guide and sheriff show",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 the skills in the npm package keep each passage of the skills of the plugin for Claude Code word for word, in the same order, except the passages that rely on a plugin or its hooks",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 wherever a skill in the npm package has the agent run sheriff, the agent runs the npm package's sheriff command"
                 ]
               }
             }

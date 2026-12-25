@@ -1,6 +1,7 @@
 // What the MCP server (s-5ck7pr66axygaue) tells a harness and an agent about itself and its tools. Not every harness passes both
 // the instructions and the descriptions to the agent, so each of the two names every case in which the agent is to call a tool
 // (s-kwen5ekfv9hwzev). Each is at most 4,096 characters long, the length at which Claude Code cuts such a text.
+import type { Skill } from "./mcp-skills.ts";
 
 /** The arguments that an agent can pass to a tool. `node` and `direction` are given wherever the tool's schema requires them. */
 export interface ToolArguments {
@@ -10,8 +11,14 @@ export interface ToolArguments {
   page?: number;
 }
 
+/** The arguments that an agent can pass to the tool `skill`. */
+export interface SkillArguments {
+  name: string;
+  page?: number;
+}
+
 /** What the MCP server declares about one of its tools: its title, its hints (s-93esspm958ur235), its description and the JSON Schema of each argument. */
-interface ToolDeclaration {
+export interface ToolDeclaration {
   title: string;
   hints: { readOnlyHint: boolean; destructiveHint?: boolean };
   description: string;
@@ -91,3 +98,25 @@ To answer both questions, call it once for each direction. It returns only the n
 } satisfies Record<string, ToolDeclaration>;
 
 export type ToolName = keyof typeof TOOLS;
+
+/** The list of `skills` in the server's instructions and in the description of the tool `skill`. */
+const listed = (skills: Skill[]) => skills.map(({ name, description }) => `- ${name}: ${description}`).join("\n");
+
+/** The instructions of an MCP server that offers `skills` through the tool `skill`. Where there are none, they mention neither the tool nor when to call it. */
+export const instructionsWith = (skills: Skill[]) =>
+  skills.length === 0 ? INSTRUCTIONS : `${INSTRUCTIONS}
+
+This server also has skills. A skill tells you how to do one kind of work with SpecSheriff. Before you do work for which there is a skill, call skill with the skill's name, and follow the text that it returns. The skills:
+${listed(skills)}`;
+
+/** The tool `skill` (s-sy7wbwzt98jp2zt), which the MCP server offers only where it has `skills`. */
+export const skillTool = (skills: Skill[]): ToolDeclaration => ({
+  title: "Load a skill",
+  hints: { readOnlyHint: true },
+  description: `Returns the text of one of SpecSheriff's skills. A skill tells you how to do one kind of work with SpecSheriff. Before you do work for which there is a skill, call this tool with the skill's name, and follow the text that it returns. Where that text tells you to load or use another skill, call this tool again with the name of that skill. You can also call it where the project does not use SpecSheriff yet, because it reads no project. To read the guidelines, call guide.
+
+The skills:
+${listed(skills)}`,
+  properties: { name: { type: "string", description: "The name of the skill, as the list of skills in the description of this tool gives it, such as spec." }, page },
+  required: ["name"],
+});

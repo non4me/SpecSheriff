@@ -2,11 +2,15 @@
 // of the Model Context Protocol with it over standard input and standard output.
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { fromJsonSchema, McpServer } from "#mcp";
+import { memorySkillFiles, SkillsExtension } from "#mcp/skills";
 import { serveStdio } from "#mcp/stdio";
 import { git } from "./diff.ts";
-import { INSTRUCTIONS, TOOLS, type ToolArguments, type ToolName } from "./mcp-tools.ts";
+import { type Skill, skillsIn } from "./mcp-skills.ts";
+import { instructionsWith, type SkillArguments, skillTool, type ToolArguments, type ToolDeclaration, type ToolName, TOOLS } from "./mcp-tools.ts";
+import { PLUGIN_ROOT } from "./plugin.ts";
 import { real, repositoryRoot, within } from "./repository.ts";
 
 /** What a command of the SpecSheriff tools printed, and its exit code, which is null where the command did not run to completion. */
@@ -130,7 +134,24 @@ export function pageOf(text: string, number = 1): string {
 }
 
 /** What a tool answers, and whether the answer is an error. */
-export async function answer(tool: ToolName, args: ToolArguments, surroundings: Surroundings): Promise<{ text: string; isError: boolean }> {
+interface Answer {
+  text: string;
+  isError: boolean;
+}
+
+/** What the tool `skill` answers (s-sy7wbwzt98jp2zt). It reads no project. */
+export function answerSkill(skills: Skill[], { name, page }: SkillArguments): Answer {
+  try {
+    const skill = skills.find((s) => s.name === name);
+    if (!skill) throw new Error(`There is no skill named "${name}". The skills are: ${skills.map((s) => s.name).join(", ")}.`);
+    return { text: pageOf(skill.text, page), isError: false };
+  } catch (error) {
+    return { text: (error as Error).message, isError: true };
+  }
+}
+
+/** What every tool other than `skill` answers. */
+export async function answer(tool: ToolName, args: ToolArguments, surroundings: Surroundings): Promise<Answer> {
   try {
     const root = projectRoot(tool, args.project, surroundings);
     const runs: Run[] = [];
@@ -142,18 +163,33 @@ export async function answer(tool: ToolName, args: ToolArguments, surroundings: 
   }
 }
 
-/** Starts the MCP server on the standard input and the standard output of this process. It runs until its standard input is closed. */
-export function serveMcp(): void {
-  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+/** The folder of the SpecSheriff tools that run this server. */
+const tools = dirname(dirname(fileURLToPath(import.meta.url)));
+
+/**
+ * Starts the MCP server on the standard input and the standard output of this process. It runs until its standard input is closed.
+ *
+ * A harness that runs a SpecSheriff plugin has the plugin's own skills. So the server gives skills only where the SpecSheriff tools that run it come
+ * directly from the npm package. It gives them to the agent through the tool `skill`, and to the harness through the Skills extension of MCP (s-w5y62j9zkt6u9a9).
+ */
+export async function serveMcp(): Promise<void> {
+  const { version } = JSON.parse(readFileSync(join(tools, "package.json"), "utf8")) as { version: string };
+  const skills = PLUGIN_ROOT === null ? skillsIn(tools) : [];
+  const files = Object.fromEntries(skills.map(({ name, file }) => [`${name}/SKILL.md`, file]));
+  const extensions = skills.length > 0 ? [await SkillsExtension.load(memorySkillFiles(files), { strict: true })] : [];
   serveStdio(() => {
-    const server = new McpServer({ name: "specsheriff", version }, { instructions: INSTRUCTIONS });
-    for (const [name, { title, hints, description, properties, required }] of Object.entries(TOOLS)) {
-      const inputSchema = fromJsonSchema<ToolArguments>({ type: "object", properties, required, additionalProperties: false });
+    const server = new McpServer({ name: "specsheriff", version }, { instructions: instructionsWith(skills), extensions });
+    const register = <Args>(name: string, { title, hints, description, properties, required }: ToolDeclaration, reply: (args: Args) => Answer | Promise<Answer>) => {
+      const inputSchema = fromJsonSchema<Args>({ type: "object", properties, required, additionalProperties: false });
       server.registerTool(name, { title, description, inputSchema, annotations: { title, ...hints } }, async (args) => {
-        const { text, isError } = await answer(name as ToolName, args, { env: process.env, cwd: process.cwd(), run: runSheriff });
+        const { text, isError } = await reply(args as Args);
         return { content: [{ type: "text", text }], ...(isError ? { isError } : {}) };
       });
+    };
+    for (const [name, tool] of Object.entries(TOOLS)) {
+      register<ToolArguments>(name, tool, (args) => answer(name as ToolName, args, { env: process.env, cwd: process.cwd(), run: runSheriff }));
     }
+    if (skills.length > 0) register<SkillArguments>("skill", skillTool(skills), (args) => answerSkill(skills, args));
     return server;
   });
 }

@@ -2999,6 +2999,14 @@
                 },
                 {
                   "type": "implements",
+                  "from": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-w5y62j9zkt6u9a9"
+                },
+                {
+                  "type": "implements",
                   "from": "s-vbj3whcmhceq69y"
                 },
                 {
@@ -3012,6 +3020,10 @@
                 {
                   "type": "implements",
                   "from": "s-ghnh4dgx5aw8ddp"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-p83tx24zu8tydw6"
                 }
               ],
               "reason": "Because they come in full with the SpecSheriff tools, the SpecSheriff guidelines and their extensions read the same in every project on the same release. For the same reason, they stand approved there as they were approved where they are written. A copy changed in one project would be a second version that none of their authors reads.",
@@ -10248,6 +10260,10 @@
                 {
                   "type": "implements",
                   "from": "s-u29jvhueah3b2cp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p83tx24zu8tydw6"
                 }
               ],
               "meta": {

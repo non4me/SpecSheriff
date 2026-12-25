@@ -4,8 +4,9 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { answer, pageOf, projectRoot } from "../../src/mcp.ts";
-import { INSTRUCTIONS, TOOLS, type ToolName } from "../../src/mcp-tools.ts";
+import { answer, answerSkill, pageOf, projectRoot } from "../../src/mcp.ts";
+import { skillsIn } from "../../src/mcp-skills.ts";
+import { INSTRUCTIONS, instructionsWith, skillTool, TOOLS, type ToolName } from "../../src/mcp-tools.ts";
 import { recordingSystemCalls } from "../system-calls.ts";
 
 const slashed = (path: string) => realpathSync.native(path).replaceAll("\\", "/");
@@ -393,4 +394,74 @@ test("@spec s-kwen5ekfv9hwzev the instructions and the description of each tool 
   for (const [name, text] of [["the instructions", INSTRUCTIONS], ...Object.entries(TOOLS).map(([name, t]) => [name, t.description])] as Array<[string, string]>) {
     assert.ok(text.length > 0 && text.length <= 4_096, `${name}: ${text.length}`);
   }
+});
+
+/** The path of a new folder for the SpecSheriff tools. The folder contains the skills `draw` and `fold`. */
+function toolsWithSkills(): string {
+  const tools = folder();
+  for (const [name, says] of [["fold", "Fold."], ["draw", 'Run `node "<tools>/dist/npm.js"`, then `node "<tools>/dist/npm.js" show`.']] as const) {
+    writeFileSync(join(inside(tools, `skills/${name}`), "SKILL.md"), `---\nname: ${name}\ndescription: How to ${name}. Use it to ${name}.\n---\n\n# ${name}\n\n${says}\n`);
+  }
+  return tools;
+}
+
+test("@spec s-sy7wbwzt98jp2zt skill answers with the text of the skill that the agent names, in which the path to the SpecSheriff tools is written", () => {
+  const tools = toolsWithSkills();
+  const skills = skillsIn(tools);
+  assert.deepEqual(answerSkill(skills, { name: "fold" }), { text: "# fold\n\nFold.\n", isError: false });
+  assert.deepEqual(answerSkill(skills, { name: "draw" }), { text: `# draw\n\nRun \`node "${tools}/dist/npm.js"\`, then \`node "${tools}/dist/npm.js" show\`.\n`, isError: false });
+});
+
+test("@spec s-sy7wbwzt98jp2zt the path to the SpecSheriff tools is written into a skill with forward slashes and otherwise unchanged, whatever characters it contains", () => {
+  const tools = inside(toolsWithSkills(), "a $& folder");
+  writeFileSync(join(inside(tools, "skills/draw"), "SKILL.md"), "---\nname: draw\ndescription: How to draw.\n---\n\n<tools>\n");
+  for (const path of [tools, tools.replaceAll("/", "\\")]) if (path === tools || process.platform === "win32") assert.equal(skillsIn(path)[0]!.text, `${tools}\n`);
+});
+
+test("@spec s-5ck7pr66axygaue skill answers with an error where the npm package contains no skill with the name that the agent passes", () => {
+  const skills = skillsIn(toolsWithSkills());
+  for (const name of ["paint", "", "../fold", "constructor"]) {
+    const { text, isError } = answerSkill(skills, { name });
+    assert.ok(isError && text.includes(`no skill named "${name}"`) , text);
+  }
+});
+
+test("@spec s-j8gy5s39ch8xu2v skill accepts a page argument, and answers a request for a page that does not exist with an error that states the number of pages", () => {
+  const tools = toolsWithSkills();
+  writeFileSync(join(tools, "skills", "fold", "SKILL.md"), `---\nname: fold\ndescription: How to fold.\n---\n\n${`${"x".repeat(99)}\n`.repeat(500)}`);
+  const skills = skillsIn(tools);
+  const { properties, required } = skillTool(skills);
+  assert.ok("page" in properties && !required.includes("page"));
+  assert.match(answerSkill(skills, { name: "fold" }).text, /\nPage 1 of 3\. .*page set to 2\.$/);
+  assert.match(answerSkill(skills, { name: "fold", page: 3 }).text, /\nPage 3 of 3\.$/);
+  const none = answerSkill(skills, { name: "fold", page: 4 });
+  assert.ok(none.isError && /number of pages in the answer is 3/.test(none.text), none.text);
+});
+
+test("@spec s-sy7wbwzt98jp2zt the server's instructions and the description of the tool skill name each skill that the npm package contains, with the skill's own description", () => {
+  const skills = skillsIn(toolsWithSkills());
+  for (const text of [instructionsWith(skills), skillTool(skills).description]) {
+    for (const name of ["draw", "fold"]) assert.ok(text.includes(`\n- ${name}: How to ${name}. Use it to ${name}.`), text);
+  }
+});
+
+test("@spec s-kwen5ekfv9hwzev where the MCP server offers skill, it tells the agent, both in the instructions and in the tool's description, to call skill before doing work for which there is a skill", () => {
+  const skills = skillsIn(toolsWithSkills());
+  const { description, properties, required } = skillTool(skills);
+  const told = instructionsWith(skills);
+  assert.ok(told.startsWith(INSTRUCTIONS), "the other cases stay as they are");
+  assert.match(told, /Before you do work for which there is a skill, call skill with the skill's name/);
+  assert.match(description, /^Returns the text of one of SpecSheriff's skills\./);
+  assert.match(description, /Before you do work for which there is a skill, call this tool with the skill's name/);
+  assert.match(description, /To read the guidelines, call guide\./, "the tool that the agent may need instead");
+  assert.deepEqual([Object.keys(properties), required], [["name", "page"], ["name"]]);
+  const { name, page } = properties as Record<string, { description: string }>;
+  assert.match(name!.description, /^The name of the skill/);
+  assert.match(page!.description, /^The number of the page to return, where the answer is divided into pages\. Leave it out in the first call\./);
+});
+
+test("@spec s-kwen5ekfv9hwzev where the MCP server does not offer skill, it names neither that tool nor the case in which an agent calls it", () => {
+  assert.deepEqual(skillsIn(folder()), []);
+  assert.equal(instructionsWith([]), INSTRUCTIONS);
+  for (const text of [INSTRUCTIONS, ...Object.values(TOOLS).map(({ description }) => description)]) assert.doesNotMatch(text, /call skill|there is a skill/i);
 });

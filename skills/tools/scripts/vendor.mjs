@@ -17,7 +17,7 @@ const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 const BUNDLES = {
   "ajv.js": 'export { Ajv2020 } from "ajv/dist/2020.js";',
   "minimatch.js": 'export { minimatch } from "minimatch/raw";',
-  "mcp.js": 'export { fromJsonSchema, McpServer } from "@modelcontextprotocol/server"; export { serveStdio } from "@modelcontextprotocol/server/stdio";',
+  "mcp.js": 'export { fromJsonSchema, McpServer } from "@modelcontextprotocol/server"; export { serveStdio } from "@modelcontextprotocol/server/stdio"; export { memorySkillFiles, SkillsExtension } from "@modelcontextprotocol/server/ext/skills";',
 };
 
 /** The files that the tools read from other packages, copied to vendor/<package>/. */
@@ -41,6 +41,7 @@ export const IMPORTS = {
   "#minimatch": "./vendor/minimatch.js",
   "#mcp": "./vendor/mcp.js",
   "#mcp/stdio": "./vendor/mcp.js",
+  "#mcp/skills": "./vendor/mcp.js",
   "#web-tree-sitter": "./vendor/web-tree-sitter/web-tree-sitter.js",
 };
 

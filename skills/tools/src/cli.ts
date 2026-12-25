@@ -72,7 +72,8 @@ Commands:
                               instruction files for agents read those files, and --snapshot writes the
                               snapshot of the instruction files anew before the checks
   mcp                         run the MCP server, through which an agent prints a node, the nodes linked to it or the
-                              guidelines, and runs the checks of validate, binding and citations
+                              guidelines, and runs the checks of validate, binding and citations; from the npm
+                              package, it also gives the agent the skills
 
 Options:
   --version  print the version of the SpecSheriff tools
@@ -335,7 +336,7 @@ async function run(command: string | undefined, args: string[]): Promise<number>
     case "mcp": {
       // Imported only here, so that no other command, a hook's included, spends the time that it takes to load the MCP SDK.
       const { serveMcp } = await import("./mcp.ts");
-      serveMcp();
+      await serveMcp();
       return 0;
     }
     case "todos":
