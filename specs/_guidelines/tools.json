@@ -14096,12 +14096,12 @@
               "title": "The core command of the agent's hooks",
               "status": "approved",
               "approval": {
-                "fingerprint": "aa8b6ebf85b184d2a0427820228a6c829a03f8259758f12ff05f955fd4f219c0",
+                "fingerprint": "d96acbdfd37749015dc9787a9488e373f86fb5ee763d3736d0e8ddb84a36fd31",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T22:19:46Z"
+                "updatedAt": "2026-12-25T21:59:54Z"
               },
-              "text": "`sheriff hook <kind> --agent <name>` is the command that the agent's hooks run before an edit, after an edit or a shell command, and before a shell command (§s-477gtdrkw34dzxw). `<kind>` is one of the following:\n- `before-edit`, for the hook that runs before an edit made with the file-editing tools or with `apply_patch`;\n- `after-edit`, for the hook that runs after such an edit or after a shell command;\n- `before-command`, for the hook that runs before a shell command.\n\nAn agent's harness has a hook protocol, which consists of the following:\n- where a hook finds the project's root;\n- the form of the input that the harness passes to a hook;\n- the form of the answer that the harness accepts from a hook;\n- whether the harness asks the user to confirm a shell command on the permission decision `ask`;\n- which shell commands PowerShell runs.\n\n`<name>` names the harness whose hook protocol `sheriff hook` uses:\n- `claude`, that of Claude Code (§s-hj5xnuvwub55mmz);\n- `codex`, that of Codex CLI (§s-ydsev4dacrnxrhe);\n- `copilot`, that of Copilot (§s-4h648t7483wv67w);\n- `cursor`, that of Cursor (§s-th8crfjnkbugbzy);\n- `grok`, that of Grok Build (§s-5yejpmsuqsndd5z).\n\nThe script of each hook that runs `sheriff hook` passes, as `<name>`, the name that the plugin's file `agent` contains (§s-xr5xxa9cxf2mq5u). Copilot, Cursor and Grok Build also run the plugin for Claude Code (§s-zh2vcr3xjumppg5). The scripts of that plugin recognise each of them by an environment variable that it sets for each hook of a plugin. Where at least one of the following variables is set, the scripts instead pass the name given for the first one that is set:\n1. `COPILOT_PLUGIN_ROOT`: `copilot`;\n2. `GROK_PLUGIN_ROOT`: `grok`;\n3. `CURSOR_PLUGIN_ROOT`, which Grok Build sets too: `cursor`.\n\n`sheriff hook` does the following, in this order:\n1. It finds the project's root as the hook protocol specifies. Where it finds no root, or the root contains no `sheriff.config.json`, it writes nothing and exits with code 0.\n2. Before an edit or a shell command, it reads the hook's input from its standard input and turns that input into the form that the checks before an edit and before a shell command read, as the hook protocol specifies. Those checks read the fields that Claude Code passes to a hook, under Claude Code's names for them.\n3. Before an edit, it refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z). Before a shell command, it chooses the permission decision for the command, if any, as the rules on an agent's command that records an owner's own approval (§s-bv6sfnm7q65pwk2) and on an agent's command that bypasses the git hooks (§s-jgn5784wyv78tg7) say. After an edit or a shell command, it runs the SpecSheriff tools as the rule on the agent's hook after an edit says (§s-hcmpjmwtgfwzncu).\n4. It answers the harness in the form that the hook protocol specifies for the outcome of step 3.\n\n`sheriff hook` reads the files of the specification only where `<kind>` is `before-edit` or `after-edit`. Where it is given another kind or another name, or no `--agent`, `sheriff hook` stops with an error.",
+              "text": "`sheriff hook <kind> --agent <name>` is the command that the agent's hooks run before an edit, after an edit or a shell command, and before a shell command (§s-477gtdrkw34dzxw). `<kind>` is one of the following:\n- `before-edit`, for the hook that runs before an edit made with the file-editing tools or with `apply_patch`;\n- `after-edit`, for the hook that runs after such an edit or after a shell command;\n- `before-command`, for the hook that runs before a shell command.\n\nAn agent's harness has a hook protocol, which consists of the following:\n- where a hook finds the project's root;\n- the form of the input that the harness passes to a hook;\n- the form of the answer that the harness accepts from a hook;\n- whether the harness asks the user to confirm a shell command on the permission decision `ask`;\n- which shell commands PowerShell runs.\n\n`<name>` names the harness whose hook protocol `sheriff hook` uses:\n- `claude`, that of Claude Code (§s-hj5xnuvwub55mmz);\n- `codex`, that of Codex CLI (§s-ydsev4dacrnxrhe);\n- `copilot`, that of Copilot (§s-4h648t7483wv67w);\n- `cursor`, that of Cursor (§s-th8crfjnkbugbzy);\n- `grok`, that of Grok Build (§s-5yejpmsuqsndd5z);\n- `antigravity`, that of Antigravity (§s-zxj7zu5attznvtd).\n\nThe script of each hook that runs `sheriff hook` passes, as `<name>`, the name that the plugin's file `agent` contains (§s-xr5xxa9cxf2mq5u). Copilot, Cursor and Grok Build also run the plugin for Claude Code (§s-zh2vcr3xjumppg5). The scripts of that plugin recognise each of them by an environment variable that it sets for each hook of a plugin. Where at least one of the following variables is set, the scripts instead pass the name given for the first one that is set:\n1. `COPILOT_PLUGIN_ROOT`: `copilot`;\n2. `GROK_PLUGIN_ROOT`: `grok`;\n3. `CURSOR_PLUGIN_ROOT`, which Grok Build sets too: `cursor`.\n\n`sheriff hook` reads the hook's input from its standard input only when one of the following steps first needs the input. It does the following, in this order:\n1. It finds the project's root as the hook protocol specifies. Where it finds no root, or the root contains no `sheriff.config.json`, it writes nothing and exits with code 0.\n2. Before an edit or a shell command, it turns the hook's input into the form that the checks before an edit and before a shell command read, as the hook protocol specifies. Those checks read the fields that Claude Code passes to a hook, under Claude Code's names for them. They also read `append`, a field of the input that Claude Code does not pass. Where its value is `true`, an edit made with `Write` adds its content at the end of the file. Where the file is not empty and does not end with a line break, such an edit adds one before the content.\n3. Before an edit, it refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z). Before a shell command, it chooses the permission decision for the command, if any, as the rules on an agent's command that records an owner's own approval (§s-bv6sfnm7q65pwk2) and on an agent's command that bypasses the git hooks (§s-jgn5784wyv78tg7) say. After an edit or a shell command, it runs the SpecSheriff tools as the rule on the agent's hook after an edit says (§s-hcmpjmwtgfwzncu).\n4. It answers the harness in the form that the hook protocol specifies for the outcome of step 3.\n\n`sheriff hook` reads the files of the specification only where `<kind>` is `before-edit` or `after-edit`. Where it is given another kind or another name, or no `--agent`, `sheriff hook` stops with an error.",
               "refs": [
                 {
                   "type": "implements",
@@ -14165,6 +14165,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-zxj7zu5attznvtd"
+                },
+                {
+                  "type": "cites",
                   "from": "s-f5rz6b7dhxejjts"
                 },
                 {
@@ -14225,6 +14229,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-zxj7zu5attznvtd"
+                },
+                {
+                  "type": "cites",
                   "from": "s-u29jvhueah3b2cp"
                 }
               ],
@@ -14237,12 +14245,14 @@
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-gp5r2hrv4bdjpyu the hook scripts that run before an edit, after an edit or a shell command, and before a shell command all call sheriff hook with the agent's name from the plugin's agent file",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-gp5r2hrv4bdjpyu the scripts of the plugin for Claude Code pass to sheriff hook the name that corresponds to the first variable that is set, in the order COPILOT_PLUGIN_ROOT, GROK_PLUGIN_ROOT, CURSOR_PLUGIN_ROOT. Where none of them is set, they pass the name in the file named agent",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-gp5r2hrv4bdjpyu where COPILOT_PLUGIN_ROOT is set, the scripts of the plugin for Claude Code pass the name copilot to sheriff hook, and each hook answers in Copilot's hook protocol",
-                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu after an edit or a shell command, sheriff hook reads no input, runs the SpecSheriff tools as the rule on the agent's hook after an edit says, and answers what they refuse in the hook protocol of the harness of the agent that --agent names",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu after an edit or a shell command, sheriff hook runs the SpecSheriff tools as the rule on the agent's hook after an edit says, and reports what they refuse in an answer that follows the hook protocol of the harness of the agent that --agent names",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu before a shell command, sheriff hook chooses the permission decision for the command as the rules on an agent's command that records an owner's own approval and on an agent's command that bypasses the git hooks prescribe, and answers in the hook protocol of the harness of the agent that --agent names",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu before an edit, sheriff hook refuses the edit where the SpecSheriff guidelines forbid it, and answers in the hook protocol of the harness of the agent that --agent names",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook reads the files of the specification only where the kind of hook is before-edit or after-edit: while a file of the specification states a later version of its structure, it refuses every edit and still chooses the permission decision for a shell command",
-                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook stops with an error where it is given a kind of hook other than before-edit, after-edit or before-command, an agent's name other than claude, codex, copilot, cursor or grok, or no agent name",
-                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook writes nothing and exits with code 0 where it finds no project root, or finds a root that contains no sheriff.config.json"
+                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input only when a step first needs it: to find the root in Antigravity, where only the input names the project, and in every other harness only before an edit or a shell command in a project whose root contains sheriff.config.json. It reads the input at most once",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook stops with an error where it is given a kind of hook other than before-edit, after-edit or before-command, an agent's name other than claude, codex, copilot, cursor, grok or antigravity, or no agent name",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook writes nothing and exits with code 0 where it finds no project root, or finds a root that contains no sheriff.config.json",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu the check before an edit reads the field append: only where its value is true does an edit made with Write add its content at the end of the file, after a line break where the file is not empty and does not end with one"
                 ]
               }
             },
@@ -14299,6 +14309,10 @@
                 {
                   "type": "cites",
                   "from": "s-5yejpmsuqsndd5z"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zxj7zu5attznvtd"
                 },
                 {
                   "type": "cites",
@@ -14761,6 +14775,71 @@
             },
             {
               "location": "_guidelines/tools/58.9",
+              "sid": "s-zxj7zu5attznvtd",
+              "kind": "TextRule",
+              "title": "The hook protocol of Antigravity",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "b73fd3ceee8a272118d197302006829a257ba5e7d0fbd4374b0b7c12dc7620ab",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-25T21:59:54Z"
+              },
+              "text": "`sheriff hook --agent antigravity` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Antigravity, Google's coding agent. It is the protocol of the hooks that Antigravity calls native. Antigravity runs such hooks in its desktop app, in its editor and in its command-line agent `agy`.\n\nThe field `cwd` of a hook's input names the folder in which the agent works. The project's root is the root of the git repository that contains that folder. Antigravity runs the hook itself in another folder. Where the field `cwd` is empty, there is no root.\n\nThe fields `toolCall.name` and `toolCall.args` of a hook's input hold the tool's name and its arguments. `sheriff hook` turns the arguments of each of the following tools into the form that the checks before an edit and before a shell command read:\n- `edit_file`, with the arguments `Path`, `Target` and `Replacement`, where `Edits` is missing or empty: the edit that replaces `Target` with `Replacement` in the file `Path`, in every place where `Target` occurs;\n- `edit_file`, with the arguments `Path` and `Edits`, a non-empty list of pairs of `Target` and `Replacement`: the edit that finds every occurrence of each `Target` in the text that the file has before the edit, and replaces them all at once. A pair identical to an earlier one is ignored;\n- `write_file`, with the arguments `Path` and `Content`: the edit that writes `Content` to the file `Path`;\n- `write_file`, with the same arguments and the argument `Append` set to `true`: the edit that adds `Content` at the end of the file `Path`, or creates the file where it is missing. Where the file is not empty and does not end with a line break, the edit adds one before `Content`;\n- `run_command`, with the argument `CommandLine`: the shell command `CommandLine`.\n\n`sheriff hook` ignores every other argument of these tools, such as `Overwrite` of `write_file`.\n\nA line break in `Target` matches a line break in the file, whether each of them is written as LF or as CRLF.\n\n`Path` is an absolute path or a URI that begins with `file://`. `sheriff hook` turns such a URI into the path that it names.\n\nWhere the input is in none of these forms, `sheriff hook` stops with an error, so the edit or the shell command is refused (§s-zgt989rnrc9nvhj).\n\nWhen a hook returns the permission decision `ask` in a session started with `--dangerously-skip-permissions`, Antigravity runs the shell command without asking the user. A hook's input does not say whether the session was started in that way. So `sheriff hook` treats Antigravity as a harness that never asks the user. On Windows, PowerShell runs each shell command.\n\n`sheriff hook` gives Antigravity each of its answers on standard output with exit code 0:\n- where it refuses an edit or a shell command: `{\"decision\": \"deny\", \"reason\": <the reason>}`;\n- where it has something to hand the agent after an edit or a shell command: `{\"overwriteResult\": <the text>}`. Unless the tool call failed, Antigravity gives the agent that text in place of the tool's result. So the text consists of the field `result` of the hook's input, a blank line and what `sheriff hook` hands the agent;\n- otherwise: `{}`.",
+              "reason": "Antigravity names its tools and their arguments in its own way. It lets an edit or a shell command through whenever it cannot read a hook's answer. A hook that treated Antigravity as Claude Code would therefore let every edit through unchecked, and nobody would be told.",
+              "examples": [
+                "An agent in Antigravity calls `edit_file` on a file that contains `A B`, with `Edits` that replace `A` with `B` and `B` with `C`. `sheriff hook before-edit` judges the file as `B C`. The most likely mistake is to apply the pairs one after another, which gives `C C`, a text that the edit would not write."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-ctkr3q6j9fpf4sw"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-pq2c9y7b69ttjsg"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-gp5r2hrv4bdjpyu"
+                }
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-25",
+                    "problem": "In a session started with `--dangerously-skip-permissions`, Antigravity runs a shell command without asking the user, whether a hook answers `ask` or `force_ask`. A hook's input does not say how the session was started.",
+                    "ruling": "`sheriff hook` never answers Antigravity with `ask`. An agent's command that would record an owner's own approval is denied, and the owner runs that command in a terminal, as with Cursor.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity's hook protocol, sheriff hook finds the root of the git repository that contains the folder that the input's cwd names, wherever the hook itself runs, and finds no root where cwd is empty",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity's hook protocol, sheriff hook turns the arguments of edit_file, write_file and run_command into the form that the checks read, ignoring every other argument, refuses an edit or a shell command with the decision deny and the reason, hands the agent the findings after an edit or a shell command as overwriteResult, which contains the tool's result, a blank line and the findings, and otherwise answers with an empty JSON object, always on standard output with exit code 0",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, a line break in Target matches a line break in the file, whether each of them is written as LF or as CRLF",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook before-command never answers with ask: it denies a command that approves a node, and parses each command with the grammar of PowerShell on Windows and with that of Bash elsewhere",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook before-edit refuses a forbidden edit made with edit_file or write_file, whether its path is an absolute path or a URI that begins with file://, and lets an allowed edit through",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook stops with an error before an edit and before a shell command where the input is in none of the forms that the hook protocol names",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook treats a write_file call as writing Content to the file, and a write_file call whose Append is true as adding Content at the end of the file, after a line break only where the file is not empty and does not end with one, or as creating the file where it is missing",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook treats an edit_file call with Edits as finding every occurrence of each Target in the text that the file has before the edit and replacing them all simultaneously, and ignores a pair identical to an earlier one",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook treats an edit_file call with Target and Replacement, where Edits is missing or empty, as replacing every occurrence of Target"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/58.10",
               "sid": "s-u29jvhueah3b2cp",
               "kind": "TextRule",
               "title": "How the plugin for Claude Code starts the agent's hooks",

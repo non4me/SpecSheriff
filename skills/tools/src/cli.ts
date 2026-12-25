@@ -60,7 +60,7 @@ Commands:
   hook <kind> --agent <name>  judge the edit (before-edit) or the shell command (before-command) that the hook's input on
                               standard input describes, or write what is generated from the nodes and run the checks
                               after an edit or a shell command (after-edit), and answer the harness of the agent named
-                              claude, codex, copilot, cursor or grok
+                              claude, codex, copilot, cursor, grok or antigravity
   settings [<change>]         show the settings that only an owner of the specification changes, or make one change:
                               status approved [--confirm], status draft, strict on, strict off,
                               extension <name> on, extension <name> off; with no terminal attached,
@@ -277,7 +277,7 @@ async function run(command: string | undefined, args: string[]): Promise<number>
     }
     case "hook": {
       const [kind, option, agent, ...rest] = args;
-      if ((option !== undefined && option !== "--agent") || rest.length) throw new Error("the only option is --agent claude, --agent codex, --agent copilot, --agent cursor or --agent grok");
+      if ((option !== undefined && option !== "--agent") || rest.length) throw new Error("the only option is --agent claude, --agent codex, --agent copilot, --agent cursor, --agent grok or --agent antigravity");
       const answer = await runHook(kind ?? "", option ? agent : undefined, () => readFileSync(0, "utf8"), process.cwd());
       process.stdout.write(answer.stdout);
       process.stderr.write(answer.stderr);

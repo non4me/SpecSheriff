@@ -15,7 +15,7 @@ import { BINDINGS, parseBindings } from "./bindings.ts";
 const OWNER_LISTS = ["approvalStatus", "strict", "extensions"];
 import { loadSpecification, nodesOf, readableSpecFile, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
 
-interface Edit {
+export interface Edit {
   old_string: string;
   new_string: string;
   replace_all?: boolean;
@@ -31,7 +31,8 @@ export interface HookInput {
   cwd?: string;
   /** The session's permission mode, which the check before a shell command reads. */
   permission_mode?: string;
-  tool_input?: { file_path?: string; content?: string; edits?: Edit[]; command?: string } & Partial<Edit>;
+  /** `append`, which Claude Code does not pass, says whether an edit made with `Write` adds its content at the end of the file (s-gp5r2hrv4bdjpyu). */
+  tool_input?: { file_path?: string; content?: string; append?: boolean; edits?: Edit[]; command?: string } & Partial<Edit>;
 }
 
 function apply(text: string, edit: Edit): string | null {
@@ -41,7 +42,7 @@ function apply(text: string, edit: Edit): string | null {
 
 /** The file as the edit would leave it, or null where the edit would not apply and the tool refuses it itself. */
 function afterEdit(tool: string, input: NonNullable<HookInput["tool_input"]>, current: string): string | null {
-  if (tool === "Write") return input.content ?? "";
+  if (tool === "Write") return (input.append === true ? current + (current && !current.endsWith("\n") ? "\n" : "") : "") + (input.content ?? "");
   if (tool === "Edit") return apply(current, input as Edit);
   if (tool === "MultiEdit") {
     let text: string | null = current;
@@ -83,7 +84,7 @@ export async function guard(root: string, input: HookInput): Promise<string | nu
 }
 
 /** A list containing the file in the repository that an edit made with `Write`, `Edit` or `MultiEdit` changes. It is empty where there is no such file. */
-function editedFile(root: string, located: Locate, tool: string, given: NonNullable<HookInput["tool_input"]>): EditedFile[] {
+export function editedFile(root: string, located: Locate, tool: string, given: NonNullable<HookInput["tool_input"]>): EditedFile[] {
   const path = located(given.file_path!);
   if (outside(path)) return [];
   const current = existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";

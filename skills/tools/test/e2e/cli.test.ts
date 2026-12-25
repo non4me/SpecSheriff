@@ -32,7 +32,7 @@ test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff doctor, whic
 test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff hook, which checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness", () => {
   const run = sheriff();
   assert.match(run.stdout, /^ {2}hook <kind> --agent <name> {2}judge the edit \(before-edit\) or the shell command \(before-command\)/m);
-  assert.match(run.stdout, /or write what is generated from the nodes and run the checks\n +after an edit or a shell command \(after-edit\), and answer the harness of the agent named\n +claude, codex, copilot, cursor or grok$/m);
+  assert.match(run.stdout, /or write what is generated from the nodes and run the checks\n +after an edit or a shell command \(after-edit\), and answer the harness of the agent named\n +claude, codex, copilot, cursor, grok or antigravity$/m);
 });
 
 test("@spec s-8ms6e658up8p6gs sheriff doctor, run in a repository whose root contains no sheriff.config.json, says that sheriff init has not set the repository up, and exits with code 1", () => {
@@ -81,7 +81,14 @@ test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input from its stand
   const { permissionDecision, permissionDecisionReason } = JSON.parse(refused.stdout).hookSpecificOutput;
   assert.equal(permissionDecision, "deny");
   assert.match(permissionDecisionReason, /specs\/_approvals\.jsonl/);
+  // Antigravity runs a hook outside the project, and only the input names the project.
+  const elsewhere = mkdtempSync(join(tmpdir(), "sheriff-hook-elsewhere-"));
+  const input = JSON.stringify({ cwd: root, toolCall: { name: "write_file", args: { Path: join(root, "specs", "_approvals.jsonl"), Content: "forged\n" } } });
+  const denied = spawnSync(process.execPath, [CLI, "hook", "before-edit", "--agent", "antigravity"], { cwd: elsewhere, encoding: "utf8", input });
+  assert.equal(denied.status, 0, denied.stderr);
+  assert.equal(JSON.parse(denied.stdout).decision, "deny");
+  assert.match(JSON.parse(denied.stdout).reason, /specs\/_approvals\.jsonl/);
   const wrong = hook(["before-edit", "--harness", "claude"], forged);
   assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
-  assert.match(wrong.stderr, /--agent/);
+  assert.match(wrong.stderr, /--agent claude, .*--agent grok or --agent antigravity/);
 });

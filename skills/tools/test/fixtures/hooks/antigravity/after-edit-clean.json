@@ -1,0 +1,35 @@
+{
+  "kind": "after-edit",
+  "input": {
+    "artifactDirectoryPath": "/home/user/.gemini/antigravity-cli/brain/32c71bef-30e6-4bee-aa9a-6ddae09dc1e1",
+    "conversationId": "32c71bef-30e6-4bee-aa9a-6ddae09dc1e1",
+    "cwd": "/home/user/project",
+    "error": "",
+    "hookEventName": "PostToolUse",
+    "lastUserInput": "Change the constant.",
+    "modelName": "gemini-4-neon-high",
+    "result": "Made 1 replacement in /home/user/project/src/a.ts starting at line 1 (+1/-1 lines).",
+    "rootConversationId": "32c71bef-30e6-4bee-aa9a-6ddae09dc1e1",
+    "stepIdx": 2,
+    "toolCall": {
+      "args": {
+        "Path": "/home/user/project/src/a.ts",
+        "Replacement": "a = 2",
+        "Target": "a = 1"
+      },
+      "id": "0b831910-e7a5-4d4e-9a79-a5207600a25f",
+      "name": "edit_file"
+    },
+    "transcriptPath": "/home/user/.gemini/antigravity-cli/brain/32c71bef-30e6-4bee-aa9a-6ddae09dc1e1/.system_generated/logs/transcript_full.jsonl",
+    "workspacePaths": [
+      "/home/user/project"
+    ]
+  },
+  "read": null,
+  "outcome": null,
+  "answer": {
+    "stdout": "{}",
+    "stderr": "",
+    "code": 0
+  }
+}

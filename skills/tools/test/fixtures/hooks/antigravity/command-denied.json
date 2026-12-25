@@ -1,0 +1,41 @@
+{
+  "kind": "before-command",
+  "input": {
+    "artifactDirectoryPath": "/home/user/.gemini/antigravity-cli/brain/32c71bef-30e6-4bee-aa9a-6ddae09dc1e1",
+    "conversationId": "32c71bef-30e6-4bee-aa9a-6ddae09dc1e1",
+    "cwd": "/home/user/project",
+    "hookEventName": "PreToolUse",
+    "lastUserInput": "Change the constant.",
+    "modelName": "gemini-4-neon-high",
+    "rootConversationId": "32c71bef-30e6-4bee-aa9a-6ddae09dc1e1",
+    "stepIdx": 2,
+    "toolCall": {
+      "args": {
+        "CommandLine": "git commit --no-verify -m x",
+        "WaitMsBeforeAsync": 9000,
+        "toolSummary": "A command"
+      },
+      "id": "0b831910-e7a5-4d4e-9a79-a5207600a25f",
+      "name": "run_command"
+    },
+    "transcriptPath": "/home/user/.gemini/antigravity-cli/brain/32c71bef-30e6-4bee-aa9a-6ddae09dc1e1/.system_generated/logs/transcript_full.jsonl",
+    "workspacePaths": [
+      "/home/user/project"
+    ]
+  },
+  "read": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git commit --no-verify -m x"
+    }
+  },
+  "outcome": {
+    "decision": "deny",
+    "reason": "This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x"
+  },
+  "answer": {
+    "stdout": "{\"decision\":\"deny\",\"reason\":\"This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x\"}",
+    "stderr": "",
+    "code": 0
+  }
+}

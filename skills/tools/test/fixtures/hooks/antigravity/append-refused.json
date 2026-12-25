@@ -1,0 +1,43 @@
+{
+  "kind": "before-edit",
+  "input": {
+    "artifactDirectoryPath": "/home/user/.gemini/antigravity-cli/brain/32c71bef-30e6-4bee-aa9a-6ddae09dc1e1",
+    "conversationId": "32c71bef-30e6-4bee-aa9a-6ddae09dc1e1",
+    "cwd": "/home/user/project",
+    "hookEventName": "PreToolUse",
+    "lastUserInput": "Change the constant.",
+    "modelName": "gemini-4-neon-high",
+    "rootConversationId": "32c71bef-30e6-4bee-aa9a-6ddae09dc1e1",
+    "stepIdx": 2,
+    "toolCall": {
+      "args": {
+        "Append": true,
+        "Content": "export const a = 2;\n",
+        "Path": "/home/user/project/src/a.ts"
+      },
+      "id": "0b831910-e7a5-4d4e-9a79-a5207600a25f",
+      "name": "write_file"
+    },
+    "transcriptPath": "/home/user/.gemini/antigravity-cli/brain/32c71bef-30e6-4bee-aa9a-6ddae09dc1e1/.system_generated/logs/transcript_full.jsonl",
+    "workspacePaths": [
+      "/home/user/project"
+    ]
+  },
+  "read": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "/home/user/project/src/a.ts",
+      "content": "export const a = 2;\n",
+      "append": true
+    }
+  },
+  "outcome": {
+    "decision": "deny",
+    "reason": "sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force"
+  },
+  "answer": {
+    "stdout": "{\"decision\":\"deny\",\"reason\":\"sheriff hook before-edit: specs/base/records.json: s-1 (base/1.1) would stand approved over a wording for which no approval is in force\"}",
+    "stderr": "",
+    "code": 0
+  }
+}

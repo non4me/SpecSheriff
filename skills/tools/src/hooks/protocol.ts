@@ -36,16 +36,16 @@ export interface Unconfirmed {
  * the harness asks the user to confirm a command, and how the answer is written.
  */
 export interface HookProtocol {
-  /** The project's root for a hook that the harness runs in `cwd`, or null where there is none. */
-  root(cwd: string): string | null;
+  /** The project's root for a hook that the harness runs in `cwd`, or null where there is none. `input` reads the hook's input, for a harness that names the project only there. */
+  root(cwd: string, input: () => unknown): string | null;
   /** The hook's input in the form that the checks before an edit and before a shell command read. */
   read(input: unknown): HookInput;
   /** The shell that runs the command that the input describes, whose grammar the checks parse the command with. */
   shell(input: HookInput): Shell;
   /** Null where the harness responds to the permission decision `ask` by asking the user to confirm the command. Otherwise, the reason why it does not. */
   unconfirmed(input: HookInput): Unconfirmed | null;
-  /** The answer to the harness for the outcome of the check; null stands for an outcome that neither refuses nor decides anything. */
-  write(kind: HookKind, outcome: Outcome | null): Answer;
+  /** The answer to the harness for the outcome of the check; null stands for an outcome that neither refuses nor decides anything. `input` reads the hook's input, for a harness whose answer repeats a part of that input. */
+  write(kind: HookKind, outcome: Outcome | null, input: () => unknown): Answer;
 }
 
 /** The answer that writes nothing and exits with code 0. */
