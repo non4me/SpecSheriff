@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSy
 import { tmpdir } from "node:os";
 import { delimiter, join, sep } from "node:path";
 import { guard } from "../../src/guard.ts";
-import { fromRoot, outside } from "../../src/patch.ts";
+import { fromRoot, outside, patchedFiles } from "../../src/patch.ts";
 import { message, noChangeTrailers } from "../../src/message.ts";
 import { claudeArgs, claudeRunner, codexArgs, codexRunner, defaultsNotice, programOfShim, review, reviewInput, runCli, runnerEnv, runnerSettings, SYSTEM_PROMPT, VERDICT_SCHEMA, WATCHDOG, type Runner } from "../../src/review.ts";
 import { spawn, spawnSync } from "node:child_process";
@@ -639,6 +639,10 @@ test("@spec s-n76wt2bkqdmh78x leaves out each of a patch's files that is outside
     assert.equal(await guard(root, patch(...lines)), null, lines[0]);
     assert.match((await guard(root, patch(...lines, "*** Add File: specs/_approvals.jsonl", "+forged"))) ?? "", /specs\/_approvals\.jsonl: .*sheriff approve/, "the rest of the patch is judged");
   }
+  const missing = join(elsewhere, "missing.txt");
+  for (const lines of [["*** Update File: " + file, "@@", "-three", "+two"], ["*** Update File: " + missing, "@@", "-one", "+two"], ["*** Delete File: " + missing]]) {
+    assert.equal(await guard(root, patch(...lines)), null, `a patch that cannot be applied outside the repository: ${lines.join(" ")}`);
+  }
   const moved = await guard(root, patch("*** Update File: " + file, "*** Move to: notes.txt", "@@", "-one", "+two"));
   assert.match(moved ?? "", /cannot judge the patch: it moves .*a\.txt from outside the repository to notes\.txt\. Add notes\.txt with its text in the patch instead/);
 });
@@ -650,6 +654,17 @@ test("@spec s-n76wt2bkqdmh78x refuses a patch it cannot read or apply", async ()
   assert.match((await guard(root, patch("*** Update File: src/open.ts", "@@", "-  return nothing;", "+  return amount;"))) ?? "", /cannot apply the patch to src\/open\.ts/);
   assert.match((await guard(root, patch("*** Update File: src/missing.ts", "@@", "-a", "+b"))) ?? "", /cannot apply the patch to src\/missing\.ts/);
   assert.match((await guard(root, patch("*** Add File: notes.txt", "one"))) ?? "", /cannot read the patch/);
+});
+
+test("@spec s-n76wt2bkqdmh78x compares indentation too, as Codex does, when it looks for the line that the header of a part of a patch names", () => {
+  const root = codeProject();
+  const lines = (...all: string[]) => all.join(String.fromCharCode(10)) + String.fromCharCode(10);
+  writeFileSync(join(root, "notes.txt"), lines("run", "old", "  run", "old"));
+  const patched = (header: string) =>
+    patchedFiles(root, (path) => path, lines("*** Begin Patch", "*** Update File: notes.txt", header, "-old", "+new", "*** End Patch"))[0]!.after;
+  assert.equal(patched("@@   run"), lines("run", "old", "  run", "new"));
+  assert.equal(patched("@@ run"), lines("run", "new", "  run", "old"));
+  assert.equal(patched("@@"), lines("run", "new", "  run", "old"));
 });
 
 test("@spec s-n76wt2bkqdmh78x reads the paths of a patch from the directory the session works in", async () => {

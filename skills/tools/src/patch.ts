@@ -132,7 +132,7 @@ function chunksOf(hunk: Hunk): Chunk[] {
   let current: Chunk | undefined;
   for (const line of hunk.lines) {
     if (line.startsWith("@@")) {
-      chunks.push((current = { context: line.slice(2).trim() || undefined, old: [], new: [], atEnd: false }));
+      chunks.push((current = { context: line.replace(/^@@ ?/, "") || undefined, old: [], new: [], atEnd: false }));
       continue;
     }
     if (line === "*** End of File") {

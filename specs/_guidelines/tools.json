@@ -14144,6 +14144,7 @@
               "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x the scripts the agent's hooks for Codex call do nothing in a repository holding no sheriff.config.json",
               "skills/tools/test/e2e/codex.test.ts::@spec s-n76wt2bkqdmh78x where the hook finds more than one copy of the plugin, under any marketplace in Codex's cache, it calls the script of the copy whose manifest gives the highest version, with the versions compared as semantic versions, and of any one of the copies that share that version",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x applies each part of a patch that updates a file to that file as the preceding parts leave it",
+              "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x compares indentation too, as Codex does, when it looks for the line that the header of a part of a patch names",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x judges each file a patch adds, updates, deletes or moves as an edit made with the file tools",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x leaves out each of a patch's files that is outside the repository and judges the remaining files, and refuses a patch that moves a file from outside the repository into it",
               "skills/tools/test/unit/gates.test.ts::@spec s-n76wt2bkqdmh78x lets through a patch that updates and deletes files outside the repository, including, on Windows, files on another drive",
