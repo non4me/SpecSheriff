@@ -1753,6 +1753,10 @@
                     },
                     {
                       "type": "implements",
+                      "from": "s-9rbcbua7cex8uty"
+                    },
+                    {
+                      "type": "implements",
                       "from": "s-tnz9zgqx8c629a7"
                     },
                     {
@@ -9103,6 +9107,10 @@
                   "from": "s-avvnasjhsfkgajh"
                 },
                 {
+                  "type": "cites",
+                  "from": "s-9rbcbua7cex8uty"
+                },
+                {
                   "type": "implements",
                   "from": "s-29zm96b52k276p3"
                 },
@@ -9211,6 +9219,7 @@
               ],
               "meta": {
                 "tests": [
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-94k7b6r5kf65udf gives the reason that Antigravity CLI reports in the error field of the JSON object that it prints",
                   "skills/tools/test/unit/gates.test.ts::@spec s-94k7b6r5kf65udf refuses the commit where the runner's CLI exits with an error, and states the reason that the CLI reports, wherever in its output the CLI prints it"
                 ]
               }

@@ -122,7 +122,9 @@ export function startModel(scenario) {
   function gemini(res, body, stream) {
     const tools = (body.tools ?? []).flatMap((t) => t.functionDeclarations ?? []).map((f) => f.name);
     const results = (body.contents ?? []).flatMap((m) => m.parts ?? []).filter((p) => p.functionResponse).length;
-    const step = tools.length ? agentStep(results, tools) : { text: "ok" };
+    // The commit reviewer gives its verdict by calling the tool `finish`, and Antigravity CLI offers it no tool that runs commands.
+    const reviewing = tools.includes("finish") && !tools.includes("run_command");
+    const step = reviewing ? { tool: "finish", input: scenario.reviewer?.[reviews++] ?? {} } : tools.length ? agentStep(results, tools) : { text: "ok" };
     const part = step.tool ? { functionCall: { name: step.tool, args: step.input } } : { text: step.text };
     const reply = {
       candidates: [{ index: 0, content: { role: "model", parts: [part] }, finishReason: "STOP" }],

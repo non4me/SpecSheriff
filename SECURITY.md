@@ -10,7 +10,8 @@ vulnerability only in this way, never in a public issue.
 A useful report includes:
 - the release of SpecSheriff that you use, and whether you use the plugin for Claude Code or the plugin for Codex CLI;
 - what an attacker can do, and the steps to reproduce the vulnerability;
-- your operating system, the version of Node.js, and the version of Claude Code or Codex CLI, whichever you use.
+- your operating system, the version of Node.js, and the name and version of the coding agent that you use, such as Claude Code or
+  Codex CLI.
 
 ## What this policy covers
 

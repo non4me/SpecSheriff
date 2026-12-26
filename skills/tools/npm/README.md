@@ -75,10 +75,10 @@ it starts.
 
 ## What the git hooks do
 
-The git hooks check every commit, whether the agent or a person makes it. They refuse a commit whose specification, tests and
-code do not agree with one another. An independent reviewer then judges what no script can judge. The reviewer is the Claude Code
-CLI or the Codex CLI, run under your account. If only the Codex CLI is installed, the reviewer is the Codex CLI. Otherwise, it is the
-Claude Code CLI. `review.runner` in `sheriff.config.json` can name either of them for the whole project.
+The git hooks check every commit, whether an agent or a person makes it. They refuse a commit whose specification, tests and
+code do not agree with one another. An independent reviewer then judges what no script can judge. The reviewer runs under your account, through the first
+of the following CLIs that is installed on the machine: the Claude Code CLI, the Codex CLI, Antigravity CLI. `review.runner` in
+`sheriff.config.json` can name one of them for the whole project, with the value `claude`, `codex` or `agy`.
 
 ## What it changes on your machine
 
@@ -100,8 +100,8 @@ removes from the repository what `sheriff init` wrote, but keeps `specs/`. Then 
 ## Privacy
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The SpecSheriff tools fetch
-nothing from the network. The reviewer sends a commit to the provider of the model that judges it, through the Claude Code CLI or the
-Codex CLI.
+nothing from the network. The reviewer sends a commit to the provider of the model that judges it, through the Claude Code CLI, the
+Codex CLI or Antigravity CLI.
 
 ## Support
 

@@ -11,9 +11,6 @@ const ALL = ["spec", "spec-review", "spec-adopt", "spec-init", "spec-remove", "s
 /** The command that runs `sheriff`, as the skills of the plugin for Claude Code name it. */
 const SHERIFF = '`node "${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs"`';
 
-/** What the skill `spec-init` of the plugin for Claude Code says about the settings of that plugin's runner. */
-const RUNNER = "For this plugin's\n   runner, `claude`, the settings are `specsheriff.review.claudeModel` (default `opus`),\n   `specsheriff.review.claudeFallbackModel` (default `sonnet`) and `specsheriff.review.claudeEffort`\n   (default `high`), and the flag that records that the user has been asked about these settings is\n   `specsheriff.review.claudeAsked`.";
-
 /** Removes the paragraph that tells the agent what to do where its harness has not filled in the path to the plugin's root. */
 const NO_PLACEHOLDERS = {
   skills: ALL,
@@ -31,7 +28,7 @@ const NO_ANTIGRAVITY = {
 /** Removes what `spec-init` says about the options of the plugin for Claude Code. */
 const NO_OPTIONS = {
   skills: ["spec-init"],
-  from: " A setting that the user set as an option of this plugin must be changed\n   in `/config`, since at the start of each session the plugin overwrites that setting in the git\n   configuration with the option's value.",
+  from: " A setting\n   that the user set as an option of this plugin must be changed in `/config`, since at the start of each\n   session the plugin overwrites that setting in the git configuration with the option's value.",
   to: "",
 };
 
@@ -58,8 +55,8 @@ export const CODEX = [
   { skills: ["spec-doctor"], from: "run `sheriff init` once.", to: "run `sheriff init --agent codex` once." },
   {
     skills: ["spec-init"],
-    from: RUNNER,
-    to: "For this plugin's\n   runner, `codex`, the settings are `specsheriff.review.codexModel` (default empty, the model Codex\n   chooses for the signed-in account) and `specsheriff.review.codexEffort` (default `high`), and the\n   flag that records that the user has been asked about these settings is\n   `specsheriff.review.codexAsked`.",
+    from: "runner is the first of `claude`, `codex` and `agy` whose CLI is installed on this machine, or `claude` if",
+    to: "runner is the first of `codex`, `claude` and `agy` whose CLI is installed on this machine, or `codex` if",
   },
   NO_OPTIONS,
   {
@@ -103,11 +100,6 @@ export const NPM_PACKAGE = [
     skills: ["spec-init"],
     from: /\nFirst, run the following command with the Bash tool[\s\S]*?--plugin-only[^\n]*\n```\n/,
     to: "",
-  },
-  {
-    skills: ["spec-init"],
-    from: RUNNER,
-    to: "That\n   runner is `codex` if the Codex CLI is installed on this machine and the Claude Code CLI is not, and\n   `claude` otherwise. The settings of `claude` are `specsheriff.review.claudeModel` (default `opus`),\n   `specsheriff.review.claudeFallbackModel` (default `sonnet`) and `specsheriff.review.claudeEffort`\n   (default `high`). The settings of `codex` are `specsheriff.review.codexModel` (default empty, the model\n   Codex chooses for the signed-in account) and `specsheriff.review.codexEffort` (default `high`). The\n   flag that records that the user has been asked about a runner's settings is\n   `specsheriff.review.claudeAsked` or `specsheriff.review.codexAsked`.",
   },
   NO_OPTIONS,
   {

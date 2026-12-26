@@ -3,8 +3,8 @@
 import { existsSync } from "node:fs";
 import { delimiter, join } from "node:path";
 
-/** The runners the reviewer's input can be handed to: the Claude Code CLI and the Codex CLI. */
-export const RUNNERS = ["claude", "codex"] as const;
+/** The runners that the reviewer's input can be handed to, in the order in which a default is looked for: the Claude Code CLI, the Codex CLI and Antigravity CLI. */
+export const RUNNERS = ["claude", "codex", "agy"] as const;
 export type Runner = (typeof RUNNERS)[number];
 
 export const isRunner = (name: unknown): name is Runner => (RUNNERS as readonly unknown[]).includes(name);
@@ -16,10 +16,11 @@ function installed(name: Runner): boolean {
 }
 
 /**
- * The default runner of a set of SpecSheriff tools whose file `agent` contains the value of the parameter `agent`. For SpecSheriff tools without
- * that file, such as those from the npm package, it is `codex` where only the Codex CLI is installed, and `claude` otherwise.
+ * The default runner of a set of SpecSheriff tools whose file `agent` contains the value of the parameter `agent`, which is null for SpecSheriff
+ * tools without that file, such as those from the npm package. It is the first runner whose CLI is installed, and the one that the file names is
+ * looked for first. Where none is installed, it is the runner that the file names, or `claude`.
  */
 export function defaultRunner(agent: string | null): Runner {
-  if (isRunner(agent)) return agent;
-  return installed("codex") && !installed("claude") ? "codex" : "claude";
+  const own = isRunner(agent) ? agent : "claude";
+  return [own, ...RUNNERS].find(installed) ?? own;
 }

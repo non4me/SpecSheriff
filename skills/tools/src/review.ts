@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { delimiter, isAbsolute, join } from "node:path";
+import { delimiter, dirname, isAbsolute, join } from "node:path";
 import { Ajv2020 } from "#ajv";
 import { addedApprovals } from "./approvals.ts";
 import { implementing, parentSpecification, readCommit, type Commit } from "./binding.ts";
@@ -32,7 +32,11 @@ export type Runner = (input: string, settings: RunSettings, task?: RunnerTask) =
 export const RUNNER_DEFAULTS: Record<ReviewSettings["runner"], Record<string, string>> = {
   claude: { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" },
   codex: { codexModel: "", codexEffort: "high" },
+  agy: { agyModel: "", agyEffort: "high" },
 };
+
+/** What an empty default of a runner's setting means. */
+const EMPTY: Partial<Record<ReviewSettings["runner"], string>> = { codex: "the model Codex chooses for your account", agy: "the model that Antigravity CLI chooses" };
 
 /** The settings of a runner as the git configuration of the user who commits holds them, an empty one confirmed, and each it lacks at its default. */
 export function runnerSettings(root: string, runner: ReviewSettings["runner"]): { values: Record<string, string>; defaulted: string[] } {
@@ -53,7 +57,7 @@ export function runnerSettings(root: string, runner: ReviewSettings["runner"]): 
 export function defaultsNotice(runner: ReviewSettings["runner"], defaulted: string[], command = "sheriff review", who = "the reviewer"): string {
   const commands = defaulted.map((key) => {
     const value = RUNNER_DEFAULTS[runner][key]!;
-    return `  git config --global specsheriff.review.${key} ${value === "" ? '""' : value}${value === "" ? "   (the model Codex chooses for your account)" : ""}`;
+    return `  git config --global specsheriff.review.${key} ${value === "" ? `""   (${EMPTY[runner]})` : value}`;
   });
   const where = runner === "claude" ? "as the plugin's options in /config of Claude Code, or " : "";
   return `${command}: ${who} ran, at your cost, at settings you have not confirmed on this machine: ${defaulted.map((k) => `specsheriff.review.${k}`).join(", ")}. Confirm them, or name others, ${where}by:\n${commands.join("\n")}\n`;
@@ -406,6 +410,7 @@ const ALLOWED = [
   "CLAUDE_CODE_CLIENT_CERT", "CLAUDE_CODE_CLIENT_KEY", "CLAUDE_CODE_CLIENT_KEY_PASSPHRASE", "CLAUDE_CODE_GIT_BASH_PATH",
   "ANTHROPIC_*", "AWS_*", "AZURE_*", "CLOUD_ML_REGION", "VERTEX_REGION_*", "GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_CONFIG",
   "CODEX_API_KEY", "CODEX_ACCESS_TOKEN", "OPENAI_*",
+  "GEMINI_API_KEY", "GOOGLE_GEMINI_BASE_URL", "AGY_ADC_AUTH", "GOOGLE_CLOUD_LOCATION", "GOOGLE_CLOUD_QUOTA_PROJECT", "DBUS_SESSION_BUS_ADDRESS",
 ];
 
 /** The variables of an environment a runner is handed, the allowed ones alone. */
@@ -475,11 +480,12 @@ function parsed(text: string): unknown {
 
 /**
  * Returns the reason that a CLI gives for the failure of its run (s-94k7b6r5kf65udf). The Claude Code CLI gives the reason in the field
- * `result` of the JSON object that it prints. The Codex CLI prints its input first and the reason last, so the end of its output is returned.
+ * `result` of the JSON object that it prints, and Antigravity CLI in the field `error`. The Codex CLI prints its input first and the reason last, so the end of its output is returned.
  */
 function failureOf(out: string, err: string, status: number | null): string {
-  const result = (parsed(out) as { result?: unknown } | null)?.result;
-  if (typeof result === "string" && result.trim()) return result.trim().slice(0, 500);
+  const answer = parsed(out) as { result?: unknown; error?: unknown } | null;
+  const reason = [answer?.result, answer?.error].find((text) => typeof text === "string" && text.trim()) as string | undefined;
+  if (reason) return reason.trim().slice(0, 500);
   return (err.trim() || out.trim()).slice(-500) || `it printed nothing and ended with exit status ${status}`;
 }
 
@@ -581,6 +587,16 @@ export function codexArgs(values: Record<string, string>, files: { prompt: strin
 }
 
 /**
+ * During the run, a runner's CLI may refresh the credentials in the file `used`. This function then copies that file over the user's file `own`, whose
+ * content was `copied` when the run began. The user's old refresh token may no longer be accepted after such a refresh. Where the user's file has changed in the meantime, it stays as it is.
+ */
+function keepRefreshed(own: string, used: string, copied: Buffer | null): void {
+  if (!copied || !existsSync(used) || !existsSync(own)) return;
+  const refreshed = readFileSync(used);
+  if (!refreshed.equals(copied) && readFileSync(own).equals(copied)) writeFileSync(own, refreshed);
+}
+
+/**
  * The Codex CLI in `codex exec`, started in an empty directory with a Codex home of its own, made for the
  * run and deleted after it, holding a copy of the user's sign-in and nothing else.
  */
@@ -603,22 +619,81 @@ export const codexRunner: Runner = (input, settings, task = REVIEW_TASK) => {
       if (!existsSync(files.out)) return { status: "failed", detail: `the Codex CLI wrote no answer: ${run.out.trim().slice(0, 300)}` };
       return { status: "ok", out: readFileSync(files.out, "utf8") };
     } finally {
-      // Codex may refresh the credentials in the run's home during the run, and the user's old refresh token may then no longer be
-      // accepted. The refreshed credentials are copied back over the user's credentials, whatever the outcome of the run, unless the
-      // user's credentials have changed in the meantime.
-      const used = join(home, "auth.json");
-      if (copied && existsSync(used) && existsSync(auth)) {
-        const refreshed = readFileSync(used);
-        if (!refreshed.equals(copied) && readFileSync(auth).equals(copied)) writeFileSync(auth, refreshed);
-      }
+      // The refreshed credentials are kept whatever the outcome of the run.
+      keepRefreshed(auth, join(home, "auth.json"), copied);
     }
   } finally {
     rmSync(runDir, { recursive: true, force: true });
   }
 };
 
+/** The name by which Antigravity CLI knows the reviewer, and the name of the file that defines the reviewer as an agent. */
+const AGY_AGENT = "specsheriff-reviewer";
+
+export function agyArgs(values: Record<string, string>, schemaFile: string): string[] {
+  return [
+    "--print=Do what your instructions say.",
+    "--agent", AGY_AGENT,
+    "--output-format", "json",
+    "--json-schema", schemaFile,
+    ...(values.agyModel ? ["--model", values.agyModel] : []),
+    ...(values.agyEffort ? ["--effort", values.agyEffort] : []),
+  ];
+}
+
+/**
+ * The file that defines the reviewer as an agent of Antigravity CLI. The model gets the text of this file as its whole system prompt. The reviewer's input is in a code
+ * block, since Antigravity CLI rewrites a first-level Markdown heading anywhere else. A prompt given on standard input or on the command
+ * line would be cut off.
+ */
+function agyAgent(prompt: string, input: string): string {
+  const fence = "`".repeat(Math.max(2, ...[...input.matchAll(/`+/g)].map(([run]) => run.length)) + 1);
+  const front = `name: ${AGY_AGENT}\ndescription: Judges what it is given and answers with one JSON object.\ntools:\n  - finish\nexcludeDefaultComponents: true`;
+  return `---\n${front}\n---\n\n${prompt}\n\n${fence}\n${input}${input.endsWith("\n") ? "" : "\n"}${fence}\n`;
+}
+
+/**
+ * Antigravity CLI in print mode, started in an empty directory with a home directory of its own, made for the run and deleted after it
+ * (s-9rbcbua7cex8uty). If it ran with the user's home directory, the user's hooks would add text to what the model reads. `platform` is the operating system.
+ */
+export const agyRunner = (input: string, settings: RunSettings, task: RunnerTask = REVIEW_TASK, platform: NodeJS.Platform = process.platform): RunResult => {
+  const runDir = mkdtempSync(join(tmpdir(), "sheriff-agy-run-"));
+  try {
+    const [user, home, workDir, schema] = [homedir(), join(runDir, "home"), join(runDir, "work"), join(runDir, "verdict.schema.json")];
+    /** Creates the folder that is to contain a file in the run's home directory, and returns the path of that file. */
+    const own = (path: string) => {
+      mkdirSync(dirname(join(home, path)), { recursive: true });
+      return join(home, path);
+    };
+    mkdirSync(workDir);
+    writeFileSync(schema, task.schema);
+    writeFileSync(own(`.gemini/config/agents/${AGY_AGENT}.md`), agyAgent(task.prompt, input));
+    // The credentials of a user whom Antigravity CLI signed in without the operating system's keyring, and of one who signs in through Google Cloud.
+    const token = ".gemini/antigravity-cli/antigravity-oauth-token";
+    const cloud = ".config/gcloud/application_default_credentials.json";
+    const copied = existsSync(join(user, token)) ? readFileSync(join(user, token)) : null;
+    if (copied) writeFileSync(own(token), copied);
+    if (existsSync(join(user, cloud))) copyFileSync(join(user, cloud), own(cloud));
+    // macOS finds the user's keyring through the home directory. Deleting the link leaves the folder that it leads to.
+    const keychains = "Library/Keychains";
+    if (platform === "darwin" && existsSync(join(user, keychains))) symlinkSync(join(user, keychains), own(keychains), "junction");
+    const kept = ".gemini/antigravity-cli/settings.json";
+    const provider = existsSync(join(user, kept)) ? (parsed(readFileSync(join(user, kept), "utf8")) as { modelProvider?: unknown } | null)?.modelProvider : undefined;
+    if (provider !== undefined) writeFileSync(own(kept), JSON.stringify({ modelProvider: provider }));
+    try {
+      return runCli("agy", agyArgs(settings.values, schema), "Antigravity CLI", "", settings, workDir, { HOME: home, USERPROFILE: home, AGY_CLI_DISABLE_AUTO_UPDATE: "true" });
+    } finally {
+      // The refreshed credentials are kept whatever the outcome of the run.
+      keepRefreshed(join(user, token), join(home, token), copied);
+    }
+  } finally {
+    // On Windows, a file that a process of the CLI still holds for a moment cannot be deleted at once.
+    rmSync(runDir, { recursive: true, force: true, maxRetries: 10 });
+  }
+};
+
 /** The runner for each name that can be set in the settings (s-xr5xxa9cxf2mq5u). */
-export const RUNNER_BY_NAME: Record<ReviewSettings["runner"], Runner> = { claude: claudeRunner, codex: codexRunner };
+export const RUNNER_BY_NAME: Record<ReviewSettings["runner"], Runner> = { claude: claudeRunner, codex: codexRunner, agy: (input, settings, task) => agyRunner(input, settings, task) };
 
 interface Verdict {
   verdict: "pass" | "refuse";
@@ -628,7 +703,7 @@ interface Verdict {
 /** The answer in a runner's output: the object itself, or the text of a CLI's JSON envelope holding it, or null where neither can be read. */
 export function answerOf(out: string): unknown {
   let value = parsed(out) as { result?: unknown; structured_output?: unknown } | null;
-  // The Claude Code CLI, given a schema, puts the answer that conforms to the schema in `structured_output`. `result` may then hold free text.
+  // The Claude Code CLI and Antigravity CLI, given a schema, put the answer that conforms to the schema in `structured_output`. `result` may then hold free text.
   if (value && value.structured_output && typeof value.structured_output === "object") value = value.structured_output as { result?: unknown };
   else if (value && typeof value.result === "string") value = parsed(value.result) as { result?: unknown } | null;
   return value;

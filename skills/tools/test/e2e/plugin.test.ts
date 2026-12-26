@@ -1773,7 +1773,7 @@ function withToolsFromOpenAI(agent: string, installed = true): ReturnType<typeof
 }
 
 test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names a runner, the session-start hook reports the settings of that runner, whichever plugin's tools the git hooks would use", () => {
-  for (const [runner, other] of [["claude", "codex"], ["codex", "claude"]] as const) {
+  for (const [runner, other] of [["claude", "codex"], ["codex", "claude"], ["agy", "claude"]] as const) {
     const m = withToolsFromOpenAI(other);
     const root = gitRepo(false);
     writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ code: [], tests: [], review: { runner } }) + "\n");
@@ -1801,7 +1801,7 @@ test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner, the ses
 });
 
 test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and the git hooks would use the npm package's copy of the SpecSheriff tools, the session-start hook reports the settings of the default runner of that copy", () => {
-  for (const [installed, runner] of [[["codex"], "codex"], [["claude", "codex"], "claude"]] as const) {
+  for (const [installed, runner] of [[["codex"], "codex"], [["claude", "codex"], "claude"], [["agy"], "agy"]] as const) {
     const m = userMachine();
     const copy = `${m.dir}/npm copy`;
     mkdirSync(`${copy}/node_modules`, { recursive: true });
@@ -1812,6 +1812,22 @@ test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and the 
     assert.equal(start.status, 0, start.stderr);
     assert.match(start.stdout, new RegExp(`These settings of its runner ${runner} are not confirmed on this machine`), installed.join(", "));
   }
+});
+
+test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and only Antigravity CLI is installed, the session-start hook of the plugin for Claude Code reports the settings of the runner agy: each one that the user's configuration lacks and each one that differs from its default, once on each machine", () => {
+  const root = gitRepo(true);
+  const m = userMachine({ agyEffort: "low" });
+  m.env.PATH = pathWithRunners("agy");
+  const first = pluginHook("session-start", m, root);
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /These settings of its runner agy are not confirmed on this machine:\n {2}specsheriff\.review\.agyModel: default empty, the model that Antigravity CLI chooses\n/);
+  assert.match(first.stdout, /specsheriff\.review\.agyEffort is low, and its default is high: git config --global specsheriff\.review\.agyEffort high/);
+  assert.doesNotMatch(first.stdout, /specsheriff\.review\.(claude|codex)|\/plugin configure/);
+  assert.equal(m.setting("agyAsked"), "true");
+  assert.equal(m.setting("agyComparedWithDefaults"), "true");
+  assert.equal(m.setting("claudeAsked"), null);
+  assert.equal(m.setting("agyModel"), null, "the hook writes no setting itself");
+  assert.doesNotMatch(pluginHook("session-start", m, root).stdout, /specsheriff\.review/);
 });
 
 test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook has the agent tell the user which settings of each runner differ from their defaults, and how to reset them", () => {
@@ -1867,13 +1883,29 @@ test("@spec s-p29yawkkkgk7kxb the session start compares the settings of the run
   assert.equal(m.setting("claudeComparedWithDefaults"), "true");
 });
 
-test("@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about", () => {
-  const init = read(`${PLUGIN}/skills/spec-init/SKILL.md`);
-  for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "claudeAsked"]) assert.match(init, new RegExp(`specsheriff\\.review\\.${key}`), key);
-  for (const [key, value] of [["claudeModel", "opus"], ["claudeFallbackModel", "sonnet"], ["claudeEffort", "high"]]) assert.match(init, new RegExp(`\`specsheriff\\.review\\.${key}\`\\s+\\(default \`${value}\`\\)`), key);
-  assert.match(init, /Where `sheriff\.config\.json` names another runner as\s+`review\.runner`, use that runner's settings instead/);
-  assert.match(init, /Where one\s+is missing and the flag is not `true`, show the user the default of each missing setting and ask\s+them to confirm it or name another/);
-  assert.match(init, /Write each value they give, including a default that they confirm, with\s+`git config --global specsheriff\.review\.<setting> <value>`/);
+test("@spec s-tnz9zgqx8c629a7 the session-start hook and spec-init in the plugin for Claude Code ask only for a setting that the user's git configuration lacks, and do not count an empty setting as missing. They have the agent write only the values that the user gives, a confirmed default included, and the hook writes none itself", () => {
+  const m = userMachine({ claudeModel: "", claudeEffort: "low" });
+  const start = pluginHook("session-start", m, gitRepo(true));
+  assert.equal(start.status, 0, start.stderr);
+  const asked = start.stdout.split("\n").filter((line) => line.includes(": default ")).map((line) => line.trim().split(":")[0]);
+  assert.deepEqual(asked, ["specsheriff.review.claudeFallbackModel"]);
+  assert.match(start.stdout, /write each value they answer, the default included, with git config --global/);
+  assert.deepEqual(["claudeModel", "claudeFallbackModel", "claudeEffort"].map(m.setting), ["", null, "low"]);
+  const init = read(`${PLUGIN}/skills/spec-init/SKILL.md`).replace(/\s+/g, " ");
+  assert.match(init, /If a setting is missing .*?, show the user the default of each missing setting and ask them to confirm it or name another\. Write each value they give, including a default that they confirm, with `git config --global specsheriff\.review\.<setting> <value>`, and write nothing they have not given\./);
+});
+
+test("@spec s-ttsc8tpnu46q53s spec-init works out which runner sheriff review would run, offers each setting of that runner that the configuration lacks and that has not been asked about yet, writes what the user answers and marks the settings as asked about", () => {
+  const init = read(`${PLUGIN}/skills/spec-init/SKILL.md`).replace(/\s+/g, " ");
+  assert.match(init, /The runner is the one that `review\.runner` in `sheriff\.config\.json` names\. If the file names none, the runner is the first of `claude`, `codex` and `agy` whose CLI is installed on this machine, or `claude` if none of the three CLIs is/);
+  for (const [key, value] of [["claudeModel", "opus"], ["claudeFallbackModel", "sonnet"], ["claudeEffort", "high"], ["codexEffort", "high"], ["agyEffort", "high"]]) {
+    assert.match(init, new RegExp(`\`specsheriff\\.review\\.${key}\` \\(default \`${value}\`\\)`), key);
+  }
+  assert.match(init, /`specsheriff\.review\.codexModel` \(empty by default, which means the model that Codex chooses/);
+  assert.match(init, /`specsheriff\.review\.agyModel` \(empty by default, which means the model that Antigravity CLI chooses/);
+  for (const runner of ["claude", "codex", "agy"]) assert.ok(init.includes(`\`specsheriff.review.${runner}Asked\``), runner);
+  assert.match(init, /Read each of that runner's settings and its flag with `git config --get`\. If a setting is missing and the flag is not `true`, show the user the default of each missing setting and ask them to confirm it or name another/);
+  assert.match(init, /Write each value they give, including a default that they confirm, with `git config --global specsheriff\.review\.<setting> <value>`/);
   assert.match(init, /Then set the flag to `true` with `git config --global`/);
 });
 

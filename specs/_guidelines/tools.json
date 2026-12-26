@@ -5226,12 +5226,12 @@
           "title": "The settings of each runner when a session starts",
           "status": "approved",
           "approval": {
-            "fingerprint": "083b985f24a3f36f7ec2f4ab30222ab6b46155e818637ebd9be28dfbd653f0de",
+            "fingerprint": "1aa10533b34b6437a23ececa3bcde2b5c32e47e16788eea5751c81d7e60f4cbd",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-24T01:04:06Z"
+            "updatedAt": "2026-12-26T11:21:06Z"
           },
-          "text": "In Claude Code, the hook that runs when a session starts writes into the user's git configuration, with `git config --global`, each setting of the runner `claude` (§s-tnz9zgqx8c629a7) that the user has set in the options of the plugin for Claude Code (§s-zbetn7hsz4cp2xn). It does so in any repository, whenever the configuration lacks the setting or holds a value different from the option's.\n\nWhere the user has set every setting of the runner `claude` in the options of the plugin for Claude Code, the hook that runs when a session starts also records that the user has been asked about those settings. It does so in any repository, by setting `specsheriff.review.claudeAsked` to `true` in the user's git configuration.\n\nThen, in a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) names each setting of the runner that `sheriff review` would run on a commit there (§s-xr5xxa9cxf2mq5u), where the user's git configuration lacks that setting.\n\nThat runner is the one that `review.runner` in `sheriff.config.json` names, or otherwise the default runner of the SpecSheriff tools that the git hooks would use there (§s-4mej6ccn7xu3d3p, §s-xr5xxa9cxf2mq5u). For each setting, the hook names the default that `sheriff review` uses for it. It asks the agent to do the following:\n- to offer the user each default to confirm or replace;\n- to write, with `git config --global`, the value that the user gives in reply, even where that value is the default.\n\nThe hook makes this request once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.claudeAsked` or `specsheriff.review.codexAsked`, to `true` in the user's git configuration. The hook stops making the request about a runner once that runner's key is `true`.\n\nIn a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts also checks each setting of the runner that `sheriff review` would run there: it compares the setting's value in the user's git configuration with the setting's default. For each setting whose value in the user's git configuration differs from its default, the hook names the setting and its default. It asks the agent to tell the user how to reset each such setting to its default:\n- where the user has set the setting in the options of the plugin for Claude Code, by selecting the default in the dialog in which Claude Code asks for the plugin's options (§s-zbetn7hsz4cp2xn); the selection takes effect when the next session starts;\n- otherwise, by writing the default with `git config --global`.\n\nThe hook makes this comparison once for each runner on each machine. After making it, the hook sets the runner's key `specsheriff.review.claudeComparedWithDefaults` or `specsheriff.review.codexComparedWithDefaults` to `true` in the user's git configuration. The hook stops making the comparison for a runner once that runner's key is `true`.",
+          "text": "In Claude Code, the hook that runs when a session starts writes into the user's git configuration, with `git config --global`, each setting of the runner `claude` (§s-tnz9zgqx8c629a7) that the user has set in the options of the plugin for Claude Code (§s-zbetn7hsz4cp2xn). It does so in any repository, whenever the configuration lacks the setting or holds a value different from the option's.\n\nWhere the user has set every setting of the runner `claude` in the options of the plugin for Claude Code, the hook that runs when a session starts also records that the user has been asked about those settings. It does so in any repository, by setting `specsheriff.review.claudeAsked` to `true` in the user's git configuration.\n\nThen, in a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) names each setting of the runner that `sheriff review` would run on a commit there (§s-xr5xxa9cxf2mq5u), where the user's git configuration lacks that setting.\n\nThat runner is the one that `review.runner` in `sheriff.config.json` names, or otherwise the default runner of the SpecSheriff tools that the git hooks would use there (§s-4mej6ccn7xu3d3p, §s-xr5xxa9cxf2mq5u). For each setting, the hook names the default that `sheriff review` uses for it. It asks the agent to do the following:\n- to offer the user each default to confirm or replace;\n- to write, with `git config --global`, the value that the user gives in reply, even where that value is the default.\n\nThe hook makes this request once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.claudeAsked`, `specsheriff.review.codexAsked` or `specsheriff.review.agyAsked`, to `true` in the user's git configuration. The hook stops making the request about a runner once that runner's key is `true`.\n\nIn a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts also checks each setting of the runner that `sheriff review` would run there: it compares the setting's value in the user's git configuration with the setting's default. For each setting whose value in the user's git configuration differs from its default, the hook names the setting and its default. It asks the agent to tell the user how to reset each such setting to its default:\n- where the user has set the setting in the options of the plugin for Claude Code, by selecting the default in the dialog in which Claude Code asks for the plugin's options (§s-zbetn7hsz4cp2xn); the selection takes effect when the next session starts;\n- otherwise, by writing the default with `git config --global`.\n\nThe hook makes this comparison once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.claudeComparedWithDefaults`, `specsheriff.review.codexComparedWithDefaults` or `specsheriff.review.agyComparedWithDefaults`, to `true` in the user's git configuration. The hook stops making the comparison for a runner once that runner's key is `true`.",
           "refs": [
             {
               "type": "implements",
@@ -5288,6 +5288,7 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, in which case Claude Code passes no value to the hook",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names a runner, the session-start hook reports the settings of that runner, whichever plugin's tools the git hooks would use",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and only Antigravity CLI is installed, the session-start hook of the plugin for Claude Code reports the settings of the runner agy: each one that the user's configuration lacks and each one that differs from its default, once on each machine",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and the git hooks would use the npm package's copy of the SpecSheriff tools, the session-start hook reports the settings of the default runner of that copy",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner, the session-start hook reports the settings of the runner of the plugin whose tools the git hooks would use, including the plugin for Codex CLI under any marketplace in Codex's cache"
             ],
@@ -10579,12 +10580,12 @@
               "title": "Which runner runs the reviewer",
               "status": "approved",
               "approval": {
-                "fingerprint": "1dce4c167a45a5227915d36525b2f43cb08d00900fd591aae77629dd0db54434",
+                "fingerprint": "89aeb3425e8a60a9371a59aefba56f012917e8c292f626d7e0ae99d4559e9c6e",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T22:22:06Z"
+                "updatedAt": "2026-12-26T11:21:06Z"
               },
-              "text": "`sheriff review` hands everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given (§s-nyh9yk22ba6g77q) to a runner. A runner is an agent's CLI that `sheriff review` starts for each review (§s-avvnasjhsfkgajh). A runner is either `claude` (§s-3wh8uhgn9jr2k74) or `codex` (§s-u2n5hwwqkb6zk4z).\n\n`sheriff review` runs the runner that `review.runner` in `sheriff.config.json` names (§s-zefk589ykh37b8u). The default of `review.runner` is the runner of the SpecSheriff plugin whose tools run `sheriff review`. The build of each SpecSheriff plugin writes the file `agent`, which names the plugin's runner:\n- `claude` for the plugin for Claude Code (§s-zh2vcr3xjumppg5);\n- `codex` for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nSpecSheriff tools that have no file `agent`, such as those that npx runs from the npm package `specsheriff` (§s-vbj3whcmhceq69y), use `codex` where the Codex CLI is installed and the Claude Code CLI is not. Otherwise, they use `claude`.\n\nThe project-wide settings of the reviewer in `sheriff.config.json` are `review.runner` and `review.minutes`. `review.minutes` sets the time limit of a run of the reviewer (§s-wgedv32rdaqca9k).",
+              "text": "`sheriff review` hands everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given (§s-nyh9yk22ba6g77q) to a runner. A runner is an agent's CLI that `sheriff review` starts for each review (§s-avvnasjhsfkgajh). A runner is one of the following:\n- `claude` (§s-3wh8uhgn9jr2k74);\n- `codex` (§s-u2n5hwwqkb6zk4z);\n- `agy` (§s-9rbcbua7cex8uty).\n\n`sheriff review` runs the runner that `review.runner` in `sheriff.config.json` names (§s-zefk589ykh37b8u). The default of `review.runner` is the first of the following runners whose CLI is in a directory on the search path for programs:\n1. the runner of the SpecSheriff plugin whose tools run `sheriff review`;\n2. `claude`;\n3. `codex`;\n4. `agy`.\n\nThe build of each SpecSheriff plugin writes the file `agent`, which names the plugin's runner:\n- `claude` for the plugin for Claude Code (§s-zh2vcr3xjumppg5);\n- `codex` for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nSome SpecSheriff tools have no file `agent`, such as those that npx runs from the npm package `specsheriff` (§s-vbj3whcmhceq69y). For them, the list of runners above begins with `claude`.\n\nWhere none of these CLIs is on the search path, the default is the runner that the file `agent` names or, where there is no such file, `claude`.\n\nThe project-wide settings of the reviewer in `sheriff.config.json` are `review.runner` and `review.minutes`. `review.minutes` sets the time limit of a run of the reviewer (§s-wgedv32rdaqca9k).",
               "refs": [
                 {
                   "type": "implements",
@@ -10628,6 +10629,14 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-9rbcbua7cex8uty"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zxj7zu5attznvtd"
+                },
+                {
+                  "type": "cites",
                   "from": "s-tjsv2wv4j2cuapa"
                 },
                 {
@@ -10668,6 +10677,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-9rbcbua7cex8uty"
+                },
+                {
+                  "type": "cites",
                   "from": "s-tnz9zgqx8c629a7"
                 },
                 {
@@ -10695,7 +10708,10 @@
                   "from": "s-gp5r2hrv4bdjpyu"
                 }
               ],
-              "reason": "A user with one agent has no other agent to run, so the default runner is that of the plugin that the user has installed. A project that wants one runner for everyone names it in `review.runner`.",
+              "reason": "A user with one agent has no other agent to run, so the default runner is one whose CLI the user has installed. The plugin alone does not show which CLI that is, since the plugin for Claude Code also runs in other harnesses, such as Antigravity (§s-zxj7zu5attznvtd). A project that wants one runner for everyone names it in `review.runner`.",
+              "examples": [
+                "A user has installed the plugin for Claude Code in Antigravity. Of the runners' CLIs, only Antigravity CLI is on the search path. The project names no runner, so `sheriff review` runs `agy`. The most likely mistake is to run `claude` because the file `agent` names it, so that every commit that needs a review is refused."
+              ],
               "meta": {
                 "todos": [
                   {
@@ -10706,11 +10722,20 @@
                 ],
                 "tests": [
                   "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review ends a run of the reviewer that takes longer than the number of minutes that review.minutes in sheriff.config.json gives",
-                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review from the npm package, whose SpecSheriff tools have no file named agent, starts claude where the CLIs of both runners are installed and codex where only the Codex CLI is installed",
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review from the npm package, whose SpecSheriff tools have no file named agent, starts claude where the CLIs of all three runners are installed, codex where the Claude Code CLI is missing, and agy where only Antigravity CLI is installed",
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review from the plugin for Claude Code starts agy where only Antigravity CLI is installed, so that a commit made on a machine without Claude Code gets its review",
                   "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u the build writes the name of each plugin's runner into the file named agent of that plugin's SpecSheriff tools, and sheriff review starts that runner, unless sheriff.config.json names another, and gives the runner the reviewer's input",
-                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u SpecSheriff tools that have no file named agent use codex as the runner where the Codex CLI is installed and the Claude Code CLI is not, and claude otherwise",
+                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u accepts each of the runners claude, codex and agy as review.runner, whatever is installed",
                   "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u reads the reviewer's runner and the time limit of its runs from the project's settings, and reads no model or effort from them",
-                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the SpecSheriff tools use the runner of the plugin that contains them"
+                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the runner is the first of the following whose CLI is on the search path: the runner that the file named agent specifies, claude, codex and agy. Where none is, it is the runner that this file specifies, or claude if there is no such file"
+                ],
+                "decisions": [
+                  {
+                    "date": "2026-12-26",
+                    "problem": "The default runner was the plugin's own runner. The plugin for Claude Code also runs in Antigravity, GitHub Copilot, Cursor and Grok Build, whose users may not have Claude Code. Where Claude Code was missing, every commit that needed a review was refused.",
+                    "ruling": "The default runner is the first one whose CLI is installed: the plugin's runner, then `claude`, `codex` and `agy`.",
+                    "type": "textual"
+                  }
                 ]
               }
             },
@@ -10759,6 +10784,7 @@
               ],
               "meta": {
                 "tests": [
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-68ds99w8wd67aae gives Antigravity CLI the schema of the verdict, and asks for the answer as JSON",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae allows a finding on the tests of a rule to name neither a file nor a line, since such a finding concerns no particular piece of code",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae holds the Claude Code CLI's answer to the schema of the verdict",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae only warns, saying why no verdict could be read, where the commit needs only the judgement on comments",
@@ -10780,11 +10806,12 @@
               "title": "How a runner is started",
               "status": "approved",
               "approval": {
-                "fingerprint": "4e7930aba1fc239c41eee3bf1cf2e1cf220392007f5c48e7402ad0ac2a62cfc5",
+                "fingerprint": "5c50579ec5bf4e06146923bd38703e2bcb3f804fd5b40e02ed6b1cf5570edcc7",
                 "by": "vladimir.troyanenko@gmail.com",
-                "updatedAt": "2026-12-07T01:52:12Z"
+                "byReviewer": true,
+                "updatedAt": "2026-12-26T11:21:06Z"
               },
-              "text": "`sheriff review` starts a runner (§s-xr5xxa9cxf2mq5u) separately from the session that made the change, so that the runner is given nothing from that session (§s-nyh9yk22ba6g77q). It starts the runner:\n- with only the credentials from what its CLI keeps for the user;\n- with a system prompt that `sheriff review` writes for it;\n- in an empty working directory;\n- with its tools turned off, as far as its command-line options allow;\n- as a program, never through a shell.\n\nA CLI that npm installs on Windows as a command script is started directly as the program that the script starts, with the arguments that the script gives it.\n\nThe runner's environment holds only the variables that the list of this node allows and, for the runner `codex`, the variable that names its own Codex home (§s-u2n5hwwqkb6zk4z). The variables of the list hold:\n- the search path for programs, the folders of the operating system and of the user, and the user's name;\n- the locale;\n- a proxy, the hosts to reach without it, and the certificates to trust;\n- where the runner's CLI keeps its credentials, the credentials themselves, and the provider serving the model.",
+              "text": "`sheriff review` starts a runner (§s-xr5xxa9cxf2mq5u) separately from the session that made the change, so that the runner is given nothing from that session (§s-nyh9yk22ba6g77q). It starts the runner:\n- with only the following from what its CLI keeps for the user: the credentials and, for the runner `agy`, the choice of the provider serving the model;\n- with a system prompt that `sheriff review` writes for it;\n- in an empty working directory;\n- with its tools turned off, as far as its CLI allows;\n- as a program, never through a shell.\n\nA CLI that npm installs on Windows as a command script is started directly as the program that the script starts, with the arguments that the script gives it.\n\nThe runner's environment holds only:\n- the variables that the list of this node allows;\n- for the runner `codex`, the variable that names its own Codex home (§s-u2n5hwwqkb6zk4z);\n- for the runner `agy`, `HOME` and `USERPROFILE` with the path to its own home directory in place of the user's, and the variable that turns off the automatic updates of its CLI (§s-9rbcbua7cex8uty).\n\nThe variables of the list hold:\n- the search path for programs, the folders of the operating system and of the user, and the user's name;\n- the locale;\n- a proxy, the hosts to reach without it, and the certificates to trust;\n- where the runner's CLI keeps its credentials or how it reaches them, the credentials themselves, and the provider serving the model.",
               "refs": [
                 {
                   "type": "implements",
@@ -10797,6 +10824,10 @@
                 {
                   "type": "cites",
                   "to": "s-u2n5hwwqkb6zk4z"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9rbcbua7cex8uty"
                 },
                 {
                   "type": "cites",
@@ -10876,11 +10907,21 @@
                   "CLOUDSDK_CONFIG",
                   "CODEX_API_KEY",
                   "CODEX_ACCESS_TOKEN",
-                  "OPENAI_*"
+                  "OPENAI_*",
+                  "GEMINI_API_KEY",
+                  "GOOGLE_GEMINI_BASE_URL",
+                  "AGY_ADC_AUTH",
+                  "GOOGLE_CLOUD_LOCATION",
+                  "GOOGLE_CLOUD_QUOTA_PROJECT",
+                  "DBUS_SESSION_BUS_ADDRESS"
                 ]
               },
               "meta": {
                 "tests": [
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-avvnasjhsfkgajh gives Antigravity CLI the path to its own home directory in HOME and USERPROFILE, and the variable that turns its automatic updates off, and passes on one of the user's variables only where the list of variables allows it",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-avvnasjhsfkgajh gives Antigravity CLI, of what it keeps for the user, only the credentials and the choice of the provider serving the model, with the reviewer's own system prompt and no tool but finish",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-avvnasjhsfkgajh starts Antigravity CLI in an empty directory, with none of the variables of the session that made the change",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh gives the Codex CLI, of what it keeps for the user, only the credentials, in a Codex home of its own that the variable CODEX_HOME names, and starts it in an empty directory",
                   "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh passes a runner only the environment variables that it needs, and none that an agent or git sets",
                   "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the Claude Code CLI in an empty directory, with the system prompt that sheriff review writes and with none of the settings, servers, commands, tools, sessions or variables of the session that made the change",
                   "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the Claude Code CLI with no tools, settings, MCP servers or slash commands, and with the reviewer's own system prompt",
@@ -10933,6 +10974,7 @@
               "reason": "A run of the reviewer that hangs, together with the processes it has started, keeps running at the expense of the user who commits until it is ended. The default time limit is long, so that `sheriff review` ends a run that hangs rather than one that is reading a large change.",
               "meta": {
                 "tests": [
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-wgedv32rdaqca9k ends a run of Antigravity CLI that takes longer than the time limit",
                   "skills/tools/test/unit/config.test.ts::@spec s-wgedv32rdaqca9k reads the time limit of a review from review.minutes in the project's settings, twenty minutes unless set",
                   "skills/tools/test/unit/gates.test.ts::@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when the process that enforces the time limit is itself ended, so that no run outlives the limit",
                   "skills/tools/test/unit/gates.test.ts::@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when the review runs out of time"
@@ -11030,17 +11072,77 @@
             },
             {
               "location": "_guidelines/tools/36.7",
+              "sid": "s-9rbcbua7cex8uty",
+              "kind": "TextRule",
+              "title": "The runner `agy`",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "817d0393440580f556a8663df4df8829a83088d0b2256c3f6c77237bd2dfd5a3",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-26T11:21:06Z"
+              },
+              "text": "The runner `agy` (§s-xr5xxa9cxf2mq5u) is Antigravity CLI, Google's command-line agent, in print mode, with a home directory of its own. `sheriff review` creates that home directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `HOME` and `USERPROFILE` name it. Before the run, it holds only the following:\n- `.gemini/antigravity-cli/antigravity-oauth-token`, a copy of the user's file at the same path, where the user has it. Antigravity CLI keeps the user's credentials there where it cannot use the operating system's keyring;\n- `.config/gcloud/application_default_credentials.json`, a copy of the user's file at the same path, where the user has it. Antigravity CLI can read there the credentials of a user who signs in through Google Cloud;\n- on macOS, `Library/Keychains`, a link to the user's folder at the same path, through which Antigravity CLI finds the credentials that the operating system's keyring holds;\n- `.gemini/antigravity-cli/settings.json`, with only the setting `modelProvider`, which names the provider serving the model, where the user's file at the same path holds that setting;\n- `.gemini/config/agents/specsheriff-reviewer.md`, the file that defines the independent reviewer (§s-m4h279nbaqkpa3t) as an agent of Antigravity CLI.\n\nWhere Antigravity CLI has changed its copy of `antigravity-oauth-token`, `sheriff review` copies that file over the user's file before it deletes the home directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nThe agent's file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the reviewer is given (§s-nyh9yk22ba6g77q). The fence of that code block is longer than any run of backticks inside it. The model gets the text of the agent's file as its whole system prompt. The prompt that `sheriff review` passes on the command line only tells the agent to follow its file.\n\nThe runner `agy` runs:\n- with only the tools `finish`, with which the agent gives its answer, and `manage_task`, which Antigravity CLI gives to every agent;\n- with the automatic updates of Antigravity CLI turned off.\n\nThe runner `agy` requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7).",
+              "reason": "The reviewer can judge soundly only where it reads everything that it is given, unchanged, and nothing else (§s-nyh9yk22ba6g77q). By itself, Antigravity CLI lets the user's hooks add text to what the model reads, cuts off a long prompt and rewrites Markdown headings.",
+              "examples": [
+                "What `sheriff review` gives the reviewer is divided into parts, each under a top-level heading, such as `# The change`. In the agent's file, these headings are inside the code block, so the reviewer reads them as they were written. The most likely mistake is to write the parts into the file without a code block. Antigravity CLI then gives the reviewer the tag `<The change>` in place of that heading."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-xr5xxa9cxf2mq5u"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tnz9zgqx8c629a7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-nyh9yk22ba6g77q"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xr5xxa9cxf2mq5u"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-avvnasjhsfkgajh"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-tnz9zgqx8c629a7"
+                }
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty copies antigravity-oauth-token over the user's file where Antigravity CLI changed its copy, whatever the outcome of the run, unless the user's file has changed in the meantime",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty deletes the run's home directory even where the run has failed or taken too long",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty gives the agent only the tool finish, and turns the automatic updates of Antigravity CLI off",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty gives the reviewer its system prompt and its whole input in the file that defines the reviewer as an agent, the input in one code block whose fence is longer than any run of backticks in the input, and passes on the command line a prompt that only tells the agent to do what its instructions say",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty on macOS alone, links Library/Keychains in the home directory of the run to the user's own Library/Keychains, and leaves the user's Library/Keychains unchanged when it deletes the home directory of the run",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty puts into the home directory of the run no credentials file that the user does not have, and no settings where the user's settings file is missing, cannot be read or lacks modelProvider",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty requests the model and the reasoning effort that the runner's settings specify",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty runs Antigravity CLI in print mode with a home directory of its own, which contains only copies of the user's credentials files, the setting modelProvider and the file that defines the reviewer as an agent, and which is deleted after the run"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/36.8",
               "sid": "s-tnz9zgqx8c629a7",
               "kind": "TextRule",
               "title": "The settings of each runner",
               "status": "approved",
               "approval": {
-                "fingerprint": "8a8ded16c59e3af4a08cdb94f7b3186ad5b1ec3ec2eb86de97e6ee484037135c",
+                "fingerprint": "225ff93925ec793f48618392601b96bd59456d508d5d05e94b2eeb44dfe44c48",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-06T19:42:39Z"
+                "updatedAt": "2026-12-26T11:21:06Z"
               },
-              "text": "`sheriff review` reads the settings of each runner (§s-xr5xxa9cxf2mq5u) from the git configuration of the user who commits:\n- `specsheriff.review.claudeModel`, `specsheriff.review.claudeFallbackModel` and `specsheriff.review.claudeEffort`, for the runner `claude` (§s-3wh8uhgn9jr2k74);\n- `specsheriff.review.codexModel` and `specsheriff.review.codexEffort`, for the runner `codex` (§s-u2n5hwwqkb6zk4z).\n\n`sheriff review` takes the model and the reasoning effort only from these settings and their defaults. Where a setting is empty, `sheriff review` leaves the choice of the setting's value to the runner's CLI. An empty `specsheriff.review.codexModel`, for example, means the model that Codex chooses for the signed-in account.\n\nA setting that the user's git configuration holds, empty or not, counts as confirmed. The agent's hooks (§s-477gtdrkw34dzxw) and the skills of each SpecSheriff plugin (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4) ask only for a setting that this configuration lacks. They write a setting into a user's git configuration only with the value that this user gives in reply. Where the user answers with the default, they write it like any other value.\n\nThe defaults are:\n- for the runner `claude`, the model `opus` at the reasoning effort `high`, with `sonnet` as the fallback model;\n- for the runner `codex`, the model that Codex chooses, at the reasoning effort `high`.\n\nWhere the user's git configuration lacks a setting of the runner in use, `sheriff review` uses the default value of that setting. In every review (§s-m4h279nbaqkpa3t) that runs with a default setting, `sheriff review` names each setting for which it used the default value, and says how the user confirms that setting.",
+              "text": "`sheriff review` reads the settings of each runner (§s-xr5xxa9cxf2mq5u) from the git configuration of the user who commits:\n- `specsheriff.review.claudeModel`, `specsheriff.review.claudeFallbackModel` and `specsheriff.review.claudeEffort`, for the runner `claude` (§s-3wh8uhgn9jr2k74);\n- `specsheriff.review.codexModel` and `specsheriff.review.codexEffort`, for the runner `codex` (§s-u2n5hwwqkb6zk4z);\n- `specsheriff.review.agyModel` and `specsheriff.review.agyEffort`, for the runner `agy` (§s-9rbcbua7cex8uty).\n\n`sheriff review` takes the model and the reasoning effort only from these settings and their defaults. Where a setting is empty, `sheriff review` leaves the choice of the setting's value to the runner's CLI. An empty `specsheriff.review.codexModel`, for example, means the model that Codex chooses for the signed-in account.\n\nA setting that the user's git configuration holds, empty or not, counts as confirmed. The agent's hooks (§s-477gtdrkw34dzxw) and the skills of each SpecSheriff plugin (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4) ask only for a setting that this configuration lacks. They write a setting into a user's git configuration only with the value that this user gives in reply. Where the user answers with the default, they write it like any other value.\n\nThe defaults are:\n- for the runner `claude`, the model `opus` at the reasoning effort `high`, with `sonnet` as the fallback model;\n- for the runner `codex`, the model that Codex chooses, at the reasoning effort `high`;\n- for the runner `agy`, the model that Antigravity CLI chooses, at the reasoning effort `high`.\n\nWhere the user's git configuration lacks a setting of the runner in use, `sheriff review` uses the default value of that setting. In every review (§s-m4h279nbaqkpa3t) that runs with a default setting, `sheriff review` names each setting for which it used the default value, and says how the user confirms that setting.",
               "refs": [
                 {
                   "type": "implements",
@@ -11076,6 +11178,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-9rbcbua7cex8uty"
+                },
+                {
+                  "type": "cites",
                   "from": "s-rp46jyt787c6ka5"
                 },
                 {
@@ -11100,6 +11206,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-9rbcbua7cex8uty"
+                },
+                {
+                  "type": "cites",
                   "from": "s-xh3pb9bhmkugvys"
                 },
                 {
@@ -11117,6 +11227,10 @@
               ],
               "meta": {
                 "tests": [
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-tnz9zgqx8c629a7 the session-start hook and spec-init in the plugin for Codex CLI ask only for a setting that the user's git configuration lacks, and do not count an empty setting as missing. They have the agent write only the values that the user gives, a confirmed default included, and the hook writes none itself",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-tnz9zgqx8c629a7 the session-start hook and spec-init in the plugin for Claude Code ask only for a setting that the user's git configuration lacks, and do not count an empty setting as missing. They have the agent write only the values that the user gives, a confirmed default included, and the hook writes none itself",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-tnz9zgqx8c629a7 passes Antigravity CLI no flag for an empty setting",
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-tnz9zgqx8c629a7 reads the settings of the runner agy from the user's git configuration, by default runs it with the model that Antigravity CLI chooses at the reasoning effort high, and says how the user confirms each default",
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 names no setting whose default it would have used where the runner's program is missing, since no review ran",
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 passes no flag for an empty setting, leaving its value to the runner's CLI",
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 reads each runner's settings from the user's git configuration, counting an empty setting as confirmed, and uses the default of each setting that the configuration lacks",
@@ -13582,16 +13696,16 @@
           "meta": {
             "tests": [
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s before anything else, spec-init in the plugin for Codex CLI runs the script that the plugin contains to compare the version of Node.js on the PATH with the version that the SpecSheriff tools need. Where the script prints anything, spec-init does what the output says and stops before its other steps",
-              "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init in the plugin for Claude Code adds --agent antigravity to sheriff init where its SKILL.md is inside the directory in which Antigravity keeps installed plugins. spec-init in the plugin for Codex CLI, which Antigravity does not run, says nothing about Antigravity",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init in the plugin for Claude Code adds --agent antigravity to sheriff init where its SKILL.md is inside the directory in which Antigravity keeps installed plugins. spec-init in the plugin for Codex CLI, which Antigravity does not run, names neither that option nor that directory",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI asks about the settings of the runner codex where the Codex CLI is installed and sheriff.config.json names no other runner, and otherwise about the settings of the runner that sheriff review would run",
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no SpecSheriff tools and writes no plugin options before it runs sheriff init",
-              "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init offers each setting of the codex runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about",
               "skills/tools/test/e2e/codex.test.ts::@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, and in the plugin for Codex CLI it adds --agent codex. Then it asks the user for each item that sheriff.config.json lacks. The items are the glob patterns that match the code, the glob patterns that match the tests and the command that runs the tests. It writes each answer under its key in sheriff.config.json and warns that a pattern naming only a folder matches no file in it",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s after it compares the version of Node.js on the machine with the version that the SpecSheriff tools need, spec-init installs the SpecSheriff tools where the plugin's root lacks them, in the same way as the hook that runs when a session starts. Where npm is missing or the installation fails, spec-init tells the user why, stops, and tells the user to run spec-init again once the problem is fixed",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s in Claude Code, the command that spec-init runs copies into the user's git configuration only the options that the user has set, and records that the user has been asked about the reviewer's settings only where the user has set every option",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s in Copilot, Cursor, Grok Build and Antigravity, spec-init copies no SpecSheriff tools and writes nothing into the user's git configuration before it runs sheriff init. It recognises that it runs in one of them where its content still holds the placeholder for the path to Claude Code's data directory, or no longer holds the placeholder for the path to Grok Build's. It then checks whether any directory in which the git hooks look for the tools of the plugin for Claude Code or of the npm package holds a copy of them. Where none does, it tells the user to start a new session of the agent and to run spec-init again there, and stops",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s in the plugin for Claude Code, spec-init runs a command before sheriff init. The command does only this: it updates the plugin's copy of the SpecSheriff tools and records the copy's path in the user's git configuration. It reads from Claude Code's settings file each option that the user set, and writes the option into the user's git configuration. Where the user set all of the options, it records in that configuration that the user has been asked about the reviewer's settings",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s spec-init first runs the command that compares the version of Node.js on the PATH with the version that the SpecSheriff tools need. Where the command prints anything, spec-init does what the output says. Where Node.js is missing, the output has spec-init give the user the command that installs Node.js. Where Node.js is older, the output has spec-init tell the user so and give no such command. spec-init then stops and tells the user to run spec-init again from a new terminal once Node.js is installed",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s spec-init offers each setting of the claude runner that the configuration lacks and that has not been asked about yet, writing what the user answers and marking the setting as asked about"
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-ttsc8tpnu46q53s spec-init works out which runner sheriff review would run, offers each setting of that runner that the configuration lacks and that has not been asked about yet, writes what the user answers and marks the settings as asked about"
             ],
             "decisions": [
               {
@@ -14933,6 +15047,10 @@
                 {
                   "type": "cites",
                   "from": "s-y8rg2exffxayph4"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xr5xxa9cxf2mq5u"
                 },
                 {
                   "type": "cites",

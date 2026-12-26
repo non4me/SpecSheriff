@@ -3,8 +3,8 @@
 // address of that API and a key.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { delimiter, dirname, join } from "node:path";
 import { run } from "./agent.mjs";
 import { guideCommands } from "./install.mjs";
 import { ROOT } from "./release.mjs";
@@ -65,6 +65,23 @@ export function antigravity(profile, model, dir, prompt = "change the rule") {
   const env = { ...environment(profile), GEMINI_API_KEY: "none", GOOGLE_GEMINI_BASE_URL: model.url };
   const args = ["-p", prompt, "--output-format", "json", "--settings", JSON.stringify({ modelProvider: "gemini" }), "--dangerously-skip-permissions"];
   return run(program(), args, { cwd: dir, env, timeout: 180000 });
+}
+
+/**
+ * The environment of a user who has Antigravity CLI on the PATH, under its name `agy`, and has set it up to use the Gemini API, which the stand-in for the
+ * model serves. The commit reviewer learns from the user's settings that this API has been chosen, so this function writes them.
+ */
+export function withAntigravityCli(profile, model) {
+  const data = join(profile.home, ".gemini", "antigravity-cli");
+  mkdirSync(data, { recursive: true });
+  writeFileSync(join(data, "settings.json"), JSON.stringify({ modelProvider: "gemini" }) + "\n");
+  let folder = dirname(program());
+  if (process.platform !== "win32") {
+    folder = join(profile.dir, "antigravity-cli");
+    mkdirSync(folder);
+    symlinkSync(program(), join(folder, "agy"));
+  }
+  return { ...environment(profile), PATH: [folder, profile.env.PATH].join(delimiter), GEMINI_API_KEY: "none", GOOGLE_GEMINI_BASE_URL: model.url };
 }
 
 /** The parts of every message in the last request that Antigravity CLI sent to the stand-in for the model to get the agent's next step. */

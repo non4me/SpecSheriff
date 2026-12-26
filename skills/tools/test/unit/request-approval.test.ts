@@ -8,7 +8,7 @@ import { approve } from "../../src/approvals.ts";
 import { fingerprint, LEVELS_RULE } from "../../src/model.ts";
 import { reindex } from "../../src/reindex.ts";
 import { checkRequest, parseRequest, REQUEST_PROMPT, REQUEST_SCHEMA, REQUEST_TASK, requestApproval, type CheckedRequest, type RequestCase } from "../../src/request-approval.ts";
-import { claudeRunner, codexRunner, type Runner } from "../../src/review.ts";
+import { agyRunner, claudeRunner, codexRunner, type Runner } from "../../src/review.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
 import { projectFolderName } from "../../src/transcripts.ts";
 import { fakeRunners } from "../fake-runners.ts";
@@ -392,16 +392,20 @@ function withEnv<T>(env: NodeJS.ProcessEnv, body: () => T): T {
 test("@spec s-xh3pb9bhmkugvys starts each runner as sheriff review does, with the system prompt and the schema of the verdict that sheriff request-approval writes", () => {
   const { env, ran } = fakeRunners();
   withEnv({ PATH: env.PATH, CODEX_HOME: env.CODEX_HOME }, () => {
-    for (const run of [() => claudeRunner("input\n", { minutes: 20, values: { claudeModel: "", claudeFallbackModel: "", claudeEffort: "" } }, REQUEST_TASK), () => codexRunner("input\n", { minutes: 20, values: { codexModel: "", codexEffort: "" } }, REQUEST_TASK)]) {
+    for (const run of [
+      () => claudeRunner("input\n", { minutes: 20, values: { claudeModel: "", claudeFallbackModel: "", claudeEffort: "" } }, REQUEST_TASK),
+      () => codexRunner("input\n", { minutes: 20, values: { codexModel: "", codexEffort: "" } }, REQUEST_TASK),
+      () => agyRunner("input\n", { minutes: 20, values: { agyModel: "", agyEffort: "" } }, REQUEST_TASK),
+    ]) {
       assert.equal(run().status, "ok");
-      const { prompt, schema } = ran();
-      assert.deepEqual({ prompt, schema }, { prompt: REQUEST_PROMPT, schema: REQUEST_SCHEMA });
+      const { prompt, schema, input } = ran();
+      assert.deepEqual({ prompt, schema, input }, { prompt: REQUEST_PROMPT, schema: REQUEST_SCHEMA, input: "input\n" });
     }
   });
 });
 
 test("@spec s-xh3pb9bhmkugvys uses the runner and the time limit that the project's reviewer settings specify", () => {
-  for (const runner of ["claude", "codex"] as const) {
+  for (const runner of ["claude", "codex", "agy"] as const) {
     const { root, config } = project();
     const settings = join(root, "sheriff.config.json");
     writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), review: { runner, minutes: 7 } }));

@@ -6,7 +6,7 @@ import { delimiter, join, sep } from "node:path";
 import { guard } from "../../src/guard.ts";
 import { fromRoot, outside } from "../../src/patch.ts";
 import { message, noChangeTrailers } from "../../src/message.ts";
-import { claudeArgs, claudeRunner, codexArgs, codexRunner, programOfShim, review, reviewInput, runCli, runnerEnv, runnerSettings, SYSTEM_PROMPT, VERDICT_SCHEMA, WATCHDOG, type Runner } from "../../src/review.ts";
+import { claudeArgs, claudeRunner, codexArgs, codexRunner, defaultsNotice, programOfShim, review, reviewInput, runCli, runnerEnv, runnerSettings, SYSTEM_PROMPT, VERDICT_SCHEMA, WATCHDOG, type Runner } from "../../src/review.ts";
 import { spawn, spawnSync } from "node:child_process";
 import { gitConfig } from "../repo.ts";
 import { loadConfig } from "../../src/config.ts";
@@ -693,6 +693,7 @@ test("@spec s-tnz9zgqx8c629a7 reads each runner's settings from the user's git c
       values: { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" },
       defaulted: ["claudeModel", "claudeFallbackModel", "claudeEffort"],
     });
+    assert.deepEqual(runnerSettings(root, "codex"), { values: { codexModel: "", codexEffort: "high" }, defaulted: ["codexModel", "codexEffort"] });
   });
 });
 
@@ -713,6 +714,10 @@ test("@spec s-tnz9zgqx8c629a7 runs the reviewer with the settings it has read, a
   notices.length = 0;
   await withUserConfig({ claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" }, () => review(root, msg, { run, notice: (m) => notices.push(m) }));
   assert.deepEqual(notices, []);
+  const codex = defaultsNotice("codex", ["codexModel", "codexEffort"]);
+  assert.match(codex, /git config --global specsheriff\.review\.codexModel "" {3}\(the model Codex chooses for your account\)/);
+  assert.match(codex, /git config --global specsheriff\.review\.codexEffort high/);
+  assert.doesNotMatch(codex, /\/config/);
 });
 
 test("@spec s-tnz9zgqx8c629a7 names no setting whose default it would have used where the runner's program is missing, since no review ran", async () => {
@@ -1013,6 +1018,7 @@ test("@spec s-tnz9zgqx8c629a7 passes no flag for an empty setting, leaving its v
   for (const flag of ["--model", "--fallback-model", "--effort"]) assert.ok(!claude.includes(flag), flag);
   const codex = codexArgs({ codexModel: "", codexEffort: "" }, { prompt: "/p", schema: "/s", out: "/o" });
   assert.ok(!codex.some((a) => a.startsWith("model_reasoning_effort")), codex.join(" "));
+  assert.ok(!codex.some((a) => a === "-m" || a === "--model" || a === "" || /^model=/.test(a)), codex.join(" "));
 });
 
 test("@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when the review runs out of time", async () => {
@@ -1130,6 +1136,37 @@ test("@spec s-u2n5hwwqkb6zk4z runs the Codex CLI with a Codex home of its own ho
     assert.equal(seen.auth, '{"token":"t"}');
     assert.equal(seen.input, "the reviewer's input\n");
     assert.ok(!existsSync(seen.home), "the Codex home deleted after the run");
+  } finally {
+    process.env.PATH = saved.PATH;
+    if (saved.CODEX_HOME === undefined) delete process.env.CODEX_HOME;
+    else process.env.CODEX_HOME = saved.CODEX_HOME;
+  }
+});
+
+test("@spec s-avvnasjhsfkgajh gives the Codex CLI, of what it keeps for the user, only the credentials, in a Codex home of its own that the variable CODEX_HOME names, and starts it in an empty directory", () => {
+  const user = mkdtempSync(join(tmpdir(), "sheriff-user-codex-"));
+  for (const [name, text] of [["auth.json", '{"token":"t"}'], ["config.toml", 'model = "x"\n'], ["AGENTS.md", "Be someone.\n"]] as const) writeFileSync(join(user, name), text);
+  const bin = mkdtempSync(join(tmpdir(), "sheriff-fake-codex-"));
+  const log = join(bin, "log.json");
+  // A stand-in for the Codex CLI: it records its Codex home and its working directory, and answers with a verdict where -o names.
+  writeFileSync(join(bin, "fake.mjs"), [
+    'import { readdirSync, writeFileSync } from "node:fs";',
+    "const args = process.argv.slice(2);",
+    "const home = process.env.CODEX_HOME;",
+    `writeFileSync(${JSON.stringify(log)}, JSON.stringify({ home, files: readdirSync(home), cwd: readdirSync(process.cwd()) }));`,
+    'writeFileSync(args[args.indexOf("-o") + 1], JSON.stringify({ verdict: "pass", findings: [] }));',
+  ].join("\n"));
+  writeFileSync(join(bin, "codex"), '#!/bin/sh\nexec node "$(dirname "$0")/fake.mjs" "$@"\n', { mode: 0o755 });
+  writeFileSync(join(bin, "codex.cmd"), '@node "%~dp0fake.mjs" %*\r\n');
+  const saved = { PATH: process.env.PATH, CODEX_HOME: process.env.CODEX_HOME };
+  Object.assign(process.env, { PATH: [bin, process.env.PATH].join(delimiter), CODEX_HOME: user });
+  try {
+    const result = codexRunner("the reviewer's input\n", { minutes: 20, values: { codexModel: "", codexEffort: "high" } });
+    assert.equal(result.status, "ok", JSON.stringify(result));
+    const seen = JSON.parse(readFileSync(log, "utf8"));
+    assert.notEqual(seen.home, user);
+    assert.deepEqual(seen.files, ["auth.json"]);
+    assert.deepEqual(seen.cwd, []);
   } finally {
     process.env.PATH = saved.PATH;
     if (saved.CODEX_HOME === undefined) delete process.env.CODEX_HOME;
@@ -1264,6 +1301,8 @@ test("@spec s-avvnasjhsfkgajh passes a runner only the environment variables tha
   const env = runnerEnv({ PATH: "/bin", HOME: "/home/u", LANG: "C.UTF-8", HTTPS_PROXY: "http://p", ANTHROPIC_API_KEY: "k", CLAUDE_CONFIG_DIR: "/c",
     CLAUDECODE: "1", CLAUDE_EFFORT: "low", CLAUDE_CODE_SESSION_ID: "s", GIT_DIR: "/r/.git", GIT_WORK_TREE: "/tmp/x", OPENAI_API_KEY: "o", SECRET_TOKEN: "x" });
   assert.deepEqual(Object.keys(env).sort(), ["ANTHROPIC_API_KEY", "CLAUDE_CONFIG_DIR", "HOME", "HTTPS_PROXY", "LANG", "OPENAI_API_KEY", "PATH"]);
+  // The case of a name makes no difference, whether the list gives the whole name or its beginning.
+  assert.deepEqual(Object.keys(runnerEnv({ Path: "/bin", https_proxy: "http://p", no_proxy: "localhost", lc_all: "C", claudecode: "1", Git_Dir: "/r/.git" })).sort(), ["Path", "https_proxy", "lc_all", "no_proxy"]);
   // The variables by which Claude Code chooses and reaches each provider of the model reach the runner too.
   const provider = { CLAUDE_CODE_USE_FOUNDRY: "1", CLAUDE_CODE_USE_ANTHROPIC_AWS: "1", CLAUDE_CODE_SKIP_BEDROCK_AUTH: "1", CLAUDE_CODE_SKIP_FOUNDRY_AUTH: "1",
     VERTEX_REGION_CLAUDE_5_5_OPUS: "europe-west1", CLAUDE_CODE_CLIENT_CERT: "/c.pem", CLAUDE_CODE_CLIENT_KEY: "/k.pem", CLAUDE_CODE_CLIENT_KEY_PASSPHRASE: "p" };
@@ -1274,6 +1313,10 @@ test("@spec s-avvnasjhsfkgajh passes a runner only the environment variables tha
   const signIn = { CODEX_API_KEY: "k", CODEX_ACCESS_TOKEN: "t", AZURE_CLIENT_ID: "i", AZURE_TENANT_ID: "t", AZURE_CLIENT_SECRET: "s",
     CLOUDSDK_CONFIG: "/g", CLAUDE_CODE_CERT_STORE: "system", CODEX_CA_CERTIFICATE: "/ca.pem" };
   assert.deepEqual(Object.keys(runnerEnv({ ...signIn, CODEX_HOME: "/h", CODEX_SQLITE_HOME: "/s" })).sort(), Object.keys(signIn).sort());
+  // So do the variables by which Antigravity CLI finds its credentials or reaches the provider of the model, but not those that it sets for its session.
+  const antigravity = { GEMINI_API_KEY: "k", GOOGLE_GEMINI_BASE_URL: "http://g", AGY_ADC_AUTH: "true", GOOGLE_CLOUD_LOCATION: "l", GOOGLE_CLOUD_QUOTA_PROJECT: "p",
+    GOOGLE_APPLICATION_CREDENTIALS: "/a.json", DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/bus" };
+  assert.deepEqual(Object.keys(runnerEnv({ ...antigravity, ANTIGRAVITY_AGENT: "1", ANTIGRAVITY_CONVERSATION_ID: "c" })).sort(), Object.keys(antigravity).sort());
 });
 
 test("@spec s-avvnasjhsfkgajh starts the program that an npm command script starts, with the arguments that the script passes, rather than starting the script through a shell", () => {

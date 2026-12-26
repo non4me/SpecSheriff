@@ -69,9 +69,9 @@ Note the following about Antigravity:
   run the command `agy plugin install` shown above again, and start a new session.
 - Antigravity reads `AGENTS.md`, not `CLAUDE.md`. In Antigravity, `spec-init` therefore writes SpecSheriff's block of instructions into
   `AGENTS.md` at the repository's root. If your team uses both Claude Code and Antigravity, run `spec-init` once in each of them.
-- The independent reviewer runs only through Claude Code or Codex CLI, so one of them must be installed on the machine even if you
-  work only in Antigravity. [Moving between Claude Code and Codex CLI](#moving-between-claude-code-and-codex-cli) says how to
-  choose between them.
+- Antigravity CLI can run the independent reviewer, so you need neither Claude Code nor Codex CLI. If you work only in the
+  Antigravity app or in the Antigravity IDE, also install Antigravity CLI, because the git hooks start the reviewer through it.
+  [The agent that runs the reviewer](#the-agent-that-runs-the-reviewer) says how the agent is chosen and what its settings are.
 - `agy plugin uninstall specsheriff` removes the plugin from the machine.
 - SpecSheriff is tested in Antigravity CLI. It has not been tested in the Antigravity app or in the Antigravity IDE.
 
@@ -192,6 +192,35 @@ these settings whose value differs from its default. The agent then tells you ho
 default. You reset a setting that you set through the plugin's options by selecting its default there. The
 selection takes effect when the next session starts. You reset any other setting with `git config --global`.
 
+### The agent that runs the reviewer
+
+The reviewer can be run by the CLI of any of three agents: Claude Code, Codex CLI or Antigravity CLI. `review.runner` in
+`sheriff.config.json` chooses one of them for the whole project, with the value `claude`, `codex` or `agy`. If the file
+names none, the reviewer is run by the first of these CLIs that is installed on the machine:
+1. the CLI of the agent whose plugin supplies the SpecSheriff tools that ask for the review: Claude Code for this plugin;
+2. Claude Code;
+3. Codex CLI;
+4. Antigravity CLI.
+
+You must be signed in to the agent that runs the reviewer. The options described above are the settings of the reviewer when
+Claude Code runs it. The reviewer has separate settings for each of the other two agents, which are kept only in your git configuration:
+
+| Setting | Default |
+|---|---|
+| `specsheriff.review.codexModel` | empty: the model that Codex chooses for your account |
+| `specsheriff.review.codexEffort` | `high` |
+| `specsheriff.review.agyModel` | empty: the model that Antigravity CLI chooses |
+| `specsheriff.review.agyEffort` | `high` |
+
+Once on each machine, the agent asks you about the settings of the agent that runs the reviewer, as described above.
+
+Antigravity CLI runs the reviewer with a home directory made for the run and deleted after it. That directory contains only
+the reviewer's instructions with the data to judge, the setting that names the provider of the reviewer's model, and copies of the files in which
+Antigravity CLI and Google Cloud keep your sign-in credentials, if you have such files. On macOS it also contains a link to your keychains.
+None of your other settings, instructions, skills or hooks reach the reviewer. If Antigravity CLI refreshes your credentials during
+the run, SpecSheriff copies them back to the file in which Antigravity CLI keeps them, so that you stay signed in. If that file has changed in the
+meantime, SpecSheriff leaves it as it is.
+
 ## Moving between Claude Code and Codex CLI
 
 The method has a plugin for each agent, and each plugin is installed and updated by the agent that it is made for.
@@ -200,8 +229,9 @@ A project set up for one agent is set up for the other by running `spec-init` in
 same, and each agent's declarations are added alongside the other agent's. Where a machine has both plugins, the git
 hooks run the tools of the newer release. The reviewer of each commit is run by the agent whose plugin supplies the tools
 that the git hooks run. The reviewer that judges a
-request for approval is run by the agent in the session that sends the request. `review.runner` in
-`sheriff.config.json` can name one agent for both reviewers.
+request for approval is run by the agent whose plugin sends the request. In both cases, that agent's CLI must be installed on the
+machine. [The agent that runs the reviewer](#the-agent-that-runs-the-reviewer) says which agent runs the reviewer if it is not, and
+how to choose one agent for the whole project.
 
 ## Taking SpecSheriff out: the skill `spec-remove`
 
@@ -352,9 +382,8 @@ an environment variable, a git alias, or a command passed as a string to another
   outside the specification.
 - `commit-msg` checks that the message of a commit that changes code names every rule to which a SpecTag binds the code that the commit
   adds or changes (`sheriff commit-message`). Then an independent reviewer makes the judgements
-  that no check can make (`sheriff review`). The reviewer is Claude Code, run with no tools and no
-  settings and given only the change and the rules that bear on it; with the plugin for Codex CLI, it is
-  Codex, run the same way. It judges whether the code does what its rules say and nothing that they do
+  that no check can make (`sheriff review`). The reviewer is Claude Code, Codex CLI or Antigravity CLI. It is given
+  only the change and the rules that bear on it, and it can neither read nor change your files. It judges whether the code does what its rules say and nothing that they do
   not say, whether the tests of each rule whose code the commit changes check everything that the rule
   requires, and whether each comment that the commit adds or changes agrees with the code and its rules.
   It also judges a commit message's statement that a rule's implementation needs no change, and a node
@@ -548,10 +577,13 @@ from `sheriff json` must from then on read `owners`, a list.
 ## What the plugin runs, sends and fetches
 
 Everything the plugin does happens on your machine, with one exception. The independent reviewer sends Claude
-the changes that a commit makes, and what Claude needs to judge the agent's request for approval on your behalf.
+the changes that a commit makes, and what Claude needs to judge an agent's request to approve nodes on your behalf.
 It sends them through Claude Code and under your account. Where `review.runner` in the project's `sheriff.config.json`
 is set to `codex`, the reviewer sends the same data to OpenAI instead, through Codex CLI and under the account with
-which you signed in to Codex CLI. If Node.js is missing, the agent gives you a command that installs it. That command downloads Node.js when you run it, as [What it fetches](#what-it-fetches) says.
+which you signed in to Codex CLI. Where it is set to `agy`, the reviewer sends the data to Google, through Antigravity CLI and
+under the account with which you signed in to Antigravity. Codex CLI or Antigravity CLI also runs the reviewer where the file names no
+runner and Claude Code is not installed on the machine, as [The agent that runs the reviewer](#the-agent-that-runs-the-reviewer)
+says. If Node.js is missing, the agent gives you a command that installs it. That command downloads Node.js when you run it, as [What it fetches](#what-it-fetches) says.
 
 ### What it runs
 
@@ -672,8 +704,14 @@ gives that command only the following:
 Claude Code sends all of this to Anthropic, under your account and at your expense. You may select another provider of
 the model, such as Amazon Bedrock or Google Vertex AI, by setting Claude Code's environment variables in the
 environment in which you commit. Claude Code then sends all of this to that provider instead. The reviewer reads none of your
-settings files, so a provider that you set only in a settings file is not used for the review. The plugin sends
-nothing else, and SpecSheriff has no online service that receives data from it.
+settings files, so a provider that you set only in a settings file is not used for the review.
+
+Where Codex CLI or Antigravity CLI runs the reviewer, each of the three `sheriff` commands above runs that CLI instead of
+`claude` and gives it the same data. Codex CLI sends the data to OpenAI. Antigravity CLI sends the data to Google, under the account with which
+you signed in to Antigravity and at your expense. Where the environment variable `GOOGLE_GEMINI_BASE_URL` names another address
+of the Gemini API and Antigravity CLI is set to use that API, the data goes to that address instead.
+
+The plugin sends nothing else, and SpecSheriff has no online service that receives data from it.
 
 ### What it fetches
 
@@ -702,10 +740,11 @@ project's settings declare the marketplace `specsheriff-marketplace` with automa
 ### Privacy
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a
-commit or a request only so that Claude, or OpenAI's model where the runner is `codex`, can judge it. Neither Claude
-Code nor Codex CLI saves the review as a session on your machine. Anthropic keeps what Claude Code sends for as long as
+commit or a request only so that a model can judge it. That model is Claude, or an OpenAI model where Codex CLI runs the reviewer, or the model
+that Antigravity CLI uses where Antigravity CLI runs the reviewer. No record of the review session is left on your machine. Anthropic keeps what Claude Code sends for as long as
 the terms that apply to your account say. Where the model's provider is not Anthropic, that provider keeps what Claude Code sends.
-OpenAI keeps what Codex CLI sends for as long as the terms that apply to your OpenAI account say.
+OpenAI keeps what Codex CLI sends for as long as the terms that apply to your OpenAI account say. Google keeps what Antigravity CLI
+sends for as long as the terms that apply to your Google account say.
 
 The SpecSheriff tools read the email address that git holds for you, `git config user.email`, when you approve a node
 or set up a repository with `spec-init`. They write it into the files of the specification in your repository. There,
@@ -745,9 +784,8 @@ sh -c "$(node -p "require('./sheriff.config.json').testCommand")"
 
 Running `packages.mjs` installs the SpecSheriff tools from the npm registry, as `spec-init` does on a user's
 machine. The CI job's checkout of the project must contain the history of both the branch and `main`. The recipe
-combines the branch's commit messages into one commit message. The reviewer runs Claude Code, or Codex CLI where
-`review.runner` in `sheriff.config.json` is set to `codex`, so the job must install the CLI that the reviewer runs and
-sign in to it. The recipe's last line runs the command given in `testCommand` in `sheriff.config.json`: leave that line
+combines the branch's commit messages into one commit message. The job must install the CLI of
+[the agent that runs the reviewer](#the-agent-that-runs-the-reviewer) and sign in to it. The recipe's last line runs the command given in `testCommand` in `sheriff.config.json`: leave that line
 out if the file has no `testCommand`. The clone of SpecSheriff is pinned to the tag of a release. Change the tag when the
 project moves to a newer release of SpecSheriff.
 

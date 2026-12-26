@@ -46,6 +46,25 @@ export const ARCHIVE = slashed(join(REPO, "skills", "tools", "npm", "tarball", `
 export const filesIn = (dir: string, without = /^$/): string[] =>
   readdirSync(dir, { recursive: true, encoding: "utf8" }).map(slashed).filter((path) => !without.test(path) && statSync(join(dir, path)).isFile()).sort();
 
+/** This process's PATH preceded by a directory with stand-ins for the Claude Code CLI and the Codex CLI, so that the default runner does not depend on what the machine has. */
+const withBothRunners = (() => {
+  let dir = "";
+  return () => {
+    dir ||= runnersIn("claude", "codex");
+    return [dir, process.env.PATH].join(delimiter);
+  };
+})();
+
+/** A new directory with stand-ins for the CLIs of the reviewer's runners that `names` lists, laid out as npm lays out an installed CLI. */
+function runnersIn(...names: Array<"claude" | "codex" | "agy">): string {
+  const dir = mkdtempSync(join(tmpdir(), "sheriff-runners-"));
+  for (const name of names) {
+    writeFileSync(join(dir, name), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    if (process.platform === "win32") writeFileSync(join(dir, `${name}.cmd`), "@exit /b 1\r\n");
+  }
+  return dir;
+}
+
 /**
  * A separate plugins directory, as Claude Code keeps one, and the environment that points the git hooks at it, with a
  * global git configuration of its own, so that no key written by another test's session start points a git hook at a
@@ -59,7 +78,7 @@ export function plugins(): { dir: string; data: string; env: NodeJS.ProcessEnv }
   const config = slashed(mkdtempSync(join(tmpdir(), "sheriff-claude-config-")));
   return {
     dir, data: `${dir}/data/specsheriff-specsheriff-marketplace`,
-    env: { ...process.env, CLAUDE_CODE_PLUGIN_CACHE_DIR: dir, CLAUDE_CONFIG_DIR: config, CODEX_HOME: codex, GIT_CONFIG_GLOBAL: gitConfig() },
+    env: { ...process.env, PATH: withBothRunners(), CLAUDE_CODE_PLUGIN_CACHE_DIR: dir, CLAUDE_CONFIG_DIR: config, CODEX_HOME: codex, GIT_CONFIG_GLOBAL: gitConfig() },
   };
 }
 
@@ -253,14 +272,9 @@ function pathWithout(...names: string[]): string {
 /** A PATH on which npm is missing and Node.js can be found. */
 export const pathWithoutNpm = () => pathWithout("npm");
 
-/** A PATH on which Node.js can be found and, of the CLIs of the reviewer's runners, only those in `installed`, as npm installs them. */
-export function pathWithRunners(...installed: Array<"claude" | "codex">): string {
-  const dir = mkdtempSync(join(tmpdir(), "sheriff-runners-"));
-  for (const name of installed) {
-    writeFileSync(join(dir, name), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
-    if (process.platform === "win32") writeFileSync(join(dir, `${name}.cmd`), "@exit /b 1\r\n");
-  }
-  return [dir, pathWithout("claude", "codex")].join(delimiter);
+/** A PATH on which Node.js can be found and, of the CLIs of the reviewer's runners, only those in `installed`. */
+export function pathWithRunners(...installed: Array<"claude" | "codex" | "agy">): string {
+  return [runnersIn(...installed), pathWithout("claude", "codex", "agy")].join(delimiter);
 }
 
 /** Where Codex keeps the installed version of the plugin for Codex CLI, in the Codex home `home`. */
@@ -275,7 +289,7 @@ export function codexHome(installed = true): { home: string; env: NodeJS.Process
   }
   // A plugins directory of Claude Code of its own, empty, so that no copy the plugin for Claude Code keeps on the machine is found.
   const claude = slashed(mkdtempSync(join(tmpdir(), "sheriff-no-claude-")));
-  return { home, env: { ...process.env, CODEX_HOME: home, CLAUDE_CODE_PLUGIN_CACHE_DIR: claude, GIT_CONFIG_GLOBAL: gitConfig() } };
+  return { home, env: { ...process.env, PATH: withBothRunners(), CODEX_HOME: home, CLAUDE_CODE_PLUGIN_CACHE_DIR: claude, GIT_CONFIG_GLOBAL: gitConfig() } };
 }
 
 /** The names under which a matcher in Codex's hooks matches a tool that Codex names in a hook's input: `apply_patch` as `Edit` or `Write`. */

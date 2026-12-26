@@ -85,25 +85,35 @@ test("@spec s-zefk589ykh37b8u refuses a model or an effort in the project's sett
   }
 });
 
-test("@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the SpecSheriff tools use the runner of the plugin that contains them", () => {
-  const root = withConfig('{ "code": [], "tests": [] }');
-  assert.equal(loadConfig(root, "codex").review.runner, "codex");
-  assert.equal(loadConfig(root, "claude").review.runner, "claude");
-  assert.equal(loadConfig(withConfig('{ "code": [], "tests": [], "review": { "runner": "claude" } }'), "codex").review.runner, "claude");
+test("@spec s-xr5xxa9cxf2mq5u accepts each of the runners claude, codex and agy as review.runner, whatever is installed", (t: TestContext) => {
+  const path = process.env.PATH;
+  t.after(() => (process.env.PATH = path));
+  for (const installed of [[], ["claude", "codex", "agy"]] as const) {
+    process.env.PATH = path;
+    process.env.PATH = pathWithRunners(...installed);
+    for (const runner of ["claude", "codex", "agy"]) {
+      const root = withConfig(JSON.stringify({ code: [], tests: [], review: { runner } }));
+      for (const agent of ["claude", "codex", null]) assert.equal(loadConfig(root, agent).review.runner, runner, `${runner}, ${agent}`);
+    }
+  }
 });
 
-test("@spec s-xr5xxa9cxf2mq5u SpecSheriff tools that have no file named agent use codex as the runner where the Codex CLI is installed and the Claude Code CLI is not, and claude otherwise", (t: TestContext) => {
+test("@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the runner is the first of the following whose CLI is on the search path: the runner that the file named agent specifies, claude, codex and agy. Where none is, it is the runner that this file specifies, or claude if there is no such file", (t: TestContext) => {
   const path = process.env.PATH;
   t.after(() => (process.env.PATH = path));
   const root = withConfig('{ "code": [], "tests": [] }');
-  for (const [installed, runner] of [[["codex"], "codex"], [["claude"], "claude"], [["claude", "codex"], "claude"], [[], "claude"]] as const) {
+  // The installed CLIs, and the runner of the tools of the plugin for Claude Code, of the plugin for Codex CLI and of tools without the file agent.
+  const cases = [
+    [["claude", "codex", "agy"], "claude", "codex", "claude"],
+    [["codex", "agy"], "codex", "codex", "codex"],
+    [["claude", "agy"], "claude", "claude", "claude"],
+    [["agy"], "agy", "agy", "agy"],
+    [[], "claude", "codex", "claude"],
+  ] as const;
+  for (const [installed, ...runners] of cases) {
     process.env.PATH = path;
     process.env.PATH = pathWithRunners(...installed);
-    assert.equal(loadConfig(root, null).review.runner, runner, `installed: ${installed.join(", ")}`);
-    // Neither a plugin's tools nor a project whose settings name a runner depend on what is installed.
-    assert.equal(loadConfig(root, "claude").review.runner, "claude");
-    assert.equal(loadConfig(root, "codex").review.runner, "codex");
-    assert.equal(loadConfig(withConfig('{ "code": [], "tests": [], "review": { "runner": "codex" } }'), null).review.runner, "codex");
+    assert.deepEqual(["claude", "codex", null].map((agent) => loadConfig(root, agent).review.runner), runners, `installed: ${installed.join(", ")}`);
   }
 });
 

@@ -78,20 +78,31 @@ node "${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs" session-start --plugin-only "--data=
    and the command that runs the tests, under the key `testCommand`. A pattern that is only a folder's
    name matches none of the files inside that folder.
 3. The independent reviewer runs on each commit in which it has something to judge, at the user's
-   expense, with the settings that the user's git configuration holds for its runner. For this plugin's
-   runner, `claude`, the settings are `specsheriff.review.claudeModel` (default `opus`),
-   `specsheriff.review.claudeFallbackModel` (default `sonnet`) and `specsheriff.review.claudeEffort`
-   (default `high`), and the flag that records that the user has been asked about these settings is
-   `specsheriff.review.claudeAsked`. Where `sheriff.config.json` names another runner as
-   `review.runner`, use that runner's settings instead. Read each setting and the flag with `git config --get`. Where one
-   is missing and the flag is not `true`, show the user the default of each missing setting and ask
-   them to confirm it or name another. Write each value they give, including a default that they confirm, with
-   `git config --global specsheriff.review.<setting> <value>`, and write nothing they have not given.
-   Where the user confirms a default that is empty, write that default as an empty string, `""`.
-   Then set the flag to `true` with `git config --global`. Until a setting is written, each review
-   uses its default and says so. A setting that the user set as an option of this plugin must be changed
-   in `/config`, since at the start of each session the plugin overwrites that setting in the git
-   configuration with the option's value.
+   expense, with the settings that the user's git configuration holds for its runner. The runner is the
+   CLI of the agent that runs the reviewer: `claude` is the Claude Code CLI, `codex` is the Codex CLI and `agy`
+   is Antigravity CLI.
+
+   The runner is the one that `review.runner` in `sheriff.config.json` names. If the file names none, the
+   runner is the first of `claude`, `codex` and `agy` whose CLI is installed on this machine, or `claude` if
+   none of the three CLIs is. Each runner has these settings:
+   - `claude`: `specsheriff.review.claudeModel` (default `opus`), `specsheriff.review.claudeFallbackModel`
+     (default `sonnet`) and `specsheriff.review.claudeEffort` (default `high`);
+   - `codex`: `specsheriff.review.codexModel` (empty by default, which means the model that Codex
+     chooses for the signed-in account) and `specsheriff.review.codexEffort` (default `high`);
+   - `agy`: `specsheriff.review.agyModel` (empty by default, which means the model that Antigravity
+     CLI chooses) and `specsheriff.review.agyEffort` (default `high`).
+
+   A flag for each runner records that the user has been asked about its settings:
+   `specsheriff.review.claudeAsked`, `specsheriff.review.codexAsked` or `specsheriff.review.agyAsked`.
+
+   Read each of that runner's settings and its flag with `git config --get`. If a setting is missing and the
+   flag is not `true`, show the user the default of each missing setting and ask them to confirm it or name
+   another. Write each value they give, including a default that they confirm, with
+   `git config --global specsheriff.review.<setting> <value>`, and write nothing they have not given. If the
+   user confirms an empty default, write it as an empty string, `""`. Then set the flag to `true` with
+   `git config --global`. Until a setting is written, each review uses its default and says so. A setting
+   that the user set as an option of this plugin must be changed in `/config`, since at the start of each
+   session the plugin overwrites that setting in the git configuration with the option's value.
 
 To bring the project's existing documents into the specification, use the skill `spec-adopt`. To
 approve the specification, or to change its other settings that only an owner changes, use the

@@ -99,8 +99,10 @@ session that starts after the teammate has trusted that hook.
 A project set up for one agent is set up for the other by running `spec-init` in the other agent: the git hooks
 are the same, and each agent's own declarations are added alongside the other agent's. Where a machine has
 both plugins, the git hooks run the tools of the newer release. The reviewer of each commit is run by
-the agent whose plugin supplies the tools that the git hooks run. The reviewer that judges a request for approval is run by the agent in the
-session that sends the request. `review.runner` in `sheriff.config.json` can name one agent for both reviewers.
+the agent whose plugin supplies the tools that the git hooks run. The reviewer that judges a request for approval is run by the agent
+that sends the request. In both cases, that agent's CLI must be installed on the machine. If it is not, the reviewer is
+run by the first of these that is installed: Claude Code, Codex CLI, Antigravity CLI. `review.runner` in `sheriff.config.json` can name
+one agent for both reviewers, with the value `claude`, `codex` or `agy`.
 
 ## The reviewer
 
@@ -149,11 +151,12 @@ to its default.
 ## Privacy
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a commit
-or a request only so that a model can judge it. That model is OpenAI's, or Claude where `review.runner` in the
-project's `sheriff.config.json` is `claude`. Neither Codex CLI nor Claude Code saves the review as a session on your machine. OpenAI keeps
+or a request only so that a model can judge it. That model is an OpenAI model, or Claude where Claude Code runs the reviewer, or the model
+that Antigravity CLI uses where Antigravity CLI runs the reviewer. No record of the review session is left on your machine. OpenAI keeps
 what Codex CLI sends for as long as the terms that apply to your OpenAI account say. Where an `OPENAI_*` variable
 points Codex to an endpoint other than OpenAI's, the provider of that endpoint keeps what Codex CLI sends. Anthropic
-keeps what Claude Code sends for as long as the terms that apply to your account say.
+keeps what Claude Code sends for as long as the terms that apply to your account say. Google keeps what Antigravity CLI sends for
+as long as the terms that apply to your Google account say.
 
 The SpecSheriff tools read the email address that git holds for you, `git config user.email`, when you approve a node
 or set up a repository with `spec-init`. They write it into the files of the specification in your repository. There,

@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { keepRealConfig } from "./harness/profile.mjs";
 import { git, run } from "./harness/agent.mjs";
+import { withAntigravityCli } from "./harness/antigravity.mjs";
 import { ROOT } from "./harness/release.mjs";
 import { projectWithRule, reviews, sheriff, startSession, withStandIns } from "./harness/setup.mjs";
 
@@ -22,8 +23,8 @@ function ciRecipe() {
 }
 
 /** A project with one approved rule and with its code in `src` and its tests in `test`, in which a Claude Code session has been started. */
-async function project(profile, github, tags = []) {
-  const made = await projectWithRule(profile, github, { settings: SETTINGS, tags });
+async function project(profile, github, tags = [], settings = {}) {
+  const made = await projectWithRule(profile, github, { settings: { ...SETTINGS, ...settings }, tags });
   await startSession(profile, made.dir);
   return made;
 }
@@ -97,6 +98,32 @@ test("the reviewer's verdict refuse stops the commit, and the git hooks show the
     assert.match(r.stdout + r.stderr, new RegExp(problem));
     assert.equal(await head(profile, dir), before);
     assert.equal(reviews(model), 1);
+  });
+});
+
+test("where sheriff.config.json names the runner agy, Antigravity CLI runs the commit reviewer: its verdict refuse stops the commit, with the reviewer's finding shown, and its verdict pass lets the commit through", async () => {
+  const problem = "keep also prints the record, which no rule states";
+  const scenario = { agent: [], reviewer: [] };
+  await withStandIns(scenario, async (profile, github, model) => {
+    const { dir, sid } = await project(profile, github, [], { review: { runner: "agy" } });
+    scenario.reviewer.push({ verdict: "refuse", findings: [{ nodes: [sid], problem, judgement: "code", file: "src/records.js", line: 4 }] }, PASS);
+    const env = withAntigravityCli(profile, model);
+    const commit = () => run("git", ["commit", "-q", "-m", naming(sid)], { cwd: dir, env, timeout: 120000 });
+    /** The requests that Antigravity CLI sent to the stand-in for the model to get the reviewer's verdict, as JSON text. */
+    const asked = () => model.requests.filter((r) => /generateContent$/i.test(r.path) && r.body.tools?.length).map((r) => JSON.stringify(r.body));
+    const before = await head(profile, dir);
+    await writeCode(profile, dir, sid, { body: "  console.log(record);\n  records.push(record);\n" });
+    const refused = await commit();
+    assert.notEqual(refused.status, 0);
+    assert.match(refused.stdout + refused.stderr, new RegExp(problem));
+    assert.equal(await head(profile, dir), before);
+    assert.equal(asked().length, 1);
+    assert.match(asked()[0], /console\.log\(record\)/, "the reviewer is given the changed code");
+    await writeCode(profile, dir, sid);
+    const passed = await commit();
+    assert.equal(passed.status, 0, passed.stdout + passed.stderr);
+    assert.notEqual(await head(profile, dir), before);
+    assert.equal(asked().length, 2);
   });
 });
 

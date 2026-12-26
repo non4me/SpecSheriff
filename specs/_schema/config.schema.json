@@ -46,7 +46,8 @@
         "runner": {
           "enum": [
             "claude",
-            "codex"
+            "codex",
+            "agy"
           ]
         },
         "minutes": {

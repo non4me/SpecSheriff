@@ -405,7 +405,7 @@ const DIFFERENT: Record<string, RegExp[]> = {
     ANTIGRAVITY, /^First, run the following command/, /^```sh sh .*check-node\.sh"/, /^If the command prints nothing, continue with this skill/,
     /^Then run the following command/, /^```sh node .*packages\.mjs"/, /^If the command prints anything, tell the user what it printed/,
     /^Before step 1, run the command just above step 1/, /^In Claude Code, the command does the work that the plugin's hook does/, /^In Copilot, Cursor, Grok Build and Antigravity, the plugin's hook/, /^```sh node .*session-start --plugin-only/,
-    /^3\. The independent reviewer runs on each commit/,
+    /^Read each of that runner's settings/,
   ],
   "spec-remove": [/^2\. Also offer to remove the plugin from this machine/, /^- `claude plugin uninstall <id> --scope project`/, /^- `claude plugin uninstall <id>`,/, /^`<id>` is the id that `claude plugin list` shows/, /^In Antigravity, run `agy plugin uninstall specsheriff`/],
   "spec-doctor": [ANTIGRAVITY],
@@ -444,8 +444,8 @@ test("@spec s-p83tx24zu8tydw6 spec-init in the npm package begins with sheriff i
   assert.ok(before.length < text.length);
   assert.doesNotMatch(before, /Run |run /, "nothing is run before sheriff init");
   assert.doesNotMatch(text, /check-node|packages\.mjs|session-start/);
-  assert.match(text, /runner is `codex` if the Codex CLI is installed on this machine and the Claude Code CLI is not, and `claude` otherwise/);
-  for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "claudeAsked", "codexModel", "codexEffort", "codexAsked"]) assert.ok(text.includes(`specsheriff.review.${key}`), key);
+  assert.match(text, /the runner is the first of `claude`, `codex` and `agy` whose CLI is installed on this machine, or `claude` if none of the three CLIs is/);
+  for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "claudeAsked", "codexModel", "codexEffort", "codexAsked", "agyModel", "agyEffort", "agyAsked"]) assert.ok(text.includes(`specsheriff.review.${key}`), key);
 });
 
 test("@spec s-p83tx24zu8tydw6 spec-review in the npm package has the agent give the owner the command that records the owner's approval, and never run that command itself", () => {
