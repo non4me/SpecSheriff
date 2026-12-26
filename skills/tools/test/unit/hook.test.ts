@@ -595,6 +595,7 @@ test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook before-edit refus
   const file = join(sub, "c.json");
   const whole = readFileSync(file, "utf8");
   const forged = selfApproved(root);
+  const start = whole.slice(0, whole.indexOf("\n", 2) + 1);
   const patched = (path: string) => ["*** Begin Patch", `*** Delete File: ${path}`, `*** Add File: ${path}`, ...forged.trimEnd().split("\n").map((line) => `+${line}`), "*** End Patch"].join("\n");
   const run = (agent: string, tool: string, input: object) => runHook("before-edit", agent, pluginCall(tool, input, sub), outsideGit());
   for (const path of [file, "c.json", "../contracts/c.json"]) {
@@ -607,6 +608,7 @@ test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook before-edit refus
       ["opencode", "patch", { patchText: patched(path) }],
       ["pi", "write", { path, content: forged }],
       ["pi", "edit", { path, edits: [{ oldText: whole, newText: forged }] }],
+      ["pi", "edit", { path, edits: [{ oldText: start, newText: `${start}\n` }, { oldText: whole.slice(start.length), newText: forged.slice(start.length) }] }],
     ];
     for (const [agent, tool, input] of calls) {
       const { stdout, stderr, code } = await run(agent, tool, input);
@@ -660,10 +662,10 @@ test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook stops with an err
   }
 });
 
-test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook before-edit stops with an error where a path in the arguments or in a patch begins with ~ or file: or, on Windows, with /", async () => {
+test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook before-edit stops with an error where a path in the arguments or in a patch begins with ~, with a name of two or more characters followed by a colon or, on Windows, with /", async () => {
   const root = project();
   const windows = process.platform === "win32";
-  for (const path of ["~/a.txt", "~", "file:///a.txt", "file:a.txt", ...(windows ? ["/c/a.txt", "/a.txt"] : [])]) {
+  for (const path of ["~/a.txt", "~", "file:///a.txt", "file:a.txt", "local:/a.txt", "ab:/a.txt", "my-mac.lan:a.txt", ...(windows ? ["/c/a.txt", "/a.txt"] : [])]) {
     for (const [agent, tool, input] of [
       ["opencode", "write", { filePath: path, content: "a" }],
       ["opencode", "edit", { path, oldString: "a", newString: "b" }],
@@ -672,10 +674,67 @@ test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook before-edit stops
       ["pi", "write", { path, content: "a" }],
       ["pi", "edit", { path, edits: [{ oldText: "a", newText: "b" }] }],
     ] as const) {
-      await assert.rejects(runHook("before-edit", agent, pluginCall(tool, input, root), root), /may rewrite the path/, `${agent} ${tool} ${path}`);
+      await assert.rejects(runHook("before-edit", agent, pluginCall(tool, input, root), root), /may resolve the path .* to another file/, `${agent} ${tool} ${path}`);
     }
   }
   if (!windows) assert.deepEqual(await runHook("before-edit", "pi", pluginCall("write", { path: "/a.txt", content: "a" }, root), root), { stdout: "", stderr: "", code: 0 });
+});
+
+test("@spec s-dj9er8zyus2p42z in OpenCode, sheriff hook before-edit stops with an error where replaceAll is true and newString contains $$, $&, $` or $', and lets the same edit through where replaceAll is false or no $ in newString is part of one of these sequences", async () => {
+  const root = project();
+  writeFileSync(join(root, "a.txt"), "one\n");
+  const edit = (newString: string, replaceAll?: boolean) =>
+    runHook("before-edit", "opencode", pluginCall("edit", { filePath: "a.txt", oldString: "one", newString, ...(replaceAll === undefined ? {} : { replaceAll }) }, root), root);
+  const silent = { stdout: "", stderr: "", code: 0 };
+  for (const special of ["$$", "$&", "$`", "$'"]) {
+    await assert.rejects(edit(`a ${special} b`, true), /may write other text in place of/, special);
+    assert.deepEqual(await edit(`a ${special} b`, false), silent, special);
+    assert.deepEqual(await edit(`a ${special} b`), silent, special);
+  }
+  assert.deepEqual(await edit("costs $5, or $ {x}", true), silent);
+});
+
+test("@spec s-dj9er8zyus2p42z in OpenCode, sheriff hook before-edit stops with an error where apply_patch of OpenCode 1 would apply the patch but leave a file in the repository with contents that differ, other than in line endings, from those that sheriff hook judges", async () => {
+  const root = project();
+  const lines = (...all: string[]) => all.join("\n") + "\n";
+  writeFileSync(join(root, "a.txt"), lines("one", "two", "one", "two"));
+  writeFileSync(join(root, "blank.txt"), lines("one", "", "two", ""));
+  writeFileSync(join(root, "indented.txt"), lines("run", "old", "  run", "old"));
+  writeFileSync(join(root, "marker.txt"), lines("one", "*** End Patch"));
+  writeFileSync(join(root, "end.txt"), lines("one", "two", "one", "three"));
+  writeFileSync(join(root, "crlf.txt"), "one\r\ntwo\r\n");
+  const call = (tool: string, ...body: string[]) => runHook("before-edit", "opencode", pluginCall(tool, { patchText: ["*** Begin Patch", ...body, "*** End Patch"].join("\n") }, root), root);
+  const silent = { stdout: "", stderr: "", code: 0 };
+  const update = (path: string, ...body: string[]) => [`*** Update File: ${path}`, ...body];
+  // For each patch: what OpenCode 1 does with it.
+  const otherwise: Array<[string, string[]]> = [
+    ["ignores a line before the first @@", update("a.txt", "+added", "@@", "-one", "+1")],
+    ["ignores a change that no @@ precedes", update("a.txt", "-one", "+1")],
+    ["ignores an empty line of the patch", update("blank.txt", "@@", "-one", "+1", "")],
+    ["ignores the spaces with which the text after @@ begins", update("indented.txt", "@@   run", "-old", "+new")],
+    ["ignores each @@ after *** End of File", update("a.txt", "@@ two", "-one", "-two", "+3", "*** End of File", "@@", "+last")],
+    ["inserts before the last line of a file where that line is blank", update("blank.txt", "@@", "+new")],
+    ["makes only the last of several changes to one file", [...update("a.txt", "@@", "-one", "+1"), ...update("a.txt", "@@", "-two", "+2")]],
+    ["reads a file that the patch adds from the disk when the patch then updates it", ["*** Add File: a.txt", "+one", "+new", ...update("a.txt", "@@", "-one", "+1")]],
+    ["ends the patch at the first line *** End Patch, even where a space precedes it", [...update("marker.txt", "@@", "-one", "+1", " *** End Patch"), "*** Add File: b.txt", "+b"]],
+  ];
+  for (const [what, body] of otherwise) {
+    await assert.rejects(call("apply_patch", ...body), /may apply this patch otherwise than sheriff hook reads it/, what);
+    // OpenCode 2 calls its own tool `patch`.
+    assert.deepEqual(await call("patch", ...body), silent, what);
+  }
+  const alike: Array<[string, string[]]> = [
+    ["a change after a line @@", update("a.txt", "@@", "-one", "+1", " two")],
+    ["two changes to one file, each after a line @@", update("a.txt", "@@", "-one", "+1", "@@", "-two", "+2")],
+    ["an added, a deleted and a moved file", ["*** Add File: b.txt", "+b", "*** Delete File: blank.txt", ...update("a.txt", "*** Move to: c.txt", "@@", "-one", "+1")]],
+    ["a change at the end of a file", update("end.txt", "@@", "-three", "+3", "*** End of File")],
+    ["a file with CRLF line endings", update("crlf.txt", "@@", "-one", "+1")],
+    ["a patch that OpenCode 1 would refuse, so that it changes no file", update("blank.txt", "@@", " one", "", "-two", "+2")],
+    ["a new file outside the repository", ["*** Add File: ../outside.txt", "+a", ...update("a.txt", "@@", "-one", "+1")]],
+    ["a file outside the repository, with a line before the first @@ that OpenCode 1 ignores", [...update("../outside.txt", "+added", "@@", "-one", "+1"), ...update("a.txt", "@@", "-one", "+1")]],
+    ["a file moved out of the repository", update("a.txt", "*** Move to: ../outside.txt", "@@", "-one", "+1")],
+  ];
+  for (const [what, body] of alike) assert.deepEqual(await call("apply_patch", ...body), silent, what);
 });
 
 test("@spec s-dj9er8zyus2p42z in the hook protocol of OpenCode and Pi, neither harness asks the user to confirm a shell command, PowerShell runs each command of Pi's powershell, either PowerShell or Bash may run a shell command of OpenCode's on Windows, and Bash runs every other command", () => {
