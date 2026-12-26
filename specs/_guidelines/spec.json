@@ -8869,7 +8869,16 @@
                   "from": "s-zzyezavpg3k69e6"
                 }
               ],
-              "reason": "Each check except the tests runs at the earliest moment at which everything it reads is available, so a mistake is caught and fixed where it is made."
+              "reason": "Each check except the tests runs at the earliest moment at which everything it reads is available, so a mistake is caught and fixed where it is made.",
+              "meta": {
+                "todos": [
+                  {
+                    "date": "2026-12-26",
+                    "by": "the agent, when the owner withdrew the plans to support the less widely used harnesses",
+                    "text": "Say what holds in a harness that has no hooks able to refuse an edit or a shell command. Three rules that this rule cites (§s-83ev4wwesbwnhnp, §s-ctkr3q6j9fpf4sw, §s-pq2c9y7b69ttjsg) say unconditionally which edits and shell commands the SpecSheriff tools refuse, and this rule says unconditionally when they do so. In a harness without such hooks, the SpecSheriff tools refuse nothing before the commit, and run no check after an edit. An agent there can still use the MCP server of the npm package `specsheriff`, which provides the skills and some of the checks."
+                  }
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.3",
