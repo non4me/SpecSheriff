@@ -163,7 +163,7 @@ test("@spec s-4h648t7483wv67w in Copilot, sheriff hook before-edit stops with an
   }
 });
 
-test("@spec s-4h648t7483wv67w in Copilot, sheriff hook before-command answers ask for a command that approves a node, whatever permission mode the input names, and parses each command with the grammar of PowerShell on Windows and with that of Bash elsewhere", async () => {
+test("@spec s-4h648t7483wv67w in Copilot, sheriff hook before-command returns the permission decision 'ask' for a command that approves a node, whatever permission mode the input names, and parses each command with the grammar of PowerShell on Windows and with that of Bash elsewhere", async () => {
   const root = project();
   const decided = async (text: string, more: object = {}) => {
     const answer = await inCopilot(root, () => runHook("before-command", "copilot", JSON.stringify({ tool_name: "Bash", tool_input: { command: text }, cwd: root, ...more }), root));
@@ -359,7 +359,7 @@ test("@spec s-5yejpmsuqsndd5z in Grok Build, where toolInputTruncated is true, s
   }
 });
 
-test("@spec s-5yejpmsuqsndd5z in Grok Build, sheriff hook before-command answers ask for a command that approves a node, whatever permission mode the input names, and parses each command with the grammar of PowerShell on Windows and with that of Bash elsewhere", async () => {
+test("@spec s-5yejpmsuqsndd5z in Grok Build, sheriff hook before-command returns the permission decision 'ask' for a command that approves a node, whatever permission mode the input names, and parses each command with the grammar of PowerShell on Windows and with that of Bash elsewhere", async () => {
   const root = project();
   const decided = async (text: string, permission_mode = "default") => {
     const { stdout } = await runHook("before-command", "grok", JSON.stringify({ tool_name: "run_terminal_command", tool_input: { command: text }, cwd: root, permission_mode }), root);
@@ -595,7 +595,7 @@ test("@spec s-ydsev4dacrnxrhe in Codex CLI's hook protocol, Codex does not ask t
   for (const permission_mode of MODES) assert.notEqual(PROTOCOLS.codex!.unconfirmed({ permission_mode }), null, permission_mode);
 });
 
-test("@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command returns the permission decision ask for a command that approves a node where the harness's hook protocol says that the harness asks the user, and otherwise denies the command with a reason that asks the user to run it themselves. That reason names sheriff request-approval only in Claude Code and in Antigravity, and only while the strict flag is off", async () => {
+test("@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command returns the permission decision 'ask' for a command that approves a node where the harness's hook protocol says that the harness asks the user, and otherwise denies the command with a reason that asks the user to run it themselves. That reason names sheriff request-approval only in Claude Code and in Antigravity, and only while the strict flag is off", async () => {
   const text = "npx sheriff approve s-1";
   for (const on of [false, true]) {
     const root = project();
