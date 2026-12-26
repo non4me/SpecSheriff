@@ -117,9 +117,9 @@ have set. With them, it can sign in with your API key or access token if Codex k
 
 The agent can also ask the reviewer to approve nodes on your behalf, with `sheriff request-approval`, in the cases
 that the SpecSheriff guidelines list. That command runs `codex exec` and handles your credentials as `sheriff review`
-does. `sheriff request-approval` looks for a decision of yours only in the transcripts of Claude Code's sessions, so it
-cannot find a decision that you made in a Codex session. The skill `spec-review` therefore tells the agent to rest a
-request on your decision only where you made the decision in a session of Claude Code. Where the agent wrote or
+does. `sheriff request-approval` looks for a decision of yours only in the sessions of Claude Code and of Antigravity CLI, so it
+cannot find a decision that you made in a Codex session. The skill `spec-review` therefore tells the agent never to rest a
+request on a decision that you made in a Codex session. Where the agent wrote or
 changed a node to carry out a decision that you made in a Codex session, you approve the node yourself, with
 `sheriff approve`.
 

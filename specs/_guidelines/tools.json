@@ -11657,12 +11657,12 @@
               "title": "An agent's command that records an owner's own approval",
               "status": "approved",
               "approval": {
-                "fingerprint": "051792403797c2cbcfd06305f4cb6a3c87765954154afa22f7a0d0e525ec056c",
+                "fingerprint": "39db97d2eb1aa5cadbd40c02e6c845a5878ab9f979bf7b5446449bc0f01397f3",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T14:35:33Z"
+                "updatedAt": "2026-12-26T11:21:06Z"
               },
-              "text": "Before an agent runs a shell command that approves a node with `sheriff approve` (§s-upkur92ry6332y5), the agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) has the user decide whether the command runs:\n- where the hook protocol of the agent's harness (§s-gp5r2hrv4bdjpyu) says that the harness asks the user on the permission decision `ask`, the hook answers with `ask`, so that the harness runs the command only after the user confirms it;\n- otherwise, the hook answers with the permission decision `deny` and a reason that asks the user to run the command themselves.\n\nWhile the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is off, the reason that the hook returns with `deny` in Claude Code also names `sheriff request-approval` (§s-tq39ewyqr8u2wnt). With that command, the agent can ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve, on an owner's behalf, the nodes that the denied command names.\n\nA command is considered to approve a node where one of its parts contains a mention of the SpecSheriff tools and, anywhere after it, the word `approve`, unless either of the following holds:\n- the word after that `approve` is `--withdraw`;\n- a word between that `approve` and the nearest mention of the SpecSheriff tools before it is another command that `sheriff` accepts (§s-f5rz6b7dhxejjts), such as `request-approval`.\n\nA mention of the SpecSheriff tools is either of the following:\n- `sheriff` or `cli.js`, regardless of letter case;\n- a variable, such as `$CLI` or `${CLI}`, where an earlier part of the command contains `sheriff` or `cli.js`, regardless of letter case.\n\nThe parts of a command are the pieces of its text separated by `;`, `&`, `|` or a line break, except a line break right after a backslash or a backtick. The words of a part are its pieces separated by any characters other than letters, digits, `_`, `-`, `.` and `/`.\n\nWhere the text of a command that approves a node also contains a call to git with arguments that tell it to bypass the git hooks, the hook answers with the permission decision `deny` and the reason prescribed for such a command (§s-jgn5784wyv78tg7).",
+              "text": "Before an agent runs a shell command that approves a node with `sheriff approve` (§s-upkur92ry6332y5), the agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) has the user decide whether the command runs:\n- where the hook protocol of the agent's harness (§s-gp5r2hrv4bdjpyu) says that the harness asks the user on the permission decision `ask`, the hook answers with `ask`, so that the harness runs the command only after the user confirms it;\n- otherwise, the hook answers with the permission decision `deny` and a reason that asks the user to run the command themselves.\n\nWhile the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is off, the reason that the hook returns with `deny` in Claude Code or in Antigravity also names `sheriff request-approval` (§s-tq39ewyqr8u2wnt). With that command, the agent can ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve, on an owner's behalf, the nodes that the denied command names.\n\nA command is considered to approve a node where one of its parts contains a mention of the SpecSheriff tools and, anywhere after it, the word `approve`, unless either of the following holds:\n- the word after that `approve` is `--withdraw`;\n- a word between that `approve` and the nearest mention of the SpecSheriff tools before it is another command that `sheriff` accepts (§s-f5rz6b7dhxejjts), such as `request-approval`.\n\nA mention of the SpecSheriff tools is either of the following:\n- `sheriff` or `cli.js`, regardless of letter case;\n- a variable, such as `$CLI` or `${CLI}`, where an earlier part of the command contains `sheriff` or `cli.js`, regardless of letter case.\n\nThe parts of a command are the pieces of its text separated by `;`, `&`, `|` or a line break, except a line break right after a backslash or a backtick. The words of a part are its pieces separated by any characters other than letters, digits, `_`, `-`, `.` and `/`.\n\nWhere the text of a command that approves a node also contains a call to git with arguments that tell it to bypass the git hooks, the hook answers with the permission decision `deny` and the reason prescribed for such a command (§s-jgn5784wyv78tg7).",
               "reason": "A skill can only tell the agent which approvals the agent may record, whereas the user's decision stops the agent from recording an approval by mistake (§s-ctkr3q6j9fpf4sw).",
               "examples": [
                 "Asked to write the test and the code for a new rule, an agent runs `sheriff approve` for that rule. In Claude Code, outside the permission mode `bypassPermissions`, the user is asked to confirm the command, refuses it, and the rule stays a draft. The most likely mistake is to have the hook deny the command in every permission mode of Claude Code, which leaves the agent unable to record an approval that the owner gave in the conversation.",
@@ -11742,7 +11742,7 @@
                   "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 recognises sheriff and cli.js as mentions of the SpecSheriff tools regardless of letter case",
                   "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 separates the parts of a command at each ;, &, | and line break, except a line break right after a backslash or a backtick",
                   "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 separates the words of a part at any character other than letters, digits, _, -, . and /",
-                  "skills/tools/test/unit/hook.test.ts::@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command answers ask for a command that approves a node where the harness's hook protocol says that the harness asks the user, and otherwise denies the command with a reason that asks the user to run it themselves. Only in Claude Code, and only while the strict flag is off, that reason names sheriff request-approval"
+                  "skills/tools/test/unit/hook.test.ts::@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command returns the permission decision ask for a command that approves a node where the harness's hook protocol says that the harness asks the user, and otherwise denies the command with a reason that asks the user to run it themselves. That reason names sheriff request-approval only in Claude Code and in Antigravity, and only while the strict flag is off"
                 ]
               }
             },
@@ -11806,7 +11806,15 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-hhdfb9wskj7vzk3"
+                },
+                {
+                  "type": "cites",
                   "from": "s-29zm96b52k276p3"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ww3xw6dqee2uequ"
                 },
                 {
                   "type": "cites",
@@ -11840,12 +11848,12 @@
               "title": "Finding the owner's message",
               "status": "approved",
               "approval": {
-                "fingerprint": "36121fbacdda6285108b280fac0aa39acb383d27640256f595260979552f5050",
+                "fingerprint": "c66b58de458370d0b5762386f6c54b58342d3c25e7e62c55d1e73c50fcb45777",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-12T15:37:05Z"
+                "updatedAt": "2026-12-26T11:21:06Z"
               },
-              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) looks for the quoted message among the messages typed into the project's sessions by the person that the agent is working with (§s-m76xuqwahcmak4r). It reads the transcripts that Claude Code keeps of those sessions. Claude Code keeps them as `*.jsonl` files under `projects` in its configuration directory (§s-4mej6ccn7xu3d3p). The project's transcripts are those in each folder there whose name begins with the project's absolute path with each character other than an ASCII letter or digit replaced by `-`.\n\nA message that the person typed is a line, in one of the project's transcripts, whose `cwd` is the project's root folder or a folder inside it, and for which one of the following holds:\n- its `type` is `user`, its `origin.kind` is `human`, and its `promptSource` is `typed` or `queued`;\n- its `type` is `attachment`, and its `attachment` has the `type` `queued_command`, the `commandMode` `prompt` and the `origin.kind` `human`. Claude Code records a message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. The text of the message is that content where the content is a string. Otherwise, it is the `text` of the parts of that content whose `type` is `text`, joined in order with a line break between them. The time at which the person typed the message is the `timestamp` of its line.\n\nA message matches the quote where the two texts are equal once every line break in both is converted to LF and the whitespace at the start and at the end of each text is removed. Where several messages match, `sheriff request-approval` takes:\n- the latest one typed into the session in which the command runs, where Claude Code sets `CLAUDE_CODE_SESSION_ID` to that session's ID and the person typed a matching message there;\n- otherwise, the latest of all the matching messages.",
+              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) looks for the quoted message among the messages typed into the project's sessions by the person that the agent is working with (§s-m76xuqwahcmak4r). It looks for the message in what each of the following harnesses, the programs that run an agent's sessions, keeps of those sessions:\n- Claude Code: its transcripts, which this rule describes;\n- Antigravity CLI: its file of typed messages, which a separate rule describes (§s-hhdfb9wskj7vzk3).\n\nClaude Code keeps its transcripts as `*.jsonl` files under `projects` in its configuration directory (§s-4mej6ccn7xu3d3p). The project's transcripts are those in each folder there whose name begins with the project's absolute path with each character other than an ASCII letter or digit replaced by `-`.\n\nA message that the person typed into Claude Code is a line, in one of the project's transcripts, whose `cwd` is the project's root folder or a folder inside it, and for which one of the following holds:\n- its `type` is `user`, its `origin.kind` is `human`, and its `promptSource` is `typed` or `queued`;\n- its `type` is `attachment`, and its `attachment` has the `type` `queued_command`, the `commandMode` `prompt` and the `origin.kind` `human`. Claude Code records a message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. The text of the message is that content where the content is a string. Otherwise, it is the `text` of the parts of that content whose `type` is `text`, joined in order with a line break between them. The time at which the person typed the message is the `timestamp` of its line.\n\nA message matches the quote where the two texts are equal once every line break in both is converted to LF and the whitespace at the start and at the end of each text is removed. Where several messages match, `sheriff request-approval` takes:\n- the latest one typed into the session in which the command runs, where the person typed a matching message there. Claude Code gives that session's ID in the environment variable `CLAUDE_CODE_SESSION_ID`, and Antigravity CLI gives it in `ANTIGRAVITY_CONVERSATION_ID`. Where both variables are set, one session was started from the other, and the command runs in both;\n- otherwise, the latest of all the matching messages.",
               "refs": [
                 {
                   "type": "implements",
@@ -11861,10 +11869,18 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-hhdfb9wskj7vzk3"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-hhdfb9wskj7vzk3"
+                },
+                {
+                  "type": "cites",
                   "from": "s-29zm96b52k276p3"
                 }
               ],
-              "reason": "Only the transcript that the agent's harness keeps distinguishes what the person typed from what reached the session in other ways, such as the results of tool calls. Taking the owner's message from that transcript lets the reviewer read the decision in the owner's own words (§s-m76xuqwahcmak4r).",
+              "reason": "Only what the agent's harness keeps of a session distinguishes what the person typed from what reached the session in other ways, such as the results of tool calls. Taking the owner's message from there lets the reviewer read the decision in the owner's own words (§s-m76xuqwahcmak4r).",
               "examples": [
                 "The owner has replied \"yes\" to many questions in the project's sessions. An agent quotes \"yes\" in a request made in the session in which the owner has just answered the agent's question about the idle limit. `sheriff request-approval` takes the latest \"yes\" of that session, and the reviewer reads the agent's question that precedes it. The most likely mistake is to take the first \"yes\" found in any session. The reviewer then reads the answer to another question and refuses the request."
               ],
@@ -11882,6 +11898,11 @@
                     "date": "2026-12-06",
                     "by": "the agent, while writing this rule",
                     "text": "Describe how `sheriff request-approval` reads the transcripts of Codex CLI. Releases 0.78 through 0.108 of Codex CLI recorded a typed message as an `event_msg` line whose `payload.type` is `user_message`. Release 0.166.0 recorded a prompt given to `codex exec` as an `event_msg` line whose `payload.type` is `item_completed`, with an `item` of type `UserMessage`. The transcript of an interactive session of the current release of Codex CLI has to be examined first. Until this rule describes them, `sheriff request-approval` finds no owner's message in a session of Codex CLI, and refuses a request that names the case of an owner's decision."
+                  },
+                  {
+                    "date": "2026-12-26",
+                    "by": "the agent, while writing the rule on the messages typed into Antigravity CLI",
+                    "text": "Find out where Antigravity's desktop app and its editor keep the messages that a person types. Until a rule describes that, `sheriff request-approval` finds no owner's message in their sessions, and refuses a request that names the case of an owner's decision."
                   }
                 ],
                 "tests": [
@@ -11890,23 +11911,71 @@
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa derives the name of the folder of a project's transcripts from the project's absolute path with each character other than an ASCII letter or digit replaced by -",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa finds the quoted message among the messages typed into the project's sessions, in every folder whose name begins with the name that Claude Code gives the project's folder",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa reads the text of a message from its content or from the text parts of its content joined with a line break, and matches it after line breaks are converted to LF and the whitespace at both ends of each text is trimmed",
-                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID is in CLAUDE_CODE_SESSION_ID, if there is one, and otherwise the latest of all the matching messages"
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID is in CLAUDE_CODE_SESSION_ID, if there is one, and otherwise the latest of all the matching messages",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the sessions whose IDs are in ANTIGRAVITY_CONVERSATION_ID and CLAUDE_CODE_SESSION_ID, whether one of these variables is set or both are. Where those sessions have no matching message, it takes the latest one that Claude Code or Antigravity CLI recorded"
                 ]
               }
             },
             {
               "location": "_guidelines/tools/37.8",
+              "sid": "s-hhdfb9wskj7vzk3",
+              "kind": "TextRule",
+              "title": "The messages typed into Antigravity CLI",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "42f63353b2c0334ef413df3500298da26cd6f17dc49791067f7f199f0d1ee84c",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-26T11:21:06Z"
+              },
+              "text": "`sheriff request-approval` (§s-tq39ewyqr8u2wnt) reads the messages that a person typed into Antigravity CLI from the file `history.jsonl` in the CLI's data directory. That directory is the one that the environment variable `ANTIGRAVITY_APP_DATA_DIR` names or, where the variable is not set, `~/.gemini/antigravity-cli`.\n\nA line of that file is a message typed into one of the project's sessions (§s-kjb577kk334zqaa) where all of the following hold:\n- it has a `conversationId`, which is the session's ID;\n- it has no `type`, a field that marks a slash command;\n- its `workspace` is the project's root folder or a folder inside it.\n\nThe text of the message is the line's `display` without the characters U+0000, which Antigravity CLI can add to a pasted text. The time at which the person typed the message is the line's `timestamp`, in milliseconds since 1970-01-01T00:00:00Z.",
+              "reason": "The transcripts of Antigravity CLI record a prompt that a program passed to the CLI in the same way as a message that a person typed. Such a prompt could therefore be taken for the owner's decision. Only `history.jsonl` holds nothing but what a person typed.",
+              "examples": [
+                "An agent runs `agy -p \"I choose wording B\"` in the project and then quotes these words, which the owner never typed, as the owner's message. The transcript of that run records \"I choose wording B\" in the same way as a typed message, but `history.jsonl` has no line for it. `sheriff request-approval` therefore finds no such message and refuses the request. The most likely mistake is to look for the owner's message in the transcripts."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tq39ewyqr8u2wnt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-kjb577kk334zqaa"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kjb577kk334zqaa"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ww3xw6dqee2uequ"
+                }
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-hhdfb9wskj7vzk3 finds the quoted message in Antigravity CLI's history.jsonl, where a line with a conversationId and no type, whose workspace is the project's folder or a folder inside it, is a message that a person typed",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-hhdfb9wskj7vzk3 skips a line of history.jsonl that is not a JSON object, and does not find a prompt that only a transcript of Antigravity CLI records",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-hhdfb9wskj7vzk3 takes the data directory of Antigravity CLI from ANTIGRAVITY_APP_DATA_DIR, and uses ~/.gemini/antigravity-cli where that variable is not set"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/37.9",
               "sid": "s-29zm96b52k276p3",
               "kind": "TextRule",
               "title": "The messages that the reviewer of a request is given",
               "status": "approved",
               "approval": {
-                "fingerprint": "3622374da62e1acfac0b7d4f23042dee81579fb10127ab49cf90081cba06c707",
+                "fingerprint": "a36ba67a337ca7be452b002893efeb6744969d5a27fe2fb51b67d2bfa5e053ed",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-12T15:49:42Z"
+                "updatedAt": "2026-12-26T11:21:06Z"
               },
-              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) gives the reviewer the messages listed by the rule on what the reviewer is given (§s-nyh9yk22ba6g77q). It takes them from the transcript in which it found the owner's message (§s-kjb577kk334zqaa), and identifies them as follows:\n- the messages typed by the person that the agent is working with, as the rule on finding the owner's message defines them;\n- the messages that the agent wrote to the owner, which are:\n  - the parts whose `type` is `text` in the `message.content` of each line whose `type` is `assistant`;\n  - the input of each call that the agent made to a tool of a channel's server, such as a reply that the agent sent through the channel;\n- the messages that reached the session through a channel.\n\nA message that reached the session through a channel is a line for which one of the following holds:\n- its `origin.kind` is `channel`;\n- its `type` is `attachment`, and its `attachment` has the `origin.kind` `channel`. Claude Code records a channel's message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. Its sender is named by the `user` and `user_id` attributes of the `<channel>` tag at the start of that content.\n\nA channel's server is the Model Context Protocol (MCP) server that the `origin.server` field of the channel's messages names. In a message recorded as an `attachment`, that field is part of the `attachment`. The name that Claude Code gives a tool of that server is `mcp__`, followed by the server's name with each `:` replaced by `_`, then `__`, then the tool's own name. For example, the tool `reply` of the server `plugin:telegram:telegram` is named `mcp__plugin_telegram_telegram__reply`.\n\n`sheriff request-approval` orders these messages by the `timestamp` of their lines, and orders messages with the same `timestamp` in the order in which the transcript records them. That order decides which messages precede the owner's message and which follow it.",
+              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) gives the reviewer the messages listed by the rule on what the reviewer is given (§s-nyh9yk22ba6g77q). Where the owner's message was typed into Antigravity CLI, a separate rule says where it takes them from and how it orders them (§s-ww3xw6dqee2uequ). Otherwise, it takes them from Claude Code's transcript in which it found the owner's message (§s-kjb577kk334zqaa), and identifies them as follows:\n- the messages typed by the person that the agent is working with, as the rule on finding the owner's message defines them;\n- the messages that the agent wrote to the owner, which are:\n  - the parts whose `type` is `text` in the `message.content` of each line whose `type` is `assistant`;\n  - the input of each call that the agent made to a tool of a channel's server, such as a reply that the agent sent through the channel;\n- the messages that reached the session through a channel.\n\nA message that reached the session through a channel is a line for which one of the following holds:\n- its `origin.kind` is `channel`;\n- its `type` is `attachment`, and its `attachment` has the `origin.kind` `channel`. Claude Code records a channel's message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. Its sender is named by the `user` and `user_id` attributes of the `<channel>` tag at the start of that content.\n\nA channel's server is the Model Context Protocol (MCP) server that the `origin.server` field of the channel's messages names. In a message recorded as an `attachment`, that field is part of the `attachment`. The name that Claude Code gives a tool of that server is `mcp__`, followed by the server's name with each `:` replaced by `_`, then `__`, then the tool's own name. For example, the tool `reply` of the server `plugin:telegram:telegram` is named `mcp__plugin_telegram_telegram__reply`.\n\n`sheriff request-approval` orders the messages that it takes from Claude Code's transcript by the `timestamp` of their lines. Messages with the same `timestamp` keep the order in which the transcript records them. That order decides which messages precede the owner's message and which follow it.",
               "refs": [
                 {
                   "type": "implements",
@@ -11923,6 +11992,10 @@
                 {
                   "type": "cites",
                   "to": "s-kjb577kk334zqaa"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-ww3xw6dqee2uequ"
                 }
               ],
               "reason": "The reviewer can judge the owner's decision only together with what the owner was answering and with what followed it. Claude Code's transcript differs from the conversation as it happened: each kind of message has its own format there, and a message can be recorded there after messages that were written after it.",
@@ -11931,13 +12004,61 @@
               ],
               "meta": {
                 "tests": [
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-29zm96b52k276p3 gives the reviewer the person's messages and a channel's messages that Claude Code recorded as queued_command attachments while the agent was working, the sender of each channel message, and what the agent sent through the tools of that channel's server",
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-29zm96b52k276p3 orders the session's messages by the timestamp of their lines, so that a message whose line Claude Code wrote after the line of a later message is given to the reviewer in its proper place"
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-29zm96b52k276p3 gives the reviewer the messages of the person and of each channel, whether or not Claude Code recorded them as queued_command attachments. It also gives the reviewer the sender of each channel message and what the agent sent through the tools of each channel's server",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-29zm96b52k276p3 orders the session's messages by the timestamp of their lines, so that a message whose line Claude Code wrote after the line of a later message is given to the reviewer in its proper place, and keeps the order of the lines of messages with the same timestamp"
                 ]
               }
             },
             {
-              "location": "_guidelines/tools/37.9",
+              "location": "_guidelines/tools/37.10",
+              "sid": "s-ww3xw6dqee2uequ",
+              "kind": "TextRule",
+              "title": "The messages of a session in Antigravity CLI",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "0e80e7f45034006308c2d78dd8bb9eff8c14bd512fc5602ad19083ecc3baf0d0",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-26T11:21:06Z"
+              },
+              "text": "`sheriff request-approval` (§s-tq39ewyqr8u2wnt) takes the messages that the reviewer is given (§s-nyh9yk22ba6g77q) from the session into which the owner typed the quoted message. For a session of Antigravity CLI (§s-hhdfb9wskj7vzk3), it identifies them as follows:\n- the messages that the person typed are those that the rule on the messages typed into Antigravity CLI finds with the `conversationId` of the quoted message;\n- the messages that the agent wrote to the owner are the non-empty `content` of each line of the session's transcript whose `source` is `MODEL` and whose `type` is `PLANNER_RESPONSE`.\n\nThe session's transcript is `brain/<conversationId>/.system_generated/logs/transcript_full.jsonl` in the CLI's data directory. Where that file is missing, `sheriff request-approval` tells the reviewer that the agent's messages are not available.\n\n`sheriff request-approval` orders these messages by time, in whole seconds, with any fraction dropped. The time of a typed message is the time at which the person typed it. The time of an agent's message is the `created_at` of its line. Where the times are equal, typed messages come before the agent's. Messages of the same author with equal times keep the order of their lines. That order decides which messages precede the owner's message and which follow it.\n\n`sheriff request-approval` tells the reviewer that the time of an agent's message is the time at which the agent began to write it.",
+              "reason": "The reviewer can judge the owner's decision only together with what the owner was answering. Antigravity CLI records only the second in which the agent began each message, so its transcript alone can make what the agent wrote later look like what the owner was answering.",
+              "examples": [
+                "The owner types \"agreed\" 0.6 seconds after 12:00:05, and the agent begins its answer, \"Starting the release\", 0.3 seconds later. The transcript gives 12:00:05 as the time of that answer. `sheriff request-approval` puts \"agreed\" first, so the reviewer reads \"Starting the release\" as what followed the decision. The most likely mistake is to compare the times in milliseconds, which puts the answer before \"agreed\", as if the owner had agreed to it."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-nyh9yk22ba6g77q"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tq39ewyqr8u2wnt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hhdfb9wskj7vzk3"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-29zm96b52k276p3"
+                }
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-ww3xw6dqee2uequ gives the reviewer the messages around a message typed into Antigravity CLI, and tells the reviewer that the time of an agent's message is the time at which the agent began to write it. Where the session has no transcript, it tells the reviewer that the agent's messages are not available",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-ww3xw6dqee2uequ orders the messages by whole seconds, puts typed messages before the agent's where the times are equal, and keeps messages by the same author with equal times in the order of their lines",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-ww3xw6dqee2uequ says that the agent's messages are not available where the session has no transcript, and still gives the messages that the person typed",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-ww3xw6dqee2uequ takes the agent's messages from the lines of the session's transcript whose source is MODEL, whose type is PLANNER_RESPONSE and whose content is not empty, and the person's messages from the lines of history.jsonl with the same conversationId"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/37.11",
               "sid": "s-xh3pb9bhmkugvys",
               "kind": "TextRule",
               "title": "The reviewer's verdict on a request",

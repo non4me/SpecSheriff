@@ -689,8 +689,13 @@ command in the same way, and gives it only the following:
 - where the request rests on a decision of yours or on a replacement in a node's wording that leaves its meaning unchanged: the wording of
   each node at its last approval.
 
-`sheriff request-approval` reads the messages listed above in the transcripts that Claude Code keeps of the project's sessions,
-under `projects` in its configuration directory.
+`sheriff request-approval` reads the messages listed above in the records that Claude Code and Antigravity CLI keep of the project's sessions:
+- Claude Code: the transcripts under `projects` in its configuration directory;
+- Antigravity CLI: the file `history.jsonl`, which records what you type, and the transcripts under `brain`, both in
+  `~/.gemini/antigravity-cli`.
+
+`sheriff request-approval` cannot find a decision that you typed into another agent, into the Antigravity app or into the Antigravity IDE. In that case, you approve the node yourself, with
+`sheriff approve`.
 
 `sheriff doctor --read`, whether you or the agent run it, runs your `claude` command as `sheriff review` does, and
 gives that command only the following:

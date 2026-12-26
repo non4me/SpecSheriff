@@ -1,14 +1,16 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
-/** A message that the user typed into a session of the project, as the transcript of that session records it (s-kjb577kk334zqaa). */
+/** A message that the user typed into a session of the project, as the harness that ran the session recorded it (s-kjb577kk334zqaa). */
 export interface TypedMessage {
-  /** The transcript that records the message. */
+  /** The harness that recorded the message. */
+  harness: "claude" | "antigravity";
+  /** The file that records the message: a transcript of Claude Code, or the file of typed messages of Antigravity CLI. */
   file: string;
-  /** The ID of the session, as the lines of its transcript give it. */
+  /** The ID of the session, as the message's line or, in Claude Code, the lines of its transcript give it. */
   session: string;
-  /** The index of the message's line in the transcript. */
+  /** The index of the message's line in the file. */
   line: number;
   text: string;
   /** When the user typed the message. */
@@ -17,6 +19,20 @@ export interface TypedMessage {
 
 /** Claude Code's configuration directory: the one that `CLAUDE_CONFIG_DIR` holds, or `~/.claude` where that variable is not set (s-4mej6ccn7xu3d3p). */
 export const claudeConfigDir = (env: NodeJS.ProcessEnv): string => env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude");
+
+/** The data directory of Antigravity CLI: the one that `ANTIGRAVITY_APP_DATA_DIR` names, or `~/.gemini/antigravity-cli` where that variable is not set (s-hhdfb9wskj7vzk3). */
+export const antigravityDataDir = (env: NodeJS.ProcessEnv): string => env.ANTIGRAVITY_APP_DATA_DIR || join(homedir(), ".gemini", "antigravity-cli");
+
+/** The lines of a file, each parsed as JSON. A line that does not contain a JSON object yields null. */
+const objectsIn = (file: string): Array<Record<string, any> | null> =>
+  readFileSync(file, "utf8").split("\n").map((raw) => {
+    try {
+      const value: unknown = raw.trim() ? JSON.parse(raw) : null;
+      return value && typeof value === "object" ? value : null;
+    } catch {
+      return null;
+    }
+  });
 
 /**
  * The name of the folder in which Claude Code keeps the transcripts of the sessions started in a given folder. The name is the
@@ -66,14 +82,8 @@ function transcriptsOf(root: string, configDir: string): string[] {
 /** The messages that the user typed into the session that a transcript records, where the session was started in the project's folder or a folder inside it. */
 export function typedMessages(root: string, file: string): TypedMessage[] {
   const found: TypedMessage[] = [];
-  readFileSync(file, "utf8").split("\n").forEach((raw, line) => {
-    if (!raw.trim()) return;
-    let o: Record<string, any>;
-    try {
-      o = JSON.parse(raw);
-    } catch {
-      return;
-    }
+  objectsIn(file).forEach((o, line) => {
+    if (!o) return;
     const queued = queuedCommand(o);
     const typed = queued
       ? queued.commandMode === "prompt" && queued.origin?.kind === "human"
@@ -82,34 +92,96 @@ export function typedMessages(root: string, file: string): TypedMessage[] {
     if (typeof o.cwd !== "string" || !o.cwd || !within(root, o.cwd)) return;
     const text = textOf(queued ? queued.prompt : o.message?.content);
     if (text === null || typeof o.timestamp !== "string") return;
-    found.push({ file, session: typeof o.sessionId === "string" ? o.sessionId : "", line, text, timestamp: o.timestamp });
+    found.push({ harness: "claude", file, session: typeof o.sessionId === "string" ? o.sessionId : "", line, text, timestamp: o.timestamp });
   });
   return found;
 }
 
 /**
+ * The messages that the user typed into the project's sessions of Antigravity CLI, whose file of typed messages is `history.jsonl` in its data directory
+ * (s-hhdfb9wskj7vzk3). Antigravity CLI writes the first message of a session there twice, the first time without the session's ID.
+ */
+function typedIntoAntigravity(root: string, file: string): TypedMessage[] {
+  if (!existsSync(file)) return [];
+  return objectsIn(file).flatMap((o, line): TypedMessage[] => {
+    if (!o || typeof o.conversationId !== "string" || !o.conversationId || o.type !== undefined) return [];
+    if (typeof o.workspace !== "string" || !o.workspace || !within(root, o.workspace)) return [];
+    const time = new Date(typeof o.timestamp === "number" ? o.timestamp : NaN);
+    if (typeof o.display !== "string" || Number.isNaN(time.getTime())) return [];
+    return [{ harness: "antigravity", file, session: o.conversationId, line, text: o.display.replaceAll("\0", ""), timestamp: time.toISOString() }];
+  });
+}
+
+/**
  * Finds the message that a request quotes among the messages that the user typed into the project's sessions (s-kjb577kk334zqaa).
- * It takes the latest matching message of the session whose ID is the value of `CLAUDE_CODE_SESSION_ID`, if the user typed such a message in that session.
- * Otherwise it takes the latest of all the matching messages. It returns null where no message matches.
+ * It takes the latest matching message of the session in which the command runs or, where the user typed no such message in that session, the latest of all the
+ * matching messages. Claude Code gives that session's ID in `CLAUDE_CODE_SESSION_ID`, and Antigravity CLI in `ANTIGRAVITY_CONVERSATION_ID`. Where both variables
+ * are set, the command runs in both sessions. The function returns null where no message matches.
  */
 export function findQuoted(root: string, quote: string, { configDir, env = process.env }: { configDir?: string; env?: NodeJS.ProcessEnv } = {}): TypedMessage | null {
   const want = normal(quote);
   const matching = transcriptsOf(root, configDir ?? claudeConfigDir(env))
     .flatMap((f) => typedMessages(root, f))
+    .concat(typedIntoAntigravity(root, join(antigravityDataDir(env), "history.jsonl")))
     .filter((m) => normal(m.text) === want)
     .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
-  const here = env.CLAUDE_CODE_SESSION_ID ? matching.filter((m) => m.session === env.CLAUDE_CODE_SESSION_ID) : [];
+  const running = { claude: env.CLAUDE_CODE_SESSION_ID, antigravity: env.ANTIGRAVITY_CONVERSATION_ID };
+  const here = matching.filter((m) => m.session && m.session === running[m.harness]);
   return here.at(-1) ?? matching.at(-1) ?? null;
 }
 
-/** A message in the transcript of a session, as it is given to the reviewer of a request (s-29zm96b52k276p3). */
+/** A message of a session, as it is given to the reviewer of a request (s-29zm96b52k276p3, s-ww3xw6dqee2uequ). */
 export interface SessionMessage {
   /** Who wrote it: the user, the agent, or the sender that a channel names for a message that reached the session through it. */
   from: { kind: "user" } | { kind: "agent" } | { kind: "channel"; server: string; user: string; userId: string };
-  /** The index of the message's line in the transcript. */
+  /** The index of the message's line in the file that records the message. */
   line: number;
   timestamp: string;
   text: string;
+}
+
+/** The messages of a session around the message that a request quotes. */
+export interface Around {
+  /** What the agent wrote to the user after the user's previous message and before the quoted one. */
+  before: SessionMessage[];
+  /** What the user and the agent wrote after the quoted message. */
+  after: SessionMessage[];
+  /** Each message that reached the session through a channel after the quoted message, with its sender. */
+  channel: SessionMessage[];
+  /** True where the harness keeps no transcript of the session, so that `before` and `after` lack the agent's messages. */
+  agentUnavailable: boolean;
+}
+
+/** Divides the messages of a session, in their order, into those before and those after the quoted one. */
+function divided(all: SessionMessage[], message: TypedMessage): Omit<Around, "agentUnavailable"> {
+  const quoted = all.findIndex((m) => m.from.kind === "user" && m.line === message.line);
+  const previous = all.findLastIndex((m, i) => i < quoted && m.from.kind === "user");
+  return {
+    before: all.filter((m, i) => m.from.kind === "agent" && i > previous && i < quoted),
+    after: all.filter((m, i) => m.from.kind !== "channel" && i > quoted),
+    channel: all.filter((m, i) => m.from.kind === "channel" && i > quoted),
+  };
+}
+
+/** The messages of the session around the quoted message, from what the harness that recorded that message keeps of the session. */
+export const aroundQuoted = (root: string, message: TypedMessage): Around => (message.harness === "antigravity" ? aroundInAntigravity : aroundInClaude)(root, message);
+
+/**
+ * The messages around a message that was typed into Antigravity CLI (s-ww3xw6dqee2uequ). The agent's messages come from the session's transcript, which gives the
+ * whole second in which the agent began writing each of them. So the messages are ordered by whole seconds, and where the seconds are equal, the user's messages come first.
+ */
+function aroundInAntigravity(root: string, message: TypedMessage): Around {
+  const user = typedIntoAntigravity(root, message.file).filter((m) => m.session === message.session);
+  const transcript = join(dirname(message.file), "brain", message.session, ".system_generated", "logs", "transcript_full.jsonl");
+  const agentUnavailable = !existsSync(transcript);
+  const all: SessionMessage[] = user.map(({ line, timestamp, text }) => ({ from: { kind: "user" }, line, timestamp, text }));
+  (agentUnavailable ? [] : objectsIn(transcript)).forEach((o, line) => {
+    if (o?.source !== "MODEL" || o.type !== "PLANNER_RESPONSE" || typeof o.content !== "string" || !o.content) return;
+    all.push({ from: { kind: "agent" }, line, timestamp: typeof o.created_at === "string" ? o.created_at : "", text: o.content });
+  });
+  // Array.prototype.sort is stable, so messages of the same author with equal times keep the order of their lines, and the user's come first.
+  const second = (m: SessionMessage) => Math.floor((Date.parse(m.timestamp) || 0) / 1000);
+  return { ...divided(all.sort((a, b) => second(a) - second(b)), message), agentUnavailable };
 }
 
 /** The value of an attribute in the opening tag of a channel's message, or an empty string where the tag lacks it. */
@@ -118,22 +190,13 @@ function attribute(tag: string, name: string): string {
 }
 
 /**
- * The messages of the session around the quoted message, in the transcript in which it was found (s-29zm96b52k276p3):
- * - `before`: what the agent wrote to the user between the user's last message before the quoted one and the quoted one;
- * - `after`: what the user and the agent wrote after the quoted message;
- * - `channel`: each message that reached the session through a channel after the quoted message, with its sender.
+ * The messages around a message that was typed into Claude Code, from the transcript in which it was found (s-29zm96b52k276p3).
  * What the agent wrote is the text of its messages and the input of each call that it made to a tool of a channel's server.
  * The messages are ordered by the timestamps of their lines, and those with the same timestamp by the order of their lines. When Claude Code gives
  * the agent a message while the agent is working, Claude Code can write the message's line after lines whose timestamps are later than the message's.
  */
-export function aroundQuoted(root: string, message: TypedMessage): { before: SessionMessage[]; after: SessionMessage[]; channel: SessionMessage[] } {
-  const lines = readFileSync(message.file, "utf8").split("\n").map((raw) => {
-    try {
-      return raw.trim() ? (JSON.parse(raw) as Record<string, any>) : null;
-    } catch {
-      return null;
-    }
-  });
+function aroundInClaude(root: string, message: TypedMessage): Around {
+  const lines = objectsIn(message.file);
   const typed = new Map(typedMessages(root, message.file).map((m) => [m.line, m]));
   // The origin and the content of a line's message: those of the line's `attachment` where the line records the message as an `attachment`.
   const origin = (o: Record<string, any>) => (o.type === "attachment" ? o.attachment?.origin : o.origin);
@@ -164,11 +227,5 @@ export function aroundQuoted(root: string, message: TypedMessage): { before: Ses
   });
   // Array.prototype.sort is stable, so the parts of one line keep their order.
   all.sort((a, b) => (Date.parse(a.timestamp) || 0) - (Date.parse(b.timestamp) || 0) || a.line - b.line);
-  const quoted = all.findIndex((m) => m.from.kind === "user" && m.line === message.line);
-  const previous = all.findLastIndex((m, i) => i < quoted && m.from.kind === "user");
-  return {
-    before: all.filter((m, i) => m.from.kind === "agent" && i > previous && i < quoted),
-    after: all.filter((m, i) => m.from.kind !== "channel" && i > quoted),
-    channel: all.filter((m, i) => m.from.kind === "channel" && i > quoted),
-  };
+  return { ...divided(all, message), agentUnavailable: false };
 }

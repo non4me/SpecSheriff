@@ -595,7 +595,7 @@ test("@spec s-ydsev4dacrnxrhe in Codex CLI's hook protocol, Codex does not ask t
   for (const permission_mode of MODES) assert.notEqual(PROTOCOLS.codex!.unconfirmed({ permission_mode }), null, permission_mode);
 });
 
-test("@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command answers ask for a command that approves a node where the harness's hook protocol says that the harness asks the user, and otherwise denies the command with a reason that asks the user to run it themselves. Only in Claude Code, and only while the strict flag is off, that reason names sheriff request-approval", async () => {
+test("@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command returns the permission decision ask for a command that approves a node where the harness's hook protocol says that the harness asks the user, and otherwise denies the command with a reason that asks the user to run it themselves. That reason names sheriff request-approval only in Claude Code and in Antigravity, and only while the strict flag is off", async () => {
   const text = "npx sheriff approve s-1";
   for (const on of [false, true]) {
     const root = project();
@@ -608,7 +608,7 @@ test("@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command answers 
         assert.equal(answer?.permissionDecision, asks ? "ask" : "deny", `${agent} ${mode}`);
         if (asks) continue;
         assert.match(answer!.permissionDecisionReason, /Ask the user to run it themselves: npx sheriff approve s-1/, `${agent} ${mode}`);
-        assert.equal(/sheriff request-approval/.test(answer!.permissionDecisionReason), agent === "claude" && !on, `${agent} ${mode} ${on}`);
+        assert.equal(/sheriff request-approval/.test(answer!.permissionDecisionReason), ["claude", "antigravity"].includes(agent) && !on, `${agent} ${mode} ${on}`);
       }
     }
   }

@@ -85,7 +85,7 @@ export const antigravity: HookProtocol = {
   },
   shell: systemShell,
   // The input does not say whether the session was started with that option.
-  unconfirmed: () => ({ why: "in a session started with --dangerously-skip-permissions Antigravity runs a command without asking the user", namesRequestApproval: false }),
+  unconfirmed: () => ({ why: "in a session started with --dangerously-skip-permissions Antigravity runs a command without asking the user", namesRequestApproval: true }),
   write(kind, outcome, input) {
     let answer = {};
     // The text replaces the tool's result, so it begins with that result.

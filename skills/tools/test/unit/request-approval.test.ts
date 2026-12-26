@@ -11,6 +11,7 @@ import { checkRequest, parseRequest, REQUEST_PROMPT, REQUEST_SCHEMA, REQUEST_TAS
 import { agyRunner, claudeRunner, codexRunner, type Runner } from "../../src/review.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
 import { projectFolderName } from "../../src/transcripts.ts";
+import { agentWrote, typedIntoAntigravity } from "../antigravity-sessions.ts";
 import { fakeRunners } from "../fake-runners.ts";
 import { BASE, file, node, NONE, OWNER, repo, sid, table, taking } from "../fixture.ts";
 import { gitConfig } from "../repo.ts";
@@ -428,13 +429,13 @@ test("@spec s-xh3pb9bhmkugvys the schema of the verdict requires, for each node,
   assert.equal(schema.properties.nodes.items.properties.falls.type, "boolean");
 });
 
-/** Writes the lines of the transcript of the session `s2`, started in the project's root folder, with timestamps a minute apart, the first a minute from now. */
-function conversation(root: string, config: string, lines: object[]): void {
+/** Writes the transcript of the session `session`, started in the project's root folder, with the given lines. Their timestamps are a minute apart, and the first is a minute from now. */
+function conversation(root: string, config: string, lines: object[], session = "s2"): void {
   const dir = join(config, "projects", projectFolderName(root));
   mkdirSync(dir, { recursive: true });
   const start = Date.now() + 60_000;
-  const text = lines.map((l, i) => JSON.stringify({ timestamp: new Date(start + i * 60_000).toISOString(), cwd: root, sessionId: "s2", ...l })).join("\n");
-  writeFileSync(join(dir, "s2.jsonl"), text + "\n");
+  const text = lines.map((l, i) => JSON.stringify({ timestamp: new Date(start + i * 60_000).toISOString(), cwd: root, sessionId: session, ...l })).join("\n");
+  writeFileSync(join(dir, `${session}.jsonl`), text + "\n");
 }
 const human = (text: string) => ({ type: "user", message: { role: "user", content: text }, origin: { kind: "human" }, promptSource: "typed" });
 const agent = (...content: object[]) => ({ type: "assistant", message: { role: "assistant", content } });
@@ -470,32 +471,42 @@ test("@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the q
 /** A line of a transcript in the form in which Claude Code records a message that reaches a session while the agent is working. */
 const queued = (prompt: string, origin: object) => ({ type: "attachment", attachment: { type: "queued_command", prompt, commandMode: "prompt", origin } });
 
-test("@spec s-29zm96b52k276p3 gives the reviewer the person's messages and a channel's messages that Claude Code recorded as queued_command attachments while the agent was working, the sender of each channel message, and what the agent sent through the tools of that channel's server", () => {
+test("@spec s-29zm96b52k276p3 gives the reviewer the messages of the person and of each channel, whether or not Claude Code recorded them as queued_command attachments. It also gives the reviewer the sender of each channel message and what the agent sent through the tools of each channel's server", () => {
   const { root, config } = project();
   conversation(root, config, [
     human("What about the limit?"),
     agent(said("Proposed wording: 30 minutes. Agree?")),
     queued("Agreed while you work.", { kind: "human" }),
     agent(said("Recorded."), { type: "tool_use", id: "t1", name: "mcp__plugin_telegram_telegram__reply", input: { chat_id: "1", text: "Told the chat." } }),
-    queued(`<channel source="plugin:telegram:telegram" chat_id="1" message_id="6" user="carol" user_id="9" ts="2026-12-06T10:00:00.000Z">\nHold on.\n</channel>`, { kind: "channel", server: "plugin:telegram:telegram" }),
+    agent({ type: "tool_use", id: "t2", name: "mcp__notes__add", input: { text: "Sent to a server of no channel." } }, { type: "thinking", thinking: "What the agent only thought." }),
+    { type: "user", isMeta: true, message: { role: "user", content: [said("Added by the harness.")] } },
+    queued(`<channel source="plugin:telegram:telegram" chat_id="1" message_id="6" user="carol" user_id="90071" ts="2026-12-06T10:00:00.000Z">\nHold on.\n</channel>`, { kind: "channel", server: "plugin:telegram:telegram" }),
     queued("A note from another session.", { kind: "peer", name: "TM" }),
     queued("One more thing.", { kind: "human" }),
+    human("Go on."),
+    { ...channel("dave", "50312", "Not today."), origin: { kind: "channel", server: "plugin:chat:chat" } },
+    agent({ type: "tool_use", id: "t3", name: "mcp__plugin_chat_chat__send", input: { text: "Told the other chat." } }),
   ]);
+  conversation(root, config, [human("Typed in another session."), agent(said("Written in another session.")), channel("erin", "60413", "Sent to another session.")], "s3");
   const run = reviewer(falls());
   request(root, config, [sid("drafted rule")], decision("Agreed while you work."), run);
-  for (const seen of ["Agreed while you work.", "Proposed wording: 30 minutes. Agree?", "Recorded.", "Told the chat.", "Hold on.", "carol", "One more thing."]) {
+  for (const seen of ["Agreed while you work.", "Proposed wording: 30 minutes. Agree?", "Recorded.", "Told the chat.", "Hold on.", "carol", "90071", "One more thing.", "Go on.", "Not today.", "dave", "50312", "Told the other chat."]) {
     assert.ok(run.input.includes(seen), seen);
   }
-  assert.ok(!run.input.includes("A note from another session."));
+  const others = ["Typed in another session.", "Written in another session.", "Sent to another session."];
+  for (const unseen of ["A note from another session.", "Sent to a server of no channel.", "What the agent only thought.", "Added by the harness.", ...others]) {
+    assert.ok(!run.input.includes(unseen), unseen);
+  }
 });
 
-test("@spec s-29zm96b52k276p3 orders the session's messages by the timestamp of their lines, so that a message whose line Claude Code wrote after the line of a later message is given to the reviewer in its proper place", () => {
+test("@spec s-29zm96b52k276p3 orders the session's messages by the timestamp of their lines, so that a message whose line Claude Code wrote after the line of a later message is given to the reviewer in its proper place, and keeps the order of the lines of messages with the same timestamp", () => {
   const { root, config } = project();
   const at = (minutes: number) => new Date(Date.now() + 3_600_000 + minutes * 60_000).toISOString();
   conversation(root, config, [
     { ...human("What about the limit?"), timestamp: at(0) },
     { ...agent(said("Proposed wording: 30 minutes. Agree?")), timestamp: at(1) },
     { ...agent(said("Starting the release.")), timestamp: at(3) },
+    { ...agent(said("The release is out.")), timestamp: at(3) },
     { ...queued("Agreed mid-run.", { kind: "human" }), timestamp: at(2) },
   ]);
   const run = reviewer(falls());
@@ -504,6 +515,34 @@ test("@spec s-29zm96b52k276p3 orders the session's messages by the timestamp of 
   const after = run.input.indexOf("## What the owner and the agent wrote to each other after the quoted message");
   assert.ok(run.input.indexOf("Proposed wording: 30 minutes. Agree?") < quoted);
   assert.ok(run.input.indexOf("Starting the release.") > after);
+  assert.ok(run.input.indexOf("The release is out.") > run.input.indexOf("Starting the release."));
+});
+
+test("@spec s-ww3xw6dqee2uequ gives the reviewer the messages around a message typed into Antigravity CLI, and tells the reviewer that the time of an agent's message is the time at which the agent began to write it. Where the session has no transcript, it tells the reviewer that the agent's messages are not available", () => {
+  const { root, config } = project();
+  const data = join(config, "antigravity");
+  const time = Date.now() + 60_000;
+  typedIntoAntigravity(data, ["with a transcript", "without a transcript"].map((text) => ({ display: `Agreed, ${text}.`, timestamp: time, workspace: root, conversationId: text })));
+  agentWrote(data, "with a transcript", [{ source: "MODEL", type: "PLANNER_RESPONSE", created_at: new Date(time - 5_000).toISOString().replace(/\.\d+Z$/, "Z"), content: "Shall drafted rule say ten minutes?" }]);
+  const given = (quote: string) => {
+    const run = reviewer(falls("drafted rule"));
+    const [outcome] = requestApproval(root, [sid("drafted rule")], decision(quote), { me: OWNER, run, configDir: config, env: { ANTIGRAVITY_APP_DATA_DIR: data } });
+    assert.equal(outcome!.approved, true, outcome!.reasons.join("\n"));
+    return run.input;
+  };
+  const BEGAN = /The time of an agent's message is the time at which the agent began to write it\./;
+  const MISSING = /The agent's messages are not available/;
+  const whole = given("Agreed, with a transcript.");
+  assert.match(whole, /the agent:\nShall drafted rule say ten minutes\?\n\n## The owner's message that the request quotes\n\n\[[^\]]*\] the owner:\nAgreed, with a transcript\./);
+  assert.match(whole, BEGAN);
+  assert.doesNotMatch(whole, MISSING);
+  const cut = given("Agreed, without a transcript.");
+  assert.match(cut, MISSING);
+  assert.doesNotMatch(cut, /Shall drafted rule say/);
+  typed(root, config, "Agreed in Claude Code.", new Date(time).toISOString());
+  const claude = given("Agreed in Claude Code.");
+  assert.doesNotMatch(claude, BEGAN);
+  assert.doesNotMatch(claude, MISSING);
 });
 
 test("@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specification that bear on a node of the technical appendix, and a node's wording at its last approval for a replacement", () => {

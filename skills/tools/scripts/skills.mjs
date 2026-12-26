@@ -60,9 +60,9 @@ export const CODEX = [
   },
   NO_OPTIONS,
   {
-    // `sheriff request-approval` reads only Claude Code's transcripts, which contain no message typed in Codex CLI (s-kjb577kk334zqaa).
+    // `sheriff request-approval` finds only the messages typed into Claude Code or into Antigravity CLI (s-kjb577kk334zqaa).
     skills: ["spec-review"],
-    from: "`sheriff request-approval` finds such a message only in the transcripts that\n  Claude Code keeps. Use this option only for a decision that the owner made in a Claude Code session.",
+    from: "`sheriff request-approval` finds such a message only among those that the\n  owner typed into Claude Code or into Antigravity CLI. Use this option only for a decision that the owner made\n  in a session of one of these two programs.",
     to: "`sheriff request-approval` cannot find a message that the owner typed in\n  Codex CLI. Never use this option for a decision that the owner made in a Codex CLI session.",
   },
   {
