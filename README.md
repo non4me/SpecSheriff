@@ -62,10 +62,19 @@ These commands install the plugin for Claude Code. GitHub Copilot, Cursor, Grok 
 plugin. The plugin's guide says [how Cursor, Grok Build and Antigravity get it](skills/claude-code/README.md#in-cursor-grok-build-and-antigravity).
 Codex CLI has [a plugin of its own](skills/codex/README.md).
 
-For any other coding agent that supports the Model Context Protocol (MCP), there is the npm package
-[`specsheriff`](https://www.npmjs.com/package/specsheriff). It contains an MCP server that gives the agent SpecSheriff's
-skills and tools. [Its guide](skills/tools/npm/README.md) says how to start the server. Without a plugin, nothing checks
-an agent's edit before the edit is made, but the git hooks still check every commit.
+OpenCode and Pi get their plugin from the npm package [`specsheriff`](https://www.npmjs.com/package/specsheriff). To set your
+repository up, run this command at its root. For Pi, write `pi` in place of `opencode`:
+
+```sh
+npx -y specsheriff@latest init --agent opencode
+```
+
+[The package's guide](skills/tools/npm/README.md#in-opencode-and-pi) says what the command writes, what the plugin does, and how Kilo Code
+can use the same plugin.
+
+For any other coding agent that supports the Model Context Protocol (MCP), the same npm package contains an MCP server that gives the
+agent SpecSheriff's skills and tools. [The package's guide](skills/tools/npm/README.md#starting-the-mcp-server) says how to start the server.
+Without a plugin, nothing checks an agent's edit before the edit is made, but the git hooks still check every commit.
 
 ## License
 
