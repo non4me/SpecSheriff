@@ -1,5 +1,5 @@
-// Writes the skills of the plugin for Codex CLI (s-2pdy9gw2jrjvfb4) and of the npm package `specsheriff` (s-p83tx24zu8tydw6). The plugin for Claude Code is
-// the source of the skills. Each copy of a skill holds the source's text, except where an overlay replaces a part of it.
+// Writes the skills of the plugin for Codex CLI (s-2pdy9gw2jrjvfb4), of the npm package `specsheriff` (s-p83tx24zu8tydw6) and of the plugin for OpenCode and
+// Pi (s-zfg8vs9gpper3bv). The plugin for Claude Code is the source of the skills. Each copy of a skill holds the source's text, except where an overlay replaces a part of it.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,6 +32,26 @@ const NO_OPTIONS = {
   to: "",
 };
 
+/** Removes what `spec-init` says to do before `sheriff init`: there is no plugin for Claude Code to prepare, and npm.js prepares the machine for the git hooks when it runs `sheriff init` (s-9hc55sfxyaxudej). */
+const NO_PREPARATION = {
+  skills: ["spec-init"],
+  from: /\nFirst, run the following command with the Bash tool[\s\S]*?--plugin-only[^\n]*\n```\n/,
+  to: "",
+};
+
+/** Has the owner, not the agent, run the command that records an approval, in a harness in which nothing asks the owner to confirm it. */
+const APPROVED_BY_OWNER = {
+  skills: ["spec-review"],
+  from: "record the owner's\napproval with `sheriff approve <sid>...`. Write the call to `sheriff approve` in the text of the shell command\nitself, not in a script that the command runs. Name in that text every sid that the shell command passes to\n`sheriff approve`. Claude Code asks the user to confirm the shell command before it runs. The user knows\nwhat is being approved only from the text of the shell command (s-bv6sfnm7q65pwk2).",
+  to: "give the\nowner the command that records the owner's approval, `node \"<tools>/dist/npm.js\" approve <sid>...`. The owner runs it\nin a terminal, at the root of the repository. Name in the command every sid that the owner agreed to. The owner\nknows what is being approved only from the text of the command (s-bv6sfnm7q65pwk2). Never run this command yourself,\nbecause nothing in this harness would have the owner confirm it.",
+};
+
+/** Has `spec-settings` name the npm package, not a plugin, as what delivers the extensions. */
+const DELIVERED_BY_PACKAGE = [
+  { skills: ["spec-settings"], from: /that the\s+plugin delivers\./, to: "that the\n   npm package delivers." },
+  { skills: ["spec-settings"], from: "that the plugin no longer delivers", to: "that the npm package no longer delivers" },
+];
+
 /** What a skill of the plugin for Codex CLI holds in place of what the same skill of the plugin for Claude Code holds. */
 export const CODEX = [
   {
@@ -60,9 +80,9 @@ export const CODEX = [
   },
   NO_OPTIONS,
   {
-    // `sheriff request-approval` finds only the messages typed into Claude Code or into Antigravity CLI (s-kjb577kk334zqaa).
+    // `sheriff request-approval` finds only the messages typed into Claude Code, Antigravity CLI, OpenCode or Pi (s-kjb577kk334zqaa).
     skills: ["spec-review"],
-    from: "`sheriff request-approval` finds such a message only among those that the\n  owner typed into Claude Code or into Antigravity CLI. Use this option only for a decision that the owner made\n  in a session of one of these two programs.",
+    from: "`sheriff request-approval` finds such a message only among those that the\n  owner typed into Claude Code, Antigravity CLI, OpenCode or Pi. Use this option only for a decision that the owner\n  made in a session of one of these programs.",
     to: "`sheriff request-approval` cannot find a message that the owner typed in\n  Codex CLI. Never use this option for a decision that the owner made in a Codex CLI session.",
   },
   {
@@ -95,25 +115,35 @@ export const NPM_PACKAGE = [
   { skills: ["spec"], from: "After the guidelines, `sheriff guide` lists", to: "After the guidelines, `guide` lists" },
   { skills: ["spec"], from: "print the node with\n`sheriff show <sid>` and follow it.", to: "read the node with\nthe tool `show` and follow it." },
   { skills: ["spec"], from: "print the node with\n`sheriff show <sid>`, which", to: "read the node with\nthe tool `show`, which" },
-  {
-    // There is no plugin to prepare, and npm.js prepares the machine for the git hooks when it runs `sheriff init` (s-9hc55sfxyaxudej).
-    skills: ["spec-init"],
-    from: /\nFirst, run the following command with the Bash tool[\s\S]*?--plugin-only[^\n]*\n```\n/,
-    to: "",
-  },
+  NO_PREPARATION,
   NO_OPTIONS,
-  {
-    skills: ["spec-review"],
-    from: "record the owner's\napproval with `sheriff approve <sid>...`. Write the call to `sheriff approve` in the text of the shell command\nitself, not in a script that the command runs. Name in that text every sid that the shell command passes to\n`sheriff approve`. Claude Code asks the user to confirm the shell command before it runs. The user knows\nwhat is being approved only from the text of the shell command (s-bv6sfnm7q65pwk2).",
-    to: "give the\nowner the command that records the owner's approval, `node \"<tools>/dist/npm.js\" approve <sid>...`. The owner runs it\nin a terminal, at the root of the repository. Name in the command every sid that the owner agreed to. The owner\nknows what is being approved only from the text of the command (s-bv6sfnm7q65pwk2). Never run this command yourself,\nbecause nothing in this harness would have the owner confirm it.",
-  },
+  APPROVED_BY_OWNER,
   {
     skills: ["spec-remove"],
     from: /2\. Also offer to remove the plugin from this machine\.[\s\S]*?such a project keep running the SpecSheriff tools\.\n[\s\S]*?on Windows\.\n/,
     to: "2. Also offer to remove the declaration of the MCP server `specsheriff` from the settings of the harness in which\n   you are working. Find the file of those settings that declares the server, and tell the user which file it is\n   and whether it also applies to the user's other projects. If the user agrees, remove from that file the\n   declaration of this server and nothing else.\n",
   },
-  { skills: ["spec-settings"], from: /that the\s+plugin delivers\./, to: "that the\n   npm package delivers." },
-  { skills: ["spec-settings"], from: "that the plugin no longer delivers", to: "that the npm package no longer delivers" },
+  ...DELIVERED_BY_PACKAGE,
+];
+
+/** What a skill of the plugin for OpenCode and Pi holds in place of what the same skill of the plugin for Claude Code holds. */
+export const OPENCODE_PI = [
+  { skills: ALL, from: SHERIFF, to: '`node "<tools>/dist/npm.js"`, `<tools>` being the folder\nthat contains this skill as `<tools>/plugin/skills/<skill>/SKILL.md`' },
+  { skills: ALL, from: /installed in this\s+plugin's\s+root:/, to: "in the npm package `specsheriff`:" },
+  NO_PLACEHOLDERS,
+  {
+    ...NO_ANTIGRAVITY,
+    to: "\nIn OpenCode, add the option `--agent opencode` whenever you run `sheriff init` or `sheriff doctor`. In Pi, add the option\n`--agent pi`. OpenCode sets the environment variable `OPENCODE` for each shell command that you run, and Pi sets\n`PI_CODING_AGENT`.\n",
+  },
+  NO_PREPARATION,
+  NO_OPTIONS,
+  APPROVED_BY_OWNER,
+  {
+    skills: ["spec-remove"],
+    from: /1\. Run `sheriff remove`[\s\S]*on Windows\.\n/,
+    to: "Run `sheriff remove` at the root of the repository and report what it prints: each hook, each plugin file and\neach declaration of a plugin removed, each one left as it was because it differs from what `sheriff init`\nwrites, and `specs/` and `sheriff.bindings.json`, which stay because they belong to the project.\nRunning it again changes nothing.\n",
+  },
+  ...DELIVERED_BY_PACKAGE,
 ];
 
 /**

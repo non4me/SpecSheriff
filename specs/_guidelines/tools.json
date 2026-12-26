@@ -4621,12 +4621,12 @@
           "title": "The hooks",
           "status": "approved",
           "approval": {
-            "fingerprint": "d7d172ea854d474d90992907fcc855edcca20b64f205a00129efce289659808d",
+            "fingerprint": "69d7b46bdd9abd8aadcb54efc73d415605056cb84de89f842b6d24ac5c7807e7",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-24T22:18:23Z"
+            "updatedAt": "2026-12-26T17:35:54Z"
           },
-          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit or shell command, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs). It runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) and which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - where Node.js is missing or older than the version that the SpecSheriff tools need, has the agent tell the user so and, where Node.js is missing, give the user the command that installs it (§s-3pn9jcjwsuhs649);\n    - installs the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - runs the checks of the repository's setup, and has the agent tell the user about each check that fails (§s-y8rg2exffxayph4);\n    - names each extension of the guidelines that the project has chosen and that the installed SpecSheriff plugin does not deliver (§s-eajb9dhnynmz77u);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-p29yawkkkgk7kxb);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools or with `apply_patch`, a hook that runs `sheriff hook before-edit` (§s-gp5r2hrv4bdjpyu), which refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - runs `sheriff hook after-edit` (§s-gp5r2hrv4bdjpyu), which writes what is generated from the nodes and runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command, a hook that runs `sheriff hook before-command` (§s-gp5r2hrv4bdjpyu), which does the following:\n    - has the user decide whether a shell command runs, where its text contains a call to the command that records an owner's own approval of a node (§s-bv6sfnm7q65pwk2);\n    - refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks (§s-jgn5784wyv78tg7).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
+          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit or shell command, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs). It runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5), which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x), and which the plugin for OpenCode and Pi runs (§s-54zv8kp3kapmcwy):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - where Node.js is missing or older than the version that the SpecSheriff tools need, has the agent tell the user so and, where Node.js is missing, give the user the command that installs it (§s-3pn9jcjwsuhs649);\n    - installs the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - runs the checks of the repository's setup, and has the agent tell the user about each check that fails (§s-y8rg2exffxayph4);\n    - names each extension of the guidelines that the project has chosen and that the installed SpecSheriff plugin does not deliver (§s-eajb9dhnynmz77u);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-p29yawkkkgk7kxb);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools or with `apply_patch`, a hook that runs `sheriff hook before-edit` (§s-gp5r2hrv4bdjpyu), which refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - runs `sheriff hook after-edit` (§s-gp5r2hrv4bdjpyu), which writes what is generated from the nodes and runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command, a hook that runs `sheriff hook before-command` (§s-gp5r2hrv4bdjpyu), which does the following:\n    - has the user decide whether a shell command runs, where its text contains a call to the command that records an owner's own approval of a node (§s-bv6sfnm7q65pwk2);\n    - refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks (§s-jgn5784wyv78tg7).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
           "refs": [
             {
               "type": "cites",
@@ -4743,6 +4743,10 @@
             {
               "type": "cites",
               "to": "s-gp5r2hrv4bdjpyu"
+            },
+            {
+              "type": "cites",
+              "to": "s-54zv8kp3kapmcwy"
             },
             {
               "type": "cites",
@@ -4907,6 +4911,7 @@
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the commit-msg hook refuses a message that leaves out a node the changed code serves",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the pre-commit and commit-msg hooks leave the files under specs/ that git ignores out of their copies of what is staged, so the checks do not read those files",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the pre-commit hook places the files that git ignores outside specs/ in its copies of what is staged, so that a project's generator finds a library installed for the project",
+              "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-477gtdrkw34dzxw the plugin for OpenCode and Pi runs the agent's hooks: sheriff hook refuses a forbidden edit and a shell command that would bypass the git hooks, the checks run after an edit, and the hook that runs when a session starts tells the agent what the checks of the repository's setup found",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw before a shell command that approves a node, the agent's hook has the user decide whether the command runs",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw the agent's hook refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, before the command runs",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw the agent's hook that runs before a shell command gives no permission decision on a shell command whose text contains neither a call to sheriff approve nor a call to git with arguments that tell it to bypass the git hooks",
@@ -12176,6 +12181,21 @@
                     "by": "the agent, while writing this rule",
                     "text": "Record the messages that a person types into OpenCode's desktop app or its web interface. OpenCode's server receives them in the same way as messages that a program sends to it, and the part of a plugin that runs in the desktop app is marked as experimental in OpenCode 2.6.7 by the name of its export, `./gui-experimental`. Do this for the desktop app once OpenCode's documentation gives that export a name without `experimental`, and for the web interface once the documentation describes a part of a plugin that runs there. Check the documentation whenever the plugin tests move to a newer version of OpenCode. Until then, `sheriff request-approval` finds no owner's message that was typed into either of them, and refuses a request that names the case of an owner's decision."
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh each time OpenCode or Pi loads the plugin, the records to which no line has been added for 30 days are deleted",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh in OpenCode 1, a message is not recorded as typed by a person where standard input is not a terminal, a program other than the terminal interface runs the agent, the session is a subagent's, the text comes from a slash command or is an argument of the command that started OpenCode, or a server answers at the address that OpenCode gives the plugin as that of its own server",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh in OpenCode 1, the record contains each message that a person typed into the terminal interface and each message from the agent",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh in OpenCode 2, a message is not recorded as typed by a person where standard input is not a terminal, no text was entered, the text begins with a slash, the message arrives more than one second after Enter was pressed or in a session other than the one shown, or a permission request or a form was waiting for an answer when Enter was pressed",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh in OpenCode 2, the code in the terminal interface records the first message that arrives in the session shown, if it arrives no more than one second after a person entered text and pressed Enter",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh in OpenCode 2, the record contains each message from the agent. The code that runs with the agent adds these messages, and only in the sessions of the project for which it was loaded",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh in Pi, a message is not recorded as typed by a person where standard input is not a terminal, the message was not sent from the terminal interface, an extension sent it, or its text is an argument of the command that started Pi",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh in Pi, the record contains each message that a person typed into the terminal interface and each message from the agent, with one JSON object per line, which has the fields author, time, cwd and text",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh the plugin's code determines the user's home folder and whether the standard input of the program that runs it is a terminal",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh the plugin's code finds a multi-line argument in a command line in which ps has written each line break and each backslash as an escape sequence",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh the plugin's code finds the text of an argument in the command line of the program that runs it",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh where the plugin's code cannot delete a record, it deletes the other old records and the agent's work goes on",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-kx8mj6w8zznr3xh where the plugin's code cannot write a record, the agent's work goes on"
                 ]
               }
             },
@@ -14734,6 +14754,8 @@
                 "tests": [
                   "skills/tools/test/e2e/cli.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input from its standard input, and stops with an error, exiting with code 1, where it is given an option other than --agent",
                   "skills/tools/test/e2e/codex.test.ts::@spec s-gp5r2hrv4bdjpyu where COPILOT_PLUGIN_ROOT, GROK_PLUGIN_ROOT or CURSOR_PLUGIN_ROOT is set, the scripts of the plugin for Codex CLI still pass the name codex to sheriff hook",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-gp5r2hrv4bdjpyu the code of the plugin for OpenCode and Pi uses the option --agent to pass the harness's name to the script of each hook",
+                  "skills/tools/test/e2e/opencode-pi.test.ts::@spec s-gp5r2hrv4bdjpyu the plugin for OpenCode and Pi contains the same scripts of the agent's hooks as the plugin for Claude Code",
                   "skills/tools/test/e2e/opencode-pi.test.ts::@spec s-gp5r2hrv4bdjpyu the scripts of the plugin for OpenCode and Pi pass to sheriff hook the name that the option --agent gives",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-gp5r2hrv4bdjpyu in Cursor and in Grok Build, each hook of the plugin for Claude Code judges the edit or the shell command, or runs the checks, in the project in which the session was started, and answers as the hook protocol of the respective harness specifies",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-gp5r2hrv4bdjpyu the hook scripts that run before an edit, after an edit or a shell command, and before a shell command all call sheriff hook with the agent's name from the plugin's agent file",
@@ -16118,10 +16140,10 @@
               "title": "The skills that the MCP server gives an agent",
               "status": "approved",
               "approval": {
-                "fingerprint": "4224b8d8a5ca1ab3893607a2605f956efd89c790c9e258fc654e435f014e7fb8",
+                "fingerprint": "38703a6dd1e475d62f07c0ee7405295c74d50f5ec355fbe750721327e92d4f5a",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-25T14:31:34Z"
+                "updatedAt": "2026-12-26T17:35:54Z"
               },
               "text": "The MCP server (§s-5ck7pr66axygaue) gives an agent skills through the tool `skill`. A skill is a text that tells an agent how to do one kind of work and that the agent loads before doing it. The MCP server offers this tool only where the SpecSheriff tools that run the server come directly from the npm package `specsheriff` (§s-vbj3whcmhceq69y), not through a SpecSheriff plugin (§s-9acdarufnkp3wkk).\n\nThe agent passes the name of a skill in the required argument `name`. `skill` answers with the text of that skill in the npm package (§s-p83tx24zu8tydw6). The MCP server writes into that text the path to the SpecSheriff tools that run the server. `skill` runs no command and reads no project, so it also answers where the project does not use SpecSheriff yet. Where the npm package contains no skill with that name, the MCP server answers with an error.\n\nWhere the MCP server offers `skill`, it names each skill in the npm package, with the skill's own description, both in the server's instructions (§s-kwen5ekfv9hwzev) and in the description of `skill`. A skill's description says when to use the skill.",
               "refs": [
@@ -16155,6 +16177,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-54zv8kp3kapmcwy"
+                },
+                {
+                  "type": "cites",
                   "from": "s-f5rz6b7dhxejjts"
                 },
                 {
@@ -16182,7 +16208,7 @@
                   "from": "s-p83tx24zu8tydw6"
                 }
               ],
-              "reason": "In a harness for which there is no SpecSheriff plugin, an agent gets SpecSheriff's skills only from the MCP server. In a harness that runs a SpecSheriff plugin, the agent has the plugin's skills already, so `skill` would offer each of them a second time.",
+              "reason": "In a harness for which there is no SpecSheriff plugin, an agent gets SpecSheriff's skills only from the MCP server, except in OpenCode and Pi, which have a plugin with skills of their own (§s-54zv8kp3kapmcwy). In a harness that runs a SpecSheriff plugin, the agent has the plugin's skills already, so `skill` would offer each of them a second time.",
               "examples": [
                 "An agent in a harness without a SpecSheriff plugin is asked to set a repository up for SpecSheriff. It calls `skill` with `name` set to `spec-init` and follows the text that it gets. The most likely mistake is to have `skill` look for the project first, as the MCP server's other tools do. `skill` would then answer with an error, because `sheriff.config.json` is missing until `spec-init` has done its work."
               ],
@@ -16367,12 +16393,12 @@
               "title": "What the npm package holds",
               "status": "approved",
               "approval": {
-                "fingerprint": "4e36fc947891b2b33eac2fecc9b362fc921668677432d0494b1815fae867e8b7",
+                "fingerprint": "19caf3dbb19386e145cec4031005e1dbc088d107a1dd6b3d060f1e6cc630a854",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-25T13:59:01Z"
+                "updatedAt": "2026-12-26T17:35:54Z"
               },
-              "text": "The npm package `specsheriff` depends on no other npm package. It holds the following:\n- the SpecSheriff tools, with each file common to every project at its path in the folder of the SpecSheriff tools (§s-zefk589ykh37b8u);\n- in `skills/`, the skills that the MCP server gives an agent (§s-p83tx24zu8tydw6);\n- in `vendor/`, beside `dist/`, the files that the SpecSheriff tools need from other packages when they run, each copied or built from packages at the versions named in the `package-lock.json` at the root of the repository where the SpecSheriff guidelines are written;\n- in `vendor/LICENSES.txt`, the name, the version and the licence text of each package whose code is in `vendor/`, including each package whose code was already part of another package's file.\n\nWhen npm installs the npm package, it runs no script and compiles nothing.\n\nThe version of the npm package is the version of the SpecSheriff tools that it holds.",
+              "text": "The npm package `specsheriff` depends on no other npm package. It holds the following:\n- the SpecSheriff tools, with each file common to every project at its path in the folder of the SpecSheriff tools (§s-zefk589ykh37b8u);\n- in `skills/`, the skills that the MCP server gives an agent (§s-p83tx24zu8tydw6);\n- in `plugin/`, the plugin for OpenCode and Pi (§s-54zv8kp3kapmcwy);\n- in `vendor/`, beside `dist/`, the files that the SpecSheriff tools need from other packages when they run, each copied or built from packages at the versions named in the `package-lock.json` at the root of the repository where the SpecSheriff guidelines are written;\n- in `vendor/LICENSES.txt`, the name, the version and the licence text of each package whose code is in `vendor/`, including each package whose code was already part of another package's file.\n\nWhen npm installs the npm package, it runs no script and compiles nothing.\n\nThe version of the npm package is the version of the SpecSheriff tools that it holds.",
               "refs": [
                 {
                   "type": "implements",
@@ -16393,6 +16419,10 @@
                 {
                   "type": "cites",
                   "to": "s-p83tx24zu8tydw6"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-54zv8kp3kapmcwy"
                 },
                 {
                   "type": "cites",
@@ -16469,6 +16499,7 @@
                 "tests": [
                   "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y each file in vendor/ is copied or built from packages at the versions named in the package-lock.json at the root of the repository where the SpecSheriff guidelines are written",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y the build stops where nobody has recorded which packages' code the installed release of d3 or of markmap-view contains",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y the npm package contains, in plugin/, the plugin for OpenCode and Pi",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y the npm package contains, in skills/, the skills that the MCP server gives an agent",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y the npm package depends on no other npm package: its package.json names none, and npm installs it without network access and installs nothing else",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-vbj3whcmhceq69y the npm package holds the SpecSheriff tools, with each file common to every project at its path in the folder of the SpecSheriff tools",
@@ -16759,10 +16790,10 @@
               "title": "How the npm package turns the git hooks on",
               "status": "approved",
               "approval": {
-                "fingerprint": "61d5e2e25cc68aa1c448d68b6fd1166a0a1eac5348b793fd3edba871e10f6f8b",
+                "fingerprint": "bf237e10b43b5190d8e4dccd456f30ff7074d5c6213d92606e4f563e2395a710",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T22:18:23Z"
+                "updatedAt": "2026-12-26T17:35:54Z"
               },
               "text": "When a command of the npm package `specsheriff` (§s-vbj3whcmhceq69y, §s-zdrpbbjuwna7w2w) runs `sheriff mcp` (§s-5ck7pr66axygaue), the npm package sets git's `core.hooksPath` to `.githooks` in a repository's git configuration, and says so on its standard error. It does so only where all of the following hold:\n- the harness works in that repository, that is, the repository contains the folder that `CLAUDE_PROJECT_DIR` names or, where that variable is not set, the folder in which the harness runs the MCP server (§s-kfppcmny6fppx6d);\n- the root of the repository contains `sheriff.config.json`;\n- git does not refuse to work in the repository. Git refuses where, for example, the repository belongs to another user of the computer;\n- `core.hooksPath` is unset.\n\n`sheriff mcp` answers the harness without waiting for `core.hooksPath` to be set. Where git cannot set `core.hooksPath`, the npm package says why on its standard error.",
               "refs": [
@@ -16789,9 +16820,13 @@
                 {
                   "type": "cites",
                   "to": "s-zdrpbbjuwna7w2w"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-54zv8kp3kapmcwy"
                 }
               ],
-              "reason": "Git does not copy `core.hooksPath` into a clone. On a machine without a SpecSheriff plugin, no agent hook turns the git hooks on (§s-jgcveum8dwdnyzr), so in a new clone no check would run on a commit. The git hooks run commands that the repository names, so the npm package turns the git hooks on only in the repository that the user has opened in the harness.",
+              "reason": "Git does not copy `core.hooksPath` into a clone. On a machine without a SpecSheriff plugin, an agent's hook turns the git hooks on (§s-jgcveum8dwdnyzr) only in OpenCode and Pi (§s-54zv8kp3kapmcwy). In any other harness on such a machine, in a new clone no check would run on a commit. The git hooks run commands that the repository names, so the npm package turns the git hooks on only in the repository that the user has opened in the harness.",
               "examples": [
                 "An agent works in one repository and calls `show` for a project in another, whose `core.hooksPath` is unset. The MCP server reads that project and leaves `core.hooksPath` unset in that repository. The most likely mistake is to turn the git hooks on in every repository that a tool of the MCP server reads."
               ],
@@ -16996,6 +17031,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-477gtdrkw34dzxw"
+                },
+                {
+                  "type": "cites",
                   "from": "s-kx8mj6w8zznr3xh"
                 },
                 {
@@ -17005,6 +17044,18 @@
                 {
                   "type": "cites",
                   "from": "s-dj9er8zyus2p42z"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vbj3whcmhceq69y"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zzyezavpg3k69e6"
                 },
                 {
                   "type": "cites",
@@ -17023,6 +17074,22 @@
                     "ruling": "The owner ruled that Kilo Code would get no support of its own. OpenCode's plugin is only to be tried in it, and if the plugin works there unchanged, the texts for users are to say so.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy a script fails where it ends with an error or gives an answer that the hook protocol does not specify: the plugin's code then refuses the call with the error, or gives the agent the error after the call or before the agent's first step",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy before each call to a tool that the hook protocol lists, the plugin's code runs the script of the hook that runs before an edit or a shell command, and after the call, the script of the hook that runs after an edit or a shell command. For any other tool, it runs no script",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy in OpenCode 1, the plugin's code sets OPENCODE_SESSION_ID to the session's ID for each shell command that the agent runs",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy in OpenCode 1, which calls both of the plugin's functions, server and setup, the hook that runs when a session starts runs once",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy in OpenCode 2, what the hook that runs after an edit or a shell command hands the agent is also added to the error of a call that failed",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy the agent's first step waits for the hook that runs when a session starts, and before that step the agent gets what the hook tells it: in OpenCode as part of the system prompt, and in Pi as a message",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy the files opencode.js, pi.js and opencode-terminal.js of the plugin give each harness what it loads: an object with the functions server and setup, a function, and an object with the function setup, respectively",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy the folder hooks/ of the plugin contains scripts of the agent's hooks that are the same as in the plugin for Claude Code",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy the hook that runs when a session starts runs once in OpenCode, when OpenCode loads the plugin, and in Pi each time that Pi starts a session or switches to another one",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy the plugin's code adds the plugin's skills to the skills that the harness offers the agent",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy the plugin's code runs the scripts with the Node.js that is on the PATH, not with one in the project",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy the plugin's code waits for at most 60 seconds for the script of the hook that runs before an edit or a shell command and for at most 600 seconds for the script of every other hook, and it stops a script that takes longer, which counts as failed",
+                  "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy where the hook that runs before an edit or a shell command refuses the call, the plugin's code refuses it with the hook's reason, and it adds to a tool's result what the hook that runs after the call hands the agent",
+                  "skills/tools/test/e2e/opencode-pi.test.ts::@spec s-54zv8kp3kapmcwy in OpenCode and Pi, the hook that runs when a session starts neither installs the SpecSheriff tools nor copies them, because the scripts run the tools of the copy of the npm package that contains the plugin"
                 ]
               }
             },
@@ -17156,7 +17223,17 @@
                   "type": "cites",
                   "from": "s-54zv8kp3kapmcwy"
                 }
-              ]
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-init and spec-doctor in the plugin for OpenCode and Pi have the agent add the option --agent opencode or --agent pi whenever it runs sheriff init or sheriff doctor, and tell the agent which environment variable identifies its harness",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-init in the plugin for OpenCode and Pi begins with sheriff init and does none of the work that precedes it in a SpecSheriff plugin",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-remove in the plugin for OpenCode and Pi runs only sheriff remove",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-review in the plugin for OpenCode and Pi has the agent give the owner the command that records the owner's approval, and never run that command itself",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv the plugin for OpenCode and Pi contains the same skills as the SpecSheriff plugins, and wherever a skill has the agent run sheriff, the agent runs the command sheriff from the copy of the npm package that contains the skill, and derives the path to the command from the path to SKILL.md",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv the skills of the plugin for OpenCode and Pi keep, word for word, every passage of the skills of the plugin for Claude Code that does not rely on that plugin, in the same order"
+                ]
+              }
             }
           ]
         }

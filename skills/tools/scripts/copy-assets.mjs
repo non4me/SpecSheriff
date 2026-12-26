@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, r
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NOT_WORDING } from "../dist/spec-files.js";
-import { CODEX, NPM_PACKAGE, writeSkills } from "./skills.mjs";
+import { CODEX, NPM_PACKAGE, OPENCODE_PI, writeSkills } from "./skills.mjs";
 import { embeddedIn, IMPORTS, vendor } from "./vendor.mjs";
 
 /**
@@ -101,7 +101,8 @@ function run(command) {
 
 /**
  * Lays out the npm package `specsheriff` (s-vbj3whcmhceq69y) in skills/tools/npm/package/ and packs its tarball. The package contains the built
- * tools. It also contains, in skills/, the skills that the MCP server gives an agent, and, in vendor/, the files that the tools need from other packages.
+ * tools. It also contains, in skills/, the skills that the MCP server gives an agent, in plugin/, the plugin for OpenCode and Pi, and, in vendor/, the
+ * files that the tools need from other packages.
  * Its package.json names no other package, and its field `imports` maps the imports of the tools to files in vendor/.
  */
 function makePackage() {
@@ -109,6 +110,7 @@ function makePackage() {
   // The hooks read the tools' version from the first line of the file `release`. The second line also names the version of the guidelines.
   writeFileSync(join(npm, "release"), `${version} built ${new Date().toISOString()}\nguidelines ${json(join(repo, "package.json")).guidelinesVersion}, tools ${version}\n`);
   writeSkills(join(npm, "skills"), NPM_PACKAGE, "the npm package");
+  makePlugin(join(npm, "plugin"));
   vendor(join(npm, "vendor"), json(join(repo, "package-lock.json")).packages);
   writeJson(join(npm, "package.json"), {
     name: "specsheriff", version, description, license, type,
@@ -122,6 +124,13 @@ function makePackage() {
   // The README.md names the version of the npm package that holds it (s-ghnh4dgx5aw8ddp).
   writeFileSync(join(npm, "README.md"), readFileSync(join(pkg, "npm", "README.md"), "utf8").replaceAll("<version>", version));
   run(`npm pack "${npm}" --ignore-scripts`);
+}
+
+/** Writes the plugin for OpenCode and Pi (s-54zv8kp3kapmcwy) to the folder `into`. The code that the harnesses load is in the package's dist/. */
+function makePlugin(into) {
+  for (const script of ["hook.mjs", "harness.mjs", "session-start.mjs"]) cpSync(join(claude, "hooks", script), join(into, "hooks", script));
+  for (const name of ["opencode", "opencode-terminal", "pi"]) writeFileSync(join(into, `${name}.js`), `export { default } from "../dist/opencode-pi/${name}.js";\n`);
+  writeSkills(join(into, "skills"), OPENCODE_PI, "the plugin for OpenCode and Pi");
 }
 
 /** Takes the npm package from the tarball of an earlier release: copies the tarball to skills/tools/npm/tarball/ and unpacks it into skills/tools/npm/package/. */

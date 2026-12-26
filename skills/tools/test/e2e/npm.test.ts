@@ -131,7 +131,7 @@ test("@spec s-vbj3whcmhceq69y the npm package holds the SpecSheriff tools, with 
   assert.equal(installation.status, 0, installation.stderr);
   const tools = join(REPO, "skills", "tools");
   const parts = ["dist", "languages", "assets", "hooks", "map", "guidelines"];
-  assert.deepEqual(readdirSync(installed).filter((name) => name !== "removed").sort(), [...parts, "LICENSE", "README.md", "package.json", "release", "skills", "vendor"].sort());
+  assert.deepEqual(readdirSync(installed).filter((name) => name !== "removed").sort(), [...parts, "LICENSE", "README.md", "package.json", "plugin", "release", "skills", "vendor"].sort());
   for (const part of parts) {
     assert.deepEqual(filesIn(`${installed}/${part}`), filesIn(join(tools, part)), part);
     for (const path of filesIn(`${installed}/${part}`)) assert.ok(readFileSync(`${installed}/${part}/${path}`).equals(readFileSync(join(tools, part, path))), `${part}/${path}`);
@@ -301,6 +301,11 @@ test("@spec s-vbj3whcmhceq69y the npm package contains, in skills/, the skills t
   for (const name of SKILLS) assert.ok(read(`${installed}/skills/${name}/SKILL.md`).replaceAll("<tools>", slashed(installed)).endsWith((await loaded(client, { name })).text), name);
 });
 
+test("@spec s-vbj3whcmhceq69y the npm package contains, in plugin/, the plugin for OpenCode and Pi", () => {
+  const scripts = ["harness.mjs", "hook.mjs", "session-start.mjs"].map((name) => `hooks/${name}`);
+  assert.deepEqual(filesIn(`${installed}/plugin`).sort(), [...scripts, "opencode-terminal.js", "opencode.js", "pi.js", ...SKILLS.map((name) => `skills/${name}/SKILL.md`)].sort());
+});
+
 test("@spec s-sy7wbwzt98jp2zt the MCP server run from the npm package offers the tool skill, which answers with the text of whichever skill the agent names, even in a folder that belongs to no project", async (t: TestContext) => {
   const client = await connected(t, folder("no-project"));
   for (const name of SKILLS) {
@@ -391,6 +396,52 @@ test("@spec s-p83tx24zu8tydw6 the npm package contains the same skills as the Sp
   }
 });
 
+/** The file SKILL.md of the skill `name` in the plugin for OpenCode and Pi, with every run of whitespace written as one space. */
+const pluginSkill = (name: string) => read(`${installed}/plugin/skills/${name}/SKILL.md`).replace(/\s+/g, " ");
+
+test("@spec s-zfg8vs9gpper3bv the plugin for OpenCode and Pi contains the same skills as the SpecSheriff plugins, and wherever a skill has the agent run sheriff, the agent runs the command sheriff from the copy of the npm package that contains the skill, and derives the path to the command from the path to SKILL.md", () => {
+  assert.deepEqual(readdirSync(`${installed}/plugin/skills`).sort(), SKILLS);
+  for (const name of SKILLS) {
+    const text = pluginSkill(name);
+    assert.match(text, /`sheriff` here is the command .*the SpecSheriff tools in the npm package `specsheriff`: `node "<tools>\/dist\/npm\.js"`, `<tools>` being the folder that contains this skill as `<tools>\/plugin\/skills\/<skill>\/SKILL\.md`\./, name);
+    assert.deepEqual(new Set([...text.matchAll(/node "[^"]*"/g)].map(([command]) => command)), new Set(['node "<tools>/dist/npm.js"']), name);
+    assert.doesNotMatch(text, /PLUGIN|this plugin|begins with `\$`|Antigravity\. There|MCP server/, name);
+  }
+  // The path that the agent derives leads to the command sheriff.
+  const tools = `${installed}/plugin/skills/spec/SKILL.md`.replace(/\/plugin\/skills\/spec\/SKILL\.md$/, "");
+  assert.equal(spawnSync(process.execPath, [`${tools}/dist/npm.js`, "--version"], { encoding: "utf8" }).stdout.trim(), VERSION);
+});
+
+test("@spec s-zfg8vs9gpper3bv spec-init in the plugin for OpenCode and Pi begins with sheriff init and does none of the work that precedes it in a SpecSheriff plugin", () => {
+  const text = pluginSkill("spec-init");
+  const before = text.slice(0, text.indexOf("1. Run `sheriff init` at the root of the repository"));
+  assert.ok(before.length < text.length);
+  assert.doesNotMatch(before, /Run |run the/);
+  assert.doesNotMatch(text, /check-node|packages\.mjs|session-start|\/config/);
+});
+
+test("@spec s-zfg8vs9gpper3bv spec-init and spec-doctor in the plugin for OpenCode and Pi have the agent add the option --agent opencode or --agent pi whenever it runs sheriff init or sheriff doctor, and tell the agent which environment variable identifies its harness", () => {
+  for (const name of ["spec-init", "spec-doctor"]) {
+    const text = pluginSkill(name);
+    assert.match(text, /In OpenCode, add the option `--agent opencode` whenever you run `sheriff init` or `sheriff doctor`\. In Pi, add the option `--agent pi`\./, name);
+    assert.match(text, /OpenCode sets the environment variable `OPENCODE` for each shell command that you run, and Pi sets `PI_CODING_AGENT`\./, name);
+  }
+});
+
+test("@spec s-zfg8vs9gpper3bv spec-review in the plugin for OpenCode and Pi has the agent give the owner the command that records the owner's approval, and never run that command itself", () => {
+  const text = pluginSkill("spec-review");
+  assert.match(text, /give the owner the command that records the owner's approval, `node "<tools>\/dist\/npm\.js" approve <sid>\.\.\.`\. The owner runs it in a terminal/);
+  assert.match(text, /Never run this command yourself/);
+  assert.doesNotMatch(text, /record the owner's approval with|`sheriff approve/);
+});
+
+test("@spec s-zfg8vs9gpper3bv spec-remove in the plugin for OpenCode and Pi runs only sheriff remove", () => {
+  const text = pluginSkill("spec-remove");
+  assert.match(text, /Run `sheriff remove` at the root of the repository/);
+  assert.match(text, /each plugin file/);
+  assert.doesNotMatch(text, /uninstall|Also offer|\b2\. /);
+});
+
 /** The paragraphs and list items of a skill's SKILL.md in the folder `dir`, each with every run of whitespace written as one space. */
 const passages = (dir: string, name: string) =>
   read(`${dir}/${name}/SKILL.md`).replaceAll("${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs", "<tools>/dist/npm.js").split(/\n\s*\n|\n(?=\s*(?:-|\d+\.) )/).map((passage) => passage.replace(/\s+/g, " ").trim());
@@ -421,6 +472,17 @@ test("@spec s-p83tx24zu8tydw6 the skills in the npm package keep each passage of
     assert.equal(different.length, expected.length, `${name}: ${different.join("\n")}`);
     for (const [i, passage] of different.entries()) assert.match(passage, expected[i]!, name);
     assert.deepEqual(inPackage.filter((passage) => inPlugin.includes(passage)), inPlugin.filter((passage) => inPackage.includes(passage)), name);
+  }
+});
+
+test("@spec s-zfg8vs9gpper3bv the skills of the plugin for OpenCode and Pi keep, word for word, every passage of the skills of the plugin for Claude Code that does not rely on that plugin, in the same order", () => {
+  for (const name of SKILLS) {
+    const [inPlugin, here] = [passages(`${PLUGIN}/skills`, name), passages(`${installed}/plugin/skills`, name)];
+    const different = inPlugin.filter((passage) => !here.includes(passage));
+    const expected = [COMMAND, PLACEHOLDER, ...(name === "spec-remove" ? [/^1\. Run `sheriff remove`/] : []), ...(name === "spec" ? [] : (DIFFERENT[name] ?? []))];
+    assert.equal(different.length, expected.length, `${name}: ${different.join("\n")}`);
+    for (const [i, passage] of different.entries()) assert.match(passage, expected[i]!, name);
+    assert.deepEqual(here.filter((passage) => inPlugin.includes(passage)), inPlugin.filter((passage) => here.includes(passage)), name);
   }
 });
 

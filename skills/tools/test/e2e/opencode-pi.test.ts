@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BASE, file, node, OWN, repo } from "../fixture.ts";
@@ -28,12 +28,11 @@ function machine(): { home: string; env: Record<string, string> } {
   return { home, env };
 }
 
-/** A copy of the npm package in the home folder of the machine, with the scripts of the agent's hooks in plugin/hooks/. Where `cli` is given, it is the text of the script that the copy runs as `sheriff`. */
+/** A copy of the npm package in the home folder of the machine. Where `cli` is given, it is the text of the script that the copy runs as `sheriff`. */
 function kept(home: string, cli?: string): string {
   const tools = `${home}/.specsheriff/tools`;
   cpSync(PACKAGE, tools, { recursive: true });
   mkdirSync(`${tools}/node_modules`);
-  for (const name of ["hook.mjs", "harness.mjs", "session-start.mjs"]) cpSync(`${PLUGIN}/hooks/${name}`, `${tools}/plugin/hooks/${name}`);
   if (cli !== undefined) writeFileSync(`${tools}/dist/cli.js`, cli);
   return tools;
 }
@@ -57,6 +56,12 @@ function said(run: ReturnType<typeof hook>): string {
   assert.deepEqual(Object.keys(answer), ["text"]);
   return answer.text;
 }
+
+const read = (path: string) => readFileSync(path, "utf8");
+
+test("@spec s-gp5r2hrv4bdjpyu the plugin for OpenCode and Pi contains the same scripts of the agent's hooks as the plugin for Claude Code", () => {
+  for (const name of ["hook.mjs", "harness.mjs", "session-start.mjs"]) assert.equal(read(`${PACKAGE}/plugin/hooks/${name}`), read(`${PLUGIN}/hooks/${name}`), name);
+});
 
 test("@spec s-gp5r2hrv4bdjpyu the scripts of the plugin for OpenCode and Pi pass to sheriff hook the name that the option --agent gives", () => {
   const { home, env } = machine();
@@ -129,5 +134,15 @@ test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, the hook that runs when a sess
     assert.equal(spawnSync("git", ["config", "core.hooksPath"], { cwd: root, encoding: "utf8" }).stdout.trim(), ".githooks");
     const plain = hook(tools, "session-start", harness, { cwd: project(false) }, env);
     assert.deepEqual([plain.status, plain.stdout], [0, ""], plain.stderr);
+  }
+});
+
+test("@spec s-54zv8kp3kapmcwy in OpenCode and Pi, the hook that runs when a session starts neither installs the SpecSheriff tools nor copies them, because the scripts run the tools of the copy of the npm package that contains the plugin", () => {
+  for (const harness of HARNESSES) {
+    const { home, env } = machine();
+    const tools = kept(home);
+    said(hook(tools, "session-start", harness, { cwd: project() }, env));
+    for (const path of [`${home}/data`, `${home}/other`, `${tools}/plugin/node_modules`]) assert.ok(!existsSync(path), path);
+    assert.doesNotMatch(read(`${home}/gitconfig`), /PluginData/i, "no other copy of the tools is recorded for the git hooks");
   }
 });
