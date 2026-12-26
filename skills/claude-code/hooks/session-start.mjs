@@ -4,15 +4,15 @@
 // In every repository, it installs the SpecSheriff tools at the plugin's root wherever that root lacks them. The plugin for
 // Claude Code then copies them into its data directory, where the git hooks find them, and writes the
 // reviewer's settings that the user set in the plugin's options where the git hooks read them. In the plugin for Codex CLI, packages.mjs
-// makes the copy for the git hooks. With --plugin-only, as the skill spec-init runs it, only this is done, and
+// makes the copy for the git hooks. The plugin for OpenCode and Pi is part of such a copy, so there this script neither installs nor copies the tools. With --plugin-only, as the skill spec-init runs it, only this is done, and
 // only in Claude Code. In any other harness, the script then only checks whether the git hooks have a copy to run.
 //
 // In a repository that uses the method, it also turns the git hooks on, checks the repository's setup, and has the agent
 // tell the user what is wrong and which of the reviewer's settings are not confirmed or differ from their defaults.
 //
 // Everything that it tells the agent is written at the end, in the form that the harness reads: as text or, in Copilot
-// (s-4h648t7483wv67w), Cursor (s-th8crfjnkbugbzy), Grok Build (s-5yejpmsuqsndd5z) and Antigravity (s-zxj7zu5attznvtd), as one JSON
-// object. Grok Build only shows that text to the user, so the text is also kept for a later hook, which hands it to the agent.
+// (s-4h648t7483wv67w), Cursor (s-th8crfjnkbugbzy), Grok Build (s-5yejpmsuqsndd5z), Antigravity (s-zxj7zu5attznvtd), OpenCode and Pi
+// (s-dj9er8zyus2p42z), as one JSON object. Grok Build only shows that text to the user, so the text is also kept for a later hook, which hands it to the agent.
 //
 // It throws where Node.js is older than the SpecSheriff tools need. The hook's command then runs without-node.sh, which has
 // the agent tell the user so.
@@ -22,7 +22,7 @@ import { cp } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
-import { agent, input, keep, madeFor, needed, newer, plugin, project, tools } from "./harness.mjs";
+import { agent, inPackage, input, keep, madeFor, needed, newer, plugin, project, tools } from "./harness.mjs";
 
 const env = process.env;
 const home = env.HOME || homedir();
@@ -76,6 +76,7 @@ const passed = (name) => {
  * (s-ttsc8tpnu46q53s).
  */
 const data = (() => {
+  if (inPackage) return "";
   if (forSkill) return passed("grok-data") ? "" : passed("data");
   if (agent === "cursor") return git("config", "--global", "--get", "specsheriff.claudePluginData") || defaultData;
   return (agent === "antigravity" ? env.PLUGIN_DATA : env.CLAUDE_PLUGIN_DATA) ?? "";
@@ -98,7 +99,7 @@ const RUNNERS = {
 /** The version that the release file of the set of SpecSheriff tools in `dir` states. */
 const releaseOf = (dir) => read(`${dir}/release`).split(/\s/)[0];
 
-const need = needed(plugin);
+const need = needed(inPackage ? tools : plugin);
 if (newer(need, process.versions.node)) throw new Error(`the SpecSheriff tools need Node.js ${need} or later, and this machine runs Node.js ${process.versions.node}`);
 
 if (forSkill && !data) {
@@ -111,7 +112,7 @@ if (forSkill && !data) {
 
 // The SpecSheriff tools (s-9acdarufnkp3wkk). The reason why they could not be installed is kept for
 // the agent, which is told it only in a repository that uses the method.
-const installation = spawnSync(process.execPath, [`${plugin}/hooks/packages.mjs`, plugin], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], windowsHide: true });
+const installation = inPackage ? { status: 0 } : spawnSync(process.execPath, [`${plugin}/hooks/packages.mjs`, plugin], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], windowsHide: true });
 const installed = installation.status === 0;
 
 if (data) {
@@ -131,7 +132,8 @@ if (!forSkill) {
       done = true;
     } finally {
       // Where this script fails in Cursor or in Antigravity, without-node.sh writes an answer too, and each of these harnesses reads only one JSON object.
-      if (report && (done || !["cursor", "antigravity"].includes(agent))) give(report);
+      // In OpenCode and Pi, the plugin's code then gives the agent the error.
+      if (report && (done || !["cursor", "antigravity", "opencode", "pi"].includes(agent))) give(report);
     }
   }
 }
@@ -140,7 +142,7 @@ if (!forSkill) {
 function give(text) {
   const form = {
     copilot: { additionalContext: text }, cursor: { additional_context: text }, grok: { systemMessage: text },
-    antigravity: { injectSteps: [{ systemMessage: { systemMessage: text } }] },
+    antigravity: { injectSteps: [{ systemMessage: { systemMessage: text } }] }, opencode: { text }, pi: { text },
   }[agent];
   keep(text);
   process.stdout.write(form ? JSON.stringify(form) : text);
@@ -203,8 +205,8 @@ async function inProject(root) {
     tell(`SpecSheriff: the agent's hooks and skills cannot run the SpecSheriff tools of this release, because these tools could not be installed into ${plugin}. So the hooks that run before an edit and before a shell command refuse every edit and every shell command. Why: ${installation.stdout?.trim() || installation.error?.message}`);
     tell("Tell the user all of this, quoting why, and tell the user that this hook tries the installation again when each new session starts.");
   }
-  // The checks of the repository's setup, for Antigravity or for the agent of this plugin, each fault named for the user (s-y8rg2exffxayph4).
-  if (installed) script(`${tools}/dist/session-checks.js`, root, agent === "antigravity" ? agent : madeFor);
+  // The checks of the repository's setup, for Antigravity, OpenCode or Pi, or for the agent of this plugin, each fault named for the user (s-y8rg2exffxayph4).
+  if (installed) script(`${tools}/dist/session-checks.js`, root, agent === "antigravity" || inPackage ? agent : madeFor);
   reviewerSettings(await runnerOf(root));
   if (!installed) return;
   // Each chosen extension of the guidelines that the plugin does not deliver, with what can be done about it (s-eajb9dhnynmz77u).
@@ -221,7 +223,7 @@ async function inProject(root) {
 async function runnerOf(root) {
   let runner = json(`${root}/sheriff.config.json`).review?.runner;
   if (!runner) {
-    let found = plugin;
+    let found = inPackage ? tools : plugin;
     let version = "";
     // A set of tools can run as the git hooks judge it. A release earlier than 1.11.0 carries its packages in its own code.
     const consider = (dir, modules) => {

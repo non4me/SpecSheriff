@@ -60,7 +60,7 @@ Commands:
   hook <kind> --agent <name>  judge the edit (before-edit) or the shell command (before-command) that the hook's input on
                               standard input describes, or write what is generated from the nodes and run the checks
                               after an edit or a shell command (after-edit), and answer the harness of the agent named
-                              claude, codex, copilot, cursor, grok or antigravity
+                              claude, codex, copilot, cursor, grok, antigravity, opencode or pi
   settings [<change>]         show the settings that only an owner of the specification changes, or make one change:
                               status approved [--confirm], status draft, strict on, strict off,
                               extension <name> on, extension <name> off; with no terminal attached,

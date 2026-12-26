@@ -131,8 +131,9 @@ function chunksOf(hunk: Hunk): Chunk[] {
   const chunks: Chunk[] = [];
   let current: Chunk | undefined;
   for (const line of hunk.lines) {
-    if (line.startsWith("@@")) {
-      chunks.push((current = { context: line.replace(/^@@ ?/, "") || undefined, old: [], new: [], atEnd: false }));
+    const header = /^@@(?: (.+))?$/.exec(line.trimEnd());
+    if (header) {
+      chunks.push((current = { context: header[1], old: [], new: [], atEnd: false }));
       continue;
     }
     if (line === "*** End of File") {

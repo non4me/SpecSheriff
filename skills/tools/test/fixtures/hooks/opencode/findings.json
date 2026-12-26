@@ -1,0 +1,22 @@
+{
+  "kind": "after-edit",
+  "input": {
+    "cwd": "/home/user/project",
+    "tool": "edit",
+    "input": {
+      "filePath": "src/a.ts",
+      "oldString": "a = 1",
+      "newString": "a = 2"
+    }
+  },
+  "read": null,
+  "outcome": {
+    "decision": "deny",
+    "reason": "src/a.ts:1: a carries no SpecTag\nmade a draft: s-1"
+  },
+  "answer": {
+    "stdout": "{\"text\":\"src/a.ts:1: a carries no SpecTag\\nmade a draft: s-1\"}",
+    "stderr": "",
+    "code": 0
+  }
+}

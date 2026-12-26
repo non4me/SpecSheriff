@@ -1,0 +1,25 @@
+{
+  "kind": "before-command",
+  "input": {
+    "cwd": "/home/user/project",
+    "tool": "shell",
+    "input": {
+      "command": "git commit --no-verify -m x"
+    }
+  },
+  "read": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git commit --no-verify -m x"
+    }
+  },
+  "outcome": {
+    "decision": "deny",
+    "reason": "This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x"
+  },
+  "answer": {
+    "stdout": "{\"text\":\"This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x\"}",
+    "stderr": "",
+    "code": 0
+  }
+}

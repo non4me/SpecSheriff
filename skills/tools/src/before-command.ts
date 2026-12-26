@@ -4,7 +4,7 @@
 //
 // A command whose text contains a call to git with arguments that tell it to bypass the git hooks is denied, in every permission
 // mode and in every harness, with a reason that tells the agent to ask the user to run the command themselves. The check finds
-// such a call in the simple commands of the text, which it parses with the grammar of the shell that the protocol names
+// such a call in the simple commands of the text, which it parses with the grammar of each shell that the protocol names
 // (s-wmzzwuqkjwdjx7m).
 //
 // For any other command that approves a node, a harness that asks the user on the decision `ask` is told to ask. Where the
@@ -26,20 +26,23 @@ function strictOff(root: string): boolean {
   }
 }
 
-/** Whether the command's text contains a call to git with arguments that tell it to bypass the git hooks. Where the text cannot be parsed at all, the answer is no. */
-async function bypassing(command: string, shell: Shell): Promise<boolean> {
-  try {
-    return bypassesHooks(await simpleCommands(command, shell));
-  } catch {
-    return false;
+/** Whether the command's text, as at least one of the shells `shells` reads it, contains a call to git with arguments that tell it to bypass the git hooks. A shell whose grammar cannot parse the text at all is passed over. */
+async function bypassing(command: string, shells: readonly Shell[]): Promise<boolean> {
+  for (const shell of shells) {
+    try {
+      if (bypassesHooks(await simpleCommands(command, shell))) return true;
+    } catch {
+      // The next shell's grammar may still parse the text.
+    }
   }
+  return false;
 }
 
 /** The permission decision for the shell command that `input` describes, under the hook protocol `protocol`, in the repository at `root`, or null where the command needs none. */
 export async function decideCommand(input: HookInput, protocol: HookProtocol, root: string): Promise<Outcome | null> {
   const given: unknown = input?.tool_input?.command;
   const command = Array.isArray(given) ? given.join(" ") : typeof given === "string" ? given : "";
-  if (command && (await bypassing(command, protocol.shell(input)))) {
+  if (command && (await bypassing(command, [protocol.shell(input)].flat()))) {
     return {
       decision: "deny",
       reason: `This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: ${command}`,

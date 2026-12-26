@@ -10,10 +10,14 @@ import { codex } from "./codex.ts";
 import { copilot } from "./copilot.ts";
 import { cursor } from "./cursor.ts";
 import { grok } from "./grok.ts";
+import { opencode, pi } from "./plugin.ts";
 import { KINDS, NOTHING, type Answer, type HookKind, type HookProtocol, type Outcome } from "./protocol.ts";
 
 /** The hook protocol of each agent's harness, keyed by the name that the plugins' hook scripts pass to `sheriff hook`. */
-export const PROTOCOLS: Readonly<Record<string, HookProtocol>> = { claude, codex, copilot, cursor, grok, antigravity };
+export const PROTOCOLS: Readonly<Record<string, HookProtocol>> = { claude, codex, copilot, cursor, grok, antigravity, opencode, pi };
+
+/** The items as a list in a sentence, with `or` before the last one. */
+const either = (items: string[]) => `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`;
 
 /**
  * The answer that the hook of kind `kind` gives to the harness of the agent named `agent`. The harness runs the hook in `cwd`
@@ -24,9 +28,9 @@ export const PROTOCOLS: Readonly<Record<string, HookProtocol>> = { claude, codex
  */
 export async function runHook(kind: string, agent: string | undefined, input: string | (() => string), cwd: string, sheriff?: Sheriff): Promise<Answer> {
   if (!(KINDS as readonly string[]).includes(kind)) throw new Error(`the kind of hook is before-edit, after-edit or before-command, not ${kind || "nothing"}`);
-  if (agent === undefined) throw new Error("name the agent with --agent claude, --agent codex, --agent copilot, --agent cursor, --agent grok or --agent antigravity");
+  if (agent === undefined) throw new Error(`name the agent with ${either(Object.keys(PROTOCOLS).map((name) => `--agent ${name}`))}`);
   const protocol = Object.hasOwn(PROTOCOLS, agent) ? PROTOCOLS[agent] : undefined;
-  if (!protocol) throw new Error(`the agent is claude, codex, copilot, cursor, grok or antigravity, not ${agent || "nothing"}`);
+  if (!protocol) throw new Error(`the agent is ${either(Object.keys(PROTOCOLS))}, not ${agent || "nothing"}`);
   let read: { value: unknown } | undefined;
   const given = () => (read ??= { value: JSON.parse((typeof input === "string" ? input : input()) || "{}") }).value;
   const root = protocol.root(cwd, given);

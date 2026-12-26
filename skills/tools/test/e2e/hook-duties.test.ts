@@ -213,7 +213,8 @@ test("@spec s-477gtdrkw34dzxw on Windows, the agent's hook that runs before an e
 
 test("@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or after a shell command, the agent's hook runs sheriff hook after-edit, which writes the files that a project's generator produces from the nodes, runs the checks, and reports to the agent the problems that the checks find", () => {
   // The script of the hook leaves this work to sheriff hook after-edit of the SpecSheriff tools installed in the plugin's root.
-  assert.match(readFileSync(`${PLUGIN}/hooks/hook.mjs`, "utf8"), /hooks\/sheriff\.mjs`, "hook", kind, "--agent", agent/);
+  assert.match(readFileSync(`${PLUGIN}/hooks/hook.mjs`, "utf8"), /\[sheriff, "hook", kind, "--agent", agent\]/);
+  assert.match(readFileSync(`${PLUGIN}/hooks/harness.mjs`, "utf8"), /const sheriff = .*hooks\/sheriff\.mjs`;/);
   const root = hooked();
   withGenerator(root);
   claudeHook("PostToolUse", machine, root, call("Write", { file_path: join(root, "gen.mjs"), content: readFileSync(join(root, "gen.mjs"), "utf8") }));

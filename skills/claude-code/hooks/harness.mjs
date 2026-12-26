@@ -1,5 +1,5 @@
 // What the scripts of the agent's hooks need to know about the harness that runs them: the plugin's folder, the name of the
-// agent whose hook protocol the harness has (s-gp5r2hrv4bdjpyu), the folder in which the session runs and, in Antigravity, the
+// agent whose hook protocol the harness has (s-gp5r2hrv4bdjpyu), the folder in which the session runs and, in Antigravity, OpenCode and Pi, the
 // hook's input. In Grok Build, the text written when a session starts also waits here for a hook that can hand it to the agent
 // (s-5yejpmsuqsndd5z). The scripts also share the functions here that find which version of Node.js the SpecSheriff tools need, and whether the plugin's root lacks these tools.
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -8,14 +8,20 @@ import { fileURLToPath } from "node:url";
 
 const env = process.env;
 
-/** The harness that the hook's command names with the option --agent, as each command declared to Antigravity does, or undefined. */
+/** The harness that the hook's command names with the option --agent, or undefined where it names none. Each command declared to Antigravity names one, and so does the code of the plugin for OpenCode and Pi. */
 const named = process.argv.includes("--agent") ? process.argv[process.argv.indexOf("--agent") + 1] : undefined;
 
-/** The plugin's root. Antigravity does not set CLAUDE_PLUGIN_ROOT. If that variable is set in the environment of a hook that Antigravity runs, it names the root of another plugin. */
-export const plugin = (named !== "antigravity" && env.CLAUDE_PLUGIN_ROOT) || dirname(dirname(fileURLToPath(import.meta.url)));
+/** Whether these scripts are those of the plugin for OpenCode and Pi, which the npm package `specsheriff` contains beside the SpecSheriff tools (s-54zv8kp3kapmcwy). */
+export const inPackage = named === "opencode" || named === "pi";
 
-/** The folder of the SpecSheriff tools that npm installs in the plugin's root (s-9acdarufnkp3wkk). */
-export const tools = `${plugin}/node_modules/specsheriff`;
+/** The plugin's root. Antigravity does not set CLAUDE_PLUGIN_ROOT. If that variable is set in the environment of a hook that Antigravity runs, it names the root of another plugin. Both statements also hold for OpenCode and Pi. */
+export const plugin = (named !== "antigravity" && !inPackage && env.CLAUDE_PLUGIN_ROOT) || dirname(dirname(fileURLToPath(import.meta.url)));
+
+/** The folder of the SpecSheriff tools: for the plugin for OpenCode and Pi, the copy of the npm package that contains the plugin, and for any other plugin, the folder in the plugin's root into which npm installs the tools (s-9acdarufnkp3wkk). */
+export const tools = inPackage ? dirname(plugin) : `${plugin}/node_modules/specsheriff`;
+
+/** The script that runs `sheriff` from the SpecSheriff tools. */
+export const sheriff = inPackage ? `${tools}/dist/cli.js` : `${plugin}/hooks/sheriff.mjs`;
 
 /** The text of `file`, a path or the file descriptor of the standard input, or "" where it cannot be read. */
 const contents = (file) => {
@@ -26,7 +32,7 @@ const contents = (file) => {
   }
 };
 
-/** The agent that the plugin is made for, as the plugin's file `agent` names it, or "" where that file cannot be read. */
+/** The agent that the plugin is made for, as the plugin's file `agent` names it, or "" where that file cannot be read, as in OpenCode and Pi, whose plugin has no such file. */
 export const madeFor = contents(`${plugin}/agent`).trim();
 
 /**
@@ -42,13 +48,13 @@ const HARNESSES = [
 const harness = madeFor === "claude" ? HARNESSES.find(({ name, root }) => (named ? name === named : env[root])) : undefined;
 
 /** The name that is passed to `sheriff hook`. A name that the hook's command gives takes precedence over the variables that the harnesses set. */
-export const agent = (madeFor === "claude" && named) || harness?.name || madeFor;
+export const agent = ((madeFor === "claude" || inPackage) && named) || harness?.name || madeFor;
 
 /**
- * The text of the hook's input in Antigravity, where only the input names the project (s-zxj7zu5attznvtd). The input can be read only
- * once, so it is read here, and each program that needs it is given this text. In any other harness, this is undefined, and the program that needs the input reads it itself.
+ * The text of the hook's input in Antigravity, OpenCode and Pi, where only the input names the project (s-zxj7zu5attznvtd, s-dj9er8zyus2p42z). The input can be read only
+ * once, so it is read here, and each program that needs it is given this text. In any other harness, the value is undefined, and the program that needs the input reads it itself.
  */
-export const input = agent === "antigravity" ? contents(0) : undefined;
+export const input = agent === "antigravity" || inPackage ? contents(0) : undefined;
 const fields = (() => {
   try {
     return JSON.parse(input) ?? {};
@@ -62,9 +68,10 @@ export const result = String(fields.result ?? "");
 
 /**
  * The folder in which the session runs. Where the harness names none, it is the folder in which the harness runs the hook. In
- * Antigravity, it is "" where the session runs in no folder, and undefined where the input does not say.
+ * Antigravity, it is "" where the session runs in no folder, and undefined where the input does not say. In OpenCode and Pi, the input always names it.
  */
 export const project = input === undefined ? env[harness?.project] || "." : typeof fields.cwd === "string" ? fields.cwd : undefined;
+if (inPackage && !project) throw new Error("the plugin for OpenCode and Pi passed the hook no input with the field cwd, which names the folder in which the agent works");
 
 /** Whether the version `a` is higher than the version `b`, the two compared as semantic versions, number by number. */
 export const newer = (a, b) => {

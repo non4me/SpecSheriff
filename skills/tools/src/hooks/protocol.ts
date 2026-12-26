@@ -40,8 +40,8 @@ export interface HookProtocol {
   root(cwd: string, input: () => unknown): string | null;
   /** The hook's input in the form that the checks before an edit and before a shell command read. */
   read(input: unknown): HookInput;
-  /** The shell that runs the command that the input describes, whose grammar the checks parse the command with. */
-  shell(input: HookInput): Shell;
+  /** The shell that runs the command that the input describes, or, where the hook cannot tell which shell does, each shell that may run it. The checks parse the command with the grammar of each shell given. */
+  shell(input: HookInput): Shell | readonly Shell[];
   /** Null where the harness responds to the permission decision `ask` by asking the user to confirm the command. Otherwise, the reason why it does not. */
   unconfirmed(input: HookInput): Unconfirmed | null;
   /** The answer to the harness for the outcome of the check; null stands for an outcome that neither refuses nor decides anything. `input` reads the hook's input, for a harness whose answer repeats a part of that input. */

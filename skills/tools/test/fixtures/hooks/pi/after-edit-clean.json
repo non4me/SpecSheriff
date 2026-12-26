@@ -1,0 +1,27 @@
+{
+  "kind": "after-edit",
+  "input": {
+    "cwd": "/home/user/project",
+    "tool": "edit",
+    "input": {
+      "path": "src/a.ts",
+      "edits": [
+        {
+          "oldText": "a = 1",
+          "newText": "a = 2"
+        },
+        {
+          "oldText": "b = 1",
+          "newText": "b = 2"
+        }
+      ]
+    }
+  },
+  "read": null,
+  "outcome": null,
+  "answer": {
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+}

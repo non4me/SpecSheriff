@@ -31,9 +31,15 @@ export interface HookInput {
   cwd?: string;
   /** The session's permission mode, which the check before a shell command reads. */
   permission_mode?: string;
-  /** `append`, which Claude Code does not pass, says whether an edit made with `Write` adds its content at the end of the file (s-gp5r2hrv4bdjpyu). */
-  tool_input?: { file_path?: string; content?: string; append?: boolean; edits?: Edit[]; command?: string } & Partial<Edit>;
+  /**
+   * Claude Code does not pass the fields `append` and `exact` (s-gp5r2hrv4bdjpyu). `append` says whether an edit made with `Write` adds its content
+   * at the end of the file. `exact` says whether the check before an edit itself refuses an edit made with `Edit` or `MultiEdit` that would not apply.
+   */
+  tool_input?: { file_path?: string; content?: string; append?: boolean; exact?: boolean; edits?: Edit[]; command?: string } & Partial<Edit>;
 }
+
+/** An edit with the field `exact` that would not apply to the file (s-st6td4mua9uqt9z). */
+class EditError extends Error {}
 
 function apply(text: string, edit: Edit): string | null {
   if (!text.includes(edit.old_string)) return null;
@@ -50,6 +56,40 @@ function afterEdit(tool: string, input: NonNullable<HookInput["tool_input"]>, cu
     return text;
   }
   return null;
+}
+
+/**
+ * The text `text` of the file at `path` with all the replacements `edits` made at the same time, each text to replace being looked for in `text` itself.
+ * Throws an EditError where one of them cannot be made, or can be made in more than one way.
+ */
+function replacedAtOnce(path: string, text: string, edits: Edit[]): string {
+  const cannot = (why: string) => new EditError(`cannot apply the edit to ${path}: ${why}. Read the file again and give each text to replace exactly as the file contains it`);
+  const places: Array<{ from: number; to: number; put: string }> = [];
+  for (const { old_string: old, new_string: put, replace_all } of edits) {
+    if (!old) throw cannot("a text to replace is empty");
+    let from = text.indexOf(old);
+    if (from < 0) throw cannot(`the file does not contain the text to replace ${JSON.stringify(old)}`);
+    if (!replace_all && text.includes(old, from + 1)) throw cannot(`the file contains the text to replace ${JSON.stringify(old)} more than once`);
+    for (; from >= 0; from = replace_all ? text.indexOf(old, from + old.length) : -1) places.push({ from, to: from + old.length, put });
+  }
+  places.sort((a, b) => a.from - b.from);
+  let left = "";
+  let at = 0;
+  for (const { from, to, put } of places) {
+    if (from < at) throw cannot("two of the replacements overlap");
+    left += text.slice(at, from) + put;
+    at = to;
+  }
+  return left + text.slice(at);
+}
+
+/** The text of the file at `path` as an edit with the field `exact` leaves it, `current` being its text before the edit, or null where there is no such file. */
+function afterExactEdit(path: string, tool: string, given: NonNullable<HookInput["tool_input"]>, current: string | null): string {
+  if (current === null) throw new EditError(`cannot apply the edit to ${path}: no such file`);
+  const lf = (text = "") => text.replaceAll("\r\n", "\n");
+  const edits = (tool === "Edit" ? [given as Edit] : (given.edits ?? [])).map((e) => ({ ...e, old_string: lf(e.old_string), new_string: lf(e.new_string) }));
+  const next = replacedAtOnce(path, lf(current), edits);
+  return current.includes("\r\n") ? next.replaceAll("\n", "\r\n") : next;
 }
 
 /**
@@ -76,18 +116,25 @@ export async function guard(root: string, input: HookInput): Promise<string | nu
     return null;
   }
   if (!given?.file_path || !["Write", "Edit", "MultiEdit"].includes(tool)) return null;
-  for (const located of readings(root, root, [given.file_path])) {
-    const refused = await judge(root, editedFile(root, located, tool, given));
-    if (refused) return refused;
+  try {
+    for (const located of readings(root, root, [given.file_path])) {
+      const refused = await judge(root, editedFile(root, located, tool, given));
+      if (refused) return refused;
+    }
+  } catch (error) {
+    if (error instanceof EditError) return error.message;
+    throw error;
   }
   return null;
 }
 
-/** A list containing the file in the repository that an edit made with `Write`, `Edit` or `MultiEdit` changes. It is empty where there is no such file. */
+/** A list containing the file in the repository that an edit made with `Write`, `Edit` or `MultiEdit` changes. It is empty where there is no such file. Throws an EditError for an edit with the field `exact` that would not apply. */
 export function editedFile(root: string, located: Locate, tool: string, given: NonNullable<HookInput["tool_input"]>): EditedFile[] {
   const path = located(given.file_path!);
   if (outside(path)) return [];
-  const current = existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "";
+  const held = existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null;
+  const current = held ?? "";
+  if (given.exact === true && tool !== "Write") return [{ path, before: current, after: afterExactEdit(path, tool, given, held) }];
   // Claude Code's Edit and MultiEdit read a file's CRLF line endings as LF when they look for the text to replace. The file they write keeps CRLF.
   const crlf = tool !== "Write" && current.includes("\r\n");
   const next = afterEdit(tool, given, crlf ? current.replaceAll("\r\n", "\n") : current);

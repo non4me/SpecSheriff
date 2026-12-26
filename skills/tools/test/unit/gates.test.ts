@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join, sep } from "node:path";
-import { guard } from "../../src/guard.ts";
+import { editedFile, guard, type Edit, type HookInput } from "../../src/guard.ts";
 import { fromRoot, outside, patchedFiles } from "../../src/patch.ts";
 import { message, noChangeTrailers } from "../../src/message.ts";
 import { claudeArgs, claudeRunner, codexArgs, codexRunner, defaultsNotice, programOfShim, review, reviewInput, runCli, runnerEnv, runnerSettings, SYSTEM_PROMPT, VERDICT_SCHEMA, WATCHDOG, type Runner } from "../../src/review.ts";
@@ -665,6 +665,16 @@ test("@spec s-n76wt2bkqdmh78x compares indentation too, as Codex does, when it l
   assert.equal(patched("@@   run"), lines("run", "old", "  run", "new"));
   assert.equal(patched("@@ run"), lines("run", "new", "  run", "old"));
   assert.equal(patched("@@"), lines("run", "new", "  run", "old"));
+});
+
+test("@spec s-n76wt2bkqdmh78x reads the header of a part of a patch as Codex does: it ignores spaces at the end of the header, treats a header without a line as naming no line, and refuses a header that has no space between @@ and the line", () => {
+  const root = codeProject();
+  const lines = (...all: string[]) => all.join("\n") + "\n";
+  writeFileSync(join(root, "notes.txt"), lines("run", "old", "", "old", "run  ", "old"));
+  const patched = (header: string) =>
+    patchedFiles(root, (path) => path, lines("*** Begin Patch", "*** Update File: notes.txt", header, "-old", "+new", "*** End Patch"))[0]!.after;
+  for (const header of ["@@", "@@ ", "@@ run", "@@ run  "]) assert.equal(patched(header), lines("run", "new", "", "old", "run  ", "old"), JSON.stringify(header));
+  assert.throws(() => patched("@@run"), /cannot read the patch at the line: @@run/);
 });
 
 test("@spec s-n76wt2bkqdmh78x reads the paths of a patch from the directory the session works in", async () => {
@@ -1704,6 +1714,58 @@ test("@spec s-st6td4mua9uqt9z lets the editing tool refuse an Edit or a MultiEdi
   assert.match((await guard(root, edit(path, "return 1;", "return 2;"))) ?? "", new RegExp(`no test carries the SpecTag of ${sid("draft")}`));
   assert.equal(await guard(root, edit(path, "return 3;", "return 2;")), null);
   assert.equal(await guard(root, { tool_name: "MultiEdit", tool_input: { file_path: path, edits: [{ old_string: "return 1;", new_string: "return 2;" }, { old_string: "return 3;", new_string: "return 4;" }] } }), null);
+});
+
+/** An edit whose input holds the field `exact`, made with `Edit` where there is one replacement and with `MultiEdit` otherwise. */
+const exactEdit = (file_path: string, edits: Edit[], exact: unknown = true): HookInput =>
+  edits.length === 1 ? { tool_name: "Edit", tool_input: { file_path, ...edits[0]!, exact: exact as boolean } } : { tool_name: "MultiEdit", tool_input: { file_path, edits, exact: exact as boolean } };
+
+test("@spec s-st6td4mua9uqt9z where the field exact is true, sheriff hook before-edit itself refuses an edit where the file is missing, where a text to replace is empty, is not in the file or is in the file more than once while the edit does not replace every occurrence, or where two of the replacements overlap. It lets the tool refuse the same edit where the field is missing or false", async () => {
+  const root = codeProject();
+  put(root, "notes.txt", "one two\none three\naaa\n");
+  const path = join(root, "notes.txt");
+  const pair = (old_string: string, new_string = "x", replace_all?: boolean): Edit => ({ old_string, new_string, ...(replace_all === undefined ? {} : { replace_all }) });
+  for (const [edits, why, at = path] of [
+    [[pair("two")], /cannot apply the edit to missing\.txt: no such file/, join(root, "missing.txt")],
+    [[pair("")], /cannot apply the edit to notes\.txt: a text to replace is empty/],
+    [[pair("two"), pair("", "x", true)], /a text to replace is empty/],
+    [[pair("  two  ")], /the file does not contain the text to replace " {2}two {2}"/],
+    [[pair("two"), pair("four", "x", true)], /the file does not contain the text to replace "four"/],
+    [[pair("one")], /the file contains the text to replace "one" more than once/],
+    [[pair("one", "x", false)], /more than once/],
+    [[pair("aa")], /more than once/],
+    [[pair("one two"), pair("two")], /two of the replacements overlap/],
+    [[pair("two"), pair("two")], /two of the replacements overlap/],
+    [[pair("one", "x", true), pair("one three")], /two of the replacements overlap/],
+  ] as Array<[Edit[], RegExp, string?]>) {
+    assert.match((await guard(root, exactEdit(at, edits))) ?? "", why, JSON.stringify(edits));
+  }
+  assert.equal(await guard(root, exactEdit(path, [pair("four")], false)), null);
+  assert.equal(await guard(root, edit(path, "four", "x")), null);
+  assert.equal(await guard(root, exactEdit(path, [pair("two")])), null);
+  assert.equal(await guard(root, exactEdit(join(mkdtempSync(join(tmpdir(), "sheriff-elsewhere-")), "missing.txt"), [pair("four")])), null, "a file outside the repository");
+});
+
+test("@spec s-st6td4mua9uqt9z where the field exact is true, sheriff hook before-edit looks for each text to replace in the file as it is before the edit, regardless of whether a line ends with LF or CRLF, and judges the file with all the replacements made at the same time", () => {
+  const root = codeProject();
+  const left = (text: string, ...edits: Edit[]) => {
+    put(root, "notes.txt", text);
+    const { tool_name, tool_input } = exactEdit(join(root, "notes.txt"), edits);
+    return editedFile(root, (path) => fromRoot(root, path), tool_name!, tool_input!)[0]!.after;
+  };
+  const pair = (old_string: string, new_string: string, replace_all = false): Edit => ({ old_string, new_string, replace_all });
+  assert.equal(left("A B", pair("A", "B"), pair("B", "C")), "B C");
+  assert.equal(left("A B", pair("B", "$&"), pair("A", "B")), "B $&");
+  assert.equal(left("A B A", pair("A", "B", true), pair("B", "A")), "B A B");
+  assert.equal(left("AB", pair("A", ""), pair("B", "A")), "A");
+  assert.equal(left("aaaa", pair("aa", "b", true)), "bb");
+  for (const eol of ["\n", "\r\n"]) {
+    for (const given of ["\n", "\r\n"]) {
+      const text = ["one", "two", "three", ""].join(eol);
+      assert.equal(left(text, pair(`one${given}two`, `1${given}2`)), ["1", "2", "three", ""].join(eol), JSON.stringify([eol, given]));
+      assert.equal(left(text, pair(`one${given}`, ""), pair(`three${given}`, `3${given}`)), ["two", "3", ""].join(eol), JSON.stringify([eol, given]));
+    }
+  }
 });
 
 test("@spec s-st6td4mua9uqt9z refuses an edit of sheriff.config.json that changes an entry in one of the lists approvalStatus, strict or extensions without adding or removing any entry", async () => {

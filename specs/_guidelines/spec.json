@@ -3016,6 +3016,14 @@
                 {
                   "type": "implements",
                   "from": "s-p83tx24zu8tydw6"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-54zv8kp3kapmcwy"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-zfg8vs9gpper3bv"
                 }
               ],
               "reason": "Because they come in full with the SpecSheriff tools, the SpecSheriff guidelines and their extensions read the same in every project on the same release. For the same reason, they stand approved there as they were approved where they are written. A copy changed in one project would be a second version that none of their authors reads.",
@@ -8867,6 +8875,14 @@
                 {
                   "type": "implements",
                   "from": "s-zzyezavpg3k69e6"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-54zv8kp3kapmcwy"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-nabhskstujukpw5"
                 }
               ],
               "reason": "Each check except the tests runs at the earliest moment at which everything it reads is available, so a mistake is caught and fixed where it is made.",
@@ -8992,6 +9008,10 @@
                 },
                 {
                   "type": "implements",
+                  "from": "s-dj9er8zyus2p42z"
+                },
+                {
+                  "type": "implements",
                   "from": "s-u29jvhueah3b2cp"
                 },
                 {
@@ -9001,6 +9021,14 @@
                 {
                   "type": "implements",
                   "from": "s-ev7ra9sz287qjfd"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-54zv8kp3kapmcwy"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-nabhskstujukpw5"
                 }
               ],
               "reason": "A check that runs later sees only the result: the approvals, which it takes as given, and a commit that contains a test together with the code it tests. So only a check made before an edit can keep an agent from making a decision that only the owners may make, or from writing code before its test.",
@@ -10293,6 +10321,10 @@
                 },
                 {
                   "type": "implements",
+                  "from": "s-dj9er8zyus2p42z"
+                },
+                {
+                  "type": "implements",
                   "from": "s-u29jvhueah3b2cp"
                 },
                 {
@@ -10306,6 +10338,14 @@
                 {
                   "type": "cites",
                   "from": "s-p83tx24zu8tydw6"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-54zv8kp3kapmcwy"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-nabhskstujukpw5"
                 }
               ],
               "meta": {
@@ -10417,6 +10457,10 @@
                 },
                 {
                   "type": "implements",
+                  "from": "s-kx8mj6w8zznr3xh"
+                },
+                {
+                  "type": "implements",
                   "from": "s-xh3pb9bhmkugvys"
                 }
               ],
@@ -10519,6 +10563,10 @@
                 },
                 {
                   "type": "implements",
+                  "from": "s-dj9er8zyus2p42z"
+                },
+                {
+                  "type": "implements",
                   "from": "s-u29jvhueah3b2cp"
                 },
                 {
@@ -10528,6 +10576,14 @@
                 {
                   "type": "implements",
                   "from": "s-ev7ra9sz287qjfd"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-54zv8kp3kapmcwy"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-nabhskstujukpw5"
                 }
               ],
               "reason": "The checks that run on a commit and on a push (§s-epaw9sgyaajzn8g) are the last checks on the machine that can refuse the commit or the push. An agent whose commit or push they refuse could repeat it with the git hooks bypassed. A commit that no check has read would then enter the repository's history.",

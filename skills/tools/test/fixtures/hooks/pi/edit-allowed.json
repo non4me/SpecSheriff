@@ -1,0 +1,35 @@
+{
+  "kind": "before-edit",
+  "input": {
+    "cwd": "/home/user/project",
+    "tool": "edit",
+    "input": {
+      "path": "src/a.ts",
+      "edits": [
+        {
+          "oldText": "a = 1",
+          "newText": "a = 2"
+        }
+      ]
+    }
+  },
+  "read": {
+    "tool_name": "MultiEdit",
+    "tool_input": {
+      "file_path": "/home/user/project/src/a.ts",
+      "edits": [
+        {
+          "old_string": "a = 1",
+          "new_string": "a = 2"
+        }
+      ],
+      "exact": true
+    }
+  },
+  "outcome": null,
+  "answer": {
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+}

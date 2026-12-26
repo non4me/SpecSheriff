@@ -13,7 +13,7 @@ import { fromRoot } from "../../src/patch.ts";
 import { file, node, taking } from "../fixture.ts";
 import { recordingSystemCalls } from "../system-calls.ts";
 
-/** The test cases for an agent's hook protocol, one file per case under test/fixtures/hooks/<agent>/. Each file gives the kind of hook, the input that the harness passes, the outcome of the check and the answer. A test case for Copilot, Cursor, Grok Build or Antigravity also gives the input as the checks read it. */
+/** The test cases for an agent's hook protocol, one file per case under test/fixtures/hooks/<agent>/. Each file gives the kind of hook, the input that the harness passes, the outcome of the check and the answer. A test case for Copilot, Cursor, Grok Build, Antigravity, OpenCode or Pi also gives the input as the checks read it. */
 function cases(agent: string): Array<{ name: string; kind: HookKind; input: object; read?: object; outcome: Outcome | null; answer: { stdout: string; stderr: string; code: number } }> {
   const dir = join(import.meta.dirname, "..", "fixtures", "hooks", agent);
   return readdirSync(dir).map((name) => ({ name, ...JSON.parse(readFileSync(join(dir, name), "utf8")) }));
@@ -565,19 +565,144 @@ test("@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook before-command never 
   assert.equal((await run("git commit --no-\\verify")).decision, windows ? undefined : "deny");
 });
 
+/** The input that the code of the plugin for OpenCode and Pi passes to a hook for a call of the tool `tool` by an agent that works in the folder `cwd`. */
+const pluginCall = (tool: string | undefined, input: unknown, cwd: unknown) => JSON.stringify({ cwd, tool, input });
+
+test("@spec s-dj9er8zyus2p42z in the hook protocol of OpenCode and Pi, sheriff hook finds the root of the git repository that contains the folder that the input's cwd names, wherever the hook itself runs, and stops with an error where cwd is missing or empty", async () => {
+  const root = project();
+  const elsewhere = outsideGit();
+  for (const agent of ["opencode", "pi"]) {
+    const protocol = PROTOCOLS[agent]!;
+    assert.equal(resolve(protocol.root(elsewhere, () => ({ cwd: join(root, "specs", "contracts") }))!), realpathSync.native(root), agent);
+    assert.equal(protocol.root(root, () => ({ cwd: elsewhere })), null, "the folder in which the hook runs is not the project's");
+    for (const cwd of [undefined, null, 1, ""]) {
+      for (const kind of ["before-edit", "before-command", "after-edit"]) await assert.rejects(runHook(kind, agent, pluginCall("bash", { command: "ls" }, cwd), root, quiet), /cwd/, `${agent} ${kind} ${String(cwd)}`);
+    }
+  }
+});
+
+test("@spec s-dj9er8zyus2p42z in the hook protocol of OpenCode and Pi, sheriff hook turns the arguments of each tool into the form that the checks read, gives the reason for a refusal and the findings after an edit or a shell command in the field text of a JSON object on standard output, and otherwise writes nothing, with exit code 0 in every case", () => {
+  followsCases("opencode", ["after-edit-clean", "command-allowed", "command-denied", "edit-allowed", "edit-refused", "findings", "patch-refused", "write-refused"]);
+  followsCases("pi", ["after-edit-clean", "command-allowed", "command-denied", "edit-allowed", "edit-refused", "findings", "write-refused"]);
+  const { read } = PROTOCOLS.opencode!;
+  for (const tool of ["apply_patch", "patch"]) assert.equal(read({ cwd: "/", tool, input: { patchText: "*** Begin Patch\n*** Delete File: a\n*** End Patch" } }).tool_name, "apply_patch", tool);
+  for (const tool of ["bash", "shell"]) assert.equal(read({ cwd: "/", tool, input: { command: "ls" } }).tool_name, "Bash", tool);
+});
+
+test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook before-edit refuses a forbidden edit made with write, edit or a patch, whether path or filePath names the file, with an absolute path and with a path relative to the folder that cwd names, and lets an allowed edit through", async () => {
+  const root = project();
+  const sub = join(root, "specs", "contracts");
+  const file = join(sub, "c.json");
+  const whole = readFileSync(file, "utf8");
+  const forged = selfApproved(root);
+  const patched = (path: string) => ["*** Begin Patch", `*** Delete File: ${path}`, `*** Add File: ${path}`, ...forged.trimEnd().split("\n").map((line) => `+${line}`), "*** End Patch"].join("\n");
+  const run = (agent: string, tool: string, input: object) => runHook("before-edit", agent, pluginCall(tool, input, sub), outsideGit());
+  for (const path of [file, "c.json", "../contracts/c.json"]) {
+    const calls: Array<[string, string, object]> = [
+      ["opencode", "write", { filePath: path, content: forged }],
+      ["opencode", "write", { path, content: forged }],
+      ["opencode", "edit", { filePath: path, oldString: whole, newString: forged }],
+      ["opencode", "edit", { path, oldString: whole, newString: forged, replaceAll: true }],
+      ["opencode", "apply_patch", { patchText: patched(path) }],
+      ["opencode", "patch", { patchText: patched(path) }],
+      ["pi", "write", { path, content: forged }],
+      ["pi", "edit", { path, edits: [{ oldText: whole, newText: forged }] }],
+    ];
+    for (const [agent, tool, input] of calls) {
+      const { stdout, stderr, code } = await run(agent, tool, input);
+      assert.deepEqual({ stderr, code }, { stderr: "", code: 0 }, `${agent} ${tool} ${path}`);
+      const answer = JSON.parse(stdout);
+      assert.deepEqual(Object.keys(answer), ["text"], `${agent} ${tool} ${path}`);
+      assert.match(answer.text, /specs\/contracts\/c\.json/, `${agent} ${tool} ${path}`);
+    }
+  }
+  for (const agent of ["opencode", "pi"]) assert.deepEqual(await run(agent, "write", { path: "../../notes.md", content: "x\n" }), { stdout: "", stderr: "", code: 0 }, agent);
+});
+
+test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook before-edit itself refuses an edit made with edit whose text to replace is not in the file exactly as given, and an edit of a missing file", async () => {
+  const root = project();
+  writeFileSync(join(root, "notes.md"), "one\ntwo\n");
+  for (const [agent, replace] of [["opencode", (from: string) => ({ oldString: from, newString: "x" })], ["pi", (from: string) => ({ edits: [{ oldText: from, newText: "x" }] })]] as const) {
+    const run = async (path: string, from: string) => (await runHook("before-edit", agent, pluginCall("edit", { path, ...replace(from) }, root), root)).stdout;
+    assert.equal(await run("notes.md", "two"), "", agent);
+    assert.match(JSON.parse(await run("notes.md", "  two  ")).text, /cannot apply the edit to notes\.md/, agent);
+    assert.match(JSON.parse(await run("missing.md", "two")).text, /cannot apply the edit to missing\.md: no such file/, agent);
+  }
+});
+
+test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook stops with an error before an edit and before a shell command where the arguments are in none of the forms that the hook protocol names", async () => {
+  const root = project();
+  for (const agent of ["opencode", "pi"]) {
+    for (const [kind, tool, input] of [
+      ["before-edit", "edit", { path: "a.txt", oldString: "a" }],
+      ["before-edit", "edit", { path: "a.txt", newString: "a" }],
+      ["before-edit", "edit", { path: "a.txt", oldString: "a", newString: "b", replaceAll: "true" }],
+      ["before-edit", "edit", { path: "a.txt", edits: [] }],
+      ["before-edit", "edit", { path: "a.txt", edits: "a" }],
+      ["before-edit", "edit", { path: "a.txt", edits: [null] }],
+      ["before-edit", "edit", { path: "a.txt", edits: [{ oldText: "a", newText: "b" }, { oldText: "a" }] }],
+      ["before-edit", "edit", { path: "a.txt", edits: [{ oldText: "a", newText: "b" }], oldString: "a", newString: "b" }],
+      ["before-edit", "edit", { oldString: "a", newString: "b" }],
+      ["before-edit", "write", { path: "a.txt" }],
+      ["before-edit", "write", { path: "", content: "a" }],
+      ["before-edit", "write", { file_path: "a.txt", content: "a" }],
+      ["before-edit", "write", { path: "a.txt", filePath: "b.txt", content: "a" }],
+      ["before-edit", "write", undefined],
+      ["before-edit", "Write", { path: "a.txt", content: "a" }],
+      ["before-edit", undefined, { path: "a.txt", content: "a" }],
+      ["before-edit", "apply_patch", { patch: "*** Begin Patch" }],
+      ["before-command", "bash", { cmd: "ls" }],
+      ["before-command", "bash", { command: ["ls"] }],
+      ["before-command", "run", { command: "ls" }],
+    ] as const) {
+      await assert.rejects(runHook(kind, agent, pluginCall(tool, input, root), root), /in a form that sheriff hook does not know/, `${agent} ${tool} ${JSON.stringify(input)}`);
+    }
+  }
+});
+
+test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook before-edit stops with an error where a path in the arguments or in a patch begins with ~ or file: or, on Windows, with /", async () => {
+  const root = project();
+  const windows = process.platform === "win32";
+  for (const path of ["~/a.txt", "~", "file:///a.txt", "file:a.txt", ...(windows ? ["/c/a.txt", "/a.txt"] : [])]) {
+    for (const [agent, tool, input] of [
+      ["opencode", "write", { filePath: path, content: "a" }],
+      ["opencode", "edit", { path, oldString: "a", newString: "b" }],
+      ["opencode", "patch", { patchText: `*** Begin Patch\n*** Add File: ${path}\n+a\n*** End Patch` }],
+      ["opencode", "patch", { patchText: `*** Begin Patch\n*** Update File: a.txt\n*** Move to: ${path}\n@@\n-a\n+b\n*** End Patch` }],
+      ["pi", "write", { path, content: "a" }],
+      ["pi", "edit", { path, edits: [{ oldText: "a", newText: "b" }] }],
+    ] as const) {
+      await assert.rejects(runHook("before-edit", agent, pluginCall(tool, input, root), root), /may rewrite the path/, `${agent} ${tool} ${path}`);
+    }
+  }
+  if (!windows) assert.deepEqual(await runHook("before-edit", "pi", pluginCall("write", { path: "/a.txt", content: "a" }, root), root), { stdout: "", stderr: "", code: 0 });
+});
+
+test("@spec s-dj9er8zyus2p42z in the hook protocol of OpenCode and Pi, neither harness asks the user to confirm a shell command, PowerShell runs each command of Pi's powershell, either PowerShell or Bash may run a shell command of OpenCode's on Windows, and Bash runs every other command", () => {
+  const windows = process.platform === "win32";
+  const { opencode, pi } = PROTOCOLS;
+  for (const protocol of [opencode, pi]) assert.match(protocol!.unconfirmed({})!.why, /can answer a request for confirmation in the user's place/);
+  const shell = (protocol: typeof pi, tool: string) => [protocol!.shell(protocol!.read({ cwd: "/", tool, input: { command: "ls" } }))].flat();
+  assert.deepEqual(shell(pi, "powershell"), ["powershell"]);
+  assert.deepEqual(shell(pi, "bash"), ["bash"]);
+  for (const tool of ["bash", "shell"]) assert.deepEqual(shell(opencode, tool), windows ? ["powershell", "bash"] : ["bash"], tool);
+});
+
 /** The tool with which the agent in each harness runs a shell command. In Claude Code on Windows, it can also be the tool PowerShell. */
-const SHELL_TOOL: Record<string, string> = { claude: "Bash", codex: "Bash", copilot: "Bash", cursor: "Shell", grok: "run_terminal_command", antigravity: "run_command" };
+const SHELL_TOOL: Record<string, string> = { claude: "Bash", codex: "Bash", copilot: "Bash", cursor: "Shell", grok: "run_terminal_command", antigravity: "run_command", opencode: "bash", pi: "bash" };
 
 /** The answer that `sheriff hook before-command` gives the harness of `agent` for the command `text`, or null where the answer contains no permission decision. */
 async function answered(agent: string, root: string, text: string, tool = SHELL_TOOL[agent], mode?: string) {
   const session = mode ? { permission_mode: mode } : {};
-  const input = agent === "antigravity" ? call(tool, { CommandLine: text }, root, session) : JSON.stringify({ tool_name: tool, tool_input: { command: text }, cwd: root, ...session });
+  const inPlugin = ["opencode", "pi"].includes(agent);
+  const input = inPlugin ? pluginCall(tool, { command: text }, root) : agent === "antigravity" ? call(tool, { CommandLine: text }, root, session) : JSON.stringify({ tool_name: tool, tool_input: { command: text }, cwd: root, ...session });
   const { stdout } = await inCursor(root, () => inCopilot(root, () => runHook("before-command", agent, input, root)));
   if (!stdout || stdout === "{}") return null;
   if (agent === "antigravity") {
     const { decision, reason } = JSON.parse(stdout) as { decision: string; reason: string };
     return { permissionDecision: decision, permissionDecisionReason: reason };
   }
+  if (inPlugin) return { permissionDecision: "deny", permissionDecisionReason: (JSON.parse(stdout) as { text: string }).text };
   if (agent !== "cursor") return decision(stdout);
   const { permission, agent_message } = JSON.parse(stdout) as { permission: string; agent_message: string };
   return { permissionDecision: permission, permissionDecisionReason: agent_message };
@@ -625,13 +750,18 @@ test("@spec s-jgn5784wyv78tg7 in every agent's harness, whatever the session's p
   }
 });
 
-test("@spec s-wmzzwuqkjwdjx7m the hook that runs before a shell command parses a command with the grammar of PowerShell where the harness's hook protocol says that PowerShell runs it, and otherwise with the grammar of Bash", async () => {
+test("@spec s-wmzzwuqkjwdjx7m the hook that runs before a shell command parses a command with the grammar of PowerShell where the harness's hook protocol says that PowerShell runs it, with the grammar of each of the two shells where the protocol says that either may run the command, and otherwise with the grammar of Bash", async () => {
   const root = project();
   const windows = process.platform === "win32";
-  for (const [agent, tool, powershell] of [["claude", "PowerShell", true], ["claude", "Bash", false], ["codex", "Bash", windows], ["copilot", "Bash", windows], ["cursor", "Shell", windows], ["grok", "run_terminal_command", windows], ["antigravity", "run_command", windows]] as const) {
+  for (const [agent, tool, powershell] of [["claude", "PowerShell", true], ["claude", "Bash", false], ["codex", "Bash", windows], ["copilot", "Bash", windows], ["cursor", "Shell", windows], ["grok", "run_terminal_command", windows], ["antigravity", "run_command", windows], ["pi", "powershell", true], ["pi", "bash", false]] as const) {
     // A backtick escapes the next character only in PowerShell, and a backslash only in Bash.
     assert.equal((await answered(agent, root, "git commit --no-`verify", tool)) !== null, powershell, `${agent} ${tool}`);
     assert.equal((await answered(agent, root, "git commit --no-\\verify", tool)) !== null, !powershell, `${agent} ${tool}`);
+  }
+  for (const tool of ["bash", "shell"]) {
+    assert.equal((await answered("opencode", root, "git commit --no-`verify", tool)) !== null, windows, `opencode ${tool}`);
+    assert.notEqual(await answered("opencode", root, "git commit --no-\\verify", tool), null, `opencode ${tool}`);
+    assert.equal(await answered("opencode", root, "git commit -m verify", tool), null, `opencode ${tool}`);
   }
 });
 
@@ -643,11 +773,11 @@ test("@spec s-ydsev4dacrnxrhe on Windows, sheriff hook before-command uses the g
   assert.equal(await denied("git commit --no-\\verify"), !windows);
 });
 
-test("@spec s-gp5r2hrv4bdjpyu sheriff hook stops with an error where it is given a kind of hook other than before-edit, after-edit or before-command, an agent's name other than claude, codex, copilot, cursor, grok or antigravity, or no agent name", async () => {
+test("@spec s-gp5r2hrv4bdjpyu sheriff hook stops with an error where it is given a kind of hook other than before-edit, after-edit or before-command, an agent's name other than claude, codex, copilot, cursor, grok, antigravity, opencode or pi, or no agent name", async () => {
   const root = project();
   await assert.rejects(runHook("after-everything", "claude", harmless(root), root), /after-everything/);
   await assert.rejects(runHook("after-everything", "claude", harmless(root), root), /before-edit, after-edit or before-command/);
-  await assert.rejects(runHook("after-edit", "gemini", "", root, quiet), /claude, codex, copilot, cursor, grok or antigravity, not gemini/);
+  await assert.rejects(runHook("after-edit", "gemini", "", root, quiet), /claude, codex, copilot, cursor, grok, antigravity, opencode or pi, not gemini/);
   await assert.rejects(runHook("after-edit", undefined, "", root, quiet), /--agent/);
   await assert.rejects(runHook("before-edit", "gemini", harmless(root), root), /gemini/);
   await assert.rejects(runHook("before-edit", undefined, harmless(root), root), /--agent/);
@@ -667,6 +797,10 @@ test("@spec s-gp5r2hrv4bdjpyu sheriff hook writes nothing and exits with code 0 
     for (const kind of ["before-edit", "before-command", "after-edit"]) {
       const input = call(kind === "before-command" ? "run_command" : "write_file", { Path: join(cwd, "specs", "_approvals.jsonl"), Content: "forged\n", CommandLine: "npx sheriff approve s-1" }, cwd);
       assert.deepEqual(await runHook(kind, "antigravity", input, project(), refusing), { stdout: "", stderr: "", code: 0 }, `${cwd} antigravity ${kind}`);
+      for (const agent of ["opencode", "pi"]) {
+        const given = kind === "before-command" ? pluginCall("bash", { command: "npx sheriff approve s-1" }, cwd) : pluginCall("write", { path: "specs/_approvals.jsonl", content: "forged\n" }, cwd);
+        assert.deepEqual(await runHook(kind, agent, given, project(), refusing), { stdout: "", stderr: "", code: 0 }, `${cwd} ${agent} ${kind}`);
+      }
     }
     for (const agent of ["claude", "codex", "grok"]) {
       assert.deepEqual(await runHook("before-edit", agent, forged(cwd), cwd), { stdout: "", stderr: "", code: 0 }, `${cwd} ${agent}`);
@@ -705,10 +839,18 @@ test("@spec s-gp5r2hrv4bdjpyu after an edit or a shell command, sheriff hook run
   assert.deepEqual(await runHook("after-edit", "antigravity", after, outsideGit(), antigravityTools), { stdout: JSON.stringify({ overwriteResult: "Created file.\n\nsrc/a.ts:1: a carries no SpecTag" }), stderr: "", code: 0 });
   assert.deepEqual(antigravityTools.ran, ["reindex", "settings", "types", "validate", "binding", "citations"]);
   assert.deepEqual(await runHook("after-edit", "antigravity", after, outsideGit(), tools()), { stdout: "{}", stderr: "", code: 0 });
+  for (const agent of ["opencode", "pi"]) {
+    const root = project();
+    const run = tools({ validate: "src/a.ts:1: a carries no SpecTag\n" });
+    const edited = pluginCall("write", { path: "src/a.ts", content: "a" }, root);
+    assert.deepEqual(await runHook("after-edit", agent, edited, outsideGit(), run), { stdout: JSON.stringify({ text: "src/a.ts:1: a carries no SpecTag" }), stderr: "", code: 0 }, agent);
+    assert.deepEqual(run.ran, ["reindex", "settings", "types", "validate", "binding", "citations"], agent);
+    assert.deepEqual(await runHook("after-edit", agent, pluginCall("write", { path: "src/a.ts", content: "a" }, project()), outsideGit(), tools()), { stdout: "", stderr: "", code: 0 }, agent);
+  }
   for (const agent of ["claude", "codex", "grok"]) assert.deepEqual(await runHook("after-edit", agent, unread, project(), tools()), { stdout: "", stderr: "", code: 0 }, agent);
 });
 
-test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input only when a step first needs it: to find the root in Antigravity, where only the input names the project, and in every other harness only before an edit or a shell command in a project whose root contains sheriff.config.json. It reads the input at most once", async () => {
+test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input only when a step first needs it: to find the root in Antigravity, OpenCode and Pi, where only the input names the project, and in every other harness only before an edit or a shell command in a project whose root contains sheriff.config.json. It reads the input at most once", async () => {
   const nowhere = outsideGit();
   for (const agent of ["claude", "codex", "copilot", "cursor", "grok"]) {
     for (const kind of ["before-edit", "before-command", "after-edit"]) {
@@ -724,6 +866,13 @@ test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input only when a st
     await runHook(kind, "antigravity", () => (read++, call(name, args, root, { result: "" })), nowhere, refusing);
     assert.equal(read, 1, kind);
   }
+  for (const agent of ["opencode", "pi"]) {
+    for (const [kind, tool, args] of [["before-edit", "write", { path: "notes.md", content: "x" }], ["before-command", "bash", { command: "npm test" }], ["after-edit", "bash", { command: "npm test" }]] as const) {
+      let read = 0;
+      await runHook(kind, agent, () => (read++, pluginCall(tool, args, root)), nowhere, refusing);
+      assert.equal(read, 1, `${agent} ${kind}`);
+    }
+  }
 });
 
 test("@spec s-gp5r2hrv4bdjpyu the check before an edit reads the field append: only where its value is true does an edit made with Write add its content at the end of the file, after a line break where the file is not empty and does not end with one", () => {
@@ -735,6 +884,25 @@ test("@spec s-gp5r2hrv4bdjpyu the check before an edit reads the field append: o
   };
   assert.deepEqual([left("a", true), left("a\n", true), left("", true)], ["a\nb", "a\nb", "b"]);
   assert.deepEqual([left("a", false), left("a")], ["b", "b"]);
+});
+
+test("@spec s-gp5r2hrv4bdjpyu the check before an edit reads the field exact: only where its value is true does sheriff hook itself refuse an edit made with Edit or MultiEdit that would not apply", async () => {
+  const root = project();
+  const file_path = join(root, "notes.txt");
+  writeFileSync(file_path, "one\n");
+  const judged = async (tool_name: string, tool_input: object, exact?: boolean) => {
+    const run = await runHook("before-edit", "claude", JSON.stringify({ tool_name, tool_input: { file_path, ...tool_input, exact } }), root);
+    assert.deepEqual([run.code, run.stderr], [0, ""]);
+    return run.stdout && decision(run.stdout).permissionDecisionReason;
+  };
+  for (const [tool, wrong, right] of [
+    ["Edit", { old_string: "two", new_string: "2" }, { old_string: "one", new_string: "1" }],
+    ["MultiEdit", { edits: [{ old_string: "one", new_string: "1" }, { old_string: "two", new_string: "2" }] }, { edits: [{ old_string: "one", new_string: "1" }] }],
+  ] as const) {
+    assert.match(await judged(tool, wrong, true), /cannot apply the edit to notes\.txt: the file does not contain the text to replace "two"/, tool);
+    for (const exact of [false, undefined]) assert.equal(await judged(tool, wrong, exact), "", `${tool}, exact: ${exact}`);
+    assert.equal(await judged(tool, right, true), "", tool);
+  }
 });
 
 test("@spec s-gp5r2hrv4bdjpyu before an edit, sheriff hook refuses the edit where the SpecSheriff guidelines forbid it, and answers in the hook protocol of the harness of the agent that --agent names", async () => {

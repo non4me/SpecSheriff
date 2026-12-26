@@ -9,13 +9,14 @@
 // Claude Code, Codex CLI, Copilot and Grok Build read the same JSON for a refusal, and Cursor reads a different JSON object
 // (s-th8crfjnkbugbzy). For what the hook hands the agent after an edit or a shell command, Copilot (s-4h648t7483wv67w) and
 // Cursor each read a JSON object different from the one that the other harnesses read. Antigravity (s-zxj7zu5attznvtd) reads
-// JSON of its own in both cases.
+// JSON of its own in both cases, and so does the code of the plugin for OpenCode and Pi (s-dj9er8zyus2p42z).
 //
 // An exit code other than 0 means that this script has failed. The command that runs it then runs without-node.sh. In
-// Antigravity, this script runs without-node.sh itself where it fails after it has read the hook's input (s-22swtqvtgs8249j).
+// Antigravity, this script runs without-node.sh itself where it fails after it has read the hook's input (s-22swtqvtgs8249j). In
+// OpenCode and Pi, the plugin's code runs this script, and answers with the error itself (s-54zv8kp3kapmcwy).
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { agent, input, lacking, needed, newer, plugin, project, result, takeKept, tools } from "./harness.mjs";
+import { agent, inPackage, input, lacking, needed, newer, plugin, project, result, sheriff, takeKept, tools } from "./harness.mjs";
 
 const FAILURES = {
   "before-edit": "sheriff hook could not judge the edit, which is therefore refused",
@@ -41,6 +42,7 @@ process.env.NoDefaultCurrentDirectoryInExePath = "1";
 
 /** The answer that gives the harness `reason`: a refusal before an edit or a shell command, and otherwise what is handed to the agent. */
 const answer = (reason) => {
+  if (inPackage) return JSON.stringify({ text: reason });
   if (kind === "after-edit") {
     const forms = { copilot: { additionalContext: reason }, cursor: { additional_context: reason }, antigravity: { overwriteResult: `${result}\n\n${reason}` } };
     return JSON.stringify(forms[agent] ?? { decision: "block", reason });
@@ -60,7 +62,7 @@ try {
     throw new Error(`the kind of hook is session-start, before-edit, before-command or after-edit, not ${kind ?? "nothing"}`);
   }
 } catch (error) {
-  if (input === undefined) throw error;
+  if (input === undefined || inPackage) throw error;
   process.stdout.write(otherScript(error));
 }
 
@@ -96,7 +98,7 @@ function judged(root) {
       spawnSync(process.execPath, [`${tools}/dist/viewer-session.js`, "join", root], { input, stdio: [stdin, "ignore", "ignore"], windowsHide: true });
       if (input === undefined) stdin = "ignore";
     }
-    const run = spawnSync(process.execPath, [`${plugin}/hooks/sheriff.mjs`, "hook", kind, "--agent", agent], {
+    const run = spawnSync(process.execPath, [sheriff, "hook", kind, "--agent", agent], {
       input, encoding: "utf8", stdio: [stdin, "pipe", "pipe"], timeout: LIMIT && LIMIT * 1000, killSignal: "SIGKILL", maxBuffer: Infinity, windowsHide: true,
     });
     if (run.status === 0) return run.stdout;

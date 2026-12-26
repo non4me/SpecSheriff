@@ -1,0 +1,23 @@
+{
+  "kind": "before-command",
+  "input": {
+    "cwd": "/home/user/project",
+    "tool": "bash",
+    "input": {
+      "command": "npm test",
+      "description": "Runs the tests"
+    }
+  },
+  "read": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "npm test"
+    }
+  },
+  "outcome": null,
+  "answer": {
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+}
