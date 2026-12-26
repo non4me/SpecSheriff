@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { AGENT_OPTIONS, isAgent } from "./agents.ts";
 import { AGENT } from "./config.ts";
-import type { Agent } from "./init.ts";
 import { writeSnapshot } from "./instruction-snapshot.ts";
 import { readInstructions } from "./reader.ts";
 import type { Runner } from "./review.ts";
@@ -10,8 +10,7 @@ import { setupChecks, type SetupOptions } from "./setup-checks.ts";
 // sheriff doctor (s-8ms6e658up8p6gs): the checks of a repository's setup on request (s-y8rg2exffxayph4), and, with --read, the
 // reader of instruction files for agents (s-rp46jyt787c6ka5).
 
-const AGENTS = ["claude", "codex"];
-const ACCEPTED = "It accepts --agent claude, --agent codex, --read and --snapshot, but not both --read and --snapshot.";
+const ACCEPTED = `It accepts ${AGENT_OPTIONS.join(", ")}, --read and --snapshot, but not both --read and --snapshot.`;
 
 export interface DoctorOptions {
   /** The stream to which sheriff doctor writes the results of the checks or, with --read, only the reader's answer. */
@@ -32,14 +31,14 @@ export function doctor(root: string, args: string[], options: DoctorOptions): nu
   let read = false;
   let snapshot = false;
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--agent" && AGENTS.includes(args[i + 1] ?? "")) agent = args[++i];
+    if (args[i] === "--agent" && isAgent(args[i + 1])) agent = args[++i];
     else if (args[i] === "--read") read = true;
     else if (args[i] === "--snapshot") snapshot = true;
     else return options.err(`sheriff doctor: ${args[i] === "--agent" ? "--agent names no agent that it accepts" : `${args[i]} is no option that it accepts`}. ${ACCEPTED}\n`), 2;
   }
   if (read && snapshot) return options.err(`sheriff doctor: --read and --snapshot cannot be given together. ${ACCEPTED}\n`), 2;
   const file = options.agent === undefined ? AGENT : options.agent;
-  const chosen = (agent ?? (AGENTS.includes(file ?? "") ? file : "claude")) as Agent;
+  const chosen = [agent, file].find(isAgent) ?? "claude";
   // With --read, only the reader's answer goes to the standard output.
   const say = read ? options.err : options.out;
   if (!existsSync(join(root, "sheriff.config.json"))) {

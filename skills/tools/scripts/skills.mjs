@@ -21,6 +21,13 @@ const NO_PLACEHOLDERS = {
   to: "",
 };
 
+/** Removes what `spec-init` and `spec-doctor` say about Antigravity. Of SpecSheriff's two plugins, Antigravity runs only the plugin for Claude Code. */
+const NO_ANTIGRAVITY = {
+  skills: ["spec-init", "spec-doctor"],
+  from: /\nIf the path to this file contains `\.gemini\/config\/plugins\/`[\s\S]*?\.\n(?=\n)/,
+  to: "",
+};
+
 /** Removes what `spec-init` says about the options of the plugin for Claude Code. */
 const NO_OPTIONS = {
   skills: ["spec-init"],
@@ -37,6 +44,7 @@ export const CODEX = [
   },
   // Codex fills in no path, so the text above already tells the agent where the plugin's root is.
   NO_PLACEHOLDERS,
+  NO_ANTIGRAVITY,
   { skills: ["spec-init"], from: "its git hooks, the plugin declared for every clone,", to: "its git hooks, the agent's hooks for Codex," },
   { skills: ["spec-init"], from: 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/check-node.sh"', to: 'sh "<plugin>/hooks/check-node.sh"' },
   { skills: ["spec-init"], from: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/packages.mjs" "${CLAUDE_PLUGIN_ROOT}"', to: 'node "<plugin>/hooks/packages.mjs" "<plugin>"' },
@@ -68,7 +76,7 @@ export const CODEX = [
   { skills: ["spec-remove"], from: "its git hooks, the plugin declared for every clone", to: "its git hooks, the agent's hooks for Codex" },
   {
     skills: ["spec-remove"],
-    from: "2. Also offer to remove the plugin from this machine. If the user agrees, run these commands at the root of\n   the repository:\n   - `claude plugin uninstall <id> --scope project`, which removes the plugin from this project's scope. Claude\n     Code installs it there when a session starts in this project if the plugin is installed in the user scope;\n   - `claude plugin uninstall <id>`, which removes the plugin from the user scope.\n\n   `<id>` is the id that `claude plugin list` shows for the plugin `specsheriff`. That id is\n   `specsheriff@specsheriff-marketplace`, unless the plugin was installed from another marketplace, such as\n   Anthropic's plugin directory. Any other project whose Claude Code settings declare the plugin keeps the plugin\n   installed in its own scope, and the git hooks of such a project keep running the SpecSheriff tools.",
+    from: "2. Also offer to remove the plugin from this machine. If the user agrees, run these commands at the root of\n   the repository:\n   - `claude plugin uninstall <id> --scope project`, which removes the plugin from this project's scope. Claude\n     Code installs it there when a session starts in this project if the plugin is installed in the user scope;\n   - `claude plugin uninstall <id>`, which removes the plugin from the user scope.\n\n   `<id>` is the id that `claude plugin list` shows for the plugin `specsheriff`. That id is\n   `specsheriff@specsheriff-marketplace`, unless the plugin was installed from another marketplace, such as\n   Anthropic's plugin directory. Any other project whose Claude Code settings declare the plugin keeps the plugin\n   installed in its own scope, and the git hooks of such a project keep running the SpecSheriff tools.\n\n   In Antigravity, run `agy plugin uninstall specsheriff` instead of these commands. It removes the plugin for\n   every project on this machine. You are running in Antigravity if the path to this file contains\n   `.gemini/config/plugins/`, or `.gemini\\config\\plugins\\` on Windows.",
     to: "2. Offer to remove the plugin from this machine as well, with `codex plugin remove specsheriff@<marketplace>`,\n   and run that command only if the user agrees. `<marketplace>` is the name of the marketplace from which the\n   plugin was installed. That name is the name of the folder that holds `specsheriff/` in `plugins/cache/` of Codex's\n   home, `$CODEX_HOME` or `~/.codex`. It is `specsheriff-marketplace`, unless the plugin was installed from another\n   marketplace, such as OpenAI's plugin directory. The plugin is installed for the user, not only for this project,\n   so uninstalling it also takes it away from every other project that uses SpecSheriff on this machine.",
   },
 ];
@@ -81,6 +89,7 @@ export const NPM_PACKAGE = [
   { skills: ALL, from: SHERIFF, to: '`node "<tools>/dist/npm.js"`' },
   { skills: ALL, from: /installed in this\s+plugin's\s+root:/, to: "in the npm package `specsheriff`:" },
   NO_PLACEHOLDERS,
+  NO_ANTIGRAVITY,
   {
     skills: ["spec"],
     from: "Run `sheriff guide` and read everything it prints before you do anything else. It prints the guidelines\nthat the project follows:",
@@ -108,7 +117,7 @@ export const NPM_PACKAGE = [
   },
   {
     skills: ["spec-remove"],
-    from: /2\. Also offer to remove the plugin from this machine\.[\s\S]*?such a project keep running the SpecSheriff tools\.\n/,
+    from: /2\. Also offer to remove the plugin from this machine\.[\s\S]*?such a project keep running the SpecSheriff tools\.\n[\s\S]*?on Windows\.\n/,
     to: "2. Also offer to remove the declaration of the MCP server `specsheriff` from the settings of the harness in which\n   you are working. Find the file of those settings that declares the server, and tell the user which file it is\n   and whether it also applies to the user's other projects. If the user agrees, remove from that file the\n   declaration of this server and nothing else.\n",
   },
   { skills: ["spec-settings"], from: /that the\s+plugin delivers\./, to: "that the\n   npm package delivers." },

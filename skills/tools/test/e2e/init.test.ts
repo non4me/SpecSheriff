@@ -80,6 +80,8 @@ test("@spec s-7unxytshhc4md54 sheriff init records no choice of the Views extens
     const run = sheriff(root, "init");
     assert.equal(run.status, 0, run.stderr);
     assert.equal(readFileSync(join(root, "sheriff.config.json"), "utf8"), held);
+    // Of a file that is not valid JSON, nothing is said to be missing.
+    assert.equal(/sheriff.config.json names no/.test(run.stdout), held.includes("}"), held);
     assert.doesNotMatch(run.stdout, /Views extension/);
   }
 });
@@ -189,13 +191,35 @@ test("@spec s-7unxytshhc4md54 sheriff init --agent codex writes the agent's hook
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
 });
 
+test("@spec s-7unxytshhc4md54 sheriff init --agent antigravity declares no plugin in the project, says that each user has to install the plugin for Claude Code in Antigravity, and gives the command that installs it. It writes everything else that it writes for any agent, changes nothing when run again, and sheriff remove takes all of that out except specs/", () => {
+  const root = fresh();
+  const run = sheriff(root, "init", "--agent", "antigravity");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /^each user has to install the plugin for Claude Code in Antigravity.*: agy plugin install https:\/\/github\.com\/non4me\/SpecSheriff\/tree\/release\/skills\/claude-code$/m);
+  const files = [".githooks/commit-msg", ".githooks/pre-commit", ".githooks/pre-push", "AGENTS.md", "sheriff.config.json", "specs/_guidelines/project.json"];
+  const held = () => git(root, "ls-files", "--cached", "--others").stdout.trim().split("\n").sort();
+  assert.deepEqual(held(), files);
+  assert.deepEqual(configOf(root), { code: [], tests: [], extensions: [VIEWS] });
+  assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
+  const texts = () => files.map((path) => readFileSync(join(root, path), "utf8"));
+  const before = texts();
+  const again = sheriff(root, "init", "--agent", "antigravity");
+  assert.doesNotMatch(again.stdout, /^(written|replaced|left as it is)/m);
+  assert.deepEqual([held(), texts()], [files, before]);
+  assert.equal(sheriff(root, "remove").status, 0);
+  for (const path of files.slice(0, -1)) assert.ok(!existsSync(join(root, path)), path);
+  assert.ok(existsSync(join(root, "specs/_guidelines/project.json")));
+});
+
+test("@spec s-7unxytshhc4md54 sheriff init --agent claude and sheriff init --agent codex say nothing about a plugin that each user has to install in Antigravity", () => {
+  for (const agent of ["claude", "codex"]) assert.doesNotMatch(sheriff(fresh(), "init", "--agent", agent).stdout, /Antigravity|agy /, agent);
+});
+
 test("@spec s-7unxytshhc4md54 sheriff init refuses an unknown agent, naming the agents it accepts", () => {
   const root = fresh();
   const run = sheriff(root, "init", "--agent", "gemini");
   assert.notEqual(run.status, 0);
-  assert.match(run.stderr, /gemini/);
-  assert.match(run.stderr, /claude/);
-  assert.match(run.stderr, /codex/);
+  assert.match(run.stderr, /the agent claude, codex or antigravity, not gemini/);
   assert.ok(!existsSync(join(root, ".githooks")));
 });
 
@@ -300,6 +324,7 @@ test("@spec s-7unxytshhc4md54 sheriff remove removes what sheriff init writes fo
   }
   assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), "");
   assert.equal(git(root, "diff", "--cached", "--name-only").stdout, "");
+  assert.equal(git(root, "status", "--porcelain", "--", "specs", "sheriff.bindings.json").stdout, "");
   const again = sheriff(root, "remove");
   assert.equal(again.status, 0, again.stderr);
   assert.doesNotMatch(again.stdout, /removed|unset/);
@@ -376,25 +401,33 @@ test("@spec s-7unxytshhc4md54 sheriff init, when it cannot set core.hooksPath, s
   assert.match(run.stdout, /turn the hooks on with git config core\.hooksPath \.githooks/);
 });
 
-test("@spec s-7unxytshhc4md54 sheriff init names which of the globs for the code, the globs for the tests and the testCommand an existing sheriff.config.json lacks", () => {
+test("@spec s-7unxytshhc4md54 sheriff init names each of the following that sheriff.config.json lacks: the globs for the code, the globs for the tests and the testCommand. It says which key to set for each of them, and to what value. It does so both where it has just written that file and where the file already existed", () => {
   const root = fresh();
+  const [CODE, TESTS, COMMAND] = ['"code" to a list of glob patterns, such as ["src/**"]', '"tests" to a list of glob patterns, such as ["test/**"]', '"testCommand" to the command that runs the tests, such as "npm test"'];
+  const note = () => /^sheriff\.config\.json names no .*$/m.exec(sheriff(root, "init").stdout)?.[0];
+  assert.equal(note(), `sheriff.config.json names no glob pattern for the system's code or the tests, and no command that runs the tests. In that file, set ${CODE}, ${TESTS}, and ${COMMAND}.`);
   writeFileSync(join(root, "sheriff.config.json"), '{ "code": ["src/**"], "tests": [] }\n');
-  const run = sheriff(root, "init");
-  assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, /sheriff\.config\.json names no glob pattern for the tests, and no testCommand/);
+  assert.equal(note(), `sheriff.config.json names no glob pattern for the tests, and no command that runs the tests. In that file, set ${TESTS}, and ${COMMAND}.`);
   writeFileSync(join(root, "sheriff.config.json"), '{ "code": [], "tests": ["test/**"], "testCommand": "npm test" }\n');
-  assert.match(sheriff(root, "init").stdout, /sheriff\.config\.json names no glob pattern for the system's code/);
+  assert.equal(note(), `sheriff.config.json names no glob pattern for the system's code. In that file, set ${CODE}.`);
+  writeFileSync(join(root, "sheriff.config.json"), '{ "code": ["src/**"], "tests": ["test/**"] }\n');
+  assert.equal(note(), `sheriff.config.json names no command that runs the tests. In that file, set ${COMMAND}.`);
   writeFileSync(join(root, "sheriff.config.json"), '{ "code": ["src/**"], "tests": ["test/**"], "testCommand": "npm test" }\n');
-  assert.doesNotMatch(sheriff(root, "init").stdout, /names no/);
+  assert.equal(note(), undefined);
 });
 
-test("@spec s-7unxytshhc4md54 sheriff init replaces no file that differs from what it would write, and names it", () => {
+test("@spec s-7unxytshhc4md54 sheriff init leaves unchanged each file that differs from what it would write, names the file, and does not stage a git hook that differs", () => {
   const root = fresh();
   mkdirSync(join(root, ".githooks"));
   writeFileSync(join(root, ".githooks", "pre-commit"), "ours\n");
+  mkdirSync(join(root, "specs", "_guidelines"), { recursive: true });
+  writeFileSync(join(root, "specs", "_guidelines", "project.json"), "theirs\n");
   const run = sheriff(root, "init");
   assert.equal(readFileSync(join(root, ".githooks", "pre-commit"), "utf8"), "ours\n");
   assert.match(run.stdout, /left as it is: \.githooks\/pre-commit/);
+  assert.doesNotMatch(run.stdout, /staged.*pre-commit/);
+  assert.deepEqual(modes(root), ["100755 .githooks/commit-msg", "100755 .githooks/pre-push"]);
+  assert.equal(readFileSync(join(root, "specs", "_guidelines", "project.json"), "utf8"), "theirs\n");
 });
 
 test("@spec s-7unxytshhc4md54 sheriff init names each declaration in .claude/settings.json that differs from what sheriff init writes, and leaves that declaration unchanged", () => {

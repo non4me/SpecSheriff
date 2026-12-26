@@ -6,8 +6,8 @@ import { matchesGlob } from "./glob.ts";
 
 /** The names that make a file an instruction file for agents in any directory. */
 const NAMES = new Set(["AGENTS.md", "AGENTS.override.md", "CLAUDE.md", "GEMINI.md", ".cursorrules", ".windsurfrules"]);
-/** A file at any depth inside a `.claude/rules/`, `.cursor/rules/` or `.windsurf/rules/` directory anywhere in the repository. */
-const RULES_DIRECTORY = /(^|\/)\.(claude|cursor|windsurf)\/rules\//;
+/** A file at any depth inside an `.agents/rules/`, `.agent/rules/`, `.claude/rules/`, `.cursor/rules/` or `.windsurf/rules/` directory anywhere in the repository. */
+const RULES_DIRECTORY = /(^|\/)\.(agents?|claude|cursor|windsurf)\/rules\//;
 
 /**
  * The instruction files for agents (s-z9f8jwrp7w9vp4z). Each is a file of the repository that git does not ignore. Its name, a

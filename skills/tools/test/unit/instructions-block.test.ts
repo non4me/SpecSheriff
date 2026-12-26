@@ -71,6 +71,16 @@ test("@spec s-b9ed8rbg3zt5vxa for --agent codex, writeBlock writes into AGENTS.o
   assert.deepEqual(report.written, ["AGENTS.md"]);
 });
 
+test("@spec s-b9ed8rbg3zt5vxa for --agent antigravity, writeBlock writes into AGENTS.md at the root, whichever other instruction files exist, and creates AGENTS.md where it is missing", () => {
+  const others = { "AGENTS.override.md": "# Override\n", "CLAUDE.md": "# Ours\n", ".claude/CLAUDE.md": "# Theirs\n" };
+  for (const [held, after] of [[{ ...others, "AGENTS.md": "# Agents\n" }, `# Agents\n\n${BLOCK}`], [others, BLOCK]] as const) {
+    const root = repository(held);
+    writeBlock(root, "antigravity", initReport());
+    assert.equal(read(root, "AGENTS.md"), after);
+    for (const [path, text] of Object.entries(others)) assert.equal(read(root, path), text, path);
+  }
+});
+
 test("@spec s-b9ed8rbg3zt5vxa writeBlock appends the block at the end of a file that contains neither marker, with a blank line between the block and the text before it, and names the file", () => {
   for (const [before, after] of [["# Ours\n", `# Ours\n\n${BLOCK}`], ["# Ours", `# Ours\n\n${BLOCK}`], ["# Ours\n\n", `# Ours\n\n${BLOCK}`], ["", BLOCK]]) {
     const root = repository({ "AGENTS.md": before! });

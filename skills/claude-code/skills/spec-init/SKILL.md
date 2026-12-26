@@ -13,6 +13,9 @@ to the plugin's root in place of `$`, the braces after it and the name inside th
 other command of this skill, and change nothing else in the commands. Derive that path from the path of
 this file, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.
 
+If the path to this file contains `.gemini/config/plugins/`, or `.gemini\config\plugins\` on Windows, you are
+running in Antigravity. There, add the option `--agent antigravity` whenever you run `sheriff init`.
+
 First, run the following command with the Bash tool, exactly as it is written here. The command compares
 the version of Node.js on the `PATH` with the version that the SpecSheriff tools need. The plugin's hook
 makes the same comparison when a session starts. If your shell finds no `sh`, which is common on Windows,
@@ -56,8 +59,8 @@ inserts the path to the plugin's data directory into the command before you read
 values of the plugin's options from Claude Code's settings file. Claude Code writes them there when the
 user saves the options.
 
-In Copilot, Cursor and Grok Build, the plugin's hook makes the plugin's copy of the SpecSheriff tools when a
-session starts. There, the command only checks that such a copy exists. The command recognises these
+In Copilot, Cursor, Grok Build and Antigravity, the plugin's hook makes the plugin's copy of the SpecSheriff
+tools when a session starts. There, the command only checks that such a copy exists. The command recognises these
 harnesses by the placeholders for the plugin's data directories, such as `${GROK_PLUGIN_DATA}`. So leave each
 of these placeholders that is still in the command as it is.
 

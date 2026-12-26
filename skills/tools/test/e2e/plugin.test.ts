@@ -799,7 +799,7 @@ test("@spec s-zgt989rnrc9nvhj in Antigravity, where sheriff hook stops with an e
 });
 
 test("@spec s-zxj7zu5attznvtd when a session starts in Antigravity, the hook gives everything that it has to tell the agent as one JSON object, with exit code 0, in the field injectSteps, whether Node.js runs the hook's script, is missing or is too old", () => {
-  const root = initialised();
+  const root = initialised("antigravity");
   git(root, "config", "--unset", "core.hooksPath");
   const text = saidInAntigravity("session-start", inAntigravity("session-start", root));
   assert.match(text, /^SpecSheriff: the git hooks are turned on/);
@@ -827,13 +827,14 @@ test("@spec s-zxj7zu5attznvtd where a hook has nothing to tell Antigravity, its 
         const run = inAntigravity(kind, project, { plugin, env });
         assert.deepEqual([run.status, run.stdout], [0, "{}"], `${name}, ${kind}: ${run.stderr}`);
       }
-      // The plugin's folder, in which the hook runs, is in this repository, whose root contains sheriff.config.json.
+      // The hook runs in the plugin's folder. PLUGIN is in this repository, whose root contains sheriff.config.json, so a script that
+      // looked for the project from that folder would find one.
       const nowhere = inAntigravity(kind, bare, { plugin, env, input: antigravityInput("", antigravityFields(bare)[kind]) });
       assert.deepEqual([nowhere.status, nowhere.stdout], [0, "{}"], `${name}, ${kind}: ${nowhere.stderr}`);
     }
   }
   assert.equal(git(bare, "config", "core.hooksPath").stdout, "", "the git hooks are not turned on");
-  const root = initialised();
+  const root = initialised("antigravity");
   const env = plugins().env;
   // The first session start asks for the reviewer's settings, which it does once on a machine.
   assert.notEqual(inAntigravity("session-start", root, { env }).stdout, "{}");
@@ -1152,10 +1153,10 @@ test("@spec s-4mej6ccn7xu3d3p when a session starts, the plugin copies its SpecS
 });
 
 /** A repository that adopts the method, set up by the command `sheriff init` of the SpecSheriff tools installed in the plugin for Claude Code. */
-function initialised(): string {
+function initialised(agent = "claude"): string {
   const root = gitRepo(true);
   git(root, "config", "user.email", "owner@example.org");
-  spawnSync(process.execPath, [`${TOOLS}/dist/cli.js`, "init"], { cwd: root, encoding: "utf8" });
+  spawnSync(process.execPath, [`${TOOLS}/dist/cli.js`, "init", "--agent", agent], { cwd: root, encoding: "utf8" });
   return root;
 }
 
@@ -1390,21 +1391,27 @@ test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts runs the 
   assert.doesNotMatch(claude.stdout, /\.codex\/hooks\.json/);
   const codex = spawnSync("sh", [`${CODEX_PLUGIN}/hooks/session-start.sh`], { cwd: root, encoding: "utf8", env: { ...current(codexHome().env), CLAUDE_PROJECT_DIR: slashed(root) } });
   assert.equal(codex.status, 0, codex.stderr);
-  assert.match(codex.stdout, /the SessionStart hook in \.codex\/hooks\.json is missing\. Running sheriff init again writes it/);
+  assert.match(codex.stdout, /the SessionStart hook in \.codex\/hooks\.json is missing\. Running sheriff init --agent codex again writes it/);
   assert.match(codex.stdout, /AGENTS\.md lacks SpecSheriff's block of instructions/);
 });
 
-test("@spec s-y8rg2exffxayph4 sheriff doctor runs the checks of the repository's setup for one agent, claude or codex", () => {
+test("@spec s-y8rg2exffxayph4 in Antigravity, the hook that runs when a session starts runs the checks of the repository's setup for antigravity, although the plugin's file `agent` names claude", () => {
+  const faults = (root: string) => (saidInAntigravity("session-start", inAntigravity("session-start", root)).split("faults below.")[1] ?? "").match(/^- .*$/gm) ?? [];
+  assert.deepEqual(faults(initialised("antigravity")), []);
+  assert.deepEqual(faults(initialised("claude")), ["- AGENTS.md lacks SpecSheriff's block of instructions. Running sheriff init --agent antigravity again writes it."]);
+});
+
+test("@spec s-y8rg2exffxayph4 sheriff doctor runs the checks of the repository's setup for one agent, claude, codex or antigravity", () => {
   const root = initialised();
   const doctor = (agent: string) =>
     spawnSync(process.execPath, [`${TOOLS}/dist/cli.js`, "doctor", "--agent", agent], { cwd: root, encoding: "utf8", env: current(plugins().env) }).stdout;
   // sheriff init has set the repository up for Claude Code only, so only the checks for codex find the hooks of Codex CLI missing.
   assert.match(doctor("codex"), /the SessionStart hook in \.codex\/hooks\.json is missing/);
-  assert.doesNotMatch(doctor("claude"), /\.codex\/hooks\.json is missing/);
+  for (const agent of ["claude", "antigravity"]) assert.doesNotMatch(doctor(agent), /\.codex\/hooks\.json is missing/, agent);
   // The checks for claude find the declaration of the plugin missing, which the checks for codex do not look for.
   rmSync(join(root, ".claude", "settings.json"));
   assert.match(doctor("claude"), /\.claude\/settings\.json/);
-  assert.doesNotMatch(doctor("codex"), /\.claude\/settings\.json/);
+  for (const agent of ["codex", "antigravity"]) assert.doesNotMatch(doctor(agent), /\.claude\/settings\.json/, agent);
 });
 
 test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts runs the checks of the repository's setup only where Node.js is at least the version that the SpecSheriff tools need", () => {
@@ -1884,7 +1891,7 @@ function specInitCommand(data: string | null, grokData: string | null = null): s
   return command;
 }
 
-test("@spec s-ttsc8tpnu46q53s in Copilot, Cursor and Grok Build, spec-init copies no SpecSheriff tools and writes nothing into the user's git configuration before it runs sheriff init. It recognises that it runs in one of them where its content still holds the placeholder for the path to Claude Code's data directory, or no longer holds the placeholder for the path to Grok Build's. It then checks whether any directory in which the git hooks look for the tools of the plugin for Claude Code or of the npm package holds a copy of them. Where none does, it tells the user to start a new session of the agent and to run spec-init again there, and stops", () => {
+test("@spec s-ttsc8tpnu46q53s in Copilot, Cursor, Grok Build and Antigravity, spec-init copies no SpecSheriff tools and writes nothing into the user's git configuration before it runs sheriff init. It recognises that it runs in one of them where its content still holds the placeholder for the path to Claude Code's data directory, or no longer holds the placeholder for the path to Grok Build's. It then checks whether any directory in which the git hooks look for the tools of the plugin for Claude Code or of the npm package holds a copy of them. Where none does, it tells the user to start a new session of the agent and to run spec-init again there, and stops", () => {
   const text = read(`${PLUGIN}/skills/spec-init/SKILL.md`);
   const from = text.indexOf("Before step 1, run the command just above step 1");
   const at = text.indexOf("--plugin-only");
@@ -1895,7 +1902,7 @@ test("@spec s-ttsc8tpnu46q53s in Copilot, Cursor and Grok Build, spec-init copie
   assert.match(said, /leave each of these placeholders that is still in the command as it is/);
 
   const root = gitRepo(true);
-  const keys = ["specsheriff.claudePluginData", "specsheriff.copilotPluginData", "specsheriff.grokPluginData", "specsheriff.npmPluginData"];
+  const keys = ["specsheriff.claudePluginData", "specsheriff.copilotPluginData", "specsheriff.grokPluginData", "specsheriff.antigravityPluginData", "specsheriff.npmPluginData"];
   for (const shell of SHELLS) {
     // Grok Build puts its own directory in place of both placeholders where the user runs spec-init as a slash command.
     for (const slash of [false, true]) {

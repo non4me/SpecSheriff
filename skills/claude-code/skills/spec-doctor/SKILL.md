@@ -17,6 +17,10 @@ this file, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin
 
 Where the repository has no `sheriff.config.json`, use the skill `spec-init` instead of the steps below.
 
+If the path to this file contains `.gemini/config/plugins/`, or `.gemini\config\plugins\` on Windows, you are
+running in Antigravity. There, add the option `--agent antigravity` whenever you run `sheriff doctor` or
+`sheriff init`.
+
 ## The steps
 
 1. Run `sheriff doctor --read`. It runs the checks of the repository's setup and has the reader of instruction files

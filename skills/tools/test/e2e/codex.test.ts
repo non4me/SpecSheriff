@@ -125,6 +125,31 @@ test("@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, and in the plugin for
   }
 });
 
+/** The sentence in a skill of the plugin for Claude Code that says how to tell whether the skill is running in Antigravity. Every run of whitespace in the sentence is replaced with one space. */
+const IN_ANTIGRAVITY = "If the path to this file contains `.gemini/config/plugins/`, or `.gemini\\config\\plugins\\` on Windows, you are running in Antigravity.";
+
+test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Claude Code adds --agent antigravity to sheriff init where its SKILL.md is inside the directory in which Antigravity keeps installed plugins. spec-init in the plugin for Codex CLI, which Antigravity does not run, says nothing about Antigravity", () => {
+  const text = read(`${PLUGIN}/skills/spec-init/SKILL.md`).replace(/\s+/g, " ");
+  const at = text.indexOf(`${IN_ANTIGRAVITY} There, add the option \`--agent antigravity\` whenever you run \`sheriff init\`.`);
+  assert.ok(at > 0 && at < text.indexOf("1. Run `sheriff init`"), "the agent reads this before it runs sheriff init");
+  assert.match(text, /In Copilot, Cursor, Grok Build and Antigravity, the plugin's hook makes the plugin's copy of the SpecSheriff tools when a session starts/);
+  assert.doesNotMatch(read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`), /antigravity|\.gemini/i);
+});
+
+test("@spec s-4xhnj5v8nd5vgb5 spec-doctor in the plugin for Claude Code recognises Antigravity in the same way as spec-init does, and there adds --agent antigravity whenever it runs sheriff doctor or sheriff init. spec-doctor in the plugin for Codex CLI says nothing about Antigravity", () => {
+  const text = read(`${PLUGIN}/skills/spec-doctor/SKILL.md`).replace(/\s+/g, " ");
+  const at = text.indexOf(`${IN_ANTIGRAVITY} There, add the option \`--agent antigravity\` whenever you run \`sheriff doctor\` or \`sheriff init\`.`);
+  assert.ok(at > 0 && at < text.indexOf("1. Run `sheriff doctor --read`"), "the agent reads this before it runs sheriff doctor");
+  assert.doesNotMatch(read(`${CODEX_PLUGIN}/skills/spec-doctor/SKILL.md`), /antigravity|\.gemini/i);
+});
+
+test("@spec s-jn3rauw6a8zeefn in Antigravity, spec-remove offers to remove the plugin with Antigravity's own command", () => {
+  const steps = read(`${PLUGIN}/skills/spec-remove/SKILL.md`).replace(/\s+/g, " ").split(/ (?=\d\. )/).slice(1);
+  assert.match(steps[1]!, /In Antigravity, run `agy plugin uninstall specsheriff` instead of these commands\./);
+  assert.ok(steps[1]!.includes("`.gemini/config/plugins/`"), "how the skill recognises Antigravity");
+  assert.doesNotMatch(read(`${CODEX_PLUGIN}/skills/spec-remove/SKILL.md`), /antigravity|agy /i);
+});
+
 test("@spec s-jn3rauw6a8zeefn spec-remove runs sheriff remove and then offers to remove its own plugin from the machine", () => {
   const claude = read(`${PLUGIN}/skills/spec-remove/SKILL.md`);
   assert.match(claude, /Run `sheriff remove`/);
@@ -751,7 +776,7 @@ test("@spec s-y8rg2exffxayph4 the agent's hook for Codex that runs when a sessio
   writeFileSync(join(root, ".githooks", "pre-push"), git(REPO, "show", "v0.2.2:skills/tools/assets/githook").stdout);
   const run = codexHook("SessionStart", codexHome(), root, "{}");
   assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, /\.githooks\/pre-push contains what an earlier release of sheriff init wrote\. Running sheriff init again replaces it/);
+  assert.match(run.stdout, /\.githooks\/pre-push contains what an earlier release of sheriff init wrote\. Running sheriff init --agent codex again replaces it/);
 });
 
 test("@spec s-477gtdrkw34dzxw before an edit made with apply_patch, the agent's hook for Codex runs sheriff hook before-edit, which refuses a patch that would add a node approved while no approval in force covers its wording", () => {

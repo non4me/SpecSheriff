@@ -197,8 +197,8 @@ async function inProject(root) {
     tell(`SpecSheriff: the agent's hooks and skills cannot run the SpecSheriff tools of this release, because these tools could not be installed into ${plugin}. So the hooks that run before an edit and before a shell command refuse every edit and every shell command. Why: ${installation.stdout?.trim() || installation.error?.message}`);
     tell("Tell the user all of this, quoting why, and tell the user that this hook tries the installation again when each new session starts.");
   }
-  // The checks of the repository's setup, for the agent of this plugin, each fault named for the user (s-y8rg2exffxayph4).
-  if (installed) script(`${tools}/dist/session-checks.js`, root, madeFor);
+  // The checks of the repository's setup, for Antigravity or for the agent of this plugin, each fault named for the user (s-y8rg2exffxayph4).
+  if (installed) script(`${tools}/dist/session-checks.js`, root, agent === "antigravity" ? agent : madeFor);
   reviewerSettings(await runnerOf(root));
   if (!installed) return;
   // Each chosen extension of the guidelines that the plugin does not deliver, with what can be done about it (s-eajb9dhnynmz77u).

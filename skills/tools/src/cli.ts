@@ -65,9 +65,10 @@ Commands:
                               status approved [--confirm], status draft, strict on, strict off,
                               extension <name> on, extension <name> off; with no terminal attached,
                               extension <name> off takes --answer <question>=<answer> and --defaults
-  init [--agent claude|codex] set the repository up: the git hooks, the agent's plugin or hooks, settings
+  init [--agent claude|codex|antigravity]
+                              set the repository up: the git hooks, the agent's plugin or hooks, settings
   remove                      take out of the repository what init writes, leaving specs/ as it is
-  doctor [--agent claude|codex] [--read | --snapshot]
+  doctor [--agent claude|codex|antigravity] [--read | --snapshot]
                               run the checks of the repository's setup; --read has the reader of
                               instruction files for agents read those files, and --snapshot writes the
                               snapshot of the instruction files anew before the checks
@@ -284,7 +285,7 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       return answer.code;
     }
     case "init": {
-      if (args.length && (args[0] !== "--agent" || args.length !== 2)) throw new Error("the only option is --agent claude or --agent codex");
+      if (args.length && (args[0] !== "--agent" || args.length !== 2)) throw new Error("the only option is --agent claude, --agent codex or --agent antigravity");
       const report = init(root, args[1]);
       for (const p of report.written) process.stdout.write(`written: ${p}\n`);
       for (const p of report.replaced) process.stdout.write(`replaced: ${p}, which an earlier release of sheriff init wrote\n`);

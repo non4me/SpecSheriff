@@ -398,15 +398,17 @@ const passages = (dir: string, name: string) =>
 /** The beginning of each passage that a skill in the npm package leaves out or words in its own way. The first two are in every skill. */
 const COMMAND = /`sheriff` here is the command .*installed in this plugin's root:/;
 const PLACEHOLDER = /^If the path in that command begins with `\$`/;
+const ANTIGRAVITY = /^If the path to this file contains `\.gemini\/config\/plugins\/`/;
 const DIFFERENT: Record<string, RegExp[]> = {
   spec: [/^Run `sheriff guide` and read everything/, /^After the guidelines, `sheriff guide` lists/, /^Where the text of any node leaves you unsure/],
   "spec-init": [
-    /^First, run the following command/, /^```sh sh .*check-node\.sh"/, /^If the command prints nothing, continue with this skill/,
+    ANTIGRAVITY, /^First, run the following command/, /^```sh sh .*check-node\.sh"/, /^If the command prints nothing, continue with this skill/,
     /^Then run the following command/, /^```sh node .*packages\.mjs"/, /^If the command prints anything, tell the user what it printed/,
-    /^Before step 1, run the command just above step 1/, /^In Claude Code, the command does the work that the plugin's hook does/, /^In Copilot, Cursor and Grok Build, the plugin's hook/, /^```sh node .*session-start --plugin-only/,
+    /^Before step 1, run the command just above step 1/, /^In Claude Code, the command does the work that the plugin's hook does/, /^In Copilot, Cursor, Grok Build and Antigravity, the plugin's hook/, /^```sh node .*session-start --plugin-only/,
     /^3\. The independent reviewer runs on each commit/,
   ],
-  "spec-remove": [/^2\. Also offer to remove the plugin from this machine/, /^- `claude plugin uninstall <id> --scope project`/, /^- `claude plugin uninstall <id>`,/, /^`<id>` is the id that `claude plugin list` shows/],
+  "spec-remove": [/^2\. Also offer to remove the plugin from this machine/, /^- `claude plugin uninstall <id> --scope project`/, /^- `claude plugin uninstall <id>`,/, /^`<id>` is the id that `claude plugin list` shows/, /^In Antigravity, run `agy plugin uninstall specsheriff`/],
+  "spec-doctor": [ANTIGRAVITY],
   "spec-review": [/^Once an owner has read a node in full and agreed to the wording/],
   "spec-settings": [/^1\. Run `sheriff settings`/],
 };

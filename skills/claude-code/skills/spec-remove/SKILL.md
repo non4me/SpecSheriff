@@ -27,3 +27,7 @@ this file, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin
    `specsheriff@specsheriff-marketplace`, unless the plugin was installed from another marketplace, such as
    Anthropic's plugin directory. Any other project whose Claude Code settings declare the plugin keeps the plugin
    installed in its own scope, and the git hooks of such a project keep running the SpecSheriff tools.
+
+   In Antigravity, run `agy plugin uninstall specsheriff` instead of these commands. It removes the plugin for
+   every project on this machine. You are running in Antigravity if the path to this file contains
+   `.gemini/config/plugins/`, or `.gemini\config\plugins\` on Windows.

@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { initAgain, type Agent } from "./agents.ts";
 import { git } from "./diff.ts";
-import type { Agent, InitReport, RemoveReport } from "./init.ts";
+import type { InitReport, RemoveReport } from "./init.ts";
 
 // SpecSheriff's block of instructions (s-b9ed8rbg3zt5vxa): the lines that sheriff init writes between two markers into an
 // instruction file for agents, and that sheriff remove takes out.
@@ -127,6 +128,7 @@ const read = (root: string, path: string) => (existsSync(join(root, path)) ? rea
 /** The instruction file into which sheriff init writes the block for the agent. */
 function chosen(root: string, agent: Agent): string {
   if (agent === "codex") return read(root, "AGENTS.override.md")?.trim() ? "AGENTS.override.md" : "AGENTS.md";
+  if (agent === "antigravity") return "AGENTS.md";
   return ["CLAUDE.md", ".claude/CLAUDE.md", "AGENTS.md"].find((path) => existsSync(join(root, path))) ?? "CLAUDE.md";
 }
 
@@ -141,11 +143,11 @@ export function blockFault(root: string, agent: Agent, assets: URL = ASSETS): st
   if (ignored(root, path)) return null;
   const lines = linesOf(read(root, path) ?? "");
   const found = markers(lines);
-  if (found === null) return `${path} lacks ${NAME}. Running sheriff init again writes it.`;
+  if (found === null) return `${path} lacks ${NAME}. ${initAgain(agent)} writes it.`;
   if (found === "malformed") return `${path} lacks one pair of markers of ${NAME}: a marker is repeated, unpaired or out of order.`;
   const between = lines.slice(found.begin + 1, found.end).join("");
   if (lf(between) === lf(TEXT) || !earlier(assets).some((v) => lf(v) === lf(between))) return null;
-  return `${path} contains ${NAME} as an earlier release of sheriff init wrote it. Running sheriff init again replaces it.`;
+  return `${path} contains ${NAME} as an earlier release of sheriff init wrote it. ${initAgain(agent)} replaces it.`;
 }
 
 /**

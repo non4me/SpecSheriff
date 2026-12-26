@@ -4,7 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { doctor, type DoctorOptions } from "../../src/doctor.ts";
-import { init, type Agent } from "../../src/init.ts";
+import type { Agent } from "../../src/agents.ts";
+import { init } from "../../src/init.ts";
 import { readSnapshot, snapshotPath } from "../../src/instruction-snapshot.ts";
 import type { Runner } from "../../src/review.ts";
 import { git, put } from "../code-project.ts";
@@ -68,6 +69,10 @@ test("@spec s-8ms6e658up8p6gs sheriff doctor runs the checks for the agent named
   assert.match(run(root, [], { agent: "codex" }).out, codexFault);
   assert.doesNotMatch(run(root, [], { agent: null }).out, codexFault);
   assert.doesNotMatch(run(root, ["--agent", "claude"], { agent: "codex" }).out, codexFault);
+  const antigravity = run(root, ["--agent", "antigravity"]);
+  assert.equal(antigravity.code, 1);
+  assert.deepEqual(antigravity.out.match(/^ {2}- .*$/gm), ["  - AGENTS.md lacks SpecSheriff's block of instructions. Running sheriff init --agent antigravity again writes it."]);
+  assert.equal(run(setUp("antigravity"), ["--agent", "antigravity"], { agent: "codex" }).code, 0);
 });
 
 test("@spec s-8ms6e658up8p6gs where the repository's root contains no sheriff.config.json, sheriff doctor only says that sheriff init has not set the repository up, and exits with code 1", () => {
@@ -87,7 +92,7 @@ test("@spec s-8ms6e658up8p6gs sheriff doctor refuses any other agent or option, 
     const result = run(root, args, { run: quiet });
     assert.equal(result.code, 2, args.join(" "));
     assert.equal(result.out, "");
-    assert.match(result.err, /--agent claude, --agent codex, --read and --snapshot/);
+    assert.match(result.err, /--agent claude, --agent codex, --agent antigravity, --read and --snapshot/);
     assert.match(result.err, /not both --read and --snapshot/);
   }
   assert.ok(!existsSync(snapshotPath(root)), "a refused command runs no check");

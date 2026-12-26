@@ -2,8 +2,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { initAgain, type Agent } from "./agents.ts";
 import { git } from "./diff.ts";
-import { earlierDeclarations, hookFaults, missingDeclarations, type Agent } from "./init.ts";
+import { earlierDeclarations, hookFaults, missingDeclarations } from "./init.ts";
 import { blockFault } from "./instructions-block.ts";
 import { currentTexts, readSnapshot, writeSnapshot } from "./instruction-snapshot.ts";
 import { parentSpecification } from "./binding.ts";
@@ -38,13 +39,16 @@ const GIT_HOOKS = new Set([
   "fsmonitor-watchman", "p4-changelist", "p4-prepare-changelist", "p4-post-changelist", "p4-pre-submit", "post-index-change",
 ]);
 
-/** Runs the checks of the repository's setup for the agent, in the order in which the rule on these checks (s-y8rg2exffxayph4) lists them. */
+/**
+ * Runs the checks of the repository's setup for the agent, in the order in which the rule on these checks (s-y8rg2exffxayph4) lists them. For
+ * Antigravity, sheriff init declares no plugin, so there is no declaration to check.
+ */
 export function setupChecks(root: string, agent: Agent, options: SetupOptions = {}): SetupCheck[] {
   return [
-    { name: "git's core.hooksPath names .githooks", faults: hooksPathFaults(root) },
-    { name: "the git hooks that sheriff init writes are in .githooks/, as this release writes them", faults: hookFaults(root, options.assets) },
+    { name: "git's core.hooksPath names .githooks", faults: hooksPathFaults(root, agent) },
+    { name: "the git hooks that sheriff init writes are in .githooks/, as this release writes them", faults: hookFaults(root, agent, options.assets) },
     { name: "the git hooks in .githooks/ are executable", faults: executableFaults(root) },
-    { name: `the declarations of the plugin for ${agent === "claude" ? "Claude Code" : "Codex CLI"} that sheriff init writes are present`, faults: missingDeclarations(root, agent) },
+    ...(agent === "antigravity" ? [] : [{ name: `the declarations of the plugin for ${agent === "claude" ? "Claude Code" : "Codex CLI"} that sheriff init writes are present`, faults: missingDeclarations(root, agent) }]),
     { name: "no declaration or hook in the agents' settings contains what an earlier release of sheriff init wrote", faults: earlierDeclarations(root, options.assets) },
     { name: "the git hooks find SpecSheriff tools that can run", faults: toolsFaults(options.env ?? process.env, options.node ?? process.versions.node) },
     { name: "sheriff validate accepts the specification", faults: validateFaults(root) },
@@ -53,11 +57,11 @@ export function setupChecks(root: string, agent: Agent, options: SetupOptions = 
   ];
 }
 
-function hooksPathFaults(root: string): string[] {
+function hooksPathFaults(root: string, agent: Agent): string[] {
   const path = git(root, "config", "core.hooksPath").out.trim();
   if (path === ".githooks") return [];
-  if (!path) return ["git's core.hooksPath is unset, so git runs none of the git hooks in .githooks/. Running sheriff init again sets it to .githooks."];
-  return [`git's core.hooksPath names ${path}, not .githooks, so git runs none of the git hooks that sheriff init writes. Running sheriff init again sets it to .githooks.`];
+  if (!path) return [`git's core.hooksPath is unset, so git runs none of the git hooks in .githooks/. ${initAgain(agent)} sets it to .githooks.`];
+  return [`git's core.hooksPath names ${path}, not .githooks, so git runs none of the git hooks that sheriff init writes. ${initAgain(agent)} sets it to .githooks.`];
 }
 
 /**

@@ -1,5 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
+import { AGENTS, initAgain, isAgent, type Agent } from "./agents.ts";
 import { isUnionLine } from "./approvals.ts";
 import { loadConfig } from "./config.ts";
 import { git } from "./diff.ts";
@@ -9,10 +10,6 @@ import { newSid } from "./reindex.ts";
 import { append } from "./settings.ts";
 import { canonical, loadSpecification } from "./spec-files.ts";
 import { writtenVersion } from "./schema.ts";
-
-/** The agents a repository is set up for: Claude Code and Codex CLI. */
-export const AGENTS = ["claude", "codex"] as const;
-export type Agent = (typeof AGENTS)[number];
 
 export interface InitReport {
   written: string[];
@@ -121,6 +118,9 @@ const writeSettings = (root: string, path: string, settings: object) => {
 
 const ATTRIBUTES = ".gitattributes";
 
+/** The command that installs the plugin for Claude Code in Antigravity. A project cannot declare the plugin to Antigravity for every clone. */
+const ANTIGRAVITY_INSTALL = "agy plugin install https://github.com/non4me/SpecSheriff/tree/release/skills/claude-code";
+
 /**
  * Sets a repository up for the SpecSheriff tools and for the agent passed as `agent`. It replaces a hook or a
  * declaration that an earlier release of sheriff init wrote. It replaces no other file that differs from what it would
@@ -128,7 +128,7 @@ const ATTRIBUTES = ".gitattributes";
  * By default, that folder is the SpecSheriff tools' own assets folder.
  */
 export function init(root: string, agent: string = "claude", assets: URL = ASSETS): InitReport {
-  if (!(AGENTS as readonly string[]).includes(agent)) throw new Error(`sheriff init sets a repository up for the agent ${AGENTS.join(" or ")}, not ${agent}`);
+  if (!isAgent(agent)) throw new Error(`sheriff init sets a repository up for the agent ${AGENTS.slice(0, -1).join(", ")} or ${AGENTS.at(-1)}, not ${agent}`);
   const report: InitReport = { written: [], replaced: [], left: [], notes: [] };
   const write = (path: string, text: string, executable = false, kind?: string) => {
     const full = join(root, path);
@@ -155,8 +155,9 @@ export function init(root: string, agent: string = "claude", assets: URL = ASSET
   }
 
   if (agent === "claude") declareToClaude(root, report, assets);
-  else writeCodexHooks(root, report, assets);
-  writeBlock(root, agent as Agent, report);
+  else if (agent === "codex") writeCodexHooks(root, report, assets);
+  else report.notes.push(`each user has to install the plugin for Claude Code in Antigravity, since a project cannot declare it there: ${ANTIGRAVITY_INSTALL}`);
+  writeBlock(root, agent, report, assets);
 
   // Taking up the method moves where git looks for hooks, so a hook the repository ran before stops running: each is
   // named, with where to move it to keep it running (s-n4m5zvh96yb299p).
@@ -177,22 +178,9 @@ export function init(root: string, agent: string = "claude", assets: URL = ASSET
     else report.notes.push("not a git repository: turn the hooks on with git config core.hooksPath .githooks");
   }
 
-  if (!existsSync(join(root, "sheriff.config.json"))) {
-    write("sheriff.config.json", JSON.stringify({ code: [], tests: [] }, null, 2) + "\n");
-    report.notes.push("name in sheriff.config.json where the system's code and its tests live, and the testCommand");
-  } else {
-    // An existing settings file is reported where it lacks the globs for the code or for the tests, or the testCommand.
-    let settings: { code?: unknown[]; tests?: unknown[]; testCommand?: unknown } = {};
-    try {
-      settings = JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
-    } catch {
-      // the checks report a settings file that cannot be read, so nothing is added here
-    }
-    const globs = [!settings.code?.length && "the system's code", !settings.tests?.length && "the tests"].filter((g): g is string => !!g);
-    let lacks = globs.length ? `names no glob pattern for ${globs.join(" or ")}` : "";
-    if (!settings.testCommand) lacks = lacks ? `${lacks}, and no testCommand` : "names no testCommand";
-    if (lacks) report.notes.push(`sheriff.config.json ${lacks}: name them there`);
-  }
+  if (!existsSync(join(root, "sheriff.config.json"))) write("sheriff.config.json", JSON.stringify({ code: [], tests: [] }, null, 2) + "\n");
+  const lacks = settingsNote(root);
+  if (lacks) report.notes.push(lacks);
   if (!existsSync(join(root, "specs", "_guidelines", "project.json"))) {
     const owner = git(root, "config", "user.email").out.trim();
     if (!owner) report.notes.push("git names no email: specs/_guidelines/project.json was not written; set git config user.email and run sheriff init again");
@@ -208,6 +196,30 @@ export function init(root: string, agent: string = "claude", assets: URL = ASSET
   }
   chooseViews(root, report);
   return report;
+}
+
+/**
+ * Says which of the following `sheriff.config.json` lacks, and how to set each one that it lacks: the glob patterns for the code, the
+ * glob patterns for the tests and the `testCommand`. The result is "" where the file lacks none of them.
+ */
+function settingsNote(root: string): string {
+  let settings: { code?: unknown[]; tests?: unknown[]; testCommand?: unknown };
+  try {
+    settings = JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+  } catch {
+    return ""; // the checks report a settings file that cannot be read
+  }
+  const lacking = [
+    !settings.code?.length && { what: "the system's code", set: '"code" to a list of glob patterns, such as ["src/**"]' },
+    !settings.tests?.length && { what: "the tests", set: '"tests" to a list of glob patterns, such as ["test/**"]' },
+  ].filter((entry) => !!entry);
+  const lacks = lacking.length ? [`no glob pattern for ${lacking.map((g) => g.what).join(" or ")}`] : [];
+  const set = lacking.map((g) => g.set);
+  if (!settings.testCommand) {
+    lacks.push("no command that runs the tests");
+    set.push('"testCommand" to the command that runs the tests, such as "npm test"');
+  }
+  return set.length ? `sheriff.config.json names ${lacks.join(", and ")}. In that file, set ${[...set.slice(0, -1), ""].join(", ")}${set.length > 1 ? "and " : ""}${set.at(-1)}.` : "";
 }
 
 /**
@@ -292,28 +304,30 @@ function writeCodexHooks(root: string, report: InitReport, assets: URL): void {
 }
 
 /**
- * The faults that the checks of a repository's setup (s-y8rg2exffxayph4) find in the git hooks that sheriff init writes: each such
- * git hook that is missing from `.githooks/` or contains what an earlier release of sheriff init wrote.
+ * The faults that the checks of a repository's setup (s-y8rg2exffxayph4) find in the git hooks that sheriff init writes: one for
+ * each such git hook that is missing from `.githooks/` or contains what an earlier release of sheriff init wrote. The text of each fault gives the
+ * command that sets the repository up again for the agent named by the parameter `agent`.
  */
-export function hookFaults(root: string, assets: URL = ASSETS): string[] {
+export function hookFaults(root: string, agent: Agent, assets: URL = ASSETS): string[] {
   return HOOKS.flatMap((hook) => {
     const path = join(root, ".githooks", hook);
-    if (!existsSync(path)) return [`the git hook .githooks/${hook}, which sheriff init writes, is missing. Running sheriff init again writes it.`];
+    if (!existsSync(path)) return [`the git hook .githooks/${hook}, which sheriff init writes, is missing. ${initAgain(agent)} writes it.`];
     const held = readFileSync(path, "utf8");
     if (lf(held) === lf(HOOK) || !writtenBefore("githook", held, assets)) return [];
-    return [`the git hook .githooks/${hook} contains what an earlier release of sheriff init wrote. Running sheriff init again replaces it.`];
+    return [`the git hook .githooks/${hook} contains what an earlier release of sheriff init wrote. ${initAgain(agent)} replaces it.`];
   });
 }
 
 /**
- * The faults that the checks of a repository's setup find in the declarations of the agent's plugin: each declaration that sheriff
- * init writes for the agent and that is missing. A declaration that the project has changed is not missing.
+ * The faults that the checks of a repository's setup find in the declarations of the plugin for the agent named by the parameter
+ * `agent`: one for each declaration that sheriff init writes for that agent and that is missing. A declaration that the project has changed is not missing. For Antigravity, sheriff init
+ * writes none.
  */
-export function missingDeclarations(root: string, agent: Agent): string[] {
+export function missingDeclarations(root: string, agent: Exclude<Agent, "antigravity">): string[] {
   const path = agent === "claude" ? ".claude/settings.json" : ".codex/hooks.json";
   const settings = readSettings(root, path, [], []);
   if (!settings) return [`${path} is not JSON, so it holds none of the declarations that sheriff init writes.`];
-  const missing = (what: string) => `${what} is missing. Running sheriff init again writes it.`;
+  const missing = (what: string) => `${what} is missing. ${initAgain(agent)} writes it.`;
   if (agent === "claude") {
     return Object.entries(DECLARED).flatMap(([key, entries]) =>
       Object.keys(entries).filter((name) => !(name in (settings[key] ?? {}))).map((name) => missing(claudeDeclaration(key, name))));
@@ -333,23 +347,24 @@ export function missingDeclarations(root: string, agent: Agent): string[] {
  * wrote. The earlier releases' texts are read from the assets folder passed as an argument, which defaults to the SpecSheriff tools' own assets folder.
  */
 export function earlierDeclarations(root: string, assets: URL = ASSETS): string[] {
-  const replaced = (what: string) => `${what} contains what an earlier release of sheriff init wrote. Running sheriff init again replaces it.`;
+  // sheriff init replaces a declaration only where it sets the repository up for the agent whose settings contain that declaration.
+  const replaced = (what: string, agent: Agent) => `${what} contains what an earlier release of sheriff init wrote. ${initAgain(agent)} replaces it.`;
   const claude = readSettings(root, ".claude/settings.json", [], []) ?? {};
   const codex = readSettings(root, ".codex/hooks.json", [], []) ?? {};
   return [
     ...Object.entries(DECLARED).flatMap(([key, entries]) => Object.entries(entries).flatMap(([name, value]) => {
       const held = claude[key]?.[name];
       if (held === undefined || JSON.stringify(held) === JSON.stringify(value)) return [];
-      return writtenBefore(`claude-${key}`, JSON.stringify(held), assets) ? [replaced(claudeDeclaration(key, name))] : [];
+      return writtenBefore(`claude-${key}`, JSON.stringify(held), assets) ? [replaced(claudeDeclaration(key, name), "claude")] : [];
     })),
     ...CODEX_EVENTS.flatMap((event) => ((codex.hooks?.[event] ?? []) as unknown[])
-      .filter((e) => codexEntryBefore(event, e, assets)).map((e) => replaced(codexHook(event, e)))),
+      .filter((e) => codexEntryBefore(event, e, assets)).map((e) => replaced(codexHook(event, e), "codex"))),
   ];
 }
 
 /**
- * Removes from a repository what sheriff init writes outside `specs/` for each of the two agents, Claude Code and Codex
- * CLI, as s-7unxytshhc4md54 lists it. It leaves in place the specification and each hook or declaration that differs
+ * Removes from a repository what sheriff init writes outside `specs/` for each agent that it supports, as
+ * s-7unxytshhc4md54 lists it. It leaves in place the specification and each hook or declaration that differs
  * from what sheriff init writes now or wrote in an earlier release, and names each of them. It stages nothing. Like
  * sheriff init, it reads the texts written by earlier releases from the folder passed as `assets`.
  */
