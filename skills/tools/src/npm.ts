@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // What the commands `specsheriff` and `sheriff` of the npm package run (s-zdrpbbjuwna7w2w): `sheriff` from the SpecSheriff tools in the
-// npm package. For `sheriff mcp` and `sheriff init`, this program also prepares the machine for the git hooks, which cannot find the
-// SpecSheriff tools in npm's cache.
+// npm package. For `sheriff mcp`, `sheriff init` and `sheriff install`, this program also puts a copy of the SpecSheriff tools on the machine
+// for the git hooks and for the project's plugin file for OpenCode or Pi, which cannot find the SpecSheriff tools in npm's cache.
 //
 // Everything that the program says goes to standard error, because the MCP server exchanges the messages of its protocol over standard output.
 import { execFile } from "node:child_process";
@@ -130,31 +130,38 @@ async function turnGitHooksOn(): Promise<void> {
   say(`the git hooks of ${root} are turned on: core.hooksPath is .githooks`);
 }
 
-/** Carries out one step in preparing the machine for the git hooks. Where that step fails, the command that the user or the harness has started runs all the same. */
-async function step(failure: string, work: () => Promise<void>): Promise<void> {
+/** Carries out one step in preparing the machine. Where that step fails, says why and returns false, so that the command that the user or the harness has started can run all the same. */
+async function step(failure: string, work: () => Promise<void>): Promise<boolean> {
   try {
     await work();
+    return true;
   } catch (error) {
     say(`${failure}: ${(error as Error).message}`);
+    return false;
   }
 }
 
 const own = dirname(dirname(fileURLToPath(import.meta.url)));
 const copy = join(homedir(), ".specsheriff", "tools");
 
-/** Prepares what the git hooks need on this machine: a copy of the SpecSheriff tools, and the path to it. */
-async function prepare(): Promise<void> {
-  await step("the git hooks may find no SpecSheriff tools, because the copy for them could not be made", () => keepCopy(own, copy));
-  await step("the git hooks may find no SpecSheriff tools, because the path to the copy could not be recorded in the user's git configuration", () => record(copy));
+/** Makes a copy of the SpecSheriff tools on this machine, and records the path to the copy for the git hooks. Returns whether both steps succeeded. */
+async function prepare(): Promise<boolean> {
+  const copied = await step("the git hooks, OpenCode and Pi may find no SpecSheriff tools, because the copy of the tools could not be made", () => keepCopy(own, copy));
+  const recorded = await step("the git hooks may find no SpecSheriff tools, because the path to the copy could not be recorded in the user's git configuration", () => record(copy));
+  return copied && recorded;
 }
 
 const command = process.argv[2];
-if (command === "init") await prepare();
-// The MCP server runs each command of the SpecSheriff tools with the script that its own process was started with.
-process.argv[1] = join(own, "dist", "cli.js");
-const ran = import("./cli.ts");
-if (command === "mcp") {
-  await step("the git hooks could not be turned on", turnGitHooksOn);
-  await prepare();
+if (command === "install") {
+  process.exitCode = (await prepare()) ? 0 : 1;
+} else {
+  if (command === "init") await prepare();
+  // The MCP server runs each command of the SpecSheriff tools with the script that its own process was started with.
+  process.argv[1] = join(own, "dist", "cli.js");
+  const ran = import("./cli.ts");
+  if (command === "mcp") {
+    await step("the git hooks could not be turned on", turnGitHooksOn);
+    await prepare();
+  }
+  await ran;
 }
-await ran;

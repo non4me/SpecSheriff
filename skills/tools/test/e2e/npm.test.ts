@@ -718,6 +718,25 @@ function passingReviewer(m: Machine): string {
   return `${bin}/runs`;
 }
 
+test("@spec s-9f6nfsdhnmeae9r in OpenCode and Pi, the hook that runs when a session starts names each chosen extension that the npm package does not deliver, and the command that withdraws the choice if the SpecSheriff tools keep the extension's removal manifest", () => {
+  const m = machine();
+  assert.equal(run(m, m.home, ["install"]).status, 0);
+  mkdirSync(`${m.tools}/removed`, { recursive: true });
+  writeFileSync(`${m.tools}/removed/gone.json`, JSON.stringify({ name: "gone" }));
+  const root = folder("project");
+  git(root, m, "init", "-q");
+  writeFileSync(`${root}/sheriff.config.json`, JSON.stringify({ code: [], tests: [], extensions: ["lost", "gone", "views"].map((name) => ({ name, chosen: true, by: "owner@example.org" })) }, null, 2) + "\n");
+  for (const harness of ["opencode", "pi"]) {
+    const start = spawnSync(process.execPath, [`${m.tools}/plugin/hooks/session-start.mjs`, "--agent", harness], { cwd: m.home, env: m.env, input: JSON.stringify({ cwd: root }), encoding: "utf8" });
+    assert.equal(start.status, 0, start.stderr);
+    const { text } = JSON.parse(start.stdout) as { text: string };
+    const said = (name: string) => text.split("\n").find((line) => line.includes(`the chosen extension "${name}" is not delivered`)) ?? "";
+    assert.match(said("gone"), /sheriff settings extension gone off withdraws the choice of the extension/, text);
+    assert.match(said("lost"), /a later release of the SpecSheriff tools might deliver the extension/, text);
+    assert.equal(said("views"), "", "an extension that the npm package delivers");
+  }
+});
+
 test("@spec s-9f6nfsdhnmeae9r on a machine without a SpecSheriff plugin, each git hook does its work with the SpecSheriff tools from the npm package: pre-commit runs the checks, commit-msg checks the message and then runs sheriff review, and pre-push compares the working tree with the commit that the push would send and then runs the tests", () => {
   const root = slashed(codeProject());
   for (const path of ["specs/_schema", "specs/_guidelines/spec.json"]) rmSync(`${root}/${path}`, { recursive: true });
@@ -772,18 +791,18 @@ test("@spec s-9f6nfsdhnmeae9r on a machine without a SpecSheriff plugin, each gi
   assert.ok(existsSync(tested), "the tests run");
 });
 
-test("@spec s-9hc55sfxyaxudej when the npm package runs sheriff mcp or sheriff init, and only then, it keeps a copy of its SpecSheriff tools in ~/.specsheriff/tools/, with vendor/ and an empty node_modules/ beside dist/, and writes the path to the copy into the user's git configuration", async (t: TestContext) => {
+test("@spec s-9hc55sfxyaxudej when the npm package runs sheriff mcp, sheriff init or sheriff install, and only then, it keeps a copy of its SpecSheriff tools in ~/.specsheriff/tools/, with vendor/, plugin/ and an empty node_modules/ beside dist/, and writes the path to the copy into the user's git configuration", async (t: TestContext) => {
   const all = filesIn(PACKAGE);
-  for (const command of ["mcp", "init"]) {
+  for (const command of ["mcp", "init", "install"]) {
     const m = machine();
     const root = clone();
     for (const other of [["--version"], ["validate"], ["guide"], ["show", sid("a rule")]]) run(m, root, other);
     assert.ok(!existsSync(`${m.home}/.specsheriff`), command);
     assert.equal(m.setting("specsheriff.npmPluginData"), null);
     if (command === "mcp") await start(t, m, root).end();
-    else assert.equal(run(m, root, ["init"]).status, 0);
+    else assert.equal(run(m, root, [command]).status, 0);
     assert.deepEqual(filesIn(m.tools), all, command);
-    for (const path of ["release", "dist/cli.js", "hooks/pre-commit", "vendor/ajv.js"]) assert.equal(read(`${m.tools}/${path}`), read(`${PACKAGE}/${path}`), path);
+    for (const path of ["release", "dist/cli.js", "hooks/pre-commit", "vendor/ajv.js", "plugin/opencode.js", "plugin/hooks/hook.mjs"]) assert.equal(read(`${m.tools}/${path}`), read(`${PACKAGE}/${path}`), path);
     assert.deepEqual(readdirSync(`${m.tools}/node_modules`), [], command);
     assert.deepEqual(readdirSync(`${m.home}/.specsheriff`), ["tools"], command);
     assert.equal(m.setting("specsheriff.npmPluginData"), m.tools, command);
@@ -855,7 +874,7 @@ test("@spec s-9hc55sfxyaxudej two sessions that start at the same time on a new 
   assert.deepEqual(readdirSync(`${m.home}/.specsheriff`), ["tools"]);
   assert.deepEqual(filesIn(m.tools), filesIn(PACKAGE));
   assert.equal(m.setting("specsheriff.npmPluginData"), m.tools);
-  for (const { err } of said) assert.doesNotMatch(err, /git hooks may find/);
+  for (const { err } of said) assert.doesNotMatch(err, /may find no SpecSheriff tools/);
 });
 
 test("@spec s-9hc55sfxyaxudej the npm package writes, under the key specsheriff.npmPluginData, the path to its copy whenever the user's git configuration lacks the key or holds a different path under it", () => {
@@ -870,6 +889,20 @@ test("@spec s-9hc55sfxyaxudej the npm package writes, under the key specsheriff.
     if (held === m.tools) assert.equal(read(config), before);
   }
   assert.equal(m.setting("user.name"), "Owner", "the rest of the configuration stays as it is");
+});
+
+test("@spec s-9hc55sfxyaxudej sheriff install only makes the copy and writes the path to it. It changes nothing in the repository in which it runs, and works in a folder outside any repository too", () => {
+  const root = clone();
+  const before = filesIn(root);
+  for (const cwd of [root, folder("no-repository")]) {
+    const m = machine();
+    const installed = run(m, cwd, ["install"]);
+    assert.deepEqual([installed.status, installed.stdout, installed.stderr], [0, "", ""]);
+    assert.deepEqual(filesIn(m.tools), filesIn(PACKAGE));
+    assert.equal(m.setting("specsheriff.npmPluginData"), m.tools);
+  }
+  assert.deepEqual(filesIn(root), before);
+  assert.equal(hooksPath(root), null, "the git hooks stay off");
 });
 
 /** The environment of a machine on which git never finishes, so that whatever waits for git is still waiting when the test ends. */
@@ -952,9 +985,9 @@ test("@spec s-zzyezavpg3k69e6 sheriff mcp answers the harness without waiting fo
   assert.equal(server.child.exitCode, null);
 });
 
-test("@spec s-9hc55sfxyaxudej where the npm package cannot make the copy or cannot write the path to it, it says why on its standard error, and sheriff init and sheriff mcp run all the same", async (t: TestContext) => {
+test("@spec s-9hc55sfxyaxudej where the npm package cannot make the copy or cannot write the path to it, it says why on its standard error. sheriff init and sheriff mcp run all the same, and sheriff install exits with code 1", async (t: TestContext) => {
   const faults: Array<[string, RegExp, (m: Machine) => void]> = [
-    ["a file is in the place of the directory", /SpecSheriff: .*the copy for them could not be made: .*\.specsheriff/, (m) => writeFileSync(`${m.home}/.specsheriff`, "")],
+    ["a file is in the place of the directory", /SpecSheriff: .*the copy of the tools could not be made: .*\.specsheriff/, (m) => writeFileSync(`${m.home}/.specsheriff`, "")],
     ["git cannot write the user's configuration", /SpecSheriff: .*could not be recorded in the user's git configuration: .*gitconfig/, (m) => {
       mkdirSync(m.tools, { recursive: true });
       writeFileSync(`${m.tools}/release`, "99.0.0 a later release\n");
@@ -976,6 +1009,11 @@ test("@spec s-9hc55sfxyaxudej where the npm package cannot make the copy or cann
     assert.equal(set.status, 0, set.stderr);
     assert.match(set.stderr, why, name);
     assert.ok(existsSync(`${root}/.githooks/pre-commit`), name);
+    const installing = machine();
+    cause(installing);
+    const failed = run(installing, root, ["install"]);
+    assert.equal(failed.status, 1, name);
+    assert.match(failed.stderr, why, name);
   }
 });
 

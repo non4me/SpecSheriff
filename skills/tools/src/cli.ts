@@ -68,6 +68,8 @@ Commands:
   init [--agent claude|codex|antigravity]
                               set the repository up: the git hooks, the agent's plugin or hooks, settings
   remove                      take out of the repository what init writes, leaving specs/ as it is
+  install                     put a copy of the SpecSheriff tools from the npm package on the machine, for the git hooks and
+                              for the plugin for OpenCode and Pi; only the npm package can run this command
   doctor [--agent claude|codex|antigravity] [--read | --snapshot]
                               run the checks of the repository's setup; --read has the reader of
                               instruction files for agents read those files, and --snapshot writes the
@@ -334,6 +336,10 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       process.stdout.write(show(loadSpecification(root), key, outgoing ? "outgoing" : incoming ? "incoming" : undefined));
       return 0;
     }
+    case "install":
+      // The program of the npm package carries this command out itself and never passes it on (npm.ts).
+      process.stderr.write("sheriff install has changed nothing: only the npm package specsheriff can run it, as npx specsheriff install does\n");
+      return 2;
     case "mcp": {
       // Imported only here, so that no other command, a hook's included, spends the time that it takes to load the MCP SDK.
       const { serveMcp } = await import("./mcp.ts");

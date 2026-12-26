@@ -666,12 +666,12 @@
               "title": "The commands that `sheriff` accepts",
               "status": "approved",
               "approval": {
-                "fingerprint": "b18534b440da49475b46e52f6f7b56ce90265c44d4a8cca9bbce2bd69f9dd64a",
+                "fingerprint": "df4a6f842c0cd2bf41a7df8d176a0a258296f601e62261bb2dc5f2f11655715a",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-25T13:42:45Z"
+                "updatedAt": "2026-12-26T17:35:54Z"
               },
-              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2), alone or together with the nodes linked to it (§s-38rzvkxyh2fmj9g);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh);\n- `sheriff mcp`: runs the MCP server, through which an agent prints a node, the nodes linked to it or the guidelines, and runs the checks of `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-5ck7pr66axygaue). Where there is no SpecSheriff plugin, the agent also gets SpecSheriff's skills through it (§s-sy7wbwzt98jp2zt, §s-w5y62j9zkt6u9a9).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
+              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff install`: puts a copy of the SpecSheriff tools of the npm package `specsheriff` on the machine (§s-9hc55sfxyaxudej);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2), alone or together with the nodes linked to it (§s-38rzvkxyh2fmj9g);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh);\n- `sheriff mcp`: runs the MCP server, through which an agent prints a node, the nodes linked to it or the guidelines, and runs the checks of `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-5ck7pr66axygaue). Where there is no SpecSheriff plugin, the agent also gets SpecSheriff's skills through it (§s-sy7wbwzt98jp2zt, §s-w5y62j9zkt6u9a9).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
               "refs": [
                 {
                   "type": "implements",
@@ -831,6 +831,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-9hc55sfxyaxudej"
+                },
+                {
+                  "type": "cites",
                   "from": "s-bv6sfnm7q65pwk2"
                 },
                 {
@@ -855,6 +859,7 @@
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff with no command lists each command that it accepts",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff doctor, which runs the checks of the repository's setup and, with --read, has the reader of instruction files for agents read those files",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff hook, which checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness",
+                  "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff install, which puts a copy of the SpecSheriff tools from the npm package on the machine",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff with no command lists the commands",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff markdown, sheriff map and sheriff guide write the export, write the map and print the guidelines",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff refuses the confirm command, which an earlier release accepted",
@@ -5234,6 +5239,10 @@
             {
               "type": "cites",
               "from": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "from": "s-9f6nfsdhnmeae9r"
             }
           ],
           "reason": "While a chosen extension is missing from the installed plugin, the commands that compose the schema of the specification refuse to run (§s-mhsb6fjsq5xn6c9). The hook names the extension when the session starts, so that the user knows what to do about the missing extension before the first refusal.",
@@ -16517,12 +16526,12 @@
               "title": "The npm package in place of a SpecSheriff plugin",
               "status": "approved",
               "approval": {
-                "fingerprint": "ce6fa62b73631403eb08bd65e063e4f0f734f35e8a2b1ba56b6431783e0e49dd",
+                "fingerprint": "8713a132c4a90be1c58f454acc39e8699265740378231b5d00c0c1a1e11930d6",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T22:18:23Z"
+                "updatedAt": "2026-12-26T17:35:54Z"
               },
-              "text": "Where the SpecSheriff tools come directly from the npm package `specsheriff` (§s-vbj3whcmhceq69y), not through a SpecSheriff plugin (§s-9acdarufnkp3wkk), each of the following rules applies to the npm package as it does to the SpecSheriff plugin that the rule names:\n- the rule that says which SpecSheriff tools each git hook runs (§s-477gtdrkw34dzxw);\n- the rules on the files common to every project: where the SpecSheriff tools find these files (§s-zefk589ykh37b8u), what their nodes leave out (§s-ja2ktbsdvk7svbx), and that a repository keeps no copy of them (§s-6bmnsbskg6en4nf);\n- the rules that say what the commands do with the nodes that a project takes from the plugin (§s-w6gybeqn2ttydqx, §s-jk8v3srrved7ram, §s-e3495enbc5h75c3, §s-upkur92ry6332y5, §s-xybjqp2rxh8gszf);\n- the rules on the extensions of the guidelines that the plugin delivers (§s-mhsb6fjsq5xn6c9, §s-st6td4mua9uqt9z, §s-chsfpkgpmfk4fft, §s-n4ny597qdv9c9bu, §s-se34aku98z34rcw);\n- the rule on the version of the structure of a file (§s-w4dgedsxjrq9fdh).",
+              "text": "Where the SpecSheriff tools come directly from the npm package `specsheriff` (§s-vbj3whcmhceq69y), not through a SpecSheriff plugin (§s-9acdarufnkp3wkk), each of the following rules applies to the npm package as it does to the SpecSheriff plugin that the rule names:\n- the rule that says which SpecSheriff tools each git hook runs (§s-477gtdrkw34dzxw);\n- the rules on the files common to every project: where the SpecSheriff tools find these files (§s-zefk589ykh37b8u), what their nodes leave out (§s-ja2ktbsdvk7svbx), and that a repository keeps no copy of them (§s-6bmnsbskg6en4nf);\n- the rules that say what the commands do with the nodes that a project takes from the plugin (§s-w6gybeqn2ttydqx, §s-jk8v3srrved7ram, §s-e3495enbc5h75c3, §s-upkur92ry6332y5, §s-xybjqp2rxh8gszf);\n- the rules on the extensions of the guidelines that the plugin delivers (§s-mhsb6fjsq5xn6c9, §s-st6td4mua9uqt9z, §s-chsfpkgpmfk4fft, §s-n4ny597qdv9c9bu, §s-se34aku98z34rcw, §s-eajb9dhnynmz77u);\n- the rule on the version of the structure of a file (§s-w4dgedsxjrq9fdh).",
               "refs": [
                 {
                   "type": "implements",
@@ -16595,11 +16604,16 @@
                 {
                   "type": "cites",
                   "to": "s-9acdarufnkp3wkk"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-eajb9dhnynmz77u"
                 }
               ],
               "reason": "The npm package delivers the same SpecSheriff tools, guidelines and extensions as a plugin, but these rules name only the plugin. The links show whoever reads one of these rules that it applies to the npm package too.",
               "meta": {
                 "tests": [
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-9f6nfsdhnmeae9r in OpenCode and Pi, the hook that runs when a session starts names each chosen extension that the npm package does not deliver, and the command that withdraws the choice if the SpecSheriff tools keep the extension's removal manifest",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-9f6nfsdhnmeae9r on a machine without a SpecSheriff plugin, each git hook does its work with the SpecSheriff tools from the npm package: pre-commit runs the checks, commit-msg checks the message and then runs sheriff review, and pre-push compares the working tree with the commit that the push would send and then runs the tests",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-9f6nfsdhnmeae9r the SpecSheriff tools of the npm package take the SpecSheriff guidelines and the extensions from the npm package, and a repository keeps no copy of them"
                 ]
@@ -16708,12 +16722,12 @@
               "title": "The npm package's copy of the SpecSheriff tools",
               "status": "approved",
               "approval": {
-                "fingerprint": "de0732086bf9633f088b93eb20b0c1842ba6096a7987865e3ccd1eb34b31b089",
+                "fingerprint": "dd38f7c9460740d179c990ed7dd90de57259e6118739e046548f145447210594",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T22:38:16Z"
+                "updatedAt": "2026-12-26T17:35:54Z"
               },
-              "text": "When a command of the npm package `specsheriff` (§s-vbj3whcmhceq69y, §s-zdrpbbjuwna7w2w) runs `sheriff mcp` (§s-5ck7pr66axygaue) or `sheriff init` (§s-7unxytshhc4md54), the npm package keeps a copy of its SpecSheriff tools in the directory `~/.specsheriff/tools/`, where the git hooks find it (§s-4mej6ccn7xu3d3p). `~` is the user's home directory, which on Windows is the user's profile directory. The copy includes the npm package's `vendor/`. The npm package also creates in the copy an empty directory `node_modules/`, beside the copy's `dist/`.\n\nThe npm package makes the copy only in the following cases:\n- the directory holds no copy of the SpecSheriff tools;\n- the directory holds a copy whose `release` file begins with a version lower than the version of the npm package, with the versions compared as semantic versions.\n\nThe npm package makes the copy in another directory beside `~/.specsheriff/tools/`, and moves the copy to `~/.specsheriff/tools/` only once it is complete. The npm package deletes each unfinished copy beside `~/.specsheriff/tools/` if the process that was making that copy is no longer running.\n\nThe npm package writes the path to `~/.specsheriff/tools/` into the user's git configuration, with `git config --global`, under the key `specsheriff.npmPluginData`, whenever the configuration lacks the key or holds a different path under it.\n\n`sheriff init` starts only after this work is done. `sheriff mcp` answers the harness without waiting for it. Where part of this work fails, the npm package says why on its standard error, and `sheriff init` or `sheriff mcp` runs all the same.",
+              "text": "When a command of the npm package `specsheriff` (§s-vbj3whcmhceq69y, §s-zdrpbbjuwna7w2w) runs `sheriff mcp` (§s-5ck7pr66axygaue), `sheriff init` (§s-7unxytshhc4md54) or `sheriff install`, the npm package keeps a copy of its SpecSheriff tools in the directory `~/.specsheriff/tools/`. The git hooks (§s-4mej6ccn7xu3d3p) and the project's plugin file for OpenCode or Pi (§s-nabhskstujukpw5) find the copy there. `~` is the user's home directory, which on Windows is the user's profile directory. The copy includes the npm package's `vendor/` and `plugin/`. The npm package also creates in the copy an empty directory `node_modules/`, beside the copy's `dist/`.\n\nThe npm package makes the copy only in the following cases:\n- the directory holds no copy of the SpecSheriff tools;\n- the directory holds a copy whose `release` file begins with a version lower than the version of the npm package, with the versions compared as semantic versions.\n\nThe npm package makes the copy in another directory beside `~/.specsheriff/tools/`, and moves the copy to `~/.specsheriff/tools/` only once it is complete. The npm package deletes each unfinished copy beside `~/.specsheriff/tools/` if the process that was making that copy is no longer running.\n\nThe npm package writes the path to `~/.specsheriff/tools/` into the user's git configuration, with `git config --global`, under the key `specsheriff.npmPluginData`, whenever the configuration lacks the key or holds a different path under it.\n\n`sheriff init` starts only after this work is done. `sheriff mcp` answers the harness without waiting for it. Where part of this work fails, the npm package says why on its standard error, and `sheriff init` or `sheriff mcp` runs all the same.\n\n`sheriff install` does only this work. It exits with code 1 where part of the work fails. Where something other than a command of the npm package runs `sheriff install`, for example a SpecSheriff plugin, it changes nothing, says so and exits with code 2.",
               "refs": [
                 {
                   "type": "implements",
@@ -16741,6 +16755,14 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-nabhskstujukpw5"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
                   "from": "s-4mej6ccn7xu3d3p"
                 },
                 {
@@ -16752,7 +16774,7 @@
                   "from": "s-nabhskstujukpw5"
                 }
               ],
-              "reason": "On a machine without a SpecSheriff plugin, the git hooks would otherwise find no SpecSheriff tools and check nothing. npm keeps a package downloaded by npx only in npm's cache, in a directory whose name depends on the version and which the user can delete at any time.\n\nThe npm package creates the empty `node_modules/` because the git hooks already written into projects run a copy only where that directory exists (§s-4mej6ccn7xu3d3p).",
+              "reason": "On a machine without a SpecSheriff plugin, the git hooks would otherwise find no SpecSheriff tools and check nothing. OpenCode and Pi would find no plugin on any machine. npm keeps a package downloaded by npx only in npm's cache, in a directory whose name depends on the version and which the user can delete at any time.\n\nThe npm package creates the empty `node_modules/` because the git hooks already written into projects run a copy only where that directory exists (§s-4mej6ccn7xu3d3p).",
               "examples": [
                 "A user works in one project with version 1.13.0 of the npm package and in another with version 1.14.0. The directory `~/.specsheriff/tools/` holds the copy of 1.14.0, and the git hooks of both projects run it. The most likely mistake is to replace the copy whenever the versions differ, so that the session that started last decides which checks the git hooks of every project run."
               ],
@@ -16772,14 +16794,16 @@
                   }
                 ],
                 "tests": [
+                  "skills/tools/test/e2e/cli.test.ts::@spec s-9hc55sfxyaxudej run by something other than a command of the npm package, sheriff install changes nothing, says so and exits with code 2",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej sheriff init starts only after the npm package has made the copy and written the path to it",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej sheriff install only makes the copy and writes the path to it. It changes nothing in the repository in which it runs, and works in a folder outside any repository too",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej sheriff mcp answers the harness without waiting for the npm package to make the copy and write the path to it",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej the npm package makes the copy in another directory beside ~/.specsheriff/tools/ and moves it to ~/.specsheriff/tools/ only once it is complete. The next start deletes an unfinished copy if the process that was making it is no longer running",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej the npm package replaces the whole of a copy of a lower version and keeps a copy of the same or a higher version, with the versions compared as semantic versions",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej the npm package writes, under the key specsheriff.npmPluginData, the path to its copy whenever the user's git configuration lacks the key or holds a different path under it",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej two sessions that start at the same time on a new machine leave one complete copy, and neither of them reports a failure",
-                  "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej when the npm package runs sheriff mcp or sheriff init, and only then, it keeps a copy of its SpecSheriff tools in ~/.specsheriff/tools/, with vendor/ and an empty node_modules/ beside dist/, and writes the path to the copy into the user's git configuration",
-                  "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej where the npm package cannot make the copy or cannot write the path to it, it says why on its standard error, and sheriff init and sheriff mcp run all the same"
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej when the npm package runs sheriff mcp, sheriff init or sheriff install, and only then, it keeps a copy of its SpecSheriff tools in ~/.specsheriff/tools/, with vendor/, plugin/ and an empty node_modules/ beside dist/, and writes the path to the copy into the user's git configuration",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-9hc55sfxyaxudej where the npm package cannot make the copy or cannot write the path to it, it says why on its standard error. sheriff init and sheriff mcp run all the same, and sheriff install exits with code 1"
                 ]
               }
             },
@@ -17143,6 +17167,10 @@
                 {
                   "type": "cites",
                   "to": "s-stpqhcxcs6svsvk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-9hc55sfxyaxudej"
                 },
                 {
                   "type": "cites",

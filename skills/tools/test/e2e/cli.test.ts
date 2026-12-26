@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +42,11 @@ test("@spec s-8ms6e658up8p6gs sheriff doctor, run in a repository whose root con
   assert.equal(run.stdout, "sheriff doctor: sheriff init has not set this repository up: its root contains no sheriff.config.json.\n");
 });
 
+test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff install, which puts a copy of the SpecSheriff tools from the npm package on the machine", () => {
+  const run = spawnSync(process.execPath, [CLI], { encoding: "utf8" });
+  assert.match(run.stdout, /^ {2}install +put a copy of the SpecSheriff tools from the npm package on the machine/m);
+});
+
 test("@spec s-f5rz6b7dhxejjts given an unknown word in place of a command, sheriff reports the word as unknown, prints the list of its commands and exits with code 2", () => {
   const run = sheriff("nonsense");
   assert.equal(run.status, 2);
@@ -51,7 +56,7 @@ test("@spec s-f5rz6b7dhxejjts given an unknown word in place of a command, sheri
 
 /** The commands that sheriff accepts, as the list of its commands names them. */
 const COMMANDS = [
-  "validate", "binding", "citations", "hook", "commit-message", "review", "init", "remove", "doctor", "approve", "request-approval",
+  "validate", "binding", "citations", "hook", "commit-message", "review", "init", "remove", "install", "doctor", "approve", "request-approval",
   "reindex", "types", "json", "todos", "guide", "settings", "untagged", "show", "markdown", "map", "view", "mcp",
 ];
 
@@ -68,6 +73,15 @@ test("@spec s-f5rz6b7dhxejjts sheriff accepts each command in the list of its co
     assert.notEqual(run.status, null, `${command} ended`);
     assert.doesNotMatch(run.stderr, /unknown command/, command);
   }
+});
+
+test("@spec s-9hc55sfxyaxudej run by something other than a command of the npm package, sheriff install changes nothing, says so and exits with code 2", () => {
+  const home = mkdtempSync(join(tmpdir(), "sheriff-install-home-"));
+  const env = { ...process.env, HOME: home, USERPROFILE: home, GIT_CONFIG_GLOBAL: join(home, "gitconfig") };
+  const run = spawnSync(process.execPath, [CLI, "install"], { cwd: home, encoding: "utf8", env });
+  assert.equal(run.status, 2, run.stdout + run.stderr);
+  assert.match(run.stderr, /sheriff install has changed nothing: only the npm package specsheriff can run it/);
+  assert.deepEqual(readdirSync(home), []);
 });
 
 test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input from its standard input, and stops with an error, exiting with code 1, where it is given an option other than --agent", () => {
