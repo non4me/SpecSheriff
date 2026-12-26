@@ -25,7 +25,7 @@ test("@spec s-f5rz6b7dhxejjts sheriff with no command lists the commands", () =>
 
 test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff doctor, which runs the checks of the repository's setup and, with --read, has the reader of instruction files for agents read those files", () => {
   const run = sheriff();
-  assert.match(run.stdout, /^ {2}doctor \[--agent claude\|codex\|antigravity\] \[--read \| --snapshot\]$/m);
+  assert.match(run.stdout, /^ {2}doctor \[--agent claude\|codex\|antigravity\|opencode\|pi\] \[--read \| --snapshot\]$/m);
   assert.match(run.stdout, /run the checks of the repository's setup; --read has the reader of/);
 });
 
@@ -104,5 +104,5 @@ test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input from its stand
   assert.match(JSON.parse(denied.stdout).reason, /specs\/_approvals\.jsonl/);
   const wrong = hook(["before-edit", "--harness", "claude"], forged);
   assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
-  assert.match(wrong.stderr, /--agent claude, .*--agent grok or --agent antigravity/);
+  assert.match(wrong.stderr, /--agent claude, .*--agent grok, --agent antigravity, --agent opencode or --agent pi/);
 });

@@ -146,3 +146,22 @@ test("@spec s-54zv8kp3kapmcwy in OpenCode and Pi, the hook that runs when a sess
     assert.doesNotMatch(read(`${home}/gitconfig`), /PluginData/i, "no other copy of the tools is recorded for the git hooks");
   }
 });
+
+test("@spec s-y8rg2exffxayph4 in OpenCode and Pi, the hook that runs when a session starts runs the checks of the repository's setup for the agent of that harness, opencode or pi", () => {
+  for (const harness of HARNESSES) {
+    const { home, env } = machine();
+    const tools = kept(home);
+    // The git hooks find the copy, as they do once the npm package has recorded its path.
+    writeFileSync(`${home}/gitconfig`, `${read(`${home}/gitconfig`)}[specsheriff]\n\tnpmPluginData = ${tools}\n`);
+    for (const agent of [harness, "claude"]) {
+      const root = folder("project");
+      spawnSync("git", ["init", "-q"], { cwd: root });
+      const set = spawnSync(process.execPath, [`${tools}/dist/cli.js`, "init", "--agent", agent], { cwd: root, env, encoding: "utf8" });
+      assert.equal(set.status, 0, set.stderr);
+      const text = said(hook(tools, "session-start", harness, { cwd: root }, env));
+      const faults = (text.split("faults below.")[1] ?? "").match(/^- .*$/gm) ?? [];
+      if (agent === harness) assert.deepEqual(faults, []);
+      else assert.ok(faults.length > 0 && faults.every((fault) => fault.includes(`Running sheriff init --agent ${harness} again`)), faults.join("\n"));
+    }
+  }
+});

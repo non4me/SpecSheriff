@@ -73,6 +73,10 @@ test("@spec s-8ms6e658up8p6gs sheriff doctor runs the checks for the agent named
   assert.equal(antigravity.code, 1);
   assert.deepEqual(antigravity.out.match(/^ {2}- .*$/gm), ["  - AGENTS.md lacks SpecSheriff's block of instructions. Running sheriff init --agent antigravity again writes it."]);
   assert.equal(run(setUp("antigravity"), ["--agent", "antigravity"], { agent: "codex" }).code, 0);
+  for (const [agent, fault] of [["opencode", /\.opencode\/plugins\/specsheriff\.js/], ["pi", /\.pi\/extensions\/specsheriff\.js/]] as const) {
+    assert.match(run(root, ["--agent", agent]).out, fault);
+    assert.equal(run(setUp(agent), ["--agent", agent], { agent: "codex" }).code, 0, agent);
+  }
 });
 
 test("@spec s-8ms6e658up8p6gs where the repository's root contains no sheriff.config.json, sheriff doctor only says that sheriff init has not set the repository up, and exits with code 1", () => {
@@ -92,7 +96,7 @@ test("@spec s-8ms6e658up8p6gs sheriff doctor refuses any other agent or option, 
     const result = run(root, args, { run: quiet });
     assert.equal(result.code, 2, args.join(" "));
     assert.equal(result.out, "");
-    assert.match(result.err, /--agent claude, --agent codex, --agent antigravity, --read and --snapshot/);
+    assert.match(result.err, /--agent claude, --agent codex, --agent antigravity, --agent opencode, --agent pi, --read and --snapshot/);
     assert.match(result.err, /not both --read and --snapshot/);
   }
   assert.ok(!existsSync(snapshotPath(root)), "a refused command runs no check");

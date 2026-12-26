@@ -1,6 +1,9 @@
-/** The agents a repository is set up for, by the names that the option --agent accepts: Claude Code, Codex CLI and Antigravity. */
-export const AGENTS = ["claude", "codex", "antigravity"] as const;
+/** The agents a repository is set up for, by the names that the option --agent accepts. */
+export const AGENTS = ["claude", "codex", "antigravity", "opencode", "pi"] as const;
 export type Agent = (typeof AGENTS)[number];
+
+/** For each agent, the name of its harness, as it appears in messages to the user. */
+export const HARNESSES: Record<Agent, string> = { claude: "Claude Code", codex: "Codex CLI", antigravity: "Antigravity", opencode: "OpenCode", pi: "Pi" };
 
 export const isAgent = (name: unknown): name is Agent => (AGENTS as readonly unknown[]).includes(name);
 

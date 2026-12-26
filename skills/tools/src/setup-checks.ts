@@ -2,11 +2,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { initAgain, type Agent } from "./agents.ts";
+import { HARNESSES, initAgain, type Agent } from "./agents.ts";
 import { git } from "./diff.ts";
 import { earlierDeclarations, hookFaults, missingDeclarations } from "./init.ts";
 import { blockFault } from "./instructions-block.ts";
 import { currentTexts, readSnapshot, writeSnapshot } from "./instruction-snapshot.ts";
+import { earlierPluginFiles, hasPluginFiles, missingPluginFiles } from "./plugin-files.ts";
 import { parentSpecification } from "./binding.ts";
 import { validate } from "./validate.ts";
 
@@ -48,8 +49,11 @@ export function setupChecks(root: string, agent: Agent, options: SetupOptions = 
     { name: "git's core.hooksPath names .githooks", faults: hooksPathFaults(root, agent) },
     { name: "the git hooks that sheriff init writes are in .githooks/, as this release writes them", faults: hookFaults(root, agent, options.assets) },
     { name: "the git hooks in .githooks/ are executable", faults: executableFaults(root) },
-    ...(agent === "antigravity" ? [] : [{ name: `the declarations of the plugin for ${agent === "claude" ? "Claude Code" : "Codex CLI"} that sheriff init writes are present`, faults: missingDeclarations(root, agent) }]),
+    ...(agent === "antigravity" ? [] : hasPluginFiles(agent)
+      ? [{ name: `the project's plugin files for ${HARNESSES[agent]} that sheriff init writes are present`, faults: missingPluginFiles(root, agent) }]
+      : [{ name: `the declarations of the plugin for ${HARNESSES[agent]} that sheriff init writes are present`, faults: missingDeclarations(root, agent) }]),
     { name: "no declaration or hook in the agents' settings contains what an earlier release of sheriff init wrote", faults: earlierDeclarations(root, options.assets) },
+    { name: "no plugin file of the project for OpenCode or Pi contains what only an earlier release of sheriff init wrote", faults: earlierPluginFiles(root, options.assets) },
     { name: "the git hooks find SpecSheriff tools that can run", faults: toolsFaults(options.env ?? process.env, options.node ?? process.versions.node) },
     { name: "sheriff validate accepts the specification", faults: validateFaults(root) },
     { name: "SpecSheriff's block of instructions is in the file into which sheriff init writes it, as this release writes it", faults: [blockFault(root, agent, options.assets)].filter((f): f is string => f !== null) },

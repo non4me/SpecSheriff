@@ -6,6 +6,7 @@ import { loadConfig } from "./config.ts";
 import { git } from "./diff.ts";
 import { removeBlock, writeBlock } from "./instructions-block.ts";
 import { specificationOwners, testsRunRule } from "./model.ts";
+import { hasPluginFiles, PLUGIN_FOLDERS, removePluginFiles, writePluginFiles, type FileAgent } from "./plugin-files.ts";
 import { newSid } from "./reindex.ts";
 import { append } from "./settings.ts";
 import { canonical, loadSpecification } from "./spec-files.ts";
@@ -13,7 +14,7 @@ import { writtenVersion } from "./schema.ts";
 
 export interface InitReport {
   written: string[];
-  /** The hooks, and the declarations in an agent's settings, that an earlier release of sheriff init wrote and that init replaced. */
+  /** The hooks, the declarations in an agent's settings and the project's plugin files that an earlier release of sheriff init wrote and that init replaced. */
   replaced: string[];
   /** The files, and the declarations in an agent's settings, that differ from what init would write and that init left as they are. */
   left: string[];
@@ -121,9 +122,12 @@ const ATTRIBUTES = ".gitattributes";
 /** The command that installs the plugin for Claude Code in Antigravity. A project cannot declare the plugin to Antigravity for every clone. */
 const ANTIGRAVITY_INSTALL = "agy plugin install https://github.com/non4me/SpecSheriff/tree/release/skills/claude-code";
 
+/** What sheriff init --agent pi tells the user: the conditions under which Pi loads the project's plugin file. */
+const PI_CONDITIONS = "Pi loads the SpecSheriff plugin only where both of these conditions hold: you have trusted the project in Pi, and you start Pi in the project's root folder";
+
 /**
- * Sets a repository up for the SpecSheriff tools and for the agent passed as `agent`. It replaces a hook or a
- * declaration that an earlier release of sheriff init wrote. It replaces no other file that differs from what it would
+ * Sets a repository up for the SpecSheriff tools and for the agent passed as `agent`. It replaces a hook, a
+ * declaration or a plugin file that an earlier release of sheriff init wrote. It replaces no other file that differs from what it would
  * write. The texts that earlier releases wrote are read from the subfolder `earlier/` of the folder passed as `assets`.
  * By default, that folder is the SpecSheriff tools' own assets folder.
  */
@@ -156,7 +160,9 @@ export function init(root: string, agent: string = "claude", assets: URL = ASSET
 
   if (agent === "claude") declareToClaude(root, report, assets);
   else if (agent === "codex") writeCodexHooks(root, report, assets);
+  else if (hasPluginFiles(agent)) writePluginFiles(root, agent, report, assets);
   else report.notes.push(`each user has to install the plugin for Claude Code in Antigravity, since a project cannot declare it there: ${ANTIGRAVITY_INSTALL}`);
+  if (agent === "pi") report.notes.push(PI_CONDITIONS);
   writeBlock(root, agent, report, assets);
 
   // Taking up the method moves where git looks for hooks, so a hook the repository ran before stops running: each is
@@ -321,9 +327,9 @@ export function hookFaults(root: string, agent: Agent, assets: URL = ASSETS): st
 /**
  * The faults that the checks of a repository's setup find in the declarations of the plugin for the agent named by the parameter
  * `agent`: one for each declaration that sheriff init writes for that agent and that is missing. A declaration that the project has changed is not missing. For Antigravity, sheriff init
- * writes none.
+ * writes none, and for OpenCode and Pi, it writes plugin files instead (plugin-files.ts).
  */
-export function missingDeclarations(root: string, agent: Exclude<Agent, "antigravity">): string[] {
+export function missingDeclarations(root: string, agent: Exclude<Agent, "antigravity" | FileAgent>): string[] {
   const path = agent === "claude" ? ".claude/settings.json" : ".codex/hooks.json";
   const settings = readSettings(root, path, [], []);
   if (!settings) return [`${path} is not JSON, so it holds none of the declarations that sheriff init writes.`];
@@ -364,7 +370,7 @@ export function earlierDeclarations(root: string, assets: URL = ASSETS): string[
 
 /**
  * Removes from a repository what sheriff init writes outside `specs/` for each agent that it supports, as
- * s-7unxytshhc4md54 lists it. It leaves in place the specification and each hook or declaration that differs
+ * s-7unxytshhc4md54 lists it. It leaves in place the specification and each hook, declaration or plugin file that differs
  * from what sheriff init writes now or wrote in an earlier release, and names each of them. It stages nothing. Like
  * sheriff init, it reads the texts written by earlier releases from the folder passed as `assets`.
  */
@@ -418,6 +424,8 @@ export function remove(root: string, assets: URL = ASSETS): RemoveReport {
     if (took) settle(root, codexPath, codex, report);
   }
 
+  removePluginFiles(root, report, assets);
+
   // Removes the line that releases before 0.8.0 appended to tell git to merge the approvals file with the union merge driver, whoever
   // wrote it. `.gitattributes` itself is also removed where removing that line leaves only blank lines in it.
   if (existsSync(join(root, ATTRIBUTES))) {
@@ -442,7 +450,7 @@ export function remove(root: string, assets: URL = ASSETS): RemoveReport {
   }
   removeBlock(root, report);
   if (existsSync(join(root, "sheriff.config.json"))) drop("sheriff.config.json");
-  for (const dir of [".githooks", ".claude", ".codex"]) {
+  for (const dir of [".githooks", ".claude", ".codex", ...PLUGIN_FOLDERS]) {
     if (existsSync(join(root, dir)) && !readdirSync(join(root, dir)).length) rmdirSync(join(root, dir));
   }
   if (existsSync(join(root, "specs"))) report.left.push("specs/, the project's specification, which remains its own");

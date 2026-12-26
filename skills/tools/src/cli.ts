@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { AGENT_OPTIONS } from "./agents.ts";
 import { approve } from "./approvals.ts";
 import { binding, citationsOutside, parentSpecification, untagged } from "./binding.ts";
 import { doctor } from "./doctor.ts";
@@ -65,12 +66,12 @@ Commands:
                               status approved [--confirm], status draft, strict on, strict off,
                               extension <name> on, extension <name> off; with no terminal attached,
                               extension <name> off takes --answer <question>=<answer> and --defaults
-  init [--agent claude|codex|antigravity]
+  init [--agent claude|codex|antigravity|opencode|pi]
                               set the repository up: the git hooks, the agent's plugin or hooks, settings
   remove                      take out of the repository what init writes, leaving specs/ as it is
   install                     put a copy of the SpecSheriff tools from the npm package on the machine, for the git hooks and
                               for the plugin for OpenCode and Pi; only the npm package can run this command
-  doctor [--agent claude|codex|antigravity] [--read | --snapshot]
+  doctor [--agent claude|codex|antigravity|opencode|pi] [--read | --snapshot]
                               run the checks of the repository's setup; --read has the reader of
                               instruction files for agents read those files, and --snapshot writes the
                               snapshot of the instruction files anew before the checks
@@ -280,14 +281,14 @@ async function run(command: string | undefined, args: string[]): Promise<number>
     }
     case "hook": {
       const [kind, option, agent, ...rest] = args;
-      if ((option !== undefined && option !== "--agent") || rest.length) throw new Error("the only option is --agent claude, --agent codex, --agent copilot, --agent cursor, --agent grok or --agent antigravity");
+      if ((option !== undefined && option !== "--agent") || rest.length) throw new Error("the only option is --agent claude, --agent codex, --agent copilot, --agent cursor, --agent grok, --agent antigravity, --agent opencode or --agent pi");
       const answer = await runHook(kind ?? "", option ? agent : undefined, () => readFileSync(0, "utf8"), process.cwd());
       process.stdout.write(answer.stdout);
       process.stderr.write(answer.stderr);
       return answer.code;
     }
     case "init": {
-      if (args.length && (args[0] !== "--agent" || args.length !== 2)) throw new Error("the only option is --agent claude, --agent codex or --agent antigravity");
+      if (args.length && (args[0] !== "--agent" || args.length !== 2)) throw new Error(`the only option is ${AGENT_OPTIONS.slice(0, -1).join(", ")} or ${AGENT_OPTIONS.at(-1)}`);
       const report = init(root, args[1]);
       for (const p of report.written) process.stdout.write(`written: ${p}\n`);
       for (const p of report.replaced) process.stdout.write(`replaced: ${p}, which an earlier release of sheriff init wrote\n`);

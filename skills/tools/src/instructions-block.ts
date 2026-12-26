@@ -129,7 +129,11 @@ const read = (root: string, path: string) => (existsSync(join(root, path)) ? rea
 function chosen(root: string, agent: Agent): string {
   if (agent === "codex") return read(root, "AGENTS.override.md")?.trim() ? "AGENTS.override.md" : "AGENTS.md";
   if (agent === "antigravity") return "AGENTS.md";
-  return ["CLAUDE.md", ".claude/CLAUDE.md", "AGENTS.md"].find((path) => existsSync(join(root, path))) ?? "CLAUDE.md";
+  const first = (...paths: string[]) => paths.find((path) => existsSync(join(root, path)));
+  // OpenCode and Pi each read only the first of these files that exists.
+  if (agent === "opencode") return first("AGENTS.md", "CLAUDE.md") ?? "AGENTS.md";
+  if (agent === "pi") return first("AGENTS.override.md", "AGENTS.md", "CLAUDE.md") ?? "AGENTS.md";
+  return first("CLAUDE.md", ".claude/CLAUDE.md", "AGENTS.md") ?? "CLAUDE.md";
 }
 
 /**

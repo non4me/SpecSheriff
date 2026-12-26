@@ -211,6 +211,32 @@ test("@spec s-7unxytshhc4md54 sheriff init --agent antigravity declares no plugi
   assert.ok(existsSync(join(root, "specs/_guidelines/project.json")));
 });
 
+test("@spec s-7unxytshhc4md54 sheriff init --agent opencode and sheriff init --agent pi each write the project's plugin file for their harness and everything that sheriff init writes for every agent, and change nothing when run again. sheriff remove takes all of that out except specs/", () => {
+  for (const [agent, own] of [["opencode", [".opencode/plugins/specsheriff.js", ".opencode/plugins/specsheriff/tui.js"]], ["pi", [".pi/extensions/specsheriff.js"]]] as const) {
+    const root = fresh();
+    const run = sheriff(root, "init", "--agent", agent);
+    assert.equal(run.status, 0, run.stderr);
+    const files = [".githooks/commit-msg", ".githooks/pre-commit", ".githooks/pre-push", ...own, "AGENTS.md", "sheriff.config.json", "specs/_guidelines/project.json"];
+    const held = () => git(root, "ls-files", "--cached", "--others").stdout.trim().split("\n").sort();
+    assert.deepEqual(held(), files);
+    for (const path of own) assert.match(run.stdout, new RegExp(`^written: ${path.replaceAll(".", "\\.")}$`, "m"));
+    const texts = () => files.map((path) => readFileSync(join(root, path), "utf8"));
+    const before = texts();
+    assert.doesNotMatch(sheriff(root, "init", "--agent", agent).stdout, /^(written|replaced|left as it is)/m);
+    assert.deepEqual([held(), texts()], [files, before]);
+    const removed = sheriff(root, "remove").stdout;
+    for (const path of own) assert.match(removed, new RegExp(`^removed: ${path.replaceAll(".", "\\.")}$`, "m"));
+    for (const path of [".githooks", ".opencode", ".pi", "AGENTS.md", "sheriff.config.json"]) assert.ok(!existsSync(join(root, path)), path);
+    assert.ok(existsSync(join(root, "specs/_guidelines/project.json")));
+  }
+});
+
+test("@spec s-nabhskstujukpw5 sheriff init --agent pi tells the user that Pi loads the plugin only where the user has trusted the project in Pi and starts Pi in the project's root folder", () => {
+  const told = /^Pi loads the SpecSheriff plugin only where both of these conditions hold: you have trusted the project in Pi, and you start Pi in the project's root folder$/m;
+  assert.match(sheriff(fresh(), "init", "--agent", "pi").stdout, told);
+  assert.doesNotMatch(sheriff(fresh(), "init", "--agent", "opencode").stdout, told);
+});
+
 test("@spec s-7unxytshhc4md54 sheriff init --agent claude and sheriff init --agent codex say nothing about a plugin that each user has to install in Antigravity", () => {
   for (const agent of ["claude", "codex"]) assert.doesNotMatch(sheriff(fresh(), "init", "--agent", agent).stdout, /Antigravity|agy /, agent);
 });
@@ -219,7 +245,7 @@ test("@spec s-7unxytshhc4md54 sheriff init refuses an unknown agent, naming the 
   const root = fresh();
   const run = sheriff(root, "init", "--agent", "gemini");
   assert.notEqual(run.status, 0);
-  assert.match(run.stderr, /the agent claude, codex or antigravity, not gemini/);
+  assert.match(run.stderr, /the agent claude, codex, antigravity, opencode or pi, not gemini/);
   assert.ok(!existsSync(join(root, ".githooks")));
 });
 

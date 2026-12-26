@@ -4,7 +4,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { Agent } from "../../src/agents.ts";
+import { AGENTS, type Agent } from "../../src/agents.ts";
 import { init } from "../../src/init.ts";
 import { readSnapshot, snapshotPath } from "../../src/instruction-snapshot.ts";
 import { setupChecks, type SetupOptions } from "../../src/setup-checks.ts";
@@ -13,7 +13,7 @@ import { gitConfig } from "../repo.ts";
 
 const BEGIN = "<!-- specsheriff:begin, rewritten by sheriff init -->";
 const END = "<!-- specsheriff:end -->";
-const INIT_FIXES = /Running sheriff init(?: --agent (codex|antigravity))? again/;
+const INIT_FIXES = /Running sheriff init(?: --agent (codex|antigravity|opencode|pi))? again/;
 
 /** The SpecSheriff tools as a plugin keeps them in `dir`: of the release `version`, which needs Node.js `node` or later. */
 function toolsAt(dir: string, version: string, node: string): void {
@@ -64,11 +64,11 @@ function assetsWith(files: Record<string, string>): URL {
 
 const matching = (all: string[], pattern: RegExp) => all.filter((f) => pattern.test(f));
 
-test("@spec s-y8rg2exffxayph4 in a repository that sheriff init has set up, every check of the repository's setup passes, for Claude Code, for Codex CLI and for Antigravity, and each check has a name", () => {
-  for (const agent of ["claude", "codex", "antigravity"] as const) {
+test("@spec s-y8rg2exffxayph4 in a repository that sheriff init has set up, every check of the repository's setup passes, for each agent that sheriff init supports, and each check has a name", () => {
+  for (const agent of AGENTS) {
     const checks = setupChecks(setUp(agent), agent, { env: equipped() });
     // For Antigravity, sheriff init declares no plugin, so there is no check of such a declaration.
-    assert.equal(checks.length, agent === "antigravity" ? 8 : 9, agent);
+    assert.equal(checks.length, agent === "antigravity" ? 9 : 10, agent);
     assert.ok(checks.every((c) => c.name), agent);
     assert.deepEqual(checks.flatMap((c) => c.faults), [], agent);
   }
@@ -171,8 +171,8 @@ test("@spec s-y8rg2exffxayph4 for the agent `codex`, a check fails where .codex/
 
 test("@spec s-y8rg2exffxayph4 for each fault that running sheriff init again would fix, the text of the fault gives the command, including the option --agent where the fix needs it, and running all the commands given fixes all such faults", () => {
   const earlier = "Text that release 0.9.0 wrote.\n";
-  const assets = assetsWith({ "instructions-block-0.9.0": earlier, "githook-0.9.0": "an earlier hook\n", "claude-enabledPlugins-0.1.0": "false", "codex-SessionStart-0.1.0": '{"old":true}' });
-  for (const agent of ["claude", "codex", "antigravity"] as const) {
+  const assets = assetsWith({ "instructions-block-0.9.0": earlier, "githook-0.9.0": "an earlier hook\n", "claude-enabledPlugins-0.1.0": "false", "codex-SessionStart-0.1.0": '{"old":true}', "plugin-file-pi-0.1.0": "an earlier plugin file\n", "plugin-file-tui-0.1.0": "an earlier plugin file\n" });
+  for (const agent of AGENTS) {
     for (const block of ["", `${BEGIN}\n${earlier}${END}\n`]) {
       const root = setUp(agent);
       git(root, "config", "--unset", "core.hooksPath");
@@ -196,6 +196,40 @@ test("@spec s-y8rg2exffxayph4 for each fault that running sheriff init again wou
   }
 });
 
+test("@spec s-y8rg2exffxayph4 for each of the agents `opencode` and `pi`, a check fails where the project's plugin file for the agent's harness is missing, and says that running sheriff init again fixes the fault. The check does not treat a plugin file that the project has changed as missing", () => {
+  for (const [agent, name, paths] of [["opencode", "OpenCode", [".opencode/plugins/specsheriff.js", ".opencode/plugins/specsheriff/tui.js"]], ["pi", "Pi", [".pi/extensions/specsheriff.js"]]] as const) {
+    const root = setUp(agent);
+    for (const path of paths) {
+      const text = readFileSync(join(root, path), "utf8");
+      writeFileSync(join(root, path), "// ours\n");
+      assert.deepEqual(faults(root, agent), []);
+      rmSync(join(root, path));
+      assert.deepEqual(faults(root, agent), [`${path}, through which ${name} loads the SpecSheriff plugin, is missing. Running sheriff init --agent ${agent} again writes it.`]);
+      for (const other of ["claude", "codex", "antigravity"] as const) assert.deepEqual(matching(faults(root, other), /through which/), [], other);
+      writeFileSync(join(root, path), text);
+    }
+  }
+});
+
+test("@spec s-y8rg2exffxayph4 whichever agent the checks are run for, a check fails where the project's plugin file for OpenCode or Pi contains, apart from the versions that it names, a text that an earlier release of sheriff init wrote and this release does not write. The check says that running sheriff init again fixes the fault", () => {
+  const old = (version: string) => `// An earlier plugin file.\nconst TOOLS = "${version}";\nconst NODE = "18.0";\n`;
+  for (const [agent, path, name] of [["opencode", ".opencode/plugins/specsheriff.js", "opencode"], ["opencode", ".opencode/plugins/specsheriff/tui.js", "tui"], ["pi", ".pi/extensions/specsheriff.js", "pi"]] as const) {
+    const root = setUp(agent);
+    const now = readFileSync(join(root, path), "utf8");
+    const assets = assetsWith({ [`plugin-file-${name}-0.5.0`]: old("0.5.0"), [`plugin-file-${name}-0.8.0`]: now });
+    const found = (held: string, asked: Agent) => {
+      writeFileSync(join(root, path), held);
+      return matching(faults(root, asked, { assets }), /earlier release/);
+    };
+    for (const asked of AGENTS) {
+      assert.deepEqual(found(old("0.6.0").replaceAll("\n", "\r\n"), asked), [`${path} contains what an earlier release of sheriff init wrote. Running sheriff init --agent ${agent} again replaces it.`], asked);
+      // Only the version is lower: this release writes the same text.
+      assert.deepEqual(found(now.replace(/TOOLS = ".*"/, 'TOOLS = "0.8.0"'), asked), []);
+      assert.deepEqual(found(`${old("0.5.0")}// ours\n`, asked), []);
+    }
+  }
+});
+
 test("@spec s-y8rg2exffxayph4 for the agent `antigravity`, no check looks for a declaration of the plugin, since sheriff init writes none", () => {
   const root = setUp("antigravity");
   assert.ok(!existsSync(join(root, ".claude")) && !existsSync(join(root, ".codex")));
@@ -215,7 +249,7 @@ test("@spec s-y8rg2exffxayph4 whichever agent the checks are run for, a check fa
   hooks.hooks.SessionStart = [oldEntry];
   writeFileSync(join(root, ".codex", "hooks.json"), JSON.stringify(hooks, null, 2) + "\n");
   const assets = assetsWith({ "claude-enabledPlugins-0.1.0": JSON.stringify(oldPlugin), "codex-SessionStart-0.1.0": JSON.stringify(oldEntry) });
-  for (const agent of ["claude", "codex", "antigravity"] as const) {
+  for (const agent of AGENTS) {
     const found = matching(faults(root, agent, { assets }), /earlier release/);
     assert.equal(found.length, 2, agent);
     assert.ok(found.some((f) => f.includes(".claude/settings.json")), agent);

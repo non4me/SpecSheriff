@@ -81,6 +81,26 @@ test("@spec s-b9ed8rbg3zt5vxa for --agent antigravity, writeBlock writes into AG
   }
 });
 
+test("@spec s-b9ed8rbg3zt5vxa for --agent opencode, writeBlock writes into the first file that exists among AGENTS.md and CLAUDE.md at the root, and for --agent pi, into the first file that exists among AGENTS.override.md, AGENTS.md and CLAUDE.md there, whatever each file contains. For each of the two agents, it creates AGENTS.md where none of the files listed for that agent exists", () => {
+  const ORDER = { opencode: ["AGENTS.md", "CLAUDE.md"], pi: ["AGENTS.override.md", "AGENTS.md", "CLAUDE.md"] };
+  // The agents of these harnesses read none of the other files, so they do not count as existing.
+  const others = { opencode: { "AGENTS.override.md": "# Override\n", ".claude/CLAUDE.md": "# Theirs\n" }, pi: { ".claude/CLAUDE.md": "# Theirs\n" } };
+  for (const agent of ["opencode", "pi"] as const) {
+    ORDER[agent].forEach((first, i) => {
+      const later = Object.fromEntries(ORDER[agent].slice(i + 1).map((path) => [path, "# Later\n"]));
+      const root = repository({ ...others[agent], ...later, [first]: "" });
+      writeBlock(root, agent, initReport());
+      assert.equal(read(root, first), BLOCK, `${agent} ${first}`);
+      for (const [path, text] of Object.entries({ ...others[agent], ...later })) assert.equal(read(root, path), text, `${agent} ${path}`);
+    });
+    const root = repository(others[agent]);
+    const report = initReport();
+    writeBlock(root, agent, report);
+    assert.equal(read(root, "AGENTS.md"), BLOCK);
+    assert.deepEqual(report.written, ["AGENTS.md"]);
+  }
+});
+
 test("@spec s-b9ed8rbg3zt5vxa writeBlock appends the block at the end of a file that contains neither marker, with a blank line between the block and the text before it, and names the file", () => {
   for (const [before, after] of [["# Ours\n", `# Ours\n\n${BLOCK}`], ["# Ours", `# Ours\n\n${BLOCK}`], ["# Ours\n\n", `# Ours\n\n${BLOCK}`], ["", BLOCK]]) {
     const root = repository({ "AGENTS.md": before! });
