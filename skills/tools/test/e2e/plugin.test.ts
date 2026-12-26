@@ -6,8 +6,9 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
+import { pathToFileURL } from "node:url";
 import { gitConfig, REPO } from "../repo.ts";
-import { ARCHIVE, assertHeldIn, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, filesIn, handed, harnessHook, hookCommand, inShell, nodesIn, pathWithNode, pathWithoutNpm, pathWithRunners, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutNode, TOOLS, toolsOf } from "../plugin.ts";
+import { antigravityHook, antigravityHooks, ARCHIVE, assertHeldIn, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, filesIn, handed, harnessHook, hookCommand, inShell, nodesIn, pathWithNode, pathWithoutNpm, pathWithRunners, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutNode, TOOLS, toolsOf } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
@@ -25,13 +26,13 @@ test("@spec s-zh2vcr3xjumppg5 the plugin for Claude Code holds the skills, the w
   assert.equal(json(`${PLUGIN}/.claude-plugin/plugin.json`).name, "specsheriff");
   // node_modules/ is what npm installs in the plugin's root, and not a part of the plugin.
   assert.deepEqual(readdirSync(PLUGIN).filter((name) => name !== "node_modules").sort(), [
-    ".claude-plugin", ".cursor-plugin", ".grok-plugin", "LICENSE", "README.md", "agent", "guidelines", "hooks", "package-lock.json", "package.json", "skills",
+    ".antigravity-plugin", ".claude-plugin", ".cursor-plugin", ".grok-plugin", "LICENSE", "README.md", "agent", "guidelines", "hooks", "hooks.json", "package-lock.json", "package.json", "skills",
   ]);
   assert.deepEqual(readdirSync(`${PLUGIN}/hooks`).sort(), [
     "check-node.sh", "cursor.json", "grok.json", "harness.mjs", "hook.mjs", "hooks.json", "packages.mjs", "session-start.mjs", "sheriff.mjs", "without-node.sh",
   ]);
   // A manifest can also contain the declaration of an MCP server itself.
-  for (const manifest of [".claude-plugin", ".cursor-plugin", ".grok-plugin"]) assert.equal("mcpServers" in json(`${PLUGIN}/${manifest}/plugin.json`), false, manifest);
+  for (const manifest of [".antigravity-plugin", ".claude-plugin", ".cursor-plugin", ".grok-plugin"]) assert.equal("mcpServers" in json(`${PLUGIN}/${manifest}/plugin.json`), false, manifest);
 });
 
 test("@spec s-zh2vcr3xjumppg5 in the plugin for Claude Code, guidelines/ contains the wording of every node of the SpecSheriff guidelines, of each extension of them and of the appendix of the tools, the file named agent contains the runner's name, claude, and hooks/check-node.sh prints a command that installs Node.js", () => assertHeldIn(PLUGIN, "claude"));
@@ -192,7 +193,7 @@ test("@spec s-wmzzwuqkjwdjx7m in Claude Code, the hook that runs before a shell 
 function pluginWithTools(agent: string, cli: string, version?: string): string {
   const plugin = slashed(mkdtempSync(join(tmpdir(), "sheriff-own-plugin-")));
   cpSync(`${CODEX_PLUGIN}/hooks`, `${plugin}/hooks`, { recursive: true });
-  for (const file of ["hooks/hooks.json", "hooks/cursor.json", "hooks/grok.json", ".cursor-plugin/plugin.json", ".grok-plugin/plugin.json", "package.json"]) cpSync(`${PLUGIN}/${file}`, `${plugin}/${file}`);
+  for (const file of ["hooks/hooks.json", "hooks/cursor.json", "hooks/grok.json", ".cursor-plugin/plugin.json", ".grok-plugin/plugin.json", "hooks.json", "package.json"]) cpSync(`${PLUGIN}/${file}`, `${plugin}/${file}`);
   writeFileSync(`${plugin}/agent`, `${agent}\n`);
   mkdirSync(`${toolsOf(plugin)}/dist`, { recursive: true });
   writeFileSync(`${toolsOf(plugin)}/dist/cli.js`, cli);
@@ -641,6 +642,295 @@ test("@spec s-5yejpmsuqsndd5z in Grok Build, the text that is written when a ses
   }
 });
 
+/** What Antigravity passes to a hook in a session that runs in `project`. The fields of the hook's event are in `fields`. */
+const antigravityInput = (project: string, fields: object = {}) => JSON.stringify({ conversationId: "a-session", cwd: project, workspacePaths: [project], ...fields });
+
+/** The fields that Antigravity passes for an edit that writes `path`, and for a shell command. */
+const antigravityEdit = (path: string) => ({ toolCall: { name: "write_file", args: { Path: path, Content: "x\n" } } });
+const antigravityCommand = (command: string) => ({ toolCall: { name: "run_command", args: { CommandLine: command } } });
+
+/** What a tool returned, with characters that JSON escapes. */
+const RESULT = 'the "result"\nof C:\\a & b';
+const antigravityFields = (root: string): Record<string, object> => ({
+  "session-start": {}, "before-edit": antigravityEdit(join(root, "a.ts")), "before-command": antigravityCommand("npm test"),
+  "after-edit": { ...antigravityCommand("npm test"), result: RESULT },
+});
+
+/** Runs a hook as Antigravity does, in a session started in a subfolder of `project`, with a data directory of its own. */
+function inAntigravity(kind: string, project: string, { fields = antigravityFields(project)[kind], input, plugin = PLUGIN, env = plugins().env, data = `${slashed(mkdtempSync(join(tmpdir(), "sheriff-antigravity-")))}/data`, shell }:
+  { fields?: object; input?: string; plugin?: string; env?: NodeJS.ProcessEnv; data?: string; shell?: "sh" } = {}) {
+  const sub = join(project, "sub");
+  mkdirSync(sub, { recursive: true });
+  return antigravityHook(kind, env, data, input ?? antigravityInput(sub, fields), plugin, shell);
+}
+
+/** The text that a hook gives Antigravity. The answer must be one JSON object in the format that Antigravity expects. After a tool call, the text must begin with the tool's result, which this function leaves out of the text that it returns. */
+function saidInAntigravity(kind: string, run: { status: number | null; stdout: string; stderr: string }): string {
+  assert.equal(run.status, 0, run.stderr);
+  const answer = JSON.parse(run.stdout);
+  if (kind === "session-start") {
+    const text = answer.injectSteps?.[0]?.systemMessage?.systemMessage;
+    assert.deepEqual(answer, { injectSteps: [{ systemMessage: { systemMessage: text } }] });
+    return text;
+  }
+  if (kind === "after-edit") {
+    assert.deepEqual(Object.keys(answer), ["overwriteResult"]);
+    assert.ok(answer.overwriteResult.startsWith(`${RESULT}\n\n`), answer.overwriteResult);
+    return answer.overwriteResult.slice(RESULT.length + 2);
+  }
+  assert.deepEqual(answer, { decision: "deny", reason: answer.reason });
+  return answer.reason;
+}
+
+/** A copy of the environment `env` in which every Node.js process first runs the module whose text is `code`. */
+function withModule(code: string, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const file = join(mkdtempSync(join(tmpdir(), "sheriff-module-")), "module.mjs");
+  writeFileSync(file, code);
+  return { ...env, NODE_OPTIONS: [env.NODE_OPTIONS, `--import=${pathToFileURL(file).href}`].filter(Boolean).join(" ") };
+}
+
+/** Makes hook.mjs fail once it has read its input: it throws when it looks for sheriff.config.json. */
+const FAILS_AFTER_READING = [
+  'import fs from "node:fs";', 'import { syncBuiltinESMExports } from "node:module";', "const { existsSync } = fs;",
+  'fs.existsSync = (path) => { if (/hook[.]mjs$/.test(process.argv[1]) && /sheriff[.]config[.]json$/.test(path)) throw new Error("broken on purpose"); return existsSync(path); };',
+  "syncBuiltinESMExports();", "",
+].join("\n");
+
+const ANTIGRAVITY_KINDS = ["session-start", ...Object.keys(REFUSALS)];
+
+test("@spec s-zh2vcr3xjumppg5 the plugin contains a manifest for Antigravity, and declares to it, in hooks.json at the plugin's root, only the hook that runs when a session starts, and the hooks that run before and after each edit or shell command carried out with a tool that Antigravity's hook protocol lists", () => {
+  const { name, version, hooks } = json(`${PLUGIN}/.antigravity-plugin/plugin.json`);
+  assert.deepEqual([name, version, hooks], ["specsheriff", json(`${PLUGIN}/.claude-plugin/plugin.json`).version, undefined]);
+  assert.deepEqual(Object.keys(json(`${PLUGIN}/hooks.json`)), ["specsheriff"]);
+  const kinds = (event: string, tool: string) =>
+    antigravityHooks().filter((h) => h.event === event && new RegExp(`^(${h.matcher})$`).test(tool)).map((h) => /hook[.]mjs ([\w-]+) /.exec(h.command)![1]);
+  const starts = antigravityHooks().filter(({ event }) => event === "SessionStart");
+  assert.deepEqual(starts.map(({ command, matcher }) => [/hook[.]mjs ([\w-]+) /.exec(command)![1], matcher]), [["session-start", undefined]]);
+  for (const tool of ["write_file", "edit_file"]) assert.deepEqual([kinds("PreToolUse", tool), kinds("PostToolUse", tool)], [["before-edit"], ["after-edit"]], tool);
+  assert.deepEqual([kinds("PreToolUse", "run_command"), kinds("PostToolUse", "run_command")], [["before-command"], ["after-edit"]]);
+  for (const tool of ["read_file", "list_dir", "call_mcp_tool", "mcp_files_write_file"]) assert.deepEqual([kinds("PreToolUse", tool), kinds("PostToolUse", tool)], [[], []], tool);
+});
+
+test("@spec s-zxj7zu5attznvtd the plugin declares its hooks to Antigravity for the events SessionStart, PreToolUse and PostToolUse", () => {
+  assert.deepEqual([...new Set(antigravityHooks().map(({ event }) => event))], ["SessionStart", "PreToolUse", "PostToolUse"]);
+});
+
+test("@spec s-22swtqvtgs8249j the command of each hook that the plugin declares to Antigravity starts the hook's script with Node.js or, where that fails, runs git with the option --git-dir=none, and git runs the other script with sh. The command names both scripts by their paths relative to the plugin's folder, and gives each of them the hook's kind and the option --agent antigravity", () => {
+  assert.deepEqual(antigravityHooks().map(({ command }) => command).sort(), ANTIGRAVITY_KINDS.map((kind) =>
+    `node ./hooks/hook.mjs ${kind} --agent antigravity || git --git-dir=none -c alias.sh=!sh sh ./hooks/without-node.sh ${kind} --agent antigravity`).sort());
+  for (const script of ["hook.mjs", "without-node.sh"]) assert.ok(existsSync(`${PLUGIN}/hooks/${script}`), script);
+});
+
+test("@spec s-ev7ra9sz287qjfd the plugin declares to Antigravity a time limit of 60 seconds for each hook that runs before an edit or a shell command, and of 600 seconds for every other hook", () => {
+  assert.equal(antigravityHooks().length, 4);
+  for (const { command, timeout } of antigravityHooks()) assert.equal(timeout, / before-/.test(command) ? 60 : 600, command);
+});
+
+test("@spec s-ev7ra9sz287qjfd in Antigravity, where sheriff hook has not finished within 50 seconds, the script of a hook that runs before an edit or a shell command stops sheriff hook and refuses the edit or the shell command. In the hook that runs after either of them, the script sets no such limit", () => {
+  const root = gitRepo(true);
+  const dir = slashed(mkdtempSync(join(tmpdir(), "sheriff-limits-")));
+  // Each limit that hook.mjs sets is recorded, and lasts a fiftieth of its time, so that the test does not wait for 50 seconds.
+  const env = withModule([
+    'import child from "node:child_process";', 'import { appendFileSync } from "node:fs";', 'import { syncBuiltinESMExports } from "node:module";', "const { spawnSync } = child;",
+    "child.spawnSync = (program, args, options = {}) => {", "  if (!options.timeout) return spawnSync(program, args, options);",
+    `  appendFileSync(${JSON.stringify(`${dir}/limits`)}, options.timeout + "\\n");`, "  return spawnSync(program, args, { ...options, timeout: options.timeout / 50 });", "};", "syncBuiltinESMExports();", "",
+  ].join("\n"), plugins().env);
+  const plugin = pluginWithTools("claude", `import("node:fs").then((fs) => fs.writeFileSync(${JSON.stringify(`${dir}/pid`)}, String(process.pid))); setTimeout(() => process.stdout.write('{"late":true}'), 5000);\n`);
+  for (const kind of ["before-edit", "before-command"]) {
+    const reason = saidInAntigravity(kind, inAntigravity(kind, root, { plugin, env }));
+    assert.match(reason, REFUSALS[kind]!);
+    assert.match(reason, /did not finish within 50 seconds/);
+    assert.throws(() => process.kill(Number(read(`${dir}/pid`)), 0), `${kind}: sheriff hook still runs`);
+  }
+  assert.equal(inAntigravity("after-edit", root, { plugin, env }).stdout, '{"late":true}');
+  assert.equal(read(`${dir}/limits`), "50000\n50000\n");
+});
+
+test("@spec s-gp5r2hrv4bdjpyu the scripts of the plugin for Claude Code pass to sheriff hook the name that the option --agent in the hook's command gives, whichever of the harnesses' variables are set", () => {
+  const root = gitRepo(true);
+  const plugin = pluginWithTools("claude", "process.stdout.write(JSON.stringify(process.argv.slice(2)));\n");
+  const variables = { COPILOT_PLUGIN_ROOT: plugin, GROK_PLUGIN_ROOT: plugin, CURSOR_PLUGIN_ROOT: plugin };
+  for (const set of [{}, variables]) {
+    const env = { ...plugins().env, ...set };
+    for (const kind of Object.keys(REFUSALS)) {
+      assert.deepEqual(JSON.parse(inAntigravity(kind, root, { plugin, env }).stdout), ["hook", kind, "--agent", "antigravity"]);
+      // Without Node.js, the other script answers. The form of its answer shows which harness it has recognised.
+      assert.match(saidInAntigravity(kind, inAntigravity(kind, root, { env: withoutNode(env) })), /Node\.js is missing/);
+    }
+  }
+});
+
+test("@spec s-zxj7zu5attznvtd in Antigravity, each hook of the plugin for Claude Code judges the edit or the shell command, or runs the checks, in the project that the field cwd of the hook's input names, although Antigravity runs the hook in the plugin's folder. The hook answers in the format that Antigravity expects", () => {
+  const root = gitRepo(true);
+  assert.match(saidInAntigravity("before-edit", inAntigravity("before-edit", root, { fields: antigravityEdit(join(root, "specs", "_approvals.jsonl")) })), /^sheriff hook before-edit: .*specs\/_approvals\.jsonl/);
+  assert.match(saidInAntigravity("before-command", inAntigravity("before-command", root, { fields: antigravityCommand("git commit --no-verify -m x") })), /bypass the git hooks/);
+  assert.match(saidInAntigravity("before-command", inAntigravity("before-command", root, { fields: antigravityCommand("npx sheriff approve s-1") })), /sheriff approve s-1/);
+  for (const kind of ["before-edit", "before-command"]) {
+    const allowed = inAntigravity(kind, root);
+    assert.deepEqual([allowed.status, allowed.stdout], [0, "{}"], allowed.stderr);
+  }
+  mkdirSync(join(root, "specs", "base"), { recursive: true });
+  writeFileSync(join(root, "specs", "base", "records.json"), "{ not json\n");
+  assert.match(saidInAntigravity("after-edit", inAntigravity("after-edit", root)), /records\.json/);
+});
+
+test("@spec s-zgt989rnrc9nvhj in Antigravity, where sheriff hook stops with an error or cannot start, the scripts refuse the edit or the shell command. In the hook that runs after either of them, the scripts instead add the error to the end of the tool's result. In a repository whose root lacks sheriff.config.json, the scripts do neither", () => {
+  const root = gitRepo(true);
+  const other = gitRepo(false);
+  const broken = String.raw`process.stderr.write('the "tools" are broken in C:\\tools\n'); process.exit(1);`;
+  const failing = pluginWithTools("claude", broken);
+  writeFileSync(`${failing}/hooks/hook.mjs`, "process.exit(1);\n");
+  const cases = [
+    [pluginWithTools("claude", broken), process.env, /the "tools" are broken in C:\\tools/],
+    [pluginWithTools("claude", ""), withoutNode(process.env), /Node\.js is missing/],
+    [failing, process.env, /the hook's script failed/],
+  ] as const;
+  for (const [plugin, env, error] of cases) {
+    for (const kind of Object.keys(REFUSALS)) {
+      const reason = saidInAntigravity(kind, inAntigravity(kind, root, { plugin, env }));
+      assert.match(reason, REFUSALS[kind]!, kind);
+      assert.match(reason, error, kind);
+      const elsewhere = inAntigravity(kind, other, { plugin, env });
+      assert.deepEqual([elsewhere.status, elsewhere.stdout], [0, "{}"], `${kind}: ${elsewhere.stderr}`);
+    }
+  }
+  const unknown = inAntigravity("before-edit", root, { fields: { toolCall: { name: "edit_file", args: { File: "a.ts" } } } });
+  assert.match(saidInAntigravity("before-edit", unknown), REFUSALS["before-edit"]!, "an input in a form that sheriff hook does not know");
+});
+
+test("@spec s-zxj7zu5attznvtd when a session starts in Antigravity, the hook gives everything that it has to tell the agent as one JSON object, with exit code 0, in the field injectSteps, whether Node.js runs the hook's script, is missing or is too old", () => {
+  const root = initialised();
+  git(root, "config", "--unset", "core.hooksPath");
+  const text = saidInAntigravity("session-start", inAntigravity("session-start", root));
+  assert.match(text, /^SpecSheriff: the git hooks are turned on/);
+  assert.match(text, /\n.*These settings of its runner claude are not confirmed on this machine/);
+  assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
+  const base = plugins().env;
+  // The stand-in for an old Node.js is a script for sh, which cmd.exe cannot run.
+  for (const [env, notice, shell] of [[withoutNode(base), /Node\.js is missing, so the SpecSheriff tools cannot run/, undefined], [{ ...base, PATH: pathWithNode("18.0.0") }, /this machine runs Node\.js 18\.0\.0/, "sh"]] as const) {
+    const other = gitRepo(true);
+    const report = saidInAntigravity("session-start", inAntigravity("session-start", other, { env, shell }));
+    assert.match(report, /^SpecSheriff: the git hooks are turned on: core\.hooksPath is \.githooks\n/);
+    assert.match(report, notice);
+    assert.equal(git(other, "config", "core.hooksPath").stdout.trim(), ".githooks");
+  }
+});
+
+test("@spec s-zxj7zu5attznvtd where a hook has nothing to tell Antigravity, its command writes {}, in a repository with sheriff.config.json, in one without it, outside any git repository and where the field cwd is empty, whether Node.js runs the hook's script, Node.js is missing or the script fails", () => {
+  const failing = pluginWithTools("claude", "");
+  for (const script of ["hook.mjs", "session-start.mjs"]) writeFileSync(`${failing}/hooks/${script}`, "process.exit(1);\n");
+  const cases = [["Node.js", PLUGIN, plugins().env], ["no Node.js", PLUGIN, withoutNode(plugins().env)], ["a script that fails", failing, plugins().env]] as const;
+  const bare = gitRepo(false);
+  for (const [name, plugin, env] of cases) {
+    for (const kind of ANTIGRAVITY_KINDS) {
+      for (const project of [bare, mkdtempSync(join(tmpdir(), "sheriff-no-repository-"))]) {
+        const run = inAntigravity(kind, project, { plugin, env });
+        assert.deepEqual([run.status, run.stdout], [0, "{}"], `${name}, ${kind}: ${run.stderr}`);
+      }
+      // The plugin's folder, in which the hook runs, is in this repository, whose root contains sheriff.config.json.
+      const nowhere = inAntigravity(kind, bare, { plugin, env, input: antigravityInput("", antigravityFields(bare)[kind]) });
+      assert.deepEqual([nowhere.status, nowhere.stdout], [0, "{}"], `${name}, ${kind}: ${nowhere.stderr}`);
+    }
+  }
+  assert.equal(git(bare, "config", "core.hooksPath").stdout, "", "the git hooks are not turned on");
+  const root = initialised();
+  const env = plugins().env;
+  // The first session start asks for the reviewer's settings, which it does once on a machine.
+  assert.notEqual(inAntigravity("session-start", root, { env }).stdout, "{}");
+  for (const kind of ANTIGRAVITY_KINDS) assert.equal(inAntigravity(kind, root, { env }).stdout, "{}", kind);
+});
+
+test("@spec s-22swtqvtgs8249j each command declared to Antigravity works in the shell in which Antigravity runs it and in sh, where the plugin's folder is inside a git repository and where it is outside one. Where Node.js runs the hook's script, and on Windows in every case, the command needs no sh on the PATH. Where Node.js is missing or the hook's script fails, the other script finds the project's root", () => {
+  // This repository contains the folder of the plugin that it builds. A copy of the plugin is outside any repository.
+  for (const plugin of [PLUGIN, pluginCopy(PLUGIN, true)]) {
+    const failing = pluginCopy(plugin);
+    writeFileSync(`${failing}/hooks/hook.mjs`, "process.exit(1);\n");
+    for (const shell of process.platform === "win32" ? [undefined, "sh"] as const : [undefined]) {
+      const noSh = shell ? plugins().env : withoutSh(plugins().env);
+      // On Windows, git finds its own sh and the programs that its scripts use. On other systems, both are on the PATH.
+      const env = process.platform === "win32" ? noSh : plugins().env;
+      const bare = gitRepo(true);
+      const forged = antigravityEdit(join(bare, "specs", "_approvals.jsonl"));
+      assert.match(saidInAntigravity("before-edit", inAntigravity("before-edit", bare, { fields: forged, plugin, env: noSh, shell })), /^sheriff hook before-edit: .*specs\/_approvals\.jsonl/);
+      assert.match(saidInAntigravity("before-edit", inAntigravity("before-edit", bare, { fields: forged, plugin, env: withoutNode(env), shell })), /Node\.js is missing/);
+      assert.match(saidInAntigravity("before-edit", inAntigravity("before-edit", bare, { fields: forged, plugin: failing, env, shell })), /the hook's script failed/);
+      assert.match(saidInAntigravity("session-start", inAntigravity("session-start", bare, { plugin, env: withoutNode(env), shell })), /^SpecSheriff: the git hooks are turned on.*\n.*Node\.js is missing/s);
+      assert.equal(git(bare, "config", "core.hooksPath").stdout.trim(), ".githooks");
+    }
+  }
+});
+
+test("@spec s-u29jvhueah3b2cp in Antigravity, where Node.js is missing or the hook's script fails, the command's other script turns the git hooks on when a session starts and, where Node.js is missing, has the agent tell the user so. Before an edit, before a shell command and after either of them, it answers with an error. In a repository without sheriff.config.json, it only writes {}", () => {
+  const failing = pluginWithTools("claude", "");
+  writeFileSync(`${failing}/hooks/hook.mjs`, "process.exit(1);\n");
+  for (const [plugin, env, why] of [[PLUGIN, withoutNode(plugins().env), /Node\.js is missing/], [failing, plugins().env, /the hook's script failed/]] as const) {
+    const [root, other] = [gitRepo(true), gitRepo(false)];
+    const told = saidInAntigravity("session-start", inAntigravity("session-start", root, { plugin, env }));
+    assert.match(told, /^SpecSheriff: the git hooks are turned on/);
+    assert.equal(/Node\.js is missing/.test(told), plugin === PLUGIN, told);
+    assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
+    for (const kind of Object.keys(REFUSALS)) {
+      const reason = saidInAntigravity(kind, inAntigravity(kind, root, { plugin, env }));
+      assert.match(reason, REFUSALS[kind]!, kind);
+      assert.match(reason, why, kind);
+    }
+    for (const kind of ANTIGRAVITY_KINDS) assert.equal(inAntigravity(kind, other, { plugin, env }).stdout, "{}", kind);
+    assert.equal(git(other, "config", "core.hooksPath").stdout, "", "the git hooks are not turned on");
+  }
+});
+
+test("@spec s-22swtqvtgs8249j in Antigravity, both scripts find a project whose path contains a letter outside ASCII, an ampersand, an apostrophe and spaces, with the ampersand written in the input as an escape sequence, as Antigravity writes it", () => {
+  const root = join(gitRepo(false), "Проект & it's one");
+  mkdirSync(root);
+  git(root, "init", "-q");
+  writeFileSync(join(root, "sheriff.config.json"), '{ "code": [], "tests": [] }\n');
+  const input = antigravityInput(root, antigravityEdit(join(root, "specs", "_approvals.jsonl"))).replaceAll("&", "\\u0026");
+  assert.match(input, /\\u0026/);
+  assert.match(saidInAntigravity("before-edit", inAntigravity("before-edit", root, { input })), /^sheriff hook before-edit: /);
+  assert.match(saidInAntigravity("before-edit", inAntigravity("before-edit", root, { input, env: withoutNode(plugins().env) })), /Node\.js is missing/);
+});
+
+test("@spec s-22swtqvtgs8249j in Antigravity, where the hook's script has read the input and then fails, it runs the other script once, passes the input on to it, writes its answer and exits with code 0", () => {
+  const root = gitRepo(true);
+  const plugin = pluginCopy(PLUGIN, true);
+  const log = `${slashed(mkdtempSync(join(tmpdir(), "sheriff-runs-")))}/log`;
+  cpSync(`${plugin}/hooks/without-node.sh`, `${plugin}/hooks/other.sh`);
+  writeFileSync(`${plugin}/hooks/without-node.sh`, `echo "$1" >> "${log}"\nexec sh "$(dirname "$0")/other.sh" "$@"\n`);
+  const env = withModule(FAILS_AFTER_READING, plugins().env);
+  for (const kind of Object.keys(REFUSALS)) {
+    const reason = saidInAntigravity(kind, inAntigravity(kind, root, { plugin, env }));
+    assert.match(reason, REFUSALS[kind]!);
+    assert.match(reason, /the hook's script failed/);
+  }
+  // When a session starts, the other script turns the git hooks on, and has nothing to tell about a Node.js that can run the SpecSheriff tools.
+  git(root, "config", "--unset", "core.hooksPath");
+  writeFileSync(`${plugin}/hooks/session-start.mjs`, 'throw new Error("broken on purpose");\n');
+  assert.match(saidInAntigravity("session-start", inAntigravity("session-start", root, { plugin })), /^SpecSheriff: the git hooks are turned on/);
+  assert.equal(git(root, "config", "core.hooksPath").stdout.trim(), ".githooks");
+  assert.deepEqual(read(log).trim().split("\n"), [...Object.keys(REFUSALS), "session-start"], "the command does not run the other script again");
+  // Where git cannot run the other script, the hook's script itself refuses the edit or the shell command.
+  writeFileSync(`${plugin}/hooks/without-node.sh`, "exit 1\n");
+  for (const kind of ["before-edit", "before-command"]) assert.match(saidInAntigravity(kind, inAntigravity(kind, root, { plugin, env })), REFUSALS[kind]!);
+});
+
+test("@spec s-22swtqvtgs8249j in Antigravity, where a hook gets no input, or an input that lacks the field cwd, the hook's script and the other script each refuse the edit or the shell command that the hook runs before. In a hook that runs at any other time, each script writes {}", () => {
+  const root = gitRepo(true);
+  const base = plugins().env;
+  for (const env of [base, withoutNode(base)]) {
+    for (const input of ["", "{}", "{ not json", JSON.stringify({ workspacePaths: [root], toolCall: { name: "run_command", args: { CommandLine: '"cwd":"."' } } })]) {
+      for (const kind of ANTIGRAVITY_KINDS) {
+        const run = inAntigravity(kind, root, { input, env });
+        if (!kind.startsWith("before-")) assert.deepEqual([run.status, run.stdout], [0, "{}"], `${kind}, ${input}: ${run.stderr}`);
+        else {
+          const reason = saidInAntigravity(kind, run);
+          assert.match(reason, REFUSALS[kind]!, input);
+          assert.match(reason, /cwd/, input);
+        }
+      }
+    }
+  }
+});
+
 /**
  * The environment `env` with a PATH on which there is no `sh`. The PATH contains only what is needed to find Node.js and git. On
  * Windows, it contains the directories where they are installed. On other systems, it contains a new directory with a symbolic link to each.
@@ -998,6 +1288,23 @@ test("@spec s-4mej6ccn7xu3d3p in Grok Build, each session start copies the tools
   }
   assert.equal(read(`${more.CLAUDE_PLUGIN_DATA}/release`), read(`${TOOLS}/release`));
   assert.ok(existsSync(`${more.CLAUDE_PLUGIN_DATA}/node_modules`), "node_modules/ lies beside the copy's dist/");
+});
+
+test("@spec s-4mej6ccn7xu3d3p in Antigravity, the hook that runs when a session starts copies the tools into the directory that PLUGIN_DATA names. If the configuration lacks the key specsheriff.antigravityPluginData or contains a different path under it, the hook records the directory's path there. The hook leaves specsheriff.claudePluginData as it is", () => {
+  const root = gitRepo(true);
+  const p = plugins();
+  const data = `${slashed(mkdtempSync(join(tmpdir(), "sheriff-antigravity-")))}/plugin_data/specsheriff`;
+  assert.equal(pluginHook("session-start", p, root).status, 0);
+  for (const before of [null, "/elsewhere"]) {
+    if (before) spawnSync("git", ["config", "--file", p.env.GIT_CONFIG_GLOBAL!, "specsheriff.antigravityPluginData", before]);
+    // A variable that Claude Code sets, left over from a session in which Antigravity was started, changes nothing.
+    const start = inAntigravity("session-start", root, { env: { ...p.env, CLAUDE_PROJECT_DIR: slashed(gitRepo(false)) }, data });
+    assert.equal(start.status, 0, start.stderr);
+    assert.equal(userSetting(p, "specsheriff.antigravityPluginData"), data);
+    assert.equal(userSetting(p, "specsheriff.claudePluginData"), p.data);
+  }
+  assert.equal(read(`${data}/release`), read(`${TOOLS}/release`));
+  assert.ok(existsSync(`${data}/node_modules`), "node_modules/ lies beside the copy's dist/");
 });
 
 test("@spec s-4mej6ccn7xu3d3p in Cursor, each session start copies the tools into the directory that the user's git configuration names under specsheriff.claudePluginData or, where the configuration lacks that key, into the plugin's default data directory in Claude Code, and records the path under that key", () => {
@@ -1765,6 +2072,17 @@ test("@spec s-9acdarufnkp3wkk in Copilot, in Cursor and in Grok Build, the hook 
     const locked = lockedVersions(plugin);
     assert.deepEqual(installedVersions(plugin, locked), locked, harness);
   }
+});
+
+test("@spec s-9acdarufnkp3wkk in Antigravity, the hook that runs when a session starts installs the SpecSheriff tools at the root of the plugin for Claude Code, which is the folder in which Antigravity runs the hook, even where CLAUDE_PLUGIN_ROOT names another folder", () => {
+  const [plugin, other] = [pluginCopy(), pluginCopy()];
+  const m = withNpm(userMachine(), fakeNpm());
+  const { command } = antigravityHooks(plugin).find(({ event }) => event === "SessionStart")!;
+  const start = spawnSync(command, { shell: true, cwd: plugin, input: antigravityInput(gitRepo(false)), encoding: "utf8", env: { ...current(m.env), PLUGIN_ROOT: plugin, PLUGIN_DATA: m.data, CLAUDE_PLUGIN_ROOT: other } });
+  assert.equal(start.status, 0, start.stderr);
+  const locked = lockedVersions(plugin);
+  assert.deepEqual(installedVersions(plugin, locked), locked);
+  assert.equal(existsSync(`${other}/node_modules`), false);
 });
 
 test("@spec s-9acdarufnkp3wkk the package.json at the root of each plugin names the npm package specsheriff, at an exact version, as the plugin's only dependency. The package-lock.json beside it gives the checksum of that version's tarball and the tarball's address in the npm registry, from which Claude Code installs the npm package when it copies the plugin into its cache", () => {

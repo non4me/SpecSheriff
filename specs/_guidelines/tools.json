@@ -4822,6 +4822,10 @@
             },
             {
               "type": "cites",
+              "from": "s-zxj7zu5attznvtd"
+            },
+            {
+              "type": "cites",
               "from": "s-u29jvhueah3b2cp"
             },
             {
@@ -5487,6 +5491,7 @@
           ],
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 in Antigravity, which names the session in the field conversationId and the project in the field cwd, the agent's hooks record the process of the session's harness when a session starts, and after an edit or a shell command",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness even in a run in which it runs none of the SpecSheriff tools",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness regardless of the project's settings: where the choice of the Views extension has been withdrawn, and where sheriff.config.json cannot be read",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-8hp4kz9xthqc6u8 the agent's hook after an edit or a shell command records the process of the session's harness where the file `server` names a running sheriff view process, regardless of what the checks that it runs afterwards find",
@@ -11888,12 +11893,12 @@
           "title": "A git hook runs the SpecSheriff tools that are kept on the machine",
           "status": "approved",
           "approval": {
-            "fingerprint": "e7b0a926779be98b16f94d7ad71f6937c804addcae9ed973322e9cda991f496e",
+            "fingerprint": "b26640b12727723bb63621fac15d0cfeaf86d86bd29768de3def8243bb78011d",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-25T00:05:11Z"
+            "updatedAt": "2026-12-26T00:02:57Z"
           },
-          "text": "Each git hook that `sheriff init` writes (§s-7unxytshhc4md54) does the following:\n- it looks for the SpecSheriff tools of each plugin and of the npm package `specsheriff` (§s-vbj3whcmhceq69y);\n- where it finds SpecSheriff tools that can run, as defined below, it calls the script for that hook in their `hooks/`;\n- where it finds none, it runs the project's own tools for that hook (§s-n4m5zvh96yb299p).\n\nThe hook looks for the SpecSheriff tools of the plugin for Claude Code (§s-zh2vcr3xjumppg5) in each of the following directories:\n- each one that the user's git configuration names under a key of the form `specsheriff.<harness>PluginData`, where `<harness>` stands for a harness that runs the plugin;\n- `<plugins>/data/specsheriff-specsheriff-marketplace/`.\n\n`<plugins>` is the directory that `CLAUDE_CODE_PLUGIN_CACHE_DIR` names, where that variable is set in the hook's environment, and `plugins/` in Claude Code's configuration directory otherwise. Claude Code's configuration directory is the one that `CLAUDE_CONFIG_DIR` names, where that variable is set in the hook's environment, and `~/.claude` otherwise.\n\nWhen a session starts, the plugin for Claude Code copies the SpecSheriff tools installed in its root (§s-9acdarufnkp3wkk), with the npm package's `vendor/` (§s-vbj3whcmhceq69y), into its data directory. Beside the copy's `dist/`, it puts its file `agent` (§s-xr5xxa9cxf2mq5u) and an empty directory `node_modules/`. It makes that copy only after the SpecSheriff tools are installed in its root, and only in the following cases:\n- the data directory holds no copy of the SpecSheriff tools;\n- the data directory holds a copy whose `release` file begins with a version lower than the version of the SpecSheriff tools installed in the plugin's root, with the versions compared as semantic versions.\n\nClaude Code, Copilot (§s-4h648t7483wv67w) and Grok Build (§s-5yejpmsuqsndd5z) each give the plugin for Claude Code a data directory of its own. The environment variable `CLAUDE_PLUGIN_DATA` names that directory. Cursor (§s-th8crfjnkbugbzy) gives the plugin none, so in Cursor the plugin uses the directory that Claude Code gives it. That is the directory that the user's git configuration names under the key `specsheriff.claudePluginData` or, where the configuration lacks that key, `<plugins>/data/specsheriff-specsheriff-marketplace/`.\n\nThe key for the data directory in the user's git configuration depends on the harness that the plugin recognises (§s-gp5r2hrv4bdjpyu):\n- `specsheriff.copilotPluginData` in Copilot;\n- `specsheriff.grokPluginData` in Grok Build;\n- `specsheriff.claudePluginData` in Claude Code and in Cursor.\n\nAt each session start, the plugin writes, under that key, the path to the directory, with `git config --global`, whenever the configuration lacks the key or holds a different path under it.\n\nThe root of the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4) is its directory in Codex's cache, `<Codex home>/plugins/cache/<marketplace>/specsheriff/<version>/`. In `tools/` there, the plugin keeps a copy of the SpecSheriff tools installed in its root, with `vendor/` and with its file `agent` beside the copy's `dist/`. Whichever hook or skill installs the SpecSheriff tools into the root also makes this copy, before it moves `node_modules/` into the root. The new copy replaces any copy that is already there. `<Codex home>` is `CODEX_HOME` where that variable is set, and `~/.codex` otherwise. `<marketplace>` is the name of the marketplace from which the plugin was installed. To find this copy, the git hook puts the name of each directory in `<Codex home>/plugins/cache/` in place of `<marketplace>`.\n\nThe hook looks for the SpecSheriff tools of the npm package in the directory that the user's git configuration names under the key `specsheriff.npmPluginData` (§s-9hc55sfxyaxudej).\n\n`~` is the user's home directory, which on Windows is the user's profile directory.\n\nA set of SpecSheriff tools can run only where both of the following hold:\n- the `PATH` holds Node.js of the version that the `engines` field of the `package.json` in the folder of those SpecSheriff tools names, or of a later version;\n- the packages that they need are installed. The hook considers them installed where the directory `node_modules/` exists: beside `dist/` in a data directory of the plugin for Claude Code and in the npm package's copy, and at the root of the plugin's release in Codex's cache. A release of the SpecSheriff tools earlier than 1.11.0 carries those packages in its own code, so this condition holds for it. SpecSheriff tools from the npm package need no other package (§s-vbj3whcmhceq69y), so a copy of them in such a data directory, like the npm package's copy, holds an empty `node_modules/`.\n\nWhere the hook finds more than one set of SpecSheriff tools that can run, it takes the set whose `release` file begins with the highest version, with the versions compared as semantic versions. Where more than one such set has that version, the hook takes any one of them.\n\nThe script for the hook runs what the list of the hooks specifies for that hook (§s-477gtdrkw34dzxw), including the project's own tools for that hook.\n\nWhere the hook finds no set of SpecSheriff tools that can run, it lets the commit or the push through unless one of the project's own tools fails (§s-pcnyfp7gev7syax). The pre-commit and pre-push hooks then say that the SpecSheriff tools ran no check, and why:\n- the hook found no SpecSheriff tools of either plugin in the directories where it looks for them;\n- Node.js is missing or older than the version that the SpecSheriff tools need, which the hooks name;\n- the packages that the SpecSheriff tools need are not installed.\n\nWhere the packages are not installed, the pre-commit and pre-push hooks also say that the agent's next session installs them (§s-9acdarufnkp3wkk).",
+          "text": "Each git hook that `sheriff init` writes (§s-7unxytshhc4md54) does the following:\n- it looks for the SpecSheriff tools of each plugin and of the npm package `specsheriff` (§s-vbj3whcmhceq69y);\n- where it finds SpecSheriff tools that can run, as defined below, it calls the script for that hook in their `hooks/`;\n- where it finds none, it runs the project's own tools for that hook (§s-n4m5zvh96yb299p).\n\nThe hook looks for the SpecSheriff tools of the plugin for Claude Code (§s-zh2vcr3xjumppg5) in each of the following directories:\n- each one that the user's git configuration names under a key of the form `specsheriff.<harness>PluginData`, where `<harness>` stands for a harness that runs the plugin;\n- `<plugins>/data/specsheriff-specsheriff-marketplace/`.\n\n`<plugins>` is the directory that `CLAUDE_CODE_PLUGIN_CACHE_DIR` names, where that variable is set in the hook's environment, and `plugins/` in Claude Code's configuration directory otherwise. Claude Code's configuration directory is the one that `CLAUDE_CONFIG_DIR` names, where that variable is set in the hook's environment, and `~/.claude` otherwise.\n\nWhen a session starts, the plugin for Claude Code copies the SpecSheriff tools installed in its root (§s-9acdarufnkp3wkk), with the npm package's `vendor/` (§s-vbj3whcmhceq69y), into its data directory. Beside the copy's `dist/`, it puts its file `agent` (§s-xr5xxa9cxf2mq5u) and an empty directory `node_modules/`. It makes that copy only after the SpecSheriff tools are installed in its root, and only in the following cases:\n- the data directory holds no copy of the SpecSheriff tools;\n- the data directory holds a copy whose `release` file begins with a version lower than the version of the SpecSheriff tools installed in the plugin's root, with the versions compared as semantic versions.\n\nClaude Code, Copilot (§s-4h648t7483wv67w), Grok Build (§s-5yejpmsuqsndd5z) and Antigravity (§s-zxj7zu5attznvtd) each give the plugin for Claude Code a data directory of its own. In Antigravity, the environment variable `PLUGIN_DATA` names that directory. In Claude Code, Copilot and Grok Build, `CLAUDE_PLUGIN_DATA` names it. Cursor (§s-th8crfjnkbugbzy) gives the plugin none, so in Cursor the plugin uses the directory that Claude Code gives it. That is the directory that the user's git configuration names under the key `specsheriff.claudePluginData` or, where the configuration lacks that key, `<plugins>/data/specsheriff-specsheriff-marketplace/`.\n\nThe key for the data directory in the user's git configuration depends on the harness that runs the plugin, as the plugin's scripts determine it (§s-gp5r2hrv4bdjpyu):\n- `specsheriff.copilotPluginData` in Copilot;\n- `specsheriff.grokPluginData` in Grok Build;\n- `specsheriff.antigravityPluginData` in Antigravity;\n- `specsheriff.claudePluginData` in Claude Code and in Cursor.\n\nAt each session start, the plugin writes, under that key, the path to the directory, with `git config --global`, whenever the configuration lacks the key or holds a different path under it.\n\nThe root of the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4) is its directory in Codex's cache, `<Codex home>/plugins/cache/<marketplace>/specsheriff/<version>/`. In `tools/` there, the plugin keeps a copy of the SpecSheriff tools installed in its root, with `vendor/` and with its file `agent` beside the copy's `dist/`. Whichever hook or skill installs the SpecSheriff tools into the root also makes this copy, before it moves `node_modules/` into the root. The new copy replaces any copy that is already there. `<Codex home>` is `CODEX_HOME` where that variable is set, and `~/.codex` otherwise. `<marketplace>` is the name of the marketplace from which the plugin was installed. To find this copy, the git hook puts the name of each directory in `<Codex home>/plugins/cache/` in place of `<marketplace>`.\n\nThe hook looks for the SpecSheriff tools of the npm package in the directory that the user's git configuration names under the key `specsheriff.npmPluginData` (§s-9hc55sfxyaxudej).\n\n`~` is the user's home directory, which on Windows is the user's profile directory.\n\nA set of SpecSheriff tools can run only where both of the following hold:\n- the `PATH` holds Node.js of the version that the `engines` field of the `package.json` in the folder of those SpecSheriff tools names, or of a later version;\n- the packages that they need are installed. The hook considers them installed where the directory `node_modules/` exists: beside `dist/` in a data directory of the plugin for Claude Code and in the npm package's copy, and at the root of the plugin's release in Codex's cache. A release of the SpecSheriff tools earlier than 1.11.0 carries those packages in its own code, so this condition holds for it. SpecSheriff tools from the npm package need no other package (§s-vbj3whcmhceq69y), so a copy of them in such a data directory, like the npm package's copy, holds an empty `node_modules/`.\n\nWhere the hook finds more than one set of SpecSheriff tools that can run, it takes the set whose `release` file begins with the highest version, with the versions compared as semantic versions. Where more than one such set has that version, the hook takes any one of them.\n\nThe script for the hook runs what the list of the hooks specifies for that hook (§s-477gtdrkw34dzxw), including the project's own tools for that hook.\n\nWhere the hook finds no set of SpecSheriff tools that can run, it lets the commit or the push through unless one of the project's own tools fails (§s-pcnyfp7gev7syax). The pre-commit and pre-push hooks then say that the SpecSheriff tools ran no check, and why:\n- the hook found no SpecSheriff tools of either plugin in the directories where it looks for them;\n- Node.js is missing or older than the version that the SpecSheriff tools need, which the hooks name;\n- the packages that the SpecSheriff tools need are not installed.\n\nWhere the packages are not installed, the pre-commit and pre-push hooks also say that the agent's next session installs them (§s-9acdarufnkp3wkk).",
           "refs": [
             {
               "type": "implements",
@@ -11954,6 +11959,10 @@
             {
               "type": "cites",
               "to": "s-xr5xxa9cxf2mq5u"
+            },
+            {
+              "type": "cites",
+              "to": "s-zxj7zu5attznvtd"
             },
             {
               "type": "cites",
@@ -12075,6 +12084,7 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p a git hook that finds the tools of the plugin for Claude Code both in the directory that specsheriff.claudePluginData names and in the default directory takes the higher release",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p at each session start the plugin records the path to its data directory in the user's git configuration, whenever the configuration lacks the key or holds a different path",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p each git hook that sheriff init writes contains the code that finds the tools of both plugins, a call to the script for that hook, and a call that runs the project's own tools where the SpecSheriff tools cannot run",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p in Antigravity, the hook that runs when a session starts copies the tools into the directory that PLUGIN_DATA names. If the configuration lacks the key specsheriff.antigravityPluginData or contains a different path under it, the hook records the directory's path there. The hook leaves specsheriff.claudePluginData as it is",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p in Copilot, each session start copies the tools into Copilot's data directory and records its path under specsheriff.copilotPluginData, whenever the configuration lacks the key or holds a different path, and leaves specsheriff.claudePluginData as it is",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p in Cursor, each session start copies the tools into the directory that the user's git configuration names under specsheriff.claudePluginData or, where the configuration lacks that key, into the plugin's default data directory in Claude Code, and records the path under that key",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-4mej6ccn7xu3d3p in Grok Build, each session start copies the tools into Grok Build's data directory and records its path under specsheriff.grokPluginData, whenever the configuration lacks the key or holds a different path, and leaves specsheriff.claudePluginData as it is",
@@ -12171,12 +12181,12 @@
           "title": "The plugin for Claude Code",
           "status": "approved",
           "approval": {
-            "fingerprint": "7c2deb70c15cb404ee36c899d257f19dd1f673c0f57dc313fa36dd2a6b2567f8",
+            "fingerprint": "ec9e3e18ae749e345d8a53a573da9dbd1ea78ee8f45a1b20a33730b1eae126cc",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-25T20:11:55Z"
+            "updatedAt": "2026-12-26T00:02:57Z"
           },
-          "text": "The plugin for Claude Code, `specsheriff`, holds the following:\n- the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9);\n- the wording of the SpecSheriff guidelines, of each extension of the guidelines (§s-mbmnsnxenmavu3z) and of the appendix of the tools (§s-a4rbry4hsu34hy8), in `guidelines/` (§s-fx3fej4vcdsuyxu);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw);\n- for Cursor (§s-th8crfjnkbugbzy), the plugin's manifest `.cursor-plugin/plugin.json` and the declaration of the agent's hooks `hooks/cursor.json`, which that manifest names;\n- for Grok Build (§s-5yejpmsuqsndd5z), the plugin's manifest `.grok-plugin/plugin.json` and the declaration of the agent's hooks `hooks/grok.json`, which that manifest names;\n- the script `hooks/sheriff.mjs`, which runs `sheriff` from the SpecSheriff tools installed in the plugin's root;\n- the script `hooks/check-node.sh`, which prints a command that installs Node.js (§s-stpqhcxcs6svsvk);\n- the file `agent` at its root, which names the plugin's runner (§s-xr5xxa9cxf2mq5u);\n- a `package.json` and a `package-lock.json` at its root, from which npm installs the SpecSheriff tools (§s-9acdarufnkp3wkk).\n\nThe plugin declares the following hooks of the agent to Claude Code:\n- the hook that runs when a session starts;\n- the hook that runs before an edit made with `Write`, `Edit` or `MultiEdit`;\n- the hook that runs after such an edit or after a shell command that the `Bash` or `PowerShell` tool runs;\n- the hook that runs before a shell command that the `Bash` or `PowerShell` tool runs.\n\nThe plugin declares the same hooks to Cursor and to Grok Build, for each tool that the hook protocol of the respective harness lists (§s-th8crfjnkbugbzy, §s-5yejpmsuqsndd5z).\n\nIn a repository without `sheriff.config.json` at its root, the plugin's hooks do only the following:\n- install the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n- keep the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- record the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- write into the user's git configuration the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn, §s-p29yawkkkgk7kxb);\n- where the user has set every setting of the runner `claude` (§s-tnz9zgqx8c629a7) in the plugin's options, record in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nThe plugin's skills and the agent's hooks run `sheriff` from the SpecSheriff tools installed in the plugin's root. The skills run it through the plugin's script `hooks/sheriff.mjs`, as `node \"${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs\"`.\n\nClaude Code replaces `${CLAUDE_PLUGIN_ROOT}` in a skill's content with the path to the plugin's root. Copilot, which also runs the plugin for Claude Code (§s-4h648t7483wv67w), leaves `${CLAUDE_PLUGIN_ROOT}` in that content as it is. So each of the plugin's skills tells the agent to make that replacement wherever the agent's harness has not made it. The agent derives the path to the plugin's root from the path of the skill's `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.",
+          "text": "The plugin for Claude Code, `specsheriff`, holds the following:\n- the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9);\n- the wording of the SpecSheriff guidelines, of each extension of the guidelines (§s-mbmnsnxenmavu3z) and of the appendix of the tools (§s-a4rbry4hsu34hy8), in `guidelines/` (§s-fx3fej4vcdsuyxu);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw);\n- for Cursor (§s-th8crfjnkbugbzy), the plugin's manifest `.cursor-plugin/plugin.json` and the declaration of the agent's hooks `hooks/cursor.json`, which that manifest names;\n- for Grok Build (§s-5yejpmsuqsndd5z), the plugin's manifest `.grok-plugin/plugin.json` and the declaration of the agent's hooks `hooks/grok.json`, which that manifest names;\n- for Antigravity (§s-zxj7zu5attznvtd), the plugin's manifest `.antigravity-plugin/plugin.json` and the declaration of the agent's hooks `hooks.json` at the plugin's root;\n- the script `hooks/sheriff.mjs`, which runs `sheriff` from the SpecSheriff tools installed in the plugin's root;\n- the script `hooks/check-node.sh`, which prints a command that installs Node.js (§s-stpqhcxcs6svsvk);\n- the file `agent` at its root, which names the plugin's runner (§s-xr5xxa9cxf2mq5u);\n- a `package.json` and a `package-lock.json` at its root, from which npm installs the SpecSheriff tools (§s-9acdarufnkp3wkk).\n\nThe plugin declares the following hooks of the agent to Claude Code:\n- the hook that runs when a session starts;\n- the hook that runs before an edit made with `Write`, `Edit` or `MultiEdit`;\n- the hook that runs after such an edit or after a shell command that the `Bash` or `PowerShell` tool runs;\n- the hook that runs before a shell command that the `Bash` or `PowerShell` tool runs.\n\nThe plugin declares the same hooks to Cursor, to Grok Build and to Antigravity, for each tool that the hook protocol of the respective harness lists (§s-th8crfjnkbugbzy, §s-5yejpmsuqsndd5z, §s-zxj7zu5attznvtd).\n\nIn a repository without `sheriff.config.json` at its root, the plugin's hooks do only the following:\n- install the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n- keep the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- record the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- write into the user's git configuration the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn, §s-p29yawkkkgk7kxb);\n- where the user has set every setting of the runner `claude` (§s-tnz9zgqx8c629a7) in the plugin's options, record in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nThe plugin's skills and the agent's hooks run `sheriff` from the SpecSheriff tools installed in the plugin's root. The skills run it through the plugin's script `hooks/sheriff.mjs`, as `node \"${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs\"`.\n\nClaude Code replaces `${CLAUDE_PLUGIN_ROOT}` in a skill's content with the path to the plugin's root. Copilot (§s-4h648t7483wv67w) and Antigravity (§s-zxj7zu5attznvtd), which also run the plugin for Claude Code, leave `${CLAUDE_PLUGIN_ROOT}` in that content as it is. So each of the plugin's skills tells the agent to make that replacement wherever the agent's harness has not made it. The agent derives the path to the plugin's root from the path of the skill's `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.",
           "refs": [
             {
               "type": "implements",
@@ -12264,6 +12274,10 @@
             },
             {
               "type": "cites",
+              "to": "s-zxj7zu5attznvtd"
+            },
+            {
+              "type": "cites",
               "from": "s-477gtdrkw34dzxw"
             },
             {
@@ -12324,14 +12338,26 @@
             },
             {
               "type": "cites",
+              "from": "s-zxj7zu5attznvtd"
+            },
+            {
+              "type": "cites",
               "from": "s-u29jvhueah3b2cp"
+            },
+            {
+              "type": "cites",
+              "from": "s-22swtqvtgs8249j"
+            },
+            {
+              "type": "cites",
+              "from": "s-ev7ra9sz287qjfd"
             },
             {
               "type": "cites",
               "from": "s-kfppcmny6fppx6d"
             }
           ],
-          "reason": "An agent can use a skill only where the skill is installed. On each machine where a user has installed the plugin, the plugin provides the skills, the SpecSheriff guidelines with their extensions and the SpecSheriff tools, all from the same release, to the agent in every project that declares the plugin (§s-nu2cspnmzvkbfdd). A project itself keeps only the declaration of the plugin and the calls to the plugin's tools.",
+          "reason": "An agent can use a skill only where the skill is installed. On each machine where a user has installed the plugin, the plugin provides the skills, the SpecSheriff guidelines with their extensions and the SpecSheriff tools, all from the same release, to the agent in every project that declares the plugin (§s-nu2cspnmzvkbfdd) and, in Antigravity, in every project. A project itself keeps only the declaration of the plugin and the calls to the plugin's tools.",
           "examples": [
             "A project chooses the Domains extension. On every machine where Claude Code has updated the plugin to a release that delivers that extension, the SpecSheriff tools find the extension at `guidelines/extensions/domains.json` in their own folder. The most likely mistake is to keep a copy of the extension in `specs/_guidelines/extensions/`, which `sheriff validate` refuses (§s-6bmnsbskg6en4nf)."
           ],
@@ -12343,6 +12369,7 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, the plugin's hooks do not record that the user has been asked about the settings of the runner claude where the user has set none or only some of them in the plugin's options",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in a repository that has no sheriff.config.json, the plugin's hooks do nothing but install the SpecSheriff tools where the plugin's root lacks them, keep the plugin's copy of the tools up to date, record where that copy is, write the options the user set into the user's git configuration and record that the user has been asked about them",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 in the plugin for Claude Code, guidelines/ contains the wording of every node of the SpecSheriff guidelines, of each extension of them and of the appendix of the tools, the file named agent contains the runner's name, claude, and hooks/check-node.sh prints a command that installs Node.js",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin contains a manifest for Antigravity, and declares to it, in hooks.json at the plugin's root, only the hook that runs when a session starts, and the hooks that run before and after each edit or shell command carried out with a tool that Antigravity's hook protocol lists",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin contains a manifest for Cursor and a manifest for Grok Build, and each names a declaration of the agent's hooks. Each declaration contains only the hook that runs when a session starts, and the hooks that run before and after each edit or shell command carried out with a tool that the hook protocol of the respective harness lists",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin declares the agent's hooks and the one run when a session starts",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-zh2vcr3xjumppg5 the plugin for Claude Code contains each skill of the SpecSheriff plugins",
@@ -12367,6 +12394,12 @@
                 "date": "2026-12-25",
                 "problem": "Whether the plugins for Claude Code and for Codex CLI should declare the MCP server (§s-5ck7pr66axygaue), as they did in release 1.13.0. In the skill tests of that release, the agent used the server in 6 of the 21 attempts with the plugin for Claude Code. Each time, it called only `check`, which repeats the checks that the agent's hook runs after an edit, and `check` found nothing to report. In the same attempts, the agent ran `sheriff` in a shell 99 times. The average score with the plugin was 0.924. It had been 0.913 in release 1.12.0, whose plugins did not declare the server.",
                 "ruling": "The owner ruled that neither plugin is to declare the MCP server. In a harness that runs one of the plugins, the skills, the agent's hooks and `sheriff` already give the agent everything that the server offers. The server remains in the npm package `specsheriff` (§s-vbj3whcmhceq69y). There it serves harnesses for which there is no SpecSheriff plugin. The owner also wants the server kept ready, so that SpecSheriff can switch to it once the Skills extension of MCP is out of beta.",
+                "type": "textual"
+              },
+              {
+                "date": "2026-12-26",
+                "problem": "Antigravity reads its own plugin manifest and declaration of hooks. The plugin for Claude Code could contain both files, or Antigravity could be given a plugin of its own.",
+                "ruling": "The owner ruled that one plugin folder serves both Claude Code and Antigravity, so there is one plugin to build, to release and to version. As a result, the folder cannot also be a package in the Agent Plugins format that declares hooks, because that format expects a `hooks.json` of a different form in the same place.",
                 "type": "textual"
               }
             ],
@@ -12651,12 +12684,12 @@
           "title": "How a SpecSheriff plugin gets the SpecSheriff tools",
           "status": "approved",
           "approval": {
-            "fingerprint": "b6dc6a49f7cfb07dac93faefbd0f327f21e96912bee73cc0cb524f5c617736f5",
+            "fingerprint": "b2754925537d48918423910c2d031896346a26d0c32f8d689d678ff29716eacc",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-25T00:07:20Z"
+            "updatedAt": "2026-12-26T00:02:57Z"
           },
-          "text": "A SpecSheriff plugin takes the SpecSheriff tools from the npm package `specsheriff` (§s-vbj3whcmhceq69y). The npm package is installed from the npm registry into `node_modules/` at the root of the plugin.\n\nFor the plugin for Claude Code, the plugin's root is the directory that `CLAUDE_PLUGIN_ROOT` names in every harness that runs the plugin. For the plugin for Codex CLI, it is the directory of the plugin's release in Codex's cache (§s-4mej6ccn7xu3d3p).\n\nThe `package.json` at the plugin's root names the npm package, at an exact version, as the plugin's only dependency (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4). The `package-lock.json` beside that file holds the checksum of that version's tarball. npm refuses to install a tarball that has any other checksum.\n\nEach of the following installs the SpecSheriff tools:\n- Claude Code, whenever it copies the plugin for Claude Code into its cache, such as when it installs or updates the plugin;\n- the hook that runs when a session starts (§s-477gtdrkw34dzxw), where the plugin's root lacks the SpecSheriff tools of the version that its `package-lock.json` names;\n- `spec-init`, under the same condition as that hook, before it sets a repository up (§s-ttsc8tpnu46q53s);\n- the script of each hook that runs `sheriff hook` (§s-gp5r2hrv4bdjpyu), under the same condition as the hook that runs when a session starts, but only after `sheriff hook` has stopped with an error (§s-zgt989rnrc9nvhj).\n\nThe hook that runs when a session starts and the script of each hook that runs `sheriff hook` install the SpecSheriff tools only where the version of Node.js is at least the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649). Each of them runs `npm ci --ignore-scripts` in a separate directory. Each moves the resulting `node_modules/` into the plugin's root only after the installation has succeeded.\n\nThe script of a hook that runs `sheriff hook` starts the installation in the background, so the script answers the harness without waiting for the installation to finish. It starts the installation only where no other installation into the plugin's root is in progress. An installation that started more than 10 minutes ago and has not finished is considered interrupted.\n\nIn a repository whose root holds `sheriff.config.json`, where npm is not on the `PATH` or the installation fails, the hook that runs when a session starts has the agent tell the user the following:\n- that the agent's hooks and skills cannot run the SpecSheriff tools of this release, so the hooks that run before an edit and before a shell command refuse every edit and every shell command (§s-zgt989rnrc9nvhj);\n- why: npm is missing, or npm reported an error, which the agent quotes;\n- that the hook tries the installation again when each new session starts.",
+          "text": "A SpecSheriff plugin takes the SpecSheriff tools from the npm package `specsheriff` (§s-vbj3whcmhceq69y). The npm package is installed from the npm registry into `node_modules/` at the root of the plugin.\n\nIn Antigravity (§s-zxj7zu5attznvtd), the root of the plugin for Claude Code is the directory in which Antigravity runs the plugin's hooks. In every other harness that runs this plugin, its root is the directory that `CLAUDE_PLUGIN_ROOT` names. The root of the plugin for Codex CLI is the directory of the plugin's release in Codex's cache (§s-4mej6ccn7xu3d3p).\n\nThe `package.json` at the plugin's root names the npm package, at an exact version, as the plugin's only dependency (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4). The `package-lock.json` beside that file holds the checksum of that version's tarball. npm refuses to install a tarball that has any other checksum.\n\nEach of the following installs the SpecSheriff tools:\n- Claude Code, whenever it copies the plugin for Claude Code into its cache, such as when it installs or updates the plugin;\n- the hook that runs when a session starts (§s-477gtdrkw34dzxw), where the plugin's root lacks the SpecSheriff tools of the version that its `package-lock.json` names;\n- `spec-init`, under the same condition as that hook, before it sets a repository up (§s-ttsc8tpnu46q53s);\n- the script of each hook that runs `sheriff hook` (§s-gp5r2hrv4bdjpyu), under the same condition as the hook that runs when a session starts, but only after `sheriff hook` has stopped with an error (§s-zgt989rnrc9nvhj).\n\nThe hook that runs when a session starts and the script of each hook that runs `sheriff hook` install the SpecSheriff tools only where the version of Node.js is at least the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649). Each of them runs `npm ci --ignore-scripts` in a separate directory. Each moves the resulting `node_modules/` into the plugin's root only after the installation has succeeded.\n\nThe script of a hook that runs `sheriff hook` starts the installation in the background, so the script answers the harness without waiting for the installation to finish. It starts the installation only where no other installation into the plugin's root is in progress. An installation that started more than 10 minutes ago and has not finished is considered interrupted.\n\nIn a repository whose root holds `sheriff.config.json`, where npm is not on the `PATH` or the installation fails, the hook that runs when a session starts has the agent tell the user the following:\n- that the agent's hooks and skills cannot run the SpecSheriff tools of this release, so the hooks that run before an edit and before a shell command refuse every edit and every shell command (§s-zgt989rnrc9nvhj);\n- why: npm is missing, or npm reported an error, which the agent quotes;\n- that the hook tries the installation again when each new session starts.",
           "refs": [
             {
               "type": "implements",
@@ -12705,6 +12738,10 @@
             {
               "type": "cites",
               "to": "s-fx3fej4vcdsuyxu"
+            },
+            {
+              "type": "cites",
+              "to": "s-zxj7zu5attznvtd"
             },
             {
               "type": "cites",
@@ -12789,6 +12826,7 @@
             ],
             "tests": [
               "skills/tools/test/e2e/npm.test.ts::@spec s-9acdarufnkp3wkk the hook that runs when a session starts has npm install the SpecSheriff tools from the npm registry into the plugin's root, and npm refuses a tarball whose checksum differs from the one in the plugin's package-lock.json",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk in Antigravity, the hook that runs when a session starts installs the SpecSheriff tools at the root of the plugin for Claude Code, which is the folder in which Antigravity runs the hook, even where CLAUDE_PLUGIN_ROOT names another folder",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk in Copilot, in Cursor and in Grok Build, the hook that runs when a session starts installs the SpecSheriff tools at the root of the plugin for Claude Code that the harness names in CLAUDE_PLUGIN_ROOT",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk of the scripts of several hooks that run at the same moment, only one installs the SpecSheriff tools",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-9acdarufnkp3wkk spec-init, before it sets a repository up, installs the SpecSheriff tools where the plugin's root lacks the version of them that its package-lock.json names, and does not run npm where that version is installed",
@@ -14096,12 +14134,12 @@
               "title": "The core command of the agent's hooks",
               "status": "approved",
               "approval": {
-                "fingerprint": "d96acbdfd37749015dc9787a9488e373f86fb5ee763d3736d0e8ddb84a36fd31",
+                "fingerprint": "a4bc7515dfe17d857f4949ae96229981e0e2d21cfc451b4978d3750706c45e2b",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-25T21:59:54Z"
+                "updatedAt": "2026-12-26T00:02:57Z"
               },
-              "text": "`sheriff hook <kind> --agent <name>` is the command that the agent's hooks run before an edit, after an edit or a shell command, and before a shell command (§s-477gtdrkw34dzxw). `<kind>` is one of the following:\n- `before-edit`, for the hook that runs before an edit made with the file-editing tools or with `apply_patch`;\n- `after-edit`, for the hook that runs after such an edit or after a shell command;\n- `before-command`, for the hook that runs before a shell command.\n\nAn agent's harness has a hook protocol, which consists of the following:\n- where a hook finds the project's root;\n- the form of the input that the harness passes to a hook;\n- the form of the answer that the harness accepts from a hook;\n- whether the harness asks the user to confirm a shell command on the permission decision `ask`;\n- which shell commands PowerShell runs.\n\n`<name>` names the harness whose hook protocol `sheriff hook` uses:\n- `claude`, that of Claude Code (§s-hj5xnuvwub55mmz);\n- `codex`, that of Codex CLI (§s-ydsev4dacrnxrhe);\n- `copilot`, that of Copilot (§s-4h648t7483wv67w);\n- `cursor`, that of Cursor (§s-th8crfjnkbugbzy);\n- `grok`, that of Grok Build (§s-5yejpmsuqsndd5z);\n- `antigravity`, that of Antigravity (§s-zxj7zu5attznvtd).\n\nThe script of each hook that runs `sheriff hook` passes, as `<name>`, the name that the plugin's file `agent` contains (§s-xr5xxa9cxf2mq5u). Copilot, Cursor and Grok Build also run the plugin for Claude Code (§s-zh2vcr3xjumppg5). The scripts of that plugin recognise each of them by an environment variable that it sets for each hook of a plugin. Where at least one of the following variables is set, the scripts instead pass the name given for the first one that is set:\n1. `COPILOT_PLUGIN_ROOT`: `copilot`;\n2. `GROK_PLUGIN_ROOT`: `grok`;\n3. `CURSOR_PLUGIN_ROOT`, which Grok Build sets too: `cursor`.\n\n`sheriff hook` reads the hook's input from its standard input only when one of the following steps first needs the input. It does the following, in this order:\n1. It finds the project's root as the hook protocol specifies. Where it finds no root, or the root contains no `sheriff.config.json`, it writes nothing and exits with code 0.\n2. Before an edit or a shell command, it turns the hook's input into the form that the checks before an edit and before a shell command read, as the hook protocol specifies. Those checks read the fields that Claude Code passes to a hook, under Claude Code's names for them. They also read `append`, a field of the input that Claude Code does not pass. Where its value is `true`, an edit made with `Write` adds its content at the end of the file. Where the file is not empty and does not end with a line break, such an edit adds one before the content.\n3. Before an edit, it refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z). Before a shell command, it chooses the permission decision for the command, if any, as the rules on an agent's command that records an owner's own approval (§s-bv6sfnm7q65pwk2) and on an agent's command that bypasses the git hooks (§s-jgn5784wyv78tg7) say. After an edit or a shell command, it runs the SpecSheriff tools as the rule on the agent's hook after an edit says (§s-hcmpjmwtgfwzncu).\n4. It answers the harness in the form that the hook protocol specifies for the outcome of step 3.\n\n`sheriff hook` reads the files of the specification only where `<kind>` is `before-edit` or `after-edit`. Where it is given another kind or another name, or no `--agent`, `sheriff hook` stops with an error.",
+              "text": "`sheriff hook <kind> --agent <name>` is the command that the agent's hooks run before an edit, after an edit or a shell command, and before a shell command (§s-477gtdrkw34dzxw). `<kind>` is one of the following:\n- `before-edit`, for the hook that runs before an edit made with the file-editing tools or with `apply_patch`;\n- `after-edit`, for the hook that runs after such an edit or after a shell command;\n- `before-command`, for the hook that runs before a shell command.\n\nAn agent's harness has a hook protocol, which consists of the following:\n- where a hook finds the project's root;\n- the form of the input that the harness passes to a hook;\n- the form of the answer that the harness accepts from a hook;\n- whether the harness asks the user to confirm a shell command on the permission decision `ask`;\n- which shell commands PowerShell runs.\n\n`<name>` names the harness whose hook protocol `sheriff hook` uses:\n- `claude`, that of Claude Code (§s-hj5xnuvwub55mmz);\n- `codex`, that of Codex CLI (§s-ydsev4dacrnxrhe);\n- `copilot`, that of Copilot (§s-4h648t7483wv67w);\n- `cursor`, that of Cursor (§s-th8crfjnkbugbzy);\n- `grok`, that of Grok Build (§s-5yejpmsuqsndd5z);\n- `antigravity`, that of Antigravity (§s-zxj7zu5attznvtd).\n\nThe script of each hook that runs `sheriff hook` passes, as `<name>`, the name that the plugin's file `agent` contains (§s-xr5xxa9cxf2mq5u). Copilot, Cursor, Grok Build and Antigravity also run the plugin for Claude Code (§s-zh2vcr3xjumppg5). In each of them, the scripts of that plugin instead pass the name of that harness. The first of the following that applies determines the name:\n1. the hook's command names the harness with the option `--agent`, as each command declared to Antigravity does (§s-22swtqvtgs8249j): the name given there;\n2. the environment variable `COPILOT_PLUGIN_ROOT` is set: `copilot`;\n3. the environment variable `GROK_PLUGIN_ROOT` is set: `grok`;\n4. the environment variable `CURSOR_PLUGIN_ROOT`, which Grok Build sets too, is set: `cursor`.\n\nCopilot, Grok Build and Cursor set these variables for each hook of a plugin.\n\n`sheriff hook` reads the hook's input from its standard input only when one of the following steps first needs the input. It does the following, in this order:\n1. It finds the project's root as the hook protocol specifies. Where it finds no root, or the root contains no `sheriff.config.json`, it writes nothing and exits with code 0.\n2. Before an edit or a shell command, it turns the hook's input into the form that the checks before an edit and before a shell command read, as the hook protocol specifies. Those checks read the fields that Claude Code passes to a hook, under Claude Code's names for them. They also read `append`, a field of the input that Claude Code does not pass. Where its value is `true`, an edit made with `Write` adds its content at the end of the file. Where the file is not empty and does not end with a line break, such an edit adds one before the content.\n3. Before an edit, it refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z). Before a shell command, it chooses the permission decision for the command, if any, as the rules on an agent's command that records an owner's own approval (§s-bv6sfnm7q65pwk2) and on an agent's command that bypasses the git hooks (§s-jgn5784wyv78tg7) say. After an edit or a shell command, it runs the SpecSheriff tools as the rule on the agent's hook after an edit says (§s-hcmpjmwtgfwzncu).\n4. It answers the harness in the form that the hook protocol specifies for the outcome of step 3.\n\n`sheriff hook` reads the files of the specification only where `<kind>` is `before-edit` or `after-edit`. Where it is given another kind or another name, or no `--agent`, `sheriff hook` stops with an error.",
               "refs": [
                 {
                   "type": "implements",
@@ -14166,6 +14204,10 @@
                 {
                   "type": "cites",
                   "to": "s-zxj7zu5attznvtd"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-22swtqvtgs8249j"
                 },
                 {
                   "type": "cites",
@@ -14234,6 +14276,14 @@
                 {
                   "type": "cites",
                   "from": "s-u29jvhueah3b2cp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-22swtqvtgs8249j"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ev7ra9sz287qjfd"
                 }
               ],
               "reason": "The checks that the agent's hooks make before and after an edit or a shell command are written once and apply in each harness, since one command makes them and answers each harness in its own form.",
@@ -14244,6 +14294,7 @@
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-gp5r2hrv4bdjpyu in Cursor and in Grok Build, each hook of the plugin for Claude Code judges the edit or the shell command, or runs the checks, in the project in which the session was started, and answers as the hook protocol of the respective harness specifies",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-gp5r2hrv4bdjpyu the hook scripts that run before an edit, after an edit or a shell command, and before a shell command all call sheriff hook with the agent's name from the plugin's agent file",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-gp5r2hrv4bdjpyu the scripts of the plugin for Claude Code pass to sheriff hook the name that corresponds to the first variable that is set, in the order COPILOT_PLUGIN_ROOT, GROK_PLUGIN_ROOT, CURSOR_PLUGIN_ROOT. Where none of them is set, they pass the name in the file named agent",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-gp5r2hrv4bdjpyu the scripts of the plugin for Claude Code pass to sheriff hook the name that the option --agent in the hook's command gives, whichever of the harnesses' variables are set",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-gp5r2hrv4bdjpyu where COPILOT_PLUGIN_ROOT is set, the scripts of the plugin for Claude Code pass the name copilot to sheriff hook, and each hook answers in Copilot's hook protocol",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu after an edit or a shell command, sheriff hook runs the SpecSheriff tools as the rule on the agent's hook after an edit says, and reports what they refuse in an answer that follows the hook protocol of the harness of the agent that --agent names",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu before a shell command, sheriff hook chooses the permission decision for the command as the rules on an agent's command that records an owner's own approval and on an agent's command that bypasses the git hooks prescribe, and answers in the hook protocol of the harness of the agent that --agent names",
@@ -14253,6 +14304,14 @@
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook stops with an error where it is given a kind of hook other than before-edit, after-edit or before-command, an agent's name other than claude, codex, copilot, cursor, grok or antigravity, or no agent name",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook writes nothing and exits with code 0 where it finds no project root, or finds a root that contains no sheriff.config.json",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu the check before an edit reads the field append: only where its value is true does an edit made with Write add its content at the end of the file, after a line break where the file is not empty and does not end with one"
+                ],
+                "decisions": [
+                  {
+                    "date": "2026-12-26",
+                    "problem": "No environment variable identifies Antigravity reliably. `ANTIGRAVITY_CONVERSATION_ID` reaches not only the hooks but also the shell in which Antigravity's agent runs commands. The hooks of a Claude Code session started from that shell would take Claude Code for Antigravity, and none of its edits would be checked. `PLUGIN_ROOT` does not reach that shell, but earlier versions of Antigravity do not set it for hooks.",
+                    "ruling": "Each command declared to Antigravity names the harness itself, and that name takes precedence over the environment variables by which the other harnesses are recognised.",
+                    "type": "textual"
+                  }
                 ]
               }
             },
@@ -14317,11 +14376,20 @@
                 {
                   "type": "cites",
                   "from": "s-u29jvhueah3b2cp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-22swtqvtgs8249j"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ev7ra9sz287qjfd"
                 }
               ],
               "reason": "Where `sheriff hook` fails, its checks have not run, and a hook that stayed silent would let the agent take them for checks that passed. Only the hooks that run before an edit and before a shell command keep an agent from changing an approval on its own (§s-83ev4wwesbwnhnp), from recording an owner's own approval without the user's confirmation (§s-ctkr3q6j9fpf4sw) and from bypassing the git hooks (§s-pq2c9y7b69ttjsg). A hook that let the edit or the shell command through whenever it failed would give up all three of these safeguards.",
               "meta": {
                 "tests": [
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-zgt989rnrc9nvhj in Antigravity, where sheriff hook stops with an error or cannot start, the scripts refuse the edit or the shell command. In the hook that runs after either of them, the scripts instead add the error to the end of the tool's result. In a repository whose root lacks sheriff.config.json, the scripts do neither",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-zgt989rnrc9nvhj in Copilot, where sheriff hook stops with an error or cannot start, the scripts refuse the edit or the shell command, and after either of them hand the agent the error as additionalContext, but only in a repository whose root contains sheriff.config.json",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-zgt989rnrc9nvhj in Cursor and in Grok Build, where sheriff hook stops with an error or cannot start, the scripts refuse the edit or the shell command or, after either of them, hand the agent the error. They answer in the form that the hook protocol of the respective harness specifies, and only in a repository whose root contains sheriff.config.json",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-zgt989rnrc9nvhj where sheriff hook stops with an error or cannot start, the hook scripts that run before an edit and before a shell command refuse the edit or the shell command, and the hook script that runs after an edit or a shell command hands the agent the error, each in the form that the hook protocol of Claude Code or of Codex CLI specifies, but only in a repository whose root contains sheriff.config.json"
@@ -14780,12 +14848,12 @@
               "title": "The hook protocol of Antigravity",
               "status": "approved",
               "approval": {
-                "fingerprint": "ce2d55cbfc527f32d1ee6fcab3d5f3197c6f087cf31fca0f00206680d3d0cf91",
+                "fingerprint": "5d97efebe67f4223704e4e8074b68aea4913465dbd42532d433e49973eee2641",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-25T22:21:46Z"
+                "updatedAt": "2026-12-26T00:02:57Z"
               },
-              "text": "`sheriff hook --agent antigravity` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Antigravity, Google's coding agent. It is the protocol of the hooks that Antigravity calls native. Antigravity runs such hooks in its desktop app, in its editor and in its command-line agent `agy`.\n\nThe field `cwd` of a hook's input names the folder in which the agent works. The project's root is the root of the git repository that contains that folder. Antigravity runs the hook itself in another folder. Where the field `cwd` is empty, there is no root.\n\nThe fields `toolCall.name` and `toolCall.args` of a hook's input hold the tool's name and its arguments. `sheriff hook` turns the arguments of each of the following tools into the form that the checks before an edit and before a shell command read:\n- `edit_file`, with the arguments `Path`, `Target` and `Replacement`, where `Edits` is missing or empty: the edit that replaces `Target` with `Replacement` in the file `Path`, in every place where `Target` occurs;\n- `edit_file`, with the arguments `Path` and `Edits`, a non-empty list of pairs of `Target` and `Replacement`: the edit that finds every occurrence of each `Target` in the text that the file has before the edit, and replaces them all at once. A pair identical to an earlier one is ignored;\n- `write_file`, with the arguments `Path` and `Content`: the edit that writes `Content` to the file `Path`;\n- `write_file`, with the same arguments and the argument `Append` set to `true`: the edit that adds `Content` at the end of the file `Path`, or creates the file where it is missing. Where the file is not empty and does not end with a line break, the edit adds one before `Content`;\n- `run_command`, with the argument `CommandLine`: the shell command `CommandLine`.\n\n`sheriff hook` ignores every other argument of these tools, such as `Overwrite` of `write_file`.\n\nA line break in `Target` matches a line break in the file, whether each of them is written as LF or as CRLF.\n\n`Path` is an absolute path or a URI that begins with `file://`. `sheriff hook` turns such a URI into the path that it names.\n\nWhere the input is in none of these forms, `sheriff hook` stops with an error, so the edit or the shell command is refused (§s-zgt989rnrc9nvhj).\n\nWhen a hook returns the permission decision `ask` in a session started with `--dangerously-skip-permissions`, Antigravity runs the shell command without asking the user. A hook's input does not say whether the session was started in that way. So `sheriff hook` treats Antigravity as a harness that never asks the user. On Windows, PowerShell runs each shell command.\n\n`sheriff hook` gives Antigravity each of its answers on standard output with exit code 0:\n- where it refuses an edit or a shell command: `{\"decision\": \"deny\", \"reason\": <the reason>}`;\n- where it has something to hand the agent after an edit or a shell command: `{\"overwriteResult\": <the text>}`. Unless the tool call failed, Antigravity gives the agent that text in place of the tool's result. So the text consists of the field `result` of the hook's input, a blank line and what `sheriff hook` hands the agent;\n- otherwise: `{}`.",
+              "text": "`sheriff hook --agent antigravity` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Antigravity, Google's coding agent. It is the protocol of the hooks that Antigravity calls native. Antigravity runs such hooks in its desktop app, in its editor and in its command-line agent `agy`.\n\nAntigravity runs the hooks that the plugin for Claude Code declares to it (§s-zh2vcr3xjumppg5). The plugin declares them for the events `SessionStart`, `PreToolUse` and `PostToolUse`.\n\nThe field `cwd` of a hook's input names the folder in which the agent works. The project's root is the root of the git repository that contains that folder. Antigravity runs the hook itself in the plugin's folder. Where the field `cwd` is empty, there is no root.\n\nThe fields `toolCall.name` and `toolCall.args` of a hook's input hold the tool's name and its arguments. `sheriff hook` turns the arguments of each of the following tools into the form that the checks before an edit and before a shell command read:\n- `edit_file`, with the arguments `Path`, `Target` and `Replacement`, where `Edits` is missing or empty: the edit that replaces `Target` with `Replacement` in the file `Path`, in every place where `Target` occurs;\n- `edit_file`, with the arguments `Path` and `Edits`, a non-empty list of pairs of `Target` and `Replacement`: the edit that finds every occurrence of each `Target` in the text that the file has before the edit, and replaces them all at once. A pair identical to an earlier one is ignored;\n- `write_file`, with the arguments `Path` and `Content`: the edit that writes `Content` to the file `Path`;\n- `write_file`, with the same arguments and the argument `Append` set to `true`: the edit that adds `Content` at the end of the file `Path`, or creates the file where it is missing. Where the file is not empty and does not end with a line break, the edit adds one before `Content`;\n- `run_command`, with the argument `CommandLine`: the shell command `CommandLine`.\n\n`sheriff hook` ignores every other argument of these tools, such as `Overwrite` of `write_file`.\n\nA line break in `Target` matches a line break in the file, whether each of them is written as LF or as CRLF.\n\n`Path` is an absolute path or a URI that begins with `file://`. `sheriff hook` turns such a URI into the path that it names.\n\nWhere the input is in none of these forms, `sheriff hook` stops with an error, so the edit or the shell command is refused (§s-zgt989rnrc9nvhj).\n\nWhen a hook returns the permission decision `ask` in a session started with `--dangerously-skip-permissions`, Antigravity runs the shell command without asking the user. A hook's input does not say whether the session was started in that way. So `sheriff hook` treats Antigravity as a harness that never asks the user. On Windows, PowerShell runs each shell command.\n\n`sheriff hook` gives Antigravity each of its answers on standard output with exit code 0:\n- where it refuses an edit or a shell command: `{\"decision\": \"deny\", \"reason\": <the reason>}`;\n- where it has something to hand the agent after an edit or a shell command: `{\"overwriteResult\": <the text>}`. Unless the tool call failed, Antigravity gives the agent that text in place of the tool's result. So the text consists of the field `result` of the hook's input, a blank line and what `sheriff hook` hands the agent;\n- otherwise: `{}`.\n\nThe hook that runs when a session starts (§s-477gtdrkw34dzxw) gives Antigravity everything that it has to tell the agent as one JSON object on standard output with exit code 0, `{\"injectSteps\": [{\"systemMessage\": {\"systemMessage\": <the text>}}]}`. Antigravity runs that hook once in a session, before the agent's first step.\n\nAntigravity expects every hook to answer with a JSON object. So, where a hook has nothing to tell Antigravity, the hook's command (§s-22swtqvtgs8249j) writes `{}`, in every repository.",
               "reason": "Antigravity names its tools and their arguments in its own way. It lets an edit or a shell command through whenever it cannot read a hook's answer. A hook that treated Antigravity as if it were Claude Code would therefore let every edit through unchecked, and nobody would be told.",
               "examples": [
                 "An agent in Antigravity calls `edit_file` on a file that contains `A B`, with `Edits` that replace `A` with `B` and `B` with `C`. `sheriff hook before-edit` judges the file as if it contained `B C`. The most likely mistake is to apply the pairs one after another, which gives `C C`, a text that the edit would not write."
@@ -14813,7 +14881,43 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-zh2vcr3xjumppg5"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-477gtdrkw34dzxw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-22swtqvtgs8249j"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-4mej6ccn7xu3d3p"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zh2vcr3xjumppg5"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-9acdarufnkp3wkk"
+                },
+                {
+                  "type": "cites",
                   "from": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-u29jvhueah3b2cp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-22swtqvtgs8249j"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ev7ra9sz287qjfd"
                 }
               ],
               "meta": {
@@ -14826,6 +14930,10 @@
                   }
                 ],
                 "tests": [
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, each hook of the plugin for Claude Code judges the edit or the shell command, or runs the checks, in the project that the field cwd of the hook's input names, although Antigravity runs the hook in the plugin's folder. The hook answers in the format that Antigravity expects",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-zxj7zu5attznvtd the plugin declares its hooks to Antigravity for the events SessionStart, PreToolUse and PostToolUse",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-zxj7zu5attznvtd when a session starts in Antigravity, the hook gives everything that it has to tell the agent as one JSON object, with exit code 0, in the field injectSteps, whether Node.js runs the hook's script, is missing or is too old",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-zxj7zu5attznvtd where a hook has nothing to tell Antigravity, its command writes {}, in a repository with sheriff.config.json, in one without it, outside any git repository and where the field cwd is empty, whether Node.js runs the hook's script, Node.js is missing or the script fails",
                   "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity's hook protocol, sheriff hook finds the root of the git repository that contains the folder that the input's cwd names, wherever the hook itself runs, and finds no root where cwd is empty",
                   "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity's hook protocol, sheriff hook turns the arguments of edit_file, write_file and run_command into the form that the checks read, ignoring every other argument, refuses an edit or a shell command with the decision deny and the reason, hands the agent the findings after an edit or a shell command as overwriteResult, which contains the tool's result, a blank line and the findings, and otherwise answers with an empty JSON object, always on standard output with exit code 0",
                   "skills/tools/test/unit/hook.test.ts::@spec s-zxj7zu5attznvtd in Antigravity, a line break in Target matches a line break in the file, whether each of them is written as LF or as CRLF",
@@ -14846,12 +14954,12 @@
               "title": "How the plugin for Claude Code starts the agent's hooks",
               "status": "approved",
               "approval": {
-                "fingerprint": "5e99afa779bc2f1c50b16ad7e113c46414624921532a4b3a0e8d3ad2cac1c021",
+                "fingerprint": "adb7913f59b43318b873c9b57e25db936842c0a47aea173650c0b0e47c6d3119",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-22T21:25:37Z"
+                "updatedAt": "2026-12-26T00:02:57Z"
               },
-              "text": "The command of each hook that the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) starts the hook's script with Node.js. Where Node.js runs that script, the hook needs no `sh`.\n\nWhere Node.js cannot run the hook's script, or the script fails, the same command runs another script of the plugin with `sh`. In a repository whose root contains `sheriff.config.json`, that other script does the following:\n- when a session starts, it turns the git hooks on (§s-jgcveum8dwdnyzr) and, where Node.js is missing or too old, has the agent tell the user so (§s-3pn9jcjwsuhs649);\n- before an edit, before a shell command, and after either of them, it answers with an error (§s-zgt989rnrc9nvhj).\n\nIn any other repository, that other script does nothing, except that in Cursor it writes `{}` (§s-th8crfjnkbugbzy). Whatever else the hook that runs when a session starts has to do (§s-477gtdrkw34dzxw), it does at the next session start at which Node.js runs its script.\n\nOn Windows, Cursor (§s-th8crfjnkbugbzy) and, by default, Grok Build (§s-5yejpmsuqsndd5z) run a hook's command in PowerShell. Windows PowerShell 5.1 does not support `||`, with which the commands declared to Claude Code start the other script. PowerShell also often finds no `sh`. So each command declared to Cursor and to Grok Build is `node \"<script>\" <kind>; git -c alias.sh=!sh sh \"<other script>\" <kind> $?; exit 0`. In it, `<script>` and `<other script>` are the paths to the two scripts, and `<kind>` is `session-start` or a kind that `sheriff hook` accepts (§s-gp5r2hrv4bdjpyu). The command works as follows:\n- git runs the other script with the `sh` that git itself uses;\n- the shell puts the result of the hook's script in place of `$?`. Where that result is `0` or `True`, the hook's script succeeded, and the other script does nothing;\n- `exit 0` gives the command the exit code with which the harness reads the answer.\n\nBy default, Cursor and Grok Build let an edit or a shell command through where the hook that runs before it fails or exceeds its time limit. So the plugin declares each such hook to them with `failClosed` set to `true`, which makes them refuse the edit or the shell command in either case. The plugin also declares a time limit for each hook: 60 seconds for the hooks that run before an edit or a shell command and 600 seconds for the other hooks. Grok Build's default time limit for a hook that runs before an edit, 5 seconds, can be too short for the checks on a slow machine.",
+              "text": "The command of each hook that the plugin for Claude Code declares (§s-zh2vcr3xjumppg5) starts the hook's script with Node.js. Where Node.js runs that script, the hook needs no `sh`.\n\nWhere Node.js cannot run the hook's script, or the script fails, the same command runs another script of the plugin with `sh`. In a repository whose root contains `sheriff.config.json`, that other script does the following:\n- when a session starts, it turns the git hooks on (§s-jgcveum8dwdnyzr) and, where Node.js is missing or too old, has the agent tell the user so (§s-3pn9jcjwsuhs649);\n- before an edit, before a shell command, and after either of them, it answers with an error (§s-zgt989rnrc9nvhj).\n\nIn any other repository, that other script does nothing, except that in Cursor and in Antigravity it writes `{}` (§s-th8crfjnkbugbzy, §s-zxj7zu5attznvtd). Whatever else the hook that runs when a session starts has to do (§s-477gtdrkw34dzxw), it does at the next session start at which Node.js runs its script.\n\nOn Windows, Cursor (§s-th8crfjnkbugbzy) and, by default, Grok Build (§s-5yejpmsuqsndd5z) run a hook's command in PowerShell. Windows PowerShell 5.1 does not support `||`, with which the commands declared to Claude Code start the other script. PowerShell also often finds no `sh`. So each command declared to Cursor and to Grok Build is `node \"<script>\" <kind>; git -c alias.sh=!sh sh \"<other script>\" <kind> $?; exit 0`. In it, `<script>` and `<other script>` are the paths to the two scripts, and `<kind>` is `session-start` or a kind that `sheriff hook` accepts (§s-gp5r2hrv4bdjpyu). The command works as follows:\n- git runs the other script with the `sh` that git itself uses;\n- the shell puts the result of the hook's script in place of `$?`. Where that result is `0` or `True`, the hook's script succeeded, and the other script does nothing;\n- `exit 0` gives the command the exit code with which the harness reads the answer.\n\nBy default, Cursor and Grok Build let an edit or a shell command through where the hook that runs before it fails or exceeds its time limit. So the plugin declares each such hook to them with `failClosed` set to `true`, which makes them refuse the edit or the shell command in either case. The plugin also declares a time limit for each hook: 60 seconds for the hooks that run before an edit or a shell command and 600 seconds for the other hooks. Grok Build's default time limit for a hook that runs before an edit, 5 seconds, can be too short for the checks on a slow machine.",
               "refs": [
                 {
                   "type": "implements",
@@ -14903,7 +15011,15 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-zxj7zu5attznvtd"
+                },
+                {
+                  "type": "cites",
                   "from": "s-th8crfjnkbugbzy"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-22swtqvtgs8249j"
                 }
               ],
               "reason": "An agent's edit or shell command must not go unchecked because a machine lacks `sh` or Node.js. Claude Code lets it through where a hook's command fails to start. Other harnesses that run this plugin's hooks, such as Copilot in VS Code, often find no `sh` on Windows.",
@@ -14913,6 +15029,7 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-u29jvhueah3b2cp each command that the plugin declares to Cursor and to Grok Build starts the hook's script with Node.js, then has git run another script, to which it passes the result of the hook's script, and ends with exit code 0. The time limit is 60 seconds for each hook that runs before an edit or a shell command, and 600 seconds for every other hook. Only the hooks that run before an edit or a shell command have failClosed set to true",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-u29jvhueah3b2cp in Antigravity, where Node.js is missing or the hook's script fails, the command's other script turns the git hooks on when a session starts and, where Node.js is missing, has the agent tell the user so. Before an edit, before a shell command and after either of them, it answers with an error. In a repository without sheriff.config.json, it only writes {}",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-u29jvhueah3b2cp in Cursor and in Grok Build, each declared command works in Windows PowerShell 5.1 and in sh. Where Node.js runs the hook's script, the hook does its work even with no sh on the PATH, and the command's other script does nothing. Where Node.js is missing or the hook's script fails, git runs the other script, which turns the git hooks on when a session starts, gives the reason why the hook's script did not work, and refuses an edit",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-u29jvhueah3b2cp in Cursor and in Grok Build, in a repository without sheriff.config.json, the command's other script does nothing where Node.js is missing or the hook's script fails, except that it writes {} in Cursor",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-u29jvhueah3b2cp the command of each hook that the plugin for Claude Code declares starts the hook's script with Node.js and, where Node.js cannot run that script or the script fails, runs another script with sh",
@@ -14927,6 +15044,134 @@
                     "ruling": "In the commands declared to Cursor and to Grok Build, git runs the script that stands in for the hook's script through an alias given on the command line, because git finds its own `sh` on every system. The commands declared to Claude Code stay as they are: Claude Code runs them with the `sh` that is installed with git.",
                     "type": "textual"
                   }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/58.11",
+              "sid": "s-22swtqvtgs8249j",
+              "kind": "TextRule",
+              "title": "How the agent's hooks start in Antigravity",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "a854378ee7bb46c2ba32d02c9412c951b8cc9777b8009d69ade986d19dd35bd4",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-26T00:02:57Z"
+              },
+              "text": "The command of each hook that the plugin for Claude Code declares to Antigravity (§s-zh2vcr3xjumppg5, §s-zxj7zu5attznvtd) is `node <script> <kind> --agent antigravity || git --git-dir=none -c alias.sh=!sh sh <other script> <kind> --agent antigravity`. In it:\n- `<script>` is the path to the hook's script;\n- `<other script>` is the path to the script that the command runs where Node.js cannot run the hook's script, or the hook's script fails (§s-u29jvhueah3b2cp);\n- `<kind>` is `session-start` or a kind that `sheriff hook` accepts (§s-gp5r2hrv4bdjpyu).\n\nBoth paths are relative to the plugin's folder, in which Antigravity runs the command. Antigravity runs it with `cmd.exe` on Windows and with `sh` on other systems.\n\nGit runs the other script with the `sh` that git itself uses. The option `--git-dir=none` keeps git from looking for a repository. Where the plugin's folder is inside a repository, git would otherwise look for the other script from the root of that repository and would not find it. Git passes this option on to the other script in the environment variable `GIT_DIR`. So the other script removes that variable from its environment before it looks for the project's root.\n\nIn Antigravity, only the hook's input names the project (§s-zxj7zu5attznvtd). The input can be read only once. So where the hook's script has read the input and then fails, the script does the following in place of the command:\n- it runs the other script with git, and passes the input on to it;\n- it writes the other script's answer and exits with code 0, so that the command does not run the other script again.\n\nWhere the hook's script or the other script gets no input, or gets an input that lacks the field `cwd`, that script cannot tell whether the project uses SpecSheriff. Before an edit or a shell command, it then answers with an error, so the edit or the shell command is refused (§s-zgt989rnrc9nvhj). In every other hook, it writes `{}`.",
+              "reason": "Antigravity lets an edit or a shell command through whenever the hook that runs before it fails. No setting of a plugin makes Antigravity refuse it instead. So on a machine without Node.js, or where a hook's script fails, the hook's command itself has to answer with a refusal.",
+              "examples": [
+                "On a Windows machine without Node.js, an agent in Antigravity edits a file in a project that uses SpecSheriff. `cmd.exe` finds no `node`, so git runs the other script. That script reads the project's folder from the field `cwd` of the hook's input, finds `sheriff.config.json` at the project's root and refuses the edit. The most likely mistake is to look for the project from the folder in which the hook runs, which is the plugin's folder: the script then finds no project that uses SpecSheriff and lets the edit through."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-ctkr3q6j9fpf4sw"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-pq2c9y7b69ttjsg"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-epaw9sgyaajzn8g"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zh2vcr3xjumppg5"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zxj7zu5attznvtd"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-u29jvhueah3b2cp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zxj7zu5attznvtd"
+                }
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-22swtqvtgs8249j each command declared to Antigravity works in the shell in which Antigravity runs it and in sh, where the plugin's folder is inside a git repository and where it is outside one. Where Node.js runs the hook's script, and on Windows in every case, the command needs no sh on the PATH. Where Node.js is missing or the hook's script fails, the other script finds the project's root",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-22swtqvtgs8249j in Antigravity, both scripts find a project whose path contains a letter outside ASCII, an ampersand, an apostrophe and spaces, with the ampersand written in the input as an escape sequence, as Antigravity writes it",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-22swtqvtgs8249j in Antigravity, where a hook gets no input, or an input that lacks the field cwd, the hook's script and the other script each refuse the edit or the shell command that the hook runs before. In a hook that runs at any other time, each script writes {}",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-22swtqvtgs8249j in Antigravity, where the hook's script has read the input and then fails, it runs the other script once, passes the input on to it, writes its answer and exits with code 0",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-22swtqvtgs8249j the command of each hook that the plugin declares to Antigravity starts the hook's script with Node.js or, where that fails, runs git with the option --git-dir=none, and git runs the other script with sh. The command names both scripts by their paths relative to the plugin's folder, and gives each of them the hook's kind and the option --agent antigravity"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/58.12",
+              "sid": "s-ev7ra9sz287qjfd",
+              "kind": "TextRule",
+              "title": "Time limits of the agent's hooks in Antigravity",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "2e2d6e629f9a89034bc7646da3a4e4482b99c04075adf49ff3b33fc28a950105",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-26T00:02:57Z"
+              },
+              "text": "The plugin for Claude Code declares to Antigravity a time limit for each of the agent's hooks (§s-zh2vcr3xjumppg5, §s-zxj7zu5attznvtd): 60 seconds for the hooks that run before an edit or a shell command and 600 seconds for the other hooks.\n\nWhere `sheriff hook` (§s-gp5r2hrv4bdjpyu) has not finished within 50 seconds, the script of a hook that runs before an edit or a shell command stops `sheriff hook`. The script then answers as it does where `sheriff hook` stops with an error (§s-zgt989rnrc9nvhj).",
+              "reason": "Antigravity lets an edit or a shell command through where the hook that runs before it exceeds its time limit, by default 30 seconds. On a slow machine, the checks can take longer than that, and the edit or the shell command would go unchecked.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-ctkr3q6j9fpf4sw"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-pq2c9y7b69ttjsg"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-epaw9sgyaajzn8g"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zh2vcr3xjumppg5"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zxj7zu5attznvtd"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zgt989rnrc9nvhj"
+                }
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-ev7ra9sz287qjfd in Antigravity, where sheriff hook has not finished within 50 seconds, the script of a hook that runs before an edit or a shell command stops sheriff hook and refuses the edit or the shell command. In the hook that runs after either of them, the script sets no such limit",
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-ev7ra9sz287qjfd the plugin declares to Antigravity a time limit of 60 seconds for each hook that runs before an edit or a shell command, and of 600 seconds for every other hook"
                 ]
               }
             }

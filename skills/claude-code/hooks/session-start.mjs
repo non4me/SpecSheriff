@@ -11,8 +11,8 @@
 // tell the user what is wrong and which of the reviewer's settings are not confirmed or differ from their defaults.
 //
 // Everything that it tells the agent is written at the end, in the form that the harness reads: as text or, in Copilot
-// (s-4h648t7483wv67w), Cursor (s-th8crfjnkbugbzy) and Grok Build (s-5yejpmsuqsndd5z), as one JSON object. Grok Build only shows
-// that text to the user, so the text is also kept for a later hook, which hands it to the agent.
+// (s-4h648t7483wv67w), Cursor (s-th8crfjnkbugbzy), Grok Build (s-5yejpmsuqsndd5z) and Antigravity (s-zxj7zu5attznvtd), as one JSON
+// object. Grok Build only shows that text to the user, so the text is also kept for a later hook, which hands it to the agent.
 //
 // It throws where Node.js is older than the SpecSheriff tools need. The hook's command then runs without-node.sh, which has
 // the agent tell the user so.
@@ -22,7 +22,7 @@ import { cp } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
-import { agent, keep, madeFor, needed, newer, plugin, project, tools } from "./harness.mjs";
+import { agent, input, keep, madeFor, needed, newer, plugin, project, tools } from "./harness.mjs";
 
 const env = process.env;
 const home = env.HOME || homedir();
@@ -78,7 +78,7 @@ const passed = (name) => {
 const data = (() => {
   if (forSkill) return passed("grok-data") ? "" : passed("data");
   if (agent === "cursor") return git("config", "--global", "--get", "specsheriff.claudePluginData") || defaultData;
-  return env.CLAUDE_PLUGIN_DATA ?? "";
+  return (agent === "antigravity" ? env.PLUGIN_DATA : env.CLAUDE_PLUGIN_DATA) ?? "";
 })();
 /** Writes `value` to the user's git configuration, unless `key` holds it there already. */
 const remember = (key, value) => {
@@ -86,7 +86,7 @@ const remember = (key, value) => {
 };
 /** Runs a script with this Node.js, and adds its standard output to what the agent is told. The script reads this hook's input. */
 const script = (path, ...args) => {
-  const run = spawnSync(process.execPath, [path, ...args], { encoding: "utf8", stdio: ["inherit", "pipe", "ignore"], maxBuffer: Infinity, windowsHide: true });
+  const run = spawnSync(process.execPath, [path, ...args], { input, encoding: "utf8", stdio: [input === undefined ? "inherit" : "pipe", "pipe", "ignore"], maxBuffer: Infinity, windowsHide: true });
   report += run.stdout ?? "";
 };
 /** The version that the release file of the set of SpecSheriff tools in `dir` states. */
@@ -111,29 +111,33 @@ const installed = installation.status === 0;
 if (data) {
   await copyTools();
   // Each harness that gives the plugin a data directory of its own has a key of its own (s-4mej6ccn7xu3d3p).
-  remember(`specsheriff.${["copilot", "grok"].includes(agent) ? agent : "claude"}PluginData`, data);
+  remember(`specsheriff.${["copilot", "grok", "antigravity"].includes(agent) ? agent : "claude"}PluginData`, data);
 }
 // Only Claude Code asks the user for the plugin's options (s-p29yawkkkgk7kxb).
 if (agent === "claude") writeOptions();
 if (!forSkill) {
-  const root = git("-C", agent === madeFor ? env.CLAUDE_PROJECT_DIR || "." : project, "rev-parse", "--show-toplevel");
+  const folder = agent === madeFor ? env.CLAUDE_PROJECT_DIR || "." : project;
+  const root = folder && git("-C", folder, "rev-parse", "--show-toplevel");
   if (root && existsSync(`${root}/sheriff.config.json`)) {
     let done = false;
     try {
       await inProject(root);
       done = true;
     } finally {
-      // Where this script fails in Cursor, without-node.sh writes an answer too, and Cursor reads only one JSON object.
-      if (report && (done || agent !== "cursor")) give(report);
+      // Where this script fails in Cursor or in Antigravity, without-node.sh writes an answer too, and each of these harnesses reads only one JSON object.
+      if (report && (done || !["cursor", "antigravity"].includes(agent))) give(report);
     }
   }
 }
 
 /** Gives the harness `text` for the agent, in the form that the harness reads when a session starts. */
 function give(text) {
-  const field = { copilot: "additionalContext", cursor: "additional_context", grok: "systemMessage" }[agent];
+  const form = {
+    copilot: { additionalContext: text }, cursor: { additional_context: text }, grok: { systemMessage: text },
+    antigravity: { injectSteps: [{ systemMessage: { systemMessage: text } }] },
+  }[agent];
   keep(text);
-  process.stdout.write(field ? JSON.stringify({ [field]: text }) : text);
+  process.stdout.write(form ? JSON.stringify(form) : text);
 }
 
 /**

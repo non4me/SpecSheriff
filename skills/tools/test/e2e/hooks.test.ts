@@ -10,7 +10,7 @@ import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, records, recordsDir } from "../../src/viewer-life.ts";
 import { FIXTURES_RULE, ORDER_RULE } from "../../src/model.ts";
 import { approveSpecification, codeProject, OPEN, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
-import { current, handed, hookCommand, PLUGIN, pluginHook, plugins, slashed, TOOLS } from "../plugin.ts";
+import { antigravityHook, current, handed, hookCommand, PLUGIN, pluginHook, plugins, slashed, TOOLS } from "../plugin.ts";
 
 const machine = plugins();
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", env: current(machine.env) });
@@ -732,6 +732,16 @@ test("@spec s-8hp4kz9xthqc6u8 the process that the agent's hooks record when a s
     const dir = serving(root);
     const { pid } = hookFromHarness(kind, root);
     assert.deepEqual(records(dir).map((r) => ({ pid: r.pid, sessions: r.sessions })), [{ pid, sessions: ["a-session"] }], kind);
+  }
+});
+
+test("@spec s-8hp4kz9xthqc6u8 in Antigravity, which names the session in the field conversationId and the project in the field cwd, the agent's hooks record the process of the session's harness when a session starts, and after an edit or a shell command", () => {
+  for (const kind of ["session-start", "after-edit"]) {
+    const root = viewsProject();
+    const dir = serving(root);
+    const run = antigravityHook(kind, machine.env, machine.data, JSON.stringify({ conversationId: "a-session", cwd: root, result: "" }));
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(sessionsIn(dir), ["a-session"], kind);
   }
 });
 

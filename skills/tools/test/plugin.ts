@@ -143,6 +143,29 @@ export function declaredHook(harness: "cursor" | "grok", kind: string, plugin = 
   return found[0]!;
 }
 
+/** The hooks that the plugin for Claude Code at `plugin` declares to Antigravity. */
+export function antigravityHooks(plugin = PLUGIN): DeclaredHook[] {
+  const { specsheriff } = JSON.parse(readFileSync(`${plugin}/hooks.json`, "utf8")) as { specsheriff: Record<string, any[]> };
+  // Antigravity groups the hooks of a tool call by matcher, and lists those of the other events directly.
+  return Object.entries(specsheriff).flatMap(([event, entries]) =>
+    entries.flatMap(({ hooks: group, ...entry }) => (group ? group.map((hook: object) => ({ event, ...entry, ...hook })) : [{ event, ...entry }])));
+}
+
+/**
+ * Runs the hook of kind `kind` of the plugin for Claude Code at `plugin` as Antigravity does: in the plugin's folder, with `cmd.exe` on Windows and
+ * with `sh` on other systems. If `shell` is `sh`, the hook runs with `sh` on Windows too. Antigravity names the plugin's folder and its data directory in variables, and the project only in the input.
+ */
+export function antigravityHook(kind: string, env: NodeJS.ProcessEnv, data: string, input: string, plugin = PLUGIN, shell?: "sh") {
+  const found = antigravityHooks(plugin).filter(({ command }) => command.includes(`hook.mjs ${kind} `));
+  if (found.length !== 1) throw new Error(`${found.length} commands declared to Antigravity for the hook ${kind}`);
+  const { command } = found[0]!;
+  const { CLAUDE_PLUGIN_ROOT: _, CLAUDE_PLUGIN_DATA: __, ...rest } = { ...current(env), PLUGIN_ROOT: plugin, PLUGIN_DATA: data } as NodeJS.ProcessEnv;
+  const options = { cwd: plugin, input, encoding: "utf8", env: rest } as const;
+  if (!shell) return spawnSync(command, { ...options, shell: true });
+  const [program, args] = inShell(shell, command);
+  return spawnSync(program, args, options);
+}
+
 /** A shell that runs a hook's command: `sh`, or Windows PowerShell 5.1, which every Windows machine has. */
 export type Shell = "sh" | "powershell";
 

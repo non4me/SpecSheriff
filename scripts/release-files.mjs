@@ -21,6 +21,7 @@ export function writeVersions(root, versions, changelogEntry) {
     ["skills/claude-code/.claude-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
     ["skills/claude-code/.cursor-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
     ["skills/claude-code/.grok-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
+    ["skills/claude-code/.antigravity-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
     ["skills/codex/.codex-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
     ["skills/pytest-specsheriff/pyproject.toml", /^version = "[^"]*"/m, `version = "${versions.tools}"`],
     ["skills/claude-code/README.md", /--branch v\d+\.\d+\.\d+ /, `--branch v${versions.project} `],

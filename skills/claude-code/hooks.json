@@ -1,0 +1,45 @@
+{
+  "specsheriff": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./hooks/hook.mjs session-start --agent antigravity || git --git-dir=none -c alias.sh=!sh sh ./hooks/without-node.sh session-start --agent antigravity",
+        "timeout": 600
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/hook.mjs before-edit --agent antigravity || git --git-dir=none -c alias.sh=!sh sh ./hooks/without-node.sh before-edit --agent antigravity",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/hook.mjs before-command --agent antigravity || git --git-dir=none -c alias.sh=!sh sh ./hooks/without-node.sh before-command --agent antigravity",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/hook.mjs after-edit --agent antigravity || git --git-dir=none -c alias.sh=!sh sh ./hooks/without-node.sh after-edit --agent antigravity",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

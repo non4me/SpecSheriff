@@ -817,7 +817,7 @@ function hangingGit(): Record<string, string> {
     writeFileSync(`${dir}/git`, `#!/bin/sh\nexec "${process.execPath}" -e '${hang.trim()}'\n`, { mode: 0o755 });
     return { PATH };
   }
-  // Windows finds only an executable file by the name git. So a copy of Node.js takes git's place, and a module that every Node.js loads first
+  // Windows finds only an executable file by the name git. So a copy of Node.js takes git's place, and a module that every Node.js process loads first
   // makes that copy hang.
   cpSync(process.execPath, `${dir}/git.exe`);
   writeFileSync(`${dir}/hang.mjs`, `if (/git[.]exe$/i.test(process.execPath)) ${hang}`);

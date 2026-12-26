@@ -8,12 +8,14 @@
 //
 // Claude Code, Codex CLI, Copilot and Grok Build read the same JSON for a refusal, and Cursor reads a different JSON object
 // (s-th8crfjnkbugbzy). For what the hook hands the agent after an edit or a shell command, Copilot (s-4h648t7483wv67w) and
-// Cursor each read a JSON object different from the one that the other harnesses read.
+// Cursor each read a JSON object different from the one that the other harnesses read. Antigravity (s-zxj7zu5attznvtd) reads
+// JSON of its own in both cases.
 //
-// An exit code other than 0 means that this script has failed. The command that runs it then runs without-node.sh.
+// An exit code other than 0 means that this script has failed. The command that runs it then runs without-node.sh. In
+// Antigravity, this script runs without-node.sh itself where it fails after it has read the hook's input (s-22swtqvtgs8249j).
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { agent, lacking, needed, newer, plugin, project, takeKept, tools } from "./harness.mjs";
+import { agent, input, lacking, needed, newer, plugin, project, result, takeKept, tools } from "./harness.mjs";
 
 const FAILURES = {
   "before-edit": "sheriff hook could not judge the edit, which is therefore refused",
@@ -25,9 +27,13 @@ const LACKING =
   "the plugin's root lacks the SpecSheriff tools. Their installation may still be in progress, so wait a minute and then try again. " +
   "If they are still missing then, tell the user so, and ask the user to start a new session, in which the hook that runs when a session " +
   "starts tries the installation again";
-/** What a hook writes where it has nothing to tell the harness. Cursor treats a hook that writes nothing as failed. */
-const NOTHING = agent === "cursor" ? "{}" : "";
+/** What a hook writes where it has nothing to tell the harness. Cursor treats a hook that writes nothing as failed, and Antigravity expects a JSON object. */
+const NOTHING = ["cursor", "antigravity"].includes(agent) ? "{}" : "";
 const kind = process.argv[2];
+/** Whether the hook runs before an edit or a shell command, which it can refuse. */
+const refuses = kind === "before-edit" || kind === "before-command";
+/** How many seconds `sheriff hook` may run before this script stops it. Antigravity lets an edit or a shell command through if its hook runs longer than the declared 60 seconds (s-ev7ra9sz287qjfd). */
+const LIMIT = agent === "antigravity" && refuses ? 50 : undefined;
 
 // Windows looks for a program in the current directory, here the project, before it looks on the PATH. This variable turns
 // that off for every process that this script starts, so that no git.exe in a project runs in place of git.
@@ -35,37 +41,66 @@ process.env.NoDefaultCurrentDirectoryInExePath = "1";
 
 /** The answer that gives the harness `reason`: a refusal before an edit or a shell command, and otherwise what is handed to the agent. */
 const answer = (reason) => {
-  if (kind === "after-edit") return JSON.stringify({ copilot: { additionalContext: reason }, cursor: { additional_context: reason } }[agent] ?? { decision: "block", reason });
+  if (kind === "after-edit") {
+    const forms = { copilot: { additionalContext: reason }, cursor: { additional_context: reason }, antigravity: { overwriteResult: `${result}\n\n${reason}` } };
+    return JSON.stringify(forms[agent] ?? { decision: "block", reason });
+  }
+  if (agent === "antigravity") return JSON.stringify({ decision: "deny", reason });
   if (agent === "cursor") return JSON.stringify({ permission: "deny", user_message: reason, agent_message: reason });
   return JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
 };
 
-if (kind === "session-start") {
-  const { report } = await import("./session-start.mjs");
-  if (!report) process.stdout.write(NOTHING);
-} else if (Object.hasOwn(FAILURES, kind)) {
+try {
+  if (kind === "session-start") {
+    const { report } = await import("./session-start.mjs");
+    if (!report) process.stdout.write(NOTHING);
+  } else if (Object.hasOwn(FAILURES, kind)) {
+    process.stdout.write(answered() || NOTHING);
+  } else {
+    throw new Error(`the kind of hook is session-start, before-edit, before-command or after-edit, not ${kind ?? "nothing"}`);
+  }
+} catch (error) {
+  if (input === undefined) throw error;
+  process.stdout.write(otherScript(error));
+}
+
+/** The answer of the hook that runs before an edit, before a shell command or after either of them, or "" where it has nothing to tell the harness. */
+function answered() {
+  if (project === undefined) return refuses ? answer(`${FAILURES[kind]}: Antigravity passed no input with the field cwd, which names the folder in which the agent works`) : "";
+  // Given an empty path, git would look for a repository from the folder in which the hook runs.
+  if (!project) return "";
   const found = spawnSync("git", ["-C", project, "rev-parse", "--show-toplevel"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
   const root = found.status === 0 ? found.stdout.trim() : "";
-  const said = root && existsSync(`${root}/sheriff.config.json`) ? withKept(judged(root)) : "";
-  process.stdout.write(said || NOTHING);
-} else {
-  throw new Error(`the kind of hook is session-start, before-edit, before-command or after-edit, not ${kind ?? "nothing"}`);
+  return root && existsSync(`${root}/sheriff.config.json`) ? withKept(judged(root)) : "";
+}
+
+/**
+ * The answer of without-node.sh in Antigravity, where this script has failed with `error` after it read the hook's input. If the hook's command ran
+ * without-node.sh, that script would get no input. If this script cannot run without-node.sh through git, this script refuses the edit or the shell command itself.
+ */
+function otherScript(error) {
+  console.error(error);
+  const args = ["--git-dir=none", "-c", "alias.sh=!sh", "sh", "./hooks/without-node.sh", kind, "--agent", agent];
+  const run = spawnSync("git", args, { cwd: plugin, input, encoding: "utf8", stdio: ["pipe", "pipe", "inherit"], maxBuffer: Infinity, windowsHide: true });
+  if (run.status === 0 && run.stdout) return run.stdout;
+  return refuses ? answer(`${FAILURES[kind]}: ${error.message}`) : NOTHING;
 }
 
 /** What `sheriff hook` answers in the project at `root`, or an answer that reports its error. */
 function judged(root) {
   try {
-    let input = "inherit";
+    let stdin = input === undefined ? "inherit" : "pipe";
     if (kind === "after-edit") {
       // The session is recorded for the viewer of the specification whatever the checks find (s-8hp4kz9xthqc6u8). That reads the
-      // hook's input, which sheriff hook after-edit does not need.
-      spawnSync(process.execPath, [`${tools}/dist/viewer-session.js`, "join", root], { stdio: ["inherit", "ignore", "ignore"], windowsHide: true });
-      input = "ignore";
+      // hook's input, which sheriff hook after-edit needs only in Antigravity.
+      spawnSync(process.execPath, [`${tools}/dist/viewer-session.js`, "join", root], { input, stdio: [stdin, "ignore", "ignore"], windowsHide: true });
+      if (input === undefined) stdin = "ignore";
     }
     const run = spawnSync(process.execPath, [`${plugin}/hooks/sheriff.mjs`, "hook", kind, "--agent", agent], {
-      encoding: "utf8", stdio: [input, "pipe", "pipe"], maxBuffer: Infinity, windowsHide: true,
+      input, encoding: "utf8", stdio: [stdin, "pipe", "pipe"], timeout: LIMIT && LIMIT * 1000, killSignal: "SIGKILL", maxBuffer: Infinity, windowsHide: true,
     });
     if (run.status === 0) return run.stdout;
+    if (run.error?.code === "ETIMEDOUT") return answer(`${FAILURES[kind]}: sheriff hook did not finish within ${LIMIT} seconds`);
     const missing = installable();
     if (missing) install();
     if (missing && kind !== "after-edit") return answer(`${FAILURES[kind]}: ${LACKING}`);

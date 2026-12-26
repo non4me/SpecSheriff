@@ -1,30 +1,37 @@
 // What the scripts of the agent's hooks need to know about the harness that runs them: the plugin's folder, the name of the
-// agent whose hook protocol the harness has (s-gp5r2hrv4bdjpyu), and the folder in which the session runs. In Grok Build, the
-// text written when a session starts also waits here for a hook that can hand it to the agent (s-5yejpmsuqsndd5z). The scripts
-// also share the functions here that find which version of Node.js the SpecSheriff tools need, and whether the plugin's root lacks these tools.
+// agent whose hook protocol the harness has (s-gp5r2hrv4bdjpyu), the folder in which the session runs and, in Antigravity, the
+// hook's input. In Grok Build, the text written when a session starts also waits here for a hook that can hand it to the agent
+// (s-5yejpmsuqsndd5z). The scripts also share the functions here that find which version of Node.js the SpecSheriff tools need, and whether the plugin's root lacks these tools.
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const env = process.env;
 
-export const plugin = env.CLAUDE_PLUGIN_ROOT || dirname(dirname(fileURLToPath(import.meta.url)));
+/** The harness that the hook's command names with the option --agent, as each command declared to Antigravity does, or undefined. */
+const named = process.argv.includes("--agent") ? process.argv[process.argv.indexOf("--agent") + 1] : undefined;
+
+/** The plugin's root. Antigravity does not set CLAUDE_PLUGIN_ROOT. If that variable is set in the environment of a hook that Antigravity runs, it names the root of another plugin. */
+export const plugin = (named !== "antigravity" && env.CLAUDE_PLUGIN_ROOT) || dirname(dirname(fileURLToPath(import.meta.url)));
 
 /** The folder of the SpecSheriff tools that npm installs in the plugin's root (s-9acdarufnkp3wkk). */
 export const tools = `${plugin}/node_modules/specsheriff`;
 
-/** The agent that the plugin is made for, as the plugin's file `agent` names it, or "" where that file cannot be read. */
-export const madeFor = (() => {
+/** The text of `file`, a path or the file descriptor of the standard input, or "" where it cannot be read. */
+const contents = (file) => {
   try {
-    return readFileSync(`${plugin}/agent`, "utf8").trim();
+    return readFileSync(file, "utf8");
   } catch {
     return "";
   }
-})();
+};
+
+/** The agent that the plugin is made for, as the plugin's file `agent` names it, or "" where that file cannot be read. */
+export const madeFor = contents(`${plugin}/agent`).trim();
 
 /**
- * The harnesses that run the plugin for Claude Code besides Claude Code itself. Each sets the variable that `root` names for each
- * hook of a plugin. Grok Build sets Cursor's variable too, so Grok Build comes before Cursor in this list. Copilot and Cursor run a
+ * The harnesses that run the plugin for Claude Code besides Claude Code itself and Antigravity. For each hook of a plugin, each of them
+ * sets the variable that `root` names. Grok Build sets Cursor's variable too, so Grok Build comes before Cursor in this list. Copilot and Cursor run a
  * hook in the plugin's folder and give the session's folder in the variable that `project` names.
  */
 const HARNESSES = [
@@ -32,13 +39,32 @@ const HARNESSES = [
   { name: "grok", root: "GROK_PLUGIN_ROOT" },
   { name: "cursor", root: "CURSOR_PLUGIN_ROOT", project: "CURSOR_PROJECT_DIR" },
 ];
-const harness = madeFor === "claude" ? HARNESSES.find(({ root }) => env[root]) : undefined;
+const harness = madeFor === "claude" ? HARNESSES.find(({ name, root }) => (named ? name === named : env[root])) : undefined;
 
-/** The name that is passed to `sheriff hook`. */
-export const agent = harness?.name ?? madeFor;
+/** The name that is passed to `sheriff hook`. A name that the hook's command gives takes precedence over the variables that the harnesses set. */
+export const agent = (madeFor === "claude" && named) || harness?.name || madeFor;
 
-/** The folder in which the session runs. Where the harness names none, it is the folder in which the harness runs the hook. */
-export const project = env[harness?.project] || ".";
+/**
+ * The text of the hook's input in Antigravity, where only the input names the project (s-zxj7zu5attznvtd). The input can be read only
+ * once, so it is read here, and each program that needs it is given this text. In any other harness, this is undefined, and the program that needs the input reads it itself.
+ */
+export const input = agent === "antigravity" ? contents(0) : undefined;
+const fields = (() => {
+  try {
+    return JSON.parse(input) ?? {};
+  } catch {
+    return {};
+  }
+})();
+
+/** In Antigravity, after an edit or a shell command, what the tool returned. */
+export const result = String(fields.result ?? "");
+
+/**
+ * The folder in which the session runs. Where the harness names none, it is the folder in which the harness runs the hook. In
+ * Antigravity, it is "" where the session runs in no folder, and undefined where the input does not say.
+ */
+export const project = input === undefined ? env[harness?.project] || "." : typeof fields.cwd === "string" ? fields.cwd : undefined;
 
 /** Whether the version `a` is higher than the version `b`, the two compared as semantic versions, number by number. */
 export const newer = (a, b) => {

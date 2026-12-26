@@ -30,13 +30,16 @@ function serverRuns(dir: string): boolean {
 }
 
 /**
- * Records the process of the session's harness. That process is looked up once for each session that the hook's input names. Reading
- * the process table takes a fraction of a second on Windows.
+ * Records the process of the session's harness. That process is looked up once for each session. The hook's input names the session in the
+ * field `session_id` or, in Antigravity, `conversationId`. Reading the process table takes a fraction of a second on Windows.
  */
 function join_(dir: string): void {
   let session = "";
   try {
-    if (!process.stdin.isTTY) session = String(JSON.parse(readFileSync(0, "utf8")).session_id ?? "");
+    if (!process.stdin.isTTY) {
+      const input = JSON.parse(readFileSync(0, "utf8"));
+      session = String(input.session_id ?? input.conversationId ?? "");
+    }
   } catch {
     session = "";
   }
