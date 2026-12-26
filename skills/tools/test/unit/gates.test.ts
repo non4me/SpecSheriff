@@ -677,6 +677,17 @@ test("@spec s-n76wt2bkqdmh78x reads the header of a part of a patch as Codex doe
   assert.throws(() => patched("@@run"), /cannot read the patch at the line: @@run/);
 });
 
+test("@spec s-n76wt2bkqdmh78x looks for the lines of a part of a patch that ends with *** End of File only at the end of the file, as Codex does, and refuses the patch if they are not there", () => {
+  const root = codeProject();
+  const lines = (...all: string[]) => all.join("\n") + "\n";
+  // At the end of the file, "one" is followed by a space, so only the earlier lines are exactly those of the patch.
+  writeFileSync(join(root, "notes.txt"), lines("one", "two", "one ", "two"));
+  const patched = (...body: string[]) =>
+    patchedFiles(root, (path) => path, lines("*** Begin Patch", "*** Update File: notes.txt", "@@", ...body, "*** End of File", "*** End Patch"))[0]!.after;
+  assert.equal(patched("-one", "-two", "+three"), lines("one", "two", "three"));
+  assert.throws(() => patched("-one", "+three"), /cannot apply the patch to notes\.txt: it finds no lines one/);
+});
+
 test("@spec s-n76wt2bkqdmh78x reads the paths of a patch from the directory the session works in", async () => {
   const root = codeProject();
   const from = async (folder: string, ...lines: string[]) => (await guard(root, { ...patch(...lines), cwd: join(root, folder) })) ?? "";

@@ -151,13 +151,15 @@ function chunksOf(hunk: Hunk): Chunk[] {
   return chunks;
 }
 
-/** Where `pattern` stands in `lines` from `from` on, read exactly, then without trailing and then without any surrounding space; -1 where nowhere. */
+/**
+ * The index in `lines` at which `pattern` begins, or -1 if `pattern` occurs nowhere. The search begins at the index `from`. If `atEnd` is true, it
+ * looks only at the end of `lines`. It compares the lines exactly, then ignoring trailing whitespace, then ignoring leading and trailing whitespace.
+ */
 function seek(lines: string[], pattern: string[], from: number, atEnd: boolean): number {
   for (const same of [(s: string) => s, (s: string) => s.trimEnd(), (s: string) => s.trim()]) {
     const holds = (at: number) => pattern.every((p, i) => same(lines[at + i]!) === same(p));
     const last = lines.length - pattern.length;
-    if (atEnd && last >= from && holds(last)) return last;
-    for (let at = from; at <= last; at++) if (holds(at)) return at;
+    for (let at = atEnd ? Math.max(from, last) : from; at <= last; at++) if (holds(at)) return at;
   }
   return -1;
 }
