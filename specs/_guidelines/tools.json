@@ -11882,12 +11882,12 @@
               "title": "Finding the owner's message",
               "status": "approved",
               "approval": {
-                "fingerprint": "7c9fee3b3a3078217f6b9338fd7d6c17955d74754b85c3be0c2b1212ef4f0c2f",
+                "fingerprint": "daa4327431ca15f58878275ab9ca820d08aecc18c8d9675002643c7689eebed4",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T12:31:00Z"
+                "updatedAt": "2026-12-26T17:35:54Z"
               },
-              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) looks for the quoted message among the messages typed into the project's sessions by the person that the agent is working with (§s-m76xuqwahcmak4r). It looks for the message in the records of those sessions that are kept by each of the following harnesses, the programs that run an agent's sessions:\n- Claude Code: its transcripts, which this rule describes;\n- Antigravity CLI: its file of typed messages, which a separate rule describes (§s-hhdfb9wskj7vzk3).\n\nClaude Code keeps its transcripts as `*.jsonl` files under `projects` in its configuration directory (§s-4mej6ccn7xu3d3p). The project's transcripts are those in each folder there whose name begins with the project's absolute path, in which each character other than an ASCII letter or digit is replaced by `-`.\n\nA message that the person typed into Claude Code is a line, in one of the project's transcripts, whose `cwd` is the project's root folder or a folder inside it, and for which one of the following holds:\n- its `type` is `user`, its `origin.kind` is `human`, and its `promptSource` is `typed` or `queued`;\n- its `type` is `attachment`, and its `attachment` has the `type` `queued_command`, the `commandMode` `prompt` and the `origin.kind` `human`. Claude Code records a message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. The text of the message is that content where the content is a string. Otherwise, it is the `text` of the parts of that content whose `type` is `text`, joined in order with a line break between them. The time at which the person typed the message is the `timestamp` of its line.\n\nA message matches the quote where the two texts are equal once every line break in both is converted to LF and the whitespace at the start and at the end of each text is removed. Where several messages match, `sheriff request-approval` takes:\n- the latest one typed into the session in which the command runs, where the person typed a matching message there. Claude Code gives that session's ID in the environment variable `CLAUDE_CODE_SESSION_ID`, and Antigravity CLI gives it in `ANTIGRAVITY_CONVERSATION_ID`. Where both variables are set, one session was started from the other, and the command runs in both;\n- otherwise, the latest of all the matching messages.",
+              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) looks for the quoted message among the messages typed into the project's sessions by the person that the agent is working with (§s-m76xuqwahcmak4r). It looks for the message in the records of the sessions of each of the following harnesses, the programs that run an agent's sessions:\n- Claude Code: its transcripts, which this rule describes;\n- Antigravity CLI: its file of typed messages, which a separate rule describes (§s-hhdfb9wskj7vzk3);\n- OpenCode and Pi: the records that the plugin for OpenCode and Pi keeps (§s-kx8mj6w8zznr3xh). A message typed into one of the project's sessions is a line whose `author` is `person` and whose `cwd` is the project's root folder or a folder inside it.\n\nClaude Code keeps its transcripts as `*.jsonl` files under `projects` in its configuration directory (§s-4mej6ccn7xu3d3p). The project's transcripts are those in each folder there whose name begins with the project's absolute path, in which each character other than an ASCII letter or digit is replaced by `-`.\n\nA message that the person typed into Claude Code is a line, in one of the project's transcripts, whose `cwd` is the project's root folder or a folder inside it, and for which one of the following holds:\n- its `type` is `user`, its `origin.kind` is `human`, and its `promptSource` is `typed` or `queued`;\n- its `type` is `attachment`, and its `attachment` has the `type` `queued_command`, the `commandMode` `prompt` and the `origin.kind` `human`. Claude Code records a message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. The text of the message is that content where the content is a string. Otherwise, it is the `text` of the parts of that content whose `type` is `text`, joined in order with a line break between them. The time at which the person typed the message is the `timestamp` of its line.\n\nA message matches the quote where the two texts are equal once every line break in both is converted to LF and the whitespace at the start and at the end of each text is removed. Where several messages match, `sheriff request-approval` takes:\n- the latest one typed into the session in which the command runs, where the person typed a matching message there. An environment variable gives that session's ID: `CLAUDE_CODE_SESSION_ID` in Claude Code, `ANTIGRAVITY_CONVERSATION_ID` in Antigravity CLI, `OPENCODE_SESSION_ID` in OpenCode and `PI_SESSION_ID` in Pi. Where several of these variables are set, one session was started from another, and the command runs in each of them;\n- otherwise, the latest of all the matching messages.",
               "refs": [
                 {
                   "type": "implements",
@@ -11907,6 +11907,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-kx8mj6w8zznr3xh"
+                },
+                {
+                  "type": "cites",
                   "from": "s-hhdfb9wskj7vzk3"
                 },
                 {
@@ -11922,7 +11926,7 @@
                   "from": "s-54zv8kp3kapmcwy"
                 }
               ],
-              "reason": "Only the records that the agent's harness keeps of a session distinguish what the person typed from what reached the session in other ways, such as the results of tool calls. Taking the owner's message from there lets the reviewer read the decision in the owner's own words (§s-m76xuqwahcmak4r).",
+              "reason": "Only a record that the agent's harness, or code that runs in the harness, keeps during a session distinguishes what the person typed from what reached the session in other ways, such as the results of tool calls. Taking the owner's message from there lets the reviewer read the decision in the owner's own words (§s-m76xuqwahcmak4r).",
               "examples": [
                 "The owner has replied \"yes\" to many questions in the project's sessions. An agent quotes \"yes\" in a request made in the session in which the owner has just answered the agent's question about the idle limit. `sheriff request-approval` takes the latest \"yes\" of that session, and the reviewer reads the agent's question that precedes it. The most likely mistake is to take the first \"yes\" found in any session. The reviewer then reads the answer to another question and refuses the request."
               ],
@@ -11952,7 +11956,9 @@
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa counts a queued_command attachment as a typed message only where its commandMode is prompt, its origin is human and its line's cwd is the project's folder or a folder inside it, and reads its text from the attachment's prompt",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa derives the name of the folder of a project's transcripts from the project's absolute path with each character other than an ASCII letter or digit replaced by -",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa finds the quoted message among the messages typed into the project's sessions, in every folder whose name begins with the name that Claude Code gives the project's folder",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa finds the quoted message in the records that the plugin for OpenCode and Pi keeps, where a line whose author is person and whose cwd is the project's folder or a folder inside it is a message that a person typed",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa reads the text of a message from its content or from the text parts of its content joined with a line break, and matches it after line breaks are converted to LF and the whitespace at both ends of each text is trimmed",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message from the sessions whose IDs are in OPENCODE_SESSION_ID, PI_SESSION_ID and the variables of the other harnesses, whichever of these variables are set. Where those sessions have no matching message, it takes the latest of all the matching messages",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID is in CLAUDE_CODE_SESSION_ID, if there is one, and otherwise the latest of all the matching messages",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the sessions whose IDs are in ANTIGRAVITY_CONVERSATION_ID and CLAUDE_CODE_SESSION_ID, whether one of these variables is set or both are. Where those sessions have no matching message, it takes the latest one that Claude Code or Antigravity CLI recorded"
                 ]
@@ -12012,12 +12018,12 @@
               "title": "The messages that the reviewer of a request is given",
               "status": "approved",
               "approval": {
-                "fingerprint": "fdaffda992cc487f24df8819470be2eb1896d818fb269a010b1c63c618198334",
+                "fingerprint": "b7daef0b8e2db2505be2cfd039d15332a826e392aa5192128acdc25f6e8bd526",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T12:31:00Z"
+                "updatedAt": "2026-12-26T17:35:54Z"
               },
-              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) gives the reviewer the messages listed by the rule on what the reviewer is given (§s-nyh9yk22ba6g77q). Where the owner's message was typed into Antigravity CLI, a separate rule says where it takes them from and how it orders them (§s-ww3xw6dqee2uequ). Otherwise, it takes them from the Claude Code transcript in which it found the owner's message (§s-kjb577kk334zqaa), and identifies them as follows:\n- the messages typed by the person that the agent is working with, as the rule on finding the owner's message defines them;\n- the messages that the agent wrote to the owner, which are:\n  - the parts whose `type` is `text` in the `message.content` of each line whose `type` is `assistant`;\n  - the input of each call that the agent made to a tool of a channel's server, such as a reply that the agent sent through the channel;\n- the messages that reached the session through a channel.\n\nA message that reached the session through a channel is a line for which one of the following holds:\n- its `origin.kind` is `channel`;\n- its `type` is `attachment`, and its `attachment` has the `origin.kind` `channel`. Claude Code records a channel's message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. Its sender is named by the `user` and `user_id` attributes of the `<channel>` tag at the start of that content.\n\nA channel's server is the Model Context Protocol (MCP) server that the `origin.server` field of the channel's messages names. In a message recorded as an `attachment`, that field is part of the `attachment`. The name that Claude Code gives a tool of that server is `mcp__`, followed by the server's name with each `:` replaced by `_`, then `__`, then the tool's own name. For example, the tool `reply` of the server `plugin:telegram:telegram` is named `mcp__plugin_telegram_telegram__reply`.\n\n`sheriff request-approval` orders the messages that it takes from Claude Code's transcript by the `timestamp` of their lines. Messages with the same `timestamp` keep the order in which the transcript records them. That order decides which messages precede the owner's message and which follow it.",
+              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) gives the reviewer the messages listed by the rule on what the reviewer is given (§s-nyh9yk22ba6g77q). Where it takes them from depends on the harness into which the owner's message was typed:\n- for Antigravity CLI, a separate rule says where it takes them from and how it orders them (§s-ww3xw6dqee2uequ);\n- for OpenCode and Pi, it takes them from the record of that session (§s-kx8mj6w8zznr3xh) and orders them by the `time` of their lines. Messages with the same `time` keep the order of their lines;\n- for Claude Code, it takes them from the transcript in which it found the owner's message (§s-kjb577kk334zqaa).\n\nIn Claude Code's transcript, `sheriff request-approval` identifies the messages as follows:\n- the messages typed by the person that the agent is working with, as the rule on finding the owner's message defines them;\n- the messages that the agent wrote to the owner, which are:\n  - the parts whose `type` is `text` in the `message.content` of each line whose `type` is `assistant`;\n  - the input of each call that the agent made to a tool of a channel's server, such as a reply that the agent sent through the channel;\n- the messages that reached the session through a channel.\n\nA message that reached the session through a channel is a line for which one of the following holds:\n- its `origin.kind` is `channel`;\n- its `type` is `attachment`, and its `attachment` has the `origin.kind` `channel`. Claude Code records a channel's message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. Its sender is named by the `user` and `user_id` attributes of the `<channel>` tag at the start of that content.\n\nA channel's server is the Model Context Protocol (MCP) server that the `origin.server` field of the channel's messages names. In a message recorded as an `attachment`, that field is part of the `attachment`. The name that Claude Code gives a tool of that server is `mcp__`, followed by the server's name with each `:` replaced by `_`, then `__`, then the tool's own name. For example, the tool `reply` of the server `plugin:telegram:telegram` is named `mcp__plugin_telegram_telegram__reply`.\n\n`sheriff request-approval` orders the messages that it takes from Claude Code's transcript by the `timestamp` of their lines. Messages with the same `timestamp` keep the order in which the transcript records them. That order decides which messages precede the owner's message and which follow it.",
               "refs": [
                 {
                   "type": "implements",
@@ -12041,6 +12047,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-kx8mj6w8zznr3xh"
+                },
+                {
+                  "type": "cites",
                   "from": "s-kx8mj6w8zznr3xh"
                 }
               ],
@@ -12051,7 +12061,8 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-29zm96b52k276p3 gives the reviewer the messages of the person and of each channel, whether or not Claude Code recorded them as queued_command attachments. It also gives the reviewer the sender of each channel message and what the agent sent through the tools of each channel's server",
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-29zm96b52k276p3 orders the session's messages by the timestamp of their lines, so that a message whose line Claude Code wrote after the line of a later message is given to the reviewer in its proper place, and keeps the order of the lines of messages with the same timestamp"
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-29zm96b52k276p3 orders the session's messages by the timestamp of their lines, so that a message whose line Claude Code wrote after the line of a later message is given to the reviewer in its proper place, and keeps the order of the lines of messages with the same timestamp",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-29zm96b52k276p3 takes the messages around a message typed into OpenCode or Pi from the record of the session in which it was typed, orders them by their time, and keeps messages with the same time in the order of their lines"
                 ]
               }
             },
@@ -12136,6 +12147,14 @@
                 {
                   "type": "cites",
                   "to": "s-29zm96b52k276p3"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kjb577kk334zqaa"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-29zm96b52k276p3"
                 },
                 {
                   "type": "cites",

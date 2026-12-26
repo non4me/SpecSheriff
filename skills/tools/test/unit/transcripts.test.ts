@@ -272,3 +272,79 @@ test("@spec s-ww3xw6dqee2uequ says that the agent's messages are not available w
   const { before, after, agentUnavailable } = aroundInAntigravity(root, data, "Agreed.");
   assert.deepEqual([before, after, agentUnavailable], [[], ["u: No, wait."], true]);
 });
+
+/** Writes, in the home folder `home`, the record that the plugin for OpenCode and Pi keeps of the session `session`. A line without a time gets one. */
+function record(home: string, harness: "opencode" | "pi", session: string, lines: Array<Record<string, unknown> | string>): void {
+  const dir = join(home, ".specsheriff", "sessions", harness);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${session}.jsonl`), lines.map((l) => (typeof l === "string" ? l : JSON.stringify({ time: "2026-12-26T12:00:00.000Z", ...l })) + "\n").join(""));
+}
+
+test("@spec s-kjb577kk334zqaa finds the quoted message in the records that the plugin for OpenCode and Pi keeps, where a line whose author is person and whose cwd is the project's folder or a folder inside it is a message that a person typed", () => {
+  for (const harness of ["opencode", "pi"] as const) {
+    const { base, root, config } = setUp();
+    const find = (text: string) => findQuoted(root, text, { configDir: config, env: { ANTIGRAVITY_APP_DATA_DIR: join(base, "antigravity") }, home: base });
+    assert.equal(find("Agreed."), null, "the plugin has kept no record yet");
+    record(base, harness, "s1", [
+      { author: "agent", cwd: root, text: "Shall I raise the limit?" },
+      { author: "person", time: "2026-12-26T12:00:05.600Z", cwd: root, text: "Agreed.\r\n" },
+      { author: "person", cwd: join(root, "docs"), text: "typed in a folder inside" },
+      { author: "person", cwd: join(base, "elsewhere"), text: "typed elsewhere" },
+      { author: "person", cwd: root + " 2", text: "typed in a folder whose name only begins with the project's" },
+      { author: "person", cwd: "", text: "no folder" },
+      { author: "program", cwd: root, text: "another author" },
+      { cwd: root, text: "no author" },
+      "{ cut off",
+    ]);
+    const found = find("Agreed.");
+    assert.deepEqual([found?.harness, found?.session, found?.timestamp, found?.text], [harness, "s1", "2026-12-26T12:00:05.600Z", "Agreed.\r\n"]);
+    assert.equal(find("typed in a folder inside")?.session, "s1");
+    for (const text of ["Shall I raise the limit?", "typed elsewhere", "typed in a folder whose name only begins with the project's", "no folder", "another author", "no author"]) assert.equal(find(text), null, `${harness}: ${text}`);
+  }
+});
+
+test("@spec s-kjb577kk334zqaa takes the latest matching message from the sessions whose IDs are in OPENCODE_SESSION_ID, PI_SESSION_ID and the variables of the other harnesses, whichever of these variables are set. Where those sessions have no matching message, it takes the latest of all the matching messages", () => {
+  const { base, root, config } = setUp();
+  const at = (time: string) => `2026-12-${time}.000Z`;
+  const ok = (time: string) => ({ author: "person", cwd: root, text: "ok", time: at(time) });
+  record(base, "opencode", "here", [ok("01T09:00:00"), ok("01T09:30:00")]);
+  record(base, "pi", "p", [ok("01T10:00:00")]);
+  record(base, "opencode", "later", [ok("03T09:00:00")]);
+  transcript(config, root, "c", [typed(root, "ok", { timestamp: at("01T09:45:00") })]);
+  const find = (env: Record<string, string>) => {
+    const found = findQuoted(root, "ok", { configDir: config, env: { ANTIGRAVITY_APP_DATA_DIR: join(base, "antigravity"), ...env }, home: base });
+    return [found?.harness, found?.session, found?.timestamp];
+  };
+  assert.deepEqual(find({ OPENCODE_SESSION_ID: "here" }), ["opencode", "here", at("01T09:30:00")]);
+  assert.deepEqual(find({ PI_SESSION_ID: "p" }), ["pi", "p", at("01T10:00:00")]);
+  assert.deepEqual(find({ OPENCODE_SESSION_ID: "here", CLAUDE_CODE_SESSION_ID: "c" }), ["claude", "c", at("01T09:45:00")]);
+  assert.deepEqual(find({ OPENCODE_SESSION_ID: "here", CLAUDE_CODE_SESSION_ID: "c", PI_SESSION_ID: "p" }), ["pi", "p", at("01T10:00:00")]);
+  assert.deepEqual(find({ OPENCODE_SESSION_ID: "a session with no such message" }), ["opencode", "later", at("03T09:00:00")]);
+  assert.deepEqual(find({}), ["opencode", "later", at("03T09:00:00")]);
+  // A variable names a session of its own harness only.
+  assert.deepEqual(find({ PI_SESSION_ID: "here" }), ["opencode", "later", at("03T09:00:00")]);
+});
+
+test("@spec s-29zm96b52k276p3 takes the messages around a message typed into OpenCode or Pi from the record of the session in which it was typed, orders them by their time, and keeps messages with the same time in the order of their lines", () => {
+  for (const harness of ["opencode", "pi"] as const) {
+    const { base, root, config } = setUp();
+    const said = (author: "person" | "agent", second: string, text: string, cwd = root) => ({ author, cwd, text, time: `2026-12-26T12:00:${second}Z` });
+    record(base, harness, "s1", [
+      said("agent", "00.000", "before the previous message"),
+      said("person", "01.000", "Change the limit."),
+      said("agent", "03.000", "Ten minutes?"),
+      said("person", "05.000", "Agreed."),
+      said("agent", "02.000", "Let me see."),
+      said("agent", "05.000", "written at the same time, on a later line"),
+      "{ cut off",
+      said("person", "07.000", "Stop.", join(base, "elsewhere")),
+      said("agent", "06.000", "The limit is set."),
+    ]);
+    record(base, harness, "s2", [said("agent", "04.000", "written in another session")]);
+    const around = aroundQuoted(root, findQuoted(root, "Agreed.", { configDir: config, env: { ANTIGRAVITY_APP_DATA_DIR: join(base, "antigravity") }, home: base })!);
+    const texts = (messages: SessionMessage[]) => messages.map((m) => `${m.from.kind[0]}: ${m.text}`);
+    assert.deepEqual(texts(around.before), ["a: Let me see.", "a: Ten minutes?"], harness);
+    assert.deepEqual(texts(around.after), ["a: written at the same time, on a later line", "a: The limit is set.", "u: Stop."], harness);
+    assert.deepEqual([around.channel, around.agentUnavailable, around.after[1]!.timestamp], [[], false, "2026-12-26T12:00:06.000Z"]);
+  }
+});

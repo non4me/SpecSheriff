@@ -91,8 +91,9 @@ following cases:
   written or changed by the requesting agent while the agent was implementing that rule;
 - the node's wording has changed since its last approval, and the changes leave the node's meaning unchanged.
 
-The reviewer reads the owner's decision in the owner's own words, as an agent's harness recorded them. An approval
-that the reviewer gives is marked as given by the reviewer. The reviewer approves a node on an owner's behalf only
+The reviewer reads the owner's decision in the owner's own words, as recorded during the session by the agent's
+harness or by SpecSheriff code that runs in the harness. An approval that the reviewer gives is marked as given
+by the reviewer. The reviewer approves a node on an owner's behalf only
 while the specification's strict flag is off. That flag
 is a setting that an owner of the specification uses to make the project's checks stricter. The agent that
 requested such an approval reports it to the owner on whose behalf the node was approved.

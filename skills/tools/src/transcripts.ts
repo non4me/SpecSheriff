@@ -1,14 +1,17 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
-/** A message that the user typed into a session of the project, as the harness that ran the session recorded it (s-kjb577kk334zqaa). */
+/** The harnesses in which the plugin for OpenCode and Pi, not the harness itself, keeps a record of each session (s-kx8mj6w8zznr3xh). */
+const WITH_RECORDS = ["opencode", "pi"] as const;
+
+/** A message that the user typed into a session of the project, as it was recorded during the session (s-kjb577kk334zqaa). */
 export interface TypedMessage {
-  /** The harness that recorded the message. */
-  harness: "claude" | "antigravity";
-  /** The file that records the message: a transcript of Claude Code, or the file of typed messages of Antigravity CLI. */
+  /** The harness that ran the session. */
+  harness: "claude" | "antigravity" | (typeof WITH_RECORDS)[number];
+  /** The file that records the message: a transcript of Claude Code, the file of typed messages of Antigravity CLI, or the record of a session in OpenCode or Pi. */
   file: string;
-  /** The ID of the session, as the message's line or, in Claude Code, the lines of its transcript give it. */
+  /** The ID of the session, as given by the message's line or, in Claude Code, by the lines of the session's transcript. In OpenCode and Pi, the name of the record gives it. */
   session: string;
   /** The index of the message's line in the file. */
   line: number;
@@ -112,20 +115,48 @@ function typedIntoAntigravity(root: string, file: string): TypedMessage[] {
   });
 }
 
+/** A line of the record of a session in OpenCode or Pi (s-kx8mj6w8zznr3xh). */
+interface RecordedMessage {
+  author: "person" | "agent";
+  time: string;
+  cwd: string;
+  text: string;
+  /** The index of the line in the record. */
+  line: number;
+}
+
+/** The messages in the record `file` of a session in OpenCode or Pi, in the order of their lines. */
+const recordedIn = (file: string): RecordedMessage[] =>
+  objectsIn(file).flatMap((o, line) => {
+    if (!o || !["person", "agent"].includes(o.author) || [o.time, o.cwd, o.text].some((v) => typeof v !== "string") || Number.isNaN(Date.parse(o.time))) return [];
+    return [{ author: o.author, time: o.time, cwd: o.cwd, text: o.text, line }];
+  });
+
+/** The messages that the user typed into the project's sessions of OpenCode or Pi, from the records that the plugin for OpenCode and Pi keeps in the home folder `home`. */
+function typedInRecords(root: string, harness: (typeof WITH_RECORDS)[number], home: string): TypedMessage[] {
+  const folder = join(home, ".specsheriff", "sessions", harness);
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder).filter((name) => name.endsWith(".jsonl")).flatMap((name) =>
+    recordedIn(join(folder, name))
+      .filter(({ author, cwd }) => author === "person" && cwd && within(root, cwd))
+      .map(({ line, text, time }) => ({ harness, file: join(folder, name), session: basename(name, ".jsonl"), line, text, timestamp: time })));
+}
+
 /**
  * Finds the message that a request quotes among the messages that the user typed into the project's sessions (s-kjb577kk334zqaa).
  * It takes the latest matching message of the session in which the command runs or, where the user typed no such message in that session, the latest of all the
- * matching messages. Claude Code gives that session's ID in `CLAUDE_CODE_SESSION_ID`, and Antigravity CLI in `ANTIGRAVITY_CONVERSATION_ID`. Where both variables
- * are set, the command runs in both sessions. The function returns null where no message matches.
+ * matching messages. Each harness gives that session's ID in an environment variable of its own. Where several of these variables
+ * are set, one session was started from another, and the command runs in each of them. The function returns null where no message matches.
  */
-export function findQuoted(root: string, quote: string, { configDir, env = process.env }: { configDir?: string; env?: NodeJS.ProcessEnv } = {}): TypedMessage | null {
+export function findQuoted(root: string, quote: string, { configDir, env = process.env, home = homedir() }: { configDir?: string; env?: NodeJS.ProcessEnv; home?: string } = {}): TypedMessage | null {
   const want = normal(quote);
   const matching = transcriptsOf(root, configDir ?? claudeConfigDir(env))
     .flatMap((f) => typedMessages(root, f))
     .concat(typedIntoAntigravity(root, join(antigravityDataDir(env), "history.jsonl")))
+    .concat(WITH_RECORDS.flatMap((harness) => typedInRecords(root, harness, home)))
     .filter((m) => normal(m.text) === want)
     .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
-  const running = { claude: env.CLAUDE_CODE_SESSION_ID, antigravity: env.ANTIGRAVITY_CONVERSATION_ID };
+  const running = { claude: env.CLAUDE_CODE_SESSION_ID, antigravity: env.ANTIGRAVITY_CONVERSATION_ID, opencode: env.OPENCODE_SESSION_ID, pi: env.PI_SESSION_ID };
   const here = matching.filter((m) => m.session && m.session === running[m.harness]);
   return here.at(-1) ?? matching.at(-1) ?? null;
 }
@@ -163,8 +194,16 @@ function divided(all: SessionMessage[], message: TypedMessage): Omit<Around, "ag
   };
 }
 
-/** The messages of the session around the quoted message, from what the harness that recorded that message keeps of the session. */
-export const aroundQuoted = (root: string, message: TypedMessage): Around => (message.harness === "antigravity" ? aroundInAntigravity : aroundInClaude)(root, message);
+/** The messages of the session around the quoted message, from what was recorded during the session. */
+export const aroundQuoted = (root: string, message: TypedMessage): Around =>
+  message.harness === "claude" ? aroundInClaude(root, message) : message.harness === "antigravity" ? aroundInAntigravity(root, message) : aroundInRecord(message);
+
+/** The messages around a message that was typed into OpenCode or Pi, from the record of its session, ordered by their times (s-29zm96b52k276p3). */
+function aroundInRecord(message: TypedMessage): Around {
+  const all = recordedIn(message.file).map(({ author, time, text, line }): SessionMessage => ({ from: { kind: author === "person" ? "user" : "agent" }, line, timestamp: time, text }));
+  // Array.prototype.sort is stable, so messages with the same time keep the order of their lines.
+  return { ...divided(all.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp)), message), agentUnavailable: false };
+}
 
 /**
  * The messages around a message that was typed into Antigravity CLI (s-ww3xw6dqee2uequ). The agent's messages come from the session's transcript, which gives the
