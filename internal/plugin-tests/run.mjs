@@ -10,6 +10,7 @@ import { execFileSync, execSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ANTIGRAVITY } from "./harness/antigravity.mjs";
 import { COPILOT_VERSION } from "./harness/copilot.mjs";
 import { GROK } from "./harness/grok.mjs";
 import { previousRelease, ROOT } from "./harness/release.mjs";
@@ -37,8 +38,8 @@ function version(program) {
 
 /**
  * Builds the image from the `Dockerfile`, with the same versions of Claude Code and Codex CLI as those installed on this
- * machine, and with the versions of Copilot CLI and Grok Build that `copilot.json` and `grok.json` name. Besides
- * the `Dockerfile`, the build context contains the package.json and package-lock.json files of the saloon and of the plugin
+ * machine, and with the versions of Copilot CLI, Grok Build and Antigravity CLI that `copilot.json`, `grok.json` and
+ * `antigravity.json` name. Besides the `Dockerfile`, the build context contains the package.json and package-lock.json files of the saloon and of the plugin
  * for Claude Code of the previous release. The saloon's files are taken as of the commit that `saloon.json` names. The build
  * puts the packages that these files list into the image's npm cache. The tests themselves put there the npm package that the
  * plugin under test installs.
@@ -63,6 +64,8 @@ function buildImage() {
       COPILOT_VERSION,
       GROK_VERSION: GROK.version,
       GROK_SHA256: GROK.sha256["linux-x86_64"],
+      ANTIGRAVITY_BUILD: ANTIGRAVITY.build,
+      ANTIGRAVITY_SHA512: ANTIGRAVITY.sha512["linux-x64/cli_linux_x64.tar.gz"],
       NODE_PTY_VERSION: pty,
     };
     console.log(`[linux] building the image ${IMAGE}: ${Object.entries(args).map(([k, v]) => `${k}=${v}`).join(" ")}`);

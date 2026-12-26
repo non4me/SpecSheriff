@@ -58,8 +58,8 @@ Then ask the agent, in your repository, to set it up for SpecSheriff. [The
 guide](skills/claude-code/README.md) says when to take each skill, what it asks, what it changes, and
 what each refusal of the checks means.
 
-These commands install the plugin for Claude Code. GitHub Copilot, Cursor and Grok Build run the same plugin. The
-plugin's guide says [how Cursor and Grok Build get it](skills/claude-code/README.md#in-cursor-and-in-grok-build).
+These commands install the plugin for Claude Code. GitHub Copilot, Cursor, Grok Build and Antigravity run the same
+plugin. The plugin's guide says [how Cursor, Grok Build and Antigravity get it](skills/claude-code/README.md#in-cursor-grok-build-and-antigravity).
 Codex CLI has [a plugin of its own](skills/codex/README.md).
 
 For any other coding agent that supports the Model Context Protocol (MCP), there is the npm package

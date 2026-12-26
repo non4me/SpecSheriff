@@ -9,8 +9,8 @@ up and built with SpecSheriff from the start.
 
 ## What it needs
 
-- Claude Code. The plugin also works in GitHub Copilot, in Cursor 2.4 or later and in Grok Build.
-  [In Cursor and in Grok Build](#in-cursor-and-in-grok-build) says how each of the last two gets the plugin.
+- Claude Code. The plugin also works in GitHub Copilot, in Cursor 2.4 or later, in Grok Build and in Antigravity.
+  [In Cursor, Grok Build and Antigravity](#in-cursor-grok-build-and-antigravity) says how each of the last three gets the plugin.
 - git, with your email in `git config user.email`: the tools identify the specification's owner by it.
 - Node.js 22.11 or later on the `PATH`. When a session starts in a repository set up with `spec-init`, and
   when `spec-init` runs, the agent tells you when Node.js is missing or older than 22.11. If it is missing, the
@@ -43,7 +43,7 @@ Claude Code identifies a plugin by its name and the marketplace it was installed
 from a marketplace other than `specsheriff-marketplace`, `claude plugin list` shows the id that Claude Code gives it. Use that id in place of
 `specsheriff@specsheriff-marketplace` in the commands in this guide.
 
-### In Cursor and in Grok Build
+### In Cursor, Grok Build and Antigravity
 
 Cursor loads the plugins that Claude Code has installed on the same machine, so install the plugin in Claude Code with
 the commands above.
@@ -54,9 +54,26 @@ Grok Build has its own command for installing the plugin:
 grok plugin install 'non4me/SpecSheriff@release#skills/claude-code'
 ```
 
-Then start a new session. In Cursor and in Grok Build, the plugin's hooks perform the same checks as in
+Antigravity also has its own command for installing the plugin:
+
+```sh
+agy plugin install https://github.com/non4me/SpecSheriff/tree/release/skills/claude-code
+```
+
+After installing the plugin, start a new session. In each of these three agents, the plugin's hooks perform the same checks as in
 Claude Code. The settings that `spec-init` writes into a project install the plugin only in Claude Code. Each teammate who
-uses Cursor or Grok Build therefore has to install the plugin as described here.
+uses Cursor, Grok Build or Antigravity therefore has to install the plugin as described here.
+
+Note the following about Antigravity:
+- Antigravity's documentation describes automatic updates only for plugins from the Antigravity Marketplace. To update SpecSheriff,
+  run the command `agy plugin install` shown above again, and start a new session.
+- Antigravity reads `AGENTS.md`, not `CLAUDE.md`. In Antigravity, `spec-init` therefore writes SpecSheriff's block of instructions into
+  `AGENTS.md` at the repository's root. If your team uses both Claude Code and Antigravity, run `spec-init` once in each of them.
+- The independent reviewer runs only through Claude Code or Codex CLI, so one of them must be installed on the machine even if you
+  work only in Antigravity. [Moving between Claude Code and Codex CLI](#moving-between-claude-code-and-codex-cli) says how to
+  choose between them.
+- `agy plugin uninstall specsheriff` removes the plugin from the machine.
+- SpecSheriff is tested in Antigravity CLI. It has not been tested in the Antigravity app or in the Antigravity IDE.
 
 ## Example prompts
 
@@ -400,7 +417,8 @@ node "$(git config --global --get specsheriff.claudePluginData)/dist/cli.js" <co
 ```
 
 If you use the plugin only in GitHub Copilot, replace `specsheriff.claudePluginData` in the command above with
-`specsheriff.copilotPluginData`. If you use it only in Grok Build, replace it with `specsheriff.grokPluginData`.
+`specsheriff.copilotPluginData`. If you use the plugin only in Grok Build, put `specsheriff.grokPluginData` there instead. If you
+use the plugin only in Antigravity, put `specsheriff.antigravityPluginData` there.
 
 An alias can shorten that command to `sheriff <command>`. `sheriff show <sid>` prints a node with its links. With `--outgoing`,
 it also prints the nodes to which that node links, and with `--incoming`, the nodes that link to it.
@@ -540,7 +558,7 @@ which you signed in to Codex CLI. If Node.js is missing, the agent gives you a c
 - **The agent's hooks.** The plugin registers four hooks with Claude Code. Each runs the SpecSheriff tools with
   Node.js. They run when a session starts, before an edit made with `Edit`, `MultiEdit` or
   `Write`, after such an edit or a shell command, and before a shell command. The plugin registers the same four hooks
-  with Cursor and with Grok Build, for each agent's own tools that edit files and run shell commands. [What the checks
+  with Cursor, Grok Build and Antigravity, for each agent's own tools that edit files and run shell commands. [What the checks
   refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs when a session starts also runs
   the checks of the repository's setup, as `sheriff doctor` does, and has the agent tell you about each check that
   fails. The hook that runs before a shell command lets a
@@ -591,8 +609,8 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
   later commands take it from that file instead of from git. The snapshot of the instruction files for agents,
   `.git/specsheriff/instruction-files.json`, contains their text outside SpecSheriff's block of instructions, so that
   a later change to that text is reported.
-- a copy of its SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
-  find them. GitHub Copilot and Grok Build each give the plugin a data directory of their own, which holds a copy too. In
+- a copy of the plugin's SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
+  find them. GitHub Copilot, Grok Build and Antigravity each give the plugin a data directory of their own, which holds a copy too. In
   Cursor, the plugin uses the data directory that Claude Code gives it;
 - in Grok Build, the message for the agent from the hook that runs when a session starts. The message is kept in the
   plugin's data directory until a later hook of that session hands it to the agent. A message that no hook has handed over

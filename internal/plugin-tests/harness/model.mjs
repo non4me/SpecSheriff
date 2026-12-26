@@ -1,5 +1,5 @@
-// A scripted stand-in for the model that Claude Code, Codex CLI and Copilot CLI talk to. One server serves Anthropic's
-// Messages API, OpenAI's Responses API and OpenAI's Chat Completions API, following a scenario. The agents, the plugins and the plugins' hooks run as they would
+// A scripted stand-in for the model that the agents talk to. One server serves Anthropic's Messages API, OpenAI's Responses
+// API, OpenAI's Chat Completions API and Google's Gemini API, following a scenario. The agents, the plugins and the plugins' hooks run as they would
 // for a user, and every decision that a model would make is written in the test.
 import { createServer } from "node:http";
 
@@ -39,6 +39,7 @@ export function startModel(scenario) {
       if (path === "/v1/messages" && req.method === "POST") return anthropic(res, body);
       if (path === "/v1/responses" && req.method === "POST") return openai(res, body);
       if (path === "/v1/chat/completions" && req.method === "POST") return chat(res, body);
+      if (/:(stream)?generateContent$/i.test(path)) return gemini(res, body, /:stream/.test(path));
       // A request that the documentation of none of these APIs describes fails with a message that names the request. If a new version of an agent
       // changes its requests, the failure shows what the new version asks for.
       return json(res, 400, { error: { type: "invalid_request_error", message: `the stand-in for the model does not know ${req.method} ${path}` } });
@@ -116,6 +117,21 @@ export function startModel(scenario) {
     chunk({ choices: [{ index: 0, delta: message, finish_reason: null }] });
     chunk({ choices: [{ index: 0, delta: {}, finish_reason: finish }], usage });
     res.end("data: [DONE]\n\n");
+  }
+
+  function gemini(res, body, stream) {
+    const tools = (body.tools ?? []).flatMap((t) => t.functionDeclarations ?? []).map((f) => f.name);
+    const results = (body.contents ?? []).flatMap((m) => m.parts ?? []).filter((p) => p.functionResponse).length;
+    const step = tools.length ? agentStep(results, tools) : { text: "ok" };
+    const part = step.tool ? { functionCall: { name: step.tool, args: step.input } } : { text: step.text };
+    const reply = {
+      candidates: [{ index: 0, content: { role: "model", parts: [part] }, finishReason: "STOP" }],
+      usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, totalTokenCount: 15 },
+      modelVersion: "stand-in-model",
+    };
+    if (!stream) return json(res, 200, reply);
+    res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
+    res.end(`data: ${JSON.stringify(reply)}\n\n`);
   }
 
   return new Promise((resolve) => {

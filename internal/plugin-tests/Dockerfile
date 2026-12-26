@@ -12,6 +12,9 @@ ARG COPILOT_VERSION
 # The version of Grok Build that grok.json names, and the SHA-256 checksum of its program for Linux.
 ARG GROK_VERSION
 ARG GROK_SHA256
+# The build of Antigravity CLI that antigravity.json names, and the SHA-512 checksum of the archive that contains its program for Linux.
+ARG ANTIGRAVITY_BUILD
+ARG ANTIGRAVITY_SHA512
 # The version of the package of pseudo-terminals that this repository's package.json names.
 ARG NODE_PTY_VERSION
 
@@ -21,6 +24,11 @@ ENV PLUGIN_TESTS_COPILOT=/usr/local/lib/node_modules/@github/copilot/npm-loader.
 RUN curl -fsSL -o /usr/local/bin/grok "https://x.ai/cli/unified/agent-host-${GROK_VERSION}-linux-x86_64" \
     && echo "${GROK_SHA256}  /usr/local/bin/grok" | sha256sum -c - && chmod 755 /usr/local/bin/grok
 ENV PLUGIN_TESTS_GROK=/usr/local/bin/grok
+
+RUN curl -fsSL -o /tmp/agy.tar.gz "https://storage.googleapis.com/antigravity-public/antigravity-cli/${ANTIGRAVITY_BUILD}/linux-x64/cli_linux_x64.tar.gz" \
+    && echo "${ANTIGRAVITY_SHA512}  /tmp/agy.tar.gz" | sha512sum -c - \
+    && tar -xzf /tmp/agy.tar.gz -C /usr/local/bin antigravity && chmod 755 /usr/local/bin/antigravity && rm /tmp/agy.tar.gz
+ENV PLUGIN_TESTS_ANTIGRAVITY=/usr/local/bin/antigravity
 
 # The repository's node_modules, mounted with it, holds the binary of the pseudo-terminal package for the system of the
 # machine that installed it. Node looks for a package in /node_modules after every node_modules folder above the

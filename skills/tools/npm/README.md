@@ -9,7 +9,7 @@ it exists.
 A SpecSheriff plugin also checks every edit that the agent makes. If your harness is one of the following, install its
 plugin instead of this package:
 
-- Claude Code, GitHub Copilot, Cursor or Grok Build:
+- Claude Code, GitHub Copilot, Cursor, Grok Build or Antigravity:
   [the plugin for Claude Code](https://github.com/non4me/SpecSheriff/blob/release/skills/claude-code/README.md);
 - Codex CLI: [the plugin for Codex CLI](https://github.com/non4me/SpecSheriff/blob/release/skills/codex/README.md).
 

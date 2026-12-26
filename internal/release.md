@@ -32,7 +32,7 @@ rule of the SpecSheriff guidelines, and no other project needs any of it.
   In this repository the build also puts the npm package into each plugin's `node_modules/`, and into `tools/` of the plugin for Codex CLI, as an
   installation does, so that the tests can run the plugins. Git ignores all three folders.
 - `skills/claude-code/` — the plugin for Claude Code: its manifest, the skills, `hooks/hooks.json` and
-  the scripts it names, the manifests and the declarations of hooks for Cursor and for Grok Build, as well as `agent`, `guidelines/`, `package.json` and `package-lock.json`. `.gitignore` keeps these last four out
+  the scripts it names, the manifests and the declarations of hooks for Cursor, Grok Build and Antigravity, as well as `agent`, `guidelines/`, `package.json` and `package-lock.json`. `.gitignore` keeps these last four out
   of `main`, and only a release commits them. The build makes the skills and the hook
   scripts of the plugin for Codex CLI from those of this plugin.
 - `skills/codex/` — the plugin for Codex CLI: its manifest `.codex-plugin/plugin.json`, its guide and licence. The build writes the following into it, all of which are kept out of `main` and committed only by a release:
@@ -112,7 +112,7 @@ run release -- --dry-run`:
 |---|---|---|
 | The guidelines | `specs/_guidelines/spec.json`, `specs/_guidelines/tools.json`, `specs/_guidelines/extensions/`, `specs/_schema/` | the field `guidelinesVersion` of the root `package.json` |
 | The tools | `skills/tools/`, `skills/pytest-specsheriff/`, the root `package-lock.json` | `skills/tools/package.json`, the root `package-lock.json` and `skills/pytest-specsheriff/pyproject.toml` |
-| The plugins | `skills/claude-code/`, `skills/codex/`, `.claude-plugin/`, `.agents/plugins/` | `plugin.json` in `.claude-plugin/`, `.cursor-plugin/` and `.grok-plugin/` of `skills/claude-code/`, and `skills/codex/.codex-plugin/plugin.json` |
+| The plugins | `skills/claude-code/`, `skills/codex/`, `.claude-plugin/`, `.agents/plugins/` | `plugin.json` in `.claude-plugin/`, `.cursor-plugin/`, `.grok-plugin/` and `.antigravity-plugin/` of `skills/claude-code/`, and `skills/codex/.codex-plugin/plugin.json` |
 | The project | every file | the field `version` of the root `package.json` and of the root `package-lock.json` |
 
 The tools, the npm package `specsheriff`, which contains them, and the plugin for pytest share one version, since they are
@@ -392,14 +392,14 @@ up no version number. `npm run plugin-tests` runs them at any time on HEAD, with
 tree. With `PLUGIN_TESTS_RELEASE=<tag>`, they test the release that the tag names.
 
 The tests are kept in `internal/plugin-tests/`. Each test drives a real agent. For Claude Code and Codex CLI, it is
-the version installed on this machine. For Copilot CLI and Grok Build, it is the version that `copilot.json` or `grok.json` in
-`internal/plugin-tests/` names. Each test sets up the following for its agent:
+the version installed on this machine. For Copilot CLI, Grok Build and Antigravity CLI, it is the version that `copilot.json`,
+`grok.json` or `antigravity.json` in `internal/plugin-tests/` names. Each test sets up the following for its agent:
 
 - A profile of its own: its own configuration folder for the agent, its own home folder and its own global git
   configuration. No test reads or changes the configuration of the user who runs the tests.
 - A stand-in for GitHub. The profile's git configuration redirects every github.com URL to it, so the guides' commands
   run unchanged and install the plugins from the release under test.
-- A stand-in for the model. It answers each request as Anthropic's API or OpenAI's API would, following the test's
+- A stand-in for the model. It answers each request as Anthropic's API, OpenAI's API or Google's Gemini API would, following the test's
   script, and it also gives the commit reviewer's verdict. No test reaches the network.
 
 The tests cover these cases:
@@ -419,14 +419,16 @@ The tests cover these cases:
 - the plugin for Claude Code in Copilot CLI: what its hooks refuse and report, the data directory whose path the plugin records, and the commands of its skills;
 - the plugin for Claude Code in Grok Build, installed with the command in the plugin's guide: what its hooks refuse and report, and
   the data directory whose path the plugin records;
+- the plugin for Claude Code in Antigravity CLI, installed with the command in the plugin's guide: what its hooks refuse and report, and
+  the data directory whose path the plugin records;
 - a project set up on Windows and cloned on Linux, where the git hooks refuse a commit of code without a SpecTag.
 
 `internal/plugin-tests/run.mjs` runs the tests on this machine and in a Linux container. The time-limit test runs first, on one system at
 a time. No other test runs alongside it, because the load would make every step that it measures slower. The other tests then run
 on both systems at the same time. `run.mjs` builds the container's image from `internal/plugin-tests/Dockerfile`, with the
-versions of Claude Code and Codex CLI installed on this machine and the versions of Copilot CLI and Grok Build that `copilot.json` and `grok.json` name. On this machine, the
-tests put Copilot CLI and Grok Build into this repository's `.git/specsheriff/` when they first need them. `grok.json` also
-contains the checksum of the Grok Build executable for each system on which the tests run. The container has no network, and it mounts this
+versions of Claude Code and Codex CLI installed on this machine and the versions of Copilot CLI, Grok Build and Antigravity CLI that `copilot.json`, `grok.json` and `antigravity.json` name. On this machine, the
+tests put these three agents into this repository's `.git/specsheriff/` when they first need them. `grok.json` and `antigravity.json` each
+also contain, for each system on which the tests run, the checksum of the file downloaded for its agent. The container has no network, and it mounts this
 repository and a clone of the worked example read-only. The tests need Docker, Claude Code and Codex CLI on this machine.
 They also need a clone of the worked example, in `../specsheriff-saloon` or in the folder that `PLUGIN_TESTS_SALOON` names.
 
