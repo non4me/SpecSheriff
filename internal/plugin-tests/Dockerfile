@@ -15,10 +15,12 @@ ARG GROK_SHA256
 # The build of Antigravity CLI that antigravity.json names, and the SHA-512 checksum of the archive that contains its program for Linux.
 ARG ANTIGRAVITY_BUILD
 ARG ANTIGRAVITY_SHA512
-# The versions of OpenCode 1, OpenCode 2 and Pi that opencode-pi.json names.
+# The versions of OpenCode 1, OpenCode 2, Pi, Gemini CLI and Qwen Code that npm-programs.json names.
 ARG OPENCODE_1_VERSION
 ARG OPENCODE_2_VERSION
 ARG PI_VERSION
+ARG GEMINI_CLI_VERSION
+ARG QWEN_CODE_VERSION
 # The version of the package of pseudo-terminals that this repository's package.json names.
 ARG NODE_PTY_VERSION
 
@@ -35,11 +37,12 @@ RUN curl -fsSL -o /tmp/agy.tar.gz "https://storage.googleapis.com/antigravity-pu
 ENV PLUGIN_TESTS_ANTIGRAVITY=/usr/local/bin/antigravity
 
 # Both versions of OpenCode install a command named `opencode`, so each program has a folder of its own.
-RUN for package in "opencode-ai@${OPENCODE_1_VERSION}" "@opencode/cli@${OPENCODE_2_VERSION}" "@earendil-works/pi-coding-agent@${PI_VERSION}"; do \
-      folder="/opt/opencode-pi/${package%@*}" && mkdir -p "$folder" \
+RUN for package in "opencode-ai@${OPENCODE_1_VERSION}" "@opencode/cli@${OPENCODE_2_VERSION}" "@earendil-works/pi-coding-agent@${PI_VERSION}" \
+      "@google/gemini-cli@${GEMINI_CLI_VERSION}" "@qwen-code/qwen-code@${QWEN_CODE_VERSION}"; do \
+      folder="/opt/npm-programs/${package%@*}" && mkdir -p "$folder" \
       && npm install --prefix "$folder" --no-save --no-package-lock --no-audit --no-fund "$package" || exit 1; \
     done && npm cache clean --force
-ENV PLUGIN_TESTS_OPENCODE_PI=/opt/opencode-pi
+ENV PLUGIN_TESTS_NPM_PROGRAMS=/opt/npm-programs
 
 # The repository's node_modules, mounted with it, holds the binary of the pseudo-terminal package for the system of the
 # machine that installed it. Node looks for a package in /node_modules after every node_modules folder above the

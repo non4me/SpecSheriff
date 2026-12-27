@@ -392,8 +392,8 @@ up no version number. `npm run plugin-tests` runs them at any time on HEAD, with
 tree. With `PLUGIN_TESTS_RELEASE=<tag>`, they test the release that the tag names.
 
 The tests are kept in `internal/plugin-tests/`. Each test drives a real agent. For Claude Code and Codex CLI, it is
-the version installed on this machine. For Copilot CLI, Grok Build, Antigravity CLI, OpenCode and Pi, it is the version that `copilot.json`,
-`grok.json`, `antigravity.json` or `opencode-pi.json` in `internal/plugin-tests/` names. Each test sets up the following for its agent:
+the version installed on this machine. For Copilot CLI, Grok Build, Antigravity CLI, OpenCode, Pi, Gemini CLI and Qwen Code, it is the version that `copilot.json`,
+`grok.json`, `antigravity.json` or `npm-programs.json` in `internal/plugin-tests/` names. Each test sets up the following for its agent:
 
 - A profile of its own: its own configuration folder for the agent, its own home folder and its own global git
   configuration. No test reads or changes the configuration of the user who runs the tests.
@@ -424,12 +424,13 @@ The tests cover these cases:
 - the plugin for OpenCode and Pi in OpenCode 1, OpenCode 2 and Pi, in a project set up with the command in the guide of the npm package:
   how the project's plugin file installs the SpecSheriff tools from a stand-in for the npm registry, what the plugin refuses and reports, and
   that every edit is refused if the stand-in does not answer;
+- the same for the hook files of Gemini CLI and Qwen Code, in each of the two programs;
 - a project set up on Windows and cloned on Linux, where the git hooks refuse a commit of code without a SpecTag.
 
 `internal/plugin-tests/run.mjs` runs the tests on this machine and in a Linux container. The time-limit test runs first, on one system at
 a time. No other test runs alongside it, because the load would make every step that it measures slower. The other tests then run
 on both systems at the same time. `run.mjs` builds the container's image from `internal/plugin-tests/Dockerfile`, with the
-versions of Claude Code and Codex CLI installed on this machine and the versions of the other agents that `copilot.json`, `grok.json`, `antigravity.json` and `opencode-pi.json` name. On this machine, the
+versions of Claude Code and Codex CLI installed on this machine and the versions of the other agents that `copilot.json`, `grok.json`, `antigravity.json` and `npm-programs.json` name. On this machine, the
 tests put these other agents into this repository's `.git/specsheriff/` when they first need them. `grok.json` and `antigravity.json` each
 also contain, for each system on which the tests run, the checksum of the file downloaded for its agent. The container has no network, and it mounts this
 repository and a clone of the worked example read-only. The tests need Docker, Claude Code and Codex CLI on this machine.

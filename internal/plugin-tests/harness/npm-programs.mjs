@@ -1,5 +1,5 @@
-// Runs OpenCode 1, OpenCode 2 and Pi in a test's profile, against the stand-in for the model. Their SpecSheriff plugin comes
-// from the npm package `specsheriff`, which npx installs from a stand-in for the npm registry.
+// Runs OpenCode 1, OpenCode 2, Pi, Gemini CLI and Qwen Code in a test's profile, against the stand-in for the model. These programs get
+// SpecSheriff from the npm package `specsheriff`, which npx installs from a stand-in for the npm registry.
 import { execFileSync, execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -9,8 +9,8 @@ import { run } from "./agent.mjs";
 import { ROOT } from "./release.mjs";
 import { TARBALL } from "../../../scripts/release-publish.mjs";
 
-/** The versions of OpenCode 1, OpenCode 2 and Pi that the tests run, on this machine and in the Linux container alike. */
-export const VERSIONS = JSON.parse(readFileSync(join(ROOT, "internal", "plugin-tests", "opencode-pi.json"), "utf8"));
+/** The versions of OpenCode 1, OpenCode 2, Pi, Gemini CLI and Qwen Code that the tests run, on this machine and in the Linux container alike. */
+export const VERSIONS = JSON.parse(readFileSync(join(ROOT, "internal", "plugin-tests", "npm-programs.json"), "utf8"));
 
 const MODEL = "stand-in-model";
 
@@ -18,23 +18,27 @@ const MODEL = "stand-in-model";
  * The programs that the tests run:
  * - `pkg` is the npm package that contains the program;
  * - `agent` is the name that `sheriff init` accepts for the program as the value of its `--agent` option;
- * - `shell` is the name of the program's shell tool, and `path` is the name of the argument in which its file tools take a file's path;
- * - `args` are the arguments with which the program runs one session without a terminal.
+ * - `write` is the name of the tool that writes a file, and `path` is the name of the argument in which that tool takes the file's path;
+ * - `shell` is the name of the program's shell tool;
+ * - `args` are the arguments that precede the user's message on the command line when the program runs one session without a terminal.
  */
 export const PROGRAMS = {
-  "OpenCode 1": { pkg: "opencode-ai", agent: "opencode", shell: "bash", path: "filePath", args: ["run", "-m", `stand-in/${MODEL}`] },
-  "OpenCode 2": { pkg: "@opencode/cli", agent: "opencode", shell: "shell", path: "path", args: ["run", "--standalone", "--auto", "-m", `stand-in/${MODEL}`] },
-  Pi: { pkg: "@earendil-works/pi-coding-agent", agent: "pi", shell: "bash", path: "path", args: ["-p", "--approve", "--model", `stand-in/${MODEL}`] },
+  "OpenCode 1": { pkg: "opencode-ai", agent: "opencode", write: "write", shell: "bash", path: "filePath", args: ["run", "-m", `stand-in/${MODEL}`] },
+  "OpenCode 2": { pkg: "@opencode/cli", agent: "opencode", write: "write", shell: "shell", path: "path", args: ["run", "--standalone", "--auto", "-m", `stand-in/${MODEL}`] },
+  Pi: { pkg: "@earendil-works/pi-coding-agent", agent: "pi", write: "write", shell: "bash", path: "path", args: ["-p", "--approve", "--model", `stand-in/${MODEL}`] },
+  // Gemini CLI has to know the model's name, because it chooses from that name how it talks to the model.
+  "Gemini CLI": { pkg: "@google/gemini-cli", agent: "gemini", write: "write_file", shell: "run_shell_command", path: "file_path", args: ["--approval-mode", "yolo", "-m", "gemini-2.5-pro", "-p"] },
+  "Qwen Code": { pkg: "@qwen-code/qwen-code", agent: "qwen", write: "write_file", shell: "run_shell_command", path: "file_path", args: ["--approval-mode", "yolo", "--auth-type", "openai", "-p"] },
 };
 
 /**
- * The file that starts a program. The image of the Linux container has the three programs installed, each in a folder of its own
- * under the folder that the environment variable `PLUGIN_TESTS_OPENCODE_PI` names. On this machine, a program is installed on first use
+ * The file that starts a program. The image of the Linux container has every program in PROGRAMS installed, each in a folder of its own
+ * under the folder that the environment variable `PLUGIN_TESTS_NPM_PROGRAMS` names. On this machine, a program is installed on first use
  * into the folder `specsheriff/<npm package>/<version>` of this repository's git folder, so that the tests change none of the user's
  * programs.
  */
 function start(pkg) {
-  const image = process.env.PLUGIN_TESTS_OPENCODE_PI;
+  const image = process.env.PLUGIN_TESTS_NPM_PROGRAMS;
   const common = image ?? join(execSync("git rev-parse --path-format=absolute --git-common-dir", { cwd: ROOT, encoding: "utf8", windowsHide: true }).trim(), "specsheriff");
   const folder = image ? join(common, pkg) : join(common, pkg, VERSIONS[pkg]);
   if (!existsSync(folder)) {
@@ -109,15 +113,31 @@ export function session(program, profile, model, dir) {
     autoupdate: false,
     share: "disabled",
   });
+  // Gemini CLI and Qwen Code run a project's hooks only in a folder that the user trusts. Gemini CLI uses an address other than Google's only
+  // where the user's settings say that the user signs in with an API key.
+  Object.assign(env, { GEMINI_CLI_TRUST_WORKSPACE: "true", GEMINI_API_KEY: "none", GOOGLE_GEMINI_BASE_URL: model.url });
+  write(join(profile.home, ".gemini"), "settings.json", { security: { auth: { selectedType: "gemini-api-key" } } });
+  Object.assign(env, { OPENAI_API_KEY: "none", OPENAI_BASE_URL: baseUrl, OPENAI_MODEL: MODEL });
+  write(join(profile.home, ".qwen"), "settings.json", { security: { folderTrust: { enabled: true } } });
+  write(join(profile.home, ".qwen"), "trustedFolders.json", { [dir]: "TRUST_FOLDER" });
   const file = start(pkg);
   const [command, ...lead] = file.endsWith(".js") ? [process.execPath, file] : [file];
   return run(command, [...lead, ...args, "change the rule"], { cwd: dir, env, timeout: 240000 });
 }
 
-/** The conversation as it was sent to the stand-in for the model in the last request of the agent's session. */
-const conversation = (model) => model.requests.filter((r) => r.path === "/v1/chat/completions" && r.body.tools?.length).at(-1)?.body.messages ?? [];
+/**
+ * The conversation as it was sent to the stand-in for the model in the last request of the agent's session: a list of messages, those with
+ * the role `tool` being the results of the agent's tool calls. Gemini CLI speaks Google's API, in which such a result is one of the `parts` of a message.
+ * Qwen Code also sends requests of its own, which do not offer the tool that writes a file, so they are left out.
+ */
+function conversation(model) {
+  const { messages, contents = [], systemInstruction } = model.requests.filter((r) => /"write(_file)?"/.test(JSON.stringify(r.body.tools ?? []))).at(-1)?.body ?? {};
+  if (messages) return messages;
+  const parts = contents.flatMap((c) => c.parts ?? []);
+  return [{ role: "system", content: systemInstruction }, ...parts.map((p) => (p.functionResponse ? { role: "tool", content: p.functionResponse.response } : { role: "user", content: p }))];
+}
 
-const text = (message) => (typeof message.content === "string" ? message.content : JSON.stringify(message.content));
+const text = (message) => (typeof message.content === "string" ? message.content : JSON.stringify(message.content ?? ""));
 
 /** The results of the agent's tool calls that the stand-in for the model received, in order. */
 export const toolOutputs = (model) => conversation(model).filter((m) => m.role === "tool").map(text);

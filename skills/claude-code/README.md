@@ -194,16 +194,18 @@ selection takes effect when the next session starts. You reset any other setting
 
 ### The agent that runs the reviewer
 
-The reviewer can be run by the CLI of any of three agents: Claude Code, Codex CLI or Antigravity CLI. `review.runner` in
-`sheriff.config.json` chooses one of them for the whole project, with the value `claude`, `codex` or `agy`. If the file
+The reviewer can be run by the CLI of any of these agents: Claude Code, Codex CLI, Antigravity CLI, Gemini CLI or Qwen Code. `review.runner` in
+`sheriff.config.json` chooses one of them for the whole project, with the value `claude`, `codex`, `agy`, `gemini` or `qwen`. If the file
 names none, the reviewer is run by the first of these CLIs that is installed on the machine:
 1. the CLI of the agent whose plugin supplies the SpecSheriff tools that ask for the review: Claude Code for this plugin;
 2. Claude Code;
 3. Codex CLI;
-4. Antigravity CLI.
+4. Antigravity CLI;
+5. Gemini CLI;
+6. Qwen Code.
 
 You must be signed in to the agent that runs the reviewer. The options described above are the settings of the reviewer when
-Claude Code runs it. The reviewer has separate settings for each of the other two agents, which are kept only in your git configuration:
+Claude Code runs it. The reviewer has separate settings for each of the other agents, which are kept only in your git configuration:
 
 | Setting | Default |
 |---|---|
@@ -211,6 +213,10 @@ Claude Code runs it. The reviewer has separate settings for each of the other tw
 | `specsheriff.review.codexEffort` | `high` |
 | `specsheriff.review.agyModel` | empty: the model that Antigravity CLI chooses |
 | `specsheriff.review.agyEffort` | `high` |
+| `specsheriff.review.geminiModel` | `pro`: the most capable model that Gemini CLI offers |
+| `specsheriff.review.geminiEffort` | empty: the reasoning effort that Gemini CLI chooses |
+| `specsheriff.review.qwenModel` | empty: the model that you have chosen in Qwen Code |
+| `specsheriff.review.qwenEffort` | empty: the reasoning effort that you have chosen in Qwen Code |
 
 Once on each machine, the agent asks you about the settings of the agent that runs the reviewer, as described above.
 
@@ -220,6 +226,12 @@ Antigravity CLI and Google Cloud keep your sign-in credentials, if you have such
 None of your other settings, instructions, skills or hooks reach the reviewer. If Antigravity CLI refreshes your credentials during
 the run, SpecSheriff copies them back to the file in which Antigravity CLI keeps them, so that you stay signed in. If that file has changed in the
 meantime, SpecSheriff leaves it as it is.
+
+Gemini CLI and Qwen Code run the reviewer in the same way, each with a directory of its own, made for the run and deleted after it. That directory contains
+only copies of the program's files that hold your sign-in credentials, the settings written for the run and, of your own settings, only the following:
+- in Gemini CLI, the kind of sign-in;
+- in Qwen Code, the choice of the model and its provider. The reviewer can therefore use a model from any provider that you have set up in Qwen Code, or a model that
+  runs on your own machine.
 
 ## Moving between Claude Code and Codex CLI
 
@@ -382,7 +394,7 @@ an environment variable, a git alias, or a command passed as a string to another
   outside the specification.
 - `commit-msg` checks that the message of a commit that changes code names every rule to which a SpecTag binds the code that the commit
   adds or changes (`sheriff commit-message`). Then an independent reviewer makes the judgements
-  that no check can make (`sheriff review`). The reviewer is Claude Code, Codex CLI or Antigravity CLI. It is given
+  that no check can make (`sheriff review`). The reviewer is Claude Code, Codex CLI, Antigravity CLI, Gemini CLI or Qwen Code. It is given
   only the change and the rules that bear on it, and it can neither read nor change your files. It judges whether the code does what its rules say and nothing that they do
   not say, whether the tests of each rule whose code the commit changes check everything that the rule
   requires, and whether each comment that the commit adds or changes agrees with the code and its rules.
@@ -581,7 +593,9 @@ the changes that a commit makes, and what Claude needs to judge an agent's reque
 It sends them through Claude Code and under your account. Where `review.runner` in the project's `sheriff.config.json`
 is set to `codex`, the reviewer sends the same data to OpenAI instead, through Codex CLI and under the account with
 which you signed in to Codex CLI. Where it is set to `agy`, the reviewer sends the data to Google, through Antigravity CLI and
-under the account with which you signed in to Antigravity. Codex CLI or Antigravity CLI also runs the reviewer where the file names no
+under the account with which you signed in to Antigravity. Where it is set to `gemini`, the reviewer sends the data to Google, through Gemini CLI and
+under the account with which you signed in to Gemini CLI. Where it is set to `qwen`, the reviewer sends the data to the provider of the model that you
+have chosen in Qwen Code. One of these agents also runs the reviewer where the file names no
 runner and Claude Code is not installed on the machine, as [The agent that runs the reviewer](#the-agent-that-runs-the-reviewer)
 says. If Node.js is missing, the agent gives you a command that installs it. That command downloads Node.js when you run it, as [What it fetches](#what-it-fetches) says.
 
@@ -693,6 +707,8 @@ command in the same way, and gives it only the following:
 - Claude Code: the transcripts under `projects` in its configuration directory;
 - Antigravity CLI: the file `history.jsonl`, which records what you type, and the transcripts under `brain`, both in
   `~/.gemini/antigravity-cli`;
+- Gemini CLI: the files `logs.json`, which record what you type, and the transcripts, both under `~/.gemini/tmp`;
+- Qwen Code: the files `logs.json` under `~/.qwen/tmp`, which record what you type, and the transcripts under `~/.qwen/projects`;
 - OpenCode and Pi: the records that [the plugin for OpenCode and Pi](https://github.com/non4me/SpecSheriff/blob/release/skills/tools/npm/README.md#in-opencode-and-pi)
   keeps in `~/.specsheriff/sessions`.
 
@@ -713,10 +729,11 @@ the model, such as Amazon Bedrock or Google Vertex AI, by setting Claude Code's 
 environment in which you commit. Claude Code then sends all of this to that provider instead. The reviewer reads none of your
 settings files, so a provider that you set only in a settings file is not used for the review.
 
-Where Codex CLI or Antigravity CLI runs the reviewer, each of the three `sheriff` commands above runs that CLI instead of
+Where another agent runs the reviewer, each of the three `sheriff` commands above runs that agent's CLI instead of
 `claude` and gives it the same data. Codex CLI sends the data to OpenAI. Antigravity CLI sends the data to Google, under the account with which
-you signed in to Antigravity and at your expense. Where the environment variable `GOOGLE_GEMINI_BASE_URL` names another address
-of the Gemini API and Antigravity CLI is set to use that API, the data goes to that address instead.
+you signed in to Antigravity and at your expense. Where the environment variable `GOOGLE_GEMINI_BASE_URL` names a different address
+for the Gemini API, and Antigravity CLI is set to use that API, the data goes to that address instead. Gemini CLI also sends the data to that address if you
+use Gemini CLI with an API key. In every other case, Gemini CLI sends the data to Google, under the account with which you signed in to Gemini CLI. Qwen Code sends the data to the provider of the model that you have chosen in Qwen Code.
 
 The plugin sends nothing else, and SpecSheriff has no online service that receives data from it.
 
@@ -748,10 +765,10 @@ project's settings declare the marketplace `specsheriff-marketplace` with automa
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a
 commit or a request only so that a model can judge it. That model is Claude, or an OpenAI model where Codex CLI runs the reviewer, or the model
-that Antigravity CLI uses where Antigravity CLI runs the reviewer. No record of the review session is left on your machine. Anthropic keeps what Claude Code sends for as long as
+that Antigravity CLI, Gemini CLI or Qwen Code uses where that agent runs the reviewer. No record of the review session is left on your machine. Anthropic keeps what Claude Code sends for as long as
 the terms that apply to your account say. Where the model's provider is not Anthropic, that provider keeps what Claude Code sends.
-OpenAI keeps what Codex CLI sends for as long as the terms that apply to your OpenAI account say. Google keeps what Antigravity CLI
-sends for as long as the terms that apply to your Google account say.
+OpenAI keeps what Codex CLI sends for as long as the terms that apply to your OpenAI account say. Google keeps what Antigravity CLI and Gemini CLI
+send for as long as the terms that apply to your Google account say. How long the provider that you have chosen in Qwen Code keeps what Qwen Code sends depends on that provider's terms.
 
 The SpecSheriff tools read the email address that git holds for you, `git config user.email`, when you approve a node
 or set up a repository with `spec-init`. They write it into the files of the specification in your repository. There,

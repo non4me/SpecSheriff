@@ -72,9 +72,12 @@ npx -y specsheriff@latest init --agent opencode
 [The package's guide](skills/tools/npm/README.md#in-opencode-and-pi) says what the command writes, what the plugin does, and how Kilo Code
 can use the same plugin.
 
+Gemini CLI and Qwen Code get SpecSheriff from the same npm package. Run the same command with `gemini` or `qwen` in place of `opencode`. The package's guide
+says [what the command writes for them and how to allow the hooks to run](skills/tools/npm/README.md#in-gemini-cli-and-qwen-code).
+
 For any other coding agent that supports the Model Context Protocol (MCP), the same npm package contains an MCP server that gives the
 agent SpecSheriff's skills and tools. [The package's guide](skills/tools/npm/README.md#starting-the-mcp-server) says how to start the server.
-Without a plugin, nothing checks an agent's edit before the edit is made, but the git hooks still check every commit.
+In such an agent, nothing checks an edit before the edit is made, but the git hooks still check every commit.
 
 ## License
 

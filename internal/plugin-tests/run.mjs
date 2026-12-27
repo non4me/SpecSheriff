@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { ANTIGRAVITY } from "./harness/antigravity.mjs";
 import { COPILOT_VERSION } from "./harness/copilot.mjs";
 import { GROK } from "./harness/grok.mjs";
-import { VERSIONS } from "./harness/opencode-pi.mjs";
+import { VERSIONS } from "./harness/npm-programs.mjs";
 import { previousRelease, ROOT } from "./harness/release.mjs";
 
 const IMAGE = "specsheriff-plugin-tests";
@@ -40,8 +40,8 @@ function version(program) {
 /**
  * Builds the image from the `Dockerfile`, with the same versions of Claude Code and Codex CLI as those installed on this
  * machine, and with the versions of the other agents that `copilot.json`, `grok.json`, `antigravity.json` and
- * `opencode-pi.json` name. Besides the `Dockerfile`, the build context contains the package.json and package-lock.json files of the saloon and of the plugin
- * for Claude Code of the previous release. The saloon's files are taken as of the commit that `saloon.json` names. The build
+ * `npm-programs.json` name. Besides the `Dockerfile`, the build context contains the package.json and package-lock.json files of the saloon, and those of the
+ * previous release's plugin for Claude Code. The saloon's files are taken as of the commit that `saloon.json` names. The build
  * puts the packages that these files list into the image's npm cache. The tests themselves put there the npm package that the
  * plugin under test installs.
  */
@@ -70,6 +70,8 @@ function buildImage() {
       OPENCODE_1_VERSION: VERSIONS["opencode-ai"],
       OPENCODE_2_VERSION: VERSIONS["@opencode/cli"],
       PI_VERSION: VERSIONS["@earendil-works/pi-coding-agent"],
+      GEMINI_CLI_VERSION: VERSIONS["@google/gemini-cli"],
+      QWEN_CODE_VERSION: VERSIONS["@qwen-code/qwen-code"],
       NODE_PTY_VERSION: pty,
     };
     console.log(`[linux] building the image ${IMAGE}: ${Object.entries(args).map(([k, v]) => `${k}=${v}`).join(" ")}`);
