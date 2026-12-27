@@ -73,7 +73,7 @@ test("@spec s-8ms6e658up8p6gs sheriff doctor runs the checks for the agent named
   assert.equal(antigravity.code, 1);
   assert.deepEqual(antigravity.out.match(/^ {2}- .*$/gm), ["  - AGENTS.md lacks SpecSheriff's block of instructions. Running sheriff init --agent antigravity again writes it."]);
   assert.equal(run(setUp("antigravity"), ["--agent", "antigravity"], { agent: "codex" }).code, 0);
-  for (const [agent, fault] of [["opencode", /\.opencode\/plugins\/specsheriff\.js/], ["pi", /\.pi\/extensions\/specsheriff\.js/]] as const) {
+  for (const [agent, fault] of [["opencode", /\.opencode\/plugins\/specsheriff\.js/], ["pi", /\.pi\/extensions\/specsheriff\.js/], ["gemini", /\.gemini\/specsheriff\.mjs/], ["qwen", /\.qwen\/specsheriff\.mjs/]] as const) {
     assert.match(run(root, ["--agent", agent]).out, fault);
     assert.equal(run(setUp(agent), ["--agent", agent], { agent: "codex" }).code, 0, agent);
   }
@@ -92,11 +92,11 @@ test("@spec s-8ms6e658up8p6gs where the repository's root contains no sheriff.co
 
 test("@spec s-8ms6e658up8p6gs sheriff doctor refuses any other agent or option, and --read together with --snapshot: it names the agents and the options that it accepts, and exits with code 2", () => {
   const root = setUp();
-  for (const args of [["--agent", "gemini"], ["--agent"], ["--verbose"], ["--read", "--snapshot"], ["extra"]]) {
+  for (const args of [["--agent", "cline"], ["--agent"], ["--verbose"], ["--read", "--snapshot"], ["extra"]]) {
     const result = run(root, args, { run: quiet });
     assert.equal(result.code, 2, args.join(" "));
     assert.equal(result.out, "");
-    assert.match(result.err, /--agent claude, --agent codex, --agent antigravity, --agent opencode, --agent pi, --read and --snapshot/);
+    assert.match(result.err, /--agent claude, --agent codex, --agent antigravity, --agent opencode, --agent pi, --agent gemini, --agent qwen, --read and --snapshot/);
     assert.match(result.err, /not both --read and --snapshot/);
   }
   assert.ok(!existsSync(snapshotPath(root)), "a refused command runs no check");

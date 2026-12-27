@@ -6,15 +6,16 @@ import { loadConfig } from "./config.ts";
 import { git } from "./diff.ts";
 import { removeBlock, writeBlock } from "./instructions-block.ts";
 import { specificationOwners, testsRunRule } from "./model.ts";
-import { hasPluginFiles, PLUGIN_FOLDERS, removePluginFiles, writePluginFiles, type FileAgent } from "./plugin-files.ts";
+import { hasHookFile, hasPluginFiles, HOOK_FILES, PLUGIN_FOLDERS, removePluginFiles, writePluginFiles, type HookFileAgent, type PluginFileAgent } from "./plugin-files.ts";
 import { newSid } from "./reindex.ts";
 import { append } from "./settings.ts";
+import { removeSkillFiles, writeSkillFiles } from "./skill-files.ts";
 import { canonical, loadSpecification } from "./spec-files.ts";
 import { writtenVersion } from "./schema.ts";
 
 export interface InitReport {
   written: string[];
-  /** The hooks, the declarations in an agent's settings and the project's plugin files that an earlier release of sheriff init wrote and that init replaced. */
+  /** What init replaced: the git hooks, the declarations in an agent's settings, the plugin files and the hook files that an earlier release of sheriff init wrote, and the skill files whose text differed from what init writes. */
   replaced: string[];
   /** The files, and the declarations in an agent's settings, that differ from what init would write and that init left as they are. */
   left: string[];
@@ -69,35 +70,83 @@ const codexCommand = (script: string) =>
   String.raw`END { sub(\"[.]codex-plugin/plugin[.]json\$\", \"\", f); print f }" "$h"/plugins/cache/*/specsheriff/*/.codex-plugin/plugin.json 2>/dev/null); ` +
   `if [ -n "$p" ] && [ -f "\${p}hooks/${script}" ]; then exec sh "\${p}hooks/${script}"; fi'`;
 
-/** The agent's hooks for Codex: the event each is run on, the matcher of the tools it is run for, and the script it calls. */
-const CODEX_HOOKS: Array<{ event: string; matcher?: string; script: string }> = [
-  { event: "SessionStart", script: "session-start.sh" },
-  { event: "PreToolUse", matcher: "Edit|Write", script: "guard.sh" },
-  { event: "PreToolUse", matcher: "Bash", script: "before-command.sh" },
-  { event: "PostToolUse", matcher: "Edit|Write|Bash", script: "after-edit.sh" },
-];
-const CODEX_EVENTS = [...new Set(CODEX_HOOKS.map((h) => h.event))];
-type CodexEntry = { matcher?: string; hooks: Array<{ type: string; command: string }> };
-const codexEntry = ({ matcher, script }: (typeof CODEX_HOOKS)[number]): CodexEntry => ({
-  ...(matcher ? { matcher } : {}),
-  hooks: [{ type: "command", command: codexCommand(script) }],
-});
-/** The entries in `.codex/hooks.json` that sheriff init writes for the event. */
-const codexEntries = (event: string) => CODEX_HOOKS.filter((h) => h.event === event).map(codexEntry);
-const sameEntry = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-/** Whether an entry in `.codex/hooks.json` is one an earlier release of sheriff init wrote for the event. */
-const codexEntryBefore = (event: string, entry: unknown, assets: URL = ASSETS) => writtenBefore(`codex-${event}`, JSON.stringify(entry), assets);
+/** An entry in the list of hooks that a harness's settings file holds for an event. */
+interface HookEntry {
+  matcher?: string;
+  hooks: Array<{ type: string; command: string; timeout?: number; onFailure?: string }>;
+}
+/** The agents whose hooks sheriff init declares in a settings file of the project. */
+type HookAgent = "codex" | HookFileAgent;
+interface Declared {
+  /** The settings file. */
+  path: string;
+  /** The entries that sheriff init writes, each with the event for which it is declared and the part of its command that names the hook that it runs. */
+  entries: Array<{ event: string; runs: string; entry: HookEntry }>;
+  /** Whether an entry runs one of SpecSheriff's hooks, as every entry that sheriff init writes does. */
+  ours(entry: unknown): boolean;
+}
+
+const codexEntry = (event: string, script: string, matcher?: string) => ({ event, runs: script, entry: { ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command: codexCommand(script) }] } });
+
+/** The time limits of the agent's hooks, in seconds (s-ev7ra9sz287qjfd). */
+const LIMITS = { before: 60, other: 600 };
+
 /**
- * Whether an entry in `.codex/hooks.json` calls the plugin for Codex CLI, as every entry that sheriff init writes does. Such an entry
- * names the plugin's directory in Codex's cache, under one marketplace or under any of them.
+ * The declarations of the agent's hooks for Gemini CLI or Qwen Code (s-587nhdwch2m86re). `edits` and `commands` are the harness's tools that edit a file and
+ * those that run a shell command, `second` is the length of one second in the unit in which the harness reads a time limit, and `before` is what else the harness needs to
+ * be told about a hook that runs before an edit or a shell command.
  */
-const callsPlugin = (entry: unknown) => /plugins\/cache\/[^/"]+\/specsheriff\//.test(JSON.stringify(entry));
+function hookFileDeclared(agent: HookFileAgent, events: { before: string; after: string }, edits: string[], commands: string[], second: number, before: object = {}): Declared {
+  const file = HOOK_FILES[agent];
+  // Each harness looks for the matcher, a regular expression, anywhere in a tool's name.
+  const entry = (event: string, kind: string, limit: number, tools?: string[], more: object = {}) =>
+    ({ event, runs: kind, entry: { ...(tools ? { matcher: `^(${tools.join("|")})$` } : {}), hooks: [{ type: "command", command: `node ${file} ${kind}`, timeout: limit * second, ...more }] } });
+  return {
+    path: `.${agent}/settings.json`,
+    entries: [
+      entry("SessionStart", "session-start", LIMITS.other),
+      entry(events.before, "before-edit", LIMITS.before, edits, before),
+      entry(events.before, "before-command", LIMITS.before, commands, before),
+      entry(events.after, "after-edit", LIMITS.other, [...edits, ...commands]),
+    ],
+    ours: (e) => JSON.stringify(e).includes(file),
+  };
+}
+
+const DECLARED_HOOKS: Record<HookAgent, Declared> = {
+  codex: {
+    path: ".codex/hooks.json",
+    entries: [
+      codexEntry("SessionStart", "session-start.sh"),
+      codexEntry("PreToolUse", "guard.sh", "Edit|Write"),
+      codexEntry("PreToolUse", "before-command.sh", "Bash"),
+      codexEntry("PostToolUse", "after-edit.sh", "Edit|Write|Bash"),
+    ],
+    // An entry for Codex names the plugin's directory in Codex's cache, under one marketplace or under any of them.
+    ours: (entry) => /plugins\/cache\/[^/"]+\/specsheriff\//.test(JSON.stringify(entry)),
+  },
+  gemini: hookFileDeclared("gemini", { before: "BeforeTool", after: "AfterTool" }, ["write_file", "replace"], ["run_shell_command"], 1000),
+  // Without onFailure, Qwen Code lets an edit or a shell command through where the hook fails or exceeds its time limit.
+  qwen: hookFileDeclared("qwen", { before: "PreToolUse", after: "PostToolUse" }, ["write_file", "edit"], ["run_shell_command", "monitor"], 1, { onFailure: "block" }),
+};
+const HOOK_AGENTS = Object.keys(DECLARED_HOOKS) as HookAgent[];
+const eventsOf = (agent: HookAgent) => [...new Set(DECLARED_HOOKS[agent].entries.map(({ event }) => event))];
+/** The entries that sheriff init writes for the event into the agent's settings file. */
+const entriesOf = (agent: HookAgent, event: string) => DECLARED_HOOKS[agent].entries.filter((e) => e.event === event).map(({ entry }) => entry);
+const sameEntry = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** The entries among `entries` that the project changed and that run the same SpecSheriff hook as `ours`, an entry that sheriff init writes. */
+const changedFrom = (agent: HookAgent, ours: HookEntry, entries: unknown[]) => {
+  const { runs } = DECLARED_HOOKS[agent].entries.find(({ entry }) => entry === ours)!;
+  return entries.filter((e) => DECLARED_HOOKS[agent].ours(e) && !sameEntry(e, ours) && JSON.stringify(e).includes(runs));
+};
+/** Whether an entry in the agent's settings file is one an earlier release of sheriff init wrote for the event. */
+const entryBefore = (agent: HookAgent, event: string, entry: unknown, assets: URL = ASSETS) => writtenBefore(`${agent}-${event}`, JSON.stringify(entry), assets);
 /** How sheriff init and sheriff remove name a declaration in `.claude/settings.json`: by its name and the key that holds it. */
 const claudeDeclaration = (key: string, name: string) => `the declaration "${name}" under ${key} in .claude/settings.json`;
-/** How sheriff init and sheriff remove name an entry in `.codex/hooks.json`: by its event and its matcher. The matcher names the agent's tools for which Codex runs the entry. */
-const codexHook = (event: string, entry: unknown) => {
+/** How sheriff init and sheriff remove name an entry in the agent's settings file: by its event and its matcher. The matcher names the agent's tools for which the harness runs the entry. */
+const hookName = (agent: HookAgent, event: string, entry: unknown) => {
   const matcher = (entry as { matcher?: unknown } | null)?.matcher;
-  return `the ${event} hook${typeof matcher === "string" ? ` for ${matcher}` : ""} in .codex/hooks.json`;
+  return `the ${event} hook${typeof matcher === "string" ? ` for ${matcher}` : ""} in ${DECLARED_HOOKS[agent].path}`;
 };
 
 /** Reads a JSON file of settings: its object, none where it is missing, or null where it is not JSON, noted. */
@@ -122,8 +171,12 @@ const ATTRIBUTES = ".gitattributes";
 /** The command that installs the plugin for Claude Code in Antigravity. A project cannot declare the plugin to Antigravity for every clone. */
 const ANTIGRAVITY_INSTALL = "agy plugin install https://github.com/non4me/SpecSheriff/tree/release/skills/claude-code";
 
-/** What sheriff init --agent pi tells the user: the conditions under which Pi loads the project's plugin file. */
-const PI_CONDITIONS = "Pi loads the SpecSheriff plugin only where both of these conditions hold: you have trusted the project in Pi, and you start Pi in the project's root folder";
+/** What sheriff init tells the user of a harness that loads the project's plugin file or runs its hook file only under some conditions. */
+const CONDITIONS: Partial<Record<Agent, string>> = {
+  pi: "Pi loads the SpecSheriff plugin only where both of these conditions hold: you have trusted the project in Pi, and you start Pi in the project's root folder",
+  gemini: "Gemini CLI runs SpecSheriff's hooks only where both of these conditions hold: you have trusted the project's root folder in Gemini CLI, and you start Gemini CLI in that folder",
+  qwen: "Qwen Code runs SpecSheriff's hooks only where both of these conditions hold: you have trusted the project's root folder in Qwen Code or approved the hooks there, and you start Qwen Code in that folder. An approval of the hooks holds only until their declaration in .qwen/settings.json changes",
+};
 
 /**
  * Sets a repository up for the SpecSheriff tools and for the agent passed as `agent`. It replaces a hook, a
@@ -159,10 +212,15 @@ export function init(root: string, agent: string = "claude", assets: URL = ASSET
   }
 
   if (agent === "claude") declareToClaude(root, report, assets);
-  else if (agent === "codex") writeCodexHooks(root, report, assets);
+  else if (agent === "codex") declareHooks(root, agent, report, assets);
   else if (hasPluginFiles(agent)) writePluginFiles(root, agent, report, assets);
+  else if (hasHookFile(agent)) {
+    writePluginFiles(root, agent, report, assets);
+    declareHooks(root, agent, report, assets);
+    writeSkillFiles(root, agent, report, assets);
+  }
   else report.notes.push(`each user has to install the plugin for Claude Code in Antigravity, since a project cannot declare it there: ${ANTIGRAVITY_INSTALL}`);
-  if (agent === "pi") report.notes.push(PI_CONDITIONS);
+  if (CONDITIONS[agent]) report.notes.push(CONDITIONS[agent]);
   writeBlock(root, agent, report, assets);
 
   // Taking up the method moves where git looks for hooks, so a hook the repository ran before stops running: each is
@@ -274,32 +332,30 @@ function declareToClaude(root: string, report: InitReport, assets: URL): void {
 }
 
 /**
- * The agent's hooks for Codex are added to `.codex/hooks.json` alongside every other hook, and an entry that an earlier release
+ * The agent's hooks are added to the settings file of its harness alongside every other hook, and an entry that an earlier release
  * wrote is replaced. Each entry that is replaced, and each that is left as it is because it differs from what init would write,
  * is named.
  */
-function writeCodexHooks(root: string, report: InitReport, assets: URL): void {
-  const path = ".codex/hooks.json";
+function declareHooks(root: string, agent: HookAgent, report: InitReport, assets: URL): void {
+  const { path } = DECLARED_HOOKS[agent];
   const settings = readSettings(root, path, report.notes, report.left);
   if (!settings) return;
-  const hooks = (settings.hooks ??= {}) as Record<string, CodexEntry[]>;
+  const hooks = (settings.hooks ??= {}) as Record<string, HookEntry[]>;
   let changed = false;
   const replaced: string[] = [];
   const differing = new Set<string>();
-  for (const event of CODEX_EVENTS) {
+  for (const event of eventsOf(agent)) {
     const entries = (hooks[event] ??= []);
-    const all = codexEntries(event);
-    for (const ours of all) {
+    for (const ours of entriesOf(agent, event)) {
       if (entries.some((e) => sameEntry(e, ours))) continue;
-      const before = entries.findIndex((e) => codexEntryBefore(event, e, assets));
+      const before = entries.findIndex((e) => entryBefore(agent, event, e, assets));
       if (before >= 0) {
         entries[before] = ours;
-        replaced.push(codexHook(event, ours));
+        replaced.push(hookName(agent, event, ours));
         continue;
       }
-      // An entry that calls the plugin and is not one of those written now is one that the project changed.
-      const theirs = entries.filter((e) => callsPlugin(e) && !all.some((o) => sameEntry(e, o)));
-      for (const e of theirs) differing.add(codexHook(event, e));
+      const theirs = changedFrom(agent, ours, entries);
+      for (const e of theirs) differing.add(hookName(agent, event, e));
       if (!theirs.length) entries.push(ours), (changed = true);
     }
   }
@@ -329,8 +385,8 @@ export function hookFaults(root: string, agent: Agent, assets: URL = ASSETS): st
  * `agent`: one for each declaration that sheriff init writes for that agent and that is missing. A declaration that the project has changed is not missing. For Antigravity, sheriff init
  * writes none, and for OpenCode and Pi, it writes plugin files instead (plugin-files.ts).
  */
-export function missingDeclarations(root: string, agent: Exclude<Agent, "antigravity" | FileAgent>): string[] {
-  const path = agent === "claude" ? ".claude/settings.json" : ".codex/hooks.json";
+export function missingDeclarations(root: string, agent: Exclude<Agent, "antigravity" | PluginFileAgent>): string[] {
+  const path = agent === "claude" ? ".claude/settings.json" : DECLARED_HOOKS[agent].path;
   const settings = readSettings(root, path, [], []);
   if (!settings) return [`${path} is not JSON, so it holds none of the declarations that sheriff init writes.`];
   const missing = (what: string) => `${what} is missing. ${initAgain(agent)} writes it.`;
@@ -338,39 +394,41 @@ export function missingDeclarations(root: string, agent: Exclude<Agent, "antigra
     return Object.entries(DECLARED).flatMap(([key, entries]) =>
       Object.keys(entries).filter((name) => !(name in (settings[key] ?? {}))).map((name) => missing(claudeDeclaration(key, name))));
   }
-  return CODEX_EVENTS.flatMap((event) => {
+  return eventsOf(agent).flatMap((event) => {
     const entries: unknown[] = settings.hooks?.[event] ?? [];
-    const all = codexEntries(event);
-    // As sheriff init does, an entry that an earlier release wrote, or one that calls the plugin and that the project changed, stands for the event's entries.
-    if (entries.some((e) => codexEntryBefore(event, e) || (callsPlugin(e) && !all.some((o) => sameEntry(e, o))))) return [];
-    return all.filter((ours) => !entries.some((e) => sameEntry(e, ours))).map((ours) => missing(codexHook(event, ours)));
+    // An entry that an earlier release wrote is not missing: sheriff init replaces it, and earlierDeclarations names it.
+    if (entries.some((e) => entryBefore(agent, event, e))) return [];
+    return entriesOf(agent, event).filter((ours) => !entries.some((e) => sameEntry(e, ours)) && !changedFrom(agent, ours, entries).length)
+      .map((ours) => missing(hookName(agent, event, ours)));
   });
 }
 
 /**
  * The faults that the checks of a repository's setup find in the agents' settings, whichever agent the checks are run for: each
- * declaration in `.claude/settings.json` and each hook in `.codex/hooks.json` that contains what an earlier release of sheriff init
+ * declaration in `.claude/settings.json` and each hook in the settings file of Codex CLI, Gemini CLI or Qwen Code that contains what an earlier release of sheriff init
  * wrote. The earlier releases' texts are read from the assets folder passed as an argument, which defaults to the SpecSheriff tools' own assets folder.
  */
 export function earlierDeclarations(root: string, assets: URL = ASSETS): string[] {
   // sheriff init replaces a declaration only where it sets the repository up for the agent whose settings contain that declaration.
   const replaced = (what: string, agent: Agent) => `${what} contains what an earlier release of sheriff init wrote. ${initAgain(agent)} replaces it.`;
   const claude = readSettings(root, ".claude/settings.json", [], []) ?? {};
-  const codex = readSettings(root, ".codex/hooks.json", [], []) ?? {};
   return [
     ...Object.entries(DECLARED).flatMap(([key, entries]) => Object.entries(entries).flatMap(([name, value]) => {
       const held = claude[key]?.[name];
       if (held === undefined || JSON.stringify(held) === JSON.stringify(value)) return [];
       return writtenBefore(`claude-${key}`, JSON.stringify(held), assets) ? [replaced(claudeDeclaration(key, name), "claude")] : [];
     })),
-    ...CODEX_EVENTS.flatMap((event) => ((codex.hooks?.[event] ?? []) as unknown[])
-      .filter((e) => codexEntryBefore(event, e, assets)).map((e) => replaced(codexHook(event, e), "codex"))),
+    ...HOOK_AGENTS.flatMap((agent) => {
+      const { hooks } = readSettings(root, DECLARED_HOOKS[agent].path, [], []) ?? {};
+      return eventsOf(agent).flatMap((event) => ((hooks?.[event] ?? []) as unknown[])
+        .filter((e) => entryBefore(agent, event, e, assets)).map((e) => replaced(hookName(agent, event, e), agent)));
+    }),
   ];
 }
 
 /**
  * Removes from a repository what sheriff init writes outside `specs/` for each agent that it supports, as
- * s-7unxytshhc4md54 lists it. It leaves in place the specification and each hook, declaration or plugin file that differs
+ * s-7unxytshhc4md54 lists it. It leaves in place the specification and each hook, declaration, plugin file, hook file or skill file that differs
  * from what sheriff init writes now or wrote in an earlier release, and names each of them. It stages nothing. Like
  * sheriff init, it reads the texts written by earlier releases from the folder passed as `assets`.
  */
@@ -406,25 +464,27 @@ export function remove(root: string, assets: URL = ASSETS): RemoveReport {
     if (took) settle(root, claudePath, claude, report);
   }
 
-  const codexPath = ".codex/hooks.json";
-  const codex = existsSync(join(root, codexPath)) ? readSettings(root, codexPath, report.notes, report.left) : null;
-  if (codex?.hooks && typeof codex.hooks === "object") {
+  for (const agent of HOOK_AGENTS) {
+    const { path, ours } = DECLARED_HOOKS[agent];
+    const settings = existsSync(join(root, path)) ? readSettings(root, path, report.notes, report.left) : null;
+    if (!settings?.hooks || typeof settings.hooks !== "object") continue;
     let took = false;
-    for (const event of CODEX_EVENTS) {
-      const entries = codex.hooks[event];
+    for (const event of eventsOf(agent)) {
+      const entries = settings.hooks[event];
       if (!Array.isArray(entries)) continue;
-      const kept = entries.filter((e) => !codexEntries(event).some((o) => sameEntry(e, o)) && !codexEntryBefore(event, e, assets));
-      for (const e of kept.filter(callsPlugin)) report.left.push(`${codexHook(event, e)}, which differs from what sheriff init writes`);
+      const kept = entries.filter((e) => !entriesOf(agent, event).some((o) => sameEntry(e, o)) && !entryBefore(agent, event, e, assets));
+      for (const e of kept.filter(ours)) report.left.push(`${hookName(agent, event, e)}, which differs from what sheriff init writes`);
       if (kept.length === entries.length) continue;
       took = true;
-      if (kept.length) codex.hooks[event] = kept;
-      else delete codex.hooks[event];
+      if (kept.length) settings.hooks[event] = kept;
+      else delete settings.hooks[event];
     }
-    if (!Object.keys(codex.hooks).length) delete codex.hooks;
-    if (took) settle(root, codexPath, codex, report);
+    if (!Object.keys(settings.hooks).length) delete settings.hooks;
+    if (took) settle(root, path, settings, report);
   }
 
   removePluginFiles(root, report, assets);
+  removeSkillFiles(root, report, assets);
 
   // Removes the line that releases before 0.8.0 appended to tell git to merge the approvals file with the union merge driver, whoever
   // wrote it. `.gitattributes` itself is also removed where removing that line leaves only blank lines in it.
@@ -450,7 +510,7 @@ export function remove(root: string, assets: URL = ASSETS): RemoveReport {
   }
   removeBlock(root, report);
   if (existsSync(join(root, "sheriff.config.json"))) drop("sheriff.config.json");
-  for (const dir of [".githooks", ".claude", ".codex", ...PLUGIN_FOLDERS]) {
+  for (const dir of [".githooks", ".claude", ".codex", ...PLUGIN_FOLDERS, ".gemini", ".qwen"]) {
     if (existsSync(join(root, dir)) && !readdirSync(join(root, dir)).length) rmdirSync(join(root, dir));
   }
   if (existsSync(join(root, "specs"))) report.left.push("specs/, the project's specification, which remains its own");

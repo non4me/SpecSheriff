@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -237,15 +237,50 @@ test("@spec s-nabhskstujukpw5 sheriff init --agent pi tells the user that Pi loa
   assert.doesNotMatch(sheriff(fresh(), "init", "--agent", "opencode").stdout, told);
 });
 
+test("@spec s-7unxytshhc4md54 sheriff init --agent gemini and sheriff init --agent qwen each write the project's hook file and skill files for their harness, declare the agent's hooks, write everything that sheriff init writes for every agent, and change nothing when run again. sheriff remove takes all of that out except specs/", () => {
+  const skills = readdirSync(join(REPO, "skills", "claude-code", "skills"));
+  for (const [agent, block] of [["gemini", "GEMINI.md"], ["qwen", "AGENTS.md"]] as const) {
+    const root = fresh();
+    const run = sheriff(root, "init", "--agent", agent);
+    assert.equal(run.status, 0, run.stderr);
+    const own = [`.${agent}/settings.json`, ...skills.map((skill) => `.${agent}/skills/${skill}/SKILL.md`), `.${agent}/specsheriff.mjs`];
+    const files = [".githooks/commit-msg", ".githooks/pre-commit", ".githooks/pre-push", ...own, block, "sheriff.config.json", "specs/_guidelines/project.json"].sort();
+    const held = () => git(root, "ls-files", "--cached", "--others").stdout.trim().split("\n").sort();
+    assert.deepEqual(held(), files);
+    for (const path of own) assert.match(run.stdout, new RegExp(`^written: ${path.replaceAll(".", "\\.")}$`, "m"));
+    const texts = () => files.map((path) => readFileSync(join(root, path), "utf8"));
+    const before = texts();
+    assert.doesNotMatch(sheriff(root, "init", "--agent", agent).stdout, /^(written|replaced|left as it is)/m);
+    assert.deepEqual([held(), texts()], [files, before]);
+    const removed = sheriff(root, "remove").stdout;
+    for (const path of own) assert.match(removed, new RegExp(`^removed: ${path.replaceAll(".", "\\.")}$`, "m"));
+    for (const path of [".githooks", `.${agent}`, block, "sheriff.config.json"]) assert.ok(!existsSync(join(root, path)), path);
+    assert.ok(existsSync(join(root, "specs/_guidelines/project.json")));
+  }
+});
+
+test("@spec s-587nhdwch2m86re sheriff init --agent gemini and sheriff init --agent qwen each tell the user the conditions under which the harness of the agent that the command names runs the hooks, and mention no other agent's harness", () => {
+  const told = {
+    gemini: /^Gemini CLI runs SpecSheriff's hooks only where both of these conditions hold: you have trusted the project's root folder in Gemini CLI, and you start Gemini CLI in that folder$/m,
+    qwen: /^Qwen Code runs SpecSheriff's hooks only where both of these conditions hold: you have trusted the project's root folder in Qwen Code or approved the hooks there, and you start Qwen Code in that folder\. An approval of the hooks holds only until their declaration in \.qwen\/settings\.json changes$/m,
+  };
+  for (const [agent, other, name] of [["gemini", "qwen", "Qwen Code"], ["qwen", "gemini", "Gemini CLI"]] as const) {
+    const { stdout } = sheriff(fresh(), "init", "--agent", agent);
+    assert.match(stdout, told[agent]);
+    assert.doesNotMatch(stdout, told[other]);
+    assert.ok(!stdout.includes(name));
+  }
+});
+
 test("@spec s-7unxytshhc4md54 sheriff init --agent claude and sheriff init --agent codex say nothing about a plugin that each user has to install in Antigravity", () => {
   for (const agent of ["claude", "codex"]) assert.doesNotMatch(sheriff(fresh(), "init", "--agent", agent).stdout, /Antigravity|agy /, agent);
 });
 
 test("@spec s-7unxytshhc4md54 sheriff init refuses an unknown agent, naming the agents it accepts", () => {
   const root = fresh();
-  const run = sheriff(root, "init", "--agent", "gemini");
+  const run = sheriff(root, "init", "--agent", "cline");
   assert.notEqual(run.status, 0);
-  assert.match(run.stderr, /the agent claude, codex, antigravity, opencode or pi, not gemini/);
+  assert.match(run.stderr, /the agent claude, codex, antigravity, opencode, pi, gemini or qwen, not cline/);
   assert.ok(!existsSync(join(root, ".githooks")));
 });
 

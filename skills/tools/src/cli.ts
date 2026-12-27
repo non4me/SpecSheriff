@@ -67,12 +67,12 @@ Commands:
                               status approved [--confirm], status draft, strict on, strict off,
                               extension <name> on, extension <name> off; with no terminal attached,
                               extension <name> off takes --answer <question>=<answer> and --defaults
-  init [--agent claude|codex|antigravity|opencode|pi]
+  init [--agent claude|codex|antigravity|opencode|pi|gemini|qwen]
                               set the repository up: the git hooks, the agent's plugin or hooks, settings
   remove                      take out of the repository what init writes, leaving specs/ as it is
   install                     put a copy of the SpecSheriff tools from the npm package on the machine, for the git hooks and
                               for the plugin for OpenCode and Pi; only the npm package can run this command
-  doctor [--agent claude|codex|antigravity|opencode|pi] [--read | --snapshot]
+  doctor [--agent claude|codex|antigravity|opencode|pi|gemini|qwen] [--read | --snapshot]
                               run the checks of the repository's setup; --read has the reader of
                               instruction files for agents read those files, and --snapshot writes the
                               snapshot of the instruction files anew before the checks

@@ -36,8 +36,11 @@ const NOTHING = ["cursor", "antigravity"].includes(agent) ? "{}" : "";
 const kind = process.argv[2];
 /** Whether the hook runs before an edit or a shell command, which it can refuse. */
 const refuses = kind === "before-edit" || kind === "before-command";
-/** How many seconds `sheriff hook` may run before this script stops it. Antigravity lets an edit or a shell command through if its hook runs longer than the declared 60 seconds (s-ev7ra9sz287qjfd). */
-const LIMIT = agent === "antigravity" && refuses ? 50 : undefined;
+/**
+ * How many seconds `sheriff hook` may run before this script stops it. Antigravity and Gemini CLI let an edit or a shell command through if its hook
+ * runs longer than the declared 60 seconds, and Qwen Code refuses it without saying that `sheriff hook` did not finish (s-ev7ra9sz287qjfd).
+ */
+const LIMIT = ["antigravity", "gemini", "qwen"].includes(agent) && refuses ? 50 : undefined;
 
 // Windows looks for a program in the current directory, here the project, before it looks on the PATH. This variable turns
 // that off for every process that this script starts, so that no git.exe in a project runs in place of git.

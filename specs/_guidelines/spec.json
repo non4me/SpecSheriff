@@ -3024,6 +3024,10 @@
                 {
                   "type": "implements",
                   "from": "s-zfg8vs9gpper3bv"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-cd2c5abbsyvcq6h"
                 }
               ],
               "reason": "Because they come in full with the SpecSheriff tools, the SpecSheriff guidelines and their extensions read the same in every project on the same release. For the same reason, they stand approved there as they were approved where they are written. A copy changed in one project would be a second version that none of their authors reads.",

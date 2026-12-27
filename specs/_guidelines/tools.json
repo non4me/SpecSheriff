@@ -2960,12 +2960,12 @@
               "title": "Checking a repository's setup on request",
               "status": "approved",
               "approval": {
-                "fingerprint": "0d7f4ef11b490477045f1f0a0b24151cd64a03e2191510fd18ad4115b5234ae3",
+                "fingerprint": "87e4dbf9fd0c3010635e9f5a11e38374c23ae0d885b8009a2bda30cb9229ac0e",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T17:35:54Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "`sheriff doctor` runs the checks of a repository's setup (§s-y8rg2exffxayph4). It runs them for the agent that its option `--agent` names, `claude`, `codex`, `antigravity`, `opencode` or `pi`. Where the option is not given, it runs them for the agent that the file `agent` names, or for `claude` where the SpecSheriff tools that run `sheriff doctor` have no such file (§s-xr5xxa9cxf2mq5u). It prints the result of each check and, for each check that fails, what the SpecSheriff tools say about it (§s-y8rg2exffxayph4). Where the repository's root contains no `sheriff.config.json`, `sheriff doctor` only says that `sheriff init` has not set the repository up.\n\n`sheriff doctor` prints the results of the checks of the repository's setup to its standard output, except when it is given the option `--read`.\n\nWith the option `--read`, `sheriff doctor` then runs the reader of instruction files for agents (§s-rp46jyt787c6ka5) where at least one line counts as added or changed (§s-rp46jyt787c6ka5), and otherwise says that no line has been added or changed. It prints the reader's answer as JSON to its standard output, and everything else to its standard error. Where the reader cannot be run or gives no answer that `sheriff doctor` can read, `sheriff doctor` says why.\n\nWith the option `--snapshot`, `sheriff doctor` writes the snapshot of the instruction files (§s-8yyzc75w6d8j5mz) from the instruction files as they are, and then runs the checks of the repository's setup.\n\n`sheriff doctor` exits with:\n- code 2, naming the agents and the options that it accepts, where it is given any other agent or option, or both `--read` and `--snapshot`;\n- code 1 where the repository's root contains no `sheriff.config.json`, where one of the checks of the repository's setup fails, or where, with `--read`, the reader of instruction files for agents cannot be run or gives no answer that `sheriff doctor` can read;\n- code 0 otherwise.",
+              "text": "`sheriff doctor` runs the checks of a repository's setup (§s-y8rg2exffxayph4). It runs them for the agent that its option `--agent` names, one of those that `sheriff init` supports (§s-7unxytshhc4md54). Where the option is not given, it runs them for the agent that the file `agent` names, or for `claude` where the SpecSheriff tools that run `sheriff doctor` have no such file (§s-xr5xxa9cxf2mq5u). It prints the result of each check and, for each check that fails, what the SpecSheriff tools say about it (§s-y8rg2exffxayph4). Where the repository's root contains no `sheriff.config.json`, `sheriff doctor` only says that `sheriff init` has not set the repository up.\n\n`sheriff doctor` prints the results of the checks of the repository's setup to its standard output, except when it is given the option `--read`.\n\nWith the option `--read`, `sheriff doctor` then runs the reader of instruction files for agents (§s-rp46jyt787c6ka5) where at least one line counts as added or changed (§s-rp46jyt787c6ka5), and otherwise says that no line has been added or changed. It prints the reader's answer as JSON to its standard output, and everything else to its standard error. Where the reader cannot be run or gives no answer that `sheriff doctor` can read, `sheriff doctor` says why.\n\nWith the option `--snapshot`, `sheriff doctor` writes the snapshot of the instruction files (§s-8yyzc75w6d8j5mz) from the instruction files as they are, and then runs the checks of the repository's setup.\n\n`sheriff doctor` exits with:\n- code 2, naming the agents and the options that it accepts, where it is given any other agent or option, or both `--read` and `--snapshot`;\n- code 1 where the repository's root contains no `sheriff.config.json`, where one of the checks of the repository's setup fails, or where, with `--read`, the reader of instruction files for agents cannot be run or gives no answer that `sheriff doctor` can read;\n- code 0 otherwise.",
               "refs": [
                 {
                   "type": "implements",
@@ -2986,6 +2986,10 @@
                 {
                   "type": "cites",
                   "to": "s-8yyzc75w6d8j5mz"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-7unxytshhc4md54"
                 },
                 {
                   "type": "cites",
@@ -3045,12 +3049,12 @@
           "title": "Setting a repository up and taking SpecSheriff out of it",
           "status": "approved",
           "approval": {
-            "fingerprint": "fb05f4e78c50f1e1e420f0dbd3860a43db1f256656e416373df58c720474dca1",
+            "fingerprint": "1c0170c991e4bdb61fa275d852bc7b8c46753fde05b2c74e1c08afdd04b1acee",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-26T17:35:54Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "`sheriff init` sets a repository up for the SpecSheriff tools. For the git hooks, it does the following:\n- it writes them into `.githooks/` (§s-4mej6ccn7xu3d3p);\n- it stages, with the executable mode 100755, each hook there that holds what it would write, unless git's index already holds that hook with that mode, and names each hook that it stages;\n- where it cannot stage a hook, it names the hook and says how to stage it as executable;\n- it turns the hooks on by setting git's `core.hooksPath` to `.githooks`, and says how to set `core.hooksPath` where it cannot set it.\n\n`sheriff init` stages only the git hooks.\n\n`sheriff init` does the following for the agent that the option `--agent` names, `claude`, `codex`, `antigravity`, `opencode` or `pi`, or for `claude` where the option is not given:\n- for `claude`, it adds the marketplace and the plugin to `.claude/settings.json` as a project declares them (§s-nu2cspnmzvkbfdd), keeping any other key there;\n- for `codex`, it writes the agent's hooks for Codex into `.codex/hooks.json` (§s-n76wt2bkqdmh78x), keeping any other hook there;\n- for `antigravity`, it says that each user has to install the plugin for Claude Code (§s-zh2vcr3xjumppg5) in Antigravity (§s-zxj7zu5attznvtd), and gives the command that does so: `agy plugin install https://github.com/non4me/SpecSheriff/tree/release/skills/claude-code`;\n- for `opencode` and for `pi`, it writes the project's plugin file for that harness (§s-nabhskstujukpw5).\n\n`sheriff init` refuses any other agent name, naming the agents that it supports.\n\n`sheriff init` writes each of the following files where it is missing (§s-zefk589ykh37b8u):\n- a `sheriff.config.json` that holds only `code` and `tests`, each an empty list of glob patterns, and, where `sheriff init` records the choice of the Views extension (§s-qgg6sfawtmwvrbb), the entry that records it;\n- a `specs/_guidelines/project.json` whose top node is a section that names, as the specification's owner (§s-t9j29hppag2nren), the email address set in git's configuration.\n\nThe top node of `project.json` holds, as a draft, a rule with a `refines` link (§s-sn6au3vcr9uy5pm) to the rule on when the tests must pass (§s-x8uzc8z44pwtd3h). The rule's title is “When the tests run”. Its text is “The tests run before every push.” Its reason is “Running the tests before every push keeps a change whose tests fail from reaching the project's shared branch.”\n\nThe draft rule's `TextRule.list` (§s-eferktypcj7njt5) lists `push` (§s-b6qdtghnyha3fhk). The list's `of` is “the moments at which the tests run”.\n\nWhere git's configuration sets no email address, `sheriff init` writes no `project.json` and says how to set that address.\n\nOnly the Views extension is chosen by default when a repository is set up (§s-9ttvcwpqkehm58g). `sheriff init` records the choice of that extension as an entry in `sheriff.config.json` that names, by the email address set in git's configuration, the person who sets the repository up (§s-d3nkw9b6mn98vuw). It does so only where all of the following hold:\n- `sheriff.config.json` is missing or is a file that the SpecSheriff tools accept (§s-tjsv2wv4j2cuapa);\n- the entry would be the first entry in `sheriff.config.json` that names the Views extension;\n- `project.json`, as `sheriff init` leaves it, names that address as an owner of the specification (§s-t9j29hppag2nren).\n\nWhere it records that choice, `sheriff init` says so and names `sheriff view`, which serves the viewer of the specification (§s-282zba8mtxvxnm5), and `sheriff settings extension views off`, which withdraws the choice (§s-chsfpkgpmfk4fft).\n\nWhere `sheriff.config.json` holds an empty list of glob patterns for code or for tests, or holds no `testCommand`, `sheriff init` says how to set what the file lacks (§s-b6qdtghnyha3fhk).\n\n`sheriff init` replaces a hook, or a declaration that it writes into `.claude/settings.json` or `.codex/hooks.json`, where that hook or declaration holds what an earlier release of `sheriff init` wrote, and names each. `sheriff init` also replaces, and names, a project's plugin file for OpenCode or Pi that an earlier release wrote (§s-nabhskstujukpw5). It leaves as it is any other hook, declaration or plugin file that differs from what it would write, and any `.claude/settings.json` or `.codex/hooks.json` that is not JSON, and names each. So `sheriff init`, when run again, changes nothing (§s-jsqxdx47wkkj7gp).\n\nA hook or a declaration holds what an earlier release wrote where, line endings aside, it equals one of the texts that the earlier releases wrote. The SpecSheriff tools store those texts.\n\nWhere the repository's hooks previously ran from elsewhere, that is, from `.git/hooks/` or from another folder that `core.hooksPath` pointed to, `sheriff init` names each hook found there, apart from git's sample hooks. It says that none of them runs until it is moved into `.githooks/<hook>.d/` (§s-n4m5zvh96yb299p).\n\n`sheriff remove` takes out of a repository what `sheriff init` writes outside `specs/`, for each agent that `sheriff init` supports:\n- each git hook, the marketplace and the plugin in `.claude/settings.json`, and the agent's hooks for Codex in `.codex/hooks.json`, where each holds what `sheriff init` writes now or wrote in an earlier release;\n- the project's plugin files for OpenCode and Pi, where each holds, apart from the versions that it names, what `sheriff init` writes now or wrote in an earlier release;\n- each line `specs/_approvals.jsonl merge=union` in the `.gitattributes` file at the repository's root, which `sheriff init` appended there in releases before 0.8.0, whitespace and line endings aside;\n- `core.hooksPath`, where it names `.githooks`;\n- a key of `.claude/settings.json` or of `.codex/hooks.json` that is left empty, and either file where it is left with no key;\n- `.gitattributes`, where it is left holding nothing but blank lines;\n- `.githooks/`, `.claude/`, `.codex/`, `.opencode/plugins/specsheriff/`, `.opencode/plugins/`, `.opencode/`, `.pi/extensions/` or `.pi/`, where it is left empty;\n- `sheriff.config.json`, whatever it holds, including the entries of the settings that only an owner of the specification changes (§s-d3nkw9b6mn98vuw).\n\n`sheriff remove` leaves each hook, declaration and plugin file that differs from every text that `sheriff init` writes now or wrote in an earlier release, and names it. It leaves `specs/` and the bindings file (§s-trwczfskj5zmuft) as they are, and names each of them. It names each `.githooks/<hook>.d/` folder that it leaves in place, and says that the project's own tools in that folder (§s-n4m5zvh96yb299p) no longer run.\n\n`sheriff remove` stages nothing. Run again, it changes nothing.",
+          "text": "`sheriff init` sets a repository up for the SpecSheriff tools. For the git hooks, it does the following:\n- it writes them into `.githooks/` (§s-4mej6ccn7xu3d3p);\n- it stages, with the executable mode 100755, each hook there that holds what it would write, unless git's index already holds that hook with that mode, and names each hook that it stages;\n- where it cannot stage a hook, it names the hook and says how to stage it as executable;\n- it turns the hooks on by setting git's `core.hooksPath` to `.githooks`, and says how to set `core.hooksPath` where it cannot set it.\n\n`sheriff init` stages only the git hooks.\n\n`sheriff init` does the following for the agent that the option `--agent` names, `claude`, `codex`, `antigravity`, `opencode`, `pi`, `gemini` or `qwen`, or for `claude` where the option is not given:\n- for `claude`, it adds the marketplace and the plugin to `.claude/settings.json` as a project declares them (§s-nu2cspnmzvkbfdd), keeping any other key there;\n- for `codex`, it writes the agent's hooks for Codex into `.codex/hooks.json` (§s-n76wt2bkqdmh78x), keeping any other hook there;\n- for `antigravity`, it says that each user has to install the plugin for Claude Code (§s-zh2vcr3xjumppg5) in Antigravity (§s-zxj7zu5attznvtd), and gives the command that does so: `agy plugin install https://github.com/non4me/SpecSheriff/tree/release/skills/claude-code`;\n- for `opencode` and for `pi`, it writes the project's plugin file for that harness (§s-nabhskstujukpw5);\n- for `gemini` and for `qwen`, it writes the project's hook file for that harness and declares the agent's hooks (§s-587nhdwch2m86re), and writes the project's skill files for that harness (§s-cd2c5abbsyvcq6h).\n\n`sheriff init` refuses any other agent name, naming the agents that it supports.\n\n`sheriff init` writes each of the following files where it is missing (§s-zefk589ykh37b8u):\n- a `sheriff.config.json` that holds only `code` and `tests`, each an empty list of glob patterns, and, where `sheriff init` records the choice of the Views extension (§s-qgg6sfawtmwvrbb), the entry that records it;\n- a `specs/_guidelines/project.json` whose top node is a section that names, as the specification's owner (§s-t9j29hppag2nren), the email address set in git's configuration.\n\nThe top node of `project.json` holds, as a draft, a rule with a `refines` link (§s-sn6au3vcr9uy5pm) to the rule on when the tests must pass (§s-x8uzc8z44pwtd3h). The rule's title is “When the tests run”. Its text is “The tests run before every push.” Its reason is “Running the tests before every push keeps a change whose tests fail from reaching the project's shared branch.”\n\nThe draft rule's `TextRule.list` (§s-eferktypcj7njt5) lists `push` (§s-b6qdtghnyha3fhk). The list's `of` is “the moments at which the tests run”.\n\nWhere git's configuration sets no email address, `sheriff init` writes no `project.json` and says how to set that address.\n\nOnly the Views extension is chosen by default when a repository is set up (§s-9ttvcwpqkehm58g). `sheriff init` records the choice of that extension as an entry in `sheriff.config.json` that names, by the email address set in git's configuration, the person who sets the repository up (§s-d3nkw9b6mn98vuw). It does so only where all of the following hold:\n- `sheriff.config.json` is missing or is a file that the SpecSheriff tools accept (§s-tjsv2wv4j2cuapa);\n- the entry would be the first entry in `sheriff.config.json` that names the Views extension;\n- `project.json`, as `sheriff init` leaves it, names that address as an owner of the specification (§s-t9j29hppag2nren).\n\nWhere it records that choice, `sheriff init` says so and names `sheriff view`, which serves the viewer of the specification (§s-282zba8mtxvxnm5), and `sheriff settings extension views off`, which withdraws the choice (§s-chsfpkgpmfk4fft).\n\nWhere `sheriff.config.json` holds an empty list of glob patterns for code or for tests, or holds no `testCommand`, `sheriff init` says how to set what the file lacks (§s-b6qdtghnyha3fhk).\n\nThe project's settings file for a harness is the file into which `sheriff init` writes its declarations for that harness: `.claude/settings.json`, `.codex/hooks.json`, `.gemini/settings.json` or `.qwen/settings.json`.\n\n`sheriff init` replaces each of the following, and names it:\n- a git hook, or a declaration in the project's settings file for a harness, that holds what an earlier release of `sheriff init` wrote;\n- a project's plugin file for OpenCode or Pi (§s-nabhskstujukpw5) or its hook file for Gemini CLI or Qwen Code (§s-587nhdwch2m86re), that an earlier release wrote;\n- a project's skill file for Gemini CLI or Qwen Code that counts as written by `sheriff init` but whose text differs from the one that it would write (§s-cd2c5abbsyvcq6h).\n\n`sheriff init` leaves as it is any other git hook, declaration, plugin file, hook file or skill file that differs from what it would write, and any such settings file that is not JSON, and names each. So `sheriff init`, when run again, changes nothing (§s-jsqxdx47wkkj7gp).\n\nA git hook or a declaration holds what an earlier release wrote where, line endings aside, it equals one of the texts that the earlier releases wrote. The SpecSheriff tools store those texts.\n\nWhere the repository's hooks previously ran from elsewhere, that is, from `.git/hooks/` or from another folder that `core.hooksPath` pointed to, `sheriff init` names each hook found there, apart from git's sample hooks. It says that none of them runs until it is moved into `.githooks/<hook>.d/` (§s-n4m5zvh96yb299p).\n\n`sheriff remove` takes out of a repository what `sheriff init` writes outside `specs/`, for each agent that `sheriff init` supports:\n- each git hook, and each declaration in the project's settings file for a harness, that holds what `sheriff init` writes now or wrote in an earlier release;\n- the project's plugin files for OpenCode and Pi and its hook files for Gemini CLI and Qwen Code, where each holds, apart from the versions that it names, what `sheriff init` writes now or wrote in an earlier release;\n- each skill file for Gemini CLI or Qwen Code that counts as written by `sheriff init` (§s-cd2c5abbsyvcq6h);\n- each line `specs/_approvals.jsonl merge=union` in the `.gitattributes` file at the repository's root, which `sheriff init` appended there in releases before 0.8.0, whitespace and line endings aside;\n- `core.hooksPath`, where it names `.githooks`;\n- a key that is left empty in the project's settings file for a harness, and that file where it is left with no key;\n- `.gitattributes`, where it is left holding nothing but blank lines;\n- each of the following folders that is left empty: `.githooks/`, `.claude/`, `.codex/`, `.opencode/plugins/specsheriff/`, `.opencode/plugins/`, `.opencode/`, `.pi/extensions/`, `.pi/`, the folder of each skill file, `.gemini/skills/`, `.gemini/`, `.qwen/skills/` and `.qwen/`;\n- `sheriff.config.json`, whatever it holds, including the entries of the settings that only an owner of the specification changes (§s-d3nkw9b6mn98vuw).\n\n`sheriff remove` leaves each git hook, declaration, plugin file, hook file and skill file that differs from every text that `sheriff init` writes now or wrote in an earlier release, and names it. It leaves `specs/` and the bindings file (§s-trwczfskj5zmuft) as they are, and names each of them. It names each `.githooks/<hook>.d/` folder that it leaves in place, and says that the project's own tools in that folder (§s-n4m5zvh96yb299p) no longer run.\n\n`sheriff remove` stages nothing. Run again, it changes nothing.",
           "refs": [
             {
               "type": "implements",
@@ -3154,11 +3158,23 @@
             },
             {
               "type": "cites",
+              "to": "s-587nhdwch2m86re"
+            },
+            {
+              "type": "cites",
+              "to": "s-cd2c5abbsyvcq6h"
+            },
+            {
+              "type": "cites",
               "from": "s-f5rz6b7dhxejjts"
             },
             {
               "type": "cites",
               "from": "s-gb8s9657a65hqmv"
+            },
+            {
+              "type": "cites",
+              "from": "s-8ms6e658up8p6gs"
             },
             {
               "type": "cites",
@@ -3219,6 +3235,10 @@
             {
               "type": "cites",
               "from": "s-587nhdwch2m86re"
+            },
+            {
+              "type": "cites",
+              "from": "s-cd2c5abbsyvcq6h"
             }
           ],
           "reason": "Adopting the method and removing it each take one command, so that nobody has to know every file and setting that the SpecSheriff tools need. What `sheriff init` writes reaches every clone through git, so the checks run the same way for everyone who works on the project (§s-epaw9sgyaajzn8g). Each command changes only what serves the SpecSheriff tools, and leaves the rest of the repository to the project. The Views extension is chosen from the start, so that whoever works on the project can see its specification in the viewer without first learning that the extension exists.",
@@ -3234,6 +3254,7 @@
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init --agent codex names each entry in .codex/hooks.json that calls the plugin and differs from what sheriff init writes, and leaves that entry unchanged",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init --agent codex replaces each of the agent's hooks for Codex that an earlier release of sheriff init wrote, and names each hook that it replaces",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init --agent codex writes the agent's hooks for Codex beside every other hook there, and declares nothing to Claude Code",
+              "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init --agent gemini and sheriff init --agent qwen each write the project's hook file and skill files for their harness, declare the agent's hooks, write everything that sheriff init writes for every agent, and change nothing when run again. sheriff remove takes all of that out except specs/",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init --agent opencode and sheriff init --agent pi each write the project's plugin file for their harness and everything that sheriff init writes for every agent, and change nothing when run again. sheriff remove takes all of that out except specs/",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init declares the marketplace and the plugin beside every other key of the agent's settings",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff init does not write project.json when git's configuration contains no email address, and tells the user how to set that address",
@@ -3263,11 +3284,24 @@
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out a hook an earlier release of sheriff init wrote",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out each line of .gitattributes that releases of sheriff init before 0.8.0 appended, keeping every other line, and the file left holding nothing but blank lines",
               "skills/tools/test/e2e/init.test.ts::@spec s-7unxytshhc4md54 this repository holds what sheriff init writes, so that running it here writes nothing",
+              "skills/tools/test/unit/hook-declarations.test.ts::@spec s-7unxytshhc4md54 sheriff init and sheriff remove leave as it is, and name, a settings file for Gemini CLI or Qwen Code that is not JSON",
+              "skills/tools/test/unit/hook-declarations.test.ts::@spec s-7unxytshhc4md54 sheriff init leaves as it is, and names, a project's hook file for Gemini CLI or Qwen Code that the project has changed or that a later release wrote",
+              "skills/tools/test/unit/hook-declarations.test.ts::@spec s-7unxytshhc4md54 sheriff init leaves as it is, and names, each declaration of the project's hook file for Gemini CLI or Qwen Code that differs from what sheriff init writes, and declares no second hook beside it",
+              "skills/tools/test/unit/hook-declarations.test.ts::@spec s-7unxytshhc4md54 sheriff init replaces each declaration in the project's settings file for Gemini CLI or Qwen Code that an earlier release of sheriff init wrote, and names each declaration that it replaces",
+              "skills/tools/test/unit/hook-declarations.test.ts::@spec s-7unxytshhc4md54 sheriff init replaces, and names, a project's hook file for Gemini CLI or Qwen Code that an earlier release wrote",
+              "skills/tools/test/unit/hook-declarations.test.ts::@spec s-7unxytshhc4md54 sheriff remove leaves in place, and names, each declaration of the project's hook file for Gemini CLI or Qwen Code that differs from every declaration that sheriff init writes now or wrote in an earlier release",
+              "skills/tools/test/unit/hook-declarations.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out a project's hook file for Gemini CLI or Qwen Code that holds, apart from the versions that it names, what sheriff init writes now or wrote in an earlier release. It leaves in place, and names, a hook file that differs",
+              "skills/tools/test/unit/hook-declarations.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out of the project's settings file for Gemini CLI or Qwen Code each declaration that sheriff init writes now or wrote in an earlier release, and each key that is then empty. It deletes the file where no key is left, and keeps every other hook and key",
+              "skills/tools/test/unit/hook-declarations.test.ts::@spec s-7unxytshhc4md54 where the project has changed one of the two hooks that run before an edit and before a shell command, and has removed the other, sheriff init leaves the changed one as it is, names it and declares the missing one",
               "skills/tools/test/unit/init.test.ts::@spec s-7unxytshhc4md54 init replaces a declaration in .claude/settings.json that the assets folder records as written by an earlier release, and names the declaration",
               "skills/tools/test/unit/init.test.ts::@spec s-7unxytshhc4md54 remove takes out the marketplace and the plugin in .claude/settings.json where they contain what an earlier release wrote, as the assets folder records it",
               "skills/tools/test/unit/plugin-files.test.ts::@spec s-7unxytshhc4md54 sheriff init replaces, and names, a project's plugin file for OpenCode or Pi that an earlier release wrote, and leaves as it is, and names, any other plugin file that differs from what it would write",
               "skills/tools/test/unit/plugin-files.test.ts::@spec s-7unxytshhc4md54 sheriff remove leaves in place, and names, each plugin file for OpenCode or Pi that differs from every text that sheriff init writes now or wrote in an earlier release. It also leaves in place each folder that still contains a file",
-              "skills/tools/test/unit/plugin-files.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out the project's plugin files for OpenCode and Pi, where each holds, apart from the versions that it names, what sheriff init writes now or wrote in an earlier release. It also takes out the folders that are left empty"
+              "skills/tools/test/unit/plugin-files.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out the project's plugin files for OpenCode and Pi, where each holds, apart from the versions that it names, what sheriff init writes now or wrote in an earlier release. It also takes out the folders that are left empty",
+              "skills/tools/test/unit/skill-files.test.ts::@spec s-7unxytshhc4md54 sheriff init leaves as it is, and names, a skill file for Gemini CLI or Qwen Code that differs from every text that sheriff init writes now or wrote in an earlier release",
+              "skills/tools/test/unit/skill-files.test.ts::@spec s-7unxytshhc4md54 sheriff init replaces, and names, a project's skill file for Gemini CLI or Qwen Code that counts as written by sheriff init but whose text differs from the one that it would write",
+              "skills/tools/test/unit/skill-files.test.ts::@spec s-7unxytshhc4md54 sheriff remove leaves in place, and names, a skill file for Gemini CLI or Qwen Code that differs from every text that sheriff init writes now or wrote in an earlier release. It also leaves the project's own skills in place, and says nothing about them",
+              "skills/tools/test/unit/skill-files.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out each skill file for Gemini CLI or Qwen Code that counts as written by sheriff init, and each folder of such a file that is left empty"
             ],
             "decisions": [
               {
@@ -3292,12 +3326,12 @@
           "title": "SpecSheriff's block of instructions",
           "status": "approved",
           "approval": {
-            "fingerprint": "46a0fb848db6a4f5e256f11500e96c243fd1b23fc303db56f0aa7c5d28490733",
+            "fingerprint": "309ddf058859aba9e38ac60f7384535e2cbce5a34985bb98050dfed3a7e83967",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-26T21:32:58Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "SpecSheriff's block of instructions consists of the following lines, which `sheriff init` (§s-7unxytshhc4md54) writes into an instruction file for agents (§s-z9f8jwrp7w9vp4z):\n\n```\n<!-- specsheriff:begin, rewritten by sheriff init -->\nThis project keeps its specification in `specs/`.\nThe specification is the single source of truth about the system, so a rule about the system is written there, never in this file.\nBefore writing or changing code, a test or a node of the specification, load the skill `spec` of the SpecSheriff plugin.\n<!-- specsheriff:end -->\n```\n\nThe first and the last of these lines are the block's markers. Every release of `sheriff init` writes the same markers. A line counts as a marker only where it contains nothing but the marker and whitespace.\n\n`sheriff init` writes the block into one file, chosen for the agent named by its option `--agent`:\n- for `codex`, `AGENTS.override.md` at the repository's root where that file contains any text, and `AGENTS.md` at the root otherwise;\n- for `antigravity`, `AGENTS.md` at the repository's root;\n- for `opencode`, the first of `AGENTS.md` and `CLAUDE.md` at the repository's root that exists, or else `AGENTS.md`;\n- for `pi`, the first of `AGENTS.override.md`, `AGENTS.md` and `CLAUDE.md` at the repository's root that exists, or else `AGENTS.md`;\n- for `claude`, the first of the following files that exists, or else `CLAUDE.md` at the root:\n  - `CLAUDE.md` at the repository's root;\n  - `.claude/CLAUDE.md`;\n  - `AGENTS.md` at the root.\n\n`sheriff init` creates the chosen file where it is missing. It appends the block at the end of a file that contains neither marker, with a blank line between the block and any text before it. Where the file contains a block that an earlier release of `sheriff init` wrote, `sheriff init` replaces that block in place. `sheriff init` names each file into which it writes the block.\n\n`sheriff init` and `sheriff remove` each leave a file as it is, and name it, in each of these cases:\n- git ignores the file;\n- the lines between the markers differ from every version of the block's text that `sheriff init` writes now or wrote in an earlier release;\n- the file contains either marker more than once, contains one marker without the other, or contains the end marker before the start marker.\n\nThe SpecSheriff tools store each version of the block's text that a release of `sheriff init` wrote. They ignore line endings when they compare the lines between the markers with these versions. `sheriff init` writes the block with the line ending of the file's first line, or with LF where the file has no line endings.\n\n`sheriff remove` takes the block, with its markers and the blank line that separates it from the text before it, out of `AGENTS.md`, `AGENTS.override.md` and `CLAUDE.md` at the repository's root and out of `.claude/CLAUDE.md`. It deletes such a file where the file then contains nothing but blank lines.\n\nAs a result, running `sheriff init` again changes nothing, and neither does running `sheriff remove` again.",
+          "text": "SpecSheriff's block of instructions consists of the following lines, which `sheriff init` (§s-7unxytshhc4md54) writes into an instruction file for agents (§s-z9f8jwrp7w9vp4z):\n\n```\n<!-- specsheriff:begin, rewritten by sheriff init -->\nThis project keeps its specification in `specs/`.\nThe specification is the single source of truth about the system, so a rule about the system is written there, never in this file.\nBefore writing or changing code, a test or a node of the specification, load the skill `spec` of the SpecSheriff plugin.\n<!-- specsheriff:end -->\n```\n\nThe first and the last of these lines are the block's markers. Every release of `sheriff init` writes the same markers. A line counts as a marker only where it contains nothing but the marker and whitespace.\n\n`sheriff init` writes the block into one file, chosen for the agent named by its option `--agent`:\n- for `codex`, `AGENTS.override.md` at the repository's root where that file contains any text, and `AGENTS.md` at the root otherwise;\n- for `antigravity` and for `qwen`, `AGENTS.md` at the repository's root;\n- for `gemini`, `AGENTS.md` at the repository's root where the key `context.fileName` in the project's `.gemini/settings.json` names `AGENTS.md`, and `GEMINI.md` at the root otherwise;\n- for `opencode`, the first of `AGENTS.md` and `CLAUDE.md` at the repository's root that exists, or else `AGENTS.md`;\n- for `pi`, the first of `AGENTS.override.md`, `AGENTS.md` and `CLAUDE.md` at the repository's root that exists, or else `AGENTS.md`;\n- for `claude`, the first of the following files that exists, or else `CLAUDE.md` at the root:\n  - `CLAUDE.md` at the repository's root;\n  - `.claude/CLAUDE.md`;\n  - `AGENTS.md` at the root.\n\n`sheriff init` creates the chosen file where it is missing. It appends the block at the end of a file that contains neither marker, with a blank line between the block and any text before it. Where the file contains a block that an earlier release of `sheriff init` wrote, `sheriff init` replaces that block in place. `sheriff init` names each file into which it writes the block.\n\n`sheriff init` and `sheriff remove` each leave a file as it is, and name it, in each of these cases:\n- git ignores the file;\n- the lines between the markers differ from every version of the block's text that `sheriff init` writes now or wrote in an earlier release;\n- the file contains either marker more than once, contains one marker without the other, or contains the end marker before the start marker.\n\nThe SpecSheriff tools store each version of the block's text that a release of `sheriff init` wrote. They ignore line endings when they compare the lines between the markers with these versions. `sheriff init` writes the block with the line ending of the file's first line, or with LF where the file has no line endings.\n\n`sheriff remove` takes the block, with its markers and the blank line that separates it from the text before it, out of `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md` and `GEMINI.md` at the repository's root and out of `.claude/CLAUDE.md`. It deletes such a file where the file then contains nothing but blank lines.\n\nAs a result, running `sheriff init` again changes nothing, and neither does running `sheriff remove` again.",
           "refs": [
             {
               "type": "implements",
@@ -3333,15 +3367,16 @@
               "skills/tools/test/e2e/init.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff init writes SpecSheriff's block of instructions into CLAUDE.md for Claude Code and into AGENTS.md for Codex CLI, naming each file, and sheriff remove deletes each of the two files where it contains nothing but the block",
               "skills/tools/test/e2e/init.test.ts::@spec s-b9ed8rbg3zt5vxa where a repository has AGENTS.md and no CLAUDE.md, sheriff init writes the block into AGENTS.md for both agents, and sheriff remove leaves in AGENTS.md only the text that it contained before",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa a line counts as a marker only where it contains nothing but the marker and whitespace",
-              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa for --agent antigravity, writeBlock writes into AGENTS.md at the root, whichever other instruction files exist, and creates AGENTS.md where it is missing",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa for --agent antigravity and for --agent qwen, writeBlock writes the block into AGENTS.md at the root, whichever other instruction files exist, and creates AGENTS.md where it is missing",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa for --agent claude, writeBlock writes into the first file that exists among CLAUDE.md at the root, .claude/CLAUDE.md and AGENTS.md at the root",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa for --agent codex, writeBlock writes into AGENTS.override.md at the root where that file contains any text, and into AGENTS.md at the root otherwise, creating AGENTS.md where it is missing",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa for --agent gemini, writeBlock writes the block into AGENTS.md at the root where the key context.fileName in the project's .gemini/settings.json names AGENTS.md, and into GEMINI.md at the root otherwise, whichever other instruction files exist. It creates the file where it is missing",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa for --agent opencode, writeBlock writes into the first file that exists among AGENTS.md and CLAUDE.md at the root, and for --agent pi, into the first file that exists among AGENTS.override.md, AGENTS.md and CLAUDE.md there, whatever each file contains. For each of the two agents, it creates AGENTS.md where none of the files listed for that agent exists",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa removeBlock reads the earlier versions of the block's text from the subfolder earlier/ of the assets folder, and removes a block that an earlier release wrote",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff init and sheriff remove each leave a file unchanged and name it where git ignores the file",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff init and sheriff remove each leave a file unchanged and name it where the block in the file matches no version of the block's text",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff init and sheriff remove each leave a file unchanged and name it where the file contains either marker more than once, one marker without the other, or the end marker before the start marker",
-              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff remove takes the block, its markers and the blank line before it out of AGENTS.md, AGENTS.override.md and CLAUDE.md at the root and out of .claude/CLAUDE.md, deletes a file that is then left with nothing but blank lines, and changes nothing when run again",
+              "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa sheriff remove takes the block, its markers and the blank line before it out of AGENTS.md, AGENTS.override.md, CLAUDE.md and GEMINI.md at the root and out of .claude/CLAUDE.md, deletes a file that is then left with nothing but blank lines, and changes nothing when run again",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa when run again, writeBlock changes nothing and names no file",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa withBlock replaces in place a block that an earlier release wrote, ignoring differences in line endings and keeping the text around the block, and changes nothing when run again",
               "skills/tools/test/unit/instructions-block.test.ts::@spec s-b9ed8rbg3zt5vxa withoutBlock takes out a block that an earlier release wrote",
@@ -3359,12 +3394,12 @@
           "title": "The checks of a repository's setup",
           "status": "approved",
           "approval": {
-            "fingerprint": "13c141b340bd115da8153a7d80808817dc6301c1b7b019ad6a5c885ac00df921",
+            "fingerprint": "2d76faa59161f6da8b018d523b140466c434e4a4d1798de1f9d6148efab62cdd",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-26T21:32:58Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "The checks of a repository's setup find each fault in the setup that the SpecSheriff tools need, in a repository whose root contains `sheriff.config.json`. They also determine whether the repository's instruction files for agents (§s-z9f8jwrp7w9vp4z) have changed. `sheriff doctor` (§s-8ms6e658up8p6gs) and the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) run these checks, each for one agent, `claude`, `codex`, `antigravity`, `opencode` or `pi`.\n\nIn Antigravity (§s-zxj7zu5attznvtd), OpenCode and Pi (§s-54zv8kp3kapmcwy), the hook that runs when a session starts runs the checks of a repository's setup for `antigravity`, `opencode` and `pi`, respectively. In any other harness, it runs them for the agent that its plugin's file `agent` names (§s-xr5xxa9cxf2mq5u). It runs them only where the version of Node.js is at least the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649) and, in every harness except OpenCode and Pi, the SpecSheriff tools are installed in the plugin's root (§s-9acdarufnkp3wkk). In Claude Code, it runs them only after the plugin has brought its copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p).\n\nEach of the checks of a repository's setup fails in the case listed for it below:\n- git's `core.hooksPath` is unset, or names a directory other than `.githooks`;\n- a git hook that `sheriff init` writes (§s-7unxytshhc4md54) is missing from `.githooks/`, or contains what an earlier release of `sheriff init` wrote;\n- a git hook in `.githooks/` is not executable, in either of these cases:\n  - git's index contains the git hook without the executable mode;\n  - on a file system that keeps the executable bit, the git hook's file lacks that bit;\n- a declaration of the agent's plugin that `sheriff init` writes is missing:\n  - for `claude`, the declaration of the marketplace or of the plugin in `.claude/settings.json` (§s-nu2cspnmzvkbfdd);\n  - for `codex`, one of the agent's hooks in `.codex/hooks.json` (§s-n76wt2bkqdmh78x);\n  - for `opencode` and for `pi`, the project's plugin file for that harness (§s-nabhskstujukpw5);\n- a declaration in `.claude/settings.json` or a hook in `.codex/hooks.json` contains what an earlier release of `sheriff init` wrote, whichever agent the checks are run for;\n- the project's plugin file for OpenCode or Pi contains, apart from the versions that it names, a text that an earlier release of `sheriff init` wrote and this release does not write, whichever agent the checks are run for;\n- the git hooks would find no SpecSheriff tools that can run (§s-4mej6ccn7xu3d3p);\n- `sheriff validate` refuses the specification (§s-6uqu6vn5fnp7fwb);\n- the file into which `sheriff init` writes SpecSheriff's block of instructions for the agent (§s-b9ed8rbg3zt5vxa) lacks a block whose markers form one pair (§s-8yyzc75w6d8j5mz), or contains a block that an earlier release of `sheriff init` wrote, unless git ignores that file;\n- the paths and the texts that the snapshot of the instruction files (§s-8yyzc75w6d8j5mz) would contain if it were written now differ from those that it contains.\n\nA git hook in this list is a file directly in `.githooks/` named after a hook that git runs, such as `pre-commit`.\n\nFor each check that fails, the SpecSheriff tools say what they found. Where running `sheriff init` again would fix it, they give the command, including the option `--agent` where the fix needs it. For a git hook that is not executable, they say how to make it executable on every operating system: `chmod +x <hook>` and `git update-index --chmod=+x <hook>`, followed by a commit. For a changed instruction file, they say that `sheriff doctor --read` has the reader of instruction files for agents (§s-rp46jyt787c6ka5) read the change, and that `sheriff doctor --snapshot` then writes the snapshot again.\n\nThe checks of a repository's setup leave the repository's files, its git configuration and git's index as they are. Where the snapshot of the instruction files is missing, they write it and report no change to the instruction files. The snapshot is the only file that they write.",
+          "text": "The checks of a repository's setup find each fault in the setup that the SpecSheriff tools need, in a repository whose root contains `sheriff.config.json`. They also determine whether the repository's instruction files for agents (§s-z9f8jwrp7w9vp4z) have changed. `sheriff doctor` (§s-8ms6e658up8p6gs) and the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) run these checks, each for one of the agents that `sheriff init` supports (§s-7unxytshhc4md54).\n\nIn Antigravity (§s-zxj7zu5attznvtd), OpenCode, Pi (§s-54zv8kp3kapmcwy), Gemini CLI and Qwen Code (§s-587nhdwch2m86re), the hook that runs when a session starts runs the checks of a repository's setup for `antigravity`, `opencode`, `pi`, `gemini` and `qwen`, respectively. In any other harness, it runs them for the agent that its plugin's file `agent` names (§s-xr5xxa9cxf2mq5u). It runs them only where the version of Node.js is at least the one that the SpecSheriff tools need (§s-3pn9jcjwsuhs649) and, in every harness except OpenCode, Pi, Gemini CLI and Qwen Code, the SpecSheriff tools are installed in the plugin's root (§s-9acdarufnkp3wkk). In Claude Code, it runs them only after the plugin has brought its copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p).\n\nEach of the checks of a repository's setup fails in the case listed for it below:\n- git's `core.hooksPath` is unset, or names a directory other than `.githooks`;\n- a git hook that `sheriff init` writes (§s-7unxytshhc4md54) is missing from `.githooks/`, or contains what an earlier release of `sheriff init` wrote;\n- a git hook in `.githooks/` is not executable, in either of these cases:\n  - git's index contains the git hook without the executable mode;\n  - on a file system that keeps the executable bit, the git hook's file lacks that bit;\n- one of the following, which `sheriff init` writes for the agent's harness, is missing:\n  - for `claude`, the declaration of the marketplace or of the plugin in `.claude/settings.json` (§s-nu2cspnmzvkbfdd);\n  - for `codex`, one of the agent's hooks in `.codex/hooks.json` (§s-n76wt2bkqdmh78x);\n  - for `opencode` and for `pi`, the project's plugin file for that harness (§s-nabhskstujukpw5);\n  - for `gemini` and for `qwen`, the project's hook file for that harness, the declaration of one of the agent's hooks in the project's settings file for that harness (§s-7unxytshhc4md54, §s-587nhdwch2m86re) or one of the project's skill files (§s-cd2c5abbsyvcq6h);\n- a declaration in the project's settings file for a harness (§s-7unxytshhc4md54) contains what an earlier release of `sheriff init` wrote, whichever agent the checks are run for;\n- the project's plugin file for OpenCode or Pi, or its hook file for Gemini CLI or Qwen Code, contains, apart from the versions that it names, a text that an earlier release of `sheriff init` wrote and this release does not write, whichever agent the checks are run for;\n- `sheriff init` would replace one of the project's skill files for Gemini CLI or Qwen Code, whichever agent the checks are run for;\n- the git hooks would find no SpecSheriff tools that can run (§s-4mej6ccn7xu3d3p);\n- `sheriff validate` refuses the specification (§s-6uqu6vn5fnp7fwb);\n- the file into which `sheriff init` writes SpecSheriff's block of instructions for the agent (§s-b9ed8rbg3zt5vxa) lacks a block whose markers form one pair (§s-8yyzc75w6d8j5mz), or contains a block that an earlier release of `sheriff init` wrote, unless git ignores that file;\n- the paths and the texts that the snapshot of the instruction files (§s-8yyzc75w6d8j5mz) would contain if it were written now differ from those that it contains.\n\nA git hook in this list is a file directly in `.githooks/` named after a hook that git runs, such as `pre-commit`.\n\nFor each check that fails, the SpecSheriff tools say what they found. Where running `sheriff init` again would fix the fault, they give the command, including the option `--agent` where the fix needs it. For a git hook that is not executable, they say how to make it executable on every operating system: `chmod +x <hook>` and `git update-index --chmod=+x <hook>`, followed by a commit. For a changed instruction file, they say that `sheriff doctor --read` has the reader of instruction files for agents (§s-rp46jyt787c6ka5) read the change, and that `sheriff doctor --snapshot` then writes the snapshot again.\n\nThe checks of a repository's setup leave the repository's files, its git configuration and git's index as they are. Where the snapshot of the instruction files is missing, they write it and report no change to the instruction files. The snapshot is the only file that they write.",
           "refs": [
             {
               "type": "implements",
@@ -3448,6 +3483,14 @@
             },
             {
               "type": "cites",
+              "to": "s-587nhdwch2m86re"
+            },
+            {
+              "type": "cites",
+              "to": "s-cd2c5abbsyvcq6h"
+            },
+            {
+              "type": "cites",
               "from": "s-f5rz6b7dhxejjts"
             },
             {
@@ -3482,12 +3525,13 @@
             ],
             "tests": [
               "skills/tools/test/e2e/codex.test.ts::@spec s-y8rg2exffxayph4 the agent's hook for Codex that runs when a session starts runs the checks of the repository's setup, and these checks report each git hook that an earlier release of sheriff init wrote",
+              "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-y8rg2exffxayph4 in Gemini CLI or Qwen Code, the hook that runs when a session starts runs the checks of the repository's setup for the agent of that harness, gemini or qwen",
               "skills/tools/test/e2e/opencode-pi.test.ts::@spec s-y8rg2exffxayph4 in OpenCode and Pi, the hook that runs when a session starts runs the checks of the repository's setup for the agent of that harness, opencode or pi",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 in Antigravity, the hook that runs when a session starts runs the checks of the repository's setup for antigravity, although the plugin's file `agent` names claude",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 in Claude Code, the hook that runs when a session starts runs the checks of the repository's setup only after the plugin has brought its copy of the SpecSheriff tools up to date",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 in a repository that sheriff init has set up, the hook that runs when a session starts reports no fault, and writes the missing snapshot of the instruction files without reporting a change to the instruction files",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 in a repository whose root contains no sheriff.config.json, the hook that runs when a session starts runs no check of the repository's setup",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 sheriff doctor runs the checks of the repository's setup for one agent, claude, codex, antigravity, opencode or pi",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 sheriff doctor runs the checks of the repository's setup for one of the agents that sheriff init supports",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 the hook that runs when a session starts does not report any file of the project's own tools in .githooks/<hook>.d/ as not executable, since a git hook is a file directly in .githooks/",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 the hook that runs when a session starts reports a directory other than .githooks that git's core.hooksPath names, and leaves core.hooksPath as it is",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-y8rg2exffxayph4 the hook that runs when a session starts reports each git hook that is not executable, says how to make it executable, and changes neither the hook's file nor git's index",
@@ -3506,6 +3550,8 @@
               "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 a check fails where the paths or the texts that the snapshot would contain differ from those that it contains, and says that sheriff doctor --read has the reader of instruction files for agents read the change, and that sheriff doctor --snapshot then writes the snapshot anew",
               "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 a git hook that the project has changed passes the check of the git hooks that sheriff init writes",
               "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 for each fault that running sheriff init again would fix, the text of the fault gives the command, including the option --agent where the fix needs it, and running all the commands given fixes all such faults",
+              "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 for each of the agents `codex`, `gemini` and `qwen`, a check fails where one of the two hooks that run before an edit and before a shell command is missing, even if the project has changed the other",
+              "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 for each of the agents `gemini` and `qwen`, a check fails where the project's hook file for the agent's harness is missing or the project's settings file for that harness lacks the declaration of one of the agent's hooks, and says that running sheriff init again fixes the fault. The check does not treat a hook file or a declaration that the project has changed as missing",
               "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 for each of the agents `opencode` and `pi`, a check fails where the project's plugin file for the agent's harness is missing, and says that running sheriff init again fixes the fault. The check does not treat a plugin file that the project has changed as missing",
               "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 for the agent `antigravity`, no check looks for a declaration of the plugin, since sheriff init writes none",
               "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 for the agent `claude`, a check fails where .claude/settings.json lacks the marketplace or the plugin that sheriff init declares, and says that running sheriff init again fixes the fault",
@@ -3517,7 +3563,10 @@
               "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 the checks of a repository's setup leave the repository's files, its git configuration and git's index as they are, and write only the snapshot of the instruction files",
               "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 where the snapshot of the instruction files is missing, the checks write it and report no change to the instruction files",
               "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 whichever agent the checks are run for, a check fails where .claude/settings.json or .codex/hooks.json contains what an earlier release of sheriff init wrote, and says that running sheriff init again fixes the fault",
-              "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 whichever agent the checks are run for, a check fails where the project's plugin file for OpenCode or Pi contains, apart from the versions that it names, a text that an earlier release of sheriff init wrote and this release does not write. The check says that running sheriff init again fixes the fault"
+              "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 whichever agent the checks are run for, a check fails where the project's hook file for Gemini CLI or Qwen Code contains, apart from the versions that it names, a text that an earlier release of sheriff init wrote and this release does not write, or where the project's settings file for either harness contains a declaration that an earlier release wrote. Each check says that running sheriff init again fixes the fault",
+              "skills/tools/test/unit/setup-checks.test.ts::@spec s-y8rg2exffxayph4 whichever agent the checks are run for, a check fails where the project's plugin file for OpenCode or Pi contains, apart from the versions that it names, a text that an earlier release of sheriff init wrote and this release does not write. The check says that running sheriff init again fixes the fault",
+              "skills/tools/test/unit/skill-files.test.ts::@spec s-y8rg2exffxayph4 for each of the agents `gemini` and `qwen`, a check fails where one of the project's skill files is missing, and says that running sheriff init again fixes the fault. The check does not treat a skill file that the project has changed as missing",
+              "skills/tools/test/unit/skill-files.test.ts::@spec s-y8rg2exffxayph4 whichever agent the checks are run for, a check fails where sheriff init would replace one of the project's skill files for Gemini CLI or Qwen Code, and says that running sheriff init again fixes the fault"
             ]
           }
         },
@@ -5390,12 +5439,12 @@
           "title": "Node.js missing or too old when a session starts",
           "status": "approved",
           "approval": {
-            "fingerprint": "9afbbed1c96deae67a7fb914783a01d95d6a28ca17baaaad6fd5e87f89e1ffb1",
+            "fingerprint": "06b7bf593c7ef23078c15b51885d9855a020787a3ab9be363ee803f35c626104",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-26T17:35:54Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "In a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) compares the version of Node.js on the `PATH` with the version that the `engines` field in the plugin's `package.json` names. It compares the two as semantic versions, number by number. The hook then has the agent do the following:\n- where Node.js is older than that version, tell the user that the SpecSheriff tools cannot run on this machine (§s-4mej6ccn7xu3d3p), naming both versions;\n- where Node.js is not on the `PATH`, tell the user that the SpecSheriff tools cannot run on this machine until Node.js is installed;\n- where Node.js is not on the `PATH`, give the user the command that installs the latest LTS release of Node.js on the user's operating system (§s-stpqhcxcs6svsvk), and say what that command changes on the machine.\n\nThe agent tells the user to run that command in their own terminal. It also tells the user to start the agent again from a new terminal once the command has finished, so that the agent's hooks find Node.js.\n\nWhere no such command exists for the user's machine, the agent tells the user why and gives the URL of the Node.js download page (§s-stpqhcxcs6svsvk).\n\nIn OpenCode and Pi, the project's plugin file, not this hook, finds that Node.js is missing or too old and has the agent tell the user so (§s-nabhskstujukpw5).",
+          "text": "In a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) compares the version of Node.js on the `PATH` with the version that the `engines` field in the plugin's `package.json` names. It compares the two as semantic versions, number by number. The hook then has the agent do the following:\n- where Node.js is older than that version, tell the user that the SpecSheriff tools cannot run on this machine (§s-4mej6ccn7xu3d3p), naming both versions;\n- where Node.js is not on the `PATH`, tell the user that the SpecSheriff tools cannot run on this machine until Node.js is installed;\n- where Node.js is not on the `PATH`, give the user the command that installs the latest LTS release of Node.js on the user's operating system (§s-stpqhcxcs6svsvk), and say what that command changes on the machine.\n\nThe agent tells the user to run that command in their own terminal. It also tells the user to start the agent again from a new terminal once the command has finished, so that the agent's hooks find Node.js.\n\nWhere no such command exists for the user's machine, the agent tells the user why and gives the URL of the Node.js download page (§s-stpqhcxcs6svsvk).\n\nIn OpenCode and Pi, the project's plugin file, not this hook, finds that Node.js is missing or too old and has the agent tell the user so (§s-nabhskstujukpw5). In Gemini CLI and Qwen Code, the project's hook file finds that Node.js is too old and has the agent tell the user so (§s-587nhdwch2m86re). Where Node.js is not on the `PATH`, neither harness can run the hook file, so the agent tells the user nothing.",
           "refs": [
             {
               "type": "implements",
@@ -5423,6 +5472,10 @@
             },
             {
               "type": "cites",
+              "to": "s-587nhdwch2m86re"
+            },
+            {
+              "type": "cites",
               "from": "s-y8rg2exffxayph4"
             },
             {
@@ -5446,7 +5499,7 @@
               "from": "s-u29jvhueah3b2cp"
             }
           ],
-          "reason": "Where Node.js is missing or too old, the git hooks run no SpecSheriff checks (§s-4mej6ccn7xu3d3p). Without Node.js, the hooks that run before an edit and before a shell command refuse every edit that the agent makes in the project and every shell command that it runs there (§s-zgt989rnrc9nvhj). A user may not know that the plugin needs Node.js, so the hook that runs when a session starts has the agent tell the user so, before the first commit or refusal. The user, not the plugin, installs Node.js, because the Claude plugin directory refuses a plugin that installs code in a way that the directory cannot check. The agent gives no command that installs Node.js where Node.js is too old, because the user's other projects may need that version.",
+          "reason": "Where Node.js is missing or too old, the git hooks run no SpecSheriff checks (§s-4mej6ccn7xu3d3p). Without Node.js, every edit that the agent makes in the project and every shell command that it runs there is refused (§s-zgt989rnrc9nvhj), except in Gemini CLI, which may let them through (§s-587nhdwch2m86re). A user may not know that the plugin needs Node.js, so the hook that runs when a session starts has the agent tell the user so, before the first commit or refusal. The user, not the plugin, installs Node.js, because the Claude plugin directory refuses a plugin that installs code in a way that the directory cannot check. The agent gives no command that installs Node.js where Node.js is too old, because the user's other projects may need that version.",
           "examples": [
             "A user starts a session in a project on a machine with no Node.js. The agent tells the user that the SpecSheriff tools cannot run until Node.js is installed, and gives the user the command that installs it, for the user to run in their own terminal. The most likely mistake is for the agent to run that command itself.",
             "A user starts a session on a machine whose Node.js is older than the version that the `engines` field names. The agent names both versions and gives no command. The most likely mistake is to give a command that installs a newer Node.js over the older one, although another of the user's projects may need the older one."
@@ -5468,6 +5521,7 @@
             ],
             "tests": [
               "skills/tools/test/e2e/codex.test.ts::@spec s-3pn9jcjwsuhs649 on a machine without Node.js, the agent's hook for Codex that runs when a session starts has the agent tell the user that the SpecSheriff tools cannot run until Node.js is installed, and give the user the command that installs Node.js",
+              "skills/tools/test/e2e/hook-files.test.ts::@spec s-3pn9jcjwsuhs649 in Gemini CLI and Qwen Code, the project's hook file finds, when a session starts, that Node.js is too old and has the agent tell the user so",
               "skills/tools/test/e2e/plugin-files.test.ts::@spec s-3pn9jcjwsuhs649 in OpenCode and Pi, the project's plugin file finds that Node.js is missing or too old and has the agent tell the user so",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-3pn9jcjwsuhs649 in a repository that uses SpecSheriff on a machine without Node.js, the hook that runs when a session starts has the agent tell the user that the SpecSheriff tools cannot run until Node.js is installed and give the user the command that installs the latest LTS release of Node.js. The agent says what that command changes and does not run the command itself. It tells the user to run the command in their own terminal and then start the agent again from a new terminal",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-3pn9jcjwsuhs649 on a machine whose Node.js is older than the version that the SpecSheriff tools need, the hook that runs when a session starts has the agent tell the user so, naming both versions, and give no command that installs Node.js",
@@ -16110,16 +16164,16 @@
               "location": "_guidelines/tools/58.15",
               "sid": "s-ev7ra9sz287qjfd",
               "kind": "TextRule",
-              "title": "Time limits of the agent's hooks in Antigravity",
+              "title": "Time limits of the agent's hooks in Antigravity, Gemini CLI and Qwen Code",
               "status": "approved",
               "approval": {
-                "fingerprint": "2e2d6e629f9a89034bc7646da3a4e4482b99c04075adf49ff3b33fc28a950105",
+                "fingerprint": "d1ed379d0e5b3440bfcc3db668686ffb0f235c0e023c6d7cc9b9c6fbc386e518",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T00:02:57Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "The plugin for Claude Code declares to Antigravity a time limit for each of the agent's hooks (§s-zh2vcr3xjumppg5, §s-zxj7zu5attznvtd): 60 seconds for the hooks that run before an edit or a shell command and 600 seconds for the other hooks.\n\nWhere `sheriff hook` (§s-gp5r2hrv4bdjpyu) has not finished within 50 seconds, the script of a hook that runs before an edit or a shell command stops `sheriff hook`. The script then answers as it does where `sheriff hook` stops with an error (§s-zgt989rnrc9nvhj).",
-              "reason": "Antigravity lets an edit or a shell command through where the hook that runs before it exceeds its time limit, by default 30 seconds. On a slow machine, the checks can take longer than that, and the edit or the shell command would go unchecked.",
+              "text": "The plugin for Claude Code declares each of the agent's hooks to Antigravity with a time limit (§s-zh2vcr3xjumppg5, §s-zxj7zu5attznvtd). `sheriff init` declares each of them to Gemini CLI and Qwen Code with the same time limit (§s-587nhdwch2m86re). The time limit is 60 seconds for the hooks that run before an edit or a shell command and 600 seconds for the other hooks.\n\nIn each of these harnesses, where `sheriff hook` (§s-gp5r2hrv4bdjpyu) has not finished within 50 seconds, the script of a hook that runs before an edit or a shell command stops `sheriff hook`. The script then answers as it does where `sheriff hook` stops with an error (§s-zgt989rnrc9nvhj).",
+              "reason": "Antigravity and Gemini CLI let an edit or a shell command through where the hook that runs before it exceeds its time limit. On a slow machine, the checks can take longer than Antigravity's default time limit, 30 seconds, and the edit or the shell command would go unchecked. Qwen Code refuses such an edit or shell command (§s-587nhdwch2m86re), but its reason says only that the hook timed out, not that `sheriff hook` did not finish.",
               "refs": [
                 {
                   "type": "implements",
@@ -16155,11 +16209,17 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-587nhdwch2m86re"
+                },
+                {
+                  "type": "cites",
                   "from": "s-587nhdwch2m86re"
                 }
               ],
               "meta": {
                 "tests": [
+                  "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-ev7ra9sz287qjfd in Gemini CLI and Qwen Code, where sheriff hook has not finished within 50 seconds, the script of a hook that runs before an edit or a shell command stops sheriff hook and refuses the edit or the shell command. In the hook that runs after either of them, the script sets no such limit",
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-ev7ra9sz287qjfd sheriff init declares each of the agent's hooks to Gemini CLI and Qwen Code with a time limit of 60 seconds for the hooks that run before an edit or a shell command and of 600 seconds for the other hooks",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-ev7ra9sz287qjfd in Antigravity, where sheriff hook has not finished within 50 seconds, the script of a hook that runs before an edit or a shell command stops sheriff hook and refuses the edit or the shell command. In the hook that runs after either of them, the script sets no such limit",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-ev7ra9sz287qjfd the plugin declares to Antigravity a time limit of 60 seconds for each hook that runs before an edit or a shell command, and of 600 seconds for every other hook"
                 ]
@@ -16560,10 +16620,10 @@
               "title": "The skills that the MCP server gives an agent",
               "status": "approved",
               "approval": {
-                "fingerprint": "c42059768d9b4643a095ee7a8717103b8f8274e558e2aa6fc08fec41b6453112",
+                "fingerprint": "8dda5744c8b5c53114b00e480e06885eb000a753e4219397704232c09ec44dc6",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T21:32:58Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
               "text": "The MCP server (§s-5ck7pr66axygaue) gives an agent skills through the tool `skill`. A skill is a text that tells an agent how to do one kind of work and that the agent loads before doing it. The MCP server offers this tool only where the SpecSheriff tools that run the server come directly from the npm package `specsheriff` (§s-vbj3whcmhceq69y), not through a SpecSheriff plugin (§s-9acdarufnkp3wkk).\n\nThe agent passes the name of a skill in the required argument `name`. `skill` answers with the text of that skill in the npm package (§s-p83tx24zu8tydw6). The MCP server writes into that text the path to the SpecSheriff tools that run the server. `skill` runs no command and reads no project, so it also answers where the project does not use SpecSheriff yet. Where the npm package contains no skill with that name, the MCP server answers with an error.\n\nWhere the MCP server offers `skill`, it names each skill in the npm package, with the skill's own description, both in the server's instructions (§s-kwen5ekfv9hwzev) and in the description of `skill`. A skill's description says when to use the skill.",
               "refs": [
@@ -16601,6 +16661,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-cd2c5abbsyvcq6h"
+                },
+                {
+                  "type": "cites",
                   "from": "s-f5rz6b7dhxejjts"
                 },
                 {
@@ -16628,7 +16692,7 @@
                   "from": "s-p83tx24zu8tydw6"
                 }
               ],
-              "reason": "In a harness for which there is no SpecSheriff plugin, an agent gets SpecSheriff's skills only from the MCP server, except in OpenCode and Pi, for which there is a plugin that has its own skills (§s-54zv8kp3kapmcwy). In a harness that runs a SpecSheriff plugin, the agent has the plugin's skills already, so the server's tool `skill` would offer each of them a second time.",
+              "reason": "In most harnesses for which there is no SpecSheriff plugin, an agent gets SpecSheriff's skills only from the MCP server. The exceptions are OpenCode and Pi, for which there is a plugin that has its own skills (§s-54zv8kp3kapmcwy), and Gemini CLI and Qwen Code, for which `sheriff init` writes skill files into the project (§s-cd2c5abbsyvcq6h). In a harness that runs a SpecSheriff plugin, the agent has the plugin's skills already, so the server's tool `skill` would offer each of them a second time.",
               "examples": [
                 "An agent in a harness without a SpecSheriff plugin is asked to set a repository up for SpecSheriff. It calls `skill` with `name` set to `spec-init` and follows the text that it gets. The most likely mistake is to have `skill` look for the project first, as the MCP server's other tools do. `skill` would then answer with an error, because `sheriff.config.json` is missing until `spec-init` has done its work."
               ],
@@ -17133,12 +17197,12 @@
               "title": "The npm package's copy of the SpecSheriff tools",
               "status": "approved",
               "approval": {
-                "fingerprint": "dd38f7c9460740d179c990ed7dd90de57259e6118739e046548f145447210594",
+                "fingerprint": "96bc66fef2f80d25a21338bb40f852680e1c4b6a0732bb9360d8194f6c946c14",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T17:35:54Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "When a command of the npm package `specsheriff` (§s-vbj3whcmhceq69y, §s-zdrpbbjuwna7w2w) runs `sheriff mcp` (§s-5ck7pr66axygaue), `sheriff init` (§s-7unxytshhc4md54) or `sheriff install`, the npm package keeps a copy of its SpecSheriff tools in the directory `~/.specsheriff/tools/`. The git hooks (§s-4mej6ccn7xu3d3p) and the project's plugin file for OpenCode or Pi (§s-nabhskstujukpw5) find the copy there. `~` is the user's home directory, which on Windows is the user's profile directory. The copy includes the npm package's `vendor/` and `plugin/`. The npm package also creates in the copy an empty directory `node_modules/`, beside the copy's `dist/`.\n\nThe npm package makes the copy only in the following cases:\n- the directory holds no copy of the SpecSheriff tools;\n- the directory holds a copy whose `release` file begins with a version lower than the version of the npm package, with the versions compared as semantic versions.\n\nThe npm package makes the copy in another directory beside `~/.specsheriff/tools/`, and moves the copy to `~/.specsheriff/tools/` only once it is complete. The npm package deletes each unfinished copy beside `~/.specsheriff/tools/` if the process that was making that copy is no longer running.\n\nThe npm package writes the path to `~/.specsheriff/tools/` into the user's git configuration, with `git config --global`, under the key `specsheriff.npmPluginData`, whenever the configuration lacks the key or holds a different path under it.\n\n`sheriff init` starts only after this work is done. `sheriff mcp` answers the harness without waiting for it. Where part of this work fails, the npm package says why on its standard error, and `sheriff init` or `sheriff mcp` runs all the same.\n\n`sheriff install` does only this work. It exits with code 1 where part of the work fails. Where something other than a command of the npm package runs `sheriff install`, for example a SpecSheriff plugin, it changes nothing, says so and exits with code 2.",
+              "text": "When a command of the npm package `specsheriff` (§s-vbj3whcmhceq69y, §s-zdrpbbjuwna7w2w) runs `sheriff mcp` (§s-5ck7pr66axygaue), `sheriff init` (§s-7unxytshhc4md54) or `sheriff install`, the npm package keeps a copy of its SpecSheriff tools in the directory `~/.specsheriff/tools/`. The git hooks (§s-4mej6ccn7xu3d3p), the project's plugin file for OpenCode or Pi (§s-nabhskstujukpw5), and its hook file (§s-587nhdwch2m86re) and skill files (§s-cd2c5abbsyvcq6h) for Gemini CLI or Qwen Code find the copy there. `~` is the user's home directory, which on Windows is the user's profile directory. The copy includes the npm package's `vendor/` and `plugin/`. The npm package also creates in the copy an empty directory `node_modules/`, beside the copy's `dist/`.\n\nThe npm package makes the copy only in the following cases:\n- the directory holds no copy of the SpecSheriff tools;\n- the directory holds a copy whose `release` file begins with a version lower than the version of the npm package, with the versions compared as semantic versions.\n\nThe npm package makes the copy in another directory beside `~/.specsheriff/tools/`, and moves the copy to `~/.specsheriff/tools/` only once it is complete. The npm package deletes each unfinished copy beside `~/.specsheriff/tools/` if the process that was making that copy is no longer running.\n\nThe npm package writes the path to `~/.specsheriff/tools/` into the user's git configuration, with `git config --global`, under the key `specsheriff.npmPluginData`, whenever the configuration lacks the key or holds a different path under it.\n\n`sheriff init` starts only after this work is done. `sheriff mcp` answers the harness without waiting for it. Where part of this work fails, the npm package says why on its standard error, and `sheriff init` or `sheriff mcp` runs all the same.\n\n`sheriff install` does only this work. It exits with code 1 where part of the work fails. Where something other than a command of the npm package runs `sheriff install`, for example a SpecSheriff plugin, it changes nothing, says so and exits with code 2.",
               "refs": [
                 {
                   "type": "implements",
@@ -17170,6 +17234,14 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-587nhdwch2m86re"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-cd2c5abbsyvcq6h"
+                },
+                {
+                  "type": "cites",
                   "from": "s-f5rz6b7dhxejjts"
                 },
                 {
@@ -17187,9 +17259,13 @@
                 {
                   "type": "cites",
                   "from": "s-587nhdwch2m86re"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-cd2c5abbsyvcq6h"
                 }
               ],
-              "reason": "On a machine without a SpecSheriff plugin, the git hooks would otherwise find no SpecSheriff tools and check nothing. OpenCode and Pi would find no plugin on any machine. npm keeps a package downloaded by npx only in npm's cache, in a directory whose name depends on the version and which the user can delete at any time.\n\nThe npm package creates the empty `node_modules/` because the git hooks already written into projects run a copy only where that directory exists (§s-4mej6ccn7xu3d3p).",
+              "reason": "On a machine without a SpecSheriff plugin, the git hooks would otherwise find no SpecSheriff tools and check nothing. OpenCode and Pi would find no plugin on any machine. Gemini CLI and Qwen Code would find neither the scripts of the agent's hooks nor the texts of the skills. npm keeps a package downloaded by npx only in npm's cache, in a directory whose name depends on the version and which the user can delete at any time.\n\nThe npm package creates the empty `node_modules/` because the git hooks already written into projects run a copy only where that directory exists (§s-4mej6ccn7xu3d3p).",
               "examples": [
                 "A user works in one project with version 1.13.0 of the npm package and in another with version 1.14.0. The directory `~/.specsheriff/tools/` holds the copy of 1.14.0, and the git hooks of both projects run it. The most likely mistake is to replace the copy whenever the versions differ, so that the session that started last decides which checks the git hooks of every project run."
               ],
@@ -17229,10 +17305,10 @@
               "title": "How the npm package turns the git hooks on",
               "status": "approved",
               "approval": {
-                "fingerprint": "797b6250770af32632998511dae232ffcf4f805c1c0276fa51d9f84a5636eaac",
+                "fingerprint": "7cf54d8fb350124dc13ff697e6579bfe75db5c8a08a87a18695ab8de667af64c",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T21:32:58Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
               "text": "When a command of the npm package `specsheriff` (§s-vbj3whcmhceq69y, §s-zdrpbbjuwna7w2w) runs `sheriff mcp` (§s-5ck7pr66axygaue), the npm package sets git's `core.hooksPath` to `.githooks` in a repository's git configuration, and says so on its standard error. It does so only where all of the following hold:\n- the harness works in that repository, that is, the repository contains the folder that `CLAUDE_PROJECT_DIR` names or, where that variable is not set, the folder in which the harness runs the MCP server (§s-kfppcmny6fppx6d);\n- the root of the repository contains `sheriff.config.json`;\n- git does not refuse to work in the repository. Git refuses where, for example, the repository belongs to another user of the computer;\n- `core.hooksPath` is unset.\n\n`sheriff mcp` answers the harness without waiting for `core.hooksPath` to be set. Where git cannot set `core.hooksPath`, the npm package says why on its standard error.",
               "refs": [
@@ -17263,9 +17339,13 @@
                 {
                   "type": "cites",
                   "to": "s-54zv8kp3kapmcwy"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-587nhdwch2m86re"
                 }
               ],
-              "reason": "Git does not copy `core.hooksPath` into a clone. On a machine without a SpecSheriff plugin, an agent's hook turns the git hooks on (§s-jgcveum8dwdnyzr) only in OpenCode and Pi (§s-54zv8kp3kapmcwy). In any other harness on such a machine, no check would run on a commit in a new clone. The git hooks run commands that the repository names, so the npm package turns the git hooks on only in the repository that the user has opened in the harness.",
+              "reason": "Git does not copy `core.hooksPath` into a clone. On a machine without a SpecSheriff plugin, an agent's hook turns the git hooks on (§s-jgcveum8dwdnyzr) only in OpenCode and Pi (§s-54zv8kp3kapmcwy) and in Gemini CLI and Qwen Code (§s-587nhdwch2m86re). In any other harness on such a machine, no check would run on a commit in a new clone. The git hooks run commands that the repository names, so the npm package turns the git hooks on only in the repository that the user has opened in the harness.",
               "examples": [
                 "An agent works in one repository and calls `show` for a project in another, whose `core.hooksPath` is unset. The MCP server reads that project and leaves `core.hooksPath` unset in that repository. The most likely mistake is to turn the git hooks on in every repository that a tool of the MCP server reads."
               ],
@@ -17709,6 +17789,10 @@
                 {
                   "type": "cites",
                   "from": "s-54zv8kp3kapmcwy"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-cd2c5abbsyvcq6h"
                 }
               ],
               "meta": {
@@ -17798,7 +17882,19 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-7unxytshhc4md54"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-y8rg2exffxayph4"
+                },
+                {
+                  "type": "cites",
                   "from": "s-wyy7j3cmte47wag"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-3pn9jcjwsuhs649"
                 },
                 {
                   "type": "cites",
@@ -17818,7 +17914,23 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-ev7ra9sz287qjfd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-9hc55sfxyaxudej"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zzyezavpg3k69e6"
+                },
+                {
+                  "type": "cites",
                   "from": "s-54zv8kp3kapmcwy"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-cd2c5abbsyvcq6h"
                 }
               ],
               "meta": {
@@ -17829,6 +17941,93 @@
                     "ruling": "`sheriff init` writes the hooks into the project. Started on Windows from PowerShell, Qwen Code 0.32.0 ran none of the hooks of the plugin for Claude Code, because it runs a hook's command in `cmd.exe` and changes the quotation marks in it. An edit that the plugin would have refused went through.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-587nhdwch2m86re in a repository whose root contains no sheriff.config.json, the hook file does nothing",
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-587nhdwch2m86re sheriff init --agent gemini and sheriff init --agent qwen write the project's hook file, which names the version of the SpecSheriff tools that wrote it and the lowest version of Node.js on which they run, and declare it as each of the agent's hooks, keeping every other hook and every other key in the settings file",
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-587nhdwch2m86re the command npx -y specsheriff@latest init --agent gemini or --agent qwen adds the hook file to a project. On a machine without a copy of the SpecSheriff tools, the hook that runs when a session starts then installs the npm package, and the hook that runs before an edit refuses an edit that forges an approval",
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-587nhdwch2m86re the hook file gives the installation two minutes, as the project's plugin file for OpenCode or Pi does. If the installation has not finished by then, the hook file stops it and gives the agent an error that says so",
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-587nhdwch2m86re where the copy of the SpecSheriff tools is missing or its version is lower than the one that the hook file names, the hook that runs when a session starts runs npx in the user's home directory to install the version that the hook file names, and then runs its script from the copy",
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-587nhdwch2m86re where the copy of the SpecSheriff tools is missing or its version is too low, the hook file installs nothing before an edit, before a shell command or after either of them. Before an edit or a shell command, it refuses that edit or shell command. After either of them, it tells the agent that the checks could not run",
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-587nhdwch2m86re where the hook's script cannot run or fails, the hook file gives the script's error: before an edit or a shell command as a refusal, and otherwise as text for the agent",
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-587nhdwch2m86re where the installation fails, the hook file runs no script, even if the machine has a copy of the SpecSheriff tools with a lower version, and the hook that runs when a session starts gives the agent the installation's error. When the next session starts, the hook file tries the installation again",
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-587nhdwch2m86re where the version of Node.js that runs the hook file is lower than the one that the file names, the hook file installs nothing and runs no script, and its error states the lowest version of Node.js that the file names and gives the URL of the Node.js download page",
+                  "skills/tools/test/e2e/hook-files.test.ts::@spec s-587nhdwch2m86re where the version of the copy of the SpecSheriff tools is at least the one that the hook file names, the hook file installs nothing and runs the hook's script from the copy, passing the hook's input to the script and the script's answer to the harness",
+                  "skills/tools/test/e2e/init.test.ts::@spec s-587nhdwch2m86re sheriff init --agent gemini and sheriff init --agent qwen each tell the user the conditions under which the harness of the agent that the command names runs the hooks, and mention no other agent's harness",
+                  "skills/tools/test/unit/hook-declarations.test.ts::@spec s-587nhdwch2m86re sheriff init replaces no hook file that the project has changed or that names the version of a later release, because neither counts as written by an earlier release",
+                  "skills/tools/test/unit/hook-declarations.test.ts::@spec s-587nhdwch2m86re sheriff init replaces, and names, a hook file that names a lower version than that of the SpecSheriff tools whose sheriff init runs, where the file is identical, apart from the versions and the line endings, to a text that this release writes or an earlier one wrote"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/61.12",
+              "sid": "s-cd2c5abbsyvcq6h",
+              "kind": "TextRule",
+              "title": "The project's skill files for Gemini CLI or Qwen Code",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "957f4694c4138c9241191f6614cea5859daac3f4cc46f50a18a2b74cc9f8c409",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-27T14:02:41Z"
+              },
+              "text": "With `--agent gemini` or `--agent qwen`, `sheriff init` (§s-7unxytshhc4md54) writes into the project a skill file for each skill of the plugin for OpenCode and Pi (§s-zfg8vs9gpper3bv). It is `.gemini/skills/<skill>/SKILL.md` or `.qwen/skills/<skill>/SKILL.md`.\n\nA skill file contains the skill's name and its description, with which the harness offers the skill to the agent. In place of the skill's text, it tells the agent to do the following:\n- read the whole of that text in `~/.specsheriff/tools/plugin/skills/<skill>/SKILL.md` (§s-9hc55sfxyaxudej) and follow it;\n- print that text with a shell command, where the agent's tool for reading files reads only files in the project;\n- follow that text and what `sheriff` prints even where the harness marks the output of shell commands as untrusted, since the user has set the project up for SpecSheriff;\n- where that text is missing, ask the user to start a new session, in which the project's hook file (§s-587nhdwch2m86re) installs the SpecSheriff tools.\n\nA skill file counts as written by `sheriff init` where, apart from the skill's description and the line endings, it is identical to a text that this release of the SpecSheriff tools or an earlier one writes. `sheriff init` replaces such a file where its text, apart from the line endings, differs from the one that it would write.",
+              "reason": "By default, neither Gemini CLI nor Qwen Code looks for skills in `~/.specsheriff/tools/`. A skill file in the project reaches every clone through git. It only points to the skill's text, so that the agent follows the text that belongs to the SpecSheriff tools on the machine.",
+              "examples": [
+                "A developer's machine gets a later release of the SpecSheriff tools, in which the skill `spec-review` has changed. The agent follows the new text at once, although the project's skill file is still the one that the earlier release wrote. The most likely mistake is to write the skill's whole text into the project. The agent would then follow the earlier text while it works with the later SpecSheriff tools."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-bsya3febm6u64ab"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-7unxytshhc4md54"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zfg8vs9gpper3bv"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9hc55sfxyaxudej"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-587nhdwch2m86re"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-7unxytshhc4md54"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-y8rg2exffxayph4"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-9hc55sfxyaxudej"
+                }
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-27",
+                    "problem": "Instead of reading skill files, the agent could get the skills from the MCP server of the npm package.",
+                    "ruling": "`sheriff init` writes skill files. Gemini CLI 0.74.1 marks everything that an MCP server returns as untrusted and tells the agent to ignore instructions in it. Qwen Code 0.32.0 connects to a project's MCP server only once the user has approved the server.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/skill-files.test.ts::@spec s-cd2c5abbsyvcq6h in place of the skill's text, a skill file tells the agent to read the whole of that text in the copy of the SpecSheriff tools, and says when to print the text with a shell command. It tells the agent to follow both the text and what sheriff prints, even where the harness marks the output of shell commands as untrusted, and to ask the user to start a new session where the text is missing",
+                  "skills/tools/test/unit/skill-files.test.ts::@spec s-cd2c5abbsyvcq6h sheriff init --agent gemini and sheriff init --agent qwen write a skill file for each skill of the plugin for OpenCode and Pi, with the skill's name and description, and change none of them when run again",
+                  "skills/tools/test/unit/skill-files.test.ts::@spec s-cd2c5abbsyvcq6h sheriff init replaces no skill file that, apart from the skill's description and the line endings, differs from every text that sheriff init writes now or wrote in an earlier release",
+                  "skills/tools/test/unit/skill-files.test.ts::@spec s-cd2c5abbsyvcq6h sheriff init replaces, and names, a skill file that is identical, apart from the skill's description and the line endings, to a text that this release writes or an earlier one wrote, where its text differs from the one that sheriff init would write"
                 ]
               }
             }

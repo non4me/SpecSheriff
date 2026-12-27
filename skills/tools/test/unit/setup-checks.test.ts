@@ -13,7 +13,7 @@ import { gitConfig } from "../repo.ts";
 
 const BEGIN = "<!-- specsheriff:begin, rewritten by sheriff init -->";
 const END = "<!-- specsheriff:end -->";
-const INIT_FIXES = /Running sheriff init(?: --agent (codex|antigravity|opencode|pi))? again/;
+const INIT_FIXES = /Running sheriff init(?: --agent (codex|antigravity|opencode|pi|gemini|qwen))? again/;
 
 /** The SpecSheriff tools as a plugin keeps them in `dir`: of the release `version`, which needs Node.js `node` or later. */
 function toolsAt(dir: string, version: string, node: string): void {
@@ -68,7 +68,7 @@ test("@spec s-y8rg2exffxayph4 in a repository that sheriff init has set up, ever
   for (const agent of AGENTS) {
     const checks = setupChecks(setUp(agent), agent, { env: equipped() });
     // For Antigravity, sheriff init declares no plugin, so there is no check of such a declaration.
-    assert.equal(checks.length, agent === "antigravity" ? 9 : 10, agent);
+    assert.equal(checks.length, agent === "antigravity" ? 10 : 11, agent);
     assert.ok(checks.every((c) => c.name), agent);
     assert.deepEqual(checks.flatMap((c) => c.faults), [], agent);
   }
@@ -169,6 +169,22 @@ test("@spec s-y8rg2exffxayph4 for the agent `codex`, a check fails where .codex/
   assert.deepEqual(matching(faults(root, "claude"), /\.codex\/hooks\.json/), [], "the hooks for Codex are not checked for claude");
 });
 
+test("@spec s-y8rg2exffxayph4 for each of the agents `codex`, `gemini` and `qwen`, a check fails where one of the two hooks that run before an edit and before a shell command is missing, even if the project has changed the other", () => {
+  for (const [agent, path, event] of [["codex", ".codex/hooks.json", "PreToolUse"], ["gemini", ".gemini/settings.json", "BeforeTool"], ["qwen", ".qwen/settings.json", "PreToolUse"]] as const) {
+    for (const kept of [0, 1]) {
+      const root = setUp(agent);
+      const settings = JSON.parse(readFileSync(join(root, path), "utf8"));
+      const both = settings.hooks[event];
+      settings.hooks[event] = [{ ...both[kept], hooks: [{ ...both[kept].hooks[0], timeout: 1 }] }];
+      writeFileSync(join(root, path), JSON.stringify(settings));
+      const found = faults(root, agent).filter((f) => f.includes(path));
+      assert.equal(found.length, 1, JSON.stringify(found));
+      assert.ok(found[0]!.startsWith(`the ${event} hook for ${both[1 - kept].matcher} in ${path} is missing.`), found[0]);
+      assert.match(found[0]!, INIT_FIXES);
+    }
+  }
+});
+
 test("@spec s-y8rg2exffxayph4 for each fault that running sheriff init again would fix, the text of the fault gives the command, including the option --agent where the fix needs it, and running all the commands given fixes all such faults", () => {
   const earlier = "Text that release 0.9.0 wrote.\n";
   const assets = assetsWith({ "instructions-block-0.9.0": earlier, "githook-0.9.0": "an earlier hook\n", "claude-enabledPlugins-0.1.0": "false", "codex-SessionStart-0.1.0": '{"old":true}', "plugin-file-pi-0.1.0": "an earlier plugin file\n", "plugin-file-tui-0.1.0": "an earlier plugin file\n" });
@@ -178,7 +194,7 @@ test("@spec s-y8rg2exffxayph4 for each fault that running sheriff init again wou
       git(root, "config", "--unset", "core.hooksPath");
       rmSync(join(root, ".githooks", "commit-msg"));
       writeFileSync(join(root, ".githooks", "pre-push"), "an earlier hook\n");
-      writeFileSync(join(root, agent === "claude" ? "CLAUDE.md" : "AGENTS.md"), `# Ours\n\n${block}`);
+      writeFileSync(join(root, agent === "claude" ? "CLAUDE.md" : agent === "gemini" ? "GEMINI.md" : "AGENTS.md"), `# Ours\n\n${block}`);
       // The settings of the other agents contain what an earlier release wrote, and those of this agent lack a declaration.
       put(root, ".claude/settings.json", JSON.stringify(agent === "claude" ? {} : { enabledPlugins: { "specsheriff@specsheriff-marketplace": false } }));
       put(root, ".codex/hooks.json", JSON.stringify(agent === "codex" ? {} : { hooks: { SessionStart: [{ old: true }] } }));
@@ -207,6 +223,57 @@ test("@spec s-y8rg2exffxayph4 for each of the agents `opencode` and `pi`, a chec
       assert.deepEqual(faults(root, agent), [`${path}, through which ${name} loads the SpecSheriff plugin, is missing. Running sheriff init --agent ${agent} again writes it.`]);
       for (const other of ["claude", "codex", "antigravity"] as const) assert.deepEqual(matching(faults(root, other), /through which/), [], other);
       writeFileSync(join(root, path), text);
+    }
+  }
+});
+
+test("@spec s-y8rg2exffxayph4 for each of the agents `gemini` and `qwen`, a check fails where the project's hook file for the agent's harness is missing or the project's settings file for that harness lacks the declaration of one of the agent's hooks, and says that running sheriff init again fixes the fault. The check does not treat a hook file or a declaration that the project has changed as missing", () => {
+  for (const [agent, name, before] of [["gemini", "Gemini CLI", "the BeforeTool hook for ^(run_shell_command)$"], ["qwen", "Qwen Code", "the PreToolUse hook for ^(run_shell_command|monitor)$"]] as const) {
+    const root = setUp(agent);
+    const [file, path] = [join(root, `.${agent}/specsheriff.mjs`), join(root, `.${agent}/settings.json`)];
+    const others = () => AGENTS.filter((other) => other !== agent).flatMap((other) => matching(faults(root, other), new RegExp(`\\.${agent}/`)));
+    const again = `Running sheriff init --agent ${agent} again writes it.`;
+    writeFileSync(file, "// ours\n");
+    assert.deepEqual(faults(root, agent), []);
+    rmSync(file);
+    assert.deepEqual(faults(root, agent), [`.${agent}/specsheriff.mjs, which ${name} runs as each of the agent's hooks, is missing. ${again}`]);
+    assert.deepEqual(others(), []);
+    init(root, agent);
+    const settings = JSON.parse(readFileSync(path, "utf8"));
+    const held = JSON.stringify(settings);
+    const event = agent === "gemini" ? "BeforeTool" : "PreToolUse";
+    settings.hooks[event].pop();
+    delete settings.hooks.SessionStart;
+    writeFileSync(path, JSON.stringify(settings));
+    assert.deepEqual(faults(root, agent), ["the SessionStart hook", before].map((hook) => `${hook} in .${agent}/settings.json is missing. ${again}`));
+    assert.deepEqual(others(), []);
+    writeFileSync(path, held.replaceAll(`node .${agent}/specsheriff.mjs`, `node --no-warnings .${agent}/specsheriff.mjs`));
+    assert.deepEqual(faults(root, agent), []);
+  }
+});
+
+test("@spec s-y8rg2exffxayph4 whichever agent the checks are run for, a check fails where the project's hook file for Gemini CLI or Qwen Code contains, apart from the versions that it names, a text that an earlier release of sheriff init wrote and this release does not write, or where the project's settings file for either harness contains a declaration that an earlier release wrote. Each check says that running sheriff init again fixes the fault", () => {
+  const old = '// An earlier hook file.\nconst TOOLS = "0.6.0";\nconst NODE = "18.0";\n';
+  const entry = { hooks: [{ type: "command", command: "node an-earlier-hook.mjs" }] };
+  for (const agent of ["gemini", "qwen"] as const) {
+    const root = setUp(agent);
+    const [file, path] = [join(root, `.${agent}/specsheriff.mjs`), join(root, `.${agent}/settings.json`)];
+    const now = readFileSync(file, "utf8");
+    const settings = JSON.parse(readFileSync(path, "utf8"));
+    const assets = assetsWith({ [`plugin-file-${agent}-0.5.0`]: old.replace("0.6.0", "0.5.0"), [`plugin-file-${agent}-0.8.0`]: now, [`${agent}-SessionStart-0.5.0`]: JSON.stringify(entry) });
+    const again = `Running sheriff init --agent ${agent} again replaces it.`;
+    const found = (asked: Agent) => matching(faults(root, asked, { assets }), /earlier release/);
+    for (const asked of AGENTS) {
+      writeFileSync(file, old.replaceAll("\n", "\r\n"));
+      assert.deepEqual(found(asked), [`.${agent}/specsheriff.mjs contains what an earlier release of sheriff init wrote. ${again}`], asked);
+      // Only the version is lower: this release writes the same text.
+      writeFileSync(file, now.replace(/TOOLS = ".*"/, 'TOOLS = "0.8.0"'));
+      assert.deepEqual(found(asked), []);
+      writeFileSync(path, JSON.stringify({ hooks: { ...settings.hooks, SessionStart: [entry] } }));
+      const [fault, ...more] = found(asked);
+      assert.deepEqual(more, []);
+      assert.ok(fault?.includes(`the SessionStart hook in .${agent}/settings.json`) && fault.endsWith(again), fault);
+      writeFileSync(path, JSON.stringify(settings));
     }
   }
 });

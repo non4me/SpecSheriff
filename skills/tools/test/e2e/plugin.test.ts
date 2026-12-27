@@ -1401,21 +1401,22 @@ test("@spec s-y8rg2exffxayph4 in Antigravity, the hook that runs when a session 
   assert.deepEqual(faults(initialised("claude")), ["- AGENTS.md lacks SpecSheriff's block of instructions. Running sheriff init --agent antigravity again writes it."]);
 });
 
-test("@spec s-y8rg2exffxayph4 sheriff doctor runs the checks of the repository's setup for one agent, claude, codex, antigravity, opencode or pi", () => {
+test("@spec s-y8rg2exffxayph4 sheriff doctor runs the checks of the repository's setup for one of the agents that sheriff init supports", () => {
   const root = initialised();
   const doctor = (agent: string) =>
     spawnSync(process.execPath, [`${TOOLS}/dist/cli.js`, "doctor", "--agent", agent], { cwd: root, encoding: "utf8", env: current(plugins().env) }).stdout;
   // sheriff init has set the repository up for Claude Code only, so only the checks for codex find the hooks of Codex CLI missing.
   assert.match(doctor("codex"), /the SessionStart hook in \.codex\/hooks\.json is missing/);
-  for (const agent of ["claude", "antigravity", "opencode", "pi"]) assert.doesNotMatch(doctor(agent), /\.codex\/hooks\.json is missing/, agent);
+  for (const agent of ["claude", "antigravity", "opencode", "pi", "gemini", "qwen"]) assert.doesNotMatch(doctor(agent), /\.codex\/hooks\.json is missing/, agent);
   // The checks for claude find the declaration of the plugin missing, which the checks for codex do not look for.
   rmSync(join(root, ".claude", "settings.json"));
   assert.match(doctor("claude"), /\.claude\/settings\.json/);
-  for (const agent of ["codex", "antigravity", "opencode", "pi"]) assert.doesNotMatch(doctor(agent), /\.claude\/settings\.json/, agent);
+  for (const agent of ["codex", "antigravity", "opencode", "pi", "gemini", "qwen"]) assert.doesNotMatch(doctor(agent), /\.claude\/settings\.json/, agent);
   for (const [agent, path] of [["opencode", ".opencode/plugins/specsheriff.js"], ["pi", ".pi/extensions/specsheriff.js"]] as const) {
     assert.ok(doctor(agent).includes(`${path}, through which`), agent);
     for (const other of ["claude", "codex", "antigravity"]) assert.ok(!doctor(other).includes(path), other);
   }
+  for (const agent of ["gemini", "qwen"]) assert.ok(doctor(agent).includes(`.${agent}/specsheriff.mjs, which`), agent);
 });
 
 test("@spec s-y8rg2exffxayph4 the hook that runs when a session starts runs the checks of the repository's setup only where Node.js is at least the version that the SpecSheriff tools need", () => {

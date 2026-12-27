@@ -71,13 +71,34 @@ test("@spec s-b9ed8rbg3zt5vxa for --agent codex, writeBlock writes into AGENTS.o
   assert.deepEqual(report.written, ["AGENTS.md"]);
 });
 
-test("@spec s-b9ed8rbg3zt5vxa for --agent antigravity, writeBlock writes into AGENTS.md at the root, whichever other instruction files exist, and creates AGENTS.md where it is missing", () => {
-  const others = { "AGENTS.override.md": "# Override\n", "CLAUDE.md": "# Ours\n", ".claude/CLAUDE.md": "# Theirs\n" };
-  for (const [held, after] of [[{ ...others, "AGENTS.md": "# Agents\n" }, `# Agents\n\n${BLOCK}`], [others, BLOCK]] as const) {
-    const root = repository(held);
-    writeBlock(root, "antigravity", initReport());
-    assert.equal(read(root, "AGENTS.md"), after);
-    for (const [path, text] of Object.entries(others)) assert.equal(read(root, path), text, path);
+test("@spec s-b9ed8rbg3zt5vxa for --agent antigravity and for --agent qwen, writeBlock writes the block into AGENTS.md at the root, whichever other instruction files exist, and creates AGENTS.md where it is missing", () => {
+  const others = { "AGENTS.override.md": "# Override\n", "CLAUDE.md": "# Ours\n", ".claude/CLAUDE.md": "# Theirs\n", "GEMINI.md": "# Gemini\n", "QWEN.md": "# Qwen\n" };
+  for (const agent of ["antigravity", "qwen"] as const) {
+    for (const [held, after] of [[{ ...others, "AGENTS.md": "# Agents\n" }, `# Agents\n\n${BLOCK}`], [others, BLOCK]] as const) {
+      const root = repository(held);
+      writeBlock(root, agent, initReport());
+      assert.equal(read(root, "AGENTS.md"), after);
+      for (const [path, text] of Object.entries(others)) assert.equal(read(root, path), text, path);
+    }
+  }
+});
+
+test("@spec s-b9ed8rbg3zt5vxa for --agent gemini, writeBlock writes the block into AGENTS.md at the root where the key context.fileName in the project's .gemini/settings.json names AGENTS.md, and into GEMINI.md at the root otherwise, whichever other instruction files exist. It creates the file where it is missing", () => {
+  const settings = (fileName?: unknown) => JSON.stringify({ ui: {}, context: { fileName } });
+  const cases: Array<[string | null, "AGENTS.md" | "GEMINI.md"]> = [
+    [settings("AGENTS.md"), "AGENTS.md"], [settings(["GEMINI.md", "AGENTS.md"]), "AGENTS.md"],
+    [null, "GEMINI.md"], ["{}", "GEMINI.md"], [settings(), "GEMINI.md"], [settings("CONTEXT.md"), "GEMINI.md"], [settings(["CONTEXT.md", "docs/AGENTS.md"]), "GEMINI.md"], ["{ not JSON", "GEMINI.md"],
+  ];
+  for (const [held, chosen] of cases) {
+    const other = chosen === "AGENTS.md" ? "GEMINI.md" : "AGENTS.md";
+    for (const missing of [false, true]) {
+      const root = repository({ [other]: "# Other\n", "CLAUDE.md": "# Ours\n", ...(missing ? {} : { [chosen]: "# Chosen\n" }), ...(held === null ? {} : { ".gemini/settings.json": held }) });
+      const report = initReport();
+      writeBlock(root, "gemini", report);
+      assert.equal(read(root, chosen), missing ? BLOCK : `# Chosen\n\n${BLOCK}`, String(held));
+      assert.deepEqual(report.written, [missing ? chosen : `SpecSheriff's block of instructions in ${chosen}`]);
+      assert.deepEqual([read(root, other), read(root, "CLAUDE.md")], ["# Other\n", "# Ours\n"]);
+    }
   }
 });
 
@@ -197,20 +218,22 @@ test("@spec s-b9ed8rbg3zt5vxa sheriff init and sheriff remove each leave a file 
   assert.deepEqual(remove, { ...removeReport(), left: ["AGENTS.md, which git ignores"] });
 });
 
-test("@spec s-b9ed8rbg3zt5vxa sheriff remove takes the block, its markers and the blank line before it out of AGENTS.md, AGENTS.override.md and CLAUDE.md at the root and out of .claude/CLAUDE.md, deletes a file that is then left with nothing but blank lines, and changes nothing when run again", () => {
+test("@spec s-b9ed8rbg3zt5vxa sheriff remove takes the block, its markers and the blank line before it out of AGENTS.md, AGENTS.override.md, CLAUDE.md and GEMINI.md at the root and out of .claude/CLAUDE.md, deletes a file that is then left with nothing but blank lines, and changes nothing when run again", () => {
   const root = repository({
     "AGENTS.md": `# Agents\n\n${BLOCK}`, "AGENTS.override.md": `\n\n${BLOCK}`, "CLAUDE.md": `# Ours\r\n\r\n${BLOCK.replaceAll("\n", "\r\n")}More.\r\n`,
-    ".claude/CLAUDE.md": BLOCK, "docs/AGENTS.md": `# Docs\n\n${BLOCK}`,
+    ".claude/CLAUDE.md": BLOCK, "docs/AGENTS.md": `# Docs\n\n${BLOCK}`, "GEMINI.md": `# Gemini\n\n${BLOCK}`,
   });
   const report = removeReport();
   removeBlock(root, report);
   assert.equal(read(root, "AGENTS.md"), "# Agents\n");
   assert.equal(read(root, "CLAUDE.md"), "# Ours\r\nMore.\r\n");
+  assert.equal(read(root, "GEMINI.md"), "# Gemini\n");
   assert.ok(!existsSync(join(root, "AGENTS.override.md")));
   assert.ok(!existsSync(join(root, ".claude/CLAUDE.md")));
   assert.equal(read(root, "docs/AGENTS.md"), `# Docs\n\n${BLOCK}`);
   assert.deepEqual(report.removed.sort(), [
     ".claude/CLAUDE.md", "AGENTS.override.md", "from AGENTS.md, SpecSheriff's block of instructions", "from CLAUDE.md, SpecSheriff's block of instructions",
+    "from GEMINI.md, SpecSheriff's block of instructions",
   ]);
   const again = removeReport();
   removeBlock(root, again);

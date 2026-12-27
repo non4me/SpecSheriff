@@ -13,7 +13,7 @@ const END = "<!-- specsheriff:end -->";
 /** The lines between the markers that this release writes. */
 const TEXT = readFileSync(new URL("instructions-block", ASSETS), "utf8");
 /** The files that sheriff remove takes the block out of. */
-const REMOVED_FROM = ["AGENTS.md", "AGENTS.override.md", "CLAUDE.md", ".claude/CLAUDE.md"];
+const REMOVED_FROM = ["AGENTS.md", "AGENTS.override.md", "CLAUDE.md", "GEMINI.md", ".claude/CLAUDE.md"];
 const NAME = "SpecSheriff's block of instructions";
 const MALFORMED = `in which a marker of ${NAME} is repeated, unpaired or out of order`;
 
@@ -125,10 +125,20 @@ export function outsideBlock(text: string): string {
 const ignored = (root: string, path: string) => git(root, "check-ignore", "-q", "--", path).ok;
 const read = (root: string, path: string) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null);
 
+/** Whether the project's settings for Gemini CLI have it read `AGENTS.md`: the key `context.fileName` holds that name, or a list that includes it. */
+function geminiReadsAgents(root: string): boolean {
+  try {
+    return [JSON.parse(read(root, ".gemini/settings.json") ?? "{}")?.context?.fileName].flat().includes("AGENTS.md");
+  } catch {
+    return false; // sheriff init names a settings file that is not JSON
+  }
+}
+
 /** The instruction file into which sheriff init writes the block for the agent. */
 function chosen(root: string, agent: Agent): string {
   if (agent === "codex") return read(root, "AGENTS.override.md")?.trim() ? "AGENTS.override.md" : "AGENTS.md";
-  if (agent === "antigravity") return "AGENTS.md";
+  if (agent === "antigravity" || agent === "qwen") return "AGENTS.md";
+  if (agent === "gemini") return geminiReadsAgents(root) ? "AGENTS.md" : "GEMINI.md";
   const first = (...paths: string[]) => paths.find((path) => existsSync(join(root, path)));
   // OpenCode and Pi each read only the first of these files that exists.
   if (agent === "opencode") return first("AGENTS.md", "CLAUDE.md") ?? "AGENTS.md";

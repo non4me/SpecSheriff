@@ -8,6 +8,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 // include copy.js
 
+// include run.js
+
 // include load.js
 
 /** The tools of OpenCode that edit files or run shell commands. */

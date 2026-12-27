@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { BASE, file, node, OWN, repo } from "../fixture.ts";
 import { slashed } from "../plugin.ts";
 import { REPO } from "../repo.ts";
@@ -162,5 +163,46 @@ test("@spec s-54zv8kp3kapmcwy in Gemini CLI and Qwen Code, the hook that runs wh
     said(hook(tools, "session-start", harness, { cwd: project() }, env), harness, "session-start");
     for (const path of [`${home}/data`, `${home}/other`, `${tools}/plugin/node_modules`]) assert.ok(!existsSync(path), path);
     assert.doesNotMatch(read(`${home}/gitconfig`), /PluginData/i, "no other copy of the tools is recorded for the git hooks");
+  }
+});
+
+test("@spec s-y8rg2exffxayph4 in Gemini CLI or Qwen Code, the hook that runs when a session starts runs the checks of the repository's setup for the agent of that harness, gemini or qwen", () => {
+  for (const harness of HARNESSES) {
+    const { home, env } = machine();
+    const tools = kept(home);
+    // The git hooks find the copy, as they do once the npm package has recorded its path.
+    writeFileSync(`${home}/gitconfig`, `${read(`${home}/gitconfig`)}[specsheriff]\n\tnpmPluginData = ${tools}\n`);
+    for (const agent of [harness, "claude"]) {
+      const root = folder("project");
+      spawnSync("git", ["init", "-q"], { cwd: root });
+      const set = spawnSync(process.execPath, [`${tools}/dist/cli.js`, "init", "--agent", agent], { cwd: root, env, encoding: "utf8" });
+      assert.equal(set.status, 0, set.stderr);
+      const text = said(hook(tools, "session-start", harness, { cwd: root }, env), harness, "session-start");
+      const faults = (text.split("faults below.")[1] ?? "").match(/^- .*$/gm) ?? [];
+      if (agent === harness) assert.deepEqual(faults, []);
+      else assert.ok(faults.length > 0 && faults.every((fault) => fault.includes(`Running sheriff init --agent ${harness} again`)), faults.join("\n"));
+    }
+  }
+});
+
+test("@spec s-ev7ra9sz287qjfd in Gemini CLI and Qwen Code, where sheriff hook has not finished within 50 seconds, the script of a hook that runs before an edit or a shell command stops sheriff hook and refuses the edit or the shell command. In the hook that runs after either of them, the script sets no such limit", () => {
+  const { home, env } = machine();
+  const tools = kept(home, `import("node:fs").then((fs) => fs.writeFileSync(${JSON.stringify(`${home}/pid`)}, String(process.pid))); setTimeout(() => process.stdout.write('{"late":true}'), 3000);\n`);
+  const root = project();
+  // Each limit that hook.mjs sets is recorded, and lasts a fiftieth of its time, so that the test does not wait for 50 seconds.
+  writeFileSync(`${home}/limits.mjs`, [
+    'import child from "node:child_process";', 'import { appendFileSync } from "node:fs";', 'import { syncBuiltinESMExports } from "node:module";', "const { spawnSync } = child;",
+    "child.spawnSync = (program, args, options = {}) => {", "  if (!options.timeout) return spawnSync(program, args, options);",
+    `  appendFileSync(${JSON.stringify(`${home}/limits`)}, options.timeout + "\\n");`, "  return spawnSync(program, args, { ...options, timeout: options.timeout / 50 });", "};", "syncBuiltinESMExports();", "",
+  ].join("\n"));
+  env.NODE_OPTIONS = `--import=${pathToFileURL(`${home}/limits.mjs`).href}`;
+  for (const harness of HARNESSES) {
+    writeFileSync(`${home}/limits`, "");
+    for (const kind of REFUSING) {
+      assert.match(said(hook(tools, kind, harness, command(root, "ls"), env), harness, kind), /therefore refused: sheriff hook did not finish within 50 seconds/);
+      assert.throws(() => process.kill(Number(read(`${home}/pid`)), 0), `${kind}: sheriff hook still runs`);
+    }
+    assert.equal(hook(tools, "after-edit", harness, command(root, "ls"), env).stdout, '{"late":true}');
+    assert.equal(read(`${home}/limits`), "50000\n50000\n");
   }
 });
