@@ -287,25 +287,39 @@ test("@spec s-68ds99w8wd67aae gives Gemini CLI and Qwen Code the schema of the v
   }
 });
 
-test("@spec s-avvnasjhsfkgajh gives Gemini CLI, of what it keeps for the user, only the credentials and the choice of the provider serving the model, and gives Qwen Code the choice of the model too", () => {
+test("@spec s-avvnasjhsfkgajh gives Gemini CLI and Qwen Code only the following from what each of them keeps for the user: the credentials, the settings that name the provider serving the model and, for Qwen Code, the settings that name the model", () => {
   for (const name of ["gemini", "qwen"] as const) {
-    const { seen } = machine(name, { ...OTHER_FILES[name], [`${FOLDER[name]}${SETTINGS[name]}`]: JSON.stringify(USER_SETTINGS[name]) }).run();
+    const { seen } = machine(name, { ...OTHER_FILES[name], ...atHome(name, everyFile(name)), [`${FOLDER[name]}${SETTINGS[name]}`]: JSON.stringify(USER_SETTINGS[name]) }).run();
     const kept = JSON.stringify(seen.files);
     assert.doesNotMatch(kept, /Spanish|folderTrust|hooks|fileName|gemini-2\.5-flash|yolo/, name);
     assert.equal(kept.includes("my-model"), name === "qwen");
+    for (const [path, text] of Object.entries(everyFile(name))) assert.equal(seen.files[path], text);
+    const given = settingsOf(name, seen);
+    assert.deepEqual(given.security, { auth: USER_SETTINGS[name].security.auth });
+    if (name === "qwen") assert.deepEqual([given.modelProviders, given.providerProtocol, given.env], [USER_SETTINGS.qwen.modelProviders, USER_SETTINGS.qwen.providerProtocol, USER_SETTINGS.qwen.env]);
   }
 });
 
-test("@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code in an empty directory, with the runner's own variables and those of the user's variables that the list allows, and with none of the variables of the session that made the change", () => {
+test("@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code with the system prompt that sheriff review writes and with their tools turned off, as far as each of the two CLIs allows. Qwen Code returns its answer through the tool structured_output, so this tool stays on", () => {
+  const [gemini, qwen] = [machine("gemini").run().seen, machine("qwen").run().seen];
+  for (const seen of [gemini, qwen]) assert.ok(seen.system.startsWith(`${SYSTEM_PROMPT}\n\n\`\`\`\n`));
+  assert.deepEqual(settingsOf("gemini", gemini).tools, { core: [] });
+  assert.equal(qwen.args[qwen.args.indexOf("--core-tools") + 1], "structured_output");
+  assert.match(qwen.args[qwen.args.indexOf("--exclude-tools") + 1]!, /^agent,.*,skill,.*,update_goal$/);
+});
+
+test("@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code in an empty directory, with the runner's own variables, with those of the user's variables that the list allows and, for Qwen Code, with those that hold the keys of the user's providers. None of the variables of the session that made the change reaches them", () => {
   const allowed = {
     gemini: { GEMINI_API_KEY: "k", GEMINI_API_KEY_AUTH_MECHANISM: "bearer", GEMINI_CLI_CUSTOM_HEADERS: "h", GEMINI_CLI_USE_COMPUTE_ADC: "true", GEMINI_FORCE_FILE_STORAGE: "true", GEMINI_FORCE_ENCRYPTED_FILE_STORAGE: "false", GEMINI_MODEL: "m", GOOGLE_API_KEY: "g", GOOGLE_GENAI_USE_VERTEXAI: "true", CLOUD_SHELL: "true", WSL_DISTRO_NAME: "Ubuntu" },
     qwen: { DASHSCOPE_API_KEY: "d", QWEN_MODEL: "m", QWEN_OAUTH: "o", OPENAI_API_KEY: "a" },
   };
   const session = { GEMINI_CLI: "1", GEMINI_SESSION_ID: "s", GEMINI_CLI_SYSTEM_SETTINGS_PATH: "/s", QWEN_CODE: "1", QWEN_PROJECT_DIR: "/p", CLAUDECODE: "1", GIT_DIR: "/r/.git", SHERIFF_TEST_SECRET: "x" };
   for (const name of ["gemini", "qwen"] as const) {
-    const { user, run } = machine(name);
-    const { seen } = run(undefined, { env: { ...allowed[name], ...session } });
+    const { user, run } = machine(name, { [`${FOLDER[name]}${SETTINGS[name]}`]: JSON.stringify(USER_SETTINGS[name]) });
+    const { seen } = run(undefined, { env: { ...allowed[name], ...session, MY_KEY: "a provider's key" } });
     assert.deepEqual(seen.cwd, []);
+    // Of the two, only the settings of Qwen Code name the variable of a provider's key.
+    assert.equal(seen.env.MY_KEY, name === "qwen" ? "a provider's key" : undefined);
     for (const [key, value] of Object.entries(allowed[name])) assert.equal(seen.env[key], value, key);
     for (const key of Object.keys(session)) assert.equal(seen.env[key], undefined, key);
     // The operating system's keyring is found through the user's home directory.

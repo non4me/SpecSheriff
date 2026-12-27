@@ -595,6 +595,8 @@ export function codexArgs(values: Record<string, string>, files: { prompt: strin
     "-c", "skills.include_instructions=false",
     "-c", "skills.bundled.enabled=false",
     "-c", "web_search='disabled'",
+    // Without this setting, Codex CLI reads each `AGENTS.md` from the nearest directory with a `.git` down to the working directory. That directory can be the one for temporary files.
+    "-c", "project_doc_max_bytes=0",
     ...CODEX_FEATURES_OFF.flatMap((f) => ["--disable", f]),
     ...(values.codexModel ? ["-m", values.codexModel] : []),
     "--output-schema", files.schema,

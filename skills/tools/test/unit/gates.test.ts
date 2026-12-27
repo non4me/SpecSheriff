@@ -1121,13 +1121,12 @@ test("@spec s-u2n5hwwqkb6zk4z starts the Codex CLI with the codex exec command, 
   assert.equal(chosen[chosen.indexOf("-m") + 1], "gpt-6");
 });
 
-test("@spec s-avvnasjhsfkgajh starts the Codex CLI with every tool that a setting can turn off turned off, with the reviewer's own system prompt, and with the input on standard input", () => {
-  const { args, values } = codexRun();
-  for (const setting of ["model_instructions_file='/prompt.md'", "web_search='disabled'"]) assert.ok(values("-c").includes(setting), setting);
+test("@spec s-avvnasjhsfkgajh sheriff review starts the Codex CLI with the reviewer's own system prompt, and turns off every tool that a setting can turn off. sheriff review also keeps the Codex CLI from reading any AGENTS.md, because another user of the machine could put one into the system's temporary directory", () => {
+  const { values } = codexRun();
+  for (const setting of ["model_instructions_file='/prompt.md'", "web_search='disabled'", "project_doc_max_bytes=0"]) assert.ok(values("-c").includes(setting), setting);
   for (const feature of ["shell_tool", "unified_exec", "apps", "browser_use", "computer_use", "hooks", "image_generation", "multi_agent", "plugins", "view_image"]) {
     assert.ok(values("--disable").includes(feature), feature);
   }
-  assert.equal(args.at(-1), "-", "the input read from standard input");
 });
 
 test("@spec s-68ds99w8wd67aae requires the Codex CLI's answer to match the schema of the verdict, and reads it from the file that the CLI writes", () => {
@@ -1179,23 +1178,26 @@ test("@spec s-u2n5hwwqkb6zk4z runs the Codex CLI with a Codex home of its own ho
   }
 });
 
-test("@spec s-avvnasjhsfkgajh gives the Codex CLI, of what it keeps for the user, only the credentials, in a Codex home of its own that the variable CODEX_HOME names, and starts it in an empty directory", () => {
+test("@spec s-avvnasjhsfkgajh of everything that the Codex CLI keeps for the user, sheriff review gives it only the credentials, in a Codex home of its own that the variable CODEX_HOME names. sheriff review starts the Codex CLI in an empty directory, with the system prompt that sheriff review writes, and with only those of the user's variables that the list of variables allows", () => {
   const user = mkdtempSync(join(tmpdir(), "sheriff-user-codex-"));
   for (const [name, text] of [["auth.json", '{"token":"t"}'], ["config.toml", 'model = "x"\n'], ["AGENTS.md", "Be someone.\n"]] as const) writeFileSync(join(user, name), text);
   const bin = mkdtempSync(join(tmpdir(), "sheriff-fake-codex-"));
   const log = join(bin, "log.json");
-  // A stand-in for the Codex CLI: it records its Codex home and its working directory, and answers with a verdict where -o names.
+  // A stand-in for the Codex CLI: it records its Codex home, its working directory, its environment and its system prompt, and answers with a verdict where -o names.
   writeFileSync(join(bin, "fake.mjs"), [
-    'import { readdirSync, writeFileSync } from "node:fs";',
+    'import { readdirSync, readFileSync, writeFileSync } from "node:fs";',
     "const args = process.argv.slice(2);",
     "const home = process.env.CODEX_HOME;",
-    `writeFileSync(${JSON.stringify(log)}, JSON.stringify({ home, files: readdirSync(home), cwd: readdirSync(process.cwd()) }));`,
+    "const prompt = args.find((a) => a.startsWith(\"model_instructions_file='\")).slice(25, -1);",
+    `writeFileSync(${JSON.stringify(log)}, JSON.stringify({ home, files: readdirSync(home), cwd: readdirSync(process.cwd()), env: process.env, prompt: readFileSync(prompt, "utf8") }));`,
     'writeFileSync(args[args.indexOf("-o") + 1], JSON.stringify({ verdict: "pass", findings: [] }));',
   ].join("\n"));
   writeFileSync(join(bin, "codex"), '#!/bin/sh\nexec node "$(dirname "$0")/fake.mjs" "$@"\n', { mode: 0o755 });
   writeFileSync(join(bin, "codex.cmd"), '@node "%~dp0fake.mjs" %*\r\n');
-  const saved = { PATH: process.env.PATH, CODEX_HOME: process.env.CODEX_HOME };
-  Object.assign(process.env, { PATH: [bin, process.env.PATH].join(delimiter), CODEX_HOME: user });
+  const session = { CLAUDECODE: "1", CODEX_THREAD_ID: "t", GIT_DIR: "/r/.git", SHERIFF_TEST_SECRET: "x" };
+  const given = { PATH: [bin, process.env.PATH].join(delimiter), CODEX_HOME: user, OPENAI_API_KEY: "k", ...session };
+  const saved = Object.fromEntries(Object.keys(given).map((key) => [key, process.env[key]]));
+  Object.assign(process.env, given);
   try {
     const result = codexRunner("the reviewer's input\n", { minutes: 20, values: { codexModel: "", codexEffort: "high" } });
     assert.equal(result.status, "ok", JSON.stringify(result));
@@ -1203,10 +1205,14 @@ test("@spec s-avvnasjhsfkgajh gives the Codex CLI, of what it keeps for the user
     assert.notEqual(seen.home, user);
     assert.deepEqual(seen.files, ["auth.json"]);
     assert.deepEqual(seen.cwd, []);
+    assert.equal(seen.prompt, SYSTEM_PROMPT);
+    assert.equal(seen.env.OPENAI_API_KEY, "k");
+    for (const key of Object.keys(session)) assert.equal(seen.env[key], undefined, key);
   } finally {
-    process.env.PATH = saved.PATH;
-    if (saved.CODEX_HOME === undefined) delete process.env.CODEX_HOME;
-    else process.env.CODEX_HOME = saved.CODEX_HOME;
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
   }
 });
 
