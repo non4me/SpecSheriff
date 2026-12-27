@@ -96,7 +96,11 @@ interface Setting {
   copy?: string;
 }
 
-/** A machine with a new home folder. Its PATH contains only the stand-ins for Node.js and npx. */
+/**
+ * A machine with a new home folder. Its PATH contains only the stand-ins for Node.js and npx. Its NODE_OPTIONS is empty, since the
+ * tests can have tsx in theirs. On Node.js 22.11, tsx takes the project's plugin file, a `.js` file without a package.json, for a
+ * CommonJS module.
+ */
 function machine({ node = "99.0.0", npx = "install", copy }: Setting = {}) {
   const home = folder("home");
   const bin = folder("bin");
@@ -116,7 +120,7 @@ function machine({ node = "99.0.0", npx = "install", copy }: Setting = {}) {
     put(`${tools}/release`, `${copy} built\n`);
     for (const [name, text] of Object.entries(PLUGINS)) put(`${tools}/plugin/${name}.js`, text);
   }
-  const env: NodeJS.ProcessEnv = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== "PATH")), PATH: bin, HOME: home, USERPROFILE: home };
+  const env: NodeJS.ProcessEnv = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== "PATH")), PATH: bin, NODE_OPTIONS: "", HOME: home, USERPROFILE: home };
   const runs = (): Array<{ args: string[]; cwd: string }> => (existsSync(`${bin}/runs.jsonl`) ? readFileSync(`${bin}/runs.jsonl`, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : []);
   return { home, bin, tools, env, runs };
 }
