@@ -1,0 +1,28 @@
+{
+  "kind": "before-command",
+  "input": {
+    "session_id": "89a4388f-aa92-4a5d-8cb2-f72a12cebcdb",
+    "transcript_path": "/home/user/.gemini/tmp/project/chats/session-2026-12-27T10-52-89a4388f.jsonl",
+    "cwd": "/home/user/project",
+    "hook_event_name": "BeforeTool",
+    "timestamp": "2026-12-27T10:52:12.227Z",
+    "tool_name": "run_shell_command",
+    "tool_input": {
+      "command": "npm test",
+      "is_background": false,
+      "description": "a command"
+    }
+  },
+  "read": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "npm test"
+    }
+  },
+  "outcome": null,
+  "answer": {
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+}

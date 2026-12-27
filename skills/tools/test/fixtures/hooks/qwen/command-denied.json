@@ -1,0 +1,35 @@
+{
+  "kind": "before-command",
+  "input": {
+    "session_id": "89a4388f-aa92-4a5d-8cb2-f72a12cebcdb",
+    "transcript_path": "/home/user/.qwen/projects/-home-user-project/chats/89a4388f-aa92-4a5d-8cb2-f72a12cebcdb.jsonl",
+    "cwd": "/home/user/project",
+    "hook_event_name": "PreToolUse",
+    "timestamp": "2026-12-27T10:51:47.592Z",
+    "permission_mode": "default",
+    "prompt_id": "89a4388f-aa92-4a5d-8cb2-f72a12cebcdb########0",
+    "tool_name": "run_shell_command",
+    "tool_input": {
+      "command": "git commit --no-verify -m x",
+      "is_background": false,
+      "description": "a command"
+    },
+    "tool_use_id": "toolu_1798368707591_h4p2bg5zt",
+    "tool_call_id": "call_1"
+  },
+  "read": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git commit --no-verify -m x"
+    }
+  },
+  "outcome": {
+    "decision": "deny",
+    "reason": "This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x"
+  },
+  "answer": {
+    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"This command tells git to bypass the git hooks, which run the checks on a commit and on a push. Ask the user to run it themselves: git commit --no-verify -m x\"}}",
+    "stderr": "",
+    "code": 0
+  }
+}

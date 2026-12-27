@@ -3215,6 +3215,10 @@
             {
               "type": "cites",
               "from": "s-zfg8vs9gpper3bv"
+            },
+            {
+              "type": "cites",
+              "from": "s-587nhdwch2m86re"
             }
           ],
           "reason": "Adopting the method and removing it each take one command, so that nobody has to know every file and setting that the SpecSheriff tools need. What `sheriff init` writes reaches every clone through git, so the checks run the same way for everyone who works on the project (§s-epaw9sgyaajzn8g). Each command changes only what serves the SpecSheriff tools, and leaves the rest of the repository to the project. The Views extension is chosen from the start, so that whoever works on the project can see its specification in the viewer without first learning that the extension exists.",
@@ -4895,6 +4899,14 @@
             },
             {
               "type": "cites",
+              "from": "s-j3ytkvzn6uwby3d"
+            },
+            {
+              "type": "cites",
+              "from": "s-k8qphu739ragm5t"
+            },
+            {
+              "type": "cites",
               "from": "s-u29jvhueah3b2cp"
             },
             {
@@ -4904,6 +4916,10 @@
             {
               "type": "cites",
               "from": "s-54zv8kp3kapmcwy"
+            },
+            {
+              "type": "cites",
+              "from": "s-587nhdwch2m86re"
             }
           ],
           "reason": "The hooks run the checks in every clone without anyone having to remember them, and on exactly the commit being made (§s-epaw9sgyaajzn8g).",
@@ -5500,6 +5516,10 @@
             {
               "type": "cites",
               "from": "s-nabhskstujukpw5"
+            },
+            {
+              "type": "cites",
+              "from": "s-587nhdwch2m86re"
             }
           ],
           "reason": "A user who lacks Node.js installs it with one command, without learning how it is installed on each system. The command installs only builds that nodejs.org publishes and runs only an install script whose checksum it has verified, because what it installs runs with the user's privileges.",
@@ -11730,12 +11750,12 @@
               "title": "An agent's command that records an owner's own approval",
               "status": "approved",
               "approval": {
-                "fingerprint": "39db97d2eb1aa5cadbd40c02e6c845a5878ab9f979bf7b5446449bc0f01397f3",
+                "fingerprint": "d91f93489df18c5e5ecdf170e5e22c16819ac30591a889ea3159c67d603010cb",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T11:21:06Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "Before an agent runs a shell command that approves a node with `sheriff approve` (§s-upkur92ry6332y5), the agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) has the user decide whether the command runs:\n- where the hook protocol of the agent's harness (§s-gp5r2hrv4bdjpyu) says that the harness asks the user on the permission decision `ask`, the hook answers with `ask`, so that the harness runs the command only after the user confirms it;\n- otherwise, the hook answers with the permission decision `deny` and a reason that asks the user to run the command themselves.\n\nWhile the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is off, the reason that the hook returns with `deny` in Claude Code or in Antigravity also names `sheriff request-approval` (§s-tq39ewyqr8u2wnt). With that command, the agent can ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve, on an owner's behalf, the nodes that the denied command names.\n\nA command is considered to approve a node where one of its parts contains a mention of the SpecSheriff tools and, anywhere after it, the word `approve`, unless either of the following holds:\n- the word after that `approve` is `--withdraw`;\n- a word between that `approve` and the nearest mention of the SpecSheriff tools before it is another command that `sheriff` accepts (§s-f5rz6b7dhxejjts), such as `request-approval`.\n\nA mention of the SpecSheriff tools is either of the following:\n- `sheriff` or `cli.js`, regardless of letter case;\n- a variable, such as `$CLI` or `${CLI}`, where an earlier part of the command contains `sheriff` or `cli.js`, regardless of letter case.\n\nThe parts of a command are the pieces of its text separated by `;`, `&`, `|` or a line break, except a line break right after a backslash or a backtick. The words of a part are its pieces separated by any characters other than letters, digits, `_`, `-`, `.` and `/`.\n\nWhere the text of a command that approves a node also contains a call to git with arguments that tell it to bypass the git hooks, the hook answers with the permission decision `deny` and the reason prescribed for such a command (§s-jgn5784wyv78tg7).",
+              "text": "Before an agent runs a shell command that approves a node with `sheriff approve` (§s-upkur92ry6332y5), the agent's hook that runs before a shell command (§s-477gtdrkw34dzxw) has the user decide whether the command runs:\n- where the hook protocol of the agent's harness (§s-gp5r2hrv4bdjpyu) says that the harness asks the user on the permission decision `ask`, the hook answers with `ask`, so that the harness runs the command only after the user confirms it;\n- otherwise, the hook answers with the permission decision `deny` and a reason that asks the user to run the command themselves.\n\nWhile the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is off, the reason that the hook returns with `deny` also names `sheriff request-approval` (§s-tq39ewyqr8u2wnt) in Claude Code, Antigravity, OpenCode, Pi, Gemini CLI and Qwen Code (§s-kjb577kk334zqaa). With that command, the agent can ask the independent reviewer (§s-m4h279nbaqkpa3t) to approve, on an owner's behalf, the nodes that the denied command names.\n\nA command is considered to approve a node where one of its parts contains a mention of the SpecSheriff tools and, anywhere after it, the word `approve`, unless either of the following holds:\n- the word after that `approve` is `--withdraw`;\n- a word between that `approve` and the nearest mention of the SpecSheriff tools before it is another command that `sheriff` accepts (§s-f5rz6b7dhxejjts), such as `request-approval`.\n\nA mention of the SpecSheriff tools is either of the following:\n- `sheriff` or `cli.js`, regardless of letter case;\n- a variable, such as `$CLI` or `${CLI}`, where an earlier part of the command contains `sheriff` or `cli.js`, regardless of letter case.\n\nThe parts of a command are the pieces of its text separated by `;`, `&`, `|` or a line break, except a line break right after a backslash or a backtick. The words of a part are its pieces separated by any characters other than letters, digits, `_`, `-`, `.` and `/`.\n\nWhere the text of a command that approves a node also contains a call to git with arguments that tell it to bypass the git hooks, the hook answers with the permission decision `deny` and the reason prescribed for such a command (§s-jgn5784wyv78tg7).",
               "reason": "A skill can only tell the agent which approvals the agent may record, whereas the user's decision stops the agent from recording an approval by mistake (§s-ctkr3q6j9fpf4sw).",
               "examples": [
                 "Asked to write the test and the code for a new rule, an agent runs `sheriff approve` for that rule. In Claude Code, outside the permission mode `bypassPermissions`, the user is asked to confirm the command, refuses it, and the rule stays a draft. The most likely mistake is to have the hook deny the command in every permission mode of Claude Code, which leaves the agent unable to record an approval that the owner gave in the conversation.",
@@ -11782,6 +11802,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-kjb577kk334zqaa"
+                },
+                {
+                  "type": "cites",
                   "from": "s-477gtdrkw34dzxw"
                 },
                 {
@@ -11815,7 +11839,7 @@
                   "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 recognises sheriff and cli.js as mentions of the SpecSheriff tools regardless of letter case",
                   "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 separates the parts of a command at each ;, &, | and line break, except a line break right after a backslash or a backtick",
                   "skills/tools/test/unit/approve-command.test.ts::@spec s-bv6sfnm7q65pwk2 separates the words of a part at any character other than letters, digits, _, -, . and /",
-                  "skills/tools/test/unit/hook.test.ts::@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command returns the permission decision 'ask' for a command that approves a node where the harness's hook protocol says that the harness asks the user, and otherwise denies the command with a reason that asks the user to run it themselves. That reason names sheriff request-approval only in Claude Code and in Antigravity, and only while the strict flag is off"
+                  "skills/tools/test/unit/hook.test.ts::@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command returns the permission decision 'ask' for a command that approves a node where the harness's hook protocol says that the harness asks the user, and otherwise denies the command with a reason that asks the user to run it themselves. That reason names sheriff request-approval only in Claude Code, Antigravity, OpenCode, Pi, Gemini CLI and Qwen Code, and only while the strict flag is off"
                 ]
               }
             },
@@ -11947,6 +11971,10 @@
                 {
                   "type": "cites",
                   "to": "s-kx8mj6w8zznr3xh"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-bv6sfnm7q65pwk2"
                 },
                 {
                   "type": "cites",
@@ -12762,6 +12790,10 @@
             {
               "type": "cites",
               "from": "s-gp5r2hrv4bdjpyu"
+            },
+            {
+              "type": "cites",
+              "from": "s-hj5xnuvwub55mmz"
             },
             {
               "type": "cites",
@@ -14523,6 +14555,10 @@
             {
               "type": "cites",
               "from": "s-jgn5784wyv78tg7"
+            },
+            {
+              "type": "cites",
+              "from": "s-k8qphu739ragm5t"
             }
           ],
           "reason": "The hook judges each command that a shell command runs, with its arguments as the shell will pass them. A shell's grammar gives both, whereas a reading of the text by other rules would treat a word inside a quoted message as an argument of its own.",
@@ -14615,12 +14651,12 @@
               "title": "The core command of the agent's hooks",
               "status": "approved",
               "approval": {
-                "fingerprint": "bd06b60ff974c158d6da32d00ddb0614a86b3986bce26b00f5e0a8f8238c6a41",
+                "fingerprint": "c9c0457b44ea6e15d1a40544dfe78d0aff457cdc4c6ce7964aac4f9ce1f953ff",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T18:30:49Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "`sheriff hook <kind> --agent <name>` is the command that the agent's hooks run before an edit, after an edit or a shell command, and before a shell command (§s-477gtdrkw34dzxw). `<kind>` is one of the following:\n- `before-edit`, for the hook that runs before an edit made with the file-editing tools or with `apply_patch`;\n- `after-edit`, for the hook that runs after such an edit or after a shell command;\n- `before-command`, for the hook that runs before a shell command.\n\nAn agent's harness has a hook protocol, which consists of the following:\n- where a hook finds the project's root;\n- the form of the input that the harness passes to a hook;\n- the form of the answer that the harness accepts from a hook;\n- whether the harness asks the user to confirm a shell command on the permission decision `ask`;\n- which shell commands PowerShell runs or may run.\n\n`<name>` names the harness whose hook protocol `sheriff hook` uses:\n- `claude`, that of Claude Code (§s-hj5xnuvwub55mmz);\n- `codex`, that of Codex CLI (§s-ydsev4dacrnxrhe);\n- `copilot`, that of Copilot (§s-4h648t7483wv67w);\n- `cursor`, that of Cursor (§s-th8crfjnkbugbzy);\n- `grok`, that of Grok Build (§s-5yejpmsuqsndd5z);\n- `antigravity`, that of Antigravity (§s-zxj7zu5attznvtd);\n- `opencode` and `pi`, that of OpenCode and Pi (§s-dj9er8zyus2p42z).\n\nThe script of each hook that runs `sheriff hook` passes, as `<name>`, the name that the plugin's file `agent` contains (§s-xr5xxa9cxf2mq5u). Copilot, Cursor, Grok Build and Antigravity also run the plugin for Claude Code (§s-zh2vcr3xjumppg5). In each of them, the scripts of that plugin instead pass the name of that harness. The first of the following that applies determines the name:\n1. the hook's command names the harness with the option `--agent`, as each command declared to Antigravity does (§s-22swtqvtgs8249j): the name given there;\n2. the environment variable `COPILOT_PLUGIN_ROOT` is set: `copilot`;\n3. the environment variable `GROK_PLUGIN_ROOT` is set: `grok`;\n4. the environment variable `CURSOR_PLUGIN_ROOT`, which Grok Build sets too, is set: `cursor`.\n\nCopilot, Grok Build and Cursor set these variables for each hook of a plugin.\n\nThe plugin for OpenCode and Pi (§s-54zv8kp3kapmcwy) contains the same scripts. Its code tells them the name of the harness with the option `--agent`, and they pass that name on to `sheriff hook`.\n\n`sheriff hook` reads the hook's input from its standard input only when one of the following steps first needs the input. It does the following, in this order:\n1. It finds the project's root as the hook protocol specifies. Where it finds no root, or the root contains no `sheriff.config.json`, it writes nothing and exits with code 0.\n2. Before an edit or a shell command, it turns the hook's input into the form that the checks before an edit and before a shell command read, as the hook protocol specifies. Those checks read the fields that Claude Code passes to a hook, under Claude Code's names for them. They also read the following fields of the input, which Claude Code does not pass:\n   - `append`: where its value is `true`, an edit made with `Write` adds its content at the end of the file. Where the file is not empty and does not end with a line break, such an edit adds one before the content;\n   - `exact`: where its value is `true`, `sheriff hook before-edit` itself refuses an edit made with `Edit` or `MultiEdit` that would not apply (§s-st6td4mua9uqt9z).\n3. Before an edit, it refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z). Before a shell command, it chooses the permission decision for the command, if any, as the rules on an agent's command that records an owner's own approval (§s-bv6sfnm7q65pwk2) and on an agent's command that bypasses the git hooks (§s-jgn5784wyv78tg7) say. After an edit or a shell command, it runs the SpecSheriff tools as the rule on the agent's hook after an edit says (§s-hcmpjmwtgfwzncu).\n4. It answers the harness in the form that the hook protocol specifies for the outcome of step 3.\n\n`sheriff hook` reads the files of the specification only where `<kind>` is `before-edit` or `after-edit`. Where it is given another kind or another name, or no `--agent`, `sheriff hook` stops with an error.",
+              "text": "`sheriff hook <kind> --agent <name>` is the command that the agent's hooks run before an edit, after an edit or a shell command, and before a shell command (§s-477gtdrkw34dzxw). `<kind>` is one of the following:\n- `before-edit`, for the hook that runs before an edit made with the file-editing tools or with `apply_patch`;\n- `after-edit`, for the hook that runs after such an edit or after a shell command;\n- `before-command`, for the hook that runs before a shell command.\n\nAn agent's harness has a hook protocol, which consists of the following:\n- where a hook finds the project's root;\n- the form of the input that the harness passes to a hook;\n- the form of the answer that the harness accepts from a hook;\n- whether the harness asks the user to confirm a shell command on the permission decision `ask`;\n- which shell commands PowerShell runs or may run.\n\n`<name>` names the harness whose hook protocol `sheriff hook` uses:\n- `claude`, that of Claude Code (§s-hj5xnuvwub55mmz);\n- `codex`, that of Codex CLI (§s-ydsev4dacrnxrhe);\n- `copilot`, that of Copilot (§s-4h648t7483wv67w);\n- `cursor`, that of Cursor (§s-th8crfjnkbugbzy);\n- `grok`, that of Grok Build (§s-5yejpmsuqsndd5z);\n- `antigravity`, that of Antigravity (§s-zxj7zu5attznvtd);\n- `opencode` and `pi`, that of OpenCode and Pi (§s-dj9er8zyus2p42z);\n- `gemini`, that of Gemini CLI (§s-j3ytkvzn6uwby3d);\n- `qwen`, that of Qwen Code (§s-k8qphu739ragm5t).\n\nThe script of each hook that runs `sheriff hook` passes, as `<name>`, the name that the plugin's file `agent` contains (§s-xr5xxa9cxf2mq5u). Copilot, Cursor, Grok Build and Antigravity also run the plugin for Claude Code (§s-zh2vcr3xjumppg5). In each of them, the scripts of that plugin instead pass the name of that harness. The first of the following that applies determines the name:\n1. the hook's command names the harness with the option `--agent`, as each command declared to Antigravity does (§s-22swtqvtgs8249j): the name given there;\n2. the environment variable `COPILOT_PLUGIN_ROOT` is set: `copilot`;\n3. the environment variable `GROK_PLUGIN_ROOT` is set: `grok`;\n4. the environment variable `CURSOR_PLUGIN_ROOT`, which Grok Build sets too, is set: `cursor`.\n\nCopilot, Grok Build and Cursor set these variables for each hook of a plugin.\n\nThe plugin for OpenCode and Pi (§s-54zv8kp3kapmcwy) contains the same scripts. Its code and the project's hook file for Gemini CLI or Qwen Code (§s-587nhdwch2m86re) tell the scripts the name of the harness with the option `--agent`, and the scripts pass that name on to `sheriff hook`.\n\n`sheriff hook` reads the hook's input from its standard input only when one of the following steps first needs the input. It does the following, in this order:\n1. It finds the project's root as the hook protocol specifies. Where it finds no root, or the root contains no `sheriff.config.json`, it writes nothing and exits with code 0.\n2. Before an edit or a shell command, it turns the hook's input into the form that the checks before an edit and before a shell command read, as the hook protocol specifies. Those checks read the fields that Claude Code passes to a hook, under Claude Code's names for them. They also read the following fields of the input, which Claude Code does not pass:\n   - `append`: where its value is `true`, an edit made with `Write` adds its content at the end of the file. Where the file is not empty and does not end with a line break, such an edit adds one before the content;\n   - `exact`: where its value is `true`, `sheriff hook before-edit` itself refuses an edit made with `Edit` or `MultiEdit` that would not apply (§s-st6td4mua9uqt9z).\n3. Before an edit, it refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z). Before a shell command, it chooses the permission decision for the command, if any, as the rules on an agent's command that records an owner's own approval (§s-bv6sfnm7q65pwk2) and on an agent's command that bypasses the git hooks (§s-jgn5784wyv78tg7) say. After an edit or a shell command, it runs the SpecSheriff tools as the rule on the agent's hook after an edit says (§s-hcmpjmwtgfwzncu).\n4. It answers the harness in the form that the hook protocol specifies for the outcome of step 3.\n\n`sheriff hook` reads the files of the specification only where `<kind>` is `before-edit` or `after-edit`. Where it is given another kind or another name, or no `--agent`, `sheriff hook` stops with an error.",
               "refs": [
                 {
                   "type": "implements",
@@ -14700,6 +14736,18 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-j3ytkvzn6uwby3d"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-k8qphu739ragm5t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-587nhdwch2m86re"
+                },
+                {
+                  "type": "cites",
                   "from": "s-f5rz6b7dhxejjts"
                 },
                 {
@@ -14772,6 +14820,14 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-j3ytkvzn6uwby3d"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-k8qphu739ragm5t"
+                },
+                {
+                  "type": "cites",
                   "from": "s-u29jvhueah3b2cp"
                 },
                 {
@@ -14781,6 +14837,10 @@
                 {
                   "type": "cites",
                   "from": "s-ev7ra9sz287qjfd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-587nhdwch2m86re"
                 }
               ],
               "reason": "The checks that the agent's hooks make before and after an edit or a shell command are written once and apply in each harness, since one command makes them and answers each harness in its own form.",
@@ -14788,6 +14848,7 @@
                 "tests": [
                   "skills/tools/test/e2e/cli.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input from its standard input, and stops with an error, exiting with code 1, where it is given an option other than --agent",
                   "skills/tools/test/e2e/codex.test.ts::@spec s-gp5r2hrv4bdjpyu where COPILOT_PLUGIN_ROOT, GROK_PLUGIN_ROOT or CURSOR_PLUGIN_ROOT is set, the scripts of the plugin for Codex CLI still pass the name codex to sheriff hook",
+                  "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-gp5r2hrv4bdjpyu in Gemini CLI and Qwen Code, the scripts of the plugin for OpenCode and Pi pass to sheriff hook the name that the option --agent gives",
                   "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-gp5r2hrv4bdjpyu the code of the plugin for OpenCode and Pi uses the option --agent to pass the harness's name to the script of each hook",
                   "skills/tools/test/e2e/opencode-pi.test.ts::@spec s-gp5r2hrv4bdjpyu the plugin for OpenCode and Pi contains the same scripts of the agent's hooks as the plugin for Claude Code",
                   "skills/tools/test/e2e/opencode-pi.test.ts::@spec s-gp5r2hrv4bdjpyu the scripts of the plugin for OpenCode and Pi pass to sheriff hook the name that the option --agent gives",
@@ -14800,8 +14861,8 @@
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu before a shell command, sheriff hook chooses the permission decision for the command as the rules on an agent's command that records an owner's own approval and on an agent's command that bypasses the git hooks prescribe, and answers in the hook protocol of the harness of the agent that --agent names",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu before an edit, sheriff hook refuses the edit where the SpecSheriff guidelines forbid it, and answers in the hook protocol of the harness of the agent that --agent names",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook reads the files of the specification only where the kind of hook is before-edit or after-edit: while a file of the specification states a later version of its structure, it refuses every edit and still chooses the permission decision for a shell command",
-                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input only when a step first needs it: to find the root in Antigravity, OpenCode and Pi, where only the input names the project, and in every other harness only before an edit or a shell command in a project whose root contains sheriff.config.json. It reads the input at most once",
-                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook stops with an error where it is given a kind of hook other than before-edit, after-edit or before-command, an agent's name other than claude, codex, copilot, cursor, grok, antigravity, opencode or pi, or no agent name",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input only when a step first needs it: to find the root in Antigravity, OpenCode, Pi, Gemini CLI and Qwen Code, whose hook protocols derive the root from the input, and in every other harness only before an edit or a shell command in a project whose root contains sheriff.config.json. It reads the input at most once",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook stops with an error where it is given a kind of hook other than before-edit, after-edit or before-command, an agent's name other than claude, codex, copilot, cursor, grok, antigravity, opencode, pi, gemini or qwen, or no agent name",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu sheriff hook writes nothing and exits with code 0 where it finds no project root, or finds a root that contains no sheriff.config.json",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu the check before an edit reads the field append: only where its value is true does an edit made with Write add its content at the end of the file, after a line break where the file is not empty and does not end with one",
                   "skills/tools/test/unit/hook.test.ts::@spec s-gp5r2hrv4bdjpyu the check before an edit reads the field exact: only where its value is true does sheriff hook itself refuse an edit made with Edit or MultiEdit that would not apply"
@@ -14860,6 +14921,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-hj5xnuvwub55mmz"
+                },
+                {
+                  "type": "cites",
                   "from": "s-4h648t7483wv67w"
                 },
                 {
@@ -14880,6 +14945,14 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-j3ytkvzn6uwby3d"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-k8qphu739ragm5t"
+                },
+                {
+                  "type": "cites",
                   "from": "s-u29jvhueah3b2cp"
                 },
                 {
@@ -14894,6 +14967,7 @@
               "reason": "Where `sheriff hook` fails, its checks have not run, and a hook that stayed silent would let the agent take them for checks that passed. Only the hooks that run before an edit and before a shell command keep an agent from changing an approval on its own (§s-83ev4wwesbwnhnp), from recording an owner's own approval without the user's confirmation (§s-ctkr3q6j9fpf4sw) and from bypassing the git hooks (§s-pq2c9y7b69ttjsg). A hook that let the edit or the shell command through whenever it failed would give up all three of these safeguards.",
               "meta": {
                 "tests": [
+                  "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-zgt989rnrc9nvhj in Gemini CLI and Qwen Code, where sheriff hook stops with an error or cannot start, the script gives the error in the form that refuses the edit or the shell command or, after either of them, in the form that hands the agent text",
                   "skills/tools/test/e2e/opencode-pi.test.ts::@spec s-zgt989rnrc9nvhj in OpenCode and Pi, where sheriff hook stops with an error or cannot start, the script gives the error as the text of a refusal or, after an edit or a shell command, as the text for the agent",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-zgt989rnrc9nvhj in Antigravity, where sheriff hook stops with an error or cannot start, the scripts refuse the edit or the shell command. In the hook that runs after either of them, the scripts instead add the error to the end of the tool's result. In a repository whose root lacks sheriff.config.json, the scripts do neither",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-zgt989rnrc9nvhj in Copilot, where sheriff hook stops with an error or cannot start, the scripts refuse the edit or the shell command, and after either of them hand the agent the error as additionalContext, but only in a repository whose root contains sheriff.config.json",
@@ -14971,12 +15045,12 @@
               "title": "The hook protocol of Claude Code",
               "status": "approved",
               "approval": {
-                "fingerprint": "f7accacf440cbabd640767065d14c10ec82b9a0f9ebc24980968eecddd409d87",
+                "fingerprint": "935753ebab60d90a37f73d9052367293d7f83e7a9fdd0df306e935c257972f16",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-22T13:19:31Z"
+                "updatedAt": "2026-12-27T16:47:45Z"
               },
-              "text": "`sheriff hook --agent claude` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Claude Code. The project's root is the root of the git repository that contains the working directory in which Claude Code runs the hook. Claude Code passes the input to a hook in the form that the checks before an edit and before a shell command read, so `sheriff hook` passes that input to them unchanged.\n\nOn the permission decision `ask`, Claude Code asks the user to confirm the shell command, unless the session's permission mode is `bypassPermissions`. In that mode, Claude Code runs the command without asking. `sheriff hook` reads that mode from the field `permission_mode` of the input. PowerShell runs each command given to the tool `PowerShell`.\n\n`sheriff hook` gives Claude Code each of its answers on standard output with exit code 0:\n- where it refuses an edit: `{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": <the reason>}}`;\n- where it gives a permission decision for a shell command: the same JSON, with that decision as the value of `permissionDecision`;\n- where it has something to hand the agent after an edit or a shell command: `{\"decision\": \"block\", \"reason\": <what it hands the agent>}`;\n- otherwise: nothing.",
+              "text": "`sheriff hook --agent claude` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Claude Code. The project's root is the root of the git repository that contains the working directory in which Claude Code runs the hook. Claude Code passes the input to a hook in the form that the checks before an edit and before a shell command read, so `sheriff hook` passes that input to them unchanged.\n\nBefore an edit or a shell command, `sheriff hook` stops with an error where the input names a tool other than those for which the plugin for Claude Code declares the hook (§s-zh2vcr3xjumppg5), so the call is refused (§s-zgt989rnrc9nvhj). The error says that, in Qwen Code, SpecSheriff is set up with `sheriff init --agent qwen` (§s-587nhdwch2m86re), and that the plugin for Claude Code has to be uninstalled there.\n\nOn the permission decision `ask`, Claude Code asks the user to confirm the shell command, unless the session's permission mode is `bypassPermissions`. In that mode, Claude Code runs the command without asking. `sheriff hook` reads that mode from the field `permission_mode` of the input. PowerShell runs each command given to the tool `PowerShell`.\n\n`sheriff hook` gives Claude Code each of its answers on standard output with exit code 0:\n- where it refuses an edit: `{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": <the reason>}}`;\n- where it gives a permission decision for a shell command: the same JSON, with that decision as the value of `permissionDecision`;\n- where it has something to hand the agent after an edit or a shell command: `{\"decision\": \"block\", \"reason\": <what it hands the agent>}`;\n- otherwise: nothing.",
               "refs": [
                 {
                   "type": "implements",
@@ -14996,6 +15070,18 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-zh2vcr3xjumppg5"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-587nhdwch2m86re"
+                },
+                {
+                  "type": "cites",
                   "from": "s-gp5r2hrv4bdjpyu"
                 },
                 {
@@ -15005,13 +15091,18 @@
                 {
                   "type": "cites",
                   "from": "s-5yejpmsuqsndd5z"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-k8qphu739ragm5t"
                 }
               ],
-              "reason": "Claude Code acts on each of these answers: it stops an edit, denies a shell command or asks the user to confirm it, or shows the agent what a hook hands it. Every answer has exit code 0, so any other code means that `sheriff hook` has failed.",
+              "reason": "Claude Code acts on each of these answers: it stops an edit, denies a shell command or asks the user to confirm it, or shows the agent what a hook hands it. Every answer has exit code 0, so any other code means that `sheriff hook` has failed. Qwen Code can install the plugin for Claude Code and run its hooks, but it names its tools differently. A hook that passed over an unknown tool would therefore let every edit through there unchecked.",
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/hook.test.ts::@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, Claude Code asks the user on the permission decision ask unless the input's permission_mode is bypassPermissions, and PowerShell runs each command given to the tool PowerShell",
-                  "skills/tools/test/unit/hook.test.ts::@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, sheriff hook finds the root of the git repository that contains the hook's working directory, passes the input to the checks unchanged, gives each answer on standard output with exit code 0, answers a refused edit by writing a JSON denial, answers what it hands the agent after an edit or a shell command by writing a JSON object whose decision is block, answers a permission decision for a shell command by writing the hookSpecificOutput JSON to standard output and exiting with code 0, and otherwise writes nothing and exits with code 0"
+                  "skills/tools/test/unit/hook.test.ts::@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, sheriff hook finds the root of the git repository that contains the hook's working directory, passes the input to the checks unchanged, gives each answer on standard output with exit code 0, answers a refused edit by writing a JSON denial, answers what it hands the agent after an edit or a shell command by writing a JSON object whose decision is block, answers a permission decision for a shell command by writing the hookSpecificOutput JSON to standard output and exiting with code 0, and otherwise writes nothing and exits with code 0",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, sheriff hook stops with an error before an edit or a shell command where the input names a tool other than those for which the plugin for Claude Code declares that hook, and the error says that sheriff init --agent qwen sets SpecSheriff up in Qwen Code and that the plugin for Claude Code has to be uninstalled there"
                 ]
               }
             },
@@ -15555,6 +15646,155 @@
             },
             {
               "location": "_guidelines/tools/58.11",
+              "sid": "s-j3ytkvzn6uwby3d",
+              "kind": "TextRule",
+              "title": "The hook protocol of Gemini CLI",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "8204d3db27161f603c6e6ca73e7ea991bd8e49c22ade67da973bd7ad60370a38",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-27T14:02:41Z"
+              },
+              "text": "`sheriff hook --agent gemini` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Gemini CLI, Google's command-line agent `gemini`. Gemini CLI runs the hooks that the project declares to it (§s-587nhdwch2m86re).\n\nThe field `cwd` of a hook's input names the folder in which the session was started. The project's root is the root of the git repository that contains this folder.\n\nThe fields `tool_name` and `tool_input` of a hook's input hold the tool's name and its arguments. `sheriff hook` turns the arguments of each of the following tools into the form that the checks before an edit and before a shell command read:\n- `write_file`, with `file_path` and `content`: the edit that writes `content` to the file `file_path`;\n- `replace`, with `file_path`, `old_string` and `new_string`: the edit that replaces `old_string` with `new_string` in the file `file_path`. It replaces every occurrence where `allow_multiple` is `true`;\n- `replace`, with the same arguments and an empty `old_string`: the edit that writes `new_string` to the file `file_path`;\n- `run_shell_command`, with `command`: the shell command `command`.\n\n`sheriff hook` ignores every other argument of these tools, such as `instruction` of `replace`.\n\nA relative path is resolved against the folder that `cwd` names. For an edit made with `replace` and a non-empty `old_string`, `sheriff hook` sets the field `exact` of the checks' input to `true` (§s-gp5r2hrv4bdjpyu).\n\nIn each of the following cases, `sheriff hook` stops with an error, so the edit or the shell command is refused (§s-zgt989rnrc9nvhj):\n- `cwd` is missing or empty;\n- the tool's arguments are in none of the forms listed above;\n- `file_path` begins with `@` or contains the character U+0000, or the absolute path of the file contains `%` followed by two hexadecimal digits. Gemini CLI may resolve such a path to a file other than the one that `sheriff hook` would judge.\n\nA program that runs Gemini CLI can answer a request for confirmation in the user's place, and a hook's input does not show this. So `sheriff hook` treats Gemini CLI as a harness that never asks the user to confirm a shell command. On Windows, PowerShell runs each shell command.\n\n`sheriff hook` gives Gemini CLI each of its answers on standard output with exit code 0:\n- where it refuses an edit or a shell command: `{\"decision\": \"deny\", \"reason\": <the reason>}`;\n- where it has something to hand the agent after an edit or a shell command: `{\"hookSpecificOutput\": {\"hookEventName\": \"AfterTool\", \"additionalContext\": <the text>}}`;\n- otherwise: nothing.\n\nThe hook that runs when a session starts (§s-477gtdrkw34dzxw) gives its answer in the form `{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": <the text>}}`.",
+              "reason": "Gemini CLI names its tools and their arguments in its own way. Where the text to be replaced is not in the file, `replace` can replace similar text instead. A hook that misread a call or overlooked such a replacement would let an edit through unchecked, and nobody would be told.",
+              "examples": [
+                "An agent in Gemini CLI calls `replace` with an `old_string` whose indentation differs from the indentation in the file. `sheriff hook before-edit` refuses the edit. The most likely mistake is to leave the refusal to the tool, as in Claude Code. Gemini CLI then replaces text that only resembles `old_string`, and no check has judged that edit."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-ctkr3q6j9fpf4sw"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-pq2c9y7b69ttjsg"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-587nhdwch2m86re"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-477gtdrkw34dzxw"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-587nhdwch2m86re"
+                }
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-j3ytkvzn6uwby3d in Gemini CLI, each hook judges the edit or the shell command, or runs the checks, in the repository that contains the folder that the field cwd of its input names. It answers with nothing or with one JSON object: a refusal in the fields decision and reason, and what the hook hands the agent as additionalContext for the event AfterTool",
+                  "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-j3ytkvzn6uwby3d in Gemini CLI, the hook that runs when a session starts gives everything that it has to tell the agent as additionalContext for the event SessionStart, or writes nothing",
+                  "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-j3ytkvzn6uwby3d in Gemini CLI, the script of each hook ends with an error where the hook's input has no field cwd or an empty one",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-j3ytkvzn6uwby3d in Gemini CLI's hook protocol, sheriff hook finds the root of the git repository that contains the folder that the input's cwd names, wherever the hook itself runs, and stops with an error where cwd is missing or empty",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-j3ytkvzn6uwby3d in Gemini CLI's hook protocol, sheriff hook turns the arguments of write_file, replace and run_shell_command into the form that the checks read, ignoring every other argument, refuses an edit or a shell command with the decision deny and the reason, hands the agent the findings after an edit or a shell command as additionalContext of the event AfterTool, and otherwise writes nothing. Each answer goes to standard output, with exit code 0",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-j3ytkvzn6uwby3d in Gemini CLI, sheriff hook before-edit itself refuses a call to the tool replace whose old_string is not in the file exactly as given, or occurs in it more than once where allow_multiple is not true, and an edit of a missing file",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-j3ytkvzn6uwby3d in Gemini CLI, sheriff hook before-edit refuses a forbidden edit made with write_file or with replace, including where old_string is empty, with an absolute path and with a path relative to the folder that cwd names, and lets an allowed edit through",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-j3ytkvzn6uwby3d in Gemini CLI, sheriff hook before-edit stops with an error where file_path begins with @ or contains the character U+0000, or where the absolute path of the file contains % followed by two hexadecimal digits",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-j3ytkvzn6uwby3d in Gemini CLI, sheriff hook never answers with ask, whatever the input says, and takes each shell command to be run by PowerShell on Windows and by Bash elsewhere",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-j3ytkvzn6uwby3d in Gemini CLI, sheriff hook stops with an error before an edit and before a shell command where the arguments are in none of the forms that the hook protocol names"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/58.12",
+              "sid": "s-k8qphu739ragm5t",
+              "kind": "TextRule",
+              "title": "The hook protocol of Qwen Code",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "375eab0bfb19903d4294096090f4af2b12bce8ea537eafae20135b6cf3a8abeb",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-27T14:02:41Z"
+              },
+              "text": "`sheriff hook --agent qwen` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of Qwen Code, the command-line agent `qwen`. Qwen Code runs the hooks that the project declares to it (§s-587nhdwch2m86re).\n\nThe field `cwd` of a hook's input names the folder in which the session was started. The project's root is the root of the git repository that contains this folder.\n\nThe fields `tool_name` and `tool_input` of a hook's input hold the tool's name and its arguments. `sheriff hook` turns the arguments of each of the following tools into the form that the checks before an edit and before a shell command read:\n- `write_file`, with `file_path` and `content`: the edit that writes `content` to the file `file_path`;\n- `edit`, with `file_path`, `old_string` and `new_string`: the edit that replaces `old_string` with `new_string` in the file `file_path`. It replaces every occurrence where `replace_all` is `true`;\n- `edit`, with the same arguments and an empty `old_string`: the edit that writes `new_string` to the file `file_path`;\n- `run_shell_command` and `monitor`, with `command`: the shell command `command`.\n\n`sheriff hook` ignores every other argument of these tools, such as `description` of `run_shell_command`.\n\nFor an edit made with `edit` and a non-empty `old_string`, `sheriff hook` does the following:\n- it sets the field `exact` of the checks' input to `true` (§s-gp5r2hrv4bdjpyu);\n- where `new_string` is empty, `old_string` does not end with a line break and the file contains `old_string` followed by a line break, it adds that line break to the text to be replaced, as Qwen Code does.\n\nIn each of the following cases, `sheriff hook` stops with an error, so the edit or the shell command is refused (§s-zgt989rnrc9nvhj):\n- `cwd` is missing or empty;\n- the tool's arguments are in none of the forms listed above;\n- `file_path` begins or ends with whitespace or, on an operating system other than Windows, contains a backslash. Qwen Code may resolve such a path to a file other than the one that `sheriff hook` would judge.\n\nA program that runs Qwen Code can answer a request for confirmation in the user's place, and a hook's input does not show this. So `sheriff hook` treats Qwen Code as a harness that never asks the user to confirm a shell command.\n\nOn Windows, PowerShell, Bash or `cmd.exe` runs each shell command, depending on how Qwen Code was started. `sheriff hook` treats such a command as one that either PowerShell or Bash may run (§s-wmzzwuqkjwdjx7m).\n\n`sheriff hook` gives Qwen Code each of its answers on standard output with exit code 0:\n- where it refuses an edit or a shell command: the same JSON as for Claude Code (§s-hj5xnuvwub55mmz);\n- where it has something to hand the agent after an edit or a shell command: `{\"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", \"additionalContext\": <the text>}}`;\n- otherwise: nothing.\n\nThe hook that runs when a session starts (§s-477gtdrkw34dzxw) gives its answer in the form `{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": <the text>}}`.",
+              "reason": "Qwen Code accepts a refusal in the same form as Claude Code does, but names its tools differently. A hook that treated Qwen Code as Claude Code would recognise none of its edits and would let each of them through unchecked.",
+              "examples": [
+                "An agent in Qwen Code deletes the line `# @spec none a constant` with an empty `new_string` and leaves the line break out of `old_string`. Qwen Code deletes the line break too, and `sheriff hook before-edit` judges the file without the line and without its line break. The most likely mistake is to judge a file in which an empty line is left, a text that Qwen Code does not write."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-ctkr3q6j9fpf4sw"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-pq2c9y7b69ttjsg"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-587nhdwch2m86re"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-wmzzwuqkjwdjx7m"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hj5xnuvwub55mmz"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-477gtdrkw34dzxw"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-587nhdwch2m86re"
+                }
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-k8qphu739ragm5t in Qwen Code, each hook judges the edit or the shell command, or runs the checks, in the repository that contains the folder that the field cwd of its input names. It answers with nothing or with one JSON object: a refusal in the form that Claude Code reads, and what the hook hands the agent as additionalContext for the event PostToolUse",
+                  "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-k8qphu739ragm5t in Qwen Code, the hook that runs when a session starts gives everything that it has to tell the agent as additionalContext for the event SessionStart, or writes nothing",
+                  "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-k8qphu739ragm5t in Qwen Code, the script of each hook ends with an error where the hook's input has no field cwd or an empty one",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-k8qphu739ragm5t in Qwen Code's hook protocol, sheriff hook finds the root of the git repository that contains the folder that the input's cwd names, wherever the hook itself runs, and stops with an error where cwd is missing or empty",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-k8qphu739ragm5t in Qwen Code's hook protocol, sheriff hook turns the arguments of write_file, edit, run_shell_command and monitor into the form that the checks read, ignoring every other argument, refuses an edit or a shell command with the same JSON as for Claude Code, hands the agent the findings after an edit or a shell command as additionalContext of the event PostToolUse, and otherwise writes nothing. Each answer goes to standard output, with exit code 0",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook before-edit itself refuses a call to the tool edit whose old_string is not in the file exactly as given, or occurs in it more than once where replace_all is not true, and an edit of a missing file",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook before-edit refuses a forbidden edit made with write_file or with edit, including where old_string is empty, and lets an allowed edit through",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook before-edit stops with an error where file_path begins or ends with whitespace or, on an operating system other than Windows, contains a backslash",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook never answers with ask, whatever permission mode the input names, and takes each shell command to be run by either PowerShell or Bash on Windows, and by Bash elsewhere",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook stops with an error before an edit and before a shell command where the arguments are in none of the forms that the hook protocol names",
+                  "skills/tools/test/unit/hook.test.ts::@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook treats a call to the tool edit with an empty new_string as also deleting the line break after old_string, only where old_string does not end with a line break and the file contains old_string followed by a line break"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/58.13",
               "sid": "s-u29jvhueah3b2cp",
               "kind": "TextRule",
               "title": "How the plugin for Claude Code starts the agent's hooks",
@@ -15654,7 +15894,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.12",
+              "location": "_guidelines/tools/58.14",
               "sid": "s-22swtqvtgs8249j",
               "kind": "TextRule",
               "title": "How the agent's hooks start in Antigravity",
@@ -15727,7 +15967,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.13",
+              "location": "_guidelines/tools/58.15",
               "sid": "s-ev7ra9sz287qjfd",
               "kind": "TextRule",
               "title": "Time limits of the agent's hooks in Antigravity",
@@ -15772,6 +16012,10 @@
                 {
                   "type": "cites",
                   "to": "s-zgt989rnrc9nvhj"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-587nhdwch2m86re"
                 }
               ],
               "meta": {
@@ -16799,6 +17043,10 @@
                 {
                   "type": "cites",
                   "from": "s-nabhskstujukpw5"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-587nhdwch2m86re"
                 }
               ],
               "reason": "On a machine without a SpecSheriff plugin, the git hooks would otherwise find no SpecSheriff tools and check nothing. OpenCode and Pi would find no plugin on any machine. npm keeps a package downloaded by npx only in npm's cache, in a directory whose name depends on the version and which the user can delete at any time.\n\nThe npm package creates the empty `node_modules/` because the git hooks already written into projects run a copy only where that directory exists (§s-4mej6ccn7xu3d3p).",
@@ -17016,12 +17264,12 @@
               "title": "The plugin for OpenCode and Pi",
               "status": "approved",
               "approval": {
-                "fingerprint": "aecaf29f7104d10835d6345cff086f9d63ff67675a939faa08eba3821143030a",
+                "fingerprint": "d9c586465dfed27d198585d6e453fb1e8916528cd3972acb17e1b89ad59bec1d",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T18:34:15Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "The npm package `specsheriff` (§s-vbj3whcmhceq69y) contains, in `plugin/`, a plugin for the coding agents OpenCode and Pi. Each of them loads a plugin, which Pi calls an extension, as JavaScript code. The plugin consists of the following:\n- `opencode.js` and `pi.js`, the code that OpenCode and Pi load, respectively;\n- `opencode-terminal.js`, the code that OpenCode 2 loads into its terminal interface, a program separate from the one that runs the agent. This code only records the messages that a person types (§s-kx8mj6w8zznr3xh);\n- `hooks/`, the scripts of the agent's hooks, which are the same as in the plugin for Claude Code (§s-zh2vcr3xjumppg5);\n- `skills/`, the plugin's skills (§s-zfg8vs9gpper3bv).\n\nWhere a rule speaks of a SpecSheriff plugin, it means the plugin for Claude Code or the plugin for Codex CLI (§s-kq6wmdud9c7j2k9), not the plugin for OpenCode and Pi.\n\nThe plugin's code runs the script of each of the agent's hooks (§s-477gtdrkw34dzxw) with the Node.js that is on the `PATH`:\n- the hook that runs when a session starts: in OpenCode, once, when OpenCode loads the plugin, and in Pi, each time that Pi starts a session or switches to another one. The agent's first step waits for this hook;\n- the hook that runs before an edit or before a shell command: before each call to one of the tools that the hook protocol lists (§s-dj9er8zyus2p42z);\n- the hook that runs after an edit or a shell command: after each such call.\n\nThe plugin's code waits for at most 60 seconds for the script of the hook that runs before an edit or a shell command, and for at most 600 seconds for the script of every other hook. It stops a script that takes longer. A script fails if it is stopped, if it ends with an error, or if it does not give an answer that the hook protocol specifies.\n\nThe plugin's code passes the results of the hooks on as follows:\n- where the hook that runs before an edit or a shell command refuses the call, the plugin's code refuses it and gives the agent the hook's reason;\n- where the script of that hook fails, the plugin's code refuses the call and gives the agent the error;\n- it adds to a tool's result what the hook that runs after an edit or a shell command hands the agent, or the error where the script of that hook fails;\n- before the agent's first step, it gives the agent what the hook that runs when a session starts tells the agent, or the error where the script of that hook fails. In OpenCode, this text becomes part of the session's system prompt. In Pi, it is a message.\n\nThe plugin's code also does the following:\n- it adds the plugin's skills to the skills that the harness offers the agent;\n- it keeps a record of each session (§s-kx8mj6w8zznr3xh);\n- in OpenCode 1, it sets the environment variable `OPENCODE_SESSION_ID` to the session's ID for each shell command that the agent runs, as OpenCode 2 itself does, so that `sheriff request-approval` can tell which session it runs in (§s-kjb577kk334zqaa).\n\nThe scripts run the SpecSheriff tools of the copy of the npm package that contains the plugin (§s-9hc55sfxyaxudej). So, in OpenCode and Pi, the hook that runs when a session starts neither installs the SpecSheriff tools nor copies them.",
+              "text": "The npm package `specsheriff` (§s-vbj3whcmhceq69y) contains, in `plugin/`, a plugin for the coding agents OpenCode and Pi. Each of them loads a plugin, which Pi calls an extension, as JavaScript code. The plugin consists of the following:\n- `opencode.js` and `pi.js`, the code that OpenCode and Pi load, respectively;\n- `opencode-terminal.js`, the code that OpenCode 2 loads into its terminal interface, a program separate from the one that runs the agent. This code only records the messages that a person types (§s-kx8mj6w8zznr3xh);\n- `hooks/`, the scripts of the agent's hooks, which are the same as in the plugin for Claude Code (§s-zh2vcr3xjumppg5);\n- `skills/`, the plugin's skills (§s-zfg8vs9gpper3bv).\n\nWhere a rule speaks of a SpecSheriff plugin, it means the plugin for Claude Code or the plugin for Codex CLI (§s-kq6wmdud9c7j2k9), not the plugin for OpenCode and Pi.\n\nThe plugin's code runs the script of each of the agent's hooks (§s-477gtdrkw34dzxw) with the Node.js that is on the `PATH`:\n- the hook that runs when a session starts: in OpenCode, once, when OpenCode loads the plugin, and in Pi, each time that Pi starts a session or switches to another one. The agent's first step waits for this hook;\n- the hook that runs before an edit or before a shell command: before each call to one of the tools that the hook protocol lists (§s-dj9er8zyus2p42z);\n- the hook that runs after an edit or a shell command: after each such call.\n\nThe plugin's code waits for at most 60 seconds for the script of the hook that runs before an edit or a shell command, and for at most 600 seconds for the script of every other hook. It stops a script that takes longer. A script fails if it is stopped, if it ends with an error, or if it does not give an answer that the hook protocol specifies.\n\nThe plugin's code passes the results of the hooks on as follows:\n- where the hook that runs before an edit or a shell command refuses the call, the plugin's code refuses it and gives the agent the hook's reason;\n- where the script of that hook fails, the plugin's code refuses the call and gives the agent the error;\n- it adds to a tool's result what the hook that runs after an edit or a shell command hands the agent, or the error where the script of that hook fails;\n- before the agent's first step, it gives the agent what the hook that runs when a session starts tells the agent, or the error where the script of that hook fails. In OpenCode, this text becomes part of the session's system prompt. In Pi, it is a message.\n\nThe plugin's code also does the following:\n- it adds the plugin's skills to the skills that the harness offers the agent;\n- it keeps a record of each session (§s-kx8mj6w8zznr3xh);\n- in OpenCode 1, it sets the environment variable `OPENCODE_SESSION_ID` to the session's ID for each shell command that the agent runs, as OpenCode 2 itself does, so that `sheriff request-approval` can tell which session it runs in (§s-kjb577kk334zqaa).\n\nThe scripts run the SpecSheriff tools of the copy of the npm package that contains the plugin (§s-9hc55sfxyaxudej). So, in OpenCode, Pi, Gemini CLI and Qwen Code (§s-587nhdwch2m86re), the script of the hook that runs when a session starts neither installs the SpecSheriff tools nor copies them.",
               "reason": "OpenCode and Pi run no command as a hook, so the plugins for Claude Code and Codex CLI do not work in them. The plugin's code does only what has to be done inside OpenCode or Pi. The checks stay in the scripts and the SpecSheriff tools, which are the same in every harness.",
               "refs": [
                 {
@@ -17082,6 +17330,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-587nhdwch2m86re"
+                },
+                {
+                  "type": "cites",
                   "from": "s-y8rg2exffxayph4"
                 },
                 {
@@ -17119,6 +17371,10 @@
                 {
                   "type": "cites",
                   "from": "s-zfg8vs9gpper3bv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-587nhdwch2m86re"
                 }
               ],
               "meta": {
@@ -17131,6 +17387,7 @@
                   }
                 ],
                 "tests": [
+                  "skills/tools/test/e2e/gemini-qwen.test.ts::@spec s-54zv8kp3kapmcwy in Gemini CLI and Qwen Code, the hook that runs when a session starts neither installs the SpecSheriff tools nor copies them",
                   "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy a script fails where it ends with an error or gives an answer that the hook protocol does not specify: the plugin's code then refuses the call with the error, or gives the agent the error after the call or before the agent's first step",
                   "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy before each call to a tool that the hook protocol lists, the plugin's code runs the script of the hook that runs before an edit or a shell command, and after the call, the script of the hook that runs after an edit or a shell command. For any other tool, it runs no script",
                   "skills/tools/test/e2e/opencode-pi-plugin.test.ts::@spec s-54zv8kp3kapmcwy in OpenCode 1, the plugin's code sets OPENCODE_SESSION_ID to the session's ID for each shell command that the agent runs",
@@ -17218,6 +17475,10 @@
                 {
                   "type": "cites",
                   "from": "s-zfg8vs9gpper3bv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-587nhdwch2m86re"
                 }
               ],
               "meta": {
@@ -17318,6 +17579,112 @@
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-review in the plugin for OpenCode and Pi has the agent give the owner the command that records the owner's approval, and never run that command itself",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv the plugin for OpenCode and Pi contains the same skills as the SpecSheriff plugins, and wherever a skill has the agent run sheriff, the agent runs the command sheriff from the copy of the npm package that contains the skill, and derives the path to the command from the path to SKILL.md",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv the skills of the plugin for OpenCode and Pi keep, word for word, every passage of the skills of the plugin for Claude Code that does not rely on that plugin, in the same order"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/61.11",
+              "sid": "s-587nhdwch2m86re",
+              "kind": "TextRule",
+              "title": "The project's hook file for Gemini CLI or Qwen Code",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "f1151c8350d564e4b8ecdb7efd0ee68f61767a8a69b2df41a4cf6d74c20fa535",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-27T14:02:41Z"
+              },
+              "text": "`sheriff init` (§s-7unxytshhc4md54) writes a hook file into the project. Gemini CLI or Qwen Code runs this file as each of the agent's hooks (§s-477gtdrkw34dzxw). The hook file is:\n- with `--agent gemini`, `.gemini/specsheriff.mjs`;\n- with `--agent qwen`, `.qwen/specsheriff.mjs`.\n\n`sheriff init` declares the hooks in `.gemini/settings.json` or `.qwen/settings.json`, keeping any other hook and any other key there. The command of each hook is `node <hook file> <kind>`, in which `<hook file>` is the path to the hook file relative to the project's root. The table gives, for each `<kind>`, the event for which the hook is declared and the tools (§s-j3ytkvzn6uwby3d, §s-k8qphu739ragm5t) whose calls start it:\n\n| `<kind>` | Gemini CLI | Qwen Code |\n|---|---|---|\n| `session-start` | `SessionStart` | `SessionStart` |\n| `before-edit` | `BeforeTool`: `write_file`, `replace` | `PreToolUse`: `write_file`, `edit` |\n| `before-command` | `BeforeTool`: `run_shell_command` | `PreToolUse`: `run_shell_command`, `monitor` |\n| `after-edit` | `AfterTool`: all the tools above | `PostToolUse`: all the tools above |\n\nEach hook is declared with its time limit (§s-ev7ra9sz287qjfd) as its `timeout`, in milliseconds to Gemini CLI and in seconds to Qwen Code. Each hook that runs before an edit or a shell command is declared to Qwen Code with `onFailure` set to `block`. Qwen Code then refuses the edit or the shell command where the hook fails or exceeds its time limit. Gemini CLI has no such setting, so it may let the edit or the shell command through where Node.js or the hook file is missing.\n\nGemini CLI and Qwen Code run these hooks only in a session that the user starts in the project's root folder. Gemini CLI also requires that the user has trusted that folder. Qwen Code requires that the user has trusted that folder or approved the hooks. An approval of the hooks holds only until their declaration changes. `sheriff init` tells the user the conditions that apply to the harness.\n\nThe hook file names the version of the SpecSheriff tools that wrote it and the lowest version of Node.js on which they run. In a repository whose root contains `sheriff.config.json`, the hook file does the following:\n1. It checks that the version of the Node.js that runs it is at least the one that it names.\n2. It checks that `~/.specsheriff/tools/` (§s-9hc55sfxyaxudej) contains a copy of the SpecSheriff tools whose version is at least the one that it names. When a session starts and there is no such copy, the hook file installs the version that it names, with the same command and the same time limit as the project's plugin file for OpenCode or Pi (§s-nabhskstujukpw5).\n3. It runs the hook's script from that copy. The scripts are those of the plugin for OpenCode and Pi (§s-54zv8kp3kapmcwy).\n\nIn any other repository, the hook file does nothing.\n\nWhere one of these steps fails, the hook file takes no further step. It gives the error in the form that the harness's hook protocol (§s-gp5r2hrv4bdjpyu) specifies:\n- before an edit or a shell command, for refusing it;\n- when a session starts, and after an edit or a shell command, for what the hook hands the agent.\n\nThe error has the agent tell the user why, and ask the user to start a new session once the problem is fixed. Where the version of Node.js is too low, the error also names the lowest version of Node.js that the hook file names and gives the URL of the Node.js download page (§s-stpqhcxcs6svsvk).\n\n`sheriff init` replaces a hook file that an earlier release of the SpecSheriff tools wrote. A hook file counts as written by an earlier release in the same case as a project's plugin file for OpenCode or Pi (§s-nabhskstujukpw5).",
+              "reason": "Gemini CLI and Qwen Code read a project's hooks from the project's settings file, so git brings the hooks to every clone. But the SpecSheriff tools may be missing on a machine, and a command that then fails lets the edit through in Gemini CLI. A file that belongs to the project can install the SpecSheriff tools, and can refuse the edits while they are missing.",
+              "examples": [
+                "A developer clones the project on a machine without the SpecSheriff tools and starts Gemini CLI in the project's root folder. The hook that runs when the session starts installs them, so the agent's first edit is checked. The most likely mistake is to have the hook that runs before an edit install them. The installation can take longer than that hook's time limit, and Gemini CLI then lets the edit through unchecked."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-83ev4wwesbwnhnp"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-ctkr3q6j9fpf4sw"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-pq2c9y7b69ttjsg"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-epaw9sgyaajzn8g"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-7unxytshhc4md54"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-477gtdrkw34dzxw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-j3ytkvzn6uwby3d"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-k8qphu739ragm5t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-ev7ra9sz287qjfd"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-9hc55sfxyaxudej"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-nabhskstujukpw5"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-54zv8kp3kapmcwy"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-stpqhcxcs6svsvk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-gp5r2hrv4bdjpyu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-hj5xnuvwub55mmz"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-j3ytkvzn6uwby3d"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-k8qphu739ragm5t"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-54zv8kp3kapmcwy"
+                }
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-27",
+                    "problem": "Gemini CLI and Qwen Code can also load hooks from an extension, which each user installs. Qwen Code can even install the plugin for Claude Code as an extension.",
+                    "ruling": "`sheriff init` writes the hooks into the project. Started on Windows from PowerShell, Qwen Code 0.32.0 ran none of the hooks of the plugin for Claude Code, because it runs a hook's command in `cmd.exe` and changes the quotation marks in it. An edit that the plugin would have refused went through.",
+                    "type": "textual"
+                  }
                 ]
               }
             }

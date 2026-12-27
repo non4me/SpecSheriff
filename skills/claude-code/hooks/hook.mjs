@@ -9,11 +9,14 @@
 // Claude Code, Codex CLI, Copilot and Grok Build read the same JSON for a refusal, and Cursor reads a different JSON object
 // (s-th8crfjnkbugbzy). For what the hook hands the agent after an edit or a shell command, Copilot (s-4h648t7483wv67w) and
 // Cursor each read a JSON object different from the one that the other harnesses read. Antigravity (s-zxj7zu5attznvtd) reads
-// JSON of its own in both cases, and so does the code of the plugin for OpenCode and Pi (s-dj9er8zyus2p42z).
+// JSON of its own in both cases, and so does the code of the plugin for OpenCode and Pi (s-dj9er8zyus2p42z). Gemini CLI
+// (s-j3ytkvzn6uwby3d) reads a refusal in the same form as Antigravity, and Qwen Code (s-k8qphu739ragm5t) in the same form as
+// Claude Code. Both read what the hook hands the agent as additionalContext.
 //
 // An exit code other than 0 means that this script has failed. The command that runs it then runs without-node.sh. In
 // Antigravity, this script runs without-node.sh itself where it fails after it has read the hook's input (s-22swtqvtgs8249j). In
-// OpenCode and Pi, the plugin's code runs this script, and answers with the error itself (s-54zv8kp3kapmcwy).
+// OpenCode and Pi, the plugin's code runs this script, and answers with the error itself (s-54zv8kp3kapmcwy). In Gemini CLI and
+// Qwen Code, the project's hook file does so (s-587nhdwch2m86re).
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { agent, inPackage, input, lacking, needed, newer, plugin, project, result, sheriff, takeKept, tools } from "./harness.mjs";
@@ -42,12 +45,15 @@ process.env.NoDefaultCurrentDirectoryInExePath = "1";
 
 /** The answer that gives the harness `reason`: a refusal before an edit or a shell command, and otherwise what is handed to the agent. */
 const answer = (reason) => {
-  if (inPackage) return JSON.stringify({ text: reason });
+  if (agent === "opencode" || agent === "pi") return JSON.stringify({ text: reason });
   if (kind === "after-edit") {
-    const forms = { copilot: { additionalContext: reason }, cursor: { additional_context: reason }, antigravity: { overwriteResult: `${result}\n\n${reason}` } };
+    const forms = {
+      copilot: { additionalContext: reason }, cursor: { additional_context: reason }, antigravity: { overwriteResult: `${result}\n\n${reason}` },
+      gemini: { hookSpecificOutput: { hookEventName: "AfterTool", additionalContext: reason } }, qwen: { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: reason } },
+    };
     return JSON.stringify(forms[agent] ?? { decision: "block", reason });
   }
-  if (agent === "antigravity") return JSON.stringify({ decision: "deny", reason });
+  if (agent === "antigravity" || agent === "gemini") return JSON.stringify({ decision: "deny", reason });
   if (agent === "cursor") return JSON.stringify({ permission: "deny", user_message: reason, agent_message: reason });
   return JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
 };

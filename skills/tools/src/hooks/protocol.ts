@@ -38,8 +38,8 @@ export interface Unconfirmed {
 export interface HookProtocol {
   /** The project's root for a hook that the harness runs in `cwd`, or null where there is none. `input` reads the hook's input, for a harness that names the project only there. */
   root(cwd: string, input: () => unknown): string | null;
-  /** The hook's input in the form that the checks before an edit and before a shell command read. */
-  read(input: unknown): HookInput;
+  /** The input of the hook of kind `kind`, in the form that the checks before an edit and before a shell command read. */
+  read(input: unknown, kind: HookKind): HookInput;
   /** The shell that runs the command that the input describes, or, where the hook cannot tell which shell does, each shell that may run it. The checks parse the command with the grammar of each shell given. */
   shell(input: HookInput): Shell | readonly Shell[];
   /** Null where the harness responds to the permission decision `ask` by asking the user to confirm the command. Otherwise, the reason why it does not. */

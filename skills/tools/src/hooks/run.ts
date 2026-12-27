@@ -9,12 +9,13 @@ import { claude } from "./claude.ts";
 import { codex } from "./codex.ts";
 import { copilot } from "./copilot.ts";
 import { cursor } from "./cursor.ts";
+import { gemini, qwen } from "./gemini-qwen.ts";
 import { grok } from "./grok.ts";
 import { opencode, pi } from "./plugin.ts";
 import { KINDS, NOTHING, type Answer, type HookKind, type HookProtocol, type Outcome } from "./protocol.ts";
 
 /** The hook protocol of each agent's harness, keyed by the name that the plugins' hook scripts pass to `sheriff hook`. */
-export const PROTOCOLS: Readonly<Record<string, HookProtocol>> = { claude, codex, copilot, cursor, grok, antigravity, opencode, pi };
+export const PROTOCOLS: Readonly<Record<string, HookProtocol>> = { claude, codex, copilot, cursor, grok, antigravity, opencode, pi, gemini, qwen };
 
 /** The items as a list in a sentence, with `or` before the last one. */
 const either = (items: string[]) => `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`;
@@ -39,7 +40,7 @@ export async function runHook(kind: string, agent: string | undefined, input: st
     const found = afterEdit(root, sheriff ?? sheriffAt(root));
     return protocol.write(kind, found === null ? null : { decision: "deny", reason: found }, given);
   }
-  const event = protocol.read(given());
+  const event = protocol.read(given(), kind as HookKind);
   let outcome: Outcome | null;
   if (kind === "before-edit") {
     const reason = await guard(root, event);

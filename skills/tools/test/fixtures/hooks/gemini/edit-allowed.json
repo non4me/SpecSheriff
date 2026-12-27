@@ -1,0 +1,33 @@
+{
+  "kind": "before-edit",
+  "input": {
+    "session_id": "89a4388f-aa92-4a5d-8cb2-f72a12cebcdb",
+    "transcript_path": "/home/user/.gemini/tmp/project/chats/session-2026-12-27T10-52-89a4388f.jsonl",
+    "cwd": "/home/user/project",
+    "hook_event_name": "BeforeTool",
+    "timestamp": "2026-12-27T10:52:12.227Z",
+    "tool_name": "replace",
+    "tool_input": {
+      "file_path": "/home/user/project/src/a.ts",
+      "old_string": "a = 1",
+      "new_string": "a = 2",
+      "instruction": "Change the constant."
+    }
+  },
+  "read": {
+    "tool_name": "Edit",
+    "tool_input": {
+      "file_path": "/home/user/project/src/a.ts",
+      "old_string": "a = 1",
+      "new_string": "a = 2",
+      "replace_all": false,
+      "exact": true
+    }
+  },
+  "outcome": null,
+  "answer": {
+    "stdout": "",
+    "stderr": "",
+    "code": 0
+  }
+}

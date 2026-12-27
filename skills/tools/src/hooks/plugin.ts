@@ -93,7 +93,7 @@ const protocolOf = (harness: string, shells: () => readonly Shell[]): HookProtoc
       throw new Error(`${harness} passed the input of the tool ${String(tool)} in a form that sheriff hook does not know`);
     },
     shell: (input) => (input.tool_name === "PowerShell" ? "powershell" : shells()),
-    unconfirmed: () => ({ why: `a program that runs ${harness} can answer a request for confirmation in the user's place`, namesRequestApproval: false }),
+    unconfirmed: () => ({ why: `a program that runs ${harness} can answer a request for confirmation in the user's place`, namesRequestApproval: true }),
     write: (_, outcome) => (outcome ? { stdout: JSON.stringify({ text: outcome.reason }), stderr: "", code: 0 } : { ...NOTHING }),
   };
 };

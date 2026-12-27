@@ -1,0 +1,29 @@
+{
+  "kind": "after-edit",
+  "input": {
+    "session_id": "89a4388f-aa92-4a5d-8cb2-f72a12cebcdb",
+    "transcript_path": "/home/user/.gemini/tmp/project/chats/session-2026-12-27T10-52-89a4388f.jsonl",
+    "cwd": "/home/user/project",
+    "hook_event_name": "AfterTool",
+    "timestamp": "2026-12-27T10:52:12.227Z",
+    "tool_name": "write_file",
+    "tool_input": {
+      "file_path": "/home/user/project/src/a.ts",
+      "content": "export const a = 2;\n"
+    },
+    "tool_response": {
+      "llmContent": "Successfully created and wrote to new file: /home/user/project/src/a.ts.",
+      "returnDisplay": ""
+    }
+  },
+  "read": null,
+  "outcome": {
+    "decision": "deny",
+    "reason": "src/a.ts:1: a carries no SpecTag\nmade a draft: s-1"
+  },
+  "answer": {
+    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"AfterTool\",\"additionalContext\":\"src/a.ts:1: a carries no SpecTag\\nmade a draft: s-1\"}}",
+    "stderr": "",
+    "code": 0
+  }
+}

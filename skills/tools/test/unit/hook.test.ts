@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,9 +11,10 @@ import type { Sheriff } from "../../src/hooks/after-edit.ts";
 import type { HookKind, Outcome } from "../../src/hooks/protocol.ts";
 import { fromRoot } from "../../src/patch.ts";
 import { file, node, taking } from "../fixture.ts";
+import { REPO } from "../repo.ts";
 import { recordingSystemCalls } from "../system-calls.ts";
 
-/** The test cases for an agent's hook protocol, one file per case under test/fixtures/hooks/<agent>/. Each file gives the kind of hook, the input that the harness passes, the outcome of the check and the answer. A test case for Copilot, Cursor, Grok Build, Antigravity, OpenCode or Pi also gives the input as the checks read it. */
+/** The test cases for an agent's hook protocol, one file per case under test/fixtures/hooks/<agent>/. Each file gives the kind of hook, the input that the harness passes, the outcome of the check and the answer. A test case for any harness but Claude Code and Codex CLI also gives the input as the checks read it. */
 function cases(agent: string): Array<{ name: string; kind: HookKind; input: object; read?: object; outcome: Outcome | null; answer: { stdout: string; stderr: string; code: number } }> {
   const dir = join(import.meta.dirname, "..", "fixtures", "hooks", agent);
   return readdirSync(dir).map((name) => ({ name, ...JSON.parse(readFileSync(join(dir, name), "utf8")) }));
@@ -68,7 +69,7 @@ test("@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, sheriff hook finds
   const all = cases("claude");
   assert.deepEqual(all.map((c) => c.name).sort(), ["after-edit-clean.json", "command-allowed.json", "command-ask.json", "command-denied.json", "edit-allowed.json", "edit-refused.json", "findings.json"]);
   for (const c of all) {
-    assert.deepEqual(PROTOCOLS.claude!.read(structuredClone(c.input)), c.input, c.name);
+    if (c.kind !== "after-edit") assert.deepEqual(PROTOCOLS.claude!.read(structuredClone(c.input), c.kind), c.input, c.name);
     assert.deepEqual(PROTOCOLS.claude!.write(c.kind, c.outcome, unread), c.answer, c.name);
     // Every answer is on standard output with exit code 0, so any other exit code means that sheriff hook has failed.
     const { stderr, code } = PROTOCOLS.claude!.write(c.kind, c.outcome, unread);
@@ -76,12 +77,32 @@ test("@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, sheriff hook finds
   }
 });
 
+test("@spec s-hj5xnuvwub55mmz in Claude Code's hook protocol, sheriff hook stops with an error before an edit or a shell command where the input names a tool other than those for which the plugin for Claude Code declares that hook, and the error says that sheriff init --agent qwen sets SpecSheriff up in Qwen Code and that the plugin for Claude Code has to be uninstalled there", async () => {
+  const root = project();
+  type Entry = { matcher?: string; hooks: Array<{ command: string }> };
+  const { PreToolUse } = JSON.parse(readFileSync(join(REPO, "skills", "claude-code", "hooks", "hooks.json"), "utf8")).hooks as { PreToolUse: Entry[] };
+  const input = { file_path: join(root, "notes.md"), content: "x\n", old_string: "a", new_string: "b", edits: [], command: "npm test" };
+  const run = (kind: string, tool: string | undefined) => runHook(kind, "claude", JSON.stringify({ tool_name: tool, tool_input: input, cwd: root }), root);
+  const tools: Record<string, string[]> = {};
+  for (const kind of ["before-edit", "before-command"]) {
+    const declared = PreToolUse.find((entry) => entry.hooks.some(({ command }) => command.includes(` ${kind}`)))!.matcher!.split("|");
+    tools[kind] = declared;
+    for (const tool of declared) assert.deepEqual(await run(kind, tool), { stdout: "", stderr: "", code: 0 }, `${kind} ${tool}`);
+  }
+  for (const [kind, others] of [["before-edit", tools["before-command"]!], ["before-command", tools["before-edit"]!]] as const) {
+    for (const tool of [...others, "write_file", "edit", "run_shell_command", "write", undefined]) {
+      await assert.rejects(run(kind, tool), (error: Error) => /sheriff init --agent qwen/.test(error.message) && /the plugin for Claude Code has to be uninstalled from Qwen Code/.test(error.message) && error.message.includes(String(tool)), `${kind} ${tool}`);
+    }
+  }
+  assert.deepEqual(await runHook("after-edit", "claude", JSON.stringify({ tool_name: "write_file" }), root, quiet), { stdout: "", stderr: "", code: 0 });
+});
+
 test("@spec s-ydsev4dacrnxrhe in Codex CLI's hook protocol, sheriff hook finds the root of the git repository that contains the hook's working directory, passes the input to the checks unchanged, answers a refused edit or shell command by writing a JSON denial to standard output and exiting with code 0, answers what it hands the agent after an edit or a shell command by writing a JSON object whose decision is block to standard output and exiting with code 0, and otherwise writes nothing and exits with code 0", () => {
   findsGitRoot("codex");
   const all = cases("codex");
   assert.deepEqual(all.map((c) => c.name).sort(), ["after-edit-clean.json", "command-allowed.json", "command-denied.json", "edit-allowed.json", "edit-refused.json", "findings.json"]);
   for (const c of all) {
-    assert.deepEqual(PROTOCOLS.codex!.read(structuredClone(c.input)), c.input, c.name);
+    assert.deepEqual(PROTOCOLS.codex!.read(structuredClone(c.input), c.kind), c.input, c.name);
     assert.deepEqual(PROTOCOLS.codex!.write(c.kind, c.outcome, unread), c.answer, c.name);
   }
 });
@@ -114,7 +135,7 @@ test("@spec s-4h648t7483wv67w in Copilot's hook protocol, sheriff hook finds the
   for (const c of all) {
     assert.deepEqual(PROTOCOLS.copilot!.write(c.kind, c.outcome, unread), c.answer, c.name);
     if (c.kind === "after-edit") continue;
-    const { tool_name, tool_input } = PROTOCOLS.copilot!.read(structuredClone(c.input));
+    const { tool_name, tool_input } = PROTOCOLS.copilot!.read(structuredClone(c.input), c.kind);
     // On Windows, an absolute path of another system gains a drive letter.
     const given = tool_input?.file_path ? { ...tool_input, file_path: tool_input.file_path.replaceAll("\\", "/").replace(/^[A-Z]:/i, "") } : tool_input;
     assert.deepEqual({ tool_name, tool_input: given }, c.read, c.name);
@@ -187,7 +208,7 @@ function followsCases(agent: string, names: string[]): void {
   for (const c of all) {
     assert.deepEqual(PROTOCOLS[agent]!.write(c.kind, c.outcome, () => structuredClone(c.input)), c.answer, c.name);
     if (c.kind === "after-edit") continue;
-    const { tool_name, tool_input } = PROTOCOLS[agent]!.read(structuredClone(c.input));
+    const { tool_name, tool_input } = PROTOCOLS[agent]!.read(structuredClone(c.input), c.kind);
     const paths = { ...(tool_input?.file_path ? { file_path: posix(tool_input.file_path) } : {}), ...(tool_name === "apply_patch" ? { command: posix(tool_input?.command) } : {}) };
     assert.deepEqual({ tool_name, tool_input: { ...tool_input, ...paths } }, c.read, c.name);
   }
@@ -379,7 +400,7 @@ const call = (name: string | undefined, args: unknown, cwd: unknown, more: objec
 
 /** The content of the file that a call of Antigravity's tool `name` edits, as the edit would leave it, or undefined where the edit cannot be applied. */
 function edited(root: string, name: string, args: object): string | null | undefined {
-  const { tool_name, tool_input } = PROTOCOLS.antigravity!.read({ cwd: root, toolCall: { name, args } });
+  const { tool_name, tool_input } = PROTOCOLS.antigravity!.read({ cwd: root, toolCall: { name, args } }, "before-edit");
   return editedFile(root, (path) => fromRoot(root, path), tool_name!, tool_input!)[0]?.after;
 }
 
@@ -492,7 +513,7 @@ test("@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook before-edit refuses a
 
 test("@spec s-zxj7zu5attznvtd in Antigravity, sheriff hook turns a URI that begins with file:// into the path that the URI names, and keeps every .. segment in that path, so that the check before an edit judges a .. segment that follows a link to a folder as it does in a path that is not written as a URI", async () => {
   const windows = process.platform === "win32";
-  const pathOf = (Path: string) => PROTOCOLS.antigravity!.read({ toolCall: { name: "write_file", args: { Path, Content: "" } } }).tool_input!.file_path;
+  const pathOf = (Path: string) => PROTOCOLS.antigravity!.read({ toolCall: { name: "write_file", args: { Path, Content: "" } } }, "before-edit").tool_input!.file_path;
   const [folder, uri] = windows ? ["C:/a", "file:///C:/a"] : ["/a", "file:///a"];
   for (const [given, path] of [
     [`${uri}/b.txt`, `${folder}/b.txt`],
@@ -585,8 +606,8 @@ test("@spec s-dj9er8zyus2p42z in the hook protocol of OpenCode and Pi, sheriff h
   followsCases("opencode", ["after-edit-clean", "command-allowed", "command-denied", "edit-allowed", "edit-refused", "findings", "patch-refused", "write-refused"]);
   followsCases("pi", ["after-edit-clean", "command-allowed", "command-denied", "edit-allowed", "edit-refused", "findings", "write-refused"]);
   const { read } = PROTOCOLS.opencode!;
-  for (const tool of ["apply_patch", "patch"]) assert.equal(read({ cwd: "/", tool, input: { patchText: "*** Begin Patch\n*** Delete File: a\n*** End Patch" } }).tool_name, "apply_patch", tool);
-  for (const tool of ["bash", "shell"]) assert.equal(read({ cwd: "/", tool, input: { command: "ls" } }).tool_name, "Bash", tool);
+  for (const tool of ["apply_patch", "patch"]) assert.equal(read({ cwd: "/", tool, input: { patchText: "*** Begin Patch\n*** Delete File: a\n*** End Patch" } }, "before-edit").tool_name, "apply_patch", tool);
+  for (const tool of ["bash", "shell"]) assert.equal(read({ cwd: "/", tool, input: { command: "ls" } }, "before-command").tool_name, "Bash", tool);
 });
 
 test("@spec s-dj9er8zyus2p42z in OpenCode and Pi, sheriff hook before-edit refuses a forbidden edit made with write, edit or a patch, whether path or filePath names the file, with an absolute path and with a path relative to the folder that cwd names, and lets an allowed edit through", async () => {
@@ -741,14 +762,187 @@ test("@spec s-dj9er8zyus2p42z in the hook protocol of OpenCode and Pi, neither h
   const windows = process.platform === "win32";
   const { opencode, pi } = PROTOCOLS;
   for (const protocol of [opencode, pi]) assert.match(protocol!.unconfirmed({})!.why, /can answer a request for confirmation in the user's place/);
-  const shell = (protocol: typeof pi, tool: string) => [protocol!.shell(protocol!.read({ cwd: "/", tool, input: { command: "ls" } }))].flat();
+  const shell = (protocol: typeof pi, tool: string) => [protocol!.shell(protocol!.read({ cwd: "/", tool, input: { command: "ls" } }, "before-command"))].flat();
   assert.deepEqual(shell(pi, "powershell"), ["powershell"]);
   assert.deepEqual(shell(pi, "bash"), ["bash"]);
   for (const tool of ["bash", "shell"]) assert.deepEqual(shell(opencode, tool), windows ? ["powershell", "bash"] : ["bash"], tool);
 });
 
+/** The input that Gemini CLI or Qwen Code passes to a hook for a call of the tool `tool` in a session started in the folder `cwd`. */
+const toolCall = (tool: string | undefined, input: unknown, cwd: unknown) => JSON.stringify({ cwd, tool_name: tool, tool_input: input });
+
+/** For Gemini CLI and for Qwen Code: the value of the option --agent, the name of the harness, its tool that replaces text in a file, and the argument that makes the tool replace every occurrence. */
+const DERIVED = [
+  { agent: "gemini", harness: "Gemini CLI", edit: "replace", all: "allow_multiple" },
+  { agent: "qwen", harness: "Qwen Code", edit: "edit", all: "replace_all" },
+] as const;
+const [GEMINI, QWEN] = DERIVED;
+
+/** The reason that the hook of Gemini CLI or Qwen Code gave for its refusal, or "" where it refused nothing. */
+const refusal = ({ stdout }: { stdout: string }) => (stdout ? ((JSON.parse(stdout).reason ?? decision(stdout).permissionDecisionReason) as string) : "");
+
+/** Asserts that the protocol finds the root of the git repository that contains the folder that the input's cwd names, wherever the hook itself runs, and that sheriff hook stops with an error where cwd is missing or empty. */
+async function findsRootThroughInput({ agent, harness }: (typeof DERIVED)[number]): Promise<void> {
+  const root = project();
+  const elsewhere = outsideGit();
+  const protocol = PROTOCOLS[agent]!;
+  assert.equal(resolve(protocol.root(elsewhere, () => ({ cwd: join(root, "specs", "contracts") }))!), realpathSync.native(root));
+  assert.equal(protocol.root(root, () => ({ cwd: elsewhere })), null, "the folder in which the hook runs is not the project's");
+  for (const cwd of [undefined, null, 1, ""]) {
+    for (const kind of ["before-edit", "before-command", "after-edit"]) {
+      await assert.rejects(runHook(kind, agent, toolCall("run_shell_command", { command: "ls" }, cwd), root, quiet), (error: Error) => error.message.includes(harness) && /cwd/.test(error.message), `${kind} ${String(cwd)}`);
+    }
+  }
+}
+
+/** Asserts that a forbidden edit is refused in each form in which the harness's tools can express it, and that an allowed edit is let through. */
+async function refusesForbiddenEdits({ agent, edit, all }: (typeof DERIVED)[number], paths: (root: string) => string[]): Promise<void> {
+  const root = project();
+  const whole = readFileSync(join(root, "specs", "contracts", "c.json"), "utf8");
+  const forged = selfApproved(root);
+  const run = (tool: string, input: object) => runHook("before-edit", agent, toolCall(tool, input, join(root, "specs")), outsideGit());
+  for (const file_path of paths(root)) {
+    for (const [tool, input] of [
+      ["write_file", { content: forged }],
+      [edit, { old_string: whole, new_string: forged }],
+      [edit, { old_string: whole, new_string: forged, [all]: true }],
+      [edit, { old_string: "", new_string: forged }],
+    ] as const) {
+      const answer = await run(tool, { file_path, ...input });
+      assert.deepEqual([answer.stderr, answer.code], ["", 0], `${tool} ${file_path}`);
+      assert.match(refusal(answer), /specs\/contracts\/c\.json: .* changes its approval/, `${tool} ${file_path}`);
+    }
+    assert.deepEqual(await run("write_file", { file_path, content: whole }), { stdout: "", stderr: "", code: 0 }, file_path);
+  }
+}
+
+/** Asserts that an edit whose text to replace is not in the file exactly as given, or occurs in it more than once, is refused, and so is an edit of a missing file. */
+async function refusesInexactEdits({ agent, edit, all }: (typeof DERIVED)[number]): Promise<void> {
+  const root = project();
+  writeFileSync(join(root, "notes.md"), "one\n  two\none\n");
+  const run = async (name: string, old_string: string, more: object = {}) => refusal(await runHook("before-edit", agent, toolCall(edit, { file_path: join(root, name), old_string, new_string: "x", ...more }, root), root));
+  assert.equal(await run("notes.md", "two"), "");
+  assert.match(await run("notes.md", "    two"), /cannot apply the edit to notes\.md: the file does not contain the text to replace/);
+  assert.match(await run("notes.md", "one"), /cannot apply the edit to notes\.md: .* more than once/);
+  assert.match(await run("notes.md", "one", { [all]: false }), /more than once/);
+  assert.equal(await run("notes.md", "one", { [all]: true }), "");
+  assert.match(await run("missing.md", "two"), /cannot apply the edit to missing\.md: no such file/);
+}
+
+/** Asserts that sheriff hook stops with an error where the arguments are in none of the forms that the harness's hook protocol defines. */
+async function refusesUnknownForms({ agent, harness, edit }: (typeof DERIVED)[number], more: Array<[string, string | undefined, unknown]>): Promise<void> {
+  const root = project();
+  const file_path = join(root, "a.txt");
+  for (const [kind, tool, input] of [
+    ["before-edit", edit, { file_path, old_string: "a" }],
+    ["before-edit", edit, { file_path, new_string: "a" }],
+    ["before-edit", edit, { old_string: "a", new_string: "b" }],
+    ["before-edit", "write_file", { file_path }],
+    ["before-edit", "write_file", { file_path: "", content: "a" }],
+    ["before-edit", "write_file", { file_path: 1, content: "a" }],
+    ["before-edit", "write_file", { path: file_path, content: "a" }],
+    ["before-edit", "write_file", undefined],
+    ["before-edit", "Write", { file_path, content: "a" }],
+    ["before-edit", undefined, { file_path, content: "a" }],
+    ["before-command", "run_shell_command", { cmd: "ls" }],
+    ["before-command", "run_shell_command", { command: ["ls"] }],
+    ["before-command", "Bash", { command: "ls" }],
+    ["before-command", undefined, undefined],
+    ...more,
+  ] as const) {
+    await assert.rejects(runHook(kind, agent, toolCall(tool, input, root), root), new RegExp(`^Error: ${harness} passed the input of the tool ${String(tool)} in a form that sheriff hook does not know`), `${tool} ${JSON.stringify(input)}`);
+  }
+}
+
+test("@spec s-j3ytkvzn6uwby3d in Gemini CLI's hook protocol, sheriff hook finds the root of the git repository that contains the folder that the input's cwd names, wherever the hook itself runs, and stops with an error where cwd is missing or empty", () => findsRootThroughInput(GEMINI));
+
+test("@spec s-k8qphu739ragm5t in Qwen Code's hook protocol, sheriff hook finds the root of the git repository that contains the folder that the input's cwd names, wherever the hook itself runs, and stops with an error where cwd is missing or empty", () => findsRootThroughInput(QWEN));
+
+test("@spec s-j3ytkvzn6uwby3d in Gemini CLI's hook protocol, sheriff hook turns the arguments of write_file, replace and run_shell_command into the form that the checks read, ignoring every other argument, refuses an edit or a shell command with the decision deny and the reason, hands the agent the findings after an edit or a shell command as additionalContext of the event AfterTool, and otherwise writes nothing. Each answer goes to standard output, with exit code 0", () => {
+  followsCases("gemini", ["after-edit-clean", "command-allowed", "command-denied", "create-allowed", "edit-allowed", "edit-refused", "findings", "write-refused"]);
+});
+
+test("@spec s-k8qphu739ragm5t in Qwen Code's hook protocol, sheriff hook turns the arguments of write_file, edit, run_shell_command and monitor into the form that the checks read, ignoring every other argument, refuses an edit or a shell command with the same JSON as for Claude Code, hands the agent the findings after an edit or a shell command as additionalContext of the event PostToolUse, and otherwise writes nothing. Each answer goes to standard output, with exit code 0", () => {
+  followsCases("qwen", ["after-edit-clean", "command-allowed", "command-denied", "create-allowed", "edit-allowed", "edit-refused", "findings", "monitor-denied", "write-refused"]);
+  for (const c of cases("qwen").filter(({ kind }) => kind !== "after-edit")) assert.deepEqual(PROTOCOLS.qwen!.write(c.kind, c.outcome, unread), PROTOCOLS.claude!.write(c.kind, c.outcome, unread), c.name);
+});
+
+test("@spec s-j3ytkvzn6uwby3d in Gemini CLI, sheriff hook before-edit refuses a forbidden edit made with write_file or with replace, including where old_string is empty, with an absolute path and with a path relative to the folder that cwd names, and lets an allowed edit through", () =>
+  refusesForbiddenEdits(GEMINI, (root) => [join(root, "specs", "contracts", "c.json"), "contracts/c.json", "../specs/contracts/c.json"]));
+
+test("@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook before-edit refuses a forbidden edit made with write_file or with edit, including where old_string is empty, and lets an allowed edit through", () =>
+  refusesForbiddenEdits(QWEN, (root) => [join(root, "specs", "contracts", "c.json")]));
+
+test("@spec s-j3ytkvzn6uwby3d in Gemini CLI, sheriff hook before-edit itself refuses a call to the tool replace whose old_string is not in the file exactly as given, or occurs in it more than once where allow_multiple is not true, and an edit of a missing file", () => refusesInexactEdits(GEMINI));
+
+test("@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook before-edit itself refuses a call to the tool edit whose old_string is not in the file exactly as given, or occurs in it more than once where replace_all is not true, and an edit of a missing file", () => refusesInexactEdits(QWEN));
+
+test("@spec s-j3ytkvzn6uwby3d in Gemini CLI, sheriff hook stops with an error before an edit and before a shell command where the arguments are in none of the forms that the hook protocol names", () =>
+  refusesUnknownForms(GEMINI, [["before-edit", "edit", { file_path: "a.txt", old_string: "a", new_string: "b" }], ["before-command", "monitor", { command: "ls" }]]));
+
+test("@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook stops with an error before an edit and before a shell command where the arguments are in none of the forms that the hook protocol names", () =>
+  refusesUnknownForms(QWEN, [["before-edit", "replace", { file_path: "a.txt", old_string: "a", new_string: "b" }], ["before-command", "monitor", { script: "ls" }]]));
+
+/** Asserts that sheriff hook before-edit stops with an error for each of the paths `other`, with every tool that edits a file, and lets an edit through for each of the paths `kept`. */
+async function refusesPaths({ agent, harness, edit }: (typeof DERIVED)[number], root: string, other: string[], kept: string[]): Promise<void> {
+  const run = (tool: string, input: object) => runHook("before-edit", agent, toolCall(tool, input, root), root);
+  for (const file_path of other) {
+    for (const [tool, input] of [["write_file", { content: "a" }], [edit, { old_string: "a", new_string: "b" }], [edit, { old_string: "", new_string: "b" }]] as const) {
+      await assert.rejects(run(tool, { file_path, ...input }), (error: Error) => error.message.includes(`${harness} may resolve the path`) && /to another file/.test(error.message), `${tool} ${JSON.stringify(file_path)}`);
+    }
+  }
+  for (const file_path of kept) assert.deepEqual(await run("write_file", { file_path, content: "a" }), { stdout: "", stderr: "", code: 0 }, JSON.stringify(file_path));
+}
+
+test("@spec s-j3ytkvzn6uwby3d in Gemini CLI, sheriff hook before-edit stops with an error where file_path begins with @ or contains the character U+0000, or where the absolute path of the file contains % followed by two hexadecimal digits", async () => {
+  const root = project();
+  await refusesPaths(GEMINI, root, ["@a.txt", "@/a.txt", "a\u0000.txt", "%61.txt", "specs/%5fapprovals.jsonl", join(root, "a%2Fb.txt")], ["a@b.txt", "a%.txt", "a%zz.txt", "100%.txt"]);
+  // The folder in which the session was started is a part of the absolute path.
+  const odd = join(root, "a%20b");
+  mkdirSync(odd);
+  await assert.rejects(runHook("before-edit", "gemini", toolCall("write_file", { file_path: "a.txt", content: "a" }, odd), root), /may resolve the path/);
+});
+
+test("@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook before-edit stops with an error where file_path begins or ends with whitespace or, on an operating system other than Windows, contains a backslash", async () => {
+  const root = project();
+  const path = join(root, "a.txt");
+  const windows = process.platform === "win32";
+  await refusesPaths(QWEN, root, [` ${path}`, `${path} `, `${path}\n`, `\t${path}`, ...(windows ? [] : [`${root}/a\\ b.txt`, `${root}/a\\b.txt`])], [path, join(root, "a b.txt"), ...(windows ? [`${root}\\b.txt`] : [])]);
+});
+
+test("@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook treats a call to the tool edit with an empty new_string as also deleting the line break after old_string, only where old_string does not end with a line break and the file contains old_string followed by a line break", () => {
+  const root = project();
+  const file_path = join(root, "a.txt");
+  const left = (text: string, old_string: string, new_string = "", more: object = {}) => {
+    writeFileSync(file_path, text);
+    const { tool_name, tool_input } = PROTOCOLS.qwen!.read({ cwd: root, tool_name: "edit", tool_input: { file_path, old_string, new_string, ...more } }, "before-edit");
+    return editedFile(root, (path) => fromRoot(root, path), tool_name!, tool_input!)[0]!.after;
+  };
+  assert.equal(left("one\ntwo\nthree\n", "two"), "one\nthree\n");
+  assert.equal(left("one\r\ntwo\r\nthree\r\n", "two"), "one\r\nthree\r\n");
+  assert.equal(left("one\r\ntwo\r\nthree\r\n", "one\r\ntwo"), "three\r\n");
+  assert.equal(left("one\ntwo\nthree\n", "two\n"), "one\nthree\n", "old_string ends with a line break");
+  assert.equal(left("one\ntwo\n\nthree\n", "two\n"), "one\n\nthree\n", "old_string ends with a line break, and another follows it");
+  assert.equal(left("one\ntwo", "two"), "one\n", "no line break follows");
+  assert.equal(left("one two three\n", "two "), "one three\n", "no line break follows");
+  assert.equal(left("one\ntwo\nthree\n", "two", "2"), "one\n2\nthree\n", "new_string is not empty");
+  assert.equal(left("two\none two\nthree", "two", "", { replace_all: true }), "one three");
+});
+
+test("@spec s-j3ytkvzn6uwby3d in Gemini CLI, sheriff hook never answers with ask, whatever the input says, and takes each shell command to be run by PowerShell on Windows and by Bash elsewhere", () => {
+  const { gemini } = PROTOCOLS;
+  assert.match(gemini!.unconfirmed({})!.why, /can answer a request for confirmation in the user's place/);
+  assert.deepEqual([gemini!.shell({ tool_name: "Bash" })].flat(), [process.platform === "win32" ? "powershell" : "bash"]);
+});
+
+test("@spec s-k8qphu739ragm5t in Qwen Code, sheriff hook never answers with ask, whatever permission mode the input names, and takes each shell command to be run by either PowerShell or Bash on Windows, and by Bash elsewhere", () => {
+  const { qwen } = PROTOCOLS;
+  for (const permission_mode of ["default", "yolo", undefined]) assert.match(qwen!.unconfirmed({ permission_mode })!.why, /can answer a request for confirmation in the user's place/);
+  assert.deepEqual([qwen!.shell({ tool_name: "Bash" })].flat(), process.platform === "win32" ? ["powershell", "bash"] : ["bash"]);
+});
+
 /** The tool with which the agent in each harness runs a shell command. In Claude Code on Windows, it can also be the tool PowerShell. */
-const SHELL_TOOL: Record<string, string> = { claude: "Bash", codex: "Bash", copilot: "Bash", cursor: "Shell", grok: "run_terminal_command", antigravity: "run_command", opencode: "bash", pi: "bash" };
+const SHELL_TOOL: Record<string, string> = { claude: "Bash", codex: "Bash", copilot: "Bash", cursor: "Shell", grok: "run_terminal_command", antigravity: "run_command", opencode: "bash", pi: "bash", gemini: "run_shell_command", qwen: "run_shell_command" };
 
 /** The answer that `sheriff hook before-command` gives the harness of `agent` for the command `text`, or null where the answer contains no permission decision. */
 async function answered(agent: string, root: string, text: string, tool = SHELL_TOOL[agent], mode?: string) {
@@ -757,7 +951,7 @@ async function answered(agent: string, root: string, text: string, tool = SHELL_
   const input = inPlugin ? pluginCall(tool, { command: text }, root) : agent === "antigravity" ? call(tool, { CommandLine: text }, root, session) : JSON.stringify({ tool_name: tool, tool_input: { command: text }, cwd: root, ...session });
   const { stdout } = await inCursor(root, () => inCopilot(root, () => runHook("before-command", agent, input, root)));
   if (!stdout || stdout === "{}") return null;
-  if (agent === "antigravity") {
+  if (agent === "antigravity" || agent === "gemini") {
     const { decision, reason } = JSON.parse(stdout) as { decision: string; reason: string };
     return { permissionDecision: decision, permissionDecisionReason: reason };
   }
@@ -779,7 +973,7 @@ test("@spec s-ydsev4dacrnxrhe in Codex CLI's hook protocol, Codex does not ask t
   for (const permission_mode of MODES) assert.notEqual(PROTOCOLS.codex!.unconfirmed({ permission_mode }), null, permission_mode);
 });
 
-test("@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command returns the permission decision 'ask' for a command that approves a node where the harness's hook protocol says that the harness asks the user, and otherwise denies the command with a reason that asks the user to run it themselves. That reason names sheriff request-approval only in Claude Code and in Antigravity, and only while the strict flag is off", async () => {
+test("@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command returns the permission decision 'ask' for a command that approves a node where the harness's hook protocol says that the harness asks the user, and otherwise denies the command with a reason that asks the user to run it themselves. That reason names sheriff request-approval only in Claude Code, Antigravity, OpenCode, Pi, Gemini CLI and Qwen Code, and only while the strict flag is off", async () => {
   const text = "npx sheriff approve s-1";
   for (const on of [false, true]) {
     const root = project();
@@ -792,7 +986,7 @@ test("@spec s-bv6sfnm7q65pwk2 the hook that runs before a shell command returns 
         assert.equal(answer?.permissionDecision, asks ? "ask" : "deny", `${agent} ${mode}`);
         if (asks) continue;
         assert.match(answer!.permissionDecisionReason, /Ask the user to run it themselves: npx sheriff approve s-1/, `${agent} ${mode}`);
-        assert.equal(/sheriff request-approval/.test(answer!.permissionDecisionReason), ["claude", "antigravity"].includes(agent) && !on, `${agent} ${mode} ${on}`);
+        assert.equal(/sheriff request-approval/.test(answer!.permissionDecisionReason), ["claude", "antigravity", "opencode", "pi", "gemini", "qwen"].includes(agent) && !on, `${agent} ${mode} ${on}`);
       }
     }
   }
@@ -812,15 +1006,15 @@ test("@spec s-jgn5784wyv78tg7 in every agent's harness, whatever the session's p
 test("@spec s-wmzzwuqkjwdjx7m the hook that runs before a shell command parses a command with the grammar of PowerShell where the harness's hook protocol says that PowerShell runs it, with the grammar of each of the two shells where the protocol says that either may run the command, and otherwise with the grammar of Bash", async () => {
   const root = project();
   const windows = process.platform === "win32";
-  for (const [agent, tool, powershell] of [["claude", "PowerShell", true], ["claude", "Bash", false], ["codex", "Bash", windows], ["copilot", "Bash", windows], ["cursor", "Shell", windows], ["grok", "run_terminal_command", windows], ["antigravity", "run_command", windows], ["pi", "powershell", true], ["pi", "bash", false]] as const) {
+  for (const [agent, tool, powershell] of [["claude", "PowerShell", true], ["claude", "Bash", false], ["codex", "Bash", windows], ["copilot", "Bash", windows], ["cursor", "Shell", windows], ["grok", "run_terminal_command", windows], ["antigravity", "run_command", windows], ["gemini", "run_shell_command", windows], ["pi", "powershell", true], ["pi", "bash", false]] as const) {
     // A backtick escapes the next character only in PowerShell, and a backslash only in Bash.
     assert.equal((await answered(agent, root, "git commit --no-`verify", tool)) !== null, powershell, `${agent} ${tool}`);
     assert.equal((await answered(agent, root, "git commit --no-\\verify", tool)) !== null, !powershell, `${agent} ${tool}`);
   }
-  for (const tool of ["bash", "shell"]) {
-    assert.equal((await answered("opencode", root, "git commit --no-`verify", tool)) !== null, windows, `opencode ${tool}`);
-    assert.notEqual(await answered("opencode", root, "git commit --no-\\verify", tool), null, `opencode ${tool}`);
-    assert.equal(await answered("opencode", root, "git commit -m verify", tool), null, `opencode ${tool}`);
+  for (const [agent, tool] of [["opencode", "bash"], ["opencode", "shell"], ["qwen", "run_shell_command"], ["qwen", "monitor"]] as const) {
+    assert.equal((await answered(agent, root, "git commit --no-`verify", tool)) !== null, windows, `${agent} ${tool}`);
+    assert.notEqual(await answered(agent, root, "git commit --no-\\verify", tool), null, `${agent} ${tool}`);
+    assert.equal(await answered(agent, root, "git commit -m verify", tool), null, `${agent} ${tool}`);
   }
 });
 
@@ -832,13 +1026,13 @@ test("@spec s-ydsev4dacrnxrhe on Windows, sheriff hook before-command uses the g
   assert.equal(await denied("git commit --no-\\verify"), !windows);
 });
 
-test("@spec s-gp5r2hrv4bdjpyu sheriff hook stops with an error where it is given a kind of hook other than before-edit, after-edit or before-command, an agent's name other than claude, codex, copilot, cursor, grok, antigravity, opencode or pi, or no agent name", async () => {
+test("@spec s-gp5r2hrv4bdjpyu sheriff hook stops with an error where it is given a kind of hook other than before-edit, after-edit or before-command, an agent's name other than claude, codex, copilot, cursor, grok, antigravity, opencode, pi, gemini or qwen, or no agent name", async () => {
   const root = project();
   await assert.rejects(runHook("after-everything", "claude", harmless(root), root), /after-everything/);
   await assert.rejects(runHook("after-everything", "claude", harmless(root), root), /before-edit, after-edit or before-command/);
-  await assert.rejects(runHook("after-edit", "gemini", "", root, quiet), /claude, codex, copilot, cursor, grok, antigravity, opencode or pi, not gemini/);
+  await assert.rejects(runHook("after-edit", "aider", "", root, quiet), /claude, codex, copilot, cursor, grok, antigravity, opencode, pi, gemini or qwen, not aider/);
   await assert.rejects(runHook("after-edit", undefined, "", root, quiet), /--agent/);
-  await assert.rejects(runHook("before-edit", "gemini", harmless(root), root), /gemini/);
+  await assert.rejects(runHook("before-edit", "aider", harmless(root), root), /aider/);
   await assert.rejects(runHook("before-edit", undefined, harmless(root), root), /--agent/);
   await assert.rejects(runHook("before-edit", undefined, harmless(root), outsideGit()), /--agent/);
 });
@@ -858,6 +1052,10 @@ test("@spec s-gp5r2hrv4bdjpyu sheriff hook writes nothing and exits with code 0 
       assert.deepEqual(await runHook(kind, "antigravity", input, project(), refusing), { stdout: "", stderr: "", code: 0 }, `${cwd} antigravity ${kind}`);
       for (const agent of ["opencode", "pi"]) {
         const given = kind === "before-command" ? pluginCall("bash", { command: "npx sheriff approve s-1" }, cwd) : pluginCall("write", { path: "specs/_approvals.jsonl", content: "forged\n" }, cwd);
+        assert.deepEqual(await runHook(kind, agent, given, project(), refusing), { stdout: "", stderr: "", code: 0 }, `${cwd} ${agent} ${kind}`);
+      }
+      for (const agent of ["gemini", "qwen"]) {
+        const given = kind === "before-command" ? toolCall("run_shell_command", { command: "npx sheriff approve s-1" }, cwd) : toolCall("write_file", { file_path: join(cwd, "specs", "_approvals.jsonl"), content: "forged\n" }, cwd);
         assert.deepEqual(await runHook(kind, agent, given, project(), refusing), { stdout: "", stderr: "", code: 0 }, `${cwd} ${agent} ${kind}`);
       }
     }
@@ -906,10 +1104,18 @@ test("@spec s-gp5r2hrv4bdjpyu after an edit or a shell command, sheriff hook run
     assert.deepEqual(run.ran, ["reindex", "settings", "types", "validate", "binding", "citations"], agent);
     assert.deepEqual(await runHook("after-edit", agent, pluginCall("write", { path: "src/a.ts", content: "a" }, project()), outsideGit(), tools()), { stdout: "", stderr: "", code: 0 }, agent);
   }
+  for (const [agent, hookEventName] of [["gemini", "AfterTool"], ["qwen", "PostToolUse"]] as const) {
+    const root = project();
+    const run = tools({ validate: "src/a.ts:1: a carries no SpecTag\n" });
+    const edited = toolCall("write_file", { file_path: join(root, "src", "a.ts"), content: "a" }, root);
+    assert.deepEqual(await runHook("after-edit", agent, edited, outsideGit(), run), { stdout: JSON.stringify({ hookSpecificOutput: { hookEventName, additionalContext: "src/a.ts:1: a carries no SpecTag" } }), stderr: "", code: 0 }, agent);
+    assert.deepEqual(run.ran, ["reindex", "settings", "types", "validate", "binding", "citations"], agent);
+    assert.deepEqual(await runHook("after-edit", agent, toolCall("run_shell_command", { command: "ls" }, project()), outsideGit(), tools()), { stdout: "", stderr: "", code: 0 }, agent);
+  }
   for (const agent of ["claude", "codex", "grok"]) assert.deepEqual(await runHook("after-edit", agent, unread, project(), tools()), { stdout: "", stderr: "", code: 0 }, agent);
 });
 
-test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input only when a step first needs it: to find the root in Antigravity, OpenCode and Pi, where only the input names the project, and in every other harness only before an edit or a shell command in a project whose root contains sheriff.config.json. It reads the input at most once", async () => {
+test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input only when a step first needs it: to find the root in Antigravity, OpenCode, Pi, Gemini CLI and Qwen Code, whose hook protocols derive the root from the input, and in every other harness only before an edit or a shell command in a project whose root contains sheriff.config.json. It reads the input at most once", async () => {
   const nowhere = outsideGit();
   for (const agent of ["claude", "codex", "copilot", "cursor", "grok"]) {
     for (const kind of ["before-edit", "before-command", "after-edit"]) {
@@ -929,6 +1135,13 @@ test("@spec s-gp5r2hrv4bdjpyu sheriff hook reads the hook's input only when a st
     for (const [kind, tool, args] of [["before-edit", "write", { path: "notes.md", content: "x" }], ["before-command", "bash", { command: "npm test" }], ["after-edit", "bash", { command: "npm test" }]] as const) {
       let read = 0;
       await runHook(kind, agent, () => (read++, pluginCall(tool, args, root)), nowhere, refusing);
+      assert.equal(read, 1, `${agent} ${kind}`);
+    }
+  }
+  for (const agent of ["gemini", "qwen"]) {
+    for (const [kind, tool, args] of [["before-edit", "write_file", { file_path: join(root, "notes.md"), content: "x" }], ["before-command", "run_shell_command", { command: "npm test" }], ["after-edit", "run_shell_command", { command: "npm test" }]] as const) {
+      let read = 0;
+      await runHook(kind, agent, () => (read++, toolCall(tool, args, root)), nowhere, refusing);
       assert.equal(read, 1, `${agent} ${kind}`);
     }
   }
