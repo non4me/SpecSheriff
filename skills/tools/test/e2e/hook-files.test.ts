@@ -99,7 +99,7 @@ function hook(root: string, agent: Harness, kind: Kind, m: Machine, input = "{}"
   return run.stdout;
 }
 
-/** The text that a hook gives instead of the answer of its script. The hook must answer in the form in which the harness reads the refusal of an edit or a shell command, or in which it reads text for the agent. */
+/** The text that a hook gives instead of the answer of its script. The hook must answer in the form in which the harness reads a refusal of an edit or a shell command, or in which it reads text for the agent. */
 function errorOf(answer: string, agent: Harness, kind: Kind): string {
   const given = JSON.parse(answer);
   const refuses = kind === "before-edit" || kind === "before-command";

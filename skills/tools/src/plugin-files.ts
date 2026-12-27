@@ -10,7 +10,7 @@ import { compareReleases } from "./viewer-life.ts";
 /** The agents whose harness loads the plugin through a file in the project. */
 export type PluginFileAgent = "opencode" | "pi";
 export const hasPluginFiles = (agent: Agent): agent is PluginFileAgent => agent === "opencode" || agent === "pi";
-/** The agents whose harness runs one file in the project for all of the agent's hooks. */
+/** The agents whose harness runs one file in the project for all of that agent's hooks. */
 export type HookFileAgent = "gemini" | "qwen";
 export const hasHookFile = (agent: Agent): agent is HookFileAgent => agent === "gemini" || agent === "qwen";
 type FileAgent = PluginFileAgent | HookFileAgent;
@@ -37,14 +37,14 @@ const { version, engines } = JSON.parse(readFileSync(new URL("../package.json", 
 const lf = (text: string) => text.replaceAll("\r\n", "\n");
 const asset = (name: string) => lf(readFileSync(new URL(`plugin-files/${name}.js`, ASSETS), "utf8"));
 
-/** The two lines in which a plugin file or a hook file names its two versions: that of the SpecSheriff tools whose sheriff init wrote it, and the lowest version of Node.js on which they run. */
+/** The two lines in which a plugin file or a hook file names a version each: that of the SpecSheriff tools whose sheriff init wrote it, and the lowest version of Node.js on which they run. */
 const VERSIONS = /^(const (TOOLS|NODE) = ")([\d.]*)(";)$/gm;
 /** The text of a plugin file or a hook file without the versions that it names. Two texts that differ only in their versions or line endings give the same result. */
 const withoutVersions = (text: string) => lf(text).replace(VERSIONS, "$1$4");
 /** The version of the SpecSheriff tools that a plugin file or a hook file names, or "" where it names none. */
 const toolsNamed = (text: string) => [...lf(text).matchAll(VERSIONS)].find(([, , name]) => name === "TOOLS")?.[3] ?? "";
 
-/** The text, without its versions, that this release writes into the file whose asset is `name`. */
+/** The text, without the versions that it names, that this release writes into the file whose asset is `name`. */
 const bare = (name: string) => asset(name).replace(/^\/\/ include (\w+)\.js\n/gm, (_, part: string) => asset(part));
 /** The text that this release writes into the file whose asset is `name`. */
 const textOf = (name: string) => bare(name).replace(VERSIONS, (_, before: string, of: string, __, after: string) => before + (of === "TOOLS" ? version : /[\d.]+/.exec(engines.node)![0]) + after);

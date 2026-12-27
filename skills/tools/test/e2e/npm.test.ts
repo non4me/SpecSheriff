@@ -399,11 +399,11 @@ test("@spec s-p83tx24zu8tydw6 the npm package contains the same skills as the Sp
 /** The file SKILL.md of the skill `name` in the plugin for OpenCode and Pi, with every run of whitespace written as one space. */
 const pluginSkill = (name: string) => read(`${installed}/plugin/skills/${name}/SKILL.md`).replace(/\s+/g, " ");
 
-test("@spec s-zfg8vs9gpper3bv the plugin for OpenCode and Pi contains the same skills as the SpecSheriff plugins, and wherever a skill has the agent run sheriff, the agent runs the command sheriff from the copy of the npm package that contains the skill, and derives the path to the command from the path to SKILL.md", () => {
+test("@spec s-zfg8vs9gpper3bv the plugin for OpenCode and Pi contains the same skills as the SpecSheriff plugins, and wherever a skill has the agent run sheriff, the agent runs the command sheriff from the copy of the npm package that contains the skill, and derives the path to the command from the path to the SKILL.md from which it read the skill's text", () => {
   assert.deepEqual(readdirSync(`${installed}/plugin/skills`).sort(), SKILLS);
   for (const name of SKILLS) {
     const text = pluginSkill(name);
-    assert.match(text, /`sheriff` here is the command .*the SpecSheriff tools in the npm package `specsheriff`: `node "<tools>\/dist\/npm\.js"`, `<tools>` being the folder that contains this skill as `<tools>\/plugin\/skills\/<skill>\/SKILL\.md`\./, name);
+    assert.match(text, /`sheriff` here is the command .*the SpecSheriff tools in the npm package `specsheriff`: `node "<tools>\/dist\/npm\.js"`\. Derive `<tools>` from the path of the file from which you read this text, `<tools>\/plugin\/skills\/<skill>\/SKILL\.md`\./, name);
     assert.deepEqual(new Set([...text.matchAll(/node "[^"]*"/g)].map(([command]) => command)), new Set(['node "<tools>/dist/npm.js"']), name);
     assert.doesNotMatch(text, /PLUGIN|this plugin|begins with `\$`|Antigravity\. There|MCP server/, name);
   }
@@ -420,11 +420,11 @@ test("@spec s-zfg8vs9gpper3bv spec-init in the plugin for OpenCode and Pi begins
   assert.doesNotMatch(text, /check-node|packages\.mjs|session-start|\/config/);
 });
 
-test("@spec s-zfg8vs9gpper3bv spec-init and spec-doctor in the plugin for OpenCode and Pi have the agent add the option --agent opencode or --agent pi whenever it runs sheriff init or sheriff doctor, and tell the agent which environment variable identifies its harness", () => {
+test("@spec s-zfg8vs9gpper3bv spec-init and spec-doctor in the plugin for OpenCode and Pi have the agent add the option --agent with the name of its harness whenever it runs sheriff init or sheriff doctor, and tell the agent which environment variable identifies each harness", () => {
   for (const name of ["spec-init", "spec-doctor"]) {
     const text = pluginSkill(name);
-    assert.match(text, /In OpenCode, add the option `--agent opencode` whenever you run `sheriff init` or `sheriff doctor`\. In Pi, add the option `--agent pi`\./, name);
-    assert.match(text, /OpenCode sets the environment variable `OPENCODE` for each shell command that you run, and Pi sets `PI_CODING_AGENT`\./, name);
+    assert.match(text, /Whenever you run `sheriff init` or `sheriff doctor`, add the option `--agent` with the name of your harness\. Your harness sets one of these environment variables for each shell command that you run:/, name);
+    for (const [variable, agent] of [["OPENCODE", "opencode"], ["PI_CODING_AGENT", "pi"], ["GEMINI_CLI", "gemini"], ["QWEN_CODE", "qwen"]]) assert.ok(text.includes(`- \`${variable}\`: add \`--agent ${agent}\``), `${name} ${agent}`);
   }
 });
 
@@ -435,10 +435,10 @@ test("@spec s-zfg8vs9gpper3bv spec-review in the plugin for OpenCode and Pi has 
   assert.doesNotMatch(text, /record the owner's approval with|`sheriff approve/);
 });
 
-test("@spec s-zfg8vs9gpper3bv spec-remove in the plugin for OpenCode and Pi runs only sheriff remove", () => {
+test("@spec s-zfg8vs9gpper3bv spec-remove in the plugin for OpenCode and Pi runs only sheriff remove, which also removes what sheriff init wrote for the harness", () => {
   const text = pluginSkill("spec-remove");
   assert.match(text, /Run `sheriff remove` at the root of the repository/);
-  assert.match(text, /each plugin file/);
+  assert.match(text, /each git hook and each file and declaration for your harness that it removed/);
   assert.doesNotMatch(text, /uninstall|Also offer|\b2\. /);
 });
 

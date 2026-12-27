@@ -126,14 +126,17 @@ export const NPM_PACKAGE = [
   ...DELIVERED_BY_PACKAGE,
 ];
 
-/** What a skill of the plugin for OpenCode and Pi holds in place of what the same skill of the plugin for Claude Code holds. */
+/**
+ * What a skill of the plugin for OpenCode and Pi holds in place of what the same skill of the plugin for Claude Code holds. An agent in Gemini CLI or Qwen Code
+ * follows these skills too: the project's skill files tell it to read them (s-cd2c5abbsyvcq6h).
+ */
 export const OPENCODE_PI = [
-  { skills: ALL, from: SHERIFF, to: '`node "<tools>/dist/npm.js"`, `<tools>` being the folder\nthat contains this skill as `<tools>/plugin/skills/<skill>/SKILL.md`' },
+  { skills: ALL, from: SHERIFF, to: '`node "<tools>/dist/npm.js"`. Derive `<tools>` from the path\nof the file from which you read this text, `<tools>/plugin/skills/<skill>/SKILL.md`' },
   { skills: ALL, from: /installed in this\s+plugin's\s+root:/, to: "in the npm package `specsheriff`:" },
   NO_PLACEHOLDERS,
   {
     ...NO_ANTIGRAVITY,
-    to: "\nIn OpenCode, add the option `--agent opencode` whenever you run `sheriff init` or `sheriff doctor`. In Pi, add the option\n`--agent pi`. OpenCode sets the environment variable `OPENCODE` for each shell command that you run, and Pi sets\n`PI_CODING_AGENT`.\n",
+    to: "\nWhenever you run `sheriff init` or `sheriff doctor`, add the option `--agent` with the name of your harness. Your harness\nsets one of these environment variables for each shell command that you run:\n- `OPENCODE`: add `--agent opencode`;\n- `PI_CODING_AGENT`: add `--agent pi`;\n- `GEMINI_CLI`: add `--agent gemini`;\n- `QWEN_CODE`: add `--agent qwen`.\n",
   },
   NO_PREPARATION,
   NO_OPTIONS,
@@ -141,7 +144,7 @@ export const OPENCODE_PI = [
   {
     skills: ["spec-remove"],
     from: /1\. Run `sheriff remove`[\s\S]*on Windows\.\n/,
-    to: "Run `sheriff remove` at the root of the repository and report what it prints: each hook, each plugin file and\neach declaration of a plugin removed, each one left as it was because it differs from what `sheriff init`\nwrites, and `specs/` and `sheriff.bindings.json`, which stay because they belong to the project.\nRunning it again changes nothing.\n",
+    to: "Run `sheriff remove` at the root of the repository and report what it prints: each git hook and each file and\ndeclaration for your harness that it removed, each one that it left as it was because it differs from what\n`sheriff init` writes, and `specs/` and `sheriff.bindings.json`, which stay because they belong to the project.\nRunning it again changes nothing.\n",
   },
   ...DELIVERED_BY_PACKAGE,
 ];

@@ -3301,7 +3301,7 @@
               "skills/tools/test/unit/skill-files.test.ts::@spec s-7unxytshhc4md54 sheriff init leaves as it is, and names, a skill file for Gemini CLI or Qwen Code that differs from every text that sheriff init writes now or wrote in an earlier release",
               "skills/tools/test/unit/skill-files.test.ts::@spec s-7unxytshhc4md54 sheriff init replaces, and names, a project's skill file for Gemini CLI or Qwen Code that counts as written by sheriff init but whose text differs from the one that it would write",
               "skills/tools/test/unit/skill-files.test.ts::@spec s-7unxytshhc4md54 sheriff remove leaves in place, and names, a skill file for Gemini CLI or Qwen Code that differs from every text that sheriff init writes now or wrote in an earlier release. It also leaves the project's own skills in place, and says nothing about them",
-              "skills/tools/test/unit/skill-files.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out each skill file for Gemini CLI or Qwen Code that counts as written by sheriff init, and each folder of such a file that is left empty"
+              "skills/tools/test/unit/skill-files.test.ts::@spec s-7unxytshhc4md54 sheriff remove takes out each skill file for Gemini CLI or Qwen Code that counts as written by sheriff init, and each folder that is empty once those files are gone"
             ],
             "decisions": [
               {
@@ -14386,12 +14386,12 @@
           "title": "The skill `spec-doctor`",
           "status": "approved",
           "approval": {
-            "fingerprint": "02d0d5dd73f5f6f83ee07626bf28c91499e0f9275b71eb8c11104935bdd478be",
+            "fingerprint": "24550affe703745f45c32af5cea8bd469bdc6827809df5ecb0147a19fea09306",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-26T00:02:57Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "`spec-doctor` has an agent check a repository's setup (§s-y8rg2exffxayph4) and settle with the user what the instruction files for agents say (§s-z9f8jwrp7w9vp4z). The description of `spec-doctor`, by which an agent decides when to load the skill, lists each of the following occasions:\n- the user suspects that the SpecSheriff tools no longer check the repository;\n- the user asks the agent to deal with a check of the repository's setup that the hook that runs when a session starts reports as failing.\n\nWhere the repository has no `sheriff.config.json`, `spec-doctor` has the agent use the skill `spec-init` (§s-ttsc8tpnu46q53s).\n\nOtherwise, `spec-doctor` has the agent do the following, in this order:\n1. run `sheriff doctor --read` (§s-8ms6e658up8p6gs);\n2. where running `sheriff init` again would fix a check that fails, run `sheriff init` (§s-7unxytshhc4md54) once, adding the option `--agent codex` where the skill runs from the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4), and then run the checks of the repository's setup again with `sheriff doctor`;\n3. tell the user about each check that still fails, and about any failure of the reader of instruction files for agents (§s-rp46jyt787c6ka5), as `sheriff doctor` reports them;\n4. go over with the user, one at a time, the items in the answer of the reader of instruction files for agents;\n5. once `sheriff doctor --read` has printed the answer of the reader of instruction files for agents and every item in it is settled, run `sheriff doctor --snapshot`.\n\nIn Antigravity, which `spec-doctor` recognises as `spec-init` does (§s-ttsc8tpnu46q53s), the agent adds the option `--agent antigravity` whenever it runs `sheriff doctor` or `sheriff init`.\n\nIn step 2, where git's `core.hooksPath` names a directory other than `.githooks`, the agent first tells the user that `sheriff init` would stop the git hooks in that directory from running. The agent runs `sheriff init` only once the user agrees.\n\nIn step 4, the agent settles each item according to its category:\n- a rule about the system: the user decides whether the agent moves the item into the specification or leaves it unchanged. To move it, the agent offers the place that the reader of instruction files for agents proposed. The user chooses a section, a domain's header (§s-yggv9myedprnaa7) or a new section. The agent writes the item there word for word as the text of a draft rule, under a title that the agent gives it. It runs `sheriff reindex` (§s-ztseyetus7np6br), which gives the rule its sid. It then replaces the item in the instruction file with a line that gives the rule's title and cites the rule by its sid;\n- an instruction that contradicts the guidelines that the project follows: the agent tells the user what following the instruction would break, as the reader of instruction files for agents reports it. The user decides whether the agent deletes the instruction, rewords it or leaves it unchanged;\n- an instruction to an agent that works on the project: the agent leaves it unchanged and asks the user nothing about it.",
+          "text": "`spec-doctor` has an agent check a repository's setup (§s-y8rg2exffxayph4) and settle with the user what the instruction files for agents say (§s-z9f8jwrp7w9vp4z). The description of `spec-doctor`, by which an agent decides when to load the skill, lists each of the following occasions:\n- the user suspects that the SpecSheriff tools no longer check the repository;\n- the user asks the agent to deal with a check of the repository's setup that the hook that runs when a session starts reports as failing.\n\nWhere the repository has no `sheriff.config.json`, `spec-doctor` has the agent use the skill `spec-init` (§s-ttsc8tpnu46q53s).\n\nOtherwise, `spec-doctor` has the agent do the following, in this order:\n1. run `sheriff doctor --read` (§s-8ms6e658up8p6gs);\n2. where running `sheriff init` again would fix a check that fails, run `sheriff init` (§s-7unxytshhc4md54) once, adding the option `--agent codex` where the skill runs from the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4), and then run the checks of the repository's setup again with `sheriff doctor`;\n3. tell the user about each check that still fails, and about any failure of the reader of instruction files for agents (§s-rp46jyt787c6ka5), as `sheriff doctor` reports them;\n4. go over with the user, one at a time, the items in the answer of the reader of instruction files for agents;\n5. once `sheriff doctor --read` has printed the answer of the reader of instruction files for agents and every item in it is settled, run `sheriff doctor --snapshot`.\n\nIn Antigravity, which `spec-doctor` recognises in the same way as `spec-init` does (§s-ttsc8tpnu46q53s), the agent adds the option `--agent antigravity` whenever it runs `sheriff doctor` or `sheriff init`.\n\nIn step 2, where git's `core.hooksPath` names a directory other than `.githooks`, the agent first tells the user that `sheriff init` would stop the git hooks in that directory from running. The agent runs `sheriff init` only once the user agrees.\n\nIn step 4, the agent settles each item according to its category:\n- a rule about the system: the user decides whether the agent moves the item into the specification or leaves it unchanged. To move it, the agent offers the place that the reader of instruction files for agents proposed. The user chooses a section, a domain's header (§s-yggv9myedprnaa7) or a new section. The agent writes the item there word for word as the text of a draft rule, under a title that the agent gives it. It runs `sheriff reindex` (§s-ztseyetus7np6br), which gives the rule its sid. It then replaces the item in the instruction file with a line that gives the rule's title and cites the rule by its sid;\n- an instruction that contradicts the guidelines that the project follows: the agent tells the user what following the instruction would break, as the reader of instruction files for agents reports it. The user decides whether the agent deletes the instruction, rewords it or leaves it unchanged;\n- an instruction to an agent that works on the project: the agent leaves it unchanged and asks the user nothing about it.",
           "refs": [
             {
               "type": "implements",
@@ -17694,10 +17694,6 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-zfg8vs9gpper3bv"
-                },
-                {
-                  "type": "cites",
                   "from": "s-587nhdwch2m86re"
                 }
               ],
@@ -17734,13 +17730,13 @@
               "title": "The skills of the plugin for OpenCode and Pi",
               "status": "approved",
               "approval": {
-                "fingerprint": "18b39e6a36825040735574a11ff6098fd2555ced44489cf5a14b8e480ccc5d87",
+                "fingerprint": "5ceba6da96f22668477d3dd6a09f52664a7f1fe699d683c16a82fe0d84b4dc94",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T17:34:52Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "The plugin for OpenCode and Pi (§s-54zv8kp3kapmcwy) contains the same skills as the SpecSheriff plugins (§s-kq6wmdud9c7j2k9). The rules on these skills also apply to the skills of the plugin for OpenCode and Pi, with the following differences:\n- wherever a skill has the agent run `sheriff`, the agent runs the command `sheriff` (§s-zdrpbbjuwna7w2w) of the copy of the npm package that contains the skill. The agent derives the path to that copy from the path to the skill's `SKILL.md`, which the harness gives the agent;\n- `spec-init` (§s-ttsc8tpnu46q53s) begins with `sheriff init` (§s-7unxytshhc4md54) and does none of the work that precedes it in a SpecSheriff plugin;\n- `spec-init` and `spec-doctor` (§s-4xhnj5v8nd5vgb5) have the agent add the option `--agent opencode` or `--agent pi` whenever it runs `sheriff init` or `sheriff doctor`. The agent recognises OpenCode by the environment variable `OPENCODE`, and Pi by `PI_CODING_AGENT`. Each of them sets its variable for the shell commands that it runs;\n- `spec-review` has the agent give the owner the command that records the owner's approval (§s-4e6arzc3gk582z9, §s-upkur92ry6332y5), and the owner runs it. The agent never runs that command itself;\n- `spec-remove` (§s-jn3rauw6a8zeefn) runs only `sheriff remove`, which also removes the project's plugin file (§s-nabhskstujukpw5).",
-              "reason": "An agent follows the same procedures in every harness. In OpenCode and Pi, a skill that relied on a SpecSheriff plugin would ask for what cannot be done there.",
+              "text": "The plugin for OpenCode and Pi (§s-54zv8kp3kapmcwy) contains the same skills as the SpecSheriff plugins (§s-kq6wmdud9c7j2k9). An agent in Gemini CLI or Qwen Code follows the skills of the plugin for OpenCode and Pi too (§s-cd2c5abbsyvcq6h). The rules on the skills of the SpecSheriff plugins also apply to the skills of the plugin for OpenCode and Pi, with the following differences:\n- wherever a skill has the agent run `sheriff`, the agent runs the command `sheriff` (§s-zdrpbbjuwna7w2w) of the copy of the npm package that contains the skill. The agent derives the path to that copy from the path to the `SKILL.md` from which it read the skill's text;\n- `spec-init` (§s-ttsc8tpnu46q53s) begins with `sheriff init` (§s-7unxytshhc4md54) and does none of the work that precedes it in a SpecSheriff plugin;\n- `spec-init` and `spec-doctor` (§s-4xhnj5v8nd5vgb5) have the agent add the option `--agent` with the name of its harness whenever it runs `sheriff init` or `sheriff doctor`. The agent recognises its harness by the environment variable that the harness sets for the shell commands that it runs: `OPENCODE` for `opencode`, `PI_CODING_AGENT` for `pi`, `GEMINI_CLI` for `gemini` and `QWEN_CODE` for `qwen`;\n- `spec-review` has the agent give the owner the command that records the owner's approval (§s-4e6arzc3gk582z9, §s-upkur92ry6332y5), and the owner runs it. The agent never runs that command itself;\n- `spec-remove` (§s-jn3rauw6a8zeefn) runs only `sheriff remove`, which also removes what `sheriff init` wrote into the project for the harness.",
+              "reason": "An agent follows the same procedures in every harness. In OpenCode, Pi, Gemini CLI and Qwen Code, a skill that relied on a SpecSheriff plugin would ask for what cannot be done there.",
               "refs": [
                 {
                   "type": "implements",
@@ -17784,7 +17780,7 @@
                 },
                 {
                   "type": "cites",
-                  "to": "s-nabhskstujukpw5"
+                  "to": "s-cd2c5abbsyvcq6h"
                 },
                 {
                   "type": "cites",
@@ -17797,11 +17793,11 @@
               ],
               "meta": {
                 "tests": [
-                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-init and spec-doctor in the plugin for OpenCode and Pi have the agent add the option --agent opencode or --agent pi whenever it runs sheriff init or sheriff doctor, and tell the agent which environment variable identifies its harness",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-init and spec-doctor in the plugin for OpenCode and Pi have the agent add the option --agent with the name of its harness whenever it runs sheriff init or sheriff doctor, and tell the agent which environment variable identifies each harness",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-init in the plugin for OpenCode and Pi begins with sheriff init and does none of the work that precedes it in a SpecSheriff plugin",
-                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-remove in the plugin for OpenCode and Pi runs only sheriff remove",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-remove in the plugin for OpenCode and Pi runs only sheriff remove, which also removes what sheriff init wrote for the harness",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv spec-review in the plugin for OpenCode and Pi has the agent give the owner the command that records the owner's approval, and never run that command itself",
-                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv the plugin for OpenCode and Pi contains the same skills as the SpecSheriff plugins, and wherever a skill has the agent run sheriff, the agent runs the command sheriff from the copy of the npm package that contains the skill, and derives the path to the command from the path to SKILL.md",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv the plugin for OpenCode and Pi contains the same skills as the SpecSheriff plugins, and wherever a skill has the agent run sheriff, the agent runs the command sheriff from the copy of the npm package that contains the skill, and derives the path to the command from the path to the SKILL.md from which it read the skill's text",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-zfg8vs9gpper3bv the skills of the plugin for OpenCode and Pi keep, word for word, every passage of the skills of the plugin for Claude Code that does not rely on that plugin, in the same order"
                 ]
               }
@@ -18012,6 +18008,10 @@
                 {
                   "type": "cites",
                   "from": "s-9hc55sfxyaxudej"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zfg8vs9gpper3bv"
                 }
               ],
               "meta": {

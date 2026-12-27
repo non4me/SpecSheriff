@@ -110,7 +110,7 @@ function leavesChanged(): void {
 test("@spec s-cd2c5abbsyvcq6h sheriff init replaces no skill file that, apart from the skill's description and the line endings, differs from every text that sheriff init writes now or wrote in an earlier release", leavesChanged);
 test("@spec s-7unxytshhc4md54 sheriff init leaves as it is, and names, a skill file for Gemini CLI or Qwen Code that differs from every text that sheriff init writes now or wrote in an earlier release", leavesChanged);
 
-test("@spec s-7unxytshhc4md54 sheriff remove takes out each skill file for Gemini CLI or Qwen Code that counts as written by sheriff init, and each folder of such a file that is left empty", () => {
+test("@spec s-7unxytshhc4md54 sheriff remove takes out each skill file for Gemini CLI or Qwen Code that counts as written by sheriff init, and each folder that is empty once those files are gone", () => {
   for (const text of [undefined, earlier]) {
     const root = repository();
     for (const agent of HARNESSES) {
