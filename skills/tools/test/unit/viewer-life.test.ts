@@ -73,6 +73,22 @@ test("@spec s-wyy7j3cmte47wag where one of the agent's hooks makes the record, s
   assert.equal(requester(prompt, 100, true)?.pid, 10);
 });
 
+test("@spec s-wyy7j3cmte47wag where one of the agent's hooks makes the record, skips every process started to run the project's hook file for Gemini CLI or Qwen Code, and does not skip a harness whose command line only mentions that file", () => {
+  for (const [agent, script] of [["gemini", "gemini-cli\\bundle\\gemini.js"], ["qwen", "qwen-code\\cli.js"]] as const) {
+    for (const kind of ["session-start", "before-edit", "before-command", "after-edit"]) {
+      for (const file of [`.${agent}/specsheriff.mjs`, `"C:\\A User\\project\\.${agent}\\specsheriff.mjs"`]) {
+        const rows = table([
+          [1, 0, "pwsh.exe"], [10, 1, "node.exe", `node.exe C:\\npm\\node_modules\\${script} -i "why does .${agent}/specsheriff.mjs ${kind} fail?"`], [11, 10, "pwsh.exe"],
+          [12, 11, "node.exe", `node ${file} ${kind}`],
+          [13, 12, "node.exe", `"C:\\Program Files\\nodejs\\node.exe" C:\\Users\\me\\.specsheriff\\tools\\plugin\\hooks\\hook.mjs ${kind} --agent ${agent}`],
+          [100, 13, "node.exe", "node.exe C:\\Users\\me\\.specsheriff\\tools\\dist\\viewer-session.js join C:\\project"],
+        ]);
+        assert.equal(requester(rows, 100, true)?.pid, 10, `${file} ${kind}`);
+      }
+    }
+  }
+});
+
 test("@spec s-wyy7j3cmte47wag where one of the agent's hooks makes the record and the hook's only ancestors are command-line shells and processes that run its script, records the outermost shell or, where there is no shell, the process that started the process that makes the record", () => {
   assert.equal(requester(table([[1, 0, "bash"], [2, 1, "sh"], ...hookRows(2)]), 100, true)?.pid, 1);
   assert.equal(requester(table(hookRows(0)), 100, true)?.pid, 99);

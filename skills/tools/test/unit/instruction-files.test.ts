@@ -21,22 +21,22 @@ function repository(files: Record<string, string>): string {
 
 const text = "Some text.\n";
 
-test("@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file named AGENTS.md, AGENTS.override.md, CLAUDE.md, GEMINI.md, .cursorrules or .windsurfrules, in any directory, and no file with another name", () => {
+test("@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file named AGENTS.md, AGENTS.override.md, CLAUDE.md, GEMINI.md, QWEN.md, .cursorrules or .windsurfrules, in any directory, and no file with another name", () => {
   const root = repository({
     "AGENTS.md": text, "docs/CLAUDE.md": text, "a/b/AGENTS.override.md": text, "GEMINI.md": text,
-    ".cursorrules": text, "pkg/.windsurfrules": text,
+    "docs/QWEN.md": text, ".cursorrules": text, "pkg/.windsurfrules": text,
     "README.md": text, "docs/agents.md": text, "MY-CLAUDE.md": text, "CLAUDE.md.bak": text,
   });
-  assert.deepEqual(instructionFiles(root), [".cursorrules", "AGENTS.md", "GEMINI.md", "a/b/AGENTS.override.md", "docs/CLAUDE.md", "pkg/.windsurfrules"]);
+  assert.deepEqual(instructionFiles(root), [".cursorrules", "AGENTS.md", "GEMINI.md", "a/b/AGENTS.override.md", "docs/CLAUDE.md", "docs/QWEN.md", "pkg/.windsurfrules"]);
 });
 
-test("@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file at any depth inside an .agents/rules/, .agent/rules/, .claude/rules/, .cursor/rules/ or .windsurf/rules/ directory anywhere in the repository, and no other file in .agents/, in .claude/ or in a rules/ directory", () => {
+test("@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file at any depth inside an .agents/rules/, .agent/rules/, .claude/rules/, .cursor/rules/, .qwen/rules/ or .windsurf/rules/ directory anywhere in the repository, and no other file in .agents/, in .claude/ or in a rules/ directory", () => {
   const root = repository({
     ".claude/rules/a.md": text, "pkg/.cursor/rules/deep/b.mdc": text, ".windsurf/rules/c.md": text,
-    ".agents/rules/f.md": text, "pkg/.agents/rules/deep/g.md": text, ".agent/rules/h.md": text,
-    ".claude/settings.json": "{}\n", "notes/rules/d.md": text, ".cursor/e.md": text, ".agents/skills/i.md": text, "agents/rules/j.md": text,
+    ".agents/rules/f.md": text, "pkg/.agents/rules/deep/g.md": text, ".agent/rules/h.md": text, "pkg/.qwen/rules/deep/k.md": text,
+    ".claude/settings.json": "{}\n", "notes/rules/d.md": text, ".cursor/e.md": text, ".qwen/l.md": text, ".agents/skills/i.md": text, "agents/rules/j.md": text,
   });
-  assert.deepEqual(instructionFiles(root), [".agent/rules/h.md", ".agents/rules/f.md", ".claude/rules/a.md", ".windsurf/rules/c.md", "pkg/.agents/rules/deep/g.md", "pkg/.cursor/rules/deep/b.mdc"]);
+  assert.deepEqual(instructionFiles(root), [".agent/rules/h.md", ".agents/rules/f.md", ".claude/rules/a.md", ".windsurf/rules/c.md", "pkg/.agents/rules/deep/g.md", "pkg/.cursor/rules/deep/b.mdc", "pkg/.qwen/rules/deep/k.md"]);
 });
 
 test("@spec s-z9f8jwrp7w9vp4z instructionFiles lists .github/copilot-instructions.md and each file at any depth inside .github/instructions/ only where .github/ is at the repository's root", () => {

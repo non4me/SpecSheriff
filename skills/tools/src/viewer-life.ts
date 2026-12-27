@@ -97,14 +97,17 @@ export function procTable(): Map<number, ProcessInfo> {
 const HARNESS = /^(claude|codex)(\.exe)?$/i;
 const SHELL = /^-?(bash|sh|zsh|fish|dash|ksh|mksh|tcsh|csh|pwsh|powershell|cmd|nu)(\.exe)?$/i;
 const isHarness = (p: ProcessInfo) => HARNESS.test(p.name) || /@anthropic-ai[\\/]claude-code|@openai[\\/]codex/.test(p.command);
-/** The end of the command line of a process started to run the script of one of the agent's hooks. A harness's command line can mention that script elsewhere, as in a prompt. */
-const HOOK = /[\\/]hooks[\\/]hook\.mjs["']?\s+(session-start|before-edit|before-command|after-edit)\s*$/;
+/**
+ * The end of the command line of a process started to run the script of one of the agent's hooks, or the project's hook file for
+ * Gemini CLI or Qwen Code. A harness's command line can mention either of them elsewhere, as in a prompt.
+ */
+const HOOK = /([\\/]hooks[\\/]hook|\.(gemini|qwen)[\\/]specsheriff)\.mjs["']?\s+(session-start|before-edit|before-command|after-edit)(\s+--agent\s+[a-z]+)?\s*$/;
 
 /**
  * The process to record on behalf of the process `from` (s-wyy7j3cmte47wag). Where one of the agent's hooks makes the record (`byHook`),
  * that is the process of the harness, the program that runs the agent's session. The harness is the nearest ancestor of `from` that is
- * neither a command-line shell nor a process started to run the script of a hook. In any other case, or where there is no such ancestor,
- * the process to record is the first of these that exists:
+ * neither a command-line shell nor a process started to run the script of a hook or the project's hook file for Gemini CLI or
+ * Qwen Code. In any other case, or where there is no such ancestor, the process to record is the first of these that exists:
  * - the nearest process of Claude Code or of Codex CLI among the ancestors of `from`;
  * - the outermost command-line shell among those ancestors;
  * - the process that started `from`.

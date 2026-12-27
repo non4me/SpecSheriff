@@ -321,12 +321,12 @@
           "title": "Instruction files for agents",
           "status": "approved",
           "approval": {
-            "fingerprint": "fae88c97c7669bd3f4e9053efd8d51afe9b8a9d9065f0dc598e743435060eea9",
+            "fingerprint": "31c6b122e4ef26e62488d4e993ac40eb7a889909640d5a02ec195b36cdfc17b6",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-26T00:02:57Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "The SpecSheriff tools treat as an instruction file for agents each file of the repository that git does not ignore and that is one of the following:\n- a file named `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules` or `.windsurfrules`, in any directory;\n- a file at any depth inside an `.agents/rules/`, `.agent/rules/`, `.claude/rules/`, `.cursor/rules/` or `.windsurf/rules/` directory anywhere in the repository;\n- `.github/copilot-instructions.md` at the repository's root;\n- a file at any depth inside `.github/instructions/` at the repository's root;\n- a file that matches one of the glob patterns under the key `instructionFiles` in `sheriff.config.json` (§s-tjsv2wv4j2cuapa).\n\nAn instruction file for agents written in Markdown outside `specs/` is also documentation (§s-zefk589ykh37b8u).",
+          "text": "The SpecSheriff tools treat as an instruction file for agents each file of the repository that git does not ignore and that is one of the following:\n- a file named `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `GEMINI.md`, `QWEN.md`, `.cursorrules` or `.windsurfrules`, in any directory;\n- a file at any depth inside an `.agents/rules/`, `.agent/rules/`, `.claude/rules/`, `.cursor/rules/`, `.qwen/rules/` or `.windsurf/rules/` directory anywhere in the repository;\n- `.github/copilot-instructions.md` at the repository's root;\n- a file at any depth inside `.github/instructions/` at the repository's root;\n- a file that matches one of the glob patterns under the key `instructionFiles` in `sheriff.config.json` (§s-tjsv2wv4j2cuapa).\n\nAn instruction file for agents written in Markdown outside `specs/` is also documentation (§s-zefk589ykh37b8u).",
           "refs": [
             {
               "type": "implements",
@@ -375,8 +375,8 @@
               "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z an instruction file for agents written in Markdown outside specs/ is documentation, so the check of citations outside the specification reads it",
               "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists .github/copilot-instructions.md and each file at any depth inside .github/instructions/ only where .github/ is at the repository's root",
               "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists a file that git does not ignore though it is not yet committed, and no file that git ignores",
-              "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file at any depth inside an .agents/rules/, .agent/rules/, .claude/rules/, .cursor/rules/ or .windsurf/rules/ directory anywhere in the repository, and no other file in .agents/, in .claude/ or in a rules/ directory",
-              "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file named AGENTS.md, AGENTS.override.md, CLAUDE.md, GEMINI.md, .cursorrules or .windsurfrules, in any directory, and no file with another name",
+              "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file at any depth inside an .agents/rules/, .agent/rules/, .claude/rules/, .cursor/rules/, .qwen/rules/ or .windsurf/rules/ directory anywhere in the repository, and no other file in .agents/, in .claude/ or in a rules/ directory",
+              "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file named AGENTS.md, AGENTS.override.md, CLAUDE.md, GEMINI.md, QWEN.md, .cursorrules or .windsurfrules, in any directory, and no file with another name",
               "skills/tools/test/unit/instruction-files.test.ts::@spec s-z9f8jwrp7w9vp4z instructionFiles lists each file that matches one of the glob patterns listed under the key instructionFiles in sheriff.config.json"
             ]
           }
@@ -4037,12 +4037,12 @@
           "title": "How long the `sheriff view` process runs",
           "status": "approved",
           "approval": {
-            "fingerprint": "bef6b608566c4712e426de6f7716fa18acce93ffadc01060a3343ac18e394970",
+            "fingerprint": "d174f336a9018fe73db545fabc3c969c8b772c6f7ee42ed1d7adf86eee693330",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-23T14:37:40Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "The `sheriff view` process (§s-282zba8mtxvxnm5) keeps running as long as at least one of the processes recorded for it is running.\n\nA process is recorded for the `sheriff view` process by the command `sheriff view` (§s-282zba8mtxvxnm5) and by the agent's hooks (§s-8hp4kz9xthqc6u8). Where one of the agent's hooks makes the record of a process, or runs the `sheriff view` command that makes the record, the recorded process is that of the harness, the program that runs the agent's session (§s-gp5r2hrv4bdjpyu). That process is the nearest ancestor of the process that makes the record, once the following are skipped:\n- command-line shells;\n- processes started to run a script of the agent's hooks (§s-477gtdrkw34dzxw).\n\nIn any other case, or where there is no such ancestor, the recorded process is the first of the following that exists among the ancestors of the process that makes the record:\n1. the nearest process of Claude Code or of Codex CLI;\n2. the outermost command-line shell, such as the shell of a terminal.\n\nWhere neither exists, the recorded process is the one that started the process that makes the record.\n\nThe file of a recorded process is in the folder `specsheriff/viewer/` of the clone's git directory, and its name is the ID of that process. It contains the time at which that process started, the release of the SpecSheriff tools that wrote the file, and the path to their `dist/cli.js`. A file whose process ID now belongs to a process that started at a different time is treated as the file of a process that is no longer running. Where `sheriff view` cannot write to that folder, it refuses to run and names the folder.\n\nThe file `server` in the same folder holds the port, the process ID and the start time of the `sheriff view` process that serves the project. `sheriff view` starts that process only after it has itself created the file `server`. Before that, it removes a file `server` that identifies no running process. So at most one `sheriff view` process serves the project.\n\nEvery 30 seconds, the `sheriff view` process removes the file of each recorded process that is no longer running. Where no such file is left, the process removes the file `server` and exits.\n\nWhere the file of a recorded process was written by a release of the SpecSheriff tools that is later than the one that started the `sheriff view` process, with releases compared as semantic versions, the process hands over to the `sheriff view` process of the latest such release at its next 30-second check:\n- it stops serving;\n- it starts the `sheriff view` process of that release on the port that it has served and records that process in the file `server`;\n- it exits.\n\nWhere that release's `dist/cli.js` no longer exists, no hand-over takes place, and the file then counts only as the record of its process.",
+          "text": "The `sheriff view` process (§s-282zba8mtxvxnm5) keeps running as long as at least one of the processes recorded for it is running.\n\nA process is recorded for the `sheriff view` process by the command `sheriff view` (§s-282zba8mtxvxnm5) and by the agent's hooks (§s-8hp4kz9xthqc6u8). Where one of the agent's hooks makes the record of a process, or runs the `sheriff view` command that makes the record, the recorded process is that of the harness, the program that runs the agent's session (§s-gp5r2hrv4bdjpyu). That process is the nearest ancestor of the process that makes the record, once the following are skipped:\n- command-line shells;\n- processes started to run a script of the agent's hooks (§s-477gtdrkw34dzxw) or the project's hook file for Gemini CLI or Qwen Code (§s-587nhdwch2m86re).\n\nIn any other case, or where there is no such ancestor, the recorded process is the first of the following that exists among the ancestors of the process that makes the record:\n1. the nearest process of Claude Code or of Codex CLI;\n2. the outermost command-line shell, such as the shell of a terminal.\n\nWhere neither exists, the recorded process is the one that started the process that makes the record.\n\nThe file of a recorded process is in the folder `specsheriff/viewer/` of the clone's git directory, and its name is the ID of that process. It contains the time at which that process started, the release of the SpecSheriff tools that wrote the file, and the path to their `dist/cli.js`. A file whose process ID now belongs to a process that started at a different time is treated as the file of a process that is no longer running. Where `sheriff view` cannot write to that folder, it refuses to run and names the folder.\n\nThe file `server` in the same folder holds the port, the process ID and the start time of the `sheriff view` process that serves the project. `sheriff view` starts that process only after it has itself created the file `server`. Before that, it removes a file `server` that identifies no running process. So at most one `sheriff view` process serves the project.\n\nEvery 30 seconds, the `sheriff view` process removes the file of each recorded process that is no longer running. Where no such file is left, the process removes the file `server` and exits.\n\nWhere the file of a recorded process was written by a release of the SpecSheriff tools that is later than the one that started the `sheriff view` process, with releases compared as semantic versions, the process hands over to the `sheriff view` process of the latest such release at its next 30-second check:\n- it stops serving;\n- it starts the `sheriff view` process of that release on the port that it has served and records that process in the file `server`;\n- it exits.\n\nWhere that release's `dist/cli.js` no longer exists, no hand-over takes place, and the file then counts only as the record of its process.",
           "refs": [
             {
               "type": "implements",
@@ -4063,6 +4063,10 @@
             {
               "type": "cites",
               "to": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "to": "s-587nhdwch2m86re"
             },
             {
               "type": "cites",
@@ -4109,6 +4113,7 @@
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where a sheriff view command that no hook runs makes the record, records the outermost command-line shell among the command's ancestors where no process of Claude Code or of Codex CLI is among them, and, where no command-line shell is among them either, the process that started the process that makes the record",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where one of the agent's hooks makes the record and the hook's only ancestors are command-line shells and processes that run its script, records the outermost shell or, where there is no shell, the process that started the process that makes the record",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where one of the agent's hooks makes the record, skips every process started to run a script of the agent's hooks, and does not skip a harness whose command line only mentions such a script",
+              "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where one of the agent's hooks makes the record, skips every process started to run the project's hook file for Gemini CLI or Qwen Code, and does not skip a harness whose command line only mentions that file",
               "skills/tools/test/unit/viewer-life.test.ts::@spec s-wyy7j3cmte47wag where two sheriff view commands run at the same time, only the one that has created the file `server` starts a sheriff view process"
             ],
             "decisions": [
@@ -17790,6 +17795,10 @@
                 {
                   "type": "cites",
                   "to": "s-stpqhcxcs6svsvk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-wyy7j3cmte47wag"
                 },
                 {
                   "type": "cites",
