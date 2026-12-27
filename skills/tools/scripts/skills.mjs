@@ -80,9 +80,9 @@ export const CODEX = [
   },
   NO_OPTIONS,
   {
-    // `sheriff request-approval` finds only the messages typed into Claude Code, Antigravity CLI, OpenCode or Pi (s-kjb577kk334zqaa).
+    // `sheriff request-approval` finds only the messages typed into Claude Code, Antigravity CLI, OpenCode, Pi, Gemini CLI or Qwen Code (s-kjb577kk334zqaa).
     skills: ["spec-review"],
-    from: "`sheriff request-approval` finds such a message only among those that the\n  owner typed into Claude Code, Antigravity CLI, OpenCode or Pi. Use this option only for a decision that the owner\n  made in a session of one of these programs.",
+    from: "`sheriff request-approval` finds such a message only among those that the\n  owner typed into Claude Code, Antigravity CLI, OpenCode, Pi, Gemini CLI or Qwen Code. Use this option only\n  for a decision that the owner made in a session of one of these programs.",
     to: "`sheriff request-approval` cannot find a message that the owner typed in\n  Codex CLI. Never use this option for a decision that the owner made in a Codex CLI session.",
   },
   {

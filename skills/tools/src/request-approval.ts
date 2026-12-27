@@ -223,8 +223,9 @@ function requestInput(root: string, spec: Specification, given: string[], reques
     const { before, after, channel, agentUnavailable } = aroundQuoted(root, message);
     const listed = (messages: SessionMessage[]) => (messages.length ? messages.map(shown) : ["None."]);
     parts.push("# The conversation around the owner's message");
-    if (agentUnavailable) parts.push("The agent's messages are not available: the agent's harness keeps no transcript of this session. The lists below hold only what the owner wrote.");
+    if (agentUnavailable) parts.push("The agent's messages are not available: there is no transcript of this session. The lists below hold only what the owner wrote.");
     else if (message.harness === "antigravity") parts.push("The time of an agent's message is the time at which the agent began to write it.");
+    if (message.harness === "gemini" || message.harness === "qwen") parts.push("The owner may have typed a message earlier than its time, which is the time at which the harness sent the message to the agent.");
     parts.push(
       "## What the agent wrote to the owner between the owner's message that precedes the quoted one and the quoted one",
       ...listed(before),

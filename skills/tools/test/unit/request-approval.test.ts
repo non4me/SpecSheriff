@@ -12,6 +12,7 @@ import { agyRunner, claudeRunner, codexRunner, type Runner } from "../../src/rev
 import { loadSpecification } from "../../src/spec-files.ts";
 import { projectFolderName } from "../../src/transcripts.ts";
 import { agentWrote, typedIntoAntigravity } from "../antigravity-sessions.ts";
+import { geminiTranscript, logs, qwenTranscript, typedIntoGemini } from "../gemini-qwen-sessions.ts";
 import { fakeRunners } from "../fake-runners.ts";
 import { BASE, file, node, NONE, OWNER, repo, sid, table, taking } from "../fixture.ts";
 import { gitConfig } from "../repo.ts";
@@ -543,6 +544,37 @@ test("@spec s-ww3xw6dqee2uequ gives the reviewer the messages around a message t
   const claude = given("Agreed in Claude Code.");
   assert.doesNotMatch(claude, BEGAN);
   assert.doesNotMatch(claude, MISSING);
+});
+
+test("@spec s-hkrnp6gsgg9rs27 gives the reviewer the messages around a message typed into Gemini CLI or Qwen Code, and tells the reviewer that the owner may have typed a message earlier than the time recorded for it. Where the transcript of a session of Gemini CLI is missing, it also tells the reviewer that the agent's messages are not available", () => {
+  const { root, config } = project();
+  const [gemini, qwen] = [join(config, "g", ".gemini"), join(config, "q")];
+  const at = (seconds: number) => new Date(Date.now() + 60_000 + seconds * 1000).toISOString();
+  const asked = "Shall drafted rule say ten minutes?";
+  typedIntoGemini(gemini, "project", root, ["with a transcript", "without a transcript"].map((text) => ({ sessionId: text, message: `Agreed in Gemini CLI, ${text}.`, timestamp: at(5) })));
+  geminiTranscript(gemini, "project", "session-a.jsonl", "with a transcript", [{ id: "1", type: "gemini", timestamp: at(0), content: asked }]);
+  logs(qwen, "a1b2", [{ sessionId: "q1", message: "Agreed in Qwen Code.", timestamp: at(5) }]);
+  qwenTranscript(qwen, "q1", root, [{ type: "assistant", timestamp: at(0), message: { parts: [{ text: asked }] } }]);
+  const given = (quote: string) => {
+    const run = reviewer(falls("drafted rule"));
+    const [outcome] = requestApproval(root, [sid("drafted rule")], decision(quote), { me: OWNER, run, configDir: config, env: { ANTIGRAVITY_APP_DATA_DIR: join(config, "antigravity"), GEMINI_CLI_HOME: join(config, "g"), QWEN_HOME: qwen } });
+    assert.equal(outcome!.approved, true, outcome!.reasons.join("\n"));
+    return run.input;
+  };
+  const EARLIER = /The owner may have typed a message earlier than its time/;
+  const MISSING = /The agent's messages are not available/;
+  for (const quote of ["Agreed in Gemini CLI, with a transcript.", "Agreed in Qwen Code."]) {
+    const whole = given(quote);
+    assert.ok(new RegExp(`the agent:\\n${asked.replace("?", "[?]")}\\n\\n## The owner's message that the request quotes\\n\\n\\[[^\\]]*\\] the owner:\\n${quote}`).test(whole), whole);
+    assert.match(whole, EARLIER);
+    assert.doesNotMatch(whole, MISSING);
+  }
+  const cut = given("Agreed in Gemini CLI, without a transcript.");
+  assert.match(cut, EARLIER);
+  assert.match(cut, MISSING);
+  assert.doesNotMatch(cut, /Shall drafted rule say/);
+  typed(root, config, "Agreed in Claude Code.", at(5));
+  assert.doesNotMatch(given("Agreed in Claude Code."), EARLIER);
 });
 
 test("@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specification that bear on a node of the technical appendix, and a node's wording at its last approval for a replacement", () => {

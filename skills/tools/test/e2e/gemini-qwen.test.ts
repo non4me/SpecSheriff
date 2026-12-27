@@ -53,7 +53,7 @@ const hook = (tools: string, kind: string, harness: Harness, input: unknown, env
   spawnSync(process.execPath, [`${tools}/plugin/hooks/hook.mjs`, kind, "--agent", harness], { cwd: env.HOME, env, input: JSON.stringify(input), encoding: "utf8" });
 type Run = ReturnType<typeof hook>;
 
-/** The input that the harness passes to a hook for a call to a tool, in a session started in the folder `cwd`. */
+/** The input to a hook for a tool call in a session started in the folder `cwd`. The input's event name is the same for every hook, since the kind of the hook is given on the command line of `sheriff hook`. */
 const call = (cwd: string | undefined, tool_name: string, tool_input: object) => ({ session_id: "a-session", transcript_path: "", cwd, hook_event_name: "BeforeTool", tool_name, tool_input });
 const command = (cwd: string | undefined, text: string) => call(cwd, "run_shell_command", { command: text });
 

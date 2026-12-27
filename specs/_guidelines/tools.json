@@ -11907,11 +11907,19 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-zuuaup8sa488s84"
+                },
+                {
+                  "type": "cites",
                   "from": "s-29zm96b52k276p3"
                 },
                 {
                   "type": "cites",
                   "from": "s-ww3xw6dqee2uequ"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-hkrnp6gsgg9rs27"
                 },
                 {
                   "type": "cites",
@@ -11945,12 +11953,12 @@
               "title": "Finding the owner's message",
               "status": "approved",
               "approval": {
-                "fingerprint": "a330d79ea78465189bff891a433921958ac29d3c9a0bf36ef514327dd2dcada2",
+                "fingerprint": "84564e9d4e17de0f30d275945d2d1a1f460348e385377713ef3a14da55543e34",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T18:49:22Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) looks for the quoted message among the messages typed into the project's sessions by the person that the agent is working with (§s-m76xuqwahcmak4r). It looks for the message in the records of the sessions of each of the following harnesses, the programs that run an agent's sessions:\n- Claude Code: its transcripts, which this rule describes;\n- Antigravity CLI: its file of typed messages, which a separate rule describes (§s-hhdfb9wskj7vzk3);\n- OpenCode and Pi: the records that the plugin for OpenCode and Pi keeps (§s-kx8mj6w8zznr3xh). A message typed into one of the project's sessions is a line whose `author` is `person` and whose `cwd` is the project's root folder or a folder inside it.\n\nClaude Code keeps its transcripts as `*.jsonl` files under `projects` in its configuration directory (§s-4mej6ccn7xu3d3p). The project's transcripts are those in each folder there whose name begins with the project's absolute path, in which each character other than an ASCII letter or digit is replaced by `-`.\n\nA message that the person typed into Claude Code is a line, in one of the project's transcripts, whose `cwd` is the project's root folder or a folder inside it, and for which one of the following holds:\n- its `type` is `user`, its `origin.kind` is `human`, and its `promptSource` is `typed` or `queued`;\n- its `type` is `attachment`, and its `attachment` has the `type` `queued_command`, the `commandMode` `prompt` and the `origin.kind` `human`. Claude Code records a message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. The text of the message is that content where the content is a string. Otherwise, it is the `text` of the parts of that content whose `type` is `text`, joined in order with a line break between them. The time at which the person typed the message is the `timestamp` of its line.\n\nA message matches the quote where the two texts are equal once every line break in both is converted to LF and the whitespace at the start and at the end of each text is removed. Where several messages match, `sheriff request-approval` takes:\n- the latest one typed into the session in which the command runs, if the person typed a matching message in that session. An environment variable gives that session's ID: `CLAUDE_CODE_SESSION_ID` in Claude Code, `ANTIGRAVITY_CONVERSATION_ID` in Antigravity CLI, `OPENCODE_SESSION_ID` in OpenCode and `PI_SESSION_ID` in Pi. Where several of these variables are set, one session was started from another, and the command runs in each of them;\n- otherwise, the latest of all the matching messages.",
+              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) looks for the quoted message among the messages typed into the project's sessions by the person that the agent is working with (§s-m76xuqwahcmak4r). It looks for the message in the records of the sessions of each of the following harnesses, the programs that run an agent's sessions:\n- Claude Code: its transcripts, which this rule describes;\n- Antigravity CLI: its file of typed messages, which a separate rule describes (§s-hhdfb9wskj7vzk3);\n- OpenCode and Pi: the records that the plugin for OpenCode and Pi keeps (§s-kx8mj6w8zznr3xh). A message typed into one of the project's sessions is a line whose `author` is `person` and whose `cwd` is the project's root folder or a folder inside it;\n- Gemini CLI and Qwen Code: their records of typed messages, which a separate rule describes (§s-zuuaup8sa488s84).\n\nClaude Code keeps its transcripts as `*.jsonl` files under `projects` in its configuration directory (§s-4mej6ccn7xu3d3p). The project's transcripts are those in each folder there whose name begins with the project's absolute path, in which each character other than an ASCII letter or digit is replaced by `-`.\n\nA message that the person typed into Claude Code is a line, in one of the project's transcripts, whose `cwd` is the project's root folder or a folder inside it, and for which one of the following holds:\n- its `type` is `user`, its `origin.kind` is `human`, and its `promptSource` is `typed` or `queued`;\n- its `type` is `attachment`, and its `attachment` has the `type` `queued_command`, the `commandMode` `prompt` and the `origin.kind` `human`. Claude Code records a message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. The text of the message is that content where the content is a string. Otherwise, it is the `text` of the parts of that content whose `type` is `text`, joined in order with a line break between them. The time at which the person typed the message is the `timestamp` of its line.\n\nA message matches the quote where the two texts are equal once every line break in both is converted to LF and the whitespace at the start and at the end of each text is removed. Where several messages match, `sheriff request-approval` takes:\n- the latest one typed into the session in which the command runs, if the person typed a matching message in that session. An environment variable gives that session's ID: `CLAUDE_CODE_SESSION_ID` in Claude Code, `ANTIGRAVITY_CONVERSATION_ID` in Antigravity CLI, `OPENCODE_SESSION_ID` in OpenCode, `PI_SESSION_ID` in Pi and `QWEN_CODE_SESSION_ID` in Qwen Code. Where several of these variables are set, one session was started from another, and the command runs in each of them. Gemini CLI sets no such variable, so no session of Gemini CLI is considered the one in which the command runs;\n- otherwise, the latest of all the matching messages.",
               "refs": [
                 {
                   "type": "implements",
@@ -11974,11 +11982,19 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-zuuaup8sa488s84"
+                },
+                {
+                  "type": "cites",
                   "from": "s-bv6sfnm7q65pwk2"
                 },
                 {
                   "type": "cites",
                   "from": "s-hhdfb9wskj7vzk3"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zuuaup8sa488s84"
                 },
                 {
                   "type": "cites",
@@ -12027,6 +12043,7 @@
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa reads the text of a message from its content or from the text parts of its content joined with a line break, and matches it after line breaks are converted to LF and the whitespace at both ends of each text is trimmed",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message from the sessions whose IDs are in OPENCODE_SESSION_ID, PI_SESSION_ID and the variables of the other harnesses, whichever of these variables are set. Where those sessions have no matching message, it takes the latest of all the matching messages",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID is in CLAUDE_CODE_SESSION_ID, if there is one, and otherwise the latest of all the matching messages",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID is in QWEN_CODE_SESSION_ID, and considers no session of Gemini CLI the one in which the command runs",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the sessions whose IDs are in ANTIGRAVITY_CONVERSATION_ID and CLAUDE_CODE_SESSION_ID, whether one of these variables is set or both are. Where those sessions have no matching message, it takes the latest one that Claude Code or Antigravity CLI recorded"
                 ]
               }
@@ -12080,17 +12097,78 @@
             },
             {
               "location": "_guidelines/tools/37.9",
+              "sid": "s-zuuaup8sa488s84",
+              "kind": "TextRule",
+              "title": "The messages typed into Gemini CLI or Qwen Code",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "d0201fe8973756ea26477d3411b5f5c10c7da36dd5accefcb8d39e56d88d0406",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-27T14:02:41Z"
+              },
+              "text": "`sheriff request-approval` (§s-tq39ewyqr8u2wnt) reads the messages that a person typed into Gemini CLI or Qwen Code from the files `tmp/<folder>/logs.json` in the harness's directory. That directory is:\n- for Gemini CLI, `.gemini` in the folder that the environment variable `GEMINI_CLI_HOME` names or, where the variable is not set, in the user's home directory;\n- for Qwen Code, the one that the environment variable `QWEN_HOME` names or, where the variable is not set, `~/.qwen`.\n\nSuch a file is a JSON array. An entry of the array is a message typed into one of the project's sessions (§s-kjb577kk334zqaa) where all of the following hold:\n- its `type` is `user`;\n- its `message` does not begin with `/`, the character that begins a slash command;\n- the session was started in the project's root folder or in a folder inside it.\n\nThe folder in which the session was started is found as follows:\n- for Gemini CLI, the file `.project_root` beside `logs.json` names it. On Windows, Gemini CLI writes that name in lower case, so `sheriff request-approval` ignores letter case there;\n- for Qwen Code, the `cwd` of the lines of the session's transcript (§s-hkrnp6gsgg9rs27) names it.\n\nThe entry's `sessionId` is the session's ID, its `message` is the text of the message, and its `timestamp` is the time at which the harness sent the message to the agent. A message typed while the agent is working is sent later than it was typed. Gemini CLI records the messages that waited together as one entry, with a blank line between them.\n\nWhere Qwen Code hands the agent a message that the person typed during the agent's work, it records the message only in the session's transcript (§s-hkrnp6gsgg9rs27). `sheriff request-approval` therefore also takes each line of the transcript whose `type` is `user` and whose `subtype` is `mid_turn_user_message`, provided that `logs.json` holds a message typed into that session. The text of such a message is the line's `systemPayload.displayText`, and its time is the line's `timestamp`.",
+              "reason": "The transcripts of Gemini CLI and Qwen Code record a prompt that a program passed, for example with `gemini -p`, in the same way as a message that a person typed. Such a prompt could therefore be taken for the owner's decision. `logs.json` holds only what was sent from the terminal interface.",
+              "examples": [
+                "An agent runs `qwen -p \"I choose wording B\"` in the project and then quotes these words, which the owner never typed, as the owner's message. The transcript of that run records them as the message of a real user, but `logs.json` has no entry for them. `sheriff request-approval` therefore finds no such message and refuses the request. The most likely mistake is to take every user message in the transcripts for one that a person typed."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tq39ewyqr8u2wnt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-kjb577kk334zqaa"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hkrnp6gsgg9rs27"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kjb577kk334zqaa"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-hkrnp6gsgg9rs27"
+                }
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-27",
+                    "problem": "Passing a prompt as an argument, for example with the option `-i`, starts the terminal interface of either harness. The interface sends the prompt itself, so `logs.json` records it in the same way as a typed message. In Qwen Code 0.32.0, an agent can start such a session from its own shell.",
+                    "ruling": "Such a prompt counts as typed, because nothing that Gemini CLI or Qwen Code records tells it from a typed message. An agent that set out to forge the owner's message could also write it into `logs.json` itself, so a check for such prompts alone would protect nothing. The owner accepted the risk of a forged message on 2026-12-06 (§s-kjb577kk334zqaa).",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-zuuaup8sa488s84 does not find a prompt that only a transcript of Gemini CLI or Qwen Code records, such as one that a program passed to the harness with the option -p",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-zuuaup8sa488s84 finds the quoted message in Gemini CLI's files tmp/<folder>/logs.json, where an entry whose type is user and whose message does not begin with / is a message that a person typed, if the file .project_root beside logs.json names the project's folder or a folder inside it",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-zuuaup8sa488s84 finds the quoted message in Qwen Code's files tmp/<folder>/logs.json, where an entry whose type is user and whose message does not begin with / is a message that a person typed, if the cwd of the lines of the session's transcript is the project's folder or a folder inside it",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-zuuaup8sa488s84 looks for Gemini CLI's directory .gemini in the folder that GEMINI_CLI_HOME names, or in the home directory where that variable is not set, and takes Qwen Code's directory from QWEN_HOME, or uses ~/.qwen where that variable is not set",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-zuuaup8sa488s84 takes from the transcript of a session of Qwen Code each line whose type is user and whose subtype is mid_turn_user_message, only where logs.json holds a message typed into that session"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/37.10",
               "sid": "s-29zm96b52k276p3",
               "kind": "TextRule",
               "title": "The messages that the reviewer of a request is given",
               "status": "approved",
               "approval": {
-                "fingerprint": "43222ba88c0df4473a845f55291730e09fe59b36c563bbd8364cff8c1cafe5d0",
+                "fingerprint": "a71c0ef5fc4850b3de0513f161c3c48f706dfc0ae49942caa6380278cc47f8b0",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T18:49:22Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) gives the reviewer the messages listed by the rule on what the reviewer is given (§s-nyh9yk22ba6g77q). Where it takes them from depends on the harness into which the owner's message was typed:\n- for Antigravity CLI, a separate rule says where it takes them from and how it orders them (§s-ww3xw6dqee2uequ);\n- for OpenCode and Pi, it takes them from the record of the session into which the owner's message was typed (§s-kx8mj6w8zznr3xh) and orders them by the `time` of their lines. Messages with the same `time` keep the order of their lines;\n- for Claude Code, it takes them from the transcript in which it found the owner's message (§s-kjb577kk334zqaa).\n\nIn Claude Code's transcript, `sheriff request-approval` identifies the messages as follows:\n- the messages typed by the person that the agent is working with, as the rule on finding the owner's message defines them;\n- the messages that the agent wrote to the owner, which are:\n  - the parts whose `type` is `text` in the `message.content` of each line whose `type` is `assistant`;\n  - the input of each call that the agent made to a tool of a channel's server, such as a reply that the agent sent through the channel;\n- the messages that reached the session through a channel.\n\nA message that reached the session through a channel is a line for which one of the following holds:\n- its `origin.kind` is `channel`;\n- its `type` is `attachment`, and its `attachment` has the `origin.kind` `channel`. Claude Code records a channel's message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. Its sender is named by the `user` and `user_id` attributes of the `<channel>` tag at the start of that content.\n\nA channel's server is the Model Context Protocol (MCP) server that the `origin.server` field of the channel's messages names. In a message recorded as an `attachment`, that field is part of the `attachment`. The name that Claude Code gives a tool of that server is `mcp__`, followed by the server's name with each `:` replaced by `_`, then `__`, then the tool's own name. For example, the tool `reply` of the server `plugin:telegram:telegram` is named `mcp__plugin_telegram_telegram__reply`.\n\n`sheriff request-approval` orders the messages that it takes from Claude Code's transcript by the `timestamp` of their lines. Messages with the same `timestamp` keep the order in which the transcript records them. That order decides which messages precede the owner's message and which follow it.",
+              "text": "In the case of an owner's decision, `sheriff request-approval` (§s-tq39ewyqr8u2wnt) gives the reviewer the messages listed by the rule on what the reviewer is given (§s-nyh9yk22ba6g77q). Where it takes them from depends on the harness into which the owner's message was typed:\n- for Antigravity CLI, a separate rule says where it takes them from and how it orders them (§s-ww3xw6dqee2uequ);\n- for Gemini CLI and Qwen Code, another rule says where it takes them from and how it orders them (§s-hkrnp6gsgg9rs27);\n- for OpenCode and Pi, it takes them from the record of the session into which the owner's message was typed (§s-kx8mj6w8zznr3xh) and orders them by the `time` of their lines. Messages with the same `time` keep the order of their lines;\n- for Claude Code, it takes them from the transcript in which it found the owner's message (§s-kjb577kk334zqaa).\n\nIn Claude Code's transcript, `sheriff request-approval` identifies the messages as follows:\n- the messages typed by the person that the agent is working with, as the rule on finding the owner's message defines them;\n- the messages that the agent wrote to the owner, which are:\n  - the parts whose `type` is `text` in the `message.content` of each line whose `type` is `assistant`;\n  - the input of each call that the agent made to a tool of a channel's server, such as a reply that the agent sent through the channel;\n- the messages that reached the session through a channel.\n\nA message that reached the session through a channel is a line for which one of the following holds:\n- its `origin.kind` is `channel`;\n- its `type` is `attachment`, and its `attachment` has the `origin.kind` `channel`. Claude Code records a channel's message in this way when it gives the message to the agent while the agent is still working.\n\nThe content of such a message is the `prompt` of the line's `attachment` where the line's `type` is `attachment`, and the line's `message.content` otherwise. Its sender is named by the `user` and `user_id` attributes of the `<channel>` tag at the start of that content.\n\nA channel's server is the Model Context Protocol (MCP) server that the `origin.server` field of the channel's messages names. In a message recorded as an `attachment`, that field is part of the `attachment`. The name that Claude Code gives a tool of that server is `mcp__`, followed by the server's name with each `:` replaced by `_`, then `__`, then the tool's own name. For example, the tool `reply` of the server `plugin:telegram:telegram` is named `mcp__plugin_telegram_telegram__reply`.\n\n`sheriff request-approval` orders the messages that it takes from Claude Code's transcript by the `timestamp` of their lines. Messages with the same `timestamp` keep the order in which the transcript records them. That order decides which messages precede the owner's message and which follow it.",
               "refs": [
                 {
                   "type": "implements",
@@ -12118,6 +12196,10 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-hkrnp6gsgg9rs27"
+                },
+                {
+                  "type": "cites",
                   "from": "s-kx8mj6w8zznr3xh"
                 }
               ],
@@ -12134,7 +12216,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.10",
+              "location": "_guidelines/tools/37.11",
               "sid": "s-ww3xw6dqee2uequ",
               "kind": "TextRule",
               "title": "The messages of a session in Antigravity CLI",
@@ -12182,7 +12264,60 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.11",
+              "location": "_guidelines/tools/37.12",
+              "sid": "s-hkrnp6gsgg9rs27",
+              "kind": "TextRule",
+              "title": "The messages of a session in Gemini CLI or Qwen Code",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "0a3f1774264d078747cf57c9506071469aefee955f51f1ac41bb8d70d38295b2",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-27T14:02:41Z"
+              },
+              "text": "`sheriff request-approval` (§s-tq39ewyqr8u2wnt) takes the messages that the reviewer is given (§s-nyh9yk22ba6g77q) from the session into which the owner typed the quoted message. For a session of Gemini CLI or Qwen Code, it identifies them as follows:\n- the messages that the person typed are those with the session's ID among the messages that the rule on the messages typed into Gemini CLI or Qwen Code describes (§s-zuuaup8sa488s84);\n- the messages that the agent wrote to the owner are in the session's transcript, a file with one JSON object on each line.\n\nIn Gemini CLI, the transcript is the `.jsonl` file in the folder `chats/` beside `logs.json` whose first line has the session's ID as its `sessionId`. A message of the agent is the non-empty `content` of a line whose `type` is `gemini`. Where several lines have the same `id`, `sheriff request-approval` takes only the last of them.\n\nIn Qwen Code, the transcript is `projects/<folder>/chats/<the session's ID>.jsonl` in Qwen Code's directory (§s-zuuaup8sa488s84). A message of the agent is the `text` of the parts in the `message.parts` of a line whose `type` is `assistant`, without the parts whose `thought` is `true`.\n\nWhere the transcript of a session of Gemini CLI is missing, `sheriff request-approval` tells the reviewer that the agent's messages are not available.\n\n`sheriff request-approval` orders these messages by their `timestamp`. Where the times are equal, typed messages come before the agent's. Messages by the same author with equal times keep the order in which the file records them. That order decides which messages precede the owner's message and which follow it. `sheriff request-approval` tells the reviewer that the person may have typed a message earlier than its `timestamp`.",
+              "reason": "The reviewer can judge the owner's decision only together with what the owner was answering. `logs.json` holds none of the agent's messages, so they have to come from the transcript.",
+              "examples": [
+                "An agent in Gemini CLI writes a message and calls a tool in the same step. Gemini CLI writes the line of that message again, with the same `id`, once the tool has answered. `sheriff request-approval` gives the reviewer the message once. The most likely mistake is to take every line, so that the reviewer reads the same message several times."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-nyh9yk22ba6g77q"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tq39ewyqr8u2wnt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zuuaup8sa488s84"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zuuaup8sa488s84"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-29zm96b52k276p3"
+                }
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-hkrnp6gsgg9rs27 gives the reviewer the messages around a message typed into Gemini CLI or Qwen Code, and tells the reviewer that the owner may have typed a message earlier than the time recorded for it. Where the transcript of a session of Gemini CLI is missing, it also tells the reviewer that the agent's messages are not available",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-hkrnp6gsgg9rs27 orders the messages of a session of Gemini CLI or Qwen Code by their timestamp, puts typed messages before the agent's where the times are equal, and keeps messages by the same author with equal times in the order in which the file records them",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-hkrnp6gsgg9rs27 says that the agent's messages are not available where the transcript of a session of Gemini CLI is missing, and still gives the messages that the person typed",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-hkrnp6gsgg9rs27 takes the messages around a message typed into Gemini CLI from the entries of logs.json with the session's ID and from the transcript in chats/ whose first line has that ID: the non-empty content of each line whose type is gemini, and only the last of the lines with the same id",
+                  "skills/tools/test/unit/transcripts.test.ts::@spec s-hkrnp6gsgg9rs27 takes the messages around a message typed into Qwen Code from the session's typed messages and from its transcript: the text of the parts of each line whose type is assistant, without the parts whose thought is true"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/37.13",
               "sid": "s-kx8mj6w8zznr3xh",
               "kind": "TextRule",
               "title": "The record of a session in OpenCode or Pi",
@@ -12262,7 +12397,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.12",
+              "location": "_guidelines/tools/37.14",
               "sid": "s-xh3pb9bhmkugvys",
               "kind": "TextRule",
               "title": "The reviewer's verdict on a request",
