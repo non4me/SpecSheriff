@@ -133,7 +133,7 @@ test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Claude Code adds --age
   const at = text.indexOf(`${IN_ANTIGRAVITY} There, add the option \`--agent antigravity\` whenever you run \`sheriff init\`.`);
   assert.ok(at > 0 && at < text.indexOf("1. Run `sheriff init`"), "the agent reads this before it runs sheriff init");
   assert.match(text, /In Copilot, Cursor, Grok Build and Antigravity, the plugin's hook makes the plugin's copy of the SpecSheriff tools when a session starts/);
-  assert.doesNotMatch(read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`), /--agent antigravity|\.gemini/i);
+  assert.doesNotMatch(read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`), /--agent antigravity|\.gemini\//i);
 });
 
 test("@spec s-4xhnj5v8nd5vgb5 spec-doctor in the plugin for Claude Code recognises Antigravity in the same way as spec-init does, and there adds --agent antigravity whenever it runs sheriff doctor or sheriff init. spec-doctor in the plugin for Codex CLI says nothing about Antigravity", () => {
@@ -502,33 +502,34 @@ test("@spec s-xr5xxa9cxf2mq5u the build writes the name of each plugin's runner 
   runs(TOOLS, "codex");
   set({ runner: "claude" });
   runs(CODEX_TOOLS, "claude");
-  set({ runner: "agy" });
-  runs(TOOLS, "agy");
+  for (const runner of ["agy", "gemini", "qwen"]) {
+    set({ runner });
+    runs(TOOLS, runner);
+  }
 });
 
-test("@spec s-xr5xxa9cxf2mq5u sheriff review from the plugin for Claude Code starts agy where only Antigravity CLI is installed, so that a commit made on a machine without Claude Code gets its review", () => {
-  const { env, ran, review } = toReview();
-  const bin = env.PATH!.split(delimiter)[0]!;
-  env.PATH = [bin, pathWithRunners()].join(delimiter);
-  for (const name of ["claude", "codex"]) for (const file of [name, `${name}.cmd`]) rmSync(join(bin, file));
-  assert.doesNotMatch(review(TOOLS), /no reviewer to run/);
-  assert.equal(ran().runner, "agy");
+test("@spec s-xr5xxa9cxf2mq5u sheriff review from the plugin for Claude Code starts agy, gemini or qwen where only its CLI is installed, so that a commit made on a machine without Claude Code is still reviewed", () => {
+  for (const installed of ["agy", "gemini", "qwen"]) {
+    const { env, ran, review } = toReview();
+    const bin = env.PATH!.split(delimiter)[0]!;
+    env.PATH = [bin, pathWithRunners()].join(delimiter);
+    for (const name of ["claude", "codex", "agy", "gemini", "qwen"].filter((name) => name !== installed)) for (const file of [name, `${name}.cmd`]) rmSync(join(bin, file));
+    assert.doesNotMatch(review(TOOLS), /no reviewer to run/, installed);
+    assert.equal(ran().runner, installed);
+  }
 });
 
-test("@spec s-xr5xxa9cxf2mq5u sheriff review from the npm package, whose SpecSheriff tools have no file named agent, starts claude where the CLIs of all three runners are installed, codex where the Claude Code CLI is missing, and agy where only Antigravity CLI is installed", () => {
+test("@spec s-xr5xxa9cxf2mq5u sheriff review run from the npm package, whose copy of the SpecSheriff tools has no file named `agent`, starts the first of claude, codex, agy, gemini and qwen whose CLI is installed", () => {
   const npmPackage = `${REPO}/skills/tools/npm/package`;
   assert.ok(!existsSync(`${npmPackage}/agent`));
   const { env, ran, review } = toReview();
   const bin = env.PATH!.split(delimiter)[0]!;
   env.PATH = [bin, pathWithRunners()].join(delimiter);
-  review(npmPackage);
-  assert.equal(ran().runner, "claude");
-  for (const file of ["claude", "claude.cmd"]) rmSync(join(bin, file));
-  review(npmPackage);
-  assert.equal(ran().runner, "codex");
-  for (const file of ["codex", "codex.cmd"]) rmSync(join(bin, file));
-  review(npmPackage);
-  assert.equal(ran().runner, "agy");
+  for (const runner of ["claude", "codex", "agy", "gemini", "qwen"]) {
+    review(npmPackage);
+    assert.equal(ran().runner, runner);
+    for (const file of [runner, `${runner}.cmd`]) rmSync(join(bin, file));
+  }
 });
 
 test("@spec s-xr5xxa9cxf2mq5u sheriff review ends a run of the reviewer that takes longer than the number of minutes that review.minutes in sheriff.config.json gives", () => {
@@ -853,7 +854,7 @@ test("@spec s-477gtdrkw34dzxw the agent's hook for Codex that runs when a sessio
   assert.match(run.stdout, /the chosen extension "lost" is not delivered by the installed SpecSheriff tools/);
 });
 
-test("@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex names each setting of the codex runner that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine", () => {
+test("@spec s-p29yawkkkgk7kxb the session-start hook for Codex names each setting of the codex runner that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine", () => {
   const root = setUpForCodex();
   const codex = codexHome();
   const file = gitConfig();
@@ -873,7 +874,7 @@ test("@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex n
   assert.doesNotMatch(second.stdout, /specsheriff\.review/);
 });
 
-test("@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex names each setting of the codex runner that differs from its default, with its default and the git command that writes it, once on each machine", () => {
+test("@spec s-nz83vj6screqddp the session-start hook for Codex names each setting of the codex runner that differs from its default, with its default and the git command that writes it, once on each machine", () => {
   const root = setUpForCodex();
   const codex = codexHome();
   const file = gitConfig();
@@ -908,8 +909,8 @@ test("@spec s-tnz9zgqx8c629a7 the session-start hook and spec-init in the plugin
 
 test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI asks about the settings of the runner codex where the Codex CLI is installed and sheriff.config.json names no other runner, and otherwise about the settings of the runner that sheriff review would run", () => {
   const init = read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`).replace(/\s+/g, " ");
-  assert.match(init, /runner is the first of `codex`, `claude` and `agy` whose CLI is installed on this machine, or `codex` if none of the three CLIs is/);
-  for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "claudeAsked", "codexModel", "codexEffort", "codexAsked", "agyModel", "agyEffort", "agyAsked"]) assert.ok(init.includes(`\`specsheriff.review.${key}\``), key);
+  assert.match(init, /runner is the first of `codex`, `claude`, `agy`, `gemini` and `qwen` whose CLI is installed on this machine, or `codex` if none of these CLIs is/);
+  for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "codexModel", "codexEffort", "agyModel", "agyEffort", "geminiModel", "geminiEffort", "qwenModel", "qwenEffort", "<runner>Asked"]) assert.ok(init.includes(`\`specsheriff.review.${key}\``), key);
   assert.match(init, /Read each of that runner's settings and its flag with `git config --get`\. If a setting is missing and the flag is not `true`, show the user the default of each missing setting and ask them to confirm it or name another/);
   assert.match(init, /Write each value they give, including a default that they confirm, with `git config --global specsheriff\.review\.<setting> <value>`/);
   assert.match(init, /Then set the flag to `true` with `git config --global`/);

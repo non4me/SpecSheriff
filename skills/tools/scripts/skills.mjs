@@ -75,8 +75,8 @@ export const CODEX = [
   { skills: ["spec-doctor"], from: "run `sheriff init` once.", to: "run `sheriff init --agent codex` once." },
   {
     skills: ["spec-init"],
-    from: "runner is the first of `claude`, `codex` and `agy` whose CLI is installed on this machine, or `claude` if",
-    to: "runner is the first of `codex`, `claude` and `agy` whose CLI is installed on this machine, or `codex` if",
+    from: "runner is the first of `claude`, `codex`, `agy`, `gemini` and `qwen` whose CLI is installed on this\n   machine, or `claude` if",
+    to: "runner is the first of `codex`, `claude`, `agy`, `gemini` and `qwen` whose CLI is installed on this\n   machine, or `codex` if",
   },
   NO_OPTIONS,
   {

@@ -33,10 +33,18 @@ export const RUNNER_DEFAULTS: Record<ReviewSettings["runner"], Record<string, st
   claude: { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" },
   codex: { codexModel: "", codexEffort: "high" },
   agy: { agyModel: "", agyEffort: "high" },
+  gemini: { geminiModel: "pro", geminiEffort: "" },
+  qwen: { qwenModel: "", qwenEffort: "" },
 };
 
-/** What an empty default of a runner's setting means. */
-const EMPTY: Partial<Record<ReviewSettings["runner"], string>> = { codex: "the model Codex chooses for your account", agy: "the model that Antigravity CLI chooses" };
+/** What an empty default means, for each setting whose default is empty. */
+const EMPTY: Record<string, string> = {
+  codexModel: "the model Codex chooses for your account",
+  agyModel: "the model that Antigravity CLI chooses",
+  geminiEffort: "the reasoning effort that Gemini CLI chooses",
+  qwenModel: "the model that you have chosen in Qwen Code",
+  qwenEffort: "the reasoning effort that you have chosen in Qwen Code",
+};
 
 /** The settings of a runner as the git configuration of the user who commits holds them, an empty one confirmed, and each it lacks at its default. */
 export function runnerSettings(root: string, runner: ReviewSettings["runner"]): { values: Record<string, string>; defaulted: string[] } {
@@ -57,7 +65,7 @@ export function runnerSettings(root: string, runner: ReviewSettings["runner"]): 
 export function defaultsNotice(runner: ReviewSettings["runner"], defaulted: string[], command = "sheriff review", who = "the reviewer"): string {
   const commands = defaulted.map((key) => {
     const value = RUNNER_DEFAULTS[runner][key]!;
-    return `  git config --global specsheriff.review.${key} ${value === "" ? `""   (${EMPTY[runner]})` : value}`;
+    return `  git config --global specsheriff.review.${key} ${value === "" ? `""   (${EMPTY[key]})` : value}`;
   });
   const where = runner === "claude" ? "as the plugin's options in /config of Claude Code, or " : "";
   return `${command}: ${who} ran, at your cost, at settings you have not confirmed on this machine: ${defaulted.map((k) => `specsheriff.review.${k}`).join(", ")}. Confirm them, or name others, ${where}by:\n${commands.join("\n")}\n`;
@@ -408,9 +416,10 @@ const ALLOWED = [
   "CLAUDE_CODE_CERT_STORE", "CODEX_CA_CERTIFICATE", "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_*", "CLAUDE_CODE_SKIP_BEDROCK_AUTH", "CLAUDE_CODE_SKIP_VERTEX_AUTH",
   "CLAUDE_CODE_SKIP_FOUNDRY_AUTH", "CLAUDE_CODE_SKIP_MANTLE_AUTH", "CLAUDE_CODE_SKIP_ANTHROPIC_AWS_AUTH", "CLAUDE_CODE_SKIP_ANTHROPIC_GOOGLE_CLOUD_AUTH",
   "CLAUDE_CODE_CLIENT_CERT", "CLAUDE_CODE_CLIENT_KEY", "CLAUDE_CODE_CLIENT_KEY_PASSPHRASE", "CLAUDE_CODE_GIT_BASH_PATH",
-  "ANTHROPIC_*", "AWS_*", "AZURE_*", "CLOUD_ML_REGION", "VERTEX_REGION_*", "GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_CONFIG",
+  "ANTHROPIC_*", "AWS_*", "AZURE_*", "CLOUD_ML_REGION", "VERTEX_REGION_*", "CLOUDSDK_CONFIG",
   "CODEX_API_KEY", "CODEX_ACCESS_TOKEN", "OPENAI_*",
-  "GEMINI_API_KEY", "GOOGLE_GEMINI_BASE_URL", "AGY_ADC_AUTH", "GOOGLE_CLOUD_LOCATION", "GOOGLE_CLOUD_QUOTA_PROJECT", "DBUS_SESSION_BUS_ADDRESS",
+  "GEMINI_API_KEY", "GEMINI_API_KEY_AUTH_MECHANISM", "GEMINI_CLI_CUSTOM_HEADERS", "GEMINI_CLI_USE_COMPUTE_ADC", "GEMINI_FORCE_FILE_STORAGE", "GEMINI_FORCE_ENCRYPTED_FILE_STORAGE", "GEMINI_MODEL",
+  "GOOGLE_*", "CLOUD_SHELL", "WSL_DISTRO_NAME", "DASHSCOPE_*", "QWEN_MODEL", "QWEN_OAUTH", "AGY_ADC_AUTH", "DBUS_SESSION_BUS_ADDRESS",
 ];
 
 /** The variables of an environment a runner is handed, the allowed ones alone. */
@@ -478,13 +487,21 @@ function parsed(text: string): unknown {
   }
 }
 
+/** The JSON object in which a CLI gives its answer: the whole of what it printed or, for Qwen Code, the event of type `result` that ends the array that it printed. */
+function envelope(out: string): unknown {
+  const value = parsed(out);
+  const last = Array.isArray(value) ? value.at(-1) : null;
+  return last?.type === "result" ? last : value;
+}
+
 /**
  * Returns the reason that a CLI gives for the failure of its run (s-94k7b6r5kf65udf). The Claude Code CLI gives the reason in the field
- * `result` of the JSON object that it prints, and Antigravity CLI in the field `error`. The Codex CLI prints its input first and the reason last, so the end of its output is returned.
+ * `result` of the JSON object that it prints, and Antigravity CLI in the field `error`. Gemini CLI and Qwen Code print a JSON object
+ * whose field `error.message` contains the reason, and Gemini CLI prints that object at the end of its standard error. The Codex CLI prints its input first and the reason last, so the end of its output is returned.
  */
 function failureOf(out: string, err: string, status: number | null): string {
-  const answer = parsed(out) as { result?: unknown; error?: unknown } | null;
-  const reason = [answer?.result, answer?.error].find((text) => typeof text === "string" && text.trim()) as string | undefined;
+  const answer = (envelope(out) ?? envelope(err.slice(err.lastIndexOf("\n{\n") + 1))) as { result?: unknown; error?: unknown } | null;
+  const reason = [answer?.result, answer?.error, (answer?.error as { message?: unknown } | undefined)?.message].find((text) => typeof text === "string" && text.trim()) as string | undefined;
   if (reason) return reason.trim().slice(0, 500);
   return (err.trim() || out.trim()).slice(-500) || `it printed nothing and ended with exit status ${status}`;
 }
@@ -627,12 +644,21 @@ export const codexRunner: Runner = (input, settings, task = REVIEW_TASK) => {
   }
 };
 
+/** A Markdown code block with `text`, whose fence is longer than any run of backticks inside it. */
+function codeBlock(text: string): string {
+  const fence = "`".repeat(Math.max(2, ...[...text.matchAll(/`+/g)].map(([run]) => run.length)) + 1);
+  return `${fence}\n${text}${text.endsWith("\n") ? "" : "\n"}${fence}\n`;
+}
+
+/** The prompt for a CLI that reads the reviewer's system prompt and the reviewer's input from a file. */
+const ORDER = "Do what your instructions say.";
+
 /** The name by which Antigravity CLI knows the reviewer, and the name of the file that defines the reviewer as an agent. */
 const AGY_AGENT = "specsheriff-reviewer";
 
 export function agyArgs(values: Record<string, string>, schemaFile: string): string[] {
   return [
-    "--print=Do what your instructions say.",
+    `--print=${ORDER}`,
     "--agent", AGY_AGENT,
     "--output-format", "json",
     "--json-schema", schemaFile,
@@ -647,9 +673,8 @@ export function agyArgs(values: Record<string, string>, schemaFile: string): str
  * line would be cut off.
  */
 function agyAgent(prompt: string, input: string): string {
-  const fence = "`".repeat(Math.max(2, ...[...input.matchAll(/`+/g)].map(([run]) => run.length)) + 1);
   const front = `name: ${AGY_AGENT}\ndescription: Judges what it is given and answers with one JSON object.\ntools:\n  - finish\nexcludeDefaultComponents: true`;
-  return `---\n${front}\n---\n\n${prompt}\n\n${fence}\n${input}${input.endsWith("\n") ? "" : "\n"}${fence}\n`;
+  return `---\n${front}\n---\n\n${prompt}\n\n${codeBlock(input)}`;
 }
 
 /**
@@ -692,8 +717,160 @@ export const agyRunner = (input: string, settings: RunSettings, task: RunnerTask
   }
 };
 
+/** The keys that a runner reads from the user's settings for Gemini CLI or Qwen Code. */
+interface UserSettings {
+  security?: { auth?: unknown };
+  model?: Record<string, unknown>;
+  modelProviders?: unknown;
+  [key: string]: unknown;
+}
+
+/** The settings in the user's file `path`, or none where the file is missing or is not a JSON object. Gemini CLI and Qwen Code let the file contain comments. */
+function userSettings(path: string): UserSettings {
+  if (!existsSync(path)) return {};
+  const value = parsed(readFileSync(path, "utf8").replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[^]*?\*\//g, (_, text?: string) => text ?? ""));
+  return value && typeof value === "object" ? (value as UserSettings) : {};
+}
+
+/** How Gemini CLI or Qwen Code is run with a folder of its own in place of one of the user's folders. */
+interface OwnFolder {
+  command: string;
+  name: string;
+  /** The user's folder. The run uses a folder of its own in place of it. */
+  user: string;
+  /** The files that the run gets as copies, where the user has them: those with credentials that the CLI refreshes, and the others. Each path is relative to the user's folder. */
+  refreshed: string[];
+  copied: string[];
+  /** The path of the settings file in the run's own folder, and the settings that the run gets. */
+  settingsPath: string;
+  written: UserSettings;
+  /** The arguments, given the file that contains the schema of the answer. */
+  args: (schemaFile: string) => string[];
+  /** The runner's own environment variables, given its folder and the file that the CLI uses in place of its own system prompt. */
+  env: (folder: string, promptFile: string) => NodeJS.ProcessEnv;
+}
+
+/**
+ * Runs Gemini CLI or Qwen Code in an empty directory, with a folder of its own, made for the run and deleted after it. If the CLI used the user's folder, the user's instructions
+ * would reach the model. The system prompt and the input are both in the file that replaces the CLI's own system prompt, because each of the two CLIs treats a word that begins
+ * with `@` in its prompt as the name of a file, and changes the text around that word.
+ */
+function runInOwnFolder(input: string, settings: RunSettings, task: RunnerTask, cli: OwnFolder): RunResult {
+  const runDir = mkdtempSync(join(tmpdir(), `sheriff-${cli.command}-run-`));
+  try {
+    const [own, workDir, promptFile, schemaFile] = [join(runDir, "home"), join(runDir, "work"), join(runDir, "reviewer.md"), join(runDir, "verdict.schema.json")];
+    mkdirSync(workDir);
+    writeFileSync(promptFile, `${task.prompt}\n\n${codeBlock(input)}`);
+    writeFileSync(schemaFile, task.schema);
+    const held = [...cli.refreshed, ...cli.copied].filter((path) => existsSync(join(cli.user, path))).map((path) => ({ path, content: readFileSync(join(cli.user, path)) }));
+    for (const { path, content } of [...held, { path: cli.settingsPath, content: JSON.stringify(cli.written) }]) {
+      mkdirSync(dirname(join(own, path)), { recursive: true });
+      writeFileSync(join(own, path), content);
+    }
+    // Both CLIs look for `.env` and for instruction files above the working directory too, for example in the directory for temporary files, to which
+    // other users of the machine may write. The search for `.env` stops at the first one found, and the search for instruction files stops at the first `.git`.
+    mkdirSync(join(runDir, ".git"));
+    writeFileSync(join(runDir, ".env"), held.find(({ path }) => path === ".env")?.content ?? "");
+    // Gemini CLI prefers `.gemini/.env`, and takes a proxy only from the one in its home directory. The link leads there.
+    if (existsSync(join(own, ".gemini"))) symlinkSync(join(own, ".gemini"), join(runDir, ".gemini"), "junction");
+    try {
+      return runCli(cli.command, cli.args(schemaFile), cli.name, ORDER, settings, workDir, cli.env(own, promptFile));
+    } finally {
+      // The refreshed credentials are kept whatever the outcome of the run.
+      for (const { path, content } of held) if (cli.refreshed.includes(path)) keepRefreshed(join(cli.user, path), join(own, path), content);
+    }
+  } finally {
+    // On Windows, a file that a process of the CLI still holds for a moment cannot be deleted at once.
+    rmSync(runDir, { recursive: true, force: true, maxRetries: 10 });
+  }
+}
+
+/** Gemini CLI in its non-interactive mode, with a home directory of its own and no tools (s-c6bhrnzh25g6ue9). */
+export const geminiRunner: Runner = (input, settings, task = REVIEW_TASK) => {
+  const { geminiModel, geminiEffort } = settings.values;
+  const user = process.env.GEMINI_CLI_HOME || homedir();
+  const auth = userSettings(join(user, ".gemini/settings.json")).security?.auth;
+  // Gemini CLI has no option for the schema of the answer. Every chat model of Gemini CLI takes its settings from `chat-base`.
+  const generateContentConfig = {
+    responseMimeType: "application/json",
+    responseJsonSchema: JSON.parse(task.schema),
+    ...(geminiEffort ? { thinkingConfig: { thinkingLevel: geminiEffort.toUpperCase() } } : {}),
+  };
+  return runInOwnFolder(input, settings, task, {
+    command: "gemini",
+    name: "Gemini CLI",
+    user,
+    refreshed: [".gemini/oauth_creds.json", ".gemini/gemini-credentials.json"],
+    copied: [".gemini/google_accounts.json", ".gemini/.env", ".env"],
+    settingsPath: ".gemini/settings.json",
+    written: {
+      ...(auth === undefined ? {} : { security: { auth } }),
+      tools: { core: [] },
+      modelConfigs: { customOverrides: [{ match: { model: "chat-base" }, modelConfig: { generateContentConfig } }] },
+    },
+    args: () => ["--prompt=", "--output-format", "json", "--approval-mode", "default", "--extensions", "none", ...(geminiModel ? ["--model", geminiModel] : [])],
+    env: (folder, promptFile) => ({ GEMINI_CLI_HOME: folder, GEMINI_SYSTEM_MD: promptFile, GEMINI_CLI_TRUST_WORKSPACE: "true" }),
+  });
+};
+
+/** The tools of Qwen Code that `--core-tools structured_output` leaves on. */
+const QWEN_TOOLS_OFF = [
+  "agent", "enter_worktree", "exit_worktree", "get_goal", "list_agents", "prune_tool_result", "record_artifact", "report_findings",
+  "send_message", "skill", "task_stop", "tool_call", "tool_search", "update_goal",
+];
+
+/** Every value of the key `envKey` in `value`, at any depth: the names of the variables that hold the keys of the user's providers. */
+function envKeys(value: unknown): string[] {
+  if (!value || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, inner]) => (key === "envKey" && typeof inner === "string" ? [inner] : envKeys(inner)));
+}
+
+/** Qwen Code in its non-interactive mode, with a directory of its own in place of `~/.qwen` and only the tool with which it gives its answer (s-m2r2ecxq6kauuaj). */
+export const qwenRunner: Runner = (input, settings, task = REVIEW_TASK) => {
+  const { qwenModel, qwenEffort } = settings.values;
+  const user = process.env.QWEN_HOME || join(homedir(), ".qwen");
+  const { env, modelProviders, providerProtocol, security, model } = userSettings(join(user, "settings.json"));
+  return runInOwnFolder(input, settings, task, {
+    command: "qwen",
+    name: "Qwen Code",
+    user,
+    refreshed: ["oauth_creds.json", "subscription_credentials.json"],
+    copied: [".env"],
+    settingsPath: "settings.json",
+    // A setting that the user does not have is undefined here, so it is not written.
+    written: {
+      env,
+      modelProviders,
+      providerProtocol,
+      security: { auth: security?.auth },
+      model: qwenEffort ? { ...model, reasoningEffort: qwenEffort } : model,
+      memory: { enableManagedAutoMemory: false },
+    },
+    args: (schemaFile) => [
+      "--json-schema", `@${schemaFile}`,
+      "--output-format", "json",
+      "--approval-mode", "default",
+      "--chat-recording=false",
+      "--core-tools", "structured_output",
+      "--exclude-tools", QWEN_TOOLS_OFF.join(","),
+      ...(qwenModel ? ["--model", qwenModel] : []),
+    ],
+    env: (folder, promptFile) => ({
+      ...Object.fromEntries(envKeys(modelProviders).map((name) => [name, process.env[name]])),
+      QWEN_HOME: folder,
+      QWEN_SYSTEM_MD: promptFile,
+    }),
+  });
+};
+
 /** The runner for each name that can be set in the settings (s-xr5xxa9cxf2mq5u). */
-export const RUNNER_BY_NAME: Record<ReviewSettings["runner"], Runner> = { claude: claudeRunner, codex: codexRunner, agy: (input, settings, task) => agyRunner(input, settings, task) };
+export const RUNNER_BY_NAME: Record<ReviewSettings["runner"], Runner> = {
+  claude: claudeRunner,
+  codex: codexRunner,
+  agy: (input, settings, task) => agyRunner(input, settings, task),
+  gemini: geminiRunner,
+  qwen: qwenRunner,
+};
 
 interface Verdict {
   verdict: "pass" | "refuse";
@@ -702,11 +879,13 @@ interface Verdict {
 
 /** The answer in a runner's output: the object itself, or the text of a CLI's JSON envelope holding it, or null where neither can be read. */
 export function answerOf(out: string): unknown {
-  let value = parsed(out) as { result?: unknown; structured_output?: unknown } | null;
-  // The Claude Code CLI and Antigravity CLI, given a schema, put the answer that conforms to the schema in `structured_output`. `result` may then hold free text.
-  if (value && value.structured_output && typeof value.structured_output === "object") value = value.structured_output as { result?: unknown };
-  else if (value && typeof value.result === "string") value = parsed(value.result) as { result?: unknown } | null;
-  return value;
+  const value = envelope(out) as { result?: unknown; response?: unknown; structured_output?: unknown; structured_result?: unknown } | null;
+  // The Claude Code CLI and Antigravity CLI, given a schema, put the answer that conforms to the schema in `structured_output`, and Qwen Code puts it in `structured_result`.
+  // `result` or `response` may then hold free text. Gemini CLI puts the answer in `response`, as text.
+  const structured = value?.structured_output ?? value?.structured_result;
+  if (structured && typeof structured === "object") return structured;
+  const text = [value?.result, value?.response].find((held) => typeof held === "string") as string | undefined;
+  return text === undefined ? value : parsed(text);
 }
 
 /** The verdict in a runner's answer, or null where the answer is not one that `sheriff review` reads a verdict from (s-68ds99w8wd67aae). */

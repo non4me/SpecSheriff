@@ -4704,12 +4704,12 @@
           "title": "The hooks",
           "status": "approved",
           "approval": {
-            "fingerprint": "69d7b46bdd9abd8aadcb54efc73d415605056cb84de89f842b6d24ac5c7807e7",
+            "fingerprint": "af44544130610841e96c11dae3ee4141e1296fd5c9aa652c5031a60f8fcd68f7",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-26T17:35:54Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit or shell command, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs). It runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5), which `sheriff init --agent codex` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x), and which the plugin for OpenCode and Pi runs (§s-54zv8kp3kapmcwy):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - where Node.js is missing or older than the version that the SpecSheriff tools need, has the agent tell the user so and, where Node.js is missing, give the user the command that installs it (§s-3pn9jcjwsuhs649);\n    - installs the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - runs the checks of the repository's setup, and has the agent tell the user about each check that fails (§s-y8rg2exffxayph4);\n    - names each extension of the guidelines that the project has chosen and that the installed SpecSheriff plugin does not deliver (§s-eajb9dhnynmz77u);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-p29yawkkkgk7kxb);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools or with `apply_patch`, a hook that runs `sheriff hook before-edit` (§s-gp5r2hrv4bdjpyu), which refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - runs `sheriff hook after-edit` (§s-gp5r2hrv4bdjpyu), which writes what is generated from the nodes and runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command, a hook that runs `sheriff hook before-command` (§s-gp5r2hrv4bdjpyu), which does the following:\n    - has the user decide whether a shell command runs, where its text contains a call to the command that records an owner's own approval of a node (§s-bv6sfnm7q65pwk2);\n    - refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks (§s-jgn5784wyv78tg7).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
+          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit or shell command, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs). It runs the tests (§s-b6qdtghnyha3fhk) only where that comparison gives it no reason to refuse the push.\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5), which `sheriff init` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x), Gemini CLI and Qwen Code (§s-587nhdwch2m86re), and which the plugin for OpenCode and Pi runs (§s-54zv8kp3kapmcwy):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - where Node.js is missing or older than the version that the SpecSheriff tools need, has the agent tell the user so and, where Node.js is missing, give the user the command that installs it (§s-3pn9jcjwsuhs649);\n    - installs the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - in Claude Code, writes into the user's git configuration the settings of the runner `claude` that the user has set in the plugin's options (§s-zc7kgjcecj8cnyy);\n    - runs the checks of the repository's setup, and has the agent tell the user about each check that fails (§s-y8rg2exffxayph4);\n    - names each extension of the guidelines that the project has chosen and that the installed SpecSheriff plugin does not deliver (§s-eajb9dhnynmz77u);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-nz83vj6screqddp);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools or with `apply_patch`, a hook that runs `sheriff hook before-edit` (§s-gp5r2hrv4bdjpyu), which refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - runs `sheriff hook after-edit` (§s-gp5r2hrv4bdjpyu), which writes what is generated from the nodes and runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command, a hook that runs `sheriff hook before-command` (§s-gp5r2hrv4bdjpyu), which does the following:\n    - has the user decide whether a shell command runs, where its text contains a call to the command that records an owner's own approval of a node (§s-bv6sfnm7q65pwk2);\n    - refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks (§s-jgn5784wyv78tg7).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a directory of their own. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
           "refs": [
             {
               "type": "cites",
@@ -4833,6 +4833,18 @@
             },
             {
               "type": "cites",
+              "to": "s-587nhdwch2m86re"
+            },
+            {
+              "type": "cites",
+              "to": "s-zc7kgjcecj8cnyy"
+            },
+            {
+              "type": "cites",
+              "to": "s-nz83vj6screqddp"
+            },
+            {
+              "type": "cites",
               "from": "s-tjsv2wv4j2cuapa"
             },
             {
@@ -4862,6 +4874,10 @@
             {
               "type": "cites",
               "from": "s-p29yawkkkgk7kxb"
+            },
+            {
+              "type": "cites",
+              "from": "s-nz83vj6screqddp"
             },
             {
               "type": "cites",
@@ -5002,6 +5018,7 @@
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw when a session starts, the agent's hook replaces the copy of the SpecSheriff tools of an earlier release in the data directory of the plugin for Claude Code with the tools that the plugin carries",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw when a session starts, the agent's hook starts the sheriff view process where viewerAutostart is true, and otherwise records the session's harness for the sheriff view process that is running",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw where the SpecSheriff tools can run, each of the pre-commit, commit-msg and pre-push hooks runs the project's own tools for that hook",
+              "skills/tools/test/e2e/hook-files.test.ts::@spec s-477gtdrkw34dzxw the agent's hooks that sheriff init writes into a project for Gemini CLI and Qwen Code turn the git hooks on when a session starts, refuse a forbidden edit and a shell command that would bypass the git hooks, and give the agent what the checks find after a shell command",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the checks read what is staged, not what the working tree holds beside it",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the commit-msg hook refuses a message that leaves out a node the changed code serves",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-477gtdrkw34dzxw the pre-commit and commit-msg hooks leave the files under specs/ that git ignores out of their copies of what is staged, so the checks do not read those files",
@@ -5011,6 +5028,7 @@
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw the agent's hook refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks, before the command runs",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw the agent's hook that runs before a shell command gives no permission decision on a shell command whose text contains neither a call to sheriff approve nor a call to git with arguments that tell it to bypass the git hooks",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw the hook that runs when a session starts runs the checks of the repository's setup, and has the agent tell the user about each check that fails",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw when a session starts in Claude Code, the agent's hook writes into the user's git configuration the settings of the runner claude that the user has set in the plugin's options",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw when a session starts in a repository that uses SpecSheriff on a machine whose Node.js is older than the version that the SpecSheriff tools need, the agent's hook has the agent tell the user so",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw when a session starts in a repository that uses SpecSheriff on a machine without Node.js, the agent's hook turns the git hooks on and has the agent give the user the command that installs Node.js",
               "skills/tools/test/e2e/plugin.test.ts::@spec s-477gtdrkw34dzxw when a session starts, the agent's hook has the agent tell the user which settings of each runner differ from their defaults, and how to reset them",
@@ -5347,23 +5365,19 @@
           "location": "_guidelines/tools/28",
           "sid": "s-p29yawkkkgk7kxb",
           "kind": "TextRule",
-          "title": "The settings of each runner when a session starts",
+          "title": "Asking the user to confirm a runner's settings",
           "status": "approved",
           "approval": {
-            "fingerprint": "1aa10533b34b6437a23ececa3bcde2b5c32e47e16788eea5751c81d7e60f4cbd",
+            "fingerprint": "58f73d54314dd78cac678664bade1b57722890abc886391baf2a53e9a240b7cd",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-26T11:21:06Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "In Claude Code, the hook that runs when a session starts writes into the user's git configuration, with `git config --global`, each setting of the runner `claude` (§s-tnz9zgqx8c629a7) that the user has set in the options of the plugin for Claude Code (§s-zbetn7hsz4cp2xn). It does so in any repository, whenever the configuration lacks the setting or holds a value different from the option's.\n\nWhere the user has set every setting of the runner `claude` in the options of the plugin for Claude Code, the hook that runs when a session starts also records that the user has been asked about those settings. It does so in any repository, by setting `specsheriff.review.claudeAsked` to `true` in the user's git configuration.\n\nThen, in a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) names each setting of the runner that `sheriff review` would run on a commit there (§s-xr5xxa9cxf2mq5u), where the user's git configuration lacks that setting.\n\nThat runner is the one that `review.runner` in `sheriff.config.json` names, or otherwise the default runner of the SpecSheriff tools that the git hooks would use there (§s-4mej6ccn7xu3d3p, §s-xr5xxa9cxf2mq5u). For each setting, the hook names the default that `sheriff review` uses for it. It asks the agent to do the following:\n- to offer the user each default to confirm or replace;\n- to write, with `git config --global`, the value that the user gives in reply, even where that value is the default.\n\nThe hook makes this request once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.claudeAsked`, `specsheriff.review.codexAsked` or `specsheriff.review.agyAsked`, to `true` in the user's git configuration. The hook stops making the request about a runner once that runner's key is `true`.\n\nIn a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts also checks each setting of the runner that `sheriff review` would run there: it compares the setting's value in the user's git configuration with the setting's default. For each setting whose value in the user's git configuration differs from its default, the hook names the setting and its default. It asks the agent to tell the user how to reset each such setting to its default:\n- where the user has set the setting in the options of the plugin for Claude Code, by selecting the default in the dialog in which Claude Code asks for the plugin's options (§s-zbetn7hsz4cp2xn); the selection takes effect when the next session starts;\n- otherwise, by writing the default with `git config --global`.\n\nThe hook makes this comparison once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.claudeComparedWithDefaults`, `specsheriff.review.codexComparedWithDefaults` or `specsheriff.review.agyComparedWithDefaults`, to `true` in the user's git configuration. The hook stops making the comparison for a runner once that runner's key is `true`.",
+          "text": "In a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) names each setting of the runner that `sheriff review` would run on a commit there (§s-xr5xxa9cxf2mq5u), where the user's git configuration lacks that setting.\n\nThat runner is the one that `review.runner` in `sheriff.config.json` names, or otherwise the default runner of the SpecSheriff tools that the git hooks would use there (§s-4mej6ccn7xu3d3p, §s-xr5xxa9cxf2mq5u). For each setting, the hook names the default that `sheriff review` uses for it. It asks the agent to do the following:\n- to offer the user each default to confirm or replace;\n- to write, with `git config --global`, the value that the user gives in reply, even where that value is the default.\n\nThe hook makes this request once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.<runner>Asked`, in which `<runner>` is the runner's name, to `true` in the user's git configuration. The hook stops making the request about a runner once that runner's key is `true`.",
           "refs": [
             {
               "type": "implements",
               "to": "s-m4h279nbaqkpa3t"
-            },
-            {
-              "type": "cites",
-              "to": "s-zbetn7hsz4cp2xn"
             },
             {
               "type": "cites",
@@ -5387,6 +5401,78 @@
             },
             {
               "type": "cites",
+              "from": "s-zc7kgjcecj8cnyy"
+            },
+            {
+              "type": "cites",
+              "from": "s-nz83vj6screqddp"
+            },
+            {
+              "type": "cites",
+              "from": "s-ttsc8tpnu46q53s"
+            }
+          ],
+          "reason": "A run of the reviewer is paid for by the user who commits, so the user who commits chooses the settings of each runner (§s-tnz9zgqx8c629a7), once, as soon as an agent can ask.",
+          "examples": [
+            "A user installs the plugin for Codex CLI and opens a repository that `sheriff init --agent codex` has set up. The hook that runs when a session starts names `specsheriff.review.codexModel` and `specsheriff.review.codexEffort` with their defaults, and the agent asks the user about them. The user confirms the effort and names a model, and the agent writes both. The most likely mistake is to write the defaults without asking, so that the user pays for settings that the user never chose."
+          ],
+          "meta": {
+            "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook for Codex names each setting of the codex runner that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb in Copilot, in Cursor and in Grok Build, the session-start hook names each setting that the user's configuration lacks, even where the user has set it in the plugin's options in Claude Code, and then sets the runner's key to true",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session-start hook names each setting that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb in a repository whose root holds no sheriff.config.json, the session-start hook names no setting that the user's configuration lacks, and sets the key of no runner",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names a runner, the session-start hook reports the settings of that runner, whichever plugin's tools the git hooks would use",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and only the CLI of agy, gemini or qwen is installed, the session-start hook names each setting of that runner that the user's configuration lacks, with its default, once for each runner on each machine, and then sets the runner's key to true",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and the git hooks would use the npm package's copy of the SpecSheriff tools, the session-start hook reports the settings of the default runner of that copy",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner, the session-start hook reports the settings of the runner of the plugin whose tools the git hooks would use, including the plugin for Codex CLI under any marketplace in Codex's cache"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/29",
+          "sid": "s-zc7kgjcecj8cnyy",
+          "kind": "TextRule",
+          "title": "The settings of the runner `claude` in the plugin's options",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "7dcde454eb37b241008dc69399d4fd69fbabbfb13b6c155f1799351f8c1b6a42",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-27T14:02:41Z"
+          },
+          "text": "In Claude Code, the hook that runs when a session starts writes into the user's git configuration, with `git config --global`, each setting of the runner `claude` (§s-tnz9zgqx8c629a7) that the user has set in the options of the plugin for Claude Code (§s-zbetn7hsz4cp2xn). It does so in any repository, whenever the configuration lacks the setting or holds a value different from the option's. It does so before it looks for the settings that the user has yet to confirm (§s-p29yawkkkgk7kxb) and before it compares settings with their defaults (§s-nz83vj6screqddp).\n\nWhere the user has set every setting of the runner `claude` in the options of the plugin for Claude Code, the hook that runs when a session starts also records that the user has been asked about those settings. It does so in any repository, by setting `specsheriff.review.claudeAsked` to `true` in the user's git configuration.",
+          "reason": "This way, the user chooses these settings only once, in the plugin's options, although the git hooks, which run the independent reviewer (§s-m4h279nbaqkpa3t) outside Claude Code, read them from the user's git configuration.",
+          "examples": [
+            "A user installs the plugin for Claude Code and saves the options in Claude Code's dialog without changing any of them. When the next session starts, in any repository, the hook that runs when a session starts writes `opus`, `sonnet` and `high` into the user's git configuration and sets `specsheriff.review.claudeAsked` to `true`. When the user later sets a repository up, the agent does not ask the user about any of these settings. The most likely mistake is to set `specsheriff.review.claudeAsked` only after the agent has asked the user at the hook's request, with the result that the user's git configuration never records that the dialog has already asked the user about these settings."
+          ],
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-m4h279nbaqkpa3t"
+            },
+            {
+              "type": "cites",
+              "to": "s-tnz9zgqx8c629a7"
+            },
+            {
+              "type": "cites",
+              "to": "s-zbetn7hsz4cp2xn"
+            },
+            {
+              "type": "cites",
+              "to": "s-p29yawkkkgk7kxb"
+            },
+            {
+              "type": "cites",
+              "to": "s-nz83vj6screqddp"
+            },
+            {
+              "type": "cites",
+              "from": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
               "from": "s-zh2vcr3xjumppg5"
             },
             {
@@ -5394,46 +5480,95 @@
               "from": "s-ttsc8tpnu46q53s"
             }
           ],
-          "reason": "A run of the reviewer is paid for by the user who commits, so the user who commits chooses the settings of each runner (§s-tnz9zgqx8c629a7), once, as soon as an agent can ask. A user who has set every setting of the runner `claude` in the plugin's options has already made that choice. The defaults make up a working configuration. A user who knows that a setting differs from its default is responsible for the value that the user keeps. The git hooks run the reviewer outside the agent, so they read those settings from the user's git configuration, where the hook that runs when a session starts also writes the options that Claude Code asked the user for.",
-          "examples": [
-            "A user installs the plugin for Codex CLI and opens a repository that `sheriff init --agent codex` has set up. The hook that runs when a session starts names `specsheriff.review.codexModel` and `specsheriff.review.codexEffort` with their defaults, and the agent asks the user about them. The user confirms the effort and names a model, and the agent writes both. The most likely mistake is to write the defaults without asking, so that the user pays for settings that the user never chose.",
-            "A user installs the plugin for Claude Code and saves the options in Claude Code's dialog without changing any of them. When the next session starts, in any repository, the hook that runs when a session starts writes `opus`, `sonnet` and `high` into the user's git configuration and sets `specsheriff.review.claudeAsked` to `true`. When the user later sets a repository up, the agent does not ask the user about any of these settings. The most likely mistake is to set `specsheriff.review.claudeAsked` only after the agent has asked the user at the hook's request, with the result that the user's git configuration never records that the dialog has already asked the user about these settings."
-          ],
           "meta": {
-            "tests": [
-              "skills/tools/test/e2e/codex.test.ts::@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex names each setting of the codex runner that differs from its default, with its default and the git command that writes it, once on each machine",
-              "skills/tools/test/e2e/codex.test.ts::@spec s-p29yawkkkgk7kxb the session start of the agent's hooks for Codex names each setting of the codex runner that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb in Copilot, in Cursor and in Grok Build, the session-start hook writes none of the settings in the plugin's options and does not record that the user has been asked about them, and in a repository that uses the method it names each setting that the user's configuration lacks",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session start names each setting of the runner claude that differs from its default, with its default and both ways to reset it, once on each machine",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session start names each setting that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session start compares the settings of the runner with their defaults only in a repository that uses the method, and names no setting whose value is its default",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code writes each setting the user set as an option, in any repository, whenever the configuration lacks it or holds a different value",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code finds the reviewer's model in Claude Code's settings file under the plugin's id even if the name of the plugin's marketplace contains a character that Claude Code replaces with a hyphen when it builds the name of the plugin's data directory",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, in which case Claude Code passes no value to the hook",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names a runner, the session-start hook reports the settings of that runner, whichever plugin's tools the git hooks would use",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and only Antigravity CLI is installed, the session-start hook of the plugin for Claude Code reports the settings of the runner agy: each one that the user's configuration lacks and each one that differs from its default, once on each machine",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and the git hooks would use the npm package's copy of the SpecSheriff tools, the session-start hook reports the settings of the default runner of that copy",
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner, the session-start hook reports the settings of the runner of the plugin whose tools the git hooks would use, including the plugin for Codex CLI under any marketplace in Codex's cache"
-            ],
             "decisions": [
-              {
-                "date": "2026-12-03",
-                "problem": "In releases 0.3.0 through 0.9.1, the list of the reviewer's reasoning efforts in Claude Code's dialog began with `low`. So the git configuration of a user who saved the options unchanged holds `low`, not the default `high`. Neither the agent nor `sheriff review` tells the user about any setting that the user's git configuration already holds.",
-                "ruling": "Once for each runner on each machine, the hook that runs when a session starts names each setting whose value differs from its default, and has the agent tell the user how to reset that setting. Whatever the user then chooses is the user's responsibility.",
-                "type": "textual"
-              },
               {
                 "date": "2026-12-04",
                 "problem": "In the rehearsal of release 1.0.0, the user had set every setting of the runner `claude` in the plugin's options, and the git configuration held all of them. `specsheriff.review.claudeAsked` was unset, because the hook set that key only after the agent, at the hook's request, had asked the user about a setting that the configuration lacked. In each of five runs, the agent running `spec-init` asked the user to confirm the settings, although `spec-init` asks the user only about the settings that the git configuration lacks. Making the text of `spec-init` clearer did not change this.",
                 "ruling": "The hook sets `specsheriff.review.claudeAsked` whenever the user has set every setting of the runner `claude` in the plugin's options, since Claude Code's dialog has already asked the user about them. In three runs with that key set, `spec-init` asked nothing about the settings.",
                 "type": "textual"
               }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zc7kgjcecj8cnyy in Copilot, in Cursor and in Grok Build, the session-start hook writes none of the settings in the plugin's options and does not record that the user has been asked about them",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zc7kgjcecj8cnyy the session-start hook of the plugin for Claude Code finds the reviewer's model in Claude Code's settings file under the plugin's id even if the name of the plugin's marketplace contains a character that Claude Code replaces with a hyphen when it builds the name of the plugin's data directory",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zc7kgjcecj8cnyy the session-start hook of the plugin for Claude Code writes each setting that the user set as an option, in any repository, whenever the configuration lacks it or holds a different value",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zc7kgjcecj8cnyy the session-start hook of the plugin for Claude Code writes the plugin's options into the user's git configuration before it looks for the settings that the user has yet to confirm and before it compares settings with their defaults",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zc7kgjcecj8cnyy the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, in which case Claude Code passes no value to the hook",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-zc7kgjcecj8cnyy the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options"
             ]
           }
         },
         {
-          "location": "_guidelines/tools/29",
+          "location": "_guidelines/tools/30",
+          "sid": "s-nz83vj6screqddp",
+          "kind": "TextRule",
+          "title": "A runner's setting that differs from its default",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "52a814b43dd8647b67ccafac49b48e4155f264df5e945e01855e55fe8eb8309f",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-27T14:02:41Z"
+          },
+          "text": "In a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) checks each setting (§s-tnz9zgqx8c629a7) of the runner (§s-xr5xxa9cxf2mq5u) that `sheriff review` would run there: it compares the setting's value in the user's git configuration with the setting's default. The rule on asking the user to confirm a runner's settings says which runner that is (§s-p29yawkkkgk7kxb). For each setting whose value in the user's git configuration differs from its default, the hook names the setting and its default. It asks the agent to tell the user how to reset each such setting to its default:\n- where the user has set the setting in the options of the plugin for Claude Code, by selecting the default in the dialog in which Claude Code asks for the plugin's options (§s-zbetn7hsz4cp2xn); the selection takes effect when the next session starts;\n- otherwise, by writing the default with `git config --global`.\n\nThe hook makes this comparison once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.<runner>ComparedWithDefaults`, in which `<runner>` is the runner's name, to `true` in the user's git configuration. The hook stops making the comparison for a runner once that runner's key is `true`.",
+          "reason": "The defaults make up a working configuration. A user who knows that a setting differs from its default is responsible for the value that the user keeps.",
+          "examples": [
+            "A user's git configuration holds `low` for `specsheriff.review.claudeEffort`, whose default is `high`. When a session starts, the agent tells the user so, and how to reset the setting. The user keeps `low`, and no later session mentions it. The most likely mistake is to repeat the message in every session."
+          ],
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-m4h279nbaqkpa3t"
+            },
+            {
+              "type": "cites",
+              "to": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "to": "s-tnz9zgqx8c629a7"
+            },
+            {
+              "type": "cites",
+              "to": "s-xr5xxa9cxf2mq5u"
+            },
+            {
+              "type": "cites",
+              "to": "s-p29yawkkkgk7kxb"
+            },
+            {
+              "type": "cites",
+              "to": "s-zbetn7hsz4cp2xn"
+            },
+            {
+              "type": "cites",
+              "from": "s-477gtdrkw34dzxw"
+            },
+            {
+              "type": "cites",
+              "from": "s-zc7kgjcecj8cnyy"
+            }
+          ],
+          "meta": {
+            "decisions": [
+              {
+                "date": "2026-12-03",
+                "problem": "In releases 0.3.0 through 0.9.1, the list of the reviewer's reasoning efforts in Claude Code's dialog began with `low`. So the git configuration of a user who saved the options unchanged holds `low`, not the default `high`. Neither the agent nor `sheriff review` tells the user about any setting that the user's git configuration already holds.",
+                "ruling": "Once for each runner on each machine, the hook that runs when a session starts names each setting whose value differs from its default, and has the agent tell the user how to reset that setting. Whatever the user then chooses is the user's responsibility.",
+                "type": "textual"
+              }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-nz83vj6screqddp the session-start hook for Codex names each setting of the codex runner that differs from its default, with its default and the git command that writes it, once on each machine",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-nz83vj6screqddp in a repository that uses the method, the session-start hook names each setting of the runner claude that differs from its default, with its default and both ways to reset it, once on each machine",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-nz83vj6screqddp the session-start hook compares the settings of the runner with their defaults only in a repository that uses the method, and names no setting whose value is its default",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-nz83vj6screqddp the session-start hook names each setting of the runners agy, gemini and qwen that differs from its default, with its default and the git command that writes it, once for each runner on each machine, and then sets the runner's key to true"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/31",
           "sid": "s-3pn9jcjwsuhs649",
           "kind": "TextRule",
           "title": "Node.js missing or too old when a session starts",
@@ -5531,7 +5666,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/30",
+          "location": "_guidelines/tools/32",
           "sid": "s-stpqhcxcs6svsvk",
           "kind": "TextRule",
           "title": "The command that installs Node.js",
@@ -5600,7 +5735,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/31",
+          "location": "_guidelines/tools/33",
           "sid": "s-8hp4kz9xthqc6u8",
           "kind": "TextRule",
           "title": "`sheriff view` and the agent's sessions",
@@ -5673,7 +5808,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/32",
+          "location": "_guidelines/tools/34",
           "sid": "s-hcmpjmwtgfwzncu",
           "kind": "TextRule",
           "title": "The agent's hook after an edit",
@@ -5808,7 +5943,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/33",
+          "location": "_guidelines/tools/35",
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
@@ -5842,7 +5977,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/33.1",
+              "location": "_guidelines/tools/35.1",
               "sid": "s-6uqu6vn5fnp7fwb",
               "kind": "section",
               "title": "Checks run by `sheriff validate`",
@@ -5868,7 +6003,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/33.1.1",
+                  "location": "_guidelines/tools/35.1.1",
                   "sid": "s-7zqsstgnuc772ba",
                   "kind": "TextRule",
                   "title": "A key written more than once in one object",
@@ -5924,7 +6059,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.2",
+                  "location": "_guidelines/tools/35.1.2",
                   "sid": "s-xzcw3hv4hmxz7h7",
                   "kind": "TextRule",
                   "title": "How the schema of the specification is composed",
@@ -6024,7 +6159,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.3",
+                  "location": "_guidelines/tools/35.1.3",
                   "sid": "s-mhsb6fjsq5xn6c9",
                   "kind": "TextRule",
                   "title": "The chosen extensions and the installed plugin",
@@ -6111,7 +6246,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.4",
+                  "location": "_guidelines/tools/35.1.4",
                   "sid": "s-ynqb8zt3fy28asp",
                   "kind": "TextRule",
                   "title": "Validation against the schema before a command works on the files",
@@ -6160,7 +6295,7 @@
                   "reason": "Each command relies on the structure that the schema defines for a file. Only validation against the schema shows where a file departs from that structure and what is wrong there. `sheriff reindex` builds each file from all the files, so writing only some of them would leave the files inconsistent with one another."
                 },
                 {
-                  "location": "_guidelines/tools/33.1.5",
+                  "location": "_guidelines/tools/35.1.5",
                   "sid": "s-vke5hakwf3uyrjs",
                   "kind": "TextRule",
                   "title": "Duplicate sids and terms",
@@ -6215,7 +6350,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.6",
+                  "location": "_guidelines/tools/35.1.6",
                   "sid": "s-rjsepxxuhsshmnx",
                   "kind": "TextRule",
                   "title": "The length of a term's name",
@@ -6258,7 +6393,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.7",
+                  "location": "_guidelines/tools/35.1.7",
                   "sid": "s-yauyedny2yzvs4c",
                   "kind": "TextRule",
                   "title": "Term nodes outside the contracts section",
@@ -6315,7 +6450,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.8",
+                  "location": "_guidelines/tools/35.1.8",
                   "sid": "s-76becsjwmasc2r2",
                   "kind": "TextRule",
                   "title": "Terms defined in a domain",
@@ -6389,7 +6524,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.9",
+                  "location": "_guidelines/tools/35.1.9",
                   "sid": "s-stxmhq3hgfndvn6",
                   "kind": "TextRule",
                   "title": "A location that differs from the computed one",
@@ -6434,7 +6569,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.10",
+                  "location": "_guidelines/tools/35.1.10",
                   "sid": "s-ygg5kpcxgzq3m7w",
                   "kind": "TextRule",
                   "title": "How a node's location is computed",
@@ -6539,7 +6674,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.11",
+                  "location": "_guidelines/tools/35.1.11",
                   "sid": "s-95w92rnjuv3sst8",
                   "kind": "TextRule",
                   "title": "An approved node with no approval in force",
@@ -6601,7 +6736,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.12",
+                  "location": "_guidelines/tools/35.1.12",
                   "sid": "s-75ue25v6r23jkk8",
                   "kind": "TextRule",
                   "title": "Who an added approval names",
@@ -6684,7 +6819,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.13",
+                  "location": "_guidelines/tools/35.1.13",
                   "sid": "s-j4webte36gkraju",
                   "kind": "TextRule",
                   "title": "A removed node and the archive",
@@ -6746,7 +6881,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.14",
+                  "location": "_guidelines/tools/35.1.14",
                   "sid": "s-hw84ynkvhgzcnpr",
                   "kind": "TextRule",
                   "title": "Validation of a file of the archive",
@@ -6794,7 +6929,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.15",
+                  "location": "_guidelines/tools/35.1.15",
                   "sid": "s-c4rn9fj4czk768b",
                   "kind": "TextRule",
                   "title": "The target of a link",
@@ -6838,7 +6973,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.16",
+                  "location": "_guidelines/tools/35.1.16",
                   "sid": "s-qzyacnqwvaeaps4",
                   "kind": "TextRule",
                   "title": "Citations and the links that match them",
@@ -6892,7 +7027,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.17",
+                  "location": "_guidelines/tools/35.1.17",
                   "sid": "s-pvnnr844f3y964m",
                   "kind": "TextRule",
                   "title": "Links between terms",
@@ -6957,7 +7092,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.18",
+                  "location": "_guidelines/tools/35.1.18",
                   "sid": "s-vhhqu8s2ahdksz4",
                   "kind": "TextRule",
                   "title": "Circular definitions of terms",
@@ -7006,7 +7141,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.19",
+                  "location": "_guidelines/tools/35.1.19",
                   "sid": "s-68zhvb5vfprznmd",
                   "kind": "TextRule",
                   "title": "The bounds of a range in a ratio",
@@ -7045,7 +7180,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.20",
+                  "location": "_guidelines/tools/35.1.20",
                   "sid": "s-agc6fb3vx46pc23",
                   "kind": "TextRule",
                   "title": "Values built from other nodes",
@@ -7122,7 +7257,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.21",
+                  "location": "_guidelines/tools/35.1.21",
                   "sid": "s-8esbyvaj2yx5eqf",
                   "kind": "TextRule",
                   "title": "One header for each domain",
@@ -7166,7 +7301,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.22",
+                  "location": "_guidelines/tools/35.1.22",
                   "sid": "s-e2vdhfsndy5stq9",
                   "kind": "TextRule",
                   "title": "A run of words in capitals",
@@ -7215,7 +7350,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.23",
+                  "location": "_guidelines/tools/35.1.23",
                   "sid": "s-zhen42p6mnaxu7w",
                   "kind": "TextRule",
                   "title": "A section with a rule in it",
@@ -7269,7 +7404,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.24",
+                  "location": "_guidelines/tools/35.1.24",
                   "sid": "s-qvgzubkrafadqgf",
                   "kind": "TextRule",
                   "title": "`exempts` links",
@@ -7331,7 +7466,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.25",
+                  "location": "_guidelines/tools/35.1.25",
                   "sid": "s-p3n666zfjdrrw6a",
                   "kind": "TextRule",
                   "title": "`consumes` links",
@@ -7386,7 +7521,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.26",
+                  "location": "_guidelines/tools/35.1.26",
                   "sid": "s-75r4pg4wdqu3gw5",
                   "kind": "TextRule",
                   "title": "A link from the SpecSheriff guidelines to an extension of the guidelines",
@@ -7433,7 +7568,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.27",
+                  "location": "_guidelines/tools/35.1.27",
                   "sid": "s-vuujweu57sxsa58",
                   "kind": "TextRule",
                   "title": "Domains that use one another in a cycle",
@@ -7473,7 +7608,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.28",
+                  "location": "_guidelines/tools/35.1.28",
                   "sid": "s-uxmkwbnpgtjzkgv",
                   "kind": "TextRule",
                   "title": "The level in a domain's header",
@@ -7533,7 +7668,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.29",
+                  "location": "_guidelines/tools/35.1.29",
                   "sid": "s-cdachayybfvg4na",
                   "kind": "TextRule",
                   "title": "An object in a list",
@@ -7584,7 +7719,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.30",
+                  "location": "_guidelines/tools/35.1.30",
                   "sid": "s-6bmnsbskg6en4nf",
                   "kind": "TextRule",
                   "title": "Copies of the files that the SpecSheriff plugin delivers",
@@ -7632,7 +7767,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.31",
+                  "location": "_guidelines/tools/35.1.31",
                   "sid": "s-yprj7d6tnvauggr",
                   "kind": "TextRule",
                   "title": "`implements` and `refines` links in the appendices and in a project's own guidelines",
@@ -7723,7 +7858,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.32",
+                  "location": "_guidelines/tools/35.1.32",
                   "sid": "s-gvafe6bnstwab8b",
                   "kind": "TextRule",
                   "title": "Files of the technical appendix named after the domains",
@@ -7764,7 +7899,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.33",
+                  "location": "_guidelines/tools/35.1.33",
                   "sid": "s-g7auhqvzzbkw644",
                   "kind": "TextRule",
                   "title": "Sections of the technical appendix matched to the base specification",
@@ -7828,7 +7963,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.1.34",
+                  "location": "_guidelines/tools/35.1.34",
                   "sid": "s-7pk89t8z6wymmj9",
                   "kind": "TextRule",
                   "title": "How a project's own check is run",
@@ -7937,7 +8072,7 @@
               ]
             },
             {
-              "location": "_guidelines/tools/33.2",
+              "location": "_guidelines/tools/35.2",
               "sid": "s-p34692nwceaxq2p",
               "kind": "section",
               "title": "Checks run by `sheriff binding`",
@@ -7959,7 +8094,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/33.2.1",
+                  "location": "_guidelines/tools/35.2.1",
                   "sid": "s-2x58az67bm6cxq2",
                   "kind": "TextRule",
                   "title": "What a commit adds, changes and removes in the code and the tests",
@@ -8096,7 +8231,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.2",
+                  "location": "_guidelines/tools/35.2.2",
                   "sid": "s-u6mj5yv8ngnz79v",
                   "kind": "TextRule",
                   "title": "How two versions of code are compared",
@@ -8168,7 +8303,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.3",
+                  "location": "_guidelines/tools/35.2.3",
                   "sid": "s-9rtrj24myzjvshu",
                   "kind": "TextRule",
                   "title": "SpecTags on the system's code other than tests",
@@ -8239,7 +8374,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.4",
+                  "location": "_guidelines/tools/35.2.4",
                   "sid": "s-36x8amvunmv2kp5",
                   "kind": "TextRule",
                   "title": "A SpecTag that names no node",
@@ -8287,7 +8422,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.5",
+                  "location": "_guidelines/tools/35.2.5",
                   "sid": "s-3xx2eukc8gtd2tx",
                   "kind": "TextRule",
                   "title": "Code and tests outside the commit that no SpecTag binds",
@@ -8382,7 +8517,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.6",
+                  "location": "_guidelines/tools/35.2.6",
                   "sid": "s-w93jfnqynfa47pf",
                   "kind": "TextRule",
                   "title": "The code and the tests of a draft rule",
@@ -8435,7 +8570,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.7",
+                  "location": "_guidelines/tools/35.2.7",
                   "sid": "s-j9r8z4xdrfkfs47",
                   "kind": "TextRule",
                   "title": "Entries that only an owner of the specification records",
@@ -8505,7 +8640,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.8",
+                  "location": "_guidelines/tools/35.2.8",
                   "sid": "s-utf4mbt7ref8g9c",
                   "kind": "TextRule",
                   "title": "The SpecTags the tests carry",
@@ -8590,7 +8725,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.9",
+                  "location": "_guidelines/tools/35.2.9",
                   "sid": "s-8wp7xm7g3u8gscq",
                   "kind": "TextRule",
                   "title": "A test for each rule whose code a commit changes",
@@ -8653,7 +8788,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.10",
+                  "location": "_guidelines/tools/35.2.10",
                   "sid": "s-t383grkn3q68dpf",
                   "kind": "TextRule",
                   "title": "A node's `meta.code` and `meta.tests`",
@@ -8706,7 +8841,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.11",
+                  "location": "_guidelines/tools/35.2.11",
                   "sid": "s-5hb9k2e34dgn284",
                   "kind": "TextRule",
                   "title": "A list and its declaration",
@@ -8771,7 +8906,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.12",
+                  "location": "_guidelines/tools/35.2.12",
                   "sid": "s-czxaqvaesmu3gru",
                   "kind": "TextRule",
                   "title": "The list of a project's own kinds of node",
@@ -8834,7 +8969,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.13",
+                  "location": "_guidelines/tools/35.2.13",
                   "sid": "s-nh8b2hjvzasdxmd",
                   "kind": "TextRule",
                   "title": "A node's location outside the specification",
@@ -8918,7 +9053,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.14",
+                  "location": "_guidelines/tools/35.2.14",
                   "sid": "s-dbk2vyeg8z5jxna",
                   "kind": "TextRule",
                   "title": "Generated copies checked against their nodes",
@@ -8987,7 +9122,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.2.15",
+                  "location": "_guidelines/tools/35.2.15",
                   "sid": "s-jgejd5rpd9d43pd",
                   "kind": "TextRule",
                   "title": "An approved rule without code or a test",
@@ -9092,7 +9227,7 @@
               ]
             },
             {
-              "location": "_guidelines/tools/33.3",
+              "location": "_guidelines/tools/35.3",
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
@@ -9110,7 +9245,7 @@
               ],
               "children": [
                 {
-                  "location": "_guidelines/tools/33.3.1",
+                  "location": "_guidelines/tools/35.3.1",
                   "sid": "s-m8nmfsxkcfu7cjp",
                   "kind": "TextRule",
                   "title": "A citation or a SpecTag outside the specification",
@@ -9193,7 +9328,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.2",
+                  "location": "_guidelines/tools/35.3.2",
                   "sid": "s-st6td4mua9uqt9z",
                   "kind": "TextRule",
                   "title": "An edit judged before it is made",
@@ -9381,7 +9516,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.3",
+                  "location": "_guidelines/tools/35.3.3",
                   "sid": "s-4d7neeqqdhspdfw",
                   "kind": "TextRule",
                   "title": "An edit to a file outside the repository",
@@ -9442,7 +9577,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.4",
+                  "location": "_guidelines/tools/35.3.4",
                   "sid": "s-qqs2svksmjct753",
                   "kind": "TextRule",
                   "title": "The nodes that a commit message must name",
@@ -9511,7 +9646,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.5",
+                  "location": "_guidelines/tools/35.3.5",
                   "sid": "s-txbwsthdqhvyzd2",
                   "kind": "TextRule",
                   "title": "An approved rule whose tests or code lag behind it",
@@ -9593,7 +9728,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.6",
+                  "location": "_guidelines/tools/35.3.6",
                   "sid": "s-vp24dqydygztqbt",
                   "kind": "TextRule",
                   "title": "The review of a commit",
@@ -9699,7 +9834,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.7",
+                  "location": "_guidelines/tools/35.3.7",
                   "sid": "s-rd9nftptjuz6bwv",
                   "kind": "TextRule",
                   "title": "The judgement on the code that a commit changes",
@@ -9780,7 +9915,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.8",
+                  "location": "_guidelines/tools/35.3.8",
                   "sid": "s-swwa85yvjyb4zpf",
                   "kind": "TextRule",
                   "title": "The judgement on the tests of a rule",
@@ -9847,7 +9982,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.9",
+                  "location": "_guidelines/tools/35.3.9",
                   "sid": "s-kgqxg4gunzynwsv",
                   "kind": "TextRule",
                   "title": "The judgement on a statement that a rule's implementation needs no change",
@@ -9898,7 +10033,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.10",
+                  "location": "_guidelines/tools/35.3.10",
                   "sid": "s-4bwa4zepd4nwcv8",
                   "kind": "TextRule",
                   "title": "The judgement on a node of the technical appendix that a commit approves",
@@ -9974,7 +10109,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.11",
+                  "location": "_guidelines/tools/35.3.11",
                   "sid": "s-7vpsdsy8dpqdy6r",
                   "kind": "TextRule",
                   "title": "The judgement on a comment that a commit adds or changes",
@@ -10050,7 +10185,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/33.3.12",
+                  "location": "_guidelines/tools/35.3.12",
                   "sid": "s-b6qdtghnyha3fhk",
                   "kind": "TextRule",
                   "title": "Running the tests before a push",
@@ -10163,7 +10298,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/34",
+          "location": "_guidelines/tools/36",
           "sid": "s-6c4hyyrnprekk32",
           "kind": "section",
           "title": "SpecTags in the code and the tests",
@@ -10181,7 +10316,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/34.1",
+              "location": "_guidelines/tools/36.1",
               "sid": "s-5z5gnu7pahr82xp",
               "kind": "TextRule",
               "title": "The form of a SpecTag",
@@ -10309,7 +10444,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/34.2",
+              "location": "_guidelines/tools/36.2",
               "sid": "s-33fw3ga4ctd94dq",
               "kind": "TextRule",
               "title": "SpecTags in a file whose language is described",
@@ -10402,7 +10537,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/34.3",
+              "location": "_guidelines/tools/36.3",
               "sid": "s-5qdjyf6t898rsd4",
               "kind": "TextRule",
               "title": "SpecTags at the start of a file",
@@ -10478,7 +10613,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/34.4",
+              "location": "_guidelines/tools/36.4",
               "sid": "s-trwczfskj5zmuft",
               "kind": "TextRule",
               "title": "The bindings file",
@@ -10578,7 +10713,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/34.5",
+              "location": "_guidelines/tools/36.5",
               "sid": "s-zrsc6asgmhv8tnc",
               "kind": "TextRule",
               "title": "How a test declares the rule it is written from",
@@ -10665,7 +10800,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/35",
+          "location": "_guidelines/tools/37",
           "sid": "s-7gab4ptjt2khfr5",
           "kind": "TextRule",
           "title": "How a commit message states that a rule's implementation needs no change",
@@ -10708,7 +10843,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/36",
+          "location": "_guidelines/tools/38",
           "sid": "s-v36s7dm8s3yewtr",
           "kind": "section",
           "title": "Who runs the reviewer",
@@ -10722,18 +10857,18 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/36.1",
+              "location": "_guidelines/tools/38.1",
               "sid": "s-xr5xxa9cxf2mq5u",
               "kind": "TextRule",
               "title": "Which runner runs the reviewer",
               "status": "approved",
               "approval": {
-                "fingerprint": "d13150e08d0e21b8957a87ed2ad718051f415ff7d9f523dc66cf2170a4357cb9",
+                "fingerprint": "d483a4b58ebb0679d6a6faab7a6be69fe0781556982352db298a586b608af77f",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T12:31:00Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "`sheriff review` hands to a runner everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given (§s-nyh9yk22ba6g77q). A runner is an agent's CLI that `sheriff review` starts for each review (§s-avvnasjhsfkgajh). A runner is one of the following:\n- `claude` (§s-3wh8uhgn9jr2k74);\n- `codex` (§s-u2n5hwwqkb6zk4z);\n- `agy` (§s-9rbcbua7cex8uty).\n\n`sheriff review` runs the runner that `review.runner` in `sheriff.config.json` names (§s-zefk589ykh37b8u). The default of `review.runner` is the first of the following runners whose CLI is in a directory on the search path for programs:\n1. the runner of the SpecSheriff plugin whose tools run `sheriff review`;\n2. `claude`;\n3. `codex`;\n4. `agy`.\n\nThe build of each SpecSheriff plugin writes the file `agent`, which names the plugin's runner:\n- `claude` for the plugin for Claude Code (§s-zh2vcr3xjumppg5);\n- `codex` for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nSome copies of the SpecSheriff tools, such as the one that npx runs from the npm package `specsheriff` (§s-vbj3whcmhceq69y), have no file `agent`. For them, the list of runners above begins with `claude`.\n\nWhere none of these CLIs is on the search path, the default is the runner that the file `agent` names or, where there is no such file, `claude`.\n\nThe project-wide settings of the reviewer in `sheriff.config.json` are `review.runner` and `review.minutes`. `review.minutes` sets the time limit of a run of the reviewer (§s-wgedv32rdaqca9k).",
+              "text": "`sheriff review` hands to a runner everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given (§s-nyh9yk22ba6g77q). A runner is an agent's CLI that `sheriff review` starts for each review (§s-avvnasjhsfkgajh). A runner is one of the following:\n- `claude` (§s-3wh8uhgn9jr2k74);\n- `codex` (§s-u2n5hwwqkb6zk4z);\n- `agy` (§s-9rbcbua7cex8uty);\n- `gemini` (§s-c6bhrnzh25g6ue9);\n- `qwen` (§s-m2r2ecxq6kauuaj).\n\n`sheriff review` runs the runner that `review.runner` in `sheriff.config.json` names (§s-zefk589ykh37b8u). The default of `review.runner` is the first of the following runners whose CLI is in a directory on the search path for programs:\n1. the runner of the SpecSheriff plugin whose tools run `sheriff review`;\n2. `claude`;\n3. `codex`;\n4. `agy`;\n5. `gemini`;\n6. `qwen`.\n\nThe build of each SpecSheriff plugin writes the file `agent`, which names the plugin's runner:\n- `claude` for the plugin for Claude Code (§s-zh2vcr3xjumppg5);\n- `codex` for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nSome copies of the SpecSheriff tools, such as the one that npx runs from the npm package `specsheriff` (§s-vbj3whcmhceq69y), have no file `agent`. For them, the list of runners above begins with `claude`.\n\nWhere none of these CLIs is on the search path, the default is the runner that the file `agent` names or, where there is no such file, `claude`.\n\nThe project-wide settings of the reviewer in `sheriff.config.json` are `review.runner` and `review.minutes`. `review.minutes` sets the time limit of a run of the reviewer (§s-wgedv32rdaqca9k).",
               "refs": [
                 {
                   "type": "implements",
@@ -10785,6 +10920,14 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-c6bhrnzh25g6ue9"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m2r2ecxq6kauuaj"
+                },
+                {
+                  "type": "cites",
                   "from": "s-tjsv2wv4j2cuapa"
                 },
                 {
@@ -10802,6 +10945,10 @@
                 {
                   "type": "cites",
                   "from": "s-p29yawkkkgk7kxb"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-nz83vj6screqddp"
                 },
                 {
                   "type": "cites",
@@ -10826,6 +10973,14 @@
                 {
                   "type": "cites",
                   "from": "s-9rbcbua7cex8uty"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-c6bhrnzh25g6ue9"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-m2r2ecxq6kauuaj"
                 },
                 {
                   "type": "cites",
@@ -10861,21 +11016,14 @@
                 "A user has installed the plugin for Claude Code in Antigravity. Of the runners' CLIs, only Antigravity CLI is on the search path. The project names no runner, so `sheriff review` runs `agy`. The most likely mistake is to run `claude` because the file `agent` names it. Every commit that needs a review is then refused."
               ],
               "meta": {
-                "todos": [
-                  {
-                    "date": "2026-10-27",
-                    "by": "the owner",
-                    "text": "Describe the Gemini CLI as a runner, then any service speaking the OpenAI-compatible API, which covers models run locally."
-                  }
-                ],
                 "tests": [
                   "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review ends a run of the reviewer that takes longer than the number of minutes that review.minutes in sheriff.config.json gives",
-                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review from the npm package, whose SpecSheriff tools have no file named agent, starts claude where the CLIs of all three runners are installed, codex where the Claude Code CLI is missing, and agy where only Antigravity CLI is installed",
-                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review from the plugin for Claude Code starts agy where only Antigravity CLI is installed, so that a commit made on a machine without Claude Code gets its review",
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review from the plugin for Claude Code starts agy, gemini or qwen where only its CLI is installed, so that a commit made on a machine without Claude Code is still reviewed",
+                  "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u sheriff review run from the npm package, whose copy of the SpecSheriff tools has no file named `agent`, starts the first of claude, codex, agy, gemini and qwen whose CLI is installed",
                   "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u the build writes the name of each plugin's runner into the file named agent of that plugin's SpecSheriff tools, and sheriff review starts that runner, unless sheriff.config.json names another, and gives the runner the reviewer's input",
-                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u accepts each of the runners claude, codex and agy as review.runner, whatever is installed",
+                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u accepts each of the runners claude, codex, agy, gemini and qwen as review.runner, whatever is installed",
                   "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u reads the reviewer's runner and the time limit of its runs from the project's settings, and reads no model or effort from them",
-                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the runner is the first of the following whose CLI is on the search path: the runner that the file named agent specifies, claude, codex and agy. Where none is, it is the runner that this file specifies, or claude if there is no such file"
+                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the runner is the first of the following whose CLI is on the search path: the runner that the file named agent specifies, claude, codex, agy, gemini and qwen. Where none is, it is the runner that this file specifies, or claude if there is no such file"
                 ],
                 "decisions": [
                   {
@@ -10883,12 +11031,18 @@
                     "problem": "The default runner was the plugin's own runner. The plugin for Claude Code also runs in Antigravity, GitHub Copilot, Cursor and Grok Build, whose users may not have Claude Code. Where Claude Code was missing, every commit that needed a review was refused.",
                     "ruling": "The default runner is the first one whose CLI is installed: the plugin's runner, then `claude`, `codex` and `agy`.",
                     "type": "textual"
+                  },
+                  {
+                    "date": "2026-12-27",
+                    "problem": "On 2026-10-27, the owner asked for Gemini CLI as a runner, and then for any service with an OpenAI-compatible API, which covers models that run locally.",
+                    "ruling": "The runner `gemini` is Gemini CLI. The runner `qwen` covers every service with an OpenAI-compatible API, including models that run locally, so SpecSheriff needs no runner of its own for them.",
+                    "type": "textual"
                   }
                 ]
               }
             },
             {
-              "location": "_guidelines/tools/36.2",
+              "location": "_guidelines/tools/38.2",
               "sid": "s-68ds99w8wd67aae",
               "kind": "TextRule",
               "title": "The reviewer's verdict",
@@ -10924,6 +11078,10 @@
                 {
                   "type": "cites",
                   "from": "s-vp24dqydygztqbt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-c6bhrnzh25g6ue9"
                 }
               ],
               "reason": "A verdict whose meaning `sheriff review` had to guess, such as a verdict that passes the commit and lists a finding on code, would let `sheriff review` decide the outcome of the commit in place of the independent reviewer (§s-m4h279nbaqkpa3t).",
@@ -10943,23 +11101,24 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae requires the Codex CLI's answer to match the schema of the verdict, and reads it from the file that the CLI writes",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae the schema of the verdict allows the verdicts \\\"pass\\\" and \\\"refuse\\\", and requires each finding to name its nodes, its problem, its judgement, its file and its line",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae treats an answer that does not conform to the schema of the verdict as one that cannot be read",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae treats an answer that passes the commit with a finding on code, or refuses it with no finding, as one that cannot be read"
+                  "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae treats an answer that passes the commit with a finding on code, or refuses it with no finding, as one that cannot be read",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-68ds99w8wd67aae gives Gemini CLI and Qwen Code the schema of the verdict, asks for the answer as JSON, and reads the verdict from what each of them prints"
                 ]
               }
             },
             {
-              "location": "_guidelines/tools/36.3",
+              "location": "_guidelines/tools/38.3",
               "sid": "s-avvnasjhsfkgajh",
               "kind": "TextRule",
               "title": "How a runner is started",
               "status": "approved",
               "approval": {
-                "fingerprint": "796a48fe2b09b2435cd0dfd5f6d9d3a7b047c3e0d904162d9c5da6bc76e70a87",
+                "fingerprint": "e46ad44a21419024f1188725edf363aa232af8194eee231637807a66f1dccc12",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T12:31:00Z"
+                "updatedAt": "2026-12-27T16:47:45Z"
               },
-              "text": "`sheriff review` starts a runner (§s-xr5xxa9cxf2mq5u) separately from the session that made the change, so that the runner is given nothing from that session (§s-nyh9yk22ba6g77q). It starts the runner:\n- with only the following from what its CLI keeps for the user: the credentials and, for the runner `agy`, the choice of the provider serving the model;\n- with a system prompt that `sheriff review` writes for it;\n- in an empty working directory;\n- with its tools turned off, as far as its CLI allows;\n- as a program, never through a shell.\n\nA CLI that npm installs on Windows as a command script is started directly as the program that the script starts, with the arguments that the script gives it.\n\nThe runner's environment holds only:\n- the variables that the list of this node allows;\n- for the runner `codex`, the variable that names its own Codex home (§s-u2n5hwwqkb6zk4z);\n- for the runner `agy`, `HOME` and `USERPROFILE` with the path to its own home directory in place of the user's, and the variable that turns off the automatic updates of its CLI (§s-9rbcbua7cex8uty).\n\nThe variables on the list hold:\n- the search path for programs, the folders of the operating system and of the user, and the user's name;\n- the locale;\n- a proxy, the hosts to reach without it, and the certificates to trust;\n- where the runner's CLI keeps its credentials or how it reaches them, the credentials themselves, and the provider serving the model.",
+              "text": "`sheriff review` starts a runner (§s-xr5xxa9cxf2mq5u) separately from the session that made the change, so that the runner is given nothing from that session (§s-nyh9yk22ba6g77q). It starts the runner:\n- with only the following from what its CLI keeps for the user: the credentials, for the runners `agy`, `gemini` and `qwen` the choice of the provider serving the model, and for the runner `qwen` the choice of the model;\n- with a system prompt that `sheriff review` writes for it;\n- in an empty working directory;\n- with its tools turned off, as far as its CLI allows;\n- as a program, never through a shell.\n\nA CLI that npm installs on Windows as a command script is started directly as the program that the script starts, with the arguments that the script gives it.\n\nThe runner's environment holds only:\n- the variables that the list of this node allows;\n- for the runner `codex`, the variable that names its own Codex home (§s-u2n5hwwqkb6zk4z);\n- for the runner `agy`, `HOME` and `USERPROFILE` with the path to its own home directory in place of the user's, and the variable that turns off the automatic updates of its CLI (§s-9rbcbua7cex8uty);\n- for the runner `gemini`, the variables that name its own home directory and the file with its system prompt, and the variable that has Gemini CLI trust the working directory (§s-c6bhrnzh25g6ue9);\n- for the runner `qwen`, the variables that name its own directory and the file with its system prompt, and the variables that hold the keys of the user's providers (§s-m2r2ecxq6kauuaj).\n\nThe variables on the list hold:\n- the search path for programs, the folders of the operating system and of the user, and the user's name;\n- the locale;\n- a proxy, the hosts to reach without it, and the certificates to trust;\n- where the runner's CLI keeps its credentials or how it reaches them, the credentials themselves, and the provider serving the model.",
               "refs": [
                 {
                   "type": "implements",
@@ -10976,6 +11135,14 @@
                 {
                   "type": "cites",
                   "to": "s-9rbcbua7cex8uty"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-c6bhrnzh25g6ue9"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m2r2ecxq6kauuaj"
                 },
                 {
                   "type": "cites",
@@ -11051,16 +11218,24 @@
                   "AZURE_*",
                   "CLOUD_ML_REGION",
                   "VERTEX_REGION_*",
-                  "GOOGLE_APPLICATION_CREDENTIALS",
                   "CLOUDSDK_CONFIG",
                   "CODEX_API_KEY",
                   "CODEX_ACCESS_TOKEN",
                   "OPENAI_*",
                   "GEMINI_API_KEY",
-                  "GOOGLE_GEMINI_BASE_URL",
+                  "GEMINI_API_KEY_AUTH_MECHANISM",
+                  "GEMINI_CLI_CUSTOM_HEADERS",
+                  "GEMINI_CLI_USE_COMPUTE_ADC",
+                  "GEMINI_FORCE_FILE_STORAGE",
+                  "GEMINI_FORCE_ENCRYPTED_FILE_STORAGE",
+                  "GEMINI_MODEL",
+                  "GOOGLE_*",
+                  "CLOUD_SHELL",
+                  "WSL_DISTRO_NAME",
+                  "DASHSCOPE_*",
+                  "QWEN_MODEL",
+                  "QWEN_OAUTH",
                   "AGY_ADC_AUTH",
-                  "GOOGLE_CLOUD_LOCATION",
-                  "GOOGLE_CLOUD_QUOTA_PROJECT",
                   "DBUS_SESSION_BUS_ADDRESS"
                 ]
               },
@@ -11074,12 +11249,15 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the Claude Code CLI in an empty directory, with the system prompt that sheriff review writes and with none of the settings, servers, commands, tools, sessions or variables of the session that made the change",
                   "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the Claude Code CLI with no tools, settings, MCP servers or slash commands, and with the reviewer's own system prompt",
                   "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the Codex CLI with every tool that a setting can turn off turned off, with the reviewer's own system prompt, and with the input on standard input",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the program that an npm command script starts, with the arguments that the script passes, rather than starting the script through a shell"
+                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the program that an npm command script starts, with the arguments that the script passes, rather than starting the script through a shell",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-avvnasjhsfkgajh gives Gemini CLI, of what it keeps for the user, only the credentials and the choice of the provider serving the model, and gives Qwen Code the choice of the model too",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-avvnasjhsfkgajh has Gemini CLI and Qwen Code stop looking for .env and for instruction files at the directory made for the run, so that neither CLI reads a file that another user of the machine has put into the directory for temporary files. The .env in the directory made for the run contains only what the user's own .env contains",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code in an empty directory, with the runner's own variables and those of the user's variables that the list allows, and with none of the variables of the session that made the change"
                 ]
               }
             },
             {
-              "location": "_guidelines/tools/36.4",
+              "location": "_guidelines/tools/38.4",
               "sid": "s-wgedv32rdaqca9k",
               "kind": "TextRule",
               "title": "The time limit of a run",
@@ -11125,12 +11303,13 @@
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-wgedv32rdaqca9k ends a run of Antigravity CLI that takes longer than the time limit",
                   "skills/tools/test/unit/config.test.ts::@spec s-wgedv32rdaqca9k reads the time limit of a review from review.minutes in the project's settings, twenty minutes unless set",
                   "skills/tools/test/unit/gates.test.ts::@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when the process that enforces the time limit is itself ended, so that no run outlives the limit",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when the review runs out of time"
+                  "skills/tools/test/unit/gates.test.ts::@spec s-wgedv32rdaqca9k ends the whole tree of the runner's processes when the review runs out of time",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-wgedv32rdaqca9k ends a run of Gemini CLI or Qwen Code that takes longer than the time limit"
                 ]
               }
             },
             {
-              "location": "_guidelines/tools/36.5",
+              "location": "_guidelines/tools/38.5",
               "sid": "s-3wh8uhgn9jr2k74",
               "kind": "TextRule",
               "title": "The runner `claude`",
@@ -11170,7 +11349,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/36.6",
+              "location": "_guidelines/tools/38.6",
               "sid": "s-u2n5hwwqkb6zk4z",
               "kind": "TextRule",
               "title": "The runner `codex`",
@@ -11219,7 +11398,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/36.7",
+              "location": "_guidelines/tools/38.7",
               "sid": "s-9rbcbua7cex8uty",
               "kind": "TextRule",
               "title": "The runner `agy`",
@@ -11279,18 +11458,147 @@
               }
             },
             {
-              "location": "_guidelines/tools/36.8",
+              "location": "_guidelines/tools/38.8",
+              "sid": "s-c6bhrnzh25g6ue9",
+              "kind": "TextRule",
+              "title": "The runner `gemini`",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "968529fbb444e083b21621f15c31eb09b91695765ffe951d9f33a46595f09ab0",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-27T14:02:41Z"
+              },
+              "text": "The runner `gemini` (§s-xr5xxa9cxf2mq5u) is Gemini CLI, Google's command-line agent, in its non-interactive mode, with a home directory of its own. `sheriff review` creates that home directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `GEMINI_CLI_HOME` names it. Before the run, it holds only the following:\n- copies of the user's files `.gemini/oauth_creds.json`, `.gemini/gemini-credentials.json`, `.gemini/google_accounts.json`, `.gemini/.env` and `.env`, where the user has them. These files name the active account and hold the credentials that neither the environment nor the operating system's keyring holds;\n- `.gemini/settings.json`, with the user's own setting `security.auth`, which names the kind of sign-in, and with the settings that `sheriff review` writes for the run.\n\n`sheriff review` takes the user's files from the folder that the user's own `GEMINI_CLI_HOME` names or, where that variable is not set, from the user's home directory. Where Gemini CLI has changed its copy of `oauth_creds.json` or `gemini-credentials.json`, `sheriff review` copies that file over the user's file before it deletes the home directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nThe settings that `sheriff review` writes for the run do the following:\n- they turn off every tool of Gemini CLI;\n- they have the model answer with JSON that conforms to the schema of the verdict (§s-68ds99w8wd67aae);\n- they set the reasoning effort that the settings of the runner specify, if any (§s-tnz9zgqx8c629a7).\n\nThe environment variable `GEMINI_SYSTEM_MD` names a file that Gemini CLI uses in place of its own system prompt. That file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given (§s-nyh9yk22ba6g77q). The fence of that code block is longer than any run of backticks inside it. The prompt that Gemini CLI reads from standard input only tells the agent to do what its instructions say.\n\nThe runner `gemini` requests the model that the settings of the runner specify. In the runner's environment, `GEMINI_CLI_TRUST_WORKSPACE` is `true`. Without it, Gemini CLI refuses to run in its non-interactive mode in a directory that the user has not trusted.",
+              "reason": "The reviewer can judge soundly only where it reads everything that it is given, unchanged, and nothing else (§s-nyh9yk22ba6g77q). By default, Gemini CLI adds the user's own instruction file to the system prompt, and can change the text of a prompt around words that begin with `@`.",
+              "examples": [
+                "A user keeps the rule \"Always answer in Spanish\" in `~/.gemini/GEMINI.md`. The reviewer runs with a home directory of its own, so that rule does not reach it. The most likely mistake is to change only the working directory. Gemini CLI then still adds the user's file to the system prompt."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-xr5xxa9cxf2mq5u"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-68ds99w8wd67aae"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tnz9zgqx8c629a7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-nyh9yk22ba6g77q"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xr5xxa9cxf2mq5u"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-avvnasjhsfkgajh"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-m2r2ecxq6kauuaj"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-tnz9zgqx8c629a7"
+                }
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 copies oauth_creds.json and gemini-credentials.json over the user's files where Gemini CLI has changed its copies, whatever the outcome of the run, unless the user's file has changed in the meantime",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 gives the reviewer its system prompt and its whole input in the file that GEMINI_SYSTEM_MD names, with the input in one code block whose fence is longer than any run of backticks in the input. The prompt that it passes on standard input only tells the agent to do what its instructions say",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 has the settings written for the run turn off every tool of Gemini CLI, have the model answer with JSON that conforms to the schema of the verdict, and set the reasoning effort only where the runner's settings specify one",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 requests the model that the runner's settings specify, and has Gemini CLI trust the working directory",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 runs Gemini CLI in its non-interactive mode with a home directory of its own, which GEMINI_CLI_HOME names and which is deleted after the run, whatever its outcome. Before the run, that directory contains only copies of the user's files that name the active account or hold credentials, and settings.json with the user's own setting security.auth and the settings written for the run",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 takes the user's files from the folder that the user's own GEMINI_CLI_HOME names or, where that variable is not set, from the user's home directory"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/38.9",
+              "sid": "s-m2r2ecxq6kauuaj",
+              "kind": "TextRule",
+              "title": "The runner `qwen`",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "904818eb10ea4074d729f39020205779c033ba2cbe53cde97c2f8afec2fef316",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-27T14:02:41Z"
+              },
+              "text": "The runner `qwen` (§s-xr5xxa9cxf2mq5u) is Qwen Code in its non-interactive mode, with a directory of its own in place of the user's directory `~/.qwen`. `sheriff review` creates that directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `QWEN_HOME` names it. Before the run, it holds only the following:\n- copies of the user's files `oauth_creds.json`, `subscription_credentials.json` and `.env`, where the user has them;\n- `settings.json`, with the user's own settings `env`, `modelProviders`, `providerProtocol`, `security.auth` and `model`, which choose the model and its provider, and with the settings that `sheriff review` writes for the run. The settings written for the run turn off the memory of Qwen Code. They also set the reasoning effort that the settings of the runner specify, if any (§s-tnz9zgqx8c629a7), in place of the user's own `model.reasoningEffort`.\n\n`sheriff review` takes the user's files from the directory that the user's own `QWEN_HOME` names or, where that variable is not set, from `~/.qwen`. Where Qwen Code has changed its copy of `oauth_creds.json` or `subscription_credentials.json`, `sheriff review` copies that file over the user's file before it deletes the directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nIn the user's setting `modelProviders`, the `envKey` of each model names the environment variable that holds the API key for that model. `sheriff review` passes each such variable to the runner. The runner can therefore use any service with an API that Qwen Code supports, including a model that runs on the user's own machine.\n\nThe environment variable `QWEN_SYSTEM_MD` names a file that Qwen Code uses in place of its own system prompt. As with the runner `gemini` (§s-c6bhrnzh25g6ue9), that file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given. The prompt that Qwen Code reads from standard input only tells the agent to do what its instructions say.\n\nThe runner `qwen` runs with only the tool `structured_output`, with which the agent gives its answer. It requests the model that the settings of the runner specify.",
+              "reason": "With the user's directory, Qwen Code would add the user's own instructions and memory to what the reviewer reads. The reviewer has to judge by nothing but what it is given (§s-nyh9yk22ba6g77q).",
+              "examples": [
+                "Every SpecTag in the code that a commit changes begins with `@spec`. In the file that `QWEN_SYSTEM_MD` names, the reviewer reads each SpecTag as it stands in the code. The most likely mistake is to pass the code on standard input, where Qwen Code looks for a file named `spec` and changes the text."
+              ],
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-xr5xxa9cxf2mq5u"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tnz9zgqx8c629a7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-c6bhrnzh25g6ue9"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-nyh9yk22ba6g77q"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xr5xxa9cxf2mq5u"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-avvnasjhsfkgajh"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-tnz9zgqx8c629a7"
+                }
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj copies oauth_creds.json and subscription_credentials.json over the user's files where Qwen Code has changed its copies, whatever the outcome of the run, unless the user's file has changed in the meantime",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj gives the reviewer its system prompt and its whole input in the file that QWEN_SYSTEM_MD names, with the input in one code block. The prompt that it passes on standard input only tells the agent to do what its instructions say",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj passes to Qwen Code each variable that an envKey in the user's setting modelProviders names",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj requests the model that the runner's settings specify, and sets the reasoning effort that they specify in place of the user's own",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj runs Qwen Code in its non-interactive mode with a directory of its own, which QWEN_HOME names and which is deleted after the run, whatever its outcome. Before the run, that directory contains only copies of the user's files with credentials, and settings.json with the user's own settings that choose the model and its provider and with the setting that turns off Qwen Code's memory",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj runs Qwen Code with only the tool structured_output",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj takes the user's files from the directory that the user's own QWEN_HOME names or, where that variable is not set, from ~/.qwen"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/38.10",
               "sid": "s-tnz9zgqx8c629a7",
               "kind": "TextRule",
               "title": "The settings of each runner",
               "status": "approved",
               "approval": {
-                "fingerprint": "225ff93925ec793f48618392601b96bd59456d508d5d05e94b2eeb44dfe44c48",
+                "fingerprint": "add7abd0b9132b8b057cb50ca526f5e9b5c4c8c14d927de2e97d672f18764bc2",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T11:21:06Z"
+                "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "`sheriff review` reads the settings of each runner (§s-xr5xxa9cxf2mq5u) from the git configuration of the user who commits:\n- `specsheriff.review.claudeModel`, `specsheriff.review.claudeFallbackModel` and `specsheriff.review.claudeEffort`, for the runner `claude` (§s-3wh8uhgn9jr2k74);\n- `specsheriff.review.codexModel` and `specsheriff.review.codexEffort`, for the runner `codex` (§s-u2n5hwwqkb6zk4z);\n- `specsheriff.review.agyModel` and `specsheriff.review.agyEffort`, for the runner `agy` (§s-9rbcbua7cex8uty).\n\n`sheriff review` takes the model and the reasoning effort only from these settings and their defaults. Where a setting is empty, `sheriff review` leaves the choice of the setting's value to the runner's CLI. An empty `specsheriff.review.codexModel`, for example, means the model that Codex chooses for the signed-in account.\n\nA setting that the user's git configuration holds, empty or not, counts as confirmed. The agent's hooks (§s-477gtdrkw34dzxw) and the skills of each SpecSheriff plugin (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4) ask only for a setting that this configuration lacks. They write a setting into a user's git configuration only with the value that this user gives in reply. Where the user answers with the default, they write it like any other value.\n\nThe defaults are:\n- for the runner `claude`, the model `opus` at the reasoning effort `high`, with `sonnet` as the fallback model;\n- for the runner `codex`, the model that Codex chooses, at the reasoning effort `high`;\n- for the runner `agy`, the model that Antigravity CLI chooses, at the reasoning effort `high`.\n\nWhere the user's git configuration lacks a setting of the runner in use, `sheriff review` uses the default value of that setting. In every review (§s-m4h279nbaqkpa3t) that runs with a default setting, `sheriff review` names each setting for which it used the default value, and says how the user confirms that setting.",
+              "text": "`sheriff review` reads the settings of each runner (§s-xr5xxa9cxf2mq5u) from the git configuration of the user who commits:\n- `specsheriff.review.claudeModel`, `specsheriff.review.claudeFallbackModel` and `specsheriff.review.claudeEffort`, for the runner `claude` (§s-3wh8uhgn9jr2k74);\n- `specsheriff.review.codexModel` and `specsheriff.review.codexEffort`, for the runner `codex` (§s-u2n5hwwqkb6zk4z);\n- `specsheriff.review.agyModel` and `specsheriff.review.agyEffort`, for the runner `agy` (§s-9rbcbua7cex8uty);\n- `specsheriff.review.geminiModel` and `specsheriff.review.geminiEffort`, for the runner `gemini` (§s-c6bhrnzh25g6ue9);\n- `specsheriff.review.qwenModel` and `specsheriff.review.qwenEffort`, for the runner `qwen` (§s-m2r2ecxq6kauuaj).\n\n`sheriff review` takes the model and the reasoning effort only from these settings and their defaults. Where a setting is empty, `sheriff review` leaves the choice of the setting's value to the runner's CLI. An empty `specsheriff.review.codexModel`, for example, means the model that Codex chooses for the signed-in account.\n\nA setting that the user's git configuration holds, empty or not, counts as confirmed. The agent's hooks (§s-477gtdrkw34dzxw) and the skills of each SpecSheriff plugin (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4) ask only for a setting that this configuration lacks. They write a setting into a user's git configuration only with the value that this user gives in reply. Where the user answers with the default, they write it like any other value.\n\nThe defaults are:\n- for the runner `claude`, the model `opus` at the reasoning effort `high`, with `sonnet` as the fallback model;\n- for the runner `codex`, the model that Codex chooses, at the reasoning effort `high`;\n- for the runner `agy`, the model that Antigravity CLI chooses, at the reasoning effort `high`;\n- for the runner `gemini`, the model `pro`, Gemini CLI's name for the most capable model that it offers, at the reasoning effort that Gemini CLI chooses;\n- for the runner `qwen`, the model and the reasoning effort that the user has chosen in Qwen Code.\n\nWhere the user's git configuration lacks a setting of the runner in use, `sheriff review` uses the default value of that setting. In every review (§s-m4h279nbaqkpa3t) that runs with a default setting, `sheriff review` names each setting for which it used the default value, and says how the user confirms that setting.",
               "refs": [
                 {
                   "type": "implements",
@@ -11330,6 +11638,14 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-c6bhrnzh25g6ue9"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m2r2ecxq6kauuaj"
+                },
+                {
+                  "type": "cites",
                   "from": "s-rp46jyt787c6ka5"
                 },
                 {
@@ -11339,6 +11655,14 @@
                 {
                   "type": "cites",
                   "from": "s-p29yawkkkgk7kxb"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zc7kgjcecj8cnyy"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-nz83vj6screqddp"
                 },
                 {
                   "type": "cites",
@@ -11355,6 +11679,14 @@
                 {
                   "type": "cites",
                   "from": "s-9rbcbua7cex8uty"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-c6bhrnzh25g6ue9"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-m2r2ecxq6kauuaj"
                 },
                 {
                   "type": "cites",
@@ -11382,14 +11714,16 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 names no setting whose default it would have used where the runner's program is missing, since no review ran",
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 passes no flag for an empty setting, leaving its value to the runner's CLI",
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 reads each runner's settings from the user's git configuration, counting an empty setting as confirmed, and uses the default of each setting that the configuration lacks",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 runs the reviewer with the settings it has read, and in every review that ran with a default names each setting whose default it used and how the user confirms that setting"
+                  "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 runs the reviewer with the settings it has read, and in every review that ran with a default names each setting whose default it used and how the user confirms that setting",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-tnz9zgqx8c629a7 passes nothing to Gemini CLI or Qwen Code for an empty setting",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-tnz9zgqx8c629a7 reads the settings of the runners gemini and qwen from the user's git configuration. By default, sheriff review runs gemini with the model pro at the reasoning effort that Gemini CLI chooses, and qwen with the model and the reasoning effort that the user has chosen in Qwen Code, and says how the user confirms each default"
                 ]
               }
             }
           ]
         },
         {
-          "location": "_guidelines/tools/37",
+          "location": "_guidelines/tools/39",
           "sid": "s-e75g25ajrm2kqj5",
           "kind": "section",
           "title": "The approvals of nodes",
@@ -11407,7 +11741,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/37.1",
+              "location": "_guidelines/tools/39.1",
               "sid": "s-v4qus7raqnwzneb",
               "kind": "TextRule",
               "title": "How an approval is recorded",
@@ -11538,7 +11872,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.2",
+              "location": "_guidelines/tools/39.2",
               "sid": "s-f5brvuuu6xmkj6t",
               "kind": "TextRule",
               "title": "The fingerprint of a node's wording",
@@ -11618,7 +11952,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.3",
+              "location": "_guidelines/tools/39.3",
               "sid": "s-upkur92ry6332y5",
               "kind": "TextRule",
               "title": "Approving a node",
@@ -11727,7 +12061,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.4",
+              "location": "_guidelines/tools/39.4",
               "sid": "s-xybjqp2rxh8gszf",
               "kind": "TextRule",
               "title": "Withdrawing the approval of a node",
@@ -11803,7 +12137,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.5",
+              "location": "_guidelines/tools/39.5",
               "sid": "s-bv6sfnm7q65pwk2",
               "kind": "TextRule",
               "title": "An agent's command that records an owner's own approval",
@@ -11903,7 +12237,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.6",
+              "location": "_guidelines/tools/39.6",
               "sid": "s-tq39ewyqr8u2wnt",
               "kind": "TextRule",
               "title": "Asking the independent reviewer for an approval",
@@ -12006,7 +12340,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.7",
+              "location": "_guidelines/tools/39.7",
               "sid": "s-kjb577kk334zqaa",
               "kind": "TextRule",
               "title": "Finding the owner's message",
@@ -12108,7 +12442,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.8",
+              "location": "_guidelines/tools/39.8",
               "sid": "s-hhdfb9wskj7vzk3",
               "kind": "TextRule",
               "title": "The messages typed into Antigravity CLI",
@@ -12155,7 +12489,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.9",
+              "location": "_guidelines/tools/39.9",
               "sid": "s-zuuaup8sa488s84",
               "kind": "TextRule",
               "title": "The messages typed into Gemini CLI or Qwen Code",
@@ -12216,7 +12550,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.10",
+              "location": "_guidelines/tools/39.10",
               "sid": "s-29zm96b52k276p3",
               "kind": "TextRule",
               "title": "The messages that the reviewer of a request is given",
@@ -12275,7 +12609,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.11",
+              "location": "_guidelines/tools/39.11",
               "sid": "s-ww3xw6dqee2uequ",
               "kind": "TextRule",
               "title": "The messages of a session in Antigravity CLI",
@@ -12323,7 +12657,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.12",
+              "location": "_guidelines/tools/39.12",
               "sid": "s-hkrnp6gsgg9rs27",
               "kind": "TextRule",
               "title": "The messages of a session in Gemini CLI or Qwen Code",
@@ -12376,7 +12710,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.13",
+              "location": "_guidelines/tools/39.13",
               "sid": "s-kx8mj6w8zznr3xh",
               "kind": "TextRule",
               "title": "The record of a session in OpenCode or Pi",
@@ -12456,7 +12790,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/37.14",
+              "location": "_guidelines/tools/39.14",
               "sid": "s-xh3pb9bhmkugvys",
               "kind": "TextRule",
               "title": "The reviewer's verdict on a request",
@@ -12544,7 +12878,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/38",
+          "location": "_guidelines/tools/40",
           "sid": "s-4mej6ccn7xu3d3p",
           "kind": "TextRule",
           "title": "A git hook runs the SpecSheriff tools that are kept on the machine",
@@ -12759,7 +13093,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/39",
+          "location": "_guidelines/tools/41",
           "sid": "s-n4m5zvh96yb299p",
           "kind": "TextRule",
           "title": "The project's own tools in a git hook",
@@ -12832,18 +13166,18 @@
           }
         },
         {
-          "location": "_guidelines/tools/40",
+          "location": "_guidelines/tools/42",
           "sid": "s-zh2vcr3xjumppg5",
           "kind": "TextRule",
           "title": "The plugin for Claude Code",
           "status": "approved",
           "approval": {
-            "fingerprint": "ec9e3e18ae749e345d8a53a573da9dbd1ea78ee8f45a1b20a33730b1eae126cc",
+            "fingerprint": "d0f243f063e36858c95084beaf36e71310439edc2f3acbad607bc62f24ceb4db",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-26T00:02:57Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "The plugin for Claude Code, `specsheriff`, holds the following:\n- the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9);\n- the wording of the SpecSheriff guidelines, of each extension of the guidelines (§s-mbmnsnxenmavu3z) and of the appendix of the tools (§s-a4rbry4hsu34hy8), in `guidelines/` (§s-fx3fej4vcdsuyxu);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw);\n- for Cursor (§s-th8crfjnkbugbzy), the plugin's manifest `.cursor-plugin/plugin.json` and the declaration of the agent's hooks `hooks/cursor.json`, which that manifest names;\n- for Grok Build (§s-5yejpmsuqsndd5z), the plugin's manifest `.grok-plugin/plugin.json` and the declaration of the agent's hooks `hooks/grok.json`, which that manifest names;\n- for Antigravity (§s-zxj7zu5attznvtd), the plugin's manifest `.antigravity-plugin/plugin.json` and the declaration of the agent's hooks `hooks.json` at the plugin's root;\n- the script `hooks/sheriff.mjs`, which runs `sheriff` from the SpecSheriff tools installed in the plugin's root;\n- the script `hooks/check-node.sh`, which prints a command that installs Node.js (§s-stpqhcxcs6svsvk);\n- the file `agent` at its root, which names the plugin's runner (§s-xr5xxa9cxf2mq5u);\n- a `package.json` and a `package-lock.json` at its root, from which npm installs the SpecSheriff tools (§s-9acdarufnkp3wkk).\n\nThe plugin declares the following hooks of the agent to Claude Code:\n- the hook that runs when a session starts;\n- the hook that runs before an edit made with `Write`, `Edit` or `MultiEdit`;\n- the hook that runs after such an edit or after a shell command that the `Bash` or `PowerShell` tool runs;\n- the hook that runs before a shell command that the `Bash` or `PowerShell` tool runs.\n\nThe plugin declares the same hooks to Cursor, to Grok Build and to Antigravity, for each tool that the hook protocol of the respective harness lists (§s-th8crfjnkbugbzy, §s-5yejpmsuqsndd5z, §s-zxj7zu5attznvtd).\n\nIn a repository without `sheriff.config.json` at its root, the plugin's hooks do only the following:\n- install the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n- keep the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- record the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- write into the user's git configuration the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn, §s-p29yawkkkgk7kxb);\n- where the user has set every setting of the runner `claude` (§s-tnz9zgqx8c629a7) in the plugin's options, record in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nThe plugin's skills and the agent's hooks run `sheriff` from the SpecSheriff tools installed in the plugin's root. The skills run it through the plugin's script `hooks/sheriff.mjs`, as `node \"${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs\"`.\n\nClaude Code replaces `${CLAUDE_PLUGIN_ROOT}` in a skill's content with the path to the plugin's root. Copilot (§s-4h648t7483wv67w) and Antigravity (§s-zxj7zu5attznvtd), which also run the plugin for Claude Code, leave `${CLAUDE_PLUGIN_ROOT}` in that content as it is. So each of the plugin's skills tells the agent to make that replacement wherever the agent's harness has not made it. The agent derives the path to the plugin's root from the path of the skill's `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.",
+          "text": "The plugin for Claude Code, `specsheriff`, holds the following:\n- the skills of the SpecSheriff plugins (§s-kq6wmdud9c7j2k9);\n- the wording of the SpecSheriff guidelines, of each extension of the guidelines (§s-mbmnsnxenmavu3z) and of the appendix of the tools (§s-a4rbry4hsu34hy8), in `guidelines/` (§s-fx3fej4vcdsuyxu);\n- the scripts of the agent's hooks (§s-477gtdrkw34dzxw);\n- for Cursor (§s-th8crfjnkbugbzy), the plugin's manifest `.cursor-plugin/plugin.json` and the declaration of the agent's hooks `hooks/cursor.json`, which that manifest names;\n- for Grok Build (§s-5yejpmsuqsndd5z), the plugin's manifest `.grok-plugin/plugin.json` and the declaration of the agent's hooks `hooks/grok.json`, which that manifest names;\n- for Antigravity (§s-zxj7zu5attznvtd), the plugin's manifest `.antigravity-plugin/plugin.json` and the declaration of the agent's hooks `hooks.json` at the plugin's root;\n- the script `hooks/sheriff.mjs`, which runs `sheriff` from the SpecSheriff tools installed in the plugin's root;\n- the script `hooks/check-node.sh`, which prints a command that installs Node.js (§s-stpqhcxcs6svsvk);\n- the file `agent` at its root, which names the plugin's runner (§s-xr5xxa9cxf2mq5u);\n- a `package.json` and a `package-lock.json` at its root, from which npm installs the SpecSheriff tools (§s-9acdarufnkp3wkk).\n\nThe plugin declares the following hooks of the agent to Claude Code:\n- the hook that runs when a session starts;\n- the hook that runs before an edit made with `Write`, `Edit` or `MultiEdit`;\n- the hook that runs after such an edit or after a shell command that the `Bash` or `PowerShell` tool runs;\n- the hook that runs before a shell command that the `Bash` or `PowerShell` tool runs.\n\nThe plugin declares the same hooks to Cursor, to Grok Build and to Antigravity, for each tool that the hook protocol of the respective harness lists (§s-th8crfjnkbugbzy, §s-5yejpmsuqsndd5z, §s-zxj7zu5attznvtd).\n\nIn a repository without `sheriff.config.json` at its root, the plugin's hooks do only the following:\n- install the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n- keep the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- record the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- write into the user's git configuration the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn, §s-zc7kgjcecj8cnyy);\n- where the user has set every setting of the runner `claude` (§s-tnz9zgqx8c629a7) in the plugin's options, record in the user's git configuration that the user has been asked about those settings (§s-zc7kgjcecj8cnyy).\n\nThe plugin's skills and the agent's hooks run `sheriff` from the SpecSheriff tools installed in the plugin's root. The skills run it through the plugin's script `hooks/sheriff.mjs`, as `node \"${CLAUDE_PLUGIN_ROOT}/hooks/sheriff.mjs\"`.\n\nClaude Code replaces `${CLAUDE_PLUGIN_ROOT}` in a skill's content with the path to the plugin's root. Copilot (§s-4h648t7483wv67w) and Antigravity (§s-zxj7zu5attznvtd), which also run the plugin for Claude Code, leave `${CLAUDE_PLUGIN_ROOT}` in that content as it is. So each of the plugin's skills tells the agent to make that replacement wherever the agent's harness has not made it. The agent derives the path to the plugin's root from the path of the skill's `SKILL.md`, `<plugin>/skills/<skill>/SKILL.md`, in which `<plugin>` is the plugin's root.",
           "refs": [
             {
               "type": "implements",
@@ -12876,10 +13210,6 @@
             {
               "type": "cites",
               "to": "s-4mej6ccn7xu3d3p"
-            },
-            {
-              "type": "cites",
-              "to": "s-p29yawkkkgk7kxb"
             },
             {
               "type": "cites",
@@ -12932,6 +13262,10 @@
             {
               "type": "cites",
               "to": "s-zxj7zu5attznvtd"
+            },
+            {
+              "type": "cites",
+              "to": "s-zc7kgjcecj8cnyy"
             },
             {
               "type": "cites",
@@ -13082,7 +13416,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/41",
+          "location": "_guidelines/tools/43",
           "sid": "s-zbetn7hsz4cp2xn",
           "kind": "TextRule",
           "title": "The options of the plugin for Claude Code",
@@ -13117,7 +13451,11 @@
             },
             {
               "type": "cites",
-              "from": "s-p29yawkkkgk7kxb"
+              "from": "s-zc7kgjcecj8cnyy"
+            },
+            {
+              "type": "cites",
+              "from": "s-nz83vj6screqddp"
             },
             {
               "type": "cites",
@@ -13150,7 +13488,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/42",
+          "location": "_guidelines/tools/44",
           "sid": "s-nu2cspnmzvkbfdd",
           "kind": "TextRule",
           "title": "How a project declares the plugin for Claude Code",
@@ -13215,7 +13553,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/43",
+          "location": "_guidelines/tools/45",
           "sid": "s-2pdy9gw2jrjvfb4",
           "kind": "TextRule",
           "title": "The plugin for Codex CLI",
@@ -13347,7 +13685,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/44",
+          "location": "_guidelines/tools/46",
           "sid": "s-9acdarufnkp3wkk",
           "kind": "TextRule",
           "title": "How a SpecSheriff plugin gets the SpecSheriff tools",
@@ -13510,7 +13848,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/45",
+          "location": "_guidelines/tools/47",
           "sid": "s-kq6wmdud9c7j2k9",
           "kind": "TextRule",
           "title": "The skills of the SpecSheriff plugins",
@@ -13592,7 +13930,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/46",
+          "location": "_guidelines/tools/48",
           "sid": "s-napfbkb4dv28vg7",
           "kind": "TextRule",
           "title": "The skill `spec`",
@@ -13660,7 +13998,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/47",
+          "location": "_guidelines/tools/49",
           "sid": "s-49tybqcw5ruk76e",
           "kind": "section",
           "title": "The skill `spec-review`",
@@ -13685,7 +14023,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/47.1",
+              "location": "_guidelines/tools/49.1",
               "sid": "s-66um223fcxhhyrf",
               "kind": "TextRule",
               "title": "When `spec-review` is loaded",
@@ -13713,7 +14051,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/47.2",
+              "location": "_guidelines/tools/49.2",
               "sid": "s-5sv8d7uh259gkz2",
               "kind": "TextRule",
               "title": "Before a node is shown",
@@ -13757,7 +14095,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/47.3",
+              "location": "_guidelines/tools/49.3",
               "sid": "s-27htacsbfafr6sy",
               "kind": "TextRule",
               "title": "A proposed name",
@@ -13800,7 +14138,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/47.4",
+              "location": "_guidelines/tools/49.4",
               "sid": "s-9pj7y7pbz3x5cx8",
               "kind": "TextRule",
               "title": "A proposed term",
@@ -13857,7 +14195,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/47.5",
+              "location": "_guidelines/tools/49.5",
               "sid": "s-x23exz5n43avevw",
               "kind": "TextRule",
               "title": "How nodes are shown and how a part of the specification is reread",
@@ -13897,7 +14235,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/47.6",
+              "location": "_guidelines/tools/49.6",
               "sid": "s-4e6arzc3gk582z9",
               "kind": "TextRule",
               "title": "Recording an approval",
@@ -13957,7 +14295,7 @@
           "status": "approved"
         },
         {
-          "location": "_guidelines/tools/48",
+          "location": "_guidelines/tools/50",
           "sid": "s-qd9fprmeg8pe6n6",
           "kind": "TextRule",
           "title": "The skill `spec-adopt`",
@@ -14113,18 +14451,18 @@
           ]
         },
         {
-          "location": "_guidelines/tools/49",
+          "location": "_guidelines/tools/51",
           "sid": "s-ttsc8tpnu46q53s",
           "kind": "TextRule",
           "title": "The skill `spec-init`",
           "status": "approved",
           "approval": {
-            "fingerprint": "7579ea277dc857dd4d1173939a1c95d21111b1cebac68823afb3de20dbed24aa",
+            "fingerprint": "8f72277aae1ab0eafaf9695726a653a71c199b6cbc85bf9b95f95af99ed5ad89",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-26T00:02:57Z"
+            "updatedAt": "2026-12-27T14:02:41Z"
           },
-          "text": "`spec-init` runs `sheriff init` (§s-7unxytshhc4md54). It adds the option `--agent codex` where it runs from the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4), and the option `--agent antigravity` where it runs in Antigravity (§s-zxj7zu5attznvtd). `spec-init` recognises that it runs in Antigravity where the path to its `SKILL.md` contains `.gemini/config/plugins/`, or `.gemini\\config\\plugins\\` on Windows. Antigravity keeps installed plugins in that directory.\n\nBefore anything else, `spec-init` compares the version of Node.js on the `PATH` with the version that the SpecSheriff tools need, as the hook that runs when a session starts does (§s-3pn9jcjwsuhs649). Where Node.js is missing or older than that version, `spec-init` tells the user so, as that hook has the agent tell the user. Where Node.js is missing, `spec-init` also gives the user the command that installs it (§s-stpqhcxcs6svsvk), as that hook has the agent do. Where Node.js is missing or older than that version, `spec-init` stops without carrying out its other steps. It tells the user to run `spec-init` again from a new terminal once that version of Node.js or a later one is installed.\n\n`spec-init` then installs the SpecSheriff tools, where the plugin's root lacks them, as the hook that runs when a session starts does (§s-9acdarufnkp3wkk). Where npm is missing or the installation fails, `spec-init` tells the user why and stops without carrying out its other steps. It tells the user to run `spec-init` again once the problem is fixed.\n\nIn Claude Code, `spec-init` in the plugin for Claude Code (§s-zh2vcr3xjumppg5) does the following before it runs `sheriff init`, just as the plugin's hook does in any repository when a session starts:\n- brings the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- records the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- writes into the user's git configuration the settings that the user has set in the plugin's options (§s-p29yawkkkgk7kxb);\n- where the plugin's options hold a value for every setting of the runner `claude`, records in the user's git configuration that the user has been asked about those settings (§s-p29yawkkkgk7kxb).\n\nBefore Claude Code gives the content of the `SKILL.md` of `spec-init` to the agent, it replaces `${CLAUDE_PLUGIN_DATA}` in that content with the path to the plugin's data directory. `spec-init` takes that path from that content. `spec-init` reads from Claude Code's settings file the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn). Claude Code writes those settings to that file when the user saves the options.\n\nCopilot (§s-4h648t7483wv67w), Cursor (§s-th8crfjnkbugbzy), Grok Build (§s-5yejpmsuqsndd5z) and Antigravity also run the plugin for Claude Code. `spec-init` recognises that it runs in one of them where either of the following holds for the content of its `SKILL.md`:\n- the content still holds the placeholder `${CLAUDE_PLUGIN_DATA}`;\n- the content no longer holds the placeholder `${GROK_PLUGIN_DATA}`, which only Grok Build replaces.\n\nIn Copilot, Cursor, Grok Build and Antigravity, the hook that runs when a session starts, not `spec-init`, updates the plugin's copy of the SpecSheriff tools and records the path to that copy. Before `spec-init` runs `sheriff init` there, it checks whether any of the directories in which the git hooks look for the SpecSheriff tools of the plugin for Claude Code or of the npm package `specsheriff` (§s-4mej6ccn7xu3d3p, §s-vbj3whcmhceq69y) holds a copy of them. Where none does, `spec-init` tells the user to start a new session of the agent and to run `spec-init` again there. `spec-init` then stops without carrying out its other steps.\n\nAfter `sheriff init`, `spec-init` asks the user for each of the following that `sheriff.config.json` lacks (§s-7unxytshhc4md54), and writes each answer there:\n- the glob patterns that match the files holding the system's code (§s-hheus6f395ynqvc);\n- the glob patterns that match the files holding its tests;\n- the command that runs the tests (§s-b6qdtghnyha3fhk).\n\n`spec-init` then moves on to the settings of the runner that `sheriff review` would run (§s-xr5xxa9cxf2mq5u). Unless the user's git configuration records that the user has been asked about that runner's settings (§s-p29yawkkkgk7kxb), `spec-init` does the following for each of those settings that the user's git configuration lacks:\n- offers the user the setting's default, to confirm or replace;\n- writes the user's answer with `git config --global`.\n\n`spec-init` then records that the user has been asked about that runner's settings, as the hook that runs when a session starts does (§s-p29yawkkkgk7kxb).",
+          "text": "`spec-init` runs `sheriff init` (§s-7unxytshhc4md54). It adds the option `--agent codex` where it runs from the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4), and the option `--agent antigravity` where it runs in Antigravity (§s-zxj7zu5attznvtd). `spec-init` recognises that it runs in Antigravity where the path to its `SKILL.md` contains `.gemini/config/plugins/`, or `.gemini\\config\\plugins\\` on Windows. Antigravity keeps installed plugins in that directory.\n\nBefore anything else, `spec-init` compares the version of Node.js on the `PATH` with the version that the SpecSheriff tools need, as the hook that runs when a session starts does (§s-3pn9jcjwsuhs649). Where Node.js is missing or older than that version, `spec-init` tells the user so, as that hook has the agent tell the user. Where Node.js is missing, `spec-init` also gives the user the command that installs it (§s-stpqhcxcs6svsvk), as that hook has the agent do. Where Node.js is missing or older than that version, `spec-init` stops without carrying out its other steps. It tells the user to run `spec-init` again from a new terminal once that version of Node.js or a later one is installed.\n\n`spec-init` then installs the SpecSheriff tools, where the plugin's root lacks them, as the hook that runs when a session starts does (§s-9acdarufnkp3wkk). Where npm is missing or the installation fails, `spec-init` tells the user why and stops without carrying out its other steps. It tells the user to run `spec-init` again once the problem is fixed.\n\nIn Claude Code, `spec-init` in the plugin for Claude Code (§s-zh2vcr3xjumppg5) does the following before it runs `sheriff init`, just as the plugin's hook does in any repository when a session starts:\n- brings the plugin's copy of the SpecSheriff tools up to date (§s-4mej6ccn7xu3d3p);\n- records the path to that copy in the user's git configuration (§s-4mej6ccn7xu3d3p);\n- writes into the user's git configuration the settings that the user has set in the plugin's options (§s-zc7kgjcecj8cnyy);\n- where the plugin's options hold a value for every setting of the runner `claude`, records in the user's git configuration that the user has been asked about those settings (§s-zc7kgjcecj8cnyy).\n\nBefore Claude Code gives the content of the `SKILL.md` of `spec-init` to the agent, it replaces `${CLAUDE_PLUGIN_DATA}` in that content with the path to the plugin's data directory. `spec-init` takes that path from that content. `spec-init` reads from Claude Code's settings file the settings that the user has set in the plugin's options (§s-zbetn7hsz4cp2xn). Claude Code writes those settings to that file when the user saves the options.\n\nCopilot (§s-4h648t7483wv67w), Cursor (§s-th8crfjnkbugbzy), Grok Build (§s-5yejpmsuqsndd5z) and Antigravity also run the plugin for Claude Code. `spec-init` recognises that it runs in one of them where either of the following holds for the content of its `SKILL.md`:\n- the content still holds the placeholder `${CLAUDE_PLUGIN_DATA}`;\n- the content no longer holds the placeholder `${GROK_PLUGIN_DATA}`, which only Grok Build replaces.\n\nIn Copilot, Cursor, Grok Build and Antigravity, the hook that runs when a session starts, not `spec-init`, updates the plugin's copy of the SpecSheriff tools and records the path to that copy. Before `spec-init` runs `sheriff init` there, it checks whether any of the directories in which the git hooks look for the SpecSheriff tools of the plugin for Claude Code or of the npm package `specsheriff` (§s-4mej6ccn7xu3d3p, §s-vbj3whcmhceq69y) holds a copy of them. Where none does, `spec-init` tells the user to start a new session of the agent and to run `spec-init` again there. `spec-init` then stops without carrying out its other steps.\n\nAfter `sheriff init`, `spec-init` asks the user for each of the following that `sheriff.config.json` lacks (§s-7unxytshhc4md54), and writes each answer there:\n- the glob patterns that match the files holding the system's code (§s-hheus6f395ynqvc);\n- the glob patterns that match the files holding its tests;\n- the command that runs the tests (§s-b6qdtghnyha3fhk).\n\n`spec-init` then moves on to the settings of the runner that `sheriff review` would run (§s-xr5xxa9cxf2mq5u). Unless the user's git configuration records that the user has been asked about that runner's settings (§s-p29yawkkkgk7kxb), `spec-init` does the following for each of those settings that the user's git configuration lacks:\n- offers the user the setting's default, to confirm or replace;\n- writes the user's answer with `git config --global`.\n\n`spec-init` then records that the user has been asked about that runner's settings, as the hook that runs when a session starts does (§s-p29yawkkkgk7kxb).",
           "refs": [
             {
               "type": "implements",
@@ -14208,6 +14546,10 @@
             },
             {
               "type": "cites",
+              "to": "s-zc7kgjcecj8cnyy"
+            },
+            {
+              "type": "cites",
               "from": "s-9acdarufnkp3wkk"
             },
             {
@@ -14279,7 +14621,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/50",
+          "location": "_guidelines/tools/52",
           "sid": "s-jn3rauw6a8zeefn",
           "kind": "TextRule",
           "title": "The skill `spec-remove`",
@@ -14330,7 +14672,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/51",
+          "location": "_guidelines/tools/53",
           "sid": "s-h343yq2mua648eg",
           "kind": "TextRule",
           "title": "The skill `spec-settings`",
@@ -14380,7 +14722,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/52",
+          "location": "_guidelines/tools/54",
           "sid": "s-4xhnj5v8nd5vgb5",
           "kind": "TextRule",
           "title": "The skill `spec-doctor`",
@@ -14473,7 +14815,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/53",
+          "location": "_guidelines/tools/55",
           "sid": "s-n76wt2bkqdmh78x",
           "kind": "TextRule",
           "title": "The agent's hooks for Codex CLI",
@@ -14591,7 +14933,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/54",
+          "location": "_guidelines/tools/56",
           "sid": "s-ja2ktbsdvk7svbx",
           "kind": "TextRule",
           "title": "The nodes in the files of the SpecSheriff tools",
@@ -14640,7 +14982,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/55",
+          "location": "_guidelines/tools/57",
           "sid": "s-fx3fej4vcdsuyxu",
           "kind": "TextRule",
           "title": "The wording of the guidelines in a SpecSheriff plugin",
@@ -14721,7 +15063,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/56",
+          "location": "_guidelines/tools/58",
           "sid": "s-wmzzwuqkjwdjx7m",
           "kind": "TextRule",
           "title": "The simple commands in an agent's shell command",
@@ -14770,7 +15112,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/57",
+          "location": "_guidelines/tools/59",
           "sid": "s-jgn5784wyv78tg7",
           "kind": "TextRule",
           "title": "An agent's command that bypasses the git hooks",
@@ -14830,7 +15172,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/58",
+          "location": "_guidelines/tools/60",
           "sid": "s-qkk3qp4cmj3wxus",
           "kind": "section",
           "title": "The agent's hooks in each harness",
@@ -14839,7 +15181,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/58.1",
+              "location": "_guidelines/tools/60.1",
               "sid": "s-gp5r2hrv4bdjpyu",
               "kind": "TextRule",
               "title": "The core command of the agent's hooks",
@@ -15072,7 +15414,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.2",
+              "location": "_guidelines/tools/60.2",
               "sid": "s-zgt989rnrc9nvhj",
               "kind": "TextRule",
               "title": "A hook whose core command fails",
@@ -15171,7 +15513,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.3",
+              "location": "_guidelines/tools/60.3",
               "sid": "s-m2qsxzzws6yz85t",
               "kind": "TextRule",
               "title": "The refusal while the SpecSheriff tools are missing",
@@ -15233,7 +15575,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.4",
+              "location": "_guidelines/tools/60.4",
               "sid": "s-hj5xnuvwub55mmz",
               "kind": "TextRule",
               "title": "The hook protocol of Claude Code",
@@ -15301,7 +15643,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.5",
+              "location": "_guidelines/tools/60.5",
               "sid": "s-ydsev4dacrnxrhe",
               "kind": "TextRule",
               "title": "The hook protocol of Codex CLI",
@@ -15355,7 +15697,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.6",
+              "location": "_guidelines/tools/60.6",
               "sid": "s-4h648t7483wv67w",
               "kind": "TextRule",
               "title": "The hook protocol of Copilot",
@@ -15433,7 +15775,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.7",
+              "location": "_guidelines/tools/60.7",
               "sid": "s-th8crfjnkbugbzy",
               "kind": "TextRule",
               "title": "The hook protocol of Cursor",
@@ -15528,7 +15870,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.8",
+              "location": "_guidelines/tools/60.8",
               "sid": "s-5yejpmsuqsndd5z",
               "kind": "TextRule",
               "title": "The hook protocol of Grok Build",
@@ -15633,7 +15975,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.9",
+              "location": "_guidelines/tools/60.9",
               "sid": "s-zxj7zu5attznvtd",
               "kind": "TextRule",
               "title": "The hook protocol of Antigravity",
@@ -15755,7 +16097,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.10",
+              "location": "_guidelines/tools/60.10",
               "sid": "s-dj9er8zyus2p42z",
               "kind": "TextRule",
               "title": "The hook protocol of OpenCode and Pi",
@@ -15839,7 +16181,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.11",
+              "location": "_guidelines/tools/60.11",
               "sid": "s-j3ytkvzn6uwby3d",
               "kind": "TextRule",
               "title": "The hook protocol of Gemini CLI",
@@ -15909,7 +16251,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.12",
+              "location": "_guidelines/tools/60.12",
               "sid": "s-k8qphu739ragm5t",
               "kind": "TextRule",
               "title": "The hook protocol of Qwen Code",
@@ -15988,7 +16330,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.13",
+              "location": "_guidelines/tools/60.13",
               "sid": "s-u29jvhueah3b2cp",
               "kind": "TextRule",
               "title": "How the plugin for Claude Code starts the agent's hooks",
@@ -16088,7 +16430,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.14",
+              "location": "_guidelines/tools/60.14",
               "sid": "s-22swtqvtgs8249j",
               "kind": "TextRule",
               "title": "How the agent's hooks start in Antigravity",
@@ -16161,7 +16503,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/58.15",
+              "location": "_guidelines/tools/60.15",
               "sid": "s-ev7ra9sz287qjfd",
               "kind": "TextRule",
               "title": "Time limits of the agent's hooks in Antigravity, Gemini CLI and Qwen Code",
@@ -16228,7 +16570,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/59",
+          "location": "_guidelines/tools/61",
           "sid": "s-rbaedkj9eazft3d",
           "kind": "section",
           "title": "The MCP server",
@@ -16237,7 +16579,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/59.1",
+              "location": "_guidelines/tools/61.1",
               "sid": "s-5ck7pr66axygaue",
               "kind": "TextRule",
               "title": "The tools of the MCP server",
@@ -16365,7 +16707,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/59.2",
+              "location": "_guidelines/tools/61.2",
               "sid": "s-93esspm958ur235",
               "kind": "TextRule",
               "title": "What the MCP server declares about its tools",
@@ -16412,7 +16754,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/59.3",
+              "location": "_guidelines/tools/61.3",
               "sid": "s-kwen5ekfv9hwzev",
               "kind": "TextRule",
               "title": "How the MCP server tells an agent which tool to call",
@@ -16470,7 +16812,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/59.4",
+              "location": "_guidelines/tools/61.4",
               "sid": "s-kfppcmny6fppx6d",
               "kind": "TextRule",
               "title": "The project that a tool of the MCP server reads",
@@ -16565,7 +16907,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/59.5",
+              "location": "_guidelines/tools/61.5",
               "sid": "s-j8gy5s39ch8xu2v",
               "kind": "TextRule",
               "title": "Long answers from the MCP server",
@@ -16614,7 +16956,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/59.6",
+              "location": "_guidelines/tools/61.6",
               "sid": "s-sy7wbwzt98jp2zt",
               "kind": "TextRule",
               "title": "The skills that the MCP server gives an agent",
@@ -16724,7 +17066,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/59.7",
+              "location": "_guidelines/tools/61.7",
               "sid": "s-w5y62j9zkt6u9a9",
               "kind": "TextRule",
               "title": "The skills that the MCP server gives a harness",
@@ -16788,7 +17130,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/60",
+          "location": "_guidelines/tools/62",
           "sid": "s-38rzvkxyh2fmj9g",
           "kind": "TextRule",
           "title": "Printing a node together with the nodes linked to it",
@@ -16862,7 +17204,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/61",
+          "location": "_guidelines/tools/63",
           "sid": "s-mstkhqxrrga8p4y",
           "kind": "section",
           "title": "The npm package",
@@ -16871,7 +17213,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/61.1",
+              "location": "_guidelines/tools/63.1",
               "sid": "s-vbj3whcmhceq69y",
               "kind": "TextRule",
               "title": "What the npm package holds",
@@ -16995,7 +17337,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.2",
+              "location": "_guidelines/tools/63.2",
               "sid": "s-9f6nfsdhnmeae9r",
               "kind": "TextRule",
               "title": "The npm package in place of a SpecSheriff plugin",
@@ -17095,7 +17437,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.3",
+              "location": "_guidelines/tools/63.3",
               "sid": "s-zdrpbbjuwna7w2w",
               "kind": "TextRule",
               "title": "The commands of the npm package",
@@ -17145,7 +17487,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.4",
+              "location": "_guidelines/tools/63.4",
               "sid": "s-ghnh4dgx5aw8ddp",
               "kind": "TextRule",
               "title": "How a harness starts the MCP server from the npm package",
@@ -17191,7 +17533,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.5",
+              "location": "_guidelines/tools/63.5",
               "sid": "s-9hc55sfxyaxudej",
               "kind": "TextRule",
               "title": "The npm package's copy of the SpecSheriff tools",
@@ -17299,7 +17641,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.6",
+              "location": "_guidelines/tools/63.6",
               "sid": "s-zzyezavpg3k69e6",
               "kind": "TextRule",
               "title": "How the npm package turns the git hooks on",
@@ -17371,7 +17713,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.7",
+              "location": "_guidelines/tools/63.7",
               "sid": "s-p83tx24zu8tydw6",
               "kind": "TextRule",
               "title": "The skills in the npm package",
@@ -17478,7 +17820,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.8",
+              "location": "_guidelines/tools/63.8",
               "sid": "s-54zv8kp3kapmcwy",
               "kind": "TextRule",
               "title": "The plugin for OpenCode and Pi",
@@ -17626,7 +17968,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.9",
+              "location": "_guidelines/tools/63.9",
               "sid": "s-nabhskstujukpw5",
               "kind": "TextRule",
               "title": "The project's plugin file for OpenCode or Pi",
@@ -17724,7 +18066,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.10",
+              "location": "_guidelines/tools/63.10",
               "sid": "s-zfg8vs9gpper3bv",
               "kind": "TextRule",
               "title": "The skills of the plugin for OpenCode and Pi",
@@ -17803,7 +18145,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.11",
+              "location": "_guidelines/tools/63.11",
               "sid": "s-587nhdwch2m86re",
               "kind": "TextRule",
               "title": "The project's hook file for Gemini CLI or Qwen Code",
@@ -17890,6 +18232,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-477gtdrkw34dzxw"
+                },
+                {
+                  "type": "cites",
                   "from": "s-3pn9jcjwsuhs649"
                 },
                 {
@@ -17956,7 +18302,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.12",
+              "location": "_guidelines/tools/63.12",
               "sid": "s-cd2c5abbsyvcq6h",
               "kind": "TextRule",
               "title": "The project's skill files for Gemini CLI or Qwen Code",

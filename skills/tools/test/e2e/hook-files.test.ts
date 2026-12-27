@@ -278,24 +278,51 @@ test("@spec s-587nhdwch2m86re in a repository whose root contains no sheriff.con
   }
 });
 
+/**
+ * A project that the npm package, as this repository builds it, has set up for `agent`, on a machine whose stand-in for npx runs that package.
+ * `run` runs one of the project's hooks with the given input.
+ */
+function packaged(agent: Harness) {
+  const m = machine();
+  const root = folder("project");
+  const env = { ...m.env, GIT_CONFIG_GLOBAL: `${m.home}/gitconfig` };
+  put(`${m.home}/gitconfig`, "[user]\n\tname = Owner\n\temail = owner@example.org\n");
+  put(`${m.bin}/npx.mjs`, `import { spawnSync } from "node:child_process";\nprocess.exitCode = spawnSync(process.execPath, [${JSON.stringify(`${PACKAGE}/dist/npm.js`)}, "install"], { stdio: "inherit" }).status;\n`);
+  spawnSync("git", ["init", "-q"], { cwd: root, env });
+  const added = spawnSync(process.execPath, [`${PACKAGE}/dist/npm.js`, "init", "--agent", agent], { cwd: root, env, encoding: "utf8" });
+  assert.equal(added.status, 0, added.stderr);
+  const run = (kind: Kind, input: object = {}) => hook(root, agent, kind, { ...m, env }, JSON.stringify({ cwd: root, ...input }));
+  return { m, root, env, run };
+}
+
+test("@spec s-477gtdrkw34dzxw the agent's hooks that sheriff init writes into a project for Gemini CLI and Qwen Code turn the git hooks on when a session starts, refuse a forbidden edit and a shell command that would bypass the git hooks, and give the agent what the checks find after a shell command", () => {
+  for (const agent of HARNESSES) {
+    const { root, env, run } = packaged(agent);
+    const git = (...args: string[]) => spawnSync("git", args, { cwd: root, env, encoding: "utf8" }).stdout.trim();
+    const refusal = (answer: string) => {
+      const { reason, hookSpecificOutput } = JSON.parse(answer);
+      return reason ?? hookSpecificOutput.permissionDecisionReason;
+    };
+    git("config", "--unset", "core.hooksPath");
+    run("session-start");
+    assert.equal(git("config", "core.hooksPath"), ".githooks", agent);
+    assert.match(refusal(run("before-edit", { tool_name: "write_file", tool_input: { file_path: `${root}/specs/_approvals.jsonl`, content: "forged\n" } })), /specs\/_approvals\.jsonl/, agent);
+    const command = { tool_name: "run_shell_command", tool_input: { command: "git commit --no-verify -m x" } };
+    assert.match(refusal(run("before-command", command)), /bypass the git hooks/, agent);
+    put(`${root}/specs/broken.json`, "{ not json\n");
+    assert.match(run("after-edit", { tool_name: "run_shell_command", tool_input: { command: "ls" }, tool_response: {} }), /broken\.json/, agent);
+  }
+});
+
 test("@spec s-587nhdwch2m86re the command npx -y specsheriff@latest init --agent gemini or --agent qwen adds the hook file to a project. On a machine without a copy of the SpecSheriff tools, the hook that runs when a session starts then installs the npm package, and the hook that runs before an edit refuses an edit that forges an approval", () => {
   for (const agent of HARNESSES) {
-    const m = machine();
-    const root = folder("project");
-    const env = { ...m.env, GIT_CONFIG_GLOBAL: `${m.home}/gitconfig` };
-    put(`${m.home}/gitconfig`, "[user]\n\tname = Owner\n\temail = owner@example.org\n");
-    // This stand-in for npx runs the npm package as this repository builds it.
-    put(`${m.bin}/npx.mjs`, `import { spawnSync } from "node:child_process";\nprocess.exitCode = spawnSync(process.execPath, [${JSON.stringify(`${PACKAGE}/dist/npm.js`)}, "install"], { stdio: "inherit" }).status;\n`);
-    spawnSync("git", ["init", "-q"], { cwd: root, env });
-    const added = spawnSync(process.execPath, [`${PACKAGE}/dist/npm.js`, "init", "--agent", agent], { cwd: root, env, encoding: "utf8" });
-    assert.equal(added.status, 0, added.stderr);
+    const { m, root, run } = packaged(agent);
     rmSync(m.tools, { recursive: true });
-    const edit = (path: string) => JSON.stringify({ cwd: root, tool_name: "write_file", tool_input: { file_path: `${root}/${path}`, content: "forged\n" } });
-    const on = { ...m, env };
-    hook(root, agent, "session-start", on, JSON.stringify({ cwd: root }));
+    const edit = (path: string) => ({ tool_name: "write_file", tool_input: { file_path: `${root}/${path}`, content: "forged\n" } });
+    run("session-start");
     assert.ok(existsSync(`${m.tools}/release`), agent);
-    const { reason, hookSpecificOutput } = JSON.parse(hook(root, agent, "before-edit", on, edit("specs/_approvals.jsonl")));
+    const { reason, hookSpecificOutput } = JSON.parse(run("before-edit", edit("specs/_approvals.jsonl")));
     assert.match(reason ?? hookSpecificOutput.permissionDecisionReason, /specs\/_approvals\.jsonl/, agent);
-    assert.equal(hook(root, agent, "before-edit", on, edit("notes.txt")), "", agent);
+    assert.equal(run("before-edit", edit("notes.txt")), "", agent);
   }
 });

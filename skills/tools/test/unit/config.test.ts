@@ -85,29 +85,32 @@ test("@spec s-zefk589ykh37b8u refuses a model or an effort in the project's sett
   }
 });
 
-test("@spec s-xr5xxa9cxf2mq5u accepts each of the runners claude, codex and agy as review.runner, whatever is installed", (t: TestContext) => {
+test("@spec s-xr5xxa9cxf2mq5u accepts each of the runners claude, codex, agy, gemini and qwen as review.runner, whatever is installed", (t: TestContext) => {
   const path = process.env.PATH;
   t.after(() => (process.env.PATH = path));
-  for (const installed of [[], ["claude", "codex", "agy"]] as const) {
+  const runners = ["claude", "codex", "agy", "gemini", "qwen"] as const;
+  for (const installed of [[], runners]) {
     process.env.PATH = path;
     process.env.PATH = pathWithRunners(...installed);
-    for (const runner of ["claude", "codex", "agy"]) {
+    for (const runner of runners) {
       const root = withConfig(JSON.stringify({ code: [], tests: [], review: { runner } }));
       for (const agent of ["claude", "codex", null]) assert.equal(loadConfig(root, agent).review.runner, runner, `${runner}, ${agent}`);
     }
   }
 });
 
-test("@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the runner is the first of the following whose CLI is on the search path: the runner that the file named agent specifies, claude, codex and agy. Where none is, it is the runner that this file specifies, or claude if there is no such file", (t: TestContext) => {
+test("@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the runner is the first of the following whose CLI is on the search path: the runner that the file named agent specifies, claude, codex, agy, gemini and qwen. Where none is, it is the runner that this file specifies, or claude if there is no such file", (t: TestContext) => {
   const path = process.env.PATH;
   t.after(() => (process.env.PATH = path));
   const root = withConfig('{ "code": [], "tests": [] }');
   // The installed CLIs, and the runner of the tools of the plugin for Claude Code, of the plugin for Codex CLI and of tools without the file agent.
   const cases = [
-    [["claude", "codex", "agy"], "claude", "codex", "claude"],
+    [["claude", "codex", "agy", "gemini", "qwen"], "claude", "codex", "claude"],
     [["codex", "agy"], "codex", "codex", "codex"],
     [["claude", "agy"], "claude", "claude", "claude"],
-    [["agy"], "agy", "agy", "agy"],
+    [["agy", "gemini", "qwen"], "agy", "agy", "agy"],
+    [["gemini", "qwen"], "gemini", "gemini", "gemini"],
+    [["qwen"], "qwen", "qwen", "qwen"],
     [[], "claude", "codex", "claude"],
   ] as const;
   for (const [installed, ...runners] of cases) {

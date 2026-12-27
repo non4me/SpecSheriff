@@ -3,8 +3,8 @@
 import { existsSync } from "node:fs";
 import { delimiter, join } from "node:path";
 
-/** The runners that the reviewer's input can be handed to, in the order in which a default is looked for: the Claude Code CLI, the Codex CLI and Antigravity CLI. */
-export const RUNNERS = ["claude", "codex", "agy"] as const;
+/** The runners that the reviewer's input can be handed to, in the order in which they are considered as the default: the Claude Code CLI, the Codex CLI, Antigravity CLI, Gemini CLI and Qwen Code. */
+export const RUNNERS = ["claude", "codex", "agy", "gemini", "qwen"] as const;
 export type Runner = (typeof RUNNERS)[number];
 
 export const isRunner = (name: unknown): name is Runner => (RUNNERS as readonly unknown[]).includes(name);

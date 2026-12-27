@@ -47,7 +47,9 @@
           "enum": [
             "claude",
             "codex",
-            "agy"
+            "agy",
+            "gemini",
+            "qwen"
           ]
         },
         "minutes": {

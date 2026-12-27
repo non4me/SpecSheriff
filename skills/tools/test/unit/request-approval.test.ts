@@ -8,7 +8,7 @@ import { approve } from "../../src/approvals.ts";
 import { fingerprint, LEVELS_RULE } from "../../src/model.ts";
 import { reindex } from "../../src/reindex.ts";
 import { checkRequest, parseRequest, REQUEST_PROMPT, REQUEST_SCHEMA, REQUEST_TASK, requestApproval, type CheckedRequest, type RequestCase } from "../../src/request-approval.ts";
-import { agyRunner, claudeRunner, codexRunner, type Runner } from "../../src/review.ts";
+import { agyRunner, claudeRunner, codexRunner, geminiRunner, qwenRunner, type Runner } from "../../src/review.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
 import { projectFolderName } from "../../src/transcripts.ts";
 import { agentWrote, typedIntoAntigravity } from "../antigravity-sessions.ts";
@@ -398,6 +398,8 @@ test("@spec s-xh3pb9bhmkugvys starts each runner as sheriff review does, with th
       () => claudeRunner("input\n", { minutes: 20, values: { claudeModel: "", claudeFallbackModel: "", claudeEffort: "" } }, REQUEST_TASK),
       () => codexRunner("input\n", { minutes: 20, values: { codexModel: "", codexEffort: "" } }, REQUEST_TASK),
       () => agyRunner("input\n", { minutes: 20, values: { agyModel: "", agyEffort: "" } }, REQUEST_TASK),
+      () => geminiRunner("input\n", { minutes: 20, values: { geminiModel: "", geminiEffort: "" } }, REQUEST_TASK),
+      () => qwenRunner("input\n", { minutes: 20, values: { qwenModel: "", qwenEffort: "" } }, REQUEST_TASK),
     ]) {
       assert.equal(run().status, "ok");
       const { prompt, schema, input } = ran();
@@ -407,7 +409,7 @@ test("@spec s-xh3pb9bhmkugvys starts each runner as sheriff review does, with th
 });
 
 test("@spec s-xh3pb9bhmkugvys uses the runner and the time limit that the project's reviewer settings specify", () => {
-  for (const runner of ["claude", "codex", "agy"] as const) {
+  for (const runner of ["claude", "codex", "agy", "gemini", "qwen"] as const) {
     const { root, config } = project();
     const settings = join(root, "sheriff.config.json");
     writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), review: { runner, minutes: 7 } }));

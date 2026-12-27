@@ -79,21 +79,27 @@ node "${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs" session-start --plugin-only "--data=
    name matches none of the files inside that folder.
 3. The independent reviewer runs on each commit in which it has something to judge, at the user's
    expense, with the settings that the user's git configuration holds for its runner. The runner is the
-   CLI of the agent that runs the reviewer: `claude` is the Claude Code CLI, `codex` is the Codex CLI and `agy`
-   is Antigravity CLI.
+   agent's CLI that `sheriff review` starts for each review: `claude` is the Claude Code CLI, `codex` is the
+   Codex CLI, `agy` is Antigravity CLI, `gemini` is Gemini CLI and `qwen` is Qwen Code.
 
    The runner is the one that `review.runner` in `sheriff.config.json` names. If the file names none, the
-   runner is the first of `claude`, `codex` and `agy` whose CLI is installed on this machine, or `claude` if
-   none of the three CLIs is. Each runner has these settings:
+   runner is the first of `claude`, `codex`, `agy`, `gemini` and `qwen` whose CLI is installed on this
+   machine, or `claude` if none of these CLIs is. Each runner has these settings:
    - `claude`: `specsheriff.review.claudeModel` (default `opus`), `specsheriff.review.claudeFallbackModel`
      (default `sonnet`) and `specsheriff.review.claudeEffort` (default `high`);
    - `codex`: `specsheriff.review.codexModel` (empty by default, which means the model that Codex
      chooses for the signed-in account) and `specsheriff.review.codexEffort` (default `high`);
    - `agy`: `specsheriff.review.agyModel` (empty by default, which means the model that Antigravity
-     CLI chooses) and `specsheriff.review.agyEffort` (default `high`).
+     CLI chooses) and `specsheriff.review.agyEffort` (default `high`);
+   - `gemini`: `specsheriff.review.geminiModel` (default `pro`, Gemini CLI's name for the most capable model that
+     it offers) and `specsheriff.review.geminiEffort` (empty by default, which means the reasoning effort that
+     Gemini CLI chooses);
+   - `qwen`: `specsheriff.review.qwenModel` and `specsheriff.review.qwenEffort` (both empty by default, which
+     means the model and the reasoning effort that the user has chosen in Qwen Code).
 
    A flag for each runner records that the user has been asked about its settings:
-   `specsheriff.review.claudeAsked`, `specsheriff.review.codexAsked` or `specsheriff.review.agyAsked`.
+   `specsheriff.review.<runner>Asked`, in which `<runner>` is the runner's name, such as
+   `specsheriff.review.claudeAsked`.
 
    Read each of that runner's settings and its flag with `git config --get`. If a setting is missing and the
    flag is not `true`, show the user the default of each missing setting and ask them to confirm it or name

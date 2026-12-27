@@ -55,8 +55,11 @@ const withBothRunners = (() => {
   };
 })();
 
+const RUNNERS = ["claude", "codex", "agy", "gemini", "qwen"] as const;
+type Runner = (typeof RUNNERS)[number];
+
 /** A new directory with stand-ins for the CLIs of the reviewer's runners that `names` lists, laid out as npm lays out an installed CLI. */
-function runnersIn(...names: Array<"claude" | "codex" | "agy">): string {
+function runnersIn(...names: Runner[]): string {
   const dir = mkdtempSync(join(tmpdir(), "sheriff-runners-"));
   for (const name of names) {
     writeFileSync(join(dir, name), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
@@ -273,8 +276,8 @@ function pathWithout(...names: string[]): string {
 export const pathWithoutNpm = () => pathWithout("npm");
 
 /** A PATH on which Node.js can be found and, of the CLIs of the reviewer's runners, only those in `installed`. */
-export function pathWithRunners(...installed: Array<"claude" | "codex" | "agy">): string {
-  return [runnersIn(...installed), pathWithout("claude", "codex", "agy")].join(delimiter);
+export function pathWithRunners(...installed: Runner[]): string {
+  return [runnersIn(...installed), pathWithout(...RUNNERS)].join(delimiter);
 }
 
 /** Where Codex keeps the installed version of the plugin for Codex CLI, in the Codex home `home`. */

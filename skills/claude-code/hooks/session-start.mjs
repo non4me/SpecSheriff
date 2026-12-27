@@ -90,11 +90,21 @@ const script = (path, ...args) => {
   const run = spawnSync(process.execPath, [path, ...args], { input, encoding: "utf8", stdio: [input === undefined ? "inherit" : "pipe", "pipe", "ignore"], maxBuffer: Infinity, windowsHide: true });
   report += run.stdout ?? "";
 };
-/** The settings of each runner with their defaults, and what an empty default means. */
+/** The settings of each runner with their defaults. */
 const RUNNERS = {
-  claude: { settings: { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" } },
-  codex: { settings: { codexModel: "", codexEffort: "high" }, empty: "empty, the model Codex chooses for the signed-in account" },
-  agy: { settings: { agyModel: "", agyEffort: "high" }, empty: "empty, the model that Antigravity CLI chooses" },
+  claude: { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" },
+  codex: { codexModel: "", codexEffort: "high" },
+  agy: { agyModel: "", agyEffort: "high" },
+  gemini: { geminiModel: "pro", geminiEffort: "" },
+  qwen: { qwenModel: "", qwenEffort: "" },
+};
+/** What an empty default means, for each setting whose default is empty. */
+const EMPTY = {
+  codexModel: "empty, the model Codex chooses for the signed-in account",
+  agyModel: "empty, the model that Antigravity CLI chooses",
+  geminiEffort: "empty, the reasoning effort that Gemini CLI chooses",
+  qwenModel: "empty, the model that the user has chosen in Qwen Code",
+  qwenEffort: "empty, the reasoning effort that the user has chosen in Qwen Code",
 };
 /** The version that the release file of the set of SpecSheriff tools in `dir` states. */
 const releaseOf = (dir) => read(`${dir}/release`).split(/\s/)[0];
@@ -120,7 +130,7 @@ if (data) {
   // Each harness that gives the plugin a data directory of its own has a key of its own (s-4mej6ccn7xu3d3p).
   remember(`specsheriff.${["copilot", "grok", "antigravity"].includes(agent) ? agent : "claude"}PluginData`, data);
 }
-// Only Claude Code asks the user for the plugin's options (s-p29yawkkkgk7kxb).
+// Only Claude Code asks the user for the plugin's options (s-zc7kgjcecj8cnyy).
 if (agent === "claude") writeOptions();
 if (!forSkill) {
   const folder = agent === madeFor ? env.CLAUDE_PROJECT_DIR || "." : project;
@@ -267,18 +277,17 @@ function entries(dir) {
 }
 
 /**
- * Has the agent ask the user for the runner's settings that the user's git configuration lacks. It also has the agent tell
- * the user which settings differ from their defaults. It does each of the two once on each machine (s-p29yawkkkgk7kxb), and
+ * Has the agent ask the user for the settings of `runner` that the user's git configuration lacks (s-p29yawkkkgk7kxb). It also has the agent tell
+ * the user which settings differ from their defaults (s-nz83vj6screqddp). It does each of these two things once for each runner on each machine, and
  * changes none of the settings itself.
  */
 function reviewerSettings(runner) {
-  const { settings, empty } = RUNNERS[runner];
-  const defaults = Object.entries(settings).map(([name, value]) => ({ key: `specsheriff.review.${name}`, value, now: git("config", "--get", `specsheriff.review.${name}`) }));
+  const defaults = Object.entries(RUNNERS[runner]).map(([name, value]) => ({ key: `specsheriff.review.${name}`, value, shown: value || EMPTY[name], now: git("config", "--get", `specsheriff.review.${name}`) }));
   const asked = `specsheriff.review.${runner}Asked`;
   const lacking = defaults.filter(({ now }) => now === null);
   if (git("config", "--get", asked) !== "true" && lacking.length) {
     tell(`SpecSheriff: the independent reviewer runs at this user's cost, on each commit that gives it something to judge and when the agent asks it to approve nodes on this user's behalf. These settings of its runner ${runner} are not confirmed on this machine:`);
-    for (const { key, value } of lacking) tell(`  ${key}: default ${value || empty}`);
+    for (const { key, shown } of lacking) tell(`  ${key}: default ${shown}`);
     tell("Offer the user each default to confirm or replace, and write each value they answer, the default included, with git config --global specsheriff.review.<setting> <value>. Write nothing they have not answered; until they do, each review runs at the default and says so. This is asked once on this machine.");
     git("config", "--global", asked, "true");
   }
@@ -287,7 +296,7 @@ function reviewerSettings(runner) {
   const differing = defaults.filter(({ now, value }) => now !== null && now !== value);
   if (differing.length) {
     tell(`SpecSheriff: on this machine, these settings of the independent reviewer's runner ${runner} differ from their defaults:`);
-    for (const { key, value, now } of differing) tell(`  ${key} is ${now}, and its default is ${value || empty}: git config --global ${key} ${value || '""'}`);
+    for (const { key, value, shown, now } of differing) tell(`  ${key} is ${now || "empty"}, and its default is ${shown}: git config --global ${key} ${value || '""'}`);
     // The next session start writes an option of the plugin for Claude Code over the git configuration, so such a setting is reset
     // in the plugin's options. A hook in Codex cannot see those options, so for the runner claude the agent is given both ways.
     tell(

@@ -1652,7 +1652,7 @@ test("@spec s-zbetn7hsz4cp2xn the plugin declares each setting of the runner cla
   }
 });
 
-test("@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code writes each setting the user set as an option, in any repository, whenever the configuration lacks it or holds a different value", () => {
+test("@spec s-zc7kgjcecj8cnyy the session-start hook of the plugin for Claude Code writes each setting that the user set as an option, in any repository, whenever the configuration lacks it or holds a different value", () => {
   const root = gitRepo(false);
   const m = userMachine({ claudeModel: "sonnet" });
   m.env.CLAUDE_PLUGIN_OPTION_CLAUDEMODEL = "opus";
@@ -1665,7 +1665,7 @@ test("@spec s-p29yawkkkgk7kxb the session start of the plugin for Claude Code wr
   assert.equal(start.stdout, "");
 });
 
-test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, in which case Claude Code passes no value to the hook", () => {
+test("@spec s-zc7kgjcecj8cnyy the session-start hook of the plugin for Claude Code writes the reviewer's model from Claude Code's settings file into the user's git configuration even where the model is not in the option's list of values, in which case Claude Code passes no value to the hook", () => {
   const m = userMachine({ claudeModel: "opus" });
   writeFileSync(join(m.env.CLAUDE_CONFIG_DIR!, "settings.json"), JSON.stringify({
     pluginConfigs: {
@@ -1683,7 +1683,7 @@ test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Co
   assert.equal(start.stdout, "");
 });
 
-test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Code finds the reviewer's model in Claude Code's settings file under the plugin's id even if the name of the plugin's marketplace contains a character that Claude Code replaces with a hyphen when it builds the name of the plugin's data directory", () => {
+test("@spec s-zc7kgjcecj8cnyy the session-start hook of the plugin for Claude Code finds the reviewer's model in Claude Code's settings file under the plugin's id even if the name of the plugin's marketplace contains a character that Claude Code replaces with a hyphen when it builds the name of the plugin's data directory", () => {
   const m = { ...userMachine(), data: "" };
   m.data = `${m.dir}/data/specsheriff-my-fork`;
   writeFileSync(join(m.env.CLAUDE_CONFIG_DIR!, "settings.json"), JSON.stringify({
@@ -1698,7 +1698,7 @@ test("@spec s-p29yawkkkgk7kxb the session-start hook of the plugin for Claude Co
   assert.equal(m.setting("claudeEffort"), null, "the options of the plugin from another marketplace are not read");
 });
 
-test("@spec s-p29yawkkkgk7kxb the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options", () => {
+test("@spec s-zc7kgjcecj8cnyy the session-start hook records that the user has been asked about the settings of the runner claude, in any repository, only where the user set every one of them in the plugin's options", () => {
   const some = userMachine();
   some.env.CLAUDE_PLUGIN_OPTION_CLAUDEMODEL = "opus";
   some.env.CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT = "high";
@@ -1713,23 +1713,58 @@ test("@spec s-p29yawkkkgk7kxb the session-start hook records that the user has b
   assert.equal(outside.stdout, "");
 });
 
-test("@spec s-p29yawkkkgk7kxb in Copilot, in Cursor and in Grok Build, the session-start hook writes none of the settings in the plugin's options and does not record that the user has been asked about them, and in a repository that uses the method it names each setting that the user's configuration lacks", () => {
+test("@spec s-zc7kgjcecj8cnyy the session-start hook of the plugin for Claude Code writes the plugin's options into the user's git configuration before it looks for the settings that the user has yet to confirm and before it compares settings with their defaults", () => {
+  const some = userMachine({ claudeEffort: "low" });
+  Object.assign(some.env, { CLAUDE_PLUGIN_OPTION_CLAUDEMODEL: "opus", CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT: "high" });
+  const start = pluginHook("session-start", some, gitRepo(true));
+  assert.equal(start.status, 0, start.stderr);
+  assert.doesNotMatch(start.stdout, /claudeModel: default/, "the option gave the configuration the setting that it lacked");
+  assert.match(start.stdout, /specsheriff\.review\.claudeFallbackModel: default sonnet/);
+  assert.equal(some.setting("claudeComparedWithDefaults"), "true");
+  assert.doesNotMatch(start.stdout, /claudeEffort is low/, "the option replaced the value that differed from the default");
+
+  // Where every option is set, the hook has recorded that the user has been asked before it looks for that record.
+  const every = userMachine();
+  Object.assign(every.env, { CLAUDE_PLUGIN_OPTION_CLAUDEMODEL: "opus", CLAUDE_PLUGIN_OPTION_CLAUDEFALLBACKMODEL: "sonnet", CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT: "high" });
+  assert.doesNotMatch(pluginHook("session-start", every, gitRepo(true)).stdout, /specsheriff\.review/);
+});
+
+/** The settings of the runner claude, as a user has set them in the plugin's options. */
+const OPTIONS = { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" };
+
+/** Starts a session in a harness other than Claude Code, on a machine whose user has set every option of the plugin in Claude Code's settings file. */
+function besideClaudeCode(harness: "copilot" | (typeof DECLARED)[number], root: string): { stdout: string; m: ReturnType<typeof userMachine> } {
+  const m = userMachine();
+  writeFileSync(join(m.env.CLAUDE_CONFIG_DIR!, "settings.json"), JSON.stringify({ pluginConfigs: { "specsheriff@specsheriff-marketplace": { options: OPTIONS } } }));
+  const start = harness === "copilot" ? copilotHook("session-start", m.env, m.data, root) : inHarness(harness, "session-start", root, "", { env: m.env, more: { CLAUDE_PLUGIN_DATA: harness === "grok" ? m.data : undefined, GROK_SESSION_ID: "a-session" } });
+  assert.equal(start.status, 0, start.stderr);
+  return { stdout: start.stdout, m };
+}
+
+test("@spec s-zc7kgjcecj8cnyy in Copilot, in Cursor and in Grok Build, the session-start hook writes none of the settings in the plugin's options and does not record that the user has been asked about them", () => {
   for (const harness of ["copilot", ...DECLARED] as const) {
-    const m = userMachine();
-    const options = { claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" };
-    writeFileSync(join(m.env.CLAUDE_CONFIG_DIR!, "settings.json"), JSON.stringify({ pluginConfigs: { "specsheriff@specsheriff-marketplace": { options } } }));
-    const start = (root: string) =>
-      harness === "copilot" ? copilotHook("session-start", m.env, m.data, root) : inHarness(harness, "session-start", root, "", { env: m.env, more: { CLAUDE_PLUGIN_DATA: harness === "grok" ? m.data : undefined, GROK_SESSION_ID: "a-session" } });
-    const outside = start(gitRepo(false));
-    assert.equal(outside.status, 0, outside.stderr);
-    for (const key of [...Object.keys(options), "claudeAsked"]) assert.equal(m.setting(key), null, `${harness}: ${key}`);
-    const inside = start(gitRepo(true));
-    for (const key of Object.keys(options)) assert.match(inside.stdout, new RegExp(`specsheriff\\.review\\.${key}: default`), harness);
+    const { m } = besideClaudeCode(harness, gitRepo(false));
+    for (const key of [...Object.keys(OPTIONS), "claudeAsked"]) assert.equal(m.setting(key), null, `${harness}: ${key}`);
+  }
+});
+
+test("@spec s-p29yawkkkgk7kxb in Copilot, in Cursor and in Grok Build, the session-start hook names each setting that the user's configuration lacks, even where the user has set it in the plugin's options in Claude Code, and then sets the runner's key to true", () => {
+  for (const harness of ["copilot", ...DECLARED] as const) {
+    const { stdout, m } = besideClaudeCode(harness, gitRepo(true));
+    for (const key of Object.keys(OPTIONS)) assert.match(stdout, new RegExp(`specsheriff\\.review\\.${key}: default`), harness);
     assert.equal(m.setting("claudeAsked"), "true", harness);
   }
 });
 
-test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session start names each setting that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine", () => {
+test("@spec s-p29yawkkkgk7kxb in a repository whose root holds no sheriff.config.json, the session-start hook names no setting that the user's configuration lacks, and sets the key of no runner", () => {
+  const m = userMachine();
+  const start = pluginHook("session-start", m, gitRepo(false));
+  assert.equal(start.status, 0, start.stderr);
+  assert.equal(start.stdout, "");
+  assert.equal(m.setting("claudeAsked"), null);
+});
+
+test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session-start hook names each setting that the user's configuration lacks, with its default, and has the agent ask the user about them once on each machine", () => {
   const root = gitRepo(true);
   const m = userMachine({ claudeModel: "opus" });
   const first = pluginHook("session-start", m, root);
@@ -1744,7 +1779,7 @@ test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session 
   assert.doesNotMatch(second.stdout, /specsheriff\.review/);
 });
 
-test("@spec s-p29yawkkkgk7kxb in a repository that uses the method, the session start names each setting of the runner claude that differs from its default, with its default and both ways to reset it, once on each machine", () => {
+test("@spec s-nz83vj6screqddp in a repository that uses the method, the session-start hook names each setting of the runner claude that differs from its default, with its default and both ways to reset it, once on each machine", () => {
   const root = gitRepo(true);
   const m = userMachine({ claudeModel: "opus", claudeFallbackModel: "haiku" });
   m.env.CLAUDE_PLUGIN_OPTION_CLAUDEEFFORT = "low";
@@ -1778,7 +1813,7 @@ function withToolsFromOpenAI(agent: string, installed = true): ReturnType<typeof
 }
 
 test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names a runner, the session-start hook reports the settings of that runner, whichever plugin's tools the git hooks would use", () => {
-  for (const [runner, other] of [["claude", "codex"], ["codex", "claude"], ["agy", "claude"]] as const) {
+  for (const [runner, other] of [["claude", "codex"], ["codex", "claude"], ["agy", "claude"], ["gemini", "claude"], ["qwen", "claude"]] as const) {
     const m = withToolsFromOpenAI(other);
     const root = gitRepo(false);
     writeFileSync(join(root, "sheriff.config.json"), JSON.stringify({ code: [], tests: [], review: { runner } }) + "\n");
@@ -1806,7 +1841,7 @@ test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner, the ses
 });
 
 test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and the git hooks would use the npm package's copy of the SpecSheriff tools, the session-start hook reports the settings of the default runner of that copy", () => {
-  for (const [installed, runner] of [[["codex"], "codex"], [["claude", "codex"], "claude"], [["agy"], "agy"]] as const) {
+  for (const [installed, runner] of [[["codex"], "codex"], [["claude", "codex"], "claude"], [["agy", "gemini", "qwen"], "agy"], [["gemini", "qwen"], "gemini"], [["qwen"], "qwen"]] as const) {
     const m = userMachine();
     const copy = `${m.dir}/npm copy`;
     mkdirSync(`${copy}/node_modules`, { recursive: true });
@@ -1819,20 +1854,59 @@ test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and the 
   }
 });
 
-test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and only Antigravity CLI is installed, the session-start hook of the plugin for Claude Code reports the settings of the runner agy: each one that the user's configuration lacks and each one that differs from its default, once on each machine", () => {
+/** What the plugin's session-start hook says about the settings of a runner whose CLI is the only one installed, and what the hook records about them. */
+function onlyInstalled(runner: "agy" | "gemini" | "qwen", settings: Record<string, string>): { first: string; second: string; m: ReturnType<typeof userMachine> } {
+  const m = userMachine(settings);
+  m.env.PATH = pathWithRunners(runner);
   const root = gitRepo(true);
-  const m = userMachine({ agyEffort: "low" });
-  m.env.PATH = pathWithRunners("agy");
-  const first = pluginHook("session-start", m, root);
+  const [first, second] = [pluginHook("session-start", m, root), pluginHook("session-start", m, root)];
   assert.equal(first.status, 0, first.stderr);
-  assert.match(first.stdout, /These settings of its runner agy are not confirmed on this machine:\n {2}specsheriff\.review\.agyModel: default empty, the model that Antigravity CLI chooses\n/);
-  assert.match(first.stdout, /specsheriff\.review\.agyEffort is low, and its default is high: git config --global specsheriff\.review\.agyEffort high/);
-  assert.doesNotMatch(first.stdout, /specsheriff\.review\.(claude|codex)|\/plugin configure/);
-  assert.equal(m.setting("agyAsked"), "true");
-  assert.equal(m.setting("agyComparedWithDefaults"), "true");
-  assert.equal(m.setting("claudeAsked"), null);
-  assert.equal(m.setting("agyModel"), null, "the hook writes no setting itself");
-  assert.doesNotMatch(pluginHook("session-start", m, root).stdout, /specsheriff\.review/);
+  const others = ["claude", "codex", "agy", "gemini", "qwen"].filter((name) => name !== runner);
+  assert.doesNotMatch(first.stdout, new RegExp(`specsheriff\\.review\\.(${others.join("|")})|/plugin configure`));
+  return { first: first.stdout, second: second.stdout, m };
+}
+
+test("@spec s-p29yawkkkgk7kxb where sheriff.config.json names no runner and only the CLI of agy, gemini or qwen is installed, the session-start hook names each setting of that runner that the user's configuration lacks, with its default, once for each runner on each machine, and then sets the runner's key to true", () => {
+  const agy = onlyInstalled("agy", { agyEffort: "high" });
+  assert.match(agy.first, /These settings of its runner agy are not confirmed on this machine:\n {2}specsheriff\.review\.agyModel: default empty, the model that Antigravity CLI chooses\n/);
+  assert.doesNotMatch(agy.first, /specsheriff\.review\.agyEffort/);
+  const gemini = onlyInstalled("gemini", {});
+  assert.match(gemini.first, /These settings of its runner gemini are not confirmed on this machine:\n {2}specsheriff\.review\.geminiModel: default pro\n {2}specsheriff\.review\.geminiEffort: default empty, the reasoning effort that Gemini CLI chooses\n/);
+  // That the user has been asked about another runner does not count.
+  const qwen = onlyInstalled("qwen", { geminiAsked: "true" });
+  assert.match(qwen.first, /These settings of its runner qwen are not confirmed on this machine:\n {2}specsheriff\.review\.qwenModel: default empty, the model that the user has chosen in Qwen Code\n {2}specsheriff\.review\.qwenEffort: default empty, the reasoning effort that the user has chosen in Qwen Code\n/);
+  for (const [runner, { second, m }] of [["agy", agy], ["gemini", gemini], ["qwen", qwen]] as const) {
+    assert.equal(m.setting(`${runner}Asked`), "true");
+    assert.equal(m.setting("claudeAsked"), null);
+    assert.equal(m.setting(`${runner}Model`), null, "the hook writes no setting itself");
+    assert.doesNotMatch(second, /specsheriff\.review/);
+  }
+});
+
+test("@spec s-nz83vj6screqddp the session-start hook names each setting of the runners agy, gemini and qwen that differs from its default, with its default and the git command that writes it, once for each runner on each machine, and then sets the runner's key to true", () => {
+  const agy = onlyInstalled("agy", { agyModel: "", agyEffort: "low" });
+  assert.match(agy.first, /specsheriff\.review\.agyEffort is low, and its default is high: git config --global specsheriff\.review\.agyEffort high/);
+  assert.doesNotMatch(agy.first, /specsheriff\.review\.agyModel is/);
+  const gemini = onlyInstalled("gemini", { geminiModel: "", geminiEffort: "low" });
+  assert.match(gemini.first, /specsheriff\.review\.geminiModel is empty, and its default is pro: git config --global specsheriff\.review\.geminiModel pro\n/);
+  assert.match(gemini.first, /specsheriff\.review\.geminiEffort is low, and its default is empty, the reasoning effort that Gemini CLI chooses: git config --global specsheriff\.review\.geminiEffort ""\n/);
+  // A comparison made for another runner does not count.
+  const qwen = onlyInstalled("qwen", { qwenModel: "some-model", qwenEffort: "", geminiComparedWithDefaults: "true" });
+  assert.match(qwen.first, /specsheriff\.review\.qwenModel is some-model, and its default is empty, the model that the user has chosen in Qwen Code: git config --global specsheriff\.review\.qwenModel ""\n/);
+  assert.doesNotMatch(qwen.first, /specsheriff\.review\.qwenEffort is/);
+  for (const [runner, { second, m }] of [["agy", agy], ["gemini", gemini], ["qwen", qwen]] as const) {
+    assert.equal(m.setting(`${runner}ComparedWithDefaults`), "true");
+    assert.doesNotMatch(second, /specsheriff\.review/);
+  }
+});
+
+test("@spec s-477gtdrkw34dzxw when a session starts in Claude Code, the agent's hook writes into the user's git configuration the settings of the runner claude that the user has set in the plugin's options", () => {
+  const m = userMachine({ claudeEffort: "low" });
+  m.env.CLAUDE_PLUGIN_OPTION_CLAUDEMODEL = "opus";
+  const start = pluginHook("session-start", m, gitRepo(true));
+  assert.equal(start.status, 0, start.stderr);
+  assert.equal(m.setting("claudeModel"), "opus");
+  assert.equal(m.setting("claudeEffort"), "low", "a setting that is not among the options stays as it is");
 });
 
 test("@spec s-477gtdrkw34dzxw when a session starts, the agent's hook has the agent tell the user which settings of each runner differ from their defaults, and how to reset them", () => {
@@ -1877,7 +1951,7 @@ test("@spec s-eajb9dhnynmz77u for a chosen extension whose removal manifest the 
   assert.equal(said("withdrawn"), "", "an extension whose choice an owner has withdrawn");
 });
 
-test("@spec s-p29yawkkkgk7kxb the session start compares the settings of the runner with their defaults only in a repository that uses the method, and names no setting whose value is its default", () => {
+test("@spec s-nz83vj6screqddp the session-start hook compares the settings of the runner with their defaults only in a repository that uses the method, and names no setting whose value is its default", () => {
   const m = userMachine({ claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" });
   const outside = pluginHook("session-start", m, gitRepo(false));
   assert.equal(outside.stdout, "");
@@ -1902,13 +1976,15 @@ test("@spec s-tnz9zgqx8c629a7 the session-start hook and spec-init in the plugin
 
 test("@spec s-ttsc8tpnu46q53s spec-init works out which runner sheriff review would run, offers each setting of that runner that the configuration lacks and that has not been asked about yet, writes what the user answers and marks the settings as asked about", () => {
   const init = read(`${PLUGIN}/skills/spec-init/SKILL.md`).replace(/\s+/g, " ");
-  assert.match(init, /The runner is the one that `review\.runner` in `sheriff\.config\.json` names\. If the file names none, the runner is the first of `claude`, `codex` and `agy` whose CLI is installed on this machine, or `claude` if none of the three CLIs is/);
+  assert.match(init, /The runner is the one that `review\.runner` in `sheriff\.config\.json` names\. If the file names none, the runner is the first of `claude`, `codex`, `agy`, `gemini` and `qwen` whose CLI is installed on this machine, or `claude` if none of these CLIs is/);
   for (const [key, value] of [["claudeModel", "opus"], ["claudeFallbackModel", "sonnet"], ["claudeEffort", "high"], ["codexEffort", "high"], ["agyEffort", "high"]]) {
     assert.match(init, new RegExp(`\`specsheriff\\.review\\.${key}\` \\(default \`${value}\`\\)`), key);
   }
   assert.match(init, /`specsheriff\.review\.codexModel` \(empty by default, which means the model that Codex chooses/);
   assert.match(init, /`specsheriff\.review\.agyModel` \(empty by default, which means the model that Antigravity CLI chooses/);
-  for (const runner of ["claude", "codex", "agy"]) assert.ok(init.includes(`\`specsheriff.review.${runner}Asked\``), runner);
+  assert.match(init, /`specsheriff\.review\.geminiModel` \(default `pro`, .*?\) and `specsheriff\.review\.geminiEffort` \(empty by default, which means the reasoning effort that Gemini CLI chooses\)/);
+  assert.match(init, /`specsheriff\.review\.qwenModel` and `specsheriff\.review\.qwenEffort` \(both empty by default, which means the model and the reasoning effort that the user has chosen in Qwen Code\)/);
+  assert.match(init, /`specsheriff\.review\.<runner>Asked`, in which `<runner>` is the runner's name/);
   assert.match(init, /Read each of that runner's settings and its flag with `git config --get`\. If a setting is missing and the flag is not `true`, show the user the default of each missing setting and ask them to confirm it or name another/);
   assert.match(init, /Write each value they give, including a default that they confirm, with `git config --global specsheriff\.review\.<setting> <value>`/);
   assert.match(init, /Then set the flag to `true` with `git config --global`/);

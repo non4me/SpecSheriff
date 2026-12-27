@@ -506,8 +506,8 @@ test("@spec s-p83tx24zu8tydw6 spec-init in the npm package begins with sheriff i
   assert.ok(before.length < text.length);
   assert.doesNotMatch(before, /Run |run /, "nothing is run before sheriff init");
   assert.doesNotMatch(text, /check-node|packages\.mjs|session-start/);
-  assert.match(text, /the runner is the first of `claude`, `codex` and `agy` whose CLI is installed on this machine, or `claude` if none of the three CLIs is/);
-  for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "claudeAsked", "codexModel", "codexEffort", "codexAsked", "agyModel", "agyEffort", "agyAsked"]) assert.ok(text.includes(`specsheriff.review.${key}`), key);
+  assert.match(text, /the runner is the first of `claude`, `codex`, `agy`, `gemini` and `qwen` whose CLI is installed on this machine, or `claude` if none of these CLIs is/);
+  for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "codexModel", "codexEffort", "agyModel", "agyEffort", "geminiModel", "geminiEffort", "qwenModel", "qwenEffort", "<runner>Asked"]) assert.ok(text.includes(`specsheriff.review.${key}`), key);
 });
 
 test("@spec s-p83tx24zu8tydw6 spec-review in the npm package has the agent give the owner the command that records the owner's approval, and never run that command itself", () => {

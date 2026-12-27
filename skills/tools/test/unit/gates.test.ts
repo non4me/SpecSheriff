@@ -1353,6 +1353,10 @@ test("@spec s-avvnasjhsfkgajh passes a runner only the environment variables tha
   const antigravity = { GEMINI_API_KEY: "k", GOOGLE_GEMINI_BASE_URL: "http://g", AGY_ADC_AUTH: "true", GOOGLE_CLOUD_LOCATION: "l", GOOGLE_CLOUD_QUOTA_PROJECT: "p",
     GOOGLE_APPLICATION_CREDENTIALS: "/a.json", DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/bus" };
   assert.deepEqual(Object.keys(runnerEnv({ ...antigravity, ANTIGRAVITY_AGENT: "1", ANTIGRAVITY_CONVERSATION_ID: "c" })).sort(), Object.keys(antigravity).sort());
+  // So do those by which Gemini CLI and Qwen Code find their credentials and choose the model and its provider, but not those that they set for their sessions or that name the user's own folders.
+  const others = { GEMINI_API_KEY_AUTH_MECHANISM: "bearer", GEMINI_CLI_CUSTOM_HEADERS: "h", GEMINI_CLI_USE_COMPUTE_ADC: "true", GEMINI_FORCE_FILE_STORAGE: "true", GEMINI_FORCE_ENCRYPTED_FILE_STORAGE: "true", GEMINI_MODEL: "m",
+    GOOGLE_API_KEY: "k", GOOGLE_GENAI_USE_VERTEXAI: "true", CLOUD_SHELL: "true", WSL_DISTRO_NAME: "Ubuntu", DASHSCOPE_API_KEY: "k", QWEN_MODEL: "m", QWEN_OAUTH: "o" };
+  assert.deepEqual(Object.keys(runnerEnv({ ...others, GEMINI_CLI: "1", GEMINI_CLI_HOME: "/h", GEMINI_SYSTEM_MD: "/s", QWEN_CODE: "1", QWEN_HOME: "/q", QWEN_SYSTEM_MD: "/s" })).sort(), Object.keys(others).sort());
 });
 
 test("@spec s-avvnasjhsfkgajh starts the program that an npm command script starts, with the arguments that the script passes, rather than starting the script through a shell", () => {
