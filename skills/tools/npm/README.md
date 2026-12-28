@@ -195,6 +195,10 @@ OpenCode or Pi and the hook file for Gemini CLI or Qwen Code run `sheriff instal
   later version replaces the copy, and an earlier version leaves it as it is;
 - it writes the path to that copy into your global git configuration, under the key `specsheriff.npmPluginData`.
 
+In OpenCode, Pi, Gemini CLI and Qwen Code, keys that begin with `specsheriff.review.` are also written into your global git
+configuration when a session starts. They record that you have been asked about the reviewer's settings and told which of them
+differ from their defaults. Your agent also writes under such keys the settings that you give in reply.
+
 The plugin for OpenCode and Pi keeps a record of each session in `~/.specsheriff/sessions/`. The record contains the messages that you typed into
 the terminal interface and the messages that the agent wrote to you. When OpenCode or Pi loads the plugin, the plugin deletes each record to
 which nothing has been added for 30 days.
@@ -208,6 +212,9 @@ To undo everything that this package has set up, run `npx -y specsheriff@<versio
 removes from the repository what `sheriff init` wrote, but keeps `specs/`. Then delete the folders `~/.specsheriff/tools/` and
 `~/.specsheriff/sessions/`, and run
 `git config --global --unset specsheriff.npmPluginData`.
+
+The keys that begin with `specsheriff.review.` hold the reviewer's settings, which the plugins for Claude Code and Codex CLI also use. If you have
+neither plugin, remove these keys with `git config --global --remove-section specsheriff.review`.
 
 ## Privacy
 

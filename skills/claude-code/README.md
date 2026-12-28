@@ -247,9 +247,18 @@ how to choose one agent for the whole project.
 
 ## Taking SpecSheriff out: the skill `spec-remove`
 
-`sheriff remove` removes from the repository what `sheriff init` writes, for either agent: the git
-hooks, the declarations, SpecSheriff's block of instructions in the instruction files for agents, the line in `.gitattributes` that was written by releases before 0.8.0, `core.hooksPath` and `sheriff.config.json`. It keeps `specs/`, which belongs to the
-project, and each hook or declaration that differs from what init writes, naming each. It stages
+`sheriff remove` removes from the repository everything that `sheriff init` writes, whichever agent it was written for:
+
+- the git hooks and `core.hooksPath`;
+- the declarations;
+- the plugin files for OpenCode and Pi;
+- the hook files and the skill files for Gemini CLI and Qwen Code;
+- SpecSheriff's block of instructions in the instruction files for agents;
+- the line in `.gitattributes` that releases before 0.8.0 wrote;
+- `sheriff.config.json`.
+
+It keeps `specs/`, which belongs to the
+project. It also keeps each hook or declaration that differs from what `sheriff init` writes, and names each one. It stages
 nothing, so commit the result, or ask the agent to do so. After `sheriff remove` has run, the agent offers to
 remove the plugin from the machine with two commands, run in the repository's folder:
 
@@ -609,10 +618,10 @@ says. If Node.js is missing, the agent gives you a command that installs it. Tha
   the checks of the repository's setup, as `sheriff doctor` does, and has the agent tell you about each check that
   fails. The hook that runs before a shell command lets a
   command whose text contains a call to `sheriff approve` that approves a node run only after you confirm the
-  command. In a session whose permission mode is `bypassPermissions`, Claude Code runs a command without asking you,
-  so the hook refuses such a command instead. The reason that the hook gives tells the agent to ask you to run the
-  command yourself. While the specification's strict flag is off, the reason also names `sheriff request-approval`,
-  with which the agent asks the independent reviewer to approve the node on your behalf. The hook does not see a call
+  command. In Cursor, in Antigravity and in a Claude Code session whose permission mode is
+  `bypassPermissions`, the hook instead refuses such a command, because it could run there without your confirmation. The reason that the hook gives tells the agent to ask you to run the
+  command yourself. While the specification's strict flag is off, the reason also names `sheriff request-approval`, except in Cursor.
+  With that command, the agent asks the independent reviewer to approve the node on your behalf. The hook does not see a call
   to `sheriff approve` that a script makes when the command runs the script.
   The skill `spec-review` therefore tells the agent to write the call in the text of the command itself. The same hook
   refuses a command whose text tells git to bypass the git hooks, as [What the checks refuse](#what-the-checks-refuse)

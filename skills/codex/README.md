@@ -176,8 +176,8 @@ agree to. The guide to the plugin for Claude Code describes
 
 ## Taking SpecSheriff out: the skill `spec-remove`
 
-`sheriff remove` takes out of the repository what `sheriff init` writes for either agent, and keeps
-`specs/`; the skill then offers to remove the plugin from the machine:
+`sheriff remove` takes out of the repository everything that `sheriff init` writes, whichever agent it was written for, and keeps
+`specs/`. The skill `spec-remove` then offers to remove the plugin from the machine:
 
 ```sh
 codex plugin remove specsheriff@specsheriff-marketplace
