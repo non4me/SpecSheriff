@@ -233,6 +233,22 @@ Code offers the new release once the version in `plugin.json` has changed. When 
 Claude Code installs the release in the background. Codex CLI installs it in the background when the next session starts.
 The command `codex plugin marketplace upgrade` installs it immediately.
 
+### The tag of a version that Anthropic's directory has published
+
+Anthropic's plugin directory reads the branch `release`, and checks each new version before it publishes that version. The
+tag `v<version>` does not show whether the directory has accepted the version. So, once the directory has published a version,
+the agent adds the tag `directory-v<version>` to the commit that has the tag `v<version>`, and pushes the new tag:
+
+```sh
+git tag directory-v<version> "v<version>^{commit}"
+git push origin directory-v<version>
+```
+
+A user who has to return to an older version can then choose one that the directory has accepted. `README.md` says how to do so.
+
+The name of the new tag does not begin with `v`. So `npm run release`, which looks for the newest release tag, ignores the new
+tag, and pushing it does not start the workflow that publishes the npm package.
+
 ### The npm package
 
 Pushing a release tag starts the workflow `.github/workflows/npm.yml` on GitHub Actions. The workflow publishes the tarball of the npm

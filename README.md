@@ -79,6 +79,23 @@ For any other coding agent that supports the Model Context Protocol (MCP), the s
 agent SpecSheriff's skills and tools. [The package's guide](skills/tools/npm/README.md#starting-the-mcp-server) says how to start the server.
 In such an agent, nothing checks an edit before the edit is made, but the git hooks still check every commit.
 
+### Returning to an older version
+
+Every release has a tag `v<version>`. A release that Anthropic's plugin directory has checked and published also has the tag
+`directory-v<version>`. To install the plugin for Claude Code from a tag, such as `directory-v1.13.0`, run these commands:
+
+```sh
+claude plugin marketplace remove specsheriff-marketplace
+claude plugin marketplace add non4me/SpecSheriff#directory-v1.13.0
+claude plugin install specsheriff@specsheriff-marketplace
+```
+
+The first command also uninstalls the plugin and deletes the options that you set for it. After the last command, the plugin
+stays at the version that the tag names. To receive new releases again, run the same commands with `release` in place of the tag.
+
+These commands affect only the machine on which you run them. If a newer release of SpecSheriff has added or changed files in
+your project, such as SpecSheriff's git hooks, also revert the commits that contain those changes.
+
 ## License
 
 What a project installs — the tools, the skills, the guidelines and the worked example — is licensed
