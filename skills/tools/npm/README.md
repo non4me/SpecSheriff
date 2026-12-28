@@ -160,7 +160,8 @@ If your harness supports the Skills extension of MCP, it also lists SpecSheriff'
 
 ## Setting a project up
 
-Ask the agent to set the project up for SpecSheriff. It then follows the skill `spec-init`, which also asks you about the project's settings.
+Ask the agent to set the project up for SpecSheriff. It then follows the skill `spec-init`. The agent first tells you what
+`sheriff init` would change and asks whether to run it, and then asks you about the project's settings.
 
 To set the project up yourself, run this command once, at the root of the project's repository:
 

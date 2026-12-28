@@ -309,7 +309,7 @@ test("@spec s-nabhskstujukpw5 the file .opencode/plugins/specsheriff/tui.js load
   assert.equal(await waiting.loadedWithin(5000), true);
 });
 
-test("@spec s-nabhskstujukpw5 the command npx -y specsheriff@latest init --agent opencode or --agent pi adds the plugin file to a project. On a machine without a copy of the SpecSheriff tools, the plugin file then installs the npm package and loads the plugin, which refuses an edit that forges an approval", () => {
+test("@spec s-nabhskstujukpw5 the npm package's command init --agent opencode or init --agent pi adds the plugin file to a project. On a machine without a copy of the SpecSheriff tools, the plugin file then installs the npm package and loads the plugin, which refuses an edit that forges an approval", () => {
   for (const harness of EACH) {
     const m = machine();
     const root = folder("project");

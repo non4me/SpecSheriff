@@ -48,6 +48,12 @@ installs the plugin on their machine.
 **When.** Once, when a repository adopts the method, before anything is written into its
 specification. Ask the agent to set the repository up for SpecSheriff.
 
+**What it asks.** First, whether to run `sheriff init --agent codex`, the command that sets the project up. The question
+tells you what the command would write, which git hooks of the repository would stop running, and that Codex would
+run the agent's hooks. If you do not agree, the agent stops before anything in the repository has changed. The agent then
+asks where the system's code and its tests live and which command runs the tests. It also asks for the reviewer's
+settings, unless you have already been asked about them on this machine.
+
 **What it changes.** `sheriff init --agent codex` writes the git hooks into `.githooks/` and turns
 them on; writes the agent's hooks for Codex into `.codex/hooks.json`, beside any hook already there;
 writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, which names you as the
@@ -170,7 +176,7 @@ or when the hook that runs when a session starts reports that a check of the set
 has the agent run `sheriff doctor --read`. That command runs the checks of the repository's setup, and has the reader
 of instruction files for agents read each line of `AGENTS.md` and the other instruction files for agents that has
 been added or changed since the last check. Where running `sheriff init --agent codex` again would make a failing
-check pass, the agent runs that command once. The agent then goes over the reader's items with you, one at a time, and changes only what you
+check pass, the agent asks you whether to run it, and runs it once if you agree. The agent then goes over the reader's items with you, one at a time, and changes only what you
 agree to. The guide to the plugin for Claude Code describes
 [the skill](../claude-code/README.md#spec-doctor--checking-the-setup-and-the-instruction-files-for-agents) in full.
 

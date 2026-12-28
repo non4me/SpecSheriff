@@ -68,10 +68,31 @@ of these placeholders that is still in the command as it is.
 node "${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs" session-start --plugin-only "--data=${CLAUDE_PLUGIN_DATA}" "--grok-data=${GROK_PLUGIN_DATA}"
 ```
 
-1. Run `sheriff init` at the root of the repository and report what it prints: each file written,
-   each one replaced because an earlier release of SpecSheriff wrote it, each file left as it was
-   because it differs from what `sheriff init` would write, and what is left to do. Running it again
-   changes nothing.
+1. Ask the user whether to run `sheriff init`. The question names the following:
+   - the git hooks that `sheriff init` writes into `.githooks` and turns on;
+   - each git hook of the repository that would then stop running. Those hooks are the files in the folder
+     whose path `git rev-parse --git-path hooks` prints, except git's samples, whose names end in `.sample`.
+     Where that folder is `.githooks`, no git hook would stop running;
+   - the other files that `sheriff init` writes or changes: `sheriff.config.json` and
+     `specs/_guidelines/project.json` where they are missing, and the instruction file for agents, such as
+     `CLAUDE.md` or `AGENTS.md`, into which it writes SpecSheriff's block of instructions;
+   - what your harness then installs, updates or runs, such as the plugin that `sheriff init` declares or the
+     agent's hooks that it writes for your harness.
+
+   Where you run `sheriff init` without the option `--agent`, it sets the project up for Claude Code. The
+   question then also says the following:
+   - `sheriff init` declares the marketplace `specsheriff-marketplace` and the plugin for Claude Code in
+     `.claude/settings.json`;
+   - Claude Code updates the plugin automatically on each machine where a user has installed it.
+
+   Run `sheriff init` at the root of the repository only after the user has agreed in reply to this question,
+   even if your harness also shows a permission prompt for the command. The user's request to set the
+   repository up is not that agreement. If the user does not agree, stop there, without carrying out the other
+   steps of this skill.
+
+   Report what `sheriff init` prints: each file written, each one replaced because an earlier release of
+   SpecSheriff wrote it, each file left as it was because it differs from what `sheriff init` would write, and
+   what is left to do. Running `sheriff init` again changes nothing.
 2. Ask the owner for each of the following that `sheriff.config.json` lacks, and write each answer
    there: the glob patterns that match the files holding the system's code, under the key `code`, and
    the files holding its tests, under the key `tests`, such as `src/**/*.ts` and `test/**/*.test.ts`;

@@ -413,9 +413,9 @@ test("@spec s-zfg8vs9gpper3bv the plugin for OpenCode and Pi contains the same s
   assert.equal(spawnSync(process.execPath, [`${tools}/dist/npm.js`, "--version"], { encoding: "utf8" }).stdout.trim(), VERSION);
 });
 
-test("@spec s-zfg8vs9gpper3bv spec-init in the plugin for OpenCode and Pi begins with sheriff init and does none of the work that precedes it in a SpecSheriff plugin", () => {
+test("@spec s-zfg8vs9gpper3bv spec-init in the plugin for OpenCode and Pi begins by asking the user whether to run sheriff init, and does none of the work that spec-init does before that question in a SpecSheriff plugin", () => {
   const text = pluginSkill("spec-init");
-  const before = text.slice(0, text.indexOf("1. Run `sheriff init` at the root of the repository"));
+  const before = text.slice(0, text.indexOf("1. Ask the user whether to run `sheriff init`"));
   assert.ok(before.length < text.length);
   assert.doesNotMatch(before, /Run |run the/);
   assert.doesNotMatch(text, /check-node|packages\.mjs|session-start|\/config/);
@@ -501,11 +501,11 @@ test("@spec s-p83tx24zu8tydw6 the skill spec in the npm package has the agent re
   assert.doesNotMatch(text, /sheriff guide|sheriff show/);
 });
 
-test("@spec s-p83tx24zu8tydw6 spec-init in the npm package begins with sheriff init, does none of the work that precedes it in a plugin, and asks about the settings of the runner that would run the reviewer", () => {
+test("@spec s-p83tx24zu8tydw6 spec-init in the npm package begins by asking the user whether to run sheriff init, does none of the work that spec-init does before that question in a plugin, and asks about the settings of the runner that would run the reviewer", () => {
   const text = skillFile("spec-init");
-  const before = text.slice(0, text.indexOf("1. Run `sheriff init` at the root of the repository"));
+  const before = text.slice(0, text.indexOf("1. Ask the user whether to run `sheriff init`"));
   assert.ok(before.length < text.length);
-  assert.doesNotMatch(before, /Run |run /, "nothing is run before sheriff init");
+  assert.doesNotMatch(before, /Run |run /, "nothing is run before the question about sheriff init");
   assert.doesNotMatch(text, /check-node|packages\.mjs|session-start/);
   assert.match(text, /the runner is the first of `claude`, `codex`, `agy`, `gemini` and `qwen` whose CLI is installed on this machine, or `claude` if none of these CLIs is/);
   for (const key of ["claudeModel", "claudeFallbackModel", "claudeEffort", "codexModel", "codexEffort", "agyModel", "agyEffort", "geminiModel", "geminiEffort", "qwenModel", "qwenEffort", "<runner>Asked"]) assert.ok(text.includes(`specsheriff.review.${key}`), key);

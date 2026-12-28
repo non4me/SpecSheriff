@@ -97,7 +97,11 @@ Ask the agent in your own words. For example:
 **When.** Once, when a repository adopts the method, before anything is written into its
 specification. Ask the agent to set the repository up for SpecSheriff.
 
-**What it asks.** Where the system's code lives, where its tests live, and which command runs the
+**What it asks.** First, whether to run `sheriff init`, the command that sets the project up. The question tells you what
+the command would write, which git hooks of the repository would stop running, and that the project would declare
+the plugin. If you do not agree, the agent stops before anything in the repository has changed.
+
+The agent then asks where the system's code lives, where its tests live, and which command runs the
 tests. It also asks for the reviewer's settings, unless you have set them in the plugin's options or have
 already been asked about them on this machine. The code and the tests are given as glob patterns, such as `src/**/*.ts` and `test/**/*.test.ts`: a
 folder's name alone matches no file inside it. A file that neither pattern matches needs no SpecTag,
@@ -347,8 +351,7 @@ session starts reports that a check of the repository's setup fails. Ask the age
 **What it asks.** The agent runs `sheriff doctor --read`. That command runs the checks of the repository's setup: for
 example, whether git runs the hooks in `.githooks/`, whether those hooks are executable and up to date, and whether
 `sheriff validate` accepts the specification. Where running `sheriff init` again would make a failing check pass, the
-agent runs `sheriff init` once. Where git's `core.hooksPath` names a directory other than `.githooks`, the agent first asks you, since
-`sheriff init` would stop the git hooks in that directory from running.
+agent asks you whether to run it, just as `spec-init` does. If you agree, the agent runs `sheriff init` once.
 
 `sheriff doctor --read` also starts a second agent, the reader of instruction files for agents. The reader reads each
 line of `CLAUDE.md`, `AGENTS.md` and the other instruction files for agents that has been added or changed since the

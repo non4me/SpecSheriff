@@ -110,6 +110,31 @@ test("@spec s-kq6wmdud9c7j2k9 each SpecSheriff plugin contains the skills spec, 
   }
 });
 
+test("@spec s-ttsc8tpnu46q53s immediately before spec-init runs sheriff init, it asks the user whether to run it. The question names the git hooks that sheriff init writes and turns on, each git hook of the repository that would then stop running, the other files that sheriff init writes or changes, including the instruction file for agents into which it writes SpecSheriff's block of instructions, and what the agent's harness then installs, updates or runs. Where spec-init runs sheriff init without the option --agent, the question also says that sheriff init declares the marketplace and the plugin for Claude Code, and that Claude Code updates the plugin automatically on each machine where a user has installed it", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const step = initStep(plugin);
+    for (const phrase of [
+      /^1\. Ask the user whether to run `sheriff init`\. The question names the following:/,
+      /- the git hooks that `sheriff init` writes into `\.githooks` and turns on;/,
+      /- each git hook of the repository that would then stop running/,
+      /the folder whose path `git rev-parse --git-path hooks` prints/,
+      /- the other files that `sheriff init` writes or changes: `sheriff\.config\.json` and `specs\/_guidelines\/project\.json` where they are missing, and the instruction file for agents, such as `CLAUDE\.md` or `AGENTS\.md`, into which it writes SpecSheriff's block of instructions;/,
+      /- what your harness then installs, updates or runs/,
+      /Where you run `sheriff init` without the option `--agent`, it sets the project up for Claude Code\. The question then also says the following: - `sheriff init` declares the marketplace `specsheriff-marketplace` and the plugin for Claude Code in `\.claude\/settings\.json`; - Claude Code updates the plugin automatically on each machine where a user has installed it\./,
+    ]) assert.match(step, phrase, `${plugin}: ${phrase}`);
+    assert.ok(step.indexOf("The question names") < step.indexOf("Run `sheriff init"), `${plugin}: the question comes before sheriff init`);
+  }
+});
+
+test("@spec s-ttsc8tpnu46q53s spec-init runs sheriff init only after the user has agreed in reply to its question, even where the agent's harness also shows a permission prompt for the command. The user's request to set the repository up is not that agreement. Where the user does not agree, spec-init stops without carrying out its other steps", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const step = initStep(plugin);
+    assert.match(step, /Run `sheriff init(?: --agent codex)?` at the root of the repository only after the user has agreed in reply to this question, even if your harness also shows a permission prompt for the command\./, plugin);
+    assert.match(step, /The user's request to set the repository up is not that agreement\./, plugin);
+    assert.match(step, /If the user does not agree, stop there, without carrying out the other steps of this skill\./, plugin);
+  }
+});
+
 test("@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, and in the plugin for Codex CLI it adds --agent codex. Then it asks the user for each item that sheriff.config.json lacks. The items are the glob patterns that match the code, the glob patterns that match the tests and the command that runs the tests. It writes each answer under its key in sheriff.config.json and warns that a pattern naming only a folder matches no file in it", () => {
   assert.match(read(`${PLUGIN}/skills/spec-init/SKILL.md`), /Run `sheriff init`/);
   assert.match(read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`), /Run `sheriff init --agent codex`/);
@@ -126,13 +151,20 @@ test("@spec s-ttsc8tpnu46q53s spec-init runs sheriff init, and in the plugin for
   }
 });
 
+/** Step 1 of spec-init in `plugin`, in which the agent asks about `sheriff init` and runs it. Every run of whitespace in the step is replaced with one space. */
+function initStep(plugin: string): string {
+  const step = /^1\. [\s\S]*?(?=^2\. )/m.exec(read(`${plugin}/skills/spec-init/SKILL.md`));
+  assert.ok(step, plugin);
+  return step[0].replace(/\s+/g, " ").trim();
+}
+
 /** The sentence in a skill of the plugin for Claude Code that says how to tell whether the skill is running in Antigravity. Every run of whitespace in the sentence is replaced with one space. */
 const IN_ANTIGRAVITY = "If the path to this file contains `.gemini/config/plugins/`, or `.gemini\\config\\plugins\\` on Windows, you are running in Antigravity.";
 
 test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Claude Code adds --agent antigravity to sheriff init where its SKILL.md is inside the directory in which Antigravity keeps installed plugins. spec-init in the plugin for Codex CLI, which Antigravity does not run, names neither that option nor that directory", () => {
   const text = read(`${PLUGIN}/skills/spec-init/SKILL.md`).replace(/\s+/g, " ");
   const at = text.indexOf(`${IN_ANTIGRAVITY} There, add the option \`--agent antigravity\` whenever you run \`sheriff init\`.`);
-  assert.ok(at > 0 && at < text.indexOf("1. Run `sheriff init`"), "the agent reads this before it runs sheriff init");
+  assert.ok(at > 0 && at < text.indexOf("1. Ask the user whether to run `sheriff init`"), "the agent reads this before it asks about sheriff init");
   assert.match(text, /In Copilot, Cursor, Grok Build and Antigravity, the plugin's hook makes the plugin's copy of the SpecSheriff tools when a session starts/);
   assert.doesNotMatch(read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`), /--agent antigravity|\.gemini\//i);
 });
@@ -420,14 +452,14 @@ test("@spec s-4xhnj5v8nd5vgb5 spec-doctor's description names the case where the
   }
 });
 
-test("@spec s-4xhnj5v8nd5vgb5 spec-doctor runs sheriff doctor --read, runs sheriff init once where that fixes a failing check (with --agent codex for Codex) and then runs the checks again, reports each check that still fails, goes over the items in the reader's answer one at a time and runs sheriff doctor --snapshot last", () => {
+test("@spec s-4xhnj5v8nd5vgb5 spec-doctor runs sheriff doctor --read, asks the user whether to run sheriff init where running it would make a failing check pass, runs it once if the user agrees (with --agent codex for Codex) and then runs the checks again, reports each check that still fails, goes over the items in the answer of the reader of instruction files for agents one at a time, and finally runs sheriff doctor --snapshot", () => {
   assert.match(read(`${PLUGIN}/skills/spec-doctor/SKILL.md`), /run `sheriff init` once\./);
   assert.match(read(`${CODEX_PLUGIN}/skills/spec-doctor/SKILL.md`), /run `sheriff init --agent codex` once\./);
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const body = skill(plugin, "spec-doctor").body.replace(/\s+/g, " ");
     const steps = [
       /1\. Run `sheriff doctor --read`/,
-      /2\. Where `sheriff doctor` says that running `sheriff init` again would fix a check that fails/,
+      /2\. Where `sheriff doctor` says that running `sheriff init` again would make a failing check pass, ask the user whether to run `sheriff init`/,
       /Then run the checks of the repository's setup again with `sheriff doctor`/,
       /3\. Tell the user about each check that still fails, and about any failure of the reader of instruction files for agents, as `sheriff doctor` reports them/,
       /4\. Go over the items in the reader's answer one at a time, with the user/,
@@ -442,11 +474,12 @@ test("@spec s-4xhnj5v8nd5vgb5 spec-doctor runs sheriff doctor --read, runs sheri
   }
 });
 
-test("@spec s-4xhnj5v8nd5vgb5 where core.hooksPath names a directory other than .githooks, spec-doctor first tells the user that sheriff init would stop the git hooks in that directory from running, and runs sheriff init only after the user agrees", () => {
+test("@spec s-4xhnj5v8nd5vgb5 spec-doctor asks the user, in the same way as spec-init does, whether to run sheriff init. It runs sheriff init only after the user has agreed, and goes on to its next step where the user does not agree", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const body = skill(plugin, "spec-doctor").body.replace(/\s+/g, " ");
-    assert.match(body, /Where git's `core\.hooksPath` names a directory other than `\.githooks`, first tell the user that `sheriff init` would stop the git hooks in that directory from running/, plugin);
-    assert.match(body, /Run `sheriff init` only after the user agrees/, plugin);
+    assert.match(body, /ask the user whether to run `sheriff init`, in the way that step 1 of the skill `spec-init` describes\./, plugin);
+    assert.match(body, /Once the user has agreed, run `sheriff init(?: --agent codex)?` once\./, plugin);
+    assert.match(body, /If the user does not agree, go on to step 3\./, plugin);
   }
 });
 
@@ -928,7 +961,7 @@ test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI asks about t
 test("@spec s-ttsc8tpnu46q53s spec-init in the plugin for Codex CLI copies no SpecSheriff tools and writes no plugin options before it runs sheriff init", () => {
   const init = read(`${CODEX_PLUGIN}/skills/spec-init/SKILL.md`);
   assert.doesNotMatch(init, /session-start\.sh|--plugin-only|user_config|CLAUDE_PLUGIN_DATA/);
-  assert.match(init, /^1\. Run `sheriff init --agent codex`/m);
+  assert.match(init, /^1\. Ask the user whether to run `sheriff init`\. [\s\S]*Run `sheriff init --agent codex`/m);
 });
 
 test("@spec s-ttsc8tpnu46q53s before anything else, spec-init in the plugin for Codex CLI runs the script that the plugin contains to compare the version of Node.js on the PATH with the version that the SpecSheriff tools need. Where the script prints anything, spec-init does what the output says and stops before its other steps", () => {

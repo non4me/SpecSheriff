@@ -27,10 +27,10 @@ running in Antigravity. There, add the option `--agent antigravity` whenever you
    for agents read each line of those files that has been added or changed since the snapshot of the instruction files
    was written. It prints the reader's answer as JSON to its standard output, and everything else to its standard
    error.
-2. Where `sheriff doctor` says that running `sheriff init` again would fix a check that fails, run `sheriff init` once.
-   Then run the checks of the repository's setup again with `sheriff doctor`. Where git's `core.hooksPath` names a
-   directory other than `.githooks`, first tell the user that `sheriff init` would stop the git hooks in that
-   directory from running. Run `sheriff init` only after the user agrees.
+2. Where `sheriff doctor` says that running `sheriff init` again would make a failing check pass, ask the user whether to
+   run `sheriff init`, in the way that step 1 of the skill `spec-init` describes. Read that step before you ask.
+   Once the user has agreed, run `sheriff init` once. Then run the checks of the repository's setup again with
+   `sheriff doctor`. If the user does not agree, go on to step 3.
 3. Tell the user about each check that still fails, and about any failure of the reader of instruction files for
    agents, as `sheriff doctor` reports them.
 4. Go over the items in the reader's answer one at a time, with the user, as described below.
