@@ -790,15 +790,10 @@ machine only as part of the changes that the reviewer sends.
 
 ## The plugin for pytest
 
-A Python project's tests declare their SpecTags with `@pytest.mark.spec("@spec s-…")`, which the plugin for
-pytest registers. The plugin also puts the SpecTag at the start of each test name that a run reports. It is installed in
-the project's test environment from the same releases as the plugin for Claude Code:
-
-```sh
-pip install "pytest-specsheriff @ git+https://github.com/non4me/SpecSheriff@release#subdirectory=skills/pytest-specsheriff"
-```
-
-The same command with `--upgrade` installs a later release.
+Each test of a Python project declares its SpecTag with the mark `@pytest.mark.spec("@spec s-…")`. The plugin for
+pytest registers that mark. It also puts a test's SpecTag at the start of the test's name in the test run report. [The
+guide to the plugin for pytest](https://github.com/non4me/SpecSheriff/blob/release/skills/pytest-specsheriff/README.md)
+says how to install the plugin in the project's test environment and how to upgrade it.
 
 ## Running the checks in CI
 
@@ -807,10 +802,8 @@ checks to apply to a branch, whatever machine it came from, runs the same hooks 
 branch as the commit being made:
 
 ```sh
-git clone --depth 1 --branch v1.14.0 https://github.com/non4me/SpecSheriff "$RUNNER_TEMP/specsheriff"
-plugin="$RUNNER_TEMP/specsheriff/skills/claude-code"
-node "$plugin/hooks/packages.mjs" "$plugin"
-hooks="$plugin/node_modules/specsheriff/hooks"
+npm install --prefix "$RUNNER_TEMP/specsheriff" --ignore-scripts specsheriff@1.14.0
+hooks="$RUNNER_TEMP/specsheriff/node_modules/specsheriff/hooks"
 base=$(git merge-base HEAD origin/main)
 git log --format=%B "$base..HEAD" > "$RUNNER_TEMP/message"
 git reset --soft "$base"
@@ -819,12 +812,12 @@ sh "$hooks/commit-msg" "$RUNNER_TEMP/message"
 sh -c "$(node -p "require('./sheriff.config.json').testCommand")"
 ```
 
-Running `packages.mjs` installs the SpecSheriff tools from the npm registry, as `spec-init` does on a user's
-machine. The CI job's checkout of the project must contain the history of both the branch and `main`. The recipe
-combines the branch's commit messages into one commit message. The job must install the CLI of
-[the agent that runs the reviewer](#the-agent-that-runs-the-reviewer) and sign in to it. The recipe's last line runs the command given in `testCommand` in `sheriff.config.json`: leave that line
-out if the file has no `testCommand`. The clone of SpecSheriff is pinned to the tag of a release. Change the tag when the
-project moves to a newer release of SpecSheriff.
+The recipe's first line installs the SpecSheriff tools from the npm registry, at the exact version that it names.
+Change that version when the project moves to a newer release of SpecSheriff. The CI job's checkout of the project must
+contain the history of both the branch and `main`. The recipe combines the branch's commit messages into one commit
+message. The job must install the CLI of [the agent that runs the reviewer](#the-agent-that-runs-the-reviewer) and sign
+in to it. The recipe's last line runs the command given in `testCommand` in `sheriff.config.json`: leave that line out if
+the file has no `testCommand`.
 
 ## Support
 

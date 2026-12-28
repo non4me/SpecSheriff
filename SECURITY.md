@@ -27,5 +27,4 @@ fix addresses names that release.
 
 - In a project set up for SpecSheriff, Claude Code automatically updates the plugin for Claude Code to each new release.
 - The plugin for Codex CLI is upgraded with `codex plugin marketplace upgrade specsheriff-marketplace`.
-- The plugin for pytest is upgraded with the command given in [the guide to the plugin for Claude
-  Code](skills/claude-code/README.md#the-plugin-for-pytest).
+- The plugin for pytest is upgraded with the command given in [its guide](skills/pytest-specsheriff/README.md#installing-it).

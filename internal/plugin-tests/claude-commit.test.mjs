@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { keepRealConfig } from "./harness/profile.mjs";
 import { git, run } from "./harness/agent.mjs";
 import { withAntigravityCli } from "./harness/antigravity.mjs";
+import { startRegistry } from "./harness/npm-programs.mjs";
 import { ROOT } from "./harness/release.mjs";
 import { projectWithRule, reviews, sheriff, startSession, withStandIns } from "./harness/setup.mjs";
 
@@ -14,12 +15,11 @@ keepRealConfig();
 const SETTINGS = { code: ["src/**"], tests: ["test/**"], testCommand: "node --test" };
 const PASS = { verdict: "pass", findings: [] };
 
-/** The script in the section of the plugin's guide on running the checks in CI, and the tag of the release that the script clones. */
+/** The script that the plugin's guide gives in its section "Running the checks in CI". */
 function ciRecipe() {
   const guide = readFileSync(join(ROOT, "skills", "claude-code", "README.md"), "utf8");
   const section = guide.slice(guide.indexOf("## Running the checks in CI"));
-  const script = section.split("```sh")[1].split("```")[0];
-  return { script, tag: script.match(/--branch (\S+)/)[1] };
+  return section.split("```sh")[1].split("```")[0];
 }
 
 /** A project with one approved rule and with its code in `src` and its tests in `test`, in which a Claude Code session has been started. */
@@ -127,10 +127,12 @@ test("where sheriff.config.json names the runner agy, Antigravity CLI runs the c
   });
 });
 
-test("the guide's recipe for CI accepts a branch whose commits passed the git hooks, and refuses a branch with a commit made with --no-verify", async () => {
-  const { script, tag } = ciRecipe();
+test("the guide's recipe for CI accepts a branch whose commits passed the git hooks, and refuses a branch with a commit made with --no-verify", async (t) => {
+  const script = ciRecipe();
   await withStandIns({ agent: [], reviewer: [PASS, PASS] }, async (profile, github, model) => {
-    const { dir, sid } = await project(profile, github, [tag]);
+    const { dir, sid } = await project(profile, github);
+    const registry = await startRegistry(profile);
+    t.after(registry.close);
     mkdirSync(join(github.folder, "team"), { recursive: true });
     await git(profile, join(github.folder, "team"), "init", "-q", "--bare", "project.git");
     await git(profile, dir, "remote", "add", "origin", "https://github.com/team/project");

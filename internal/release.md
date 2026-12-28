@@ -201,11 +201,11 @@ stops at that step until the field is raised.
 4. It runs tiers 1 and 2 of the skill tests on both plugins, as the section "Testing the skills" describes. It stops if
    a check of either tier fails or does not complete. When NVIDIA Build's embedding service is unavailable, it skips tier 2
    instead of stopping.
-5. It writes each version into the files that the table above lists. It writes the tag's name, `v<project version>`,
-   into the guide's recipe for CI, in `skills/claude-code/README.md`. When the recipe runs in a project's CI, it clones
-   the tools from the same release as the plugin that the project uses. It writes the changelog entry into
+5. It writes each version into the files that the table above lists. It also writes the tools' version
+   into the recipe for CI in `skills/claude-code/README.md`, the guide to the plugin for Claude Code. The recipe installs
+   that version of the npm package `specsheriff` in a project's CI. The script then writes the changelog entry into
    `CHANGELOG.md`. It commits these changes on `main` as `Release: <project version>`, with the git hooks running, as
-   they do for any other commit. The commit's message names the versions of the guidelines, the tools and the plugins.
+   they do for any other commit. The commit message names the versions of the guidelines, the tools and the plugins.
 6. It builds the tools, the tarball of the npm package and the plugins. The npm registry never accepts a version twice. So, where the
    tools' version was not raised, the build takes the tarball from the previous release's tag, and the plugins install that tarball. The script then looks up the
    tools' version in the npm registry, and stops if the registry has that version with a different checksum.

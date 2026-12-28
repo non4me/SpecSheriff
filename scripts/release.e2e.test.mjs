@@ -210,7 +210,7 @@ function workspace(t) {
   for (const harness of ["cursor", "grok", "antigravity"]) write(dir, `skills/claude-code/.${harness}-plugin/plugin.json`, { name: "specsheriff", version: "0.9.0" });
   write(dir, "skills/codex/.codex-plugin/plugin.json", { name: "specsheriff", version: "0.9.0" });
   write(dir, "skills/pytest-specsheriff/pyproject.toml", `[project]\nname = "pytest-specsheriff"\nversion = "0.9.0"\n`);
-  write(dir, "skills/claude-code/README.md", "git clone --depth 1 --branch v0.9.0 https://example.com/SpecSheriff\n");
+  write(dir, "skills/claude-code/README.md", "npm install --ignore-scripts specsheriff@0.9.0\n");
   return dir;
 }
 const read = (dir, path) => readFileSync(join(dir, path), "utf8");
@@ -227,17 +227,18 @@ test("a release that does not raise the tools' version writes every other versio
   assert.equal(JSON.parse(read(dir, "package.json")).guidelinesVersion, "0.9.0");
   assert.equal(versionIn(dir, "package-lock.json"), "0.9.1");
   assert.equal(JSON.parse(read(dir, "package-lock.json")).packages[""].version, "0.9.1");
-  assert.ok(read(dir, "skills/claude-code/README.md").includes("--branch v0.9.1 "));
+  assert.equal(read(dir, "skills/claude-code/README.md"), "npm install --ignore-scripts specsheriff@0.9.0\n");
   assert.ok(read(dir, "CHANGELOG.md").includes("## [0.9.1] - 2026-12-02\n\nThe entry.\n"));
 });
 
-test("a release that raises the tools' version writes it into their package, the lock and the plugin for pytest", async (t) => {
+test("a release that raises the tools' version writes it into their package, the lock, the plugin for pytest and the guide's recipe for CI", async (t) => {
   const { writeVersions } = await import("./release-files.mjs");
   const dir = workspace(t);
   writeVersions(dir, { project: "0.10.0", guidelines: "0.10.0", tools: "0.10.0", plugin: "0.10.0" }, "## [0.10.0] - 2026-12-02\n\nThe entry.\n");
   assert.equal(versionIn(dir, "skills/tools/package.json"), "0.10.0");
   assert.equal(JSON.parse(read(dir, "package-lock.json")).packages["skills/tools"].version, "0.10.0");
   assert.match(read(dir, "skills/pytest-specsheriff/pyproject.toml"), /^version = "0\.10\.0"$/m);
+  assert.equal(read(dir, "skills/claude-code/README.md"), "npm install --ignore-scripts specsheriff@0.10.0\n");
 });
 
 test("a file moved from the plugins to a folder under no part gives the plugins a patch", (t) => {

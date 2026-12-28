@@ -24,7 +24,7 @@ export function writeVersions(root, versions, changelogEntry) {
     ["skills/claude-code/.antigravity-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
     ["skills/codex/.codex-plugin/plugin.json", /"version": "[^"]*"/, `"version": "${versions.plugin}"`],
     ["skills/pytest-specsheriff/pyproject.toml", /^version = "[^"]*"/m, `version = "${versions.tools}"`],
-    ["skills/claude-code/README.md", /--branch v\d+\.\d+\.\d+ /, `--branch v${versions.project} `],
+    ["skills/claude-code/README.md", /specsheriff@\d+\.\d+\.\d+/, `specsheriff@${versions.tools}`],
   ]) {
     const text = readFileSync(path(file), "utf8");
     if (!pattern.test(text)) throw new Error(`${file} names no version where the release writes it`);
