@@ -107,11 +107,14 @@ already been asked about them on this machine. The code and the tests are given 
 folder's name alone matches no file inside it. A file that neither pattern matches needs no SpecTag,
 which is how the repository's own scripts and configuration stay exempt from SpecTags.
 
-**What it changes.** Before it runs `sheriff init`, `spec-init` does two things that the plugin also does when a
-session starts. `spec-init` copies the SpecSheriff tools to where the git hooks find them. `spec-init` also copies the
+**What it changes.** In Claude Code, before it runs `sheriff init`, `spec-init` does two things that the plugin also does
+when a session starts. `spec-init` copies the SpecSheriff tools to where the git hooks find them. `spec-init` also copies the
 reviewer's settings from the plugin's options into your git configuration. So after you install the plugin during a
-session, you can set a project up in the same session. The git hooks then check the commit of the files that
-`sheriff init` writes.
+session, you can set a project up in the same session. The git hooks then check the commit that contains the
+files that `sheriff init` writes.
+
+In GitHub Copilot, Cursor, Grok Build and Antigravity, start a new session after you install the plugin, and set the project
+up in the new session. In these agents, only the hook that runs when a session starts copies the SpecSheriff tools.
 
 `sheriff init` writes the git hooks into `.githooks/` and turns them on;
 declares the marketplace and the plugin in `.claude/settings.json`, with automatic updates on; writes `sheriff.config.json`; and writes `specs/_guidelines/project.json`, the project's own
@@ -338,9 +341,15 @@ section, the technical appendix, or the project's own guidelines.
 **What it changes.** It turns each document into draft nodes exactly as the document is worded. It
 deletes the originals in the commit that adds the nodes, so that no second version of the rules
 remains. It keeps the instruction files for agents, since agents follow them in every session, and, with the skill
-`spec-doctor`, goes over them with you. Where the schema or `sheriff validate` refuses a node brought in this way, it changes the
-node only as far as the refusal requires: it adds a title or a link, changes the title of a section or moves
-the node. Each such change is listed for you. It replaces every citation by number or heading with a citation by sid. Then it goes over the nodes with you using `spec-review`, and once a part is
+`spec-doctor`, goes over them with you. Where the schema or `sheriff validate` refuses a node brought in this way,
+`spec-adopt` changes the node only as far as the refusal requires, in one or more of these ways:
+- it adds a title or a link;
+- it changes the title of a section;
+- it shortens the name of a term;
+- it puts the name of the cited term in place of a citation that makes definitions circular;
+- it moves the node.
+
+Each such change is listed for you. `spec-adopt` replaces every citation by number or heading with a citation by sid. Then it goes over the nodes with you using `spec-review`, and once a part is
 approved, binds its code and tests to its rules: a SpecTag on every symbol and on every test.
 
 ### `spec-doctor` — checking the setup and the instruction files for agents
@@ -393,8 +402,9 @@ these arguments, which tell git to bypass the git hooks:
 - the option `-n` of `git commit`;
 - a change to `core.hooksPath`.
 
-The reason that the hook gives tells the agent to ask you to run the command yourself. The hook parses a command given to the
-`PowerShell` tool as PowerShell, and any other command as Bash. It does not see a bypass that a script makes. Nor does it see a bypass made through `git cherry-pick`, `git rebase`, `git commit-tree`,
+The reason that the hook gives tells the agent to ask you to run the command yourself. In Claude Code, the hook
+parses a command given to the `PowerShell` tool as PowerShell, and any other command as Bash. In the other agents that run this
+plugin, the hook parses every command as PowerShell on Windows and as Bash elsewhere. It does not see a bypass that a script makes. Nor does it see a bypass made through `git cherry-pick`, `git rebase`, `git commit-tree`,
 an environment variable, a git alias, or a command passed as a string to another shell or to `eval`.
 
 **At every commit, whoever makes it.**
@@ -670,7 +680,7 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
   `.git/specsheriff/instruction-files.json`, contains their text outside SpecSheriff's block of instructions, so that
   a later change to that text is reported. In `.git/specsheriff/refusals.jsonl`, the SpecSheriff tools keep the log of the
   reviewer's refusals: the findings of each refusal, and the causes and the corrective actions that the agent records with
-  `sheriff refusals`. No commit contains the log.
+  `sheriff refusals`. The log is never committed.
 - a copy of the plugin's SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
   find them. GitHub Copilot, Grok Build and Antigravity each give the plugin a data directory of their own, which holds a copy too. In
   Cursor, the plugin uses the data directory that Claude Code gives it;
@@ -691,7 +701,9 @@ describes, `sheriff review` runs your `claude` command, the CLI of Claude Code. 
 no MCP servers, none of your settings files and no saved session, and gives it only the following:
 - the reviewer's instructions, which are the same for every commit;
 - the commit message;
-- the wording of each rule that the message or the changed code names;
+- the wording of each rule that the commit message names;
+- the wording of each rule to which a SpecTag binds code or a test that the commit adds, changes or removes;
+- the wording of each rule to which a SpecTag binds code or a test described by a comment that the commit adds or changes;
 - the code and the comments that the commit adds or changes, with the code that each such comment describes;
 - for each rule to which a SpecTag binds code or a test, where the commit adds, changes or removes that code or test:
   all the tests bound to that rule, directly or through `implements` links, as they stand after the commit. These
@@ -714,8 +726,8 @@ command in the same way, and gives it only the following:
   - what you and the agent wrote to each other after the quoted message;
   - each message that reached the session through a channel, such as a Telegram chat, after the quoted message,
     with its sender;
-- where the request concerns a node of the technical appendix: the rules of the base specification that bear on the
-  node;
+- where the agent, while implementing a rule of the base specification, wrote or changed a node of the technical
+  appendix: that rule, and the other rules of the base specification that bear on the node;
 - where the request rests on a decision of yours or on a replacement in a node's wording that leaves its meaning unchanged: the wording of
   each node at its last approval.
 
@@ -781,7 +793,9 @@ project's settings declare the marketplace `specsheriff-marketplace` with automa
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a
 commit or a request only so that a model can judge it. That model is Claude, or an OpenAI model where Codex CLI runs the reviewer, or the model
-that Antigravity CLI, Gemini CLI or Qwen Code uses where that agent runs the reviewer. No record of the review session is left on your machine. Anthropic keeps what Claude Code sends for as long as
+that Antigravity CLI, Gemini CLI or Qwen Code uses where that agent runs the reviewer. The program that runs the reviewer saves no record of
+the review session on your machine. The SpecSheriff tools keep the findings of each refusal by the reviewer in a log on your machine,
+`.git/specsheriff/refusals.jsonl`, which is never committed. Anthropic keeps what Claude Code sends for as long as
 the terms that apply to your account say. Where the model's provider is not Anthropic, that provider keeps what Claude Code sends.
 OpenAI keeps what Codex CLI sends for as long as the terms that apply to your OpenAI account say. Google keeps what Antigravity CLI and Gemini CLI
 send for as long as the terms that apply to your Google account say. How long the provider that you have chosen in Qwen Code keeps what Qwen Code sends depends on that provider's terms.

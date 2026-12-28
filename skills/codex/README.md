@@ -158,7 +158,9 @@ to its default.
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a commit
 or a request only so that a model can judge it. That model is an OpenAI model, or Claude where Claude Code runs the reviewer, or the model
-that Antigravity CLI, Gemini CLI or Qwen Code uses where that agent runs the reviewer. No record of the review session is left on your machine. OpenAI keeps
+that Antigravity CLI, Gemini CLI or Qwen Code uses where that agent runs the reviewer. The program that runs the reviewer saves no record of
+the review session on your machine. The SpecSheriff tools keep the findings of each refusal by the reviewer in a log on your machine,
+`.git/specsheriff/refusals.jsonl`, which is never committed. OpenAI keeps
 what Codex CLI sends for as long as the terms that apply to your OpenAI account say. Where an `OPENAI_*` variable
 points Codex to an endpoint other than OpenAI's, the provider of that endpoint keeps what Codex CLI sends. Anthropic
 keeps what Claude Code sends for as long as the terms that apply to your account say. Google keeps what Antigravity CLI and Gemini CLI send for
