@@ -15979,12 +15979,12 @@
               "title": "The hook protocol of Copilot",
               "status": "approved",
               "approval": {
-                "fingerprint": "52d074db90bbc25437668caff5f430319b22f2fe738fbab28dea4ca308f287f3",
+                "fingerprint": "204398aa2b3923f01fadde3c2b220b3b587abbe5fdc1b1d20f55710e5670d434",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-22T13:46:19Z"
+                "updatedAt": "2026-12-28T19:04:58Z"
               },
-              "text": "`sheriff hook --agent copilot` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of GitHub Copilot. Copilot, both in VS Code and in Copilot CLI, runs the hooks of the plugin for Claude Code (§s-zh2vcr3xjumppg5).\n\nCopilot runs a plugin's hook in the plugin's folder. The environment variable `COPILOT_PROJECT_DIR` names the folder in which the session was started. The project's root is the root of the git repository that contains that folder.\n\nIn a hook's input, Copilot gives its tools for editing files and for running shell commands the names that Claude Code uses, but it gives the input of an edit in forms of its own. `sheriff hook` turns each of these forms into the form that the checks before an edit read:\n- for the tool `Edit`, an object with the fields `path`, `old_str` and `new_str` becomes the edit that replaces `old_str` with `new_str` in the file `path`;\n- for the tool `Write`, an object with the fields `path` and `file_text` becomes the edit that writes `file_text` to the file `path`;\n- for the tool `Edit`, a string that contains a patch becomes the patch that `apply_patch` applies.\n\nA relative path in the input is relative to the folder in which the session was started.\n\nWhere the input of an edit is in none of these forms, `sheriff hook` stops with an error, so the edit is refused (§s-zgt989rnrc9nvhj).\n\nOn the permission decision `ask`, Copilot asks the user to confirm the shell command, even in a session started with `--allow-all-tools`. Where Copilot cannot ask the user, it denies the command. So `sheriff hook` may answer with `ask` in every session. On Windows, PowerShell runs each shell command.\n\n`sheriff hook` gives Copilot each of its answers on standard output with exit code 0:\n- where it refuses an edit or gives a permission decision for a shell command: the same JSON as for Claude Code (§s-hj5xnuvwub55mmz);\n- where it has something to hand the agent after an edit or a shell command: `{\"additionalContext\": <what it hands the agent>}`;\n- otherwise: nothing.\n\nThe hook that runs when a session starts (§s-477gtdrkw34dzxw) gives Copilot everything that it has to tell the agent as one JSON object on standard output, `{\"additionalContext\": <the text>}`.",
+              "text": "`sheriff hook --agent copilot` (§s-gp5r2hrv4bdjpyu) uses the hook protocol of GitHub Copilot. Copilot, both in VS Code and in Copilot CLI, runs the hooks of the plugin for Claude Code (§s-zh2vcr3xjumppg5).\n\nThe plugin for Claude Code declares each of the agent's hooks to Claude Code with a time limit of 600 seconds. Copilot reads the same declarations.\n\nCopilot runs a plugin's hook in the plugin's folder. The environment variable `COPILOT_PROJECT_DIR` names the folder in which the session was started. The project's root is the root of the git repository that contains that folder.\n\nIn a hook's input, Copilot gives its tools for editing files and for running shell commands the names that Claude Code uses, but it gives the input of an edit in forms of its own. `sheriff hook` turns each of these forms into the form that the checks before an edit read:\n- for the tool `Edit`, an object with the fields `path`, `old_str` and `new_str` becomes the edit that replaces `old_str` with `new_str` in the file `path`;\n- for the tool `Write`, an object with the fields `path` and `file_text` becomes the edit that writes `file_text` to the file `path`;\n- for the tool `Edit`, a string that contains a patch becomes the patch that `apply_patch` applies.\n\nA relative path in the input is relative to the folder in which the session was started.\n\nWhere the input of an edit is in none of these forms, `sheriff hook` stops with an error, so the edit is refused (§s-zgt989rnrc9nvhj).\n\nOn the permission decision `ask`, Copilot asks the user to confirm the shell command, even in a session started with `--allow-all-tools`. Where Copilot cannot ask the user, it denies the command. So `sheriff hook` may answer with `ask` in every session. On Windows, PowerShell runs each shell command.\n\n`sheriff hook` gives Copilot each of its answers on standard output with exit code 0:\n- where it refuses an edit or gives a permission decision for a shell command: the same JSON as for Claude Code (§s-hj5xnuvwub55mmz);\n- where it has something to hand the agent after an edit or a shell command: `{\"additionalContext\": <what it hands the agent>}`;\n- otherwise: nothing.\n\nThe hook that runs when a session starts (§s-477gtdrkw34dzxw) gives Copilot everything that it has to tell the agent as one JSON object on standard output, `{\"additionalContext\": <the text>}`.",
               "refs": [
                 {
                   "type": "implements",
@@ -15997,6 +15997,10 @@
                 {
                   "type": "implements",
                   "to": "s-pq2c9y7b69ttjsg"
+                },
+                {
+                  "type": "implements",
+                  "to": "s-epaw9sgyaajzn8g"
                 },
                 {
                   "type": "cites",
@@ -16035,12 +16039,21 @@
                   "from": "s-gp5r2hrv4bdjpyu"
                 }
               ],
-              "reason": "Copilot runs the hooks of the plugin for Claude Code, but in a different folder and with input in a different form. A hook that treated Copilot as Claude Code would find neither the project nor the edited file. It would give no answer, so Copilot would let every edit through unchecked, and nobody would be told.",
+              "reason": "Copilot runs the hooks of the plugin for Claude Code, but in a different folder, with input in a different form and with a shorter default time limit, 30 seconds instead of 600. A hook that treated Copilot as Claude Code would find neither the project nor the edited file. On a slow machine, the default time limit would also stop a hook before its checks had finished. In either case, the hook would give no answer, so Copilot would let edits through unchecked, and nobody would be told.",
               "examples": [
                 "An agent in Copilot changes the `approval` of a node with the tool `Edit`. The input holds `path`, `old_str` and `new_str`, and `sheriff hook before-edit` refuses the edit. The most likely mistake is to look for the fields `file_path`, `old_string` and `new_string`, as in Claude Code. The hook then finds no file in the input and lets the edit through."
               ],
               "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-28",
+                    "problem": "Claude Code and Copilot read the same declarations, so a time limit declared for a hook applies in both. In Copilot, the default time limit of 30 seconds stopped the hook that runs before an edit while its checks were still running, and the edit went through unchecked.",
+                    "ruling": "Each hook declared to Claude Code has a time limit of 600 seconds, which is also Claude Code's default. In Antigravity, Gemini CLI and Qwen Code, a hook refuses an edit whose checks have not finished within 50 seconds. This is not done in Claude Code and Copilot, because a slow machine may need longer than 50 seconds to check an edit. In these two, an edit whose checks take longer than 600 seconds goes through unchecked.",
+                    "type": "textual"
+                  }
+                ],
                 "tests": [
+                  "skills/tools/test/e2e/plugin.test.ts::@spec s-4h648t7483wv67w the plugin declares each of the agent's hooks to Claude Code with a time limit of 600 seconds, in the declarations that Copilot also reads",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-4h648t7483wv67w when a session starts in Copilot, the hook gives everything that it has to tell the agent as one JSON object with the field additionalContext, whether Node.js runs the hook's script, is missing or is too old, and gives nothing where it has nothing to tell",
                   "skills/tools/test/e2e/plugin.test.ts::@spec s-4h648t7483wv67w where the input of an edit in Copilot is in a form that sheriff hook does not know, the plugin's hook refuses the edit",
                   "skills/tools/test/unit/hook.test.ts::@spec s-4h648t7483wv67w in Copilot's hook protocol, sheriff hook finds the root of the git repository that contains the folder that COPILOT_PROJECT_DIR names, turns each form of an edit's input into the form that the checks read, gives the same JSON as for Claude Code where it refuses an edit or gives a permission decision, hands the agent the findings after an edit or a shell command as additionalContext, and otherwise writes nothing, always with exit code 0",

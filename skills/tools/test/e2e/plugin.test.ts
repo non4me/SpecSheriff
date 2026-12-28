@@ -346,6 +346,12 @@ test("@spec s-4h648t7483wv67w where the input of an edit in Copilot is in a form
   assert.match(errorOf("before-edit", run), REFUSALS["before-edit"]!);
 });
 
+test("@spec s-4h648t7483wv67w the plugin declares each of the agent's hooks to Claude Code with a time limit of 600 seconds, in the declarations that Copilot also reads", () => {
+  const hooks = Object.values(json(`${PLUGIN}/hooks/hooks.json`).hooks as Record<string, Array<{ hooks: Array<{ command: string; timeout?: number }> }>>).flat().flatMap((entry) => entry.hooks);
+  assert.deepEqual(hooks.map(({ command, timeout }) => [/hook[.]mjs" ([\w-]+) /.exec(command)![1], timeout]),
+    [["session-start", 600], ["before-edit", 600], ["before-command", 600], ["after-edit", 600]]);
+});
+
 /** The harnesses besides Claude Code and Copilot that run the plugin for Claude Code, each with its own declaration of hooks. */
 const DECLARED = ["cursor", "grok"] as const;
 type Declared = (typeof DECLARED)[number];

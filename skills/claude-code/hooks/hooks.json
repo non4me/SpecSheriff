@@ -5,7 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" session-start || sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" session-start"
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" session-start || sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" session-start",
+            "timeout": 600
           }
         ]
       }
@@ -16,7 +17,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" before-edit || sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" before-edit"
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" before-edit || sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" before-edit",
+            "timeout": 600
           }
         ]
       },
@@ -25,7 +27,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" before-command || sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" before-command"
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" before-command || sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" before-command",
+            "timeout": 600
           }
         ]
       }
@@ -36,7 +39,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" after-edit || sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" after-edit"
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs\" after-edit || sh \"${CLAUDE_PLUGIN_ROOT}/hooks/without-node.sh\" after-edit",
+            "timeout": 600
           }
         ]
       }
