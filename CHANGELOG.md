@@ -2,6 +2,109 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.14.0] - 2026-12-28
+
+Guidelines 1.14.0 · Tools 1.14.0 · Plugin 1.14.0
+
+### Guidelines 1.14.0
+
+#### Changed
+- What the reviewer is given
+- An agent's request for an approval on an owner's behalf
+
+#### Fixed
+- SpecSheriff guidelines: a todo on what holds in a harness without hooks
+
+### Tools 1.14.0
+
+Carries Guidelines 1.14.0.
+
+#### Added
+- The settings of the runner `claude` in the plugin's options
+- A runner's setting that differs from its default
+- The runner `agy`
+- The runner `gemini`
+- The runner `qwen`
+- The messages typed into Antigravity CLI
+- The messages typed into Gemini CLI or Qwen Code
+- The messages of a session in Antigravity CLI
+- The messages of a session in Gemini CLI or Qwen Code
+- The record of a session in OpenCode or Pi
+- The hook protocol of Antigravity
+- The hook protocol of OpenCode and Pi
+- The hook protocol of Gemini CLI
+- The hook protocol of Qwen Code
+- How the agent's hooks start in Antigravity
+- Time limits of the agent's hooks in Antigravity, Gemini CLI and Qwen Code
+- The plugin for OpenCode and Pi
+- The project's plugin file for OpenCode or Pi
+- The skills of the plugin for OpenCode and Pi
+- The project's hook file for Gemini CLI or Qwen Code
+- The project's skill files for Gemini CLI or Qwen Code
+
+#### Changed
+- Instruction files for agents
+- The commands that `sheriff` accepts
+- Checking a repository's setup on request
+- Setting a repository up and taking SpecSheriff out of it
+- SpecSheriff's block of instructions
+- The checks of a repository's setup
+- How long the `sheriff view` process runs
+- The hooks
+- Asking the user to confirm a runner's settings
+- Node.js missing or too old when a session starts
+- An edit judged before it is made
+- Which runner runs the reviewer
+- How a runner is started
+- The settings of each runner
+- An agent's command that records an owner's own approval
+- Finding the owner's message
+- The messages that the reviewer of a request is given
+- A git hook runs the SpecSheriff tools that are kept on the machine
+- The plugin for Claude Code
+- The plugin for Codex CLI
+- How a SpecSheriff plugin gets the SpecSheriff tools
+- The skill `spec-init`
+- The skill `spec-doctor`
+- The simple commands in an agent's shell command
+- The core command of the agent's hooks
+- The hook protocol of Claude Code
+- How the plugin for Claude Code starts the agent's hooks
+- The project that a tool of the MCP server reads
+- The skills that the MCP server gives an agent
+- What the npm package holds
+- The npm package in place of a SpecSheriff plugin
+- The npm package's copy of the SpecSheriff tools
+- How the npm package turns the git hooks on
+
+#### Removed
+- How the plugin for Claude Code declares the MCP server
+- How the plugin for Codex CLI declares the MCP server
+- How a SpecSheriff plugin starts the MCP server
+
+#### Fixed
+- SpecSheriff tools: in Antigravity, `sheriff hook` judges exactly the edit that Antigravity will make
+- Plugin tests and guides: the plugin for Claude Code is tested in Antigravity CLI, and the guides say how to install it there
+- SpecSheriff tools: the check of a Codex patch no longer ignores the indentation of the line that a header names
+- SpecSheriff tools: the check of a Codex patch looks for lines marked `*** End of File` only at the end of the file
+- SpecSheriff tools: the check for approval commands now recognises the command `sheriff install`
+- SpecSheriff documentation: the guides say how to use SpecSheriff in OpenCode, Pi and Kilo Code, and the plugin tests run OpenCode 1, OpenCode 2 and Pi
+- SpecSheriff tools: Codex CLI, run as the independent reviewer, no longer reads AGENTS.md files above its working directory
+- SpecSheriff documentation: the guides say how to use SpecSheriff in Gemini CLI and Qwen Code, and the plugin tests run both programs
+- SpecSheriff tools: the tests of the project's plugin files for OpenCode and Pi now also pass on Node.js 22.11
+- SpecSheriff tools: when `sheriff request-approval` cannot find the owner's message, the reason it gives now names Gemini CLI and Qwen Code too
+- SpecSheriff plugins: the lists of models for the reviewer in the options of the plugin for Claude Code now contain Claude Opus 5.6 and Claude Sonnet 5.6
+- SpecSheriff documentation: the guides now say correctly what the setup leaves on the machine and which agents refuse an approval command
+
+### Plugin 1.14.0
+
+Carries Tools 1.14.0.
+
+### Other files
+
+- Skill evals: the live run installs the packages of SkillEvaluator's verifier before it copies the neutral project into the image
+- README: it names the harnesses that run the plugin, and presents the npm package `specsheriff` for other coding agents
+
 ## [1.13.0] - 2026-12-25
 
 Guidelines 1.13.0 · Tools 1.13.0 · Plugin 1.13.0
