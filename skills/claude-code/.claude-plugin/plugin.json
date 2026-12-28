@@ -17,14 +17,14 @@
       "type": "string",
       "title": "Reviewer's model",
       "description": "The model the independent reviewer runs at, at your cost, on each commit that gives it something to judge and when the agent asks it to approve nodes on your behalf. Default: opus. To use a model that is not in this list, write its name in ~/.claude/settings.json under pluginConfigs → <plugin id> (for example specsheriff@specsheriff-marketplace) → options → claudeModel. If you save these options again, the model selected here replaces the model whose name you wrote.",
-      "options": ["opus", "sonnet", "haiku", "fable", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
+      "options": ["opus", "sonnet", "haiku", "fable", "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5", "claude-fable-5-2"],
       "required": true
     },
     "claudeFallbackModel": {
       "type": "string",
       "title": "Reviewer's fallback model",
       "description": "The model the reviewer falls back to where the first is overloaded or not offered. Default: sonnet. To use a model that is not in this list, write its name in ~/.claude/settings.json under pluginConfigs → <plugin id> (for example specsheriff@specsheriff-marketplace) → options → claudeFallbackModel. If you save these options again, the model selected here replaces the model whose name you wrote.",
-      "options": ["sonnet", "opus", "haiku", "fable", "claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
+      "options": ["sonnet", "opus", "haiku", "fable", "claude-sonnet-5-6", "claude-opus-5-6", "claude-haiku-5-5", "claude-fable-5-2"],
       "required": true
     },
     "claudeEffort": {

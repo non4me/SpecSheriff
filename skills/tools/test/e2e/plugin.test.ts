@@ -1644,7 +1644,7 @@ test("@spec s-zbetn7hsz4cp2xn the plugin declares each setting of the runner cla
   }
   assert.deepEqual([...userConfig.claudeEffort.options].sort(), ["high", "low", "max", "medium", "xhigh"]);
   // The aliases that name a family of Claude models, and the full name of the newest model of each family.
-  const models = ["fable", "haiku", "opus", "sonnet", "claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-5", "claude-sonnet-5-5"].sort();
+  const models = ["fable", "haiku", "opus", "sonnet", "claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-6", "claude-sonnet-5-6"].sort();
   for (const key of ["claudeModel", "claudeFallbackModel"]) {
     assert.deepEqual([...userConfig[key].options].sort(), models, key);
     assert.match(userConfig[key].description, new RegExp(`~/\\.claude/settings\\.json.*pluginConfigs.*specsheriff@specsheriff-marketplace.*options.*${key}`), key);
