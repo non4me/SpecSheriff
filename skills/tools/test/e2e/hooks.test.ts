@@ -178,6 +178,8 @@ test("@spec s-hcmpjmwtgfwzncu after an agent's edit, the checks run over the wor
   assert.match(handed(refused), /close carries no SpecTag/);
 });
 
+/** A `testCommand` that says that the project's tests ran, and fails. */
+const FAILING = `node -e "console.error('the tests ran'); process.exit(1)"`;
 /** Names the command the tests run by, committed through the hooks. */
 function testCommand(root: string, command?: string): void {
   const path = join(root, "sheriff.config.json");
@@ -215,15 +217,47 @@ function pushing(live = true): string {
   return root;
 }
 
-test("@spec s-b6qdtghnyha3fhk the pre-push hook runs the tests with the command that the settings name, and refuses a push where they name none", () => {
+test("@spec s-b6qdtghnyha3fhk the pre-push hook runs the tests with the command that the settings name, and refuses a push where they name none, saying so", () => {
   const root = pushing();
   testCommand(root);
-  assert.notEqual(git(root, "push", "-q", "origin", "HEAD").status, 0);
+  const refused = git(root, "push", "-q", "origin", "HEAD");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /sheriff\.config\.json names no testCommand/);
   testCommand(root, 'node -e "process.exit(1)"');
   assert.notEqual(git(root, "push", "-q", "origin", "HEAD").status, 0);
   testCommand(root, 'node -e "process.exit(0)"');
   const pushed = git(root, "push", "-q", "origin", "HEAD");
   assert.equal(pushed.status, 0, pushed.stderr);
+  // The branch now exists in the remote repository, so this push updates it.
+  testCommand(root, FAILING);
+  const update = git(root, "push", "-q", "origin", "HEAD");
+  assert.notEqual(update.status, 0);
+  assert.match(update.stderr, /the tests ran/);
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook runs the tests without the environment variables that tie git to one repository. When a push is made from a linked worktree, a test that creates a git repository of its own leaves the project's repository unchanged", () => {
+  const root = pushing();
+  const outside = mkdtempSync(join(tmpdir(), "sheriff-own-repository-"));
+  const script = join(outside, "tests.mjs");
+  const seen = join(outside, "seen.json");
+  const linked = join(outside, "linked");
+  // The project's tests: they record which of git's variables they were given, and set a name in a repository of their own.
+  writeFileSync(script, `import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+const names = execFileSync("git", ["rev-parse", "--local-env-vars"], { encoding: "utf8" }).split("\\n").filter(Boolean);
+writeFileSync(${JSON.stringify(seen)}, JSON.stringify(names.filter((name) => name in process.env)));
+const own = ${JSON.stringify(join(outside, "own"))};
+mkdirSync(own);
+for (const args of [["init", "-q"], ["config", "user.name", "a test"]]) execFileSync("git", args, { cwd: own });
+`);
+  testCommand(root, `node "${slashed(script)}"`);
+  assert.equal(git(root, "worktree", "add", "-q", "--detach", linked).status, 0);
+  const settings = readFileSync(join(root, ".git", "config"), "utf8");
+  const pushed = git(linked, "-c", "example.key=value", "push", "-q", "origin", "HEAD:refs/heads/linked");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.deepEqual(JSON.parse(readFileSync(seen, "utf8")), []);
+  assert.equal(readFileSync(join(root, ".git", "config"), "utf8"), settings);
+  assert.match(readFileSync(join(outside, "own", ".git", "config"), "utf8"), /name = a test/);
 });
 
 test("@spec s-8a5eyy5n5hnsgrs the pre-push hook refuses a push while the working tree differs from the commit it sends, naming each such file", () => {
@@ -347,6 +381,17 @@ test("@spec s-b6qdtghnyha3fhk the pre-push hook takes the refines links of a rul
   const relinked = commit(root, "Relinked");
   assert.equal(relinked.status, 0, relinked.stdout + relinked.stderr);
   assert.notEqual(git(root, "push", "-q", "origin", "HEAD").status, 0, "the tests run, and they fail");
+  // The same wording is approved a second time, after the first approval was withdrawn. The links that the rule has in the commit
+  // that adds the second approval now count.
+  for (const args of [["--withdraw", sid("tests run")], [sid("tests run")]]) {
+    sheriff(root, "approve", ...args);
+    git(root, "add", "-A");
+    const run = commit(root, args.length === 2 ? "Withdrawn" : "Approved again");
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+  }
+  const pushed = git(root, "push", "-q", "origin", "HEAD");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.match(pushed.stderr, /the project's own guidelines do not name a push/);
 });
 
 test("@spec s-b6qdtghnyha3fhk the pre-push hook runs no test where the project's own guidelines do not name a push as the moment at which the tests run, or only a draft rule names it, and names the reason", () => {
@@ -370,6 +415,161 @@ test("@spec s-b6qdtghnyha3fhk the pre-push hook runs no test where the project's
   const noPush = git(root, "push", "-q", "origin", "HEAD:refs/heads/no-push");
   assert.equal(noPush.status, 0, noPush.stderr);
   assert.match(noPush.stderr, /refs\/heads\/no-push: .*guidelines do not name a push/);
+});
+
+/** Changes the project's own rule on when the tests run, and reindexes. */
+function changeTestsRule(root: string, change: (rule: any) => void): void {
+  const path = join(root, "specs", "_guidelines", "project.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  change(data.nodes[0].children.find((n: { sid: string }) => n.sid === sid("tests run")));
+  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+  sheriff(root, "reindex");
+}
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook runs the tests where a push sends only an annotated tag that points to a commit for which they run", () => {
+  const root = pushing();
+  testCommand(root, FAILING);
+  assert.equal(git(root, "tag", "-a", "v1", "-m", "Version 1").status, 0);
+  const pushed = git(root, "push", "-q", "origin", "v1");
+  assert.notEqual(pushed.status, 0);
+  assert.match(pushed.stderr, /the tests ran/);
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook runs no test where the commit that a pushed ref points to leaves the specification a draft, although an approved rule of the project's own guidelines names a push as the moment at which the tests run", () => {
+  const root = pushing();
+  testCommand(root, FAILING);
+  approveSpecification(root, { withdraw: true });
+  git(root, "add", "-A");
+  const withdrawn = commit(root, "A draft again");
+  assert.equal(withdrawn.status, 0, withdrawn.stdout + withdrawn.stderr);
+  const pushed = git(root, "push", "-q", "origin", "HEAD:refs/heads/work");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.match(pushed.stderr, /refs\/heads\/work: the specification is a draft$/m);
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook runs no test where the only approved rule of project.json whose list contains push has no refines link to the rule on when the tests must pass", () => {
+  const root = pushing(false);
+  testCommand(root, FAILING);
+  approveSpecification(root);
+  let linkedTo = "";
+  changeTestsRule(root, (rule) => {
+    linkedTo = rule.refs.find((r: any) => r.type === "refines").to;
+    rule.refs = rule.refs.map((r: any) => (r.type === "refines" ? { ...r, to: FIXTURES_RULE } : r));
+  });
+  sheriff(root, "approve", sid("tests run"));
+  git(root, "add", "-A");
+  const approved = commit(root, "Approved, its rule on the tests linked elsewhere");
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+  const push = () => git(root, "push", "-q", "origin", "HEAD:refs/heads/work");
+  const pushed = push();
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.match(pushed.stderr, /refs\/heads\/work: the project's own guidelines do not name a push/);
+  // The rule is linked to the right rule after its approval. The approval does not cover that link, so the link does not count.
+  changeTestsRule(root, (rule) => {
+    rule.refs = rule.refs.map((r: any) => (r.type === "refines" ? { ...r, to: linkedTo } : r));
+  });
+  git(root, "add", "-A");
+  const relinked = commit(root, "Linked after the approval");
+  assert.equal(relinked.status, 0, relinked.stdout + relinked.stderr);
+  const after = push();
+  assert.equal(after.status, 0, after.stderr);
+  assert.match(after.stderr, /refs\/heads\/work: the project's own guidelines do not name a push/);
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook reads, in its last approved wording, a rule of project.json that is a draft again", () => {
+  const root = pushing();
+  testCommand(root, FAILING);
+  changeTestsRule(root, (rule) => {
+    rule.list.members = ["commit"];
+    rule.status = "draft";
+  });
+  git(root, "add", "-A");
+  const redrafted = commit(root, "The rule on the tests, a draft again");
+  assert.equal(redrafted.status, 0, redrafted.stdout + redrafted.stderr);
+  const pushed = git(root, "push", "-q", "origin", "HEAD");
+  assert.notEqual(pushed.status, 0);
+  assert.match(pushed.stderr, /the tests ran/);
+  // The other way round: the approved wording lists only a commit, and the draft lists a push.
+  sheriff(root, "approve", sid("tests run"));
+  git(root, "add", "-A");
+  assert.equal(commit(root, "The rule on the tests, approved without a push").status, 0);
+  changeTestsRule(root, (rule) => {
+    rule.list.members = ["push"];
+    rule.status = "draft";
+  });
+  git(root, "add", "-A");
+  assert.equal(commit(root, "A push, in a draft").status, 0);
+  const drafted = git(root, "push", "-q", "origin", "HEAD");
+  assert.equal(drafted.status, 0, drafted.stderr);
+  assert.match(drafted.stderr, /the project's own guidelines do not name a push/);
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook reads the project's own guidelines as of the commit that a pushed ref points to, even where another commit is checked out", () => {
+  const root = pushing();
+  testCommand(root, FAILING);
+  const moments = (members: string[], message: string) => {
+    changeTestsRule(root, (rule) => {
+      rule.list.members = members;
+      rule.status = "draft";
+    });
+    sheriff(root, "approve", sid("tests run"));
+    git(root, "add", "-A");
+    const run = commit(root, message);
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+  };
+  git(root, "branch", "at-a-push");
+  moments(["commit"], "The tests run at a commit");
+  git(root, "branch", "at-a-commit");
+  // The tests must run for the pushed commit. The hook refuses the push before it runs them, since another commit is checked out.
+  const refused = git(root, "push", "-q", "origin", "at-a-push");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /the tests run in the working tree and it differs from what the push sends/);
+  moments(["push"], "The tests run at a push again");
+  const pushed = git(root, "push", "-q", "origin", "at-a-commit");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.match(pushed.stderr, /refs\/heads\/at-a-commit: the project's own guidelines do not name a push/);
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook runs the tests where only one of the pushed refs points to a commit for which they run", () => {
+  const root = pushing();
+  testCommand(root, FAILING);
+  const main = git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.trim();
+  git(root, "checkout", "-qb", "drafted");
+  approveSpecification(root, { withdraw: true });
+  git(root, "add", "-A");
+  assert.equal(commit(root, "A draft").status, 0);
+  git(root, "checkout", "-q", main);
+  // The ref whose commit is a draft comes first in one push and last in the other.
+  for (const refs of [["drafted:refs/heads/a", "HEAD:refs/heads/b"], ["HEAD:refs/heads/a", "drafted:refs/heads/b"]]) {
+    const pushed = git(root, "push", "-q", "origin", ...refs);
+    assert.notEqual(pushed.status, 0, refs.join(" "));
+    assert.match(pushed.stderr, /the tests ran/);
+  }
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook accepts a push for which no test has to run, although the settings name no testCommand", () => {
+  const root = pushing(false);
+  testCommand(root);
+  const pushed = git(root, "push", "-q", "origin", "HEAD:refs/heads/work");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.match(pushed.stderr, /no test ran/);
+  assert.doesNotMatch(pushed.stderr, /testCommand/);
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook runs the tests where the list in the project's own rule on when the tests run contains an object, and the property of that object that the list names has the value push", () => {
+  const root = pushing();
+  testCommand(root, FAILING);
+  changeTestsRule(root, (rule) => {
+    rule.list = { ...rule.list, property: "moment", members: [{ moment: "push", where: "on the developer's machine" }] };
+    rule.status = "draft";
+  });
+  sheriff(root, "approve", sid("tests run"));
+  git(root, "add", "-A");
+  const approved = commit(root, "The moments, as objects");
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+  const pushed = git(root, "push", "-q", "origin", "HEAD");
+  assert.notEqual(pushed.status, 0);
+  assert.match(pushed.stderr, /the tests ran/);
 });
 
 test("@spec s-b6qdtghnyha3fhk the pre-push hook names, for each ref that a push creates or updates, the reason why no test ran for it", () => {

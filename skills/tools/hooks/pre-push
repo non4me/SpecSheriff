@@ -63,5 +63,9 @@ if [ -s "$work/differ" ]; then
   sed 's/^/  /' "$work/differ" >&2
   exit 1
 fi
+# When a push is made from a linked worktree, git sets GIT_DIR for this hook. A test that creates a git repository of its own
+# would inherit that variable and write into the project's repository. So the tests run without the variables that tie git to
+# one repository (s-b6qdtghnyha3fhk).
+unset $(git rev-parse --local-env-vars)
 sh -c "$command" || exit 1
 exit $own_failed
