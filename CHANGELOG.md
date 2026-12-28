@@ -2,6 +2,50 @@
 
 The versions of the project and of each of its parts follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and this file follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.15.0] - 2026-12-28
+
+Guidelines 1.15.0 · Tools 1.15.0 · Plugin 1.15.0
+
+### Guidelines 1.15.0
+
+#### Added
+- The log of the reviewer's refusals
+- The analysis of the reviewer's refusals
+
+### Tools 1.15.0
+
+Carries Guidelines 1.15.0.
+
+#### Added
+- The file that holds the log
+- The command `sheriff refusals`
+- Findings awaiting analysis at the start of a session
+
+#### Changed
+- The commands that `sheriff` accepts
+- The hooks
+- Running the tests before a push
+- The skill `spec-init`
+- The skill `spec-doctor`
+- The hook protocol of Copilot
+- The skills in the npm package
+- The project's plugin file for OpenCode or Pi
+- The skills of the plugin for OpenCode and Pi
+
+#### Fixed
+- SpecSheriff documentation: the guide to the plugin for Claude Code no longer gives a command that installs SpecSheriff's code from a branch or a tag
+
+### Plugin 1.15.0
+
+Carries Tools 1.15.0.
+
+#### Fixed
+- SpecSheriff documentation: the guides to the plugins no longer contain six statements that the tools contradict
+
+### Other files
+
+- SpecSheriff documentation: the README says how to return to an older version of the plugin for Claude Code
+
 ## [1.14.0] - 2026-12-28
 
 Guidelines 1.14.0 · Tools 1.14.0 · Plugin 1.14.0

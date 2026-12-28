@@ -819,7 +819,7 @@ checks to apply to a branch, whatever machine it came from, runs the same hooks 
 branch as the commit being made:
 
 ```sh
-npm install --prefix "$RUNNER_TEMP/specsheriff" --ignore-scripts specsheriff@1.14.0
+npm install --prefix "$RUNNER_TEMP/specsheriff" --ignore-scripts specsheriff@1.15.0
 hooks="$RUNNER_TEMP/specsheriff/node_modules/specsheriff/hooks"
 base=$(git merge-base HEAD origin/main)
 git log --format=%B "$base..HEAD" > "$RUNNER_TEMP/message"
