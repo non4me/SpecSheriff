@@ -10,6 +10,7 @@ import { runHook } from "./hooks/run.ts";
 import { init, remove } from "./init.ts";
 import { message } from "./message.ts";
 import { parseRequest, requestApproval } from "./request-approval.ts";
+import { recordAnalysis, refusalsReport } from "./refusals.ts";
 import { review } from "./review.ts";
 import { reindex, rewriteTests, writeLists } from "./reindex.ts";
 import { changeSetting, parseChange, settingsText, type Change } from "./settings.ts";
@@ -58,6 +59,9 @@ Commands:
   citations                   check the sids in the code, the tests and the documents
   commit-message <file>       check a commit's message against the code it changes
   review <file>               ask the independent reviewer for its verdict on the commit being made
+  refusals [--record <file>]  print the findings of the reviewer's refusals that have no recorded cause, the recorded causes and
+                              how to analyse the findings, or record the result of the analysis, which the file holds as a
+                              JSON array
   hook <kind> --agent <name>  judge the edit (before-edit) or the shell command (before-command) that the hook's input on
                               standard input describes, or write what is generated from the nodes and run the checks
                               after an edit or a shell command (after-edit), and answer the harness of the agent named
@@ -279,6 +283,18 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       // A warning, such as a finding about a comment, does not cause the commit to be refused (s-68ds99w8wd67aae).
       for (const f of findings) process.stdout.write(`${f.where}: ${f.reported ? "reported: " : ""}${f.message}\n`);
       return findings.some((f) => !f.reported) ? 1 : 0;
+    }
+    case "refusals": {
+      if (!args.length) {
+        process.stdout.write(refusalsReport(root));
+        return 0;
+      }
+      if (args.length !== 2 || args[0] !== "--record") throw new Error("the only option is --record <file>, the file that holds the result of the analysis");
+      const { problems, recorded } = recordAnalysis(root, readFileSync(args[1]!, "utf8"));
+      for (const p of problems) process.stdout.write(`${p}\n`);
+      if (problems.length) process.stdout.write("nothing was recorded\n");
+      for (const r of recorded) process.stdout.write(`recorded under cause ${r.number}: ${r.cause}\n`);
+      return problems.length ? 1 : 0;
     }
     case "hook": {
       const [kind, option, agent, ...rest] = args;

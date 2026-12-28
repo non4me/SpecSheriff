@@ -1,6 +1,6 @@
 /** The commands that `sheriff` accepts (s-f5rz6b7dhxejjts), other than `approve`. */
 const OTHER_COMMANDS = new Set([
-  "validate", "binding", "citations", "hook", "commit-message", "review", "init", "install", "remove", "doctor", "request-approval", "reindex",
+  "validate", "binding", "citations", "hook", "commit-message", "review", "refusals", "init", "install", "remove", "doctor", "request-approval", "reindex",
   "types", "json", "todos", "guide", "settings", "untagged", "show", "markdown", "map", "view", "mcp",
 ]);
 

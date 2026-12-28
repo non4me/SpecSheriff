@@ -666,12 +666,12 @@
               "title": "The commands that `sheriff` accepts",
               "status": "approved",
               "approval": {
-                "fingerprint": "df4a6f842c0cd2bf41a7df8d176a0a258296f601e62261bb2dc5f2f11655715a",
+                "fingerprint": "f82edf5d340db0f9e066f0888e869225bbbd0d604682fc3a0fc5cc833e5aa7cc",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T17:35:54Z"
+                "updatedAt": "2026-12-28T11:28:34Z"
               },
-              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff install`: puts a copy of the SpecSheriff tools of the npm package `specsheriff` on the machine (§s-9hc55sfxyaxudej);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2), alone or together with the nodes linked to it (§s-38rzvkxyh2fmj9g);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh);\n- `sheriff mcp`: runs the MCP server, through which an agent prints a node, the nodes linked to it or the guidelines, and runs the checks of `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-5ck7pr66axygaue). Where there is no SpecSheriff plugin, the agent also gets SpecSheriff's skills through it (§s-sy7wbwzt98jp2zt, §s-w5y62j9zkt6u9a9).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
+              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it (§s-4kd2pave7vm4hmd);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff refusals`: prints what an agent needs in order to analyse the reviewer's refusals, and records the causes that the agent finds and the corrective actions chosen for them (§s-7exdet2mtdzhsq7, §s-5qk8uqu57m2ks2w);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff install`: puts a copy of the SpecSheriff tools of the npm package `specsheriff` on the machine (§s-9hc55sfxyaxudej);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and rewrites what an earlier release wrote in the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2), alone or together with the nodes linked to it (§s-38rzvkxyh2fmj9g);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh);\n- `sheriff mcp`: runs the MCP server, through which an agent prints a node, the nodes linked to it or the guidelines, and runs the checks of `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-5ck7pr66axygaue). Where there is no SpecSheriff plugin, the agent also gets SpecSheriff's skills through it (§s-sy7wbwzt98jp2zt, §s-w5y62j9zkt6u9a9).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
               "refs": [
                 {
                   "type": "implements",
@@ -835,6 +835,14 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-7exdet2mtdzhsq7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5qk8uqu57m2ks2w"
+                },
+                {
+                  "type": "cites",
                   "from": "s-bv6sfnm7q65pwk2"
                 },
                 {
@@ -867,6 +875,7 @@
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff show prints a node by its sid or its location, alone or together with the nodes linked to it",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff todos prints every item of the todos with its node",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff validate passes what holds together and refuses what does not, naming where",
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff refusals, which prints what an agent needs in order to analyse the reviewer's refusals, and records the causes and the corrective actions",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff request-approval with its options",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-f5rz6b7dhxejjts sheriff mcp runs the MCP server, through which an agent prints a node, the nodes linked to it and the guidelines, and runs the checks",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-f5rz6b7dhxejjts where there is no SpecSheriff plugin, an agent also gets SpecSheriff's skills through sheriff mcp: from the tool skill, or from its harness, which reads them through the Skills extension of MCP",
@@ -4906,6 +4915,10 @@
             {
               "type": "cites",
               "from": "s-tnz9zgqx8c629a7"
+            },
+            {
+              "type": "cites",
+              "from": "s-fhn4trt5n7gnzvb"
             },
             {
               "type": "cites",
@@ -10020,6 +10033,10 @@
                     {
                       "type": "cites",
                       "from": "s-vp24dqydygztqbt"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-33ayhgzqvqcf8qu"
                     }
                   ],
                   "reason": "Whether a rule's tests and code fit its wording after the commit can be judged only by reading all of them, including those that the commit leaves as they were.",
@@ -10171,6 +10188,10 @@
                     {
                       "type": "cites",
                       "from": "s-68ds99w8wd67aae"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-33ayhgzqvqcf8qu"
                     }
                   ],
                   "reason": "A comment that no longer matches its code misleads whoever reads the code next. Only a reader of both the comment and the code can see the mismatch. A comment does not change what the system does, so a problem with a comment warrants a warning, but not a refusal of the commit.",
@@ -11082,6 +11103,10 @@
                 {
                   "type": "cites",
                   "from": "s-c6bhrnzh25g6ue9"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-33ayhgzqvqcf8qu"
                 }
               ],
               "reason": "A verdict whose meaning `sheriff review` had to guess, such as a verdict that passes the commit and lists a finding on code, would let `sheriff review` decide the outcome of the commit in place of the independent reviewer (§s-m4h279nbaqkpa3t).",
@@ -11725,6 +11750,187 @@
         },
         {
           "location": "_guidelines/tools/39",
+          "sid": "s-vjszt6fks73wedt",
+          "kind": "section",
+          "title": "The log of the reviewer's refusals",
+          "status": "approved",
+          "text": "How the SpecSheriff tools keep the log of the reviewer's refusals (§s-ha5knz6fw2kcemj) and have the agent analyse it (§s-5qk8uqu57m2ks2w).",
+          "refs": [
+            {
+              "type": "cites",
+              "to": "s-ha5knz6fw2kcemj"
+            },
+            {
+              "type": "cites",
+              "to": "s-5qk8uqu57m2ks2w"
+            }
+          ],
+          "children": [
+            {
+              "location": "_guidelines/tools/39.1",
+              "sid": "s-33ayhgzqvqcf8qu",
+              "kind": "TextRule",
+              "title": "The file that holds the log",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "2ea016dfebc5cbbb3268c14d66b08891a9561274f6efae19a564b4cdc51778c6",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-28T11:28:34Z"
+              },
+              "text": "The log of the reviewer's refusals (§s-ha5knz6fw2kcemj) is the file `specsheriff/refusals.jsonl` in the directory that `git rev-parse --git-common-dir` names. All the working trees of a clone share that directory. Each line of the file is a JSON object. The SpecSheriff tools only add lines to the file. `sheriff refusals --record` adds the lines that hold causes (§s-7exdet2mtdzhsq7).\n\nWhenever a command of the SpecSheriff tools refuses anything because of the reviewer's verdict, it adds one line to the file. A single request for an approval on an owner's behalf (§s-m76xuqwahcmak4r) adds at most one line, however many of its nodes the reviewer refuses to approve. The line holds:\n- `at`: the time of the refusal, an RFC 3339 timestamp in UTC, precise to the second, such as `2026-12-28T09:14:05Z`;\n- `subject`: what the reviewer refused. For a commit, it is the first line of the commit's message. For a request for an approval, it is `request-approval` and the option that selects the case (§s-tq39ewyqr8u2wnt), such as `request-approval --decision`;\n- `findings`: each finding that led to the refusal. A finding holds the sids of the nodes that it concerns, as `nodes`, and the description of the problem, as `problem`. A finding on a commit also holds every other property that the verdict gives it (§s-68ds99w8wd67aae). A finding that belongs to the judgement on comments (§s-7vpsdsy8dpqdy6r), or that `sheriff review` disregards (§s-kgqxg4gunzynwsv), does not lead to a refusal. In a request for an approval, each reason that the reviewer gives for not approving a node (§s-xh3pb9bhmkugvys) is a finding. Where the reviewer gives no reason for such a node, one finding says so.\n\nWhere the command cannot add the line, it says why. The refusal stays the same.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-ha5knz6fw2kcemj"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-7exdet2mtdzhsq7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m76xuqwahcmak4r"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-68ds99w8wd67aae"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-7vpsdsy8dpqdy6r"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-kgqxg4gunzynwsv"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-tq39ewyqr8u2wnt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-xh3pb9bhmkugvys"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-7exdet2mtdzhsq7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-fhn4trt5n7gnzvb"
+                }
+              ],
+              "reason": "A cause that keeps recurring shows only in a log that holds every refusal made in the clone, whatever was refused and in whichever working tree.",
+              "examples": [
+                "The reviewer refuses a commit because no test checks one of a rule's requirements. `sheriff review` adds this line: `{\"at\": \"2026-12-28T09:14:05Z\", \"subject\": \"Export: leave out deleted records\", \"findings\": [{\"nodes\": [\"<sid>\"], \"problem\": \"No test checks that deleted records are left out\", \"judgement\": \"tests\", \"file\": null, \"line\": null}]}`. The most likely mistake is to add a line where the runner reaches its time limit: that commit is refused too, but not because of a verdict."
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-33ayhgzqvqcf8qu a commit that the reviewer refuses in the commit-msg hook is added to the log of the clone, also where the commit is made in a linked working tree",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu a finding that sheriff review disregards is not in the log, and adds no line where the verdict lists no other",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu sheriff request-approval adds a line where the reviewer approves only some of the nodes, and none where the reviewer approves all of them, where the checks leave no node for the reviewer or where the reviewer gives no verdict",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu sheriff request-approval adds one line for a request, however many of its nodes the reviewer refuses to approve, with each of the reviewer's reasons as a finding on the node that it concerns",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu sheriff review adds no line for a commit that the reviewer passes or whose review gives no verdict",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu sheriff review adds one line for a refused commit: the time in UTC, the first line of the message, and each finding that led to the refusal with every property that the verdict gives it",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu the SpecSheriff tools only add lines: a refusal and the record of a cause leave every earlier line as it was",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu the log is specsheriff/refusals.jsonl in the git directory that all the working trees of a clone share",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu the subject of a refused request is request-approval and the option that selects its case",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu where the line cannot be added, sheriff review and sheriff request-approval say why, and their refusals stay the same",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-33ayhgzqvqcf8qu a request that names an owner's decision and that the reviewer refuses is in the log as request-approval --decision, and a node that a check refuses is not among its findings"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/39.2",
+              "sid": "s-7exdet2mtdzhsq7",
+              "kind": "TextRule",
+              "title": "The command `sheriff refusals`",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "905384b733b225457e37f86cc6029f778bbaed0958865e9c7c9eb54f36b53771",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-28T11:28:34Z"
+              },
+              "text": "`sheriff refusals` prints what the agent needs in order to analyse the log of the reviewer's refusals (§s-33ayhgzqvqcf8qu):\n\n- each finding for which no cause is recorded, with its number, under the refusal that it belongs to;\n- each recorded cause, with its number, the number of findings that have it, and each corrective action (§s-5qk8uqu57m2ks2w) recorded for it. For each corrective action recorded as carried out, the command also prints when it was recorded as carried out and how many of those findings come from refusals after that time;\n- how the agent analyses the findings and records the result.\n\nRefusals are numbered from 1 in the order of their lines in the log. Recorded causes are numbered separately in the same way. A finding's number consists of the number of its refusal, a dot and the number of the finding within that refusal, such as `12.1`.\n\n`sheriff refusals --record <file>` records the result of an analysis. The file holds a JSON array. Each item of the array is an object with the following properties:\n- `cause`: either the description of a new cause or the number of a recorded one;\n- `findings`: the numbers of the findings that have this cause. An object may leave them out only where `cause` is the number of a recorded cause and the object holds `correctiveAction` or `carriedOut`;\n- `correctiveAction`: the corrective action that was chosen, if one was;\n- `carriedOut`: `true`, once the corrective action has been carried out. Where the object has no `correctiveAction`, `carriedOut` refers to the latest one recorded for the cause.\n\nFor each item, the command adds a line to the log. The line holds the item's properties and, as `at`, the time at which the command adds the line, in the same format as the time of a refusal. Where an item has another form, or refers to a finding, a cause or a corrective action that the log does not hold, the command says so and adds no line for any item.\n\nWhere more than one cause is recorded for a finding, the last one applies.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-5qk8uqu57m2ks2w"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-33ayhgzqvqcf8qu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-33ayhgzqvqcf8qu"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-fhn4trt5n7gnzvb"
+                }
+              ],
+              "reason": "One command gives the agent everything that the analysis needs, in every harness, whatever skills the harness offers.",
+              "examples": [
+                "The log holds three refusals. The only finding of the first, `1.1`, has the recorded cause 1. The agent finds one new cause for `2.1` and `3.1`, and finds that `3.2` also has cause 1. The person that it is working with chooses a corrective action for the new cause. The agent writes `[{\"cause\": \"The tests of a rule are written without a list of what the rule requires\", \"findings\": [\"2.1\", \"3.1\"], \"correctiveAction\": \"The instructions for agents ask for such a list\"}, {\"cause\": 1, \"findings\": [\"3.2\"]}]` into a file and runs `sheriff refusals --record <file>`. Once the instructions for agents ask for the list, it records `[{\"cause\": 2, \"carriedOut\": true}]`. The most likely mistake is to record a corrective action as carried out when it is only chosen: findings from before it was carried out then look like findings that it did not prevent."
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-7exdet2mtdzhsq7 sheriff refusals prints a refusal by sheriff request-approval, and sheriff refusals --record records its cause",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-7exdet2mtdzhsq7 carriedOut refers to the corrective action of the same item or, where the item has none, to the latest one recorded for the cause",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-7exdet2mtdzhsq7 sheriff refusals --record adds a line for each item, with the item's properties and the time, and the findings that the items name then have a cause",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-7exdet2mtdzhsq7 sheriff refusals --record adds no line at all if any item does not have the required form or refers to a finding, a cause or a corrective action that the log does not hold, and says what is wrong with that item",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-7exdet2mtdzhsq7 sheriff refusals prints each finding for which no cause is recorded, with its number, under the refusal that it belongs to, and no finding that has a cause",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-7exdet2mtdzhsq7 sheriff refusals prints each recorded cause with its number, the number of its findings and each corrective action and, for one recorded as carried out, when it was recorded as carried out and how many of the findings come from refusals after that time",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-7exdet2mtdzhsq7 sheriff refusals prints instructions on how to analyse the findings and record the result",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-7exdet2mtdzhsq7 sheriff refusals says when the log holds no refusal or no finding without a cause",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-7exdet2mtdzhsq7 where more than one cause is recorded for a finding, the last one applies"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/39.3",
+              "sid": "s-fhn4trt5n7gnzvb",
+              "kind": "TextRule",
+              "title": "The findings that wait for analysis, when a session starts",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "da36a7bde7502dcba9fa235d9e02eb21d458dd8c4565a4fdf807678b46464457",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-28T11:28:34Z"
+              },
+              "text": "In a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) asks the agent to analyse the findings in the log of the reviewer's refusals (§s-33ayhgzqvqcf8qu) for which no cause is recorded, if there are any. The hook says how many there are. It asks the agent to run `sheriff refusals` (§s-7exdet2mtdzhsq7) and to follow the instructions that this command prints, all before the agent starts a new task. It gives the agent the full command that runs `sheriff refusals`.\n\nThe hook's message says that an agent in the middle of a task finishes that task first, since some harnesses also run this hook in the middle of a session, for example after they have compacted the conversation.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-5qk8uqu57m2ks2w"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-477gtdrkw34dzxw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-33ayhgzqvqcf8qu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-7exdet2mtdzhsq7"
+                }
+              ],
+              "reason": "Without the hook, nothing would tell an agent that findings wait for analysis. Between two tasks, the analysis interrupts no work and already helps with the next one."
+            }
+          ]
+        },
+        {
+          "location": "_guidelines/tools/40",
           "sid": "s-e75g25ajrm2kqj5",
           "kind": "section",
           "title": "The approvals of nodes",
@@ -11742,7 +11948,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/39.1",
+              "location": "_guidelines/tools/40.1",
               "sid": "s-v4qus7raqnwzneb",
               "kind": "TextRule",
               "title": "How an approval is recorded",
@@ -11873,7 +12079,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.2",
+              "location": "_guidelines/tools/40.2",
               "sid": "s-f5brvuuu6xmkj6t",
               "kind": "TextRule",
               "title": "The fingerprint of a node's wording",
@@ -11953,7 +12159,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.3",
+              "location": "_guidelines/tools/40.3",
               "sid": "s-upkur92ry6332y5",
               "kind": "TextRule",
               "title": "Approving a node",
@@ -12062,7 +12268,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.4",
+              "location": "_guidelines/tools/40.4",
               "sid": "s-xybjqp2rxh8gszf",
               "kind": "TextRule",
               "title": "Withdrawing the approval of a node",
@@ -12138,7 +12344,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.5",
+              "location": "_guidelines/tools/40.5",
               "sid": "s-bv6sfnm7q65pwk2",
               "kind": "TextRule",
               "title": "An agent's command that records an owner's own approval",
@@ -12238,7 +12444,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.6",
+              "location": "_guidelines/tools/40.6",
               "sid": "s-tq39ewyqr8u2wnt",
               "kind": "TextRule",
               "title": "Asking the independent reviewer for an approval",
@@ -12282,6 +12488,10 @@
                 {
                   "type": "cites",
                   "from": "s-st6td4mua9uqt9z"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-33ayhgzqvqcf8qu"
                 },
                 {
                   "type": "cites",
@@ -12341,7 +12551,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.7",
+              "location": "_guidelines/tools/40.7",
               "sid": "s-kjb577kk334zqaa",
               "kind": "TextRule",
               "title": "Finding the owner's message",
@@ -12443,7 +12653,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.8",
+              "location": "_guidelines/tools/40.8",
               "sid": "s-hhdfb9wskj7vzk3",
               "kind": "TextRule",
               "title": "The messages typed into Antigravity CLI",
@@ -12490,7 +12700,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.9",
+              "location": "_guidelines/tools/40.9",
               "sid": "s-zuuaup8sa488s84",
               "kind": "TextRule",
               "title": "The messages typed into Gemini CLI or Qwen Code",
@@ -12551,7 +12761,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.10",
+              "location": "_guidelines/tools/40.10",
               "sid": "s-29zm96b52k276p3",
               "kind": "TextRule",
               "title": "The messages that the reviewer of a request is given",
@@ -12610,7 +12820,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.11",
+              "location": "_guidelines/tools/40.11",
               "sid": "s-ww3xw6dqee2uequ",
               "kind": "TextRule",
               "title": "The messages of a session in Antigravity CLI",
@@ -12658,7 +12868,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.12",
+              "location": "_guidelines/tools/40.12",
               "sid": "s-hkrnp6gsgg9rs27",
               "kind": "TextRule",
               "title": "The messages of a session in Gemini CLI or Qwen Code",
@@ -12711,7 +12921,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.13",
+              "location": "_guidelines/tools/40.13",
               "sid": "s-kx8mj6w8zznr3xh",
               "kind": "TextRule",
               "title": "The record of a session in OpenCode or Pi",
@@ -12791,7 +13001,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.14",
+              "location": "_guidelines/tools/40.14",
               "sid": "s-xh3pb9bhmkugvys",
               "kind": "TextRule",
               "title": "The reviewer's verdict on a request",
@@ -12851,6 +13061,10 @@
                 {
                   "type": "cites",
                   "to": "s-5ah25f6gy99panq"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-33ayhgzqvqcf8qu"
                 }
               ],
               "reason": "An approval on an owner's behalf rests on the reviewer's verdict alone. Only a complete verdict on the wording being approved can stand in for the owner's own reading.",
@@ -12879,7 +13093,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/40",
+          "location": "_guidelines/tools/41",
           "sid": "s-4mej6ccn7xu3d3p",
           "kind": "TextRule",
           "title": "A git hook runs the SpecSheriff tools that are kept on the machine",
@@ -13094,7 +13308,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/41",
+          "location": "_guidelines/tools/42",
           "sid": "s-n4m5zvh96yb299p",
           "kind": "TextRule",
           "title": "The project's own tools in a git hook",
@@ -13167,7 +13381,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/42",
+          "location": "_guidelines/tools/43",
           "sid": "s-zh2vcr3xjumppg5",
           "kind": "TextRule",
           "title": "The plugin for Claude Code",
@@ -13417,7 +13631,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/43",
+          "location": "_guidelines/tools/44",
           "sid": "s-zbetn7hsz4cp2xn",
           "kind": "TextRule",
           "title": "The options of the plugin for Claude Code",
@@ -13489,7 +13703,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/44",
+          "location": "_guidelines/tools/45",
           "sid": "s-nu2cspnmzvkbfdd",
           "kind": "TextRule",
           "title": "How a project declares the plugin for Claude Code",
@@ -13554,7 +13768,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/45",
+          "location": "_guidelines/tools/46",
           "sid": "s-2pdy9gw2jrjvfb4",
           "kind": "TextRule",
           "title": "The plugin for Codex CLI",
@@ -13686,7 +13900,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/46",
+          "location": "_guidelines/tools/47",
           "sid": "s-9acdarufnkp3wkk",
           "kind": "TextRule",
           "title": "How a SpecSheriff plugin gets the SpecSheriff tools",
@@ -13849,7 +14063,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/47",
+          "location": "_guidelines/tools/48",
           "sid": "s-kq6wmdud9c7j2k9",
           "kind": "TextRule",
           "title": "The skills of the SpecSheriff plugins",
@@ -13931,7 +14145,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/48",
+          "location": "_guidelines/tools/49",
           "sid": "s-napfbkb4dv28vg7",
           "kind": "TextRule",
           "title": "The skill `spec`",
@@ -13999,7 +14213,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/49",
+          "location": "_guidelines/tools/50",
           "sid": "s-49tybqcw5ruk76e",
           "kind": "section",
           "title": "The skill `spec-review`",
@@ -14024,7 +14238,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/49.1",
+              "location": "_guidelines/tools/50.1",
               "sid": "s-66um223fcxhhyrf",
               "kind": "TextRule",
               "title": "When `spec-review` is loaded",
@@ -14052,7 +14266,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/49.2",
+              "location": "_guidelines/tools/50.2",
               "sid": "s-5sv8d7uh259gkz2",
               "kind": "TextRule",
               "title": "Before a node is shown",
@@ -14096,7 +14310,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/49.3",
+              "location": "_guidelines/tools/50.3",
               "sid": "s-27htacsbfafr6sy",
               "kind": "TextRule",
               "title": "A proposed name",
@@ -14139,7 +14353,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/49.4",
+              "location": "_guidelines/tools/50.4",
               "sid": "s-9pj7y7pbz3x5cx8",
               "kind": "TextRule",
               "title": "A proposed term",
@@ -14196,7 +14410,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/49.5",
+              "location": "_guidelines/tools/50.5",
               "sid": "s-x23exz5n43avevw",
               "kind": "TextRule",
               "title": "How nodes are shown and how a part of the specification is reread",
@@ -14236,7 +14450,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/49.6",
+              "location": "_guidelines/tools/50.6",
               "sid": "s-4e6arzc3gk582z9",
               "kind": "TextRule",
               "title": "Recording an approval",
@@ -14296,7 +14510,7 @@
           "status": "approved"
         },
         {
-          "location": "_guidelines/tools/50",
+          "location": "_guidelines/tools/51",
           "sid": "s-qd9fprmeg8pe6n6",
           "kind": "TextRule",
           "title": "The skill `spec-adopt`",
@@ -14452,7 +14666,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/51",
+          "location": "_guidelines/tools/52",
           "sid": "s-ttsc8tpnu46q53s",
           "kind": "TextRule",
           "title": "The skill `spec-init`",
@@ -14622,7 +14836,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/52",
+          "location": "_guidelines/tools/53",
           "sid": "s-jn3rauw6a8zeefn",
           "kind": "TextRule",
           "title": "The skill `spec-remove`",
@@ -14673,7 +14887,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/53",
+          "location": "_guidelines/tools/54",
           "sid": "s-h343yq2mua648eg",
           "kind": "TextRule",
           "title": "The skill `spec-settings`",
@@ -14723,7 +14937,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/54",
+          "location": "_guidelines/tools/55",
           "sid": "s-4xhnj5v8nd5vgb5",
           "kind": "TextRule",
           "title": "The skill `spec-doctor`",
@@ -14816,7 +15030,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/55",
+          "location": "_guidelines/tools/56",
           "sid": "s-n76wt2bkqdmh78x",
           "kind": "TextRule",
           "title": "The agent's hooks for Codex CLI",
@@ -14934,7 +15148,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/56",
+          "location": "_guidelines/tools/57",
           "sid": "s-ja2ktbsdvk7svbx",
           "kind": "TextRule",
           "title": "The nodes in the files of the SpecSheriff tools",
@@ -14983,7 +15197,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/57",
+          "location": "_guidelines/tools/58",
           "sid": "s-fx3fej4vcdsuyxu",
           "kind": "TextRule",
           "title": "The wording of the guidelines in a SpecSheriff plugin",
@@ -15064,7 +15278,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/58",
+          "location": "_guidelines/tools/59",
           "sid": "s-wmzzwuqkjwdjx7m",
           "kind": "TextRule",
           "title": "The simple commands in an agent's shell command",
@@ -15113,7 +15327,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/59",
+          "location": "_guidelines/tools/60",
           "sid": "s-jgn5784wyv78tg7",
           "kind": "TextRule",
           "title": "An agent's command that bypasses the git hooks",
@@ -15173,7 +15387,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/60",
+          "location": "_guidelines/tools/61",
           "sid": "s-qkk3qp4cmj3wxus",
           "kind": "section",
           "title": "The agent's hooks in each harness",
@@ -15182,7 +15396,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/60.1",
+              "location": "_guidelines/tools/61.1",
               "sid": "s-gp5r2hrv4bdjpyu",
               "kind": "TextRule",
               "title": "The core command of the agent's hooks",
@@ -15415,7 +15629,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.2",
+              "location": "_guidelines/tools/61.2",
               "sid": "s-zgt989rnrc9nvhj",
               "kind": "TextRule",
               "title": "A hook whose core command fails",
@@ -15514,7 +15728,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.3",
+              "location": "_guidelines/tools/61.3",
               "sid": "s-m2qsxzzws6yz85t",
               "kind": "TextRule",
               "title": "The refusal while the SpecSheriff tools are missing",
@@ -15576,7 +15790,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.4",
+              "location": "_guidelines/tools/61.4",
               "sid": "s-hj5xnuvwub55mmz",
               "kind": "TextRule",
               "title": "The hook protocol of Claude Code",
@@ -15644,7 +15858,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.5",
+              "location": "_guidelines/tools/61.5",
               "sid": "s-ydsev4dacrnxrhe",
               "kind": "TextRule",
               "title": "The hook protocol of Codex CLI",
@@ -15698,7 +15912,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.6",
+              "location": "_guidelines/tools/61.6",
               "sid": "s-4h648t7483wv67w",
               "kind": "TextRule",
               "title": "The hook protocol of Copilot",
@@ -15776,7 +15990,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.7",
+              "location": "_guidelines/tools/61.7",
               "sid": "s-th8crfjnkbugbzy",
               "kind": "TextRule",
               "title": "The hook protocol of Cursor",
@@ -15871,7 +16085,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.8",
+              "location": "_guidelines/tools/61.8",
               "sid": "s-5yejpmsuqsndd5z",
               "kind": "TextRule",
               "title": "The hook protocol of Grok Build",
@@ -15976,7 +16190,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.9",
+              "location": "_guidelines/tools/61.9",
               "sid": "s-zxj7zu5attznvtd",
               "kind": "TextRule",
               "title": "The hook protocol of Antigravity",
@@ -16098,7 +16312,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.10",
+              "location": "_guidelines/tools/61.10",
               "sid": "s-dj9er8zyus2p42z",
               "kind": "TextRule",
               "title": "The hook protocol of OpenCode and Pi",
@@ -16182,7 +16396,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.11",
+              "location": "_guidelines/tools/61.11",
               "sid": "s-j3ytkvzn6uwby3d",
               "kind": "TextRule",
               "title": "The hook protocol of Gemini CLI",
@@ -16252,7 +16466,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.12",
+              "location": "_guidelines/tools/61.12",
               "sid": "s-k8qphu739ragm5t",
               "kind": "TextRule",
               "title": "The hook protocol of Qwen Code",
@@ -16331,7 +16545,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.13",
+              "location": "_guidelines/tools/61.13",
               "sid": "s-u29jvhueah3b2cp",
               "kind": "TextRule",
               "title": "How the plugin for Claude Code starts the agent's hooks",
@@ -16431,7 +16645,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.14",
+              "location": "_guidelines/tools/61.14",
               "sid": "s-22swtqvtgs8249j",
               "kind": "TextRule",
               "title": "How the agent's hooks start in Antigravity",
@@ -16504,7 +16718,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/60.15",
+              "location": "_guidelines/tools/61.15",
               "sid": "s-ev7ra9sz287qjfd",
               "kind": "TextRule",
               "title": "Time limits of the agent's hooks in Antigravity, Gemini CLI and Qwen Code",
@@ -16571,7 +16785,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/61",
+          "location": "_guidelines/tools/62",
           "sid": "s-rbaedkj9eazft3d",
           "kind": "section",
           "title": "The MCP server",
@@ -16580,7 +16794,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/61.1",
+              "location": "_guidelines/tools/62.1",
               "sid": "s-5ck7pr66axygaue",
               "kind": "TextRule",
               "title": "The tools of the MCP server",
@@ -16708,7 +16922,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.2",
+              "location": "_guidelines/tools/62.2",
               "sid": "s-93esspm958ur235",
               "kind": "TextRule",
               "title": "What the MCP server declares about its tools",
@@ -16755,7 +16969,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.3",
+              "location": "_guidelines/tools/62.3",
               "sid": "s-kwen5ekfv9hwzev",
               "kind": "TextRule",
               "title": "How the MCP server tells an agent which tool to call",
@@ -16813,7 +17027,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.4",
+              "location": "_guidelines/tools/62.4",
               "sid": "s-kfppcmny6fppx6d",
               "kind": "TextRule",
               "title": "The project that a tool of the MCP server reads",
@@ -16908,7 +17122,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.5",
+              "location": "_guidelines/tools/62.5",
               "sid": "s-j8gy5s39ch8xu2v",
               "kind": "TextRule",
               "title": "Long answers from the MCP server",
@@ -16957,7 +17171,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.6",
+              "location": "_guidelines/tools/62.6",
               "sid": "s-sy7wbwzt98jp2zt",
               "kind": "TextRule",
               "title": "The skills that the MCP server gives an agent",
@@ -17067,7 +17281,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.7",
+              "location": "_guidelines/tools/62.7",
               "sid": "s-w5y62j9zkt6u9a9",
               "kind": "TextRule",
               "title": "The skills that the MCP server gives a harness",
@@ -17131,7 +17345,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/62",
+          "location": "_guidelines/tools/63",
           "sid": "s-38rzvkxyh2fmj9g",
           "kind": "TextRule",
           "title": "Printing a node together with the nodes linked to it",
@@ -17205,7 +17419,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/63",
+          "location": "_guidelines/tools/64",
           "sid": "s-mstkhqxrrga8p4y",
           "kind": "section",
           "title": "The npm package",
@@ -17214,7 +17428,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/63.1",
+              "location": "_guidelines/tools/64.1",
               "sid": "s-vbj3whcmhceq69y",
               "kind": "TextRule",
               "title": "What the npm package holds",
@@ -17338,7 +17552,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.2",
+              "location": "_guidelines/tools/64.2",
               "sid": "s-9f6nfsdhnmeae9r",
               "kind": "TextRule",
               "title": "The npm package in place of a SpecSheriff plugin",
@@ -17438,7 +17652,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.3",
+              "location": "_guidelines/tools/64.3",
               "sid": "s-zdrpbbjuwna7w2w",
               "kind": "TextRule",
               "title": "The commands of the npm package",
@@ -17488,7 +17702,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.4",
+              "location": "_guidelines/tools/64.4",
               "sid": "s-ghnh4dgx5aw8ddp",
               "kind": "TextRule",
               "title": "How a harness starts the MCP server from the npm package",
@@ -17534,7 +17748,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.5",
+              "location": "_guidelines/tools/64.5",
               "sid": "s-9hc55sfxyaxudej",
               "kind": "TextRule",
               "title": "The npm package's copy of the SpecSheriff tools",
@@ -17642,7 +17856,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.6",
+              "location": "_guidelines/tools/64.6",
               "sid": "s-zzyezavpg3k69e6",
               "kind": "TextRule",
               "title": "How the npm package turns the git hooks on",
@@ -17714,7 +17928,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.7",
+              "location": "_guidelines/tools/64.7",
               "sid": "s-p83tx24zu8tydw6",
               "kind": "TextRule",
               "title": "The skills in the npm package",
@@ -17821,7 +18035,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.8",
+              "location": "_guidelines/tools/64.8",
               "sid": "s-54zv8kp3kapmcwy",
               "kind": "TextRule",
               "title": "The plugin for OpenCode and Pi",
@@ -17969,7 +18183,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.9",
+              "location": "_guidelines/tools/64.9",
               "sid": "s-nabhskstujukpw5",
               "kind": "TextRule",
               "title": "The project's plugin file for OpenCode or Pi",
@@ -18067,7 +18281,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.10",
+              "location": "_guidelines/tools/64.10",
               "sid": "s-zfg8vs9gpper3bv",
               "kind": "TextRule",
               "title": "The skills of the plugin for OpenCode and Pi",
@@ -18146,7 +18360,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.11",
+              "location": "_guidelines/tools/64.11",
               "sid": "s-587nhdwch2m86re",
               "kind": "TextRule",
               "title": "The project's hook file for Gemini CLI or Qwen Code",
@@ -18303,7 +18517,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/63.12",
+              "location": "_guidelines/tools/64.12",
               "sid": "s-cd2c5abbsyvcq6h",
               "kind": "TextRule",
               "title": "The project's skill files for Gemini CLI or Qwen Code",

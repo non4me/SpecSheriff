@@ -256,6 +256,16 @@ test("@spec s-xh3pb9bhmkugvys runs the reviewer on the nodes that pass the check
   assert.deepEqual([never.status, never.approval], ["draft", undefined]);
 });
 
+test("@spec s-33ayhgzqvqcf8qu a request that names an owner's decision and that the reviewer refuses is in the log as request-approval --decision, and a node that a check refuses is not among its findings", () => {
+  const { root, config } = project();
+  typed(root, config, "Agreed.", LATER());
+  request(root, config, [sid("drafted rule"), sid("withdrawn")], decision("Agreed."), reviewer(falls()));
+  const log = readFileSync(join(root, ".git", "specsheriff", "refusals.jsonl"), "utf8").trimEnd().split("\n").map((line) => JSON.parse(line));
+  assert.deepEqual(log.map(({ subject, findings }) => ({ subject, findings })), [
+    { subject: "request-approval --decision", findings: [{ nodes: [sid("drafted rule")], problem: "it states more than the decision settles" }] },
+  ]);
+});
+
 /** A runner for a request in which no node is left for the reviewer: it fails the test that runs it. */
 const unused: Runner = () => assert.fail("the reviewer was run");
 

@@ -9,8 +9,9 @@ import type { CodeComment, CodeFile, CodeSymbol, CodeTest, Tag } from "./code.ts
 import { loadConfig, ownerSettings, strictDefault, type Config, type ReviewSettings } from "./config.ts";
 import { base, changes, git } from "./diff.ts";
 import { runGenerators } from "./generators.ts";
-import { messageText, noChangeTrailers } from "./message.ts";
+import { commentOf, messageText, noChangeTrailers } from "./message.ts";
 import { partOf } from "./model.ts";
+import { addRefusal } from "./refusals.ts";
 import { cellPlace } from "./show.ts";
 import { loadSpecification, NOT_WORDING, type SpecNode, type Specification } from "./spec-files.ts";
 import type { Finding } from "./validate.ts";
@@ -904,7 +905,8 @@ function readVerdict(out: string): Verdict | null {
 /**
  * Reviews the commit being made and returns what is to be reported (s-vp24dqydygztqbt). It returns nothing where no judgement by the
  * reviewer is required, and a refusal where the reviewer refuses the commit or no review can be carried out. Where the commit needs
- * only the judgement on comments and no review can be carried out, it returns only a warning (s-68ds99w8wd67aae).
+ * only the judgement on comments and no review can be carried out, it returns only a warning (s-68ds99w8wd67aae). A refusal by the
+ * reviewer is added to the log (s-33ayhgzqvqcf8qu).
  */
 export async function review(root: string, text: string, { run, notice }: { run?: Runner; notice?: (message: string) => void } = {}): Promise<Finding[]> {
   const { input, due, onlyComments } = await prepare(root, text);
@@ -927,7 +929,10 @@ export async function review(root: string, text: string, { run, notice }: { run?
   // disregarded (s-kgqxg4gunzynwsv). A finding on comments is only a warning, so the
   // commit is not refused because of it (s-7vpsdsy8dpqdy6r).
   const approved = ownerSettings(config, strictDefault(root)).approved;
-  return verdict.findings.filter((f) => approved || f.judgement !== "statement").map((f) => ({
+  const findings = verdict.findings.filter((f) => approved || f.judgement !== "statement");
+  const subject = messageText(text, commentOf(root)).trim().split("\n")[0]!.trim();
+  addRefusal(root, subject, findings.filter((f) => f.judgement !== "comments"), notice);
+  return findings.map((f) => ({
     where: f.file === null ? where : f.line === null ? f.file : `${f.file}:${f.line}`,
     message: `${f.nodes.join(", ")}: ${f.problem}`,
     ...(f.judgement === "comments" ? { reported: true as const } : {}),

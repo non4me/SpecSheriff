@@ -4,6 +4,7 @@ import { approvedWordings, approvingCommit } from "./approved-wording.ts";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
 import { git } from "./diff.ts";
 import { fingerprint, isContainer, ownersOf, partOf } from "./model.ts";
+import { addRefusal, type RefusalFinding } from "./refusals.ts";
 import { reindex } from "./reindex.ts";
 import { answerOf, bearingRules, defaultsNotice, isBaseRule, RUNNER_BY_NAME, runnerSettings, wordingOf, type Runner, type RunnerTask } from "./review.ts";
 import { loadSpecification, writeSpecFile, type Specification } from "./spec-files.ts";
@@ -267,7 +268,8 @@ function requestVerdict(out: string, given: string[]): Map<string, { falls: bool
  * - runs the checks;
  * - sets to `approved` the status of each node for which an owner's own approval of its current wording is in force;
  * - runs the independent reviewer once, on all the other nodes that pass the checks;
- * - records an approval of each node that the reviewer's verdict finds to fall under the case that the request names.
+ * - records an approval of each node that the reviewer's verdict finds to fall under the case that the request names;
+ * - adds to the log the reviewer's refusal of the remaining nodes that it was given (s-33ayhgzqvqcf8qu).
  *
  * It returns the outcome for each node, in the order the request names them.
  */
@@ -323,11 +325,15 @@ export function requestApproval(
     const after = loadSpecification(root);
     const updatedAt = now();
     const changed = new Set<string>();
+    const refused: RefusalFinding[] = [];
     for (const sid of given) {
-      const { falls, reasons } = verdict.get(sid)!;
+      const { falls, reasons: stated } = verdict.get(sid)!;
       const at = after.nodes.get(sid);
-      if (!falls) outcomes.set(sid, { sid, approved: false, reasons: reasons.length ? reasons : ["the reviewer found that it does not fall under the case, and gave no reason"] });
-      else if (!at || fingerprint(at.node, at.cell) !== prints.get(sid)) {
+      if (!falls) {
+        const reasons = stated.length ? stated : ["the reviewer found that it does not fall under the case, and gave no reason"];
+        outcomes.set(sid, { sid, approved: false, reasons });
+        refused.push(...reasons.map((problem) => ({ nodes: [sid], problem })));
+      } else if (!at || fingerprint(at.node, at.cell) !== prints.get(sid)) {
         outcomes.set(sid, { sid, approved: false, reasons: ["its wording changed after the reviewer was given it, so no approval is recorded"] });
       } else {
         setApproval(at.node, { fingerprint: prints.get(sid)!, by: me, byReviewer: true, updatedAt });
@@ -339,5 +345,6 @@ export function requestApproval(
     for (const f of after.files) if (changed.has(f.path)) writeSpecFile(root, f);
     // A changed status is a change to the specification, after which the status of each section and header is derived again.
     if (changed.size) reindex(root);
+    addRefusal(root, `request-approval --${request.kind}`, refused, notice);
   }
 }

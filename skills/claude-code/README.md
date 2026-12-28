@@ -658,12 +658,14 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
   in that copy into the working tree, for you to stage. Where the project has chosen the Views extension, the pre-commit hook also runs
   `sheriff markdown` and `sheriff map` in the working tree.
 - files in the repository's git directory. The agent's hooks record, in `.git/sheriff-noted.json` and
-  `.git/sheriff-snapshot.json`, the state that the files were in when the hooks last checked them. In
-  `.git/specsheriff/viewer/`, the viewer records the port and the process of its server, and the agent sessions that
+  `.git/sheriff-snapshot.json`, the state that the project's files were in when the hooks last checked them. In
+  `.git/specsheriff/viewer/`, the viewer records the port and the process ID of its server, and the agent sessions that
   use it. In `.git/specsheriff/history.json`, the SpecSheriff tools keep what they have read from the git history, and
   later commands take it from that file instead of from git. The snapshot of the instruction files for agents,
   `.git/specsheriff/instruction-files.json`, contains their text outside SpecSheriff's block of instructions, so that
-  a later change to that text is reported.
+  a later change to that text is reported. In `.git/specsheriff/refusals.jsonl`, the SpecSheriff tools keep the log of the
+  reviewer's refusals: the findings of each refusal, and the causes and the corrective actions that the agent records with
+  `sheriff refusals`. No commit contains the log.
 - a copy of the plugin's SpecSheriff tools, in the data directory that Claude Code gives the plugin, where the git hooks
   find them. GitHub Copilot, Grok Build and Antigravity each give the plugin a data directory of their own, which holds a copy too. In
   Cursor, the plugin uses the data directory that Claude Code gives it;

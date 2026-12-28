@@ -298,10 +298,10 @@ function withPath(env: NodeJS.ProcessEnv, dir: string): NodeJS.ProcessEnv {
 
 /**
  * A fake Claude Code CLI that the reviewer's runner, claude, starts. It is placed first on a separate PATH. Each time it runs, it
- * appends a line to the file `log` and a line with its arguments to the file `args`. It answers with a verdict that passes the commit. On Windows, sheriff review starts the program
+ * appends a line to the file `log` and a line with its arguments to the file `args`. It answers with the verdict `verdict`, which passes the commit unless a test gives another. On Windows, sheriff review starts the program
  * that an npm command shim (a .cmd file) points to. On other systems, it starts the program `claude` on the PATH.
  */
-function fakeReviewer(): { env: NodeJS.ProcessEnv; log: string; args: string } {
+function fakeReviewer(verdict: object = { verdict: "pass", findings: [] }): { env: NodeJS.ProcessEnv; log: string; args: string } {
   const bin = slashed(mkdtempSync(join(tmpdir(), "sheriff-reviewer-")));
   const log = `${bin}/runs`;
   const args = `${bin}/args`;
@@ -309,7 +309,7 @@ function fakeReviewer(): { env: NodeJS.ProcessEnv; log: string; args: string } {
     `require("fs").appendFileSync(${JSON.stringify(log)}, "review\\n");`,
     `require("fs").appendFileSync(${JSON.stringify(args)}, process.argv.slice(2).join(" ") + "\\n");`,
     "process.stdin.resume();",
-    'process.stdin.on("end", () => process.stdout.write(JSON.stringify({ verdict: "pass", findings: [] })));',
+    `process.stdin.on("end", () => process.stdout.write(${JSON.stringify(JSON.stringify(verdict))}));`,
   ].join("\n") + "\n");
   writeFileSync(join(bin, "claude.cmd"), '@node "%~dp0\\reviewer.js" %*\r\n');
   writeFileSync(join(bin, "claude"), `#!/bin/sh\nexec node "${bin}/reviewer.js" "$@"\n`, { mode: 0o755 });
@@ -436,6 +436,29 @@ test("@spec s-477gtdrkw34dzxw the commit-msg hook runs sheriff review only after
   const passed = commitWith(`Accounts: opening doubles the amount (${sid("open")})`);
   assert.equal(passed.status, 0, passed.stdout + passed.stderr);
   assert.deepEqual(linesOf(reviewer.log), ["review"], "the review runs once sheriff commit-message has passed");
+});
+
+test("@spec s-33ayhgzqvqcf8qu a commit that the reviewer refuses in the commit-msg hook is added to the log of the clone, also where the commit is made in a linked working tree", () => {
+  const root = hooked();
+  assert.equal(commit(root, "Set up").status, 0);
+  const linked = join(mkdtempSync(join(tmpdir(), "sheriff-worktree-")), "linked");
+  assert.equal(git(root, "worktree", "add", "-q", linked).status, 0);
+  const finding = { nodes: [sid("open")], judgement: "tests", file: null, line: null, problem: "no test checks the doubled amount" };
+  const reviewer = fakeReviewer({ verdict: "refuse", findings: [finding] });
+  for (const tree of [root, linked]) {
+    writing(tree);
+    put(tree, "src/open.ts", OPEN.replace("return amount;", "return amount * 2;"));
+    git(tree, "add", "-A");
+    const refused = spawnSync("git", ["commit", "-qm", `From ${tree === root ? "the main" : "a linked"} working tree (${sid("open")})`], { cwd: tree, encoding: "utf8", env: current(reviewer.env) });
+    assert.notEqual(refused.status, 0);
+    assert.match(refused.stdout + refused.stderr, /no test checks the doubled amount/);
+    assert.doesNotMatch(refused.stdout + refused.stderr, /could not be added/);
+  }
+  const log = linesOf(join(root, ".git", "specsheriff", "refusals.jsonl")).map((l) => JSON.parse(l));
+  assert.deepEqual(log.map(({ subject, findings }) => ({ subject, findings })), [
+    { subject: `From the main working tree (${sid("open")})`, findings: [finding] },
+    { subject: `From a linked working tree (${sid("open")})`, findings: [finding] },
+  ]);
 });
 
 test("@spec s-477gtdrkw34dzxw the commit-msg hook copies what is staged into a separate directory, together with the files outside specs/ that git ignores, so that a project's generator, run there by sheriff review, finds a library installed for the project", () => {

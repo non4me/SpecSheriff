@@ -1697,6 +1697,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-ha5knz6fw2kcemj"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-f5rz6b7dhxejjts"
                     },
                     {
@@ -10497,6 +10501,10 @@
                   "from": "s-nyh9yk22ba6g77q"
                 },
                 {
+                  "type": "cites",
+                  "from": "s-33ayhgzqvqcf8qu"
+                },
+                {
                   "type": "implements",
                   "from": "s-tq39ewyqr8u2wnt"
                 },
@@ -10674,6 +10682,114 @@
                     "date": "2026-12-17",
                     "problem": "Git also creates a commit without running the pre-commit and commit-msg hooks when it cherry-picks, reverts or rebases commits, and when `git commit-tree` and `git update-ref` write one. A setting given in an environment variable, a script that runs git, a command passed as a string to another shell or to `eval`, and a git alias can bypass the git hooks too. Of these ways, three can be seen in the text of a shell command: an environment variable that the shell command itself sets, a command that it hands to another shell or to `eval`, and an alias that it defines. What a script does can be seen only in the script. The SpecSheriff tools cannot always tell from the text of a shell command which repository the command runs in. By the time of this decision, no agent had bypassed the git hooks after they had refused its commit. Every bypass that an agent ran was run in a throwaway repository.",
                     "ruling": "The owner ruled that this rule covers only three forms: `--no-verify` in any spelling, quoted or abbreviated; the option `-n` of `git commit`; and a change to `core.hooksPath`. A bypass through cherry-picks, rebases, `commit-tree`, environment variables or scripts remains possible. A command passed as a string to another shell or to `eval`, and a git alias that a shell command defines, are considered scripts.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/10.22",
+              "sid": "s-ha5knz6fw2kcemj",
+              "kind": "TextRule",
+              "title": "The log of the reviewer's refusals",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "a8eb843afb88932bd6403b07dbbd01033a95b7ad3221f46b28298165030bf3ac",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-28T11:28:34Z"
+              },
+              "text": "The SpecSheriff tools record in a log every refusal by the independent reviewer (§s-m4h279nbaqkpa3t), whatever the reviewer was judging. For each refusal, the log holds the reviewer's findings. Each finding names a problem that led to the refusal, the nodes that the problem concerns and, where the problem lies in a particular piece of code, the place in that code. The log keeps a refusal even after the reviewer has passed the corrected work.\n\nThe log is kept only on the machine on which the reviewer ran, so no commit contains it.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-5qk8uqu57m2ks2w"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vjszt6fks73wedt"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-33ayhgzqvqcf8qu"
+                }
+              ],
+              "reason": "A refusal is a sign that some of the work was misunderstood or done wrongly. The reviewer's findings are shown only in the session in which the reviewer refuses the work. Without the log, they would be lost when that session ends, and nobody would look for the cause.",
+              "examples": [
+                "The reviewer refuses a commit because no test checks one of a rule's requirements. The author adds the test, and the reviewer then passes the commit. The log still holds the refusal. The most likely mistake is to delete the refusal from the log because the commit has since passed.",
+                "An agent asks the reviewer to approve a node on an owner's behalf. The reviewer refuses, because the node states more than the owner decided. The log holds this refusal as well. The most likely mistake is to record only the refusals of commits."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-28",
+                    "problem": "The log could be kept in the repository, so that everyone who works on the project sees it, or only on the machine on which the commits are made.",
+                    "ruling": "The owner ruled that the log is kept only on that machine, because it is internal information about the work. To begin with, it contains only the reviewer's refusals. The log and its analysis are part of SpecSheriff.",
+                    "type": "textual"
+                  },
+                  {
+                    "date": "2026-12-28",
+                    "problem": "The reviewer refuses more than commits: it also refuses requests for approvals on an owner's behalf. The log could hold the refusals of commits alone.",
+                    "ruling": "The owner ruled that every refusal by the reviewer is recorded, whatever the circumstances. A refusal means that some of the work was misunderstood or done wrongly. If nobody looks for the causes, such problems accumulate in the project and degrade it.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-ha5knz6fw2kcemj no commit contains the log, and a clone made from the repository lacks it",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-ha5knz6fw2kcemj the log holds the refusal of a commit and the refusal of a request for an approval, each with the reviewer's findings: the problem, the nodes that it concerns and, where it lies in a piece of code, the place",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-ha5knz6fw2kcemj the log keeps a refusal after the reviewer has passed the corrected work"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/10.23",
+              "sid": "s-5qk8uqu57m2ks2w",
+              "kind": "TextRule",
+              "title": "The analysis of the reviewer's refusals",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "6148ed77d795760993b0636fc84089452892d6963697f83f7d5b9a373ba0d922",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-28T11:28:34Z"
+              },
+              "text": "When a session starts, the SpecSheriff tools have the agent analyse each finding in the log of the reviewer's refusals (§s-ha5knz6fw2kcemj) that has no recorded cause. The agent does the following before it starts a new task:\n\n- it finds the cause of each finding: what in the way the work is done led to the problem or, where the finding is mistaken, what misled the reviewer. Several findings can have the same cause;\n- it explains each cause to the person that it is working with, and names the nodes and the places in the code that the findings concern;\n- it proposes corrective actions for each cause, that is, actions that keep the cause from leading to further refusals. That person chooses one of them or none;\n- it records in the log the cause of each finding and the corrective action that was chosen.\n\nOnce a corrective action has been carried out, the agent records that in the log too.\n\nWhere the log already holds the cause of a finding, the agent records the finding under that cause. Where a corrective action for that cause has already been carried out, the agent says so in its explanation.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-ha5knz6fw2kcemj"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vjszt6fks73wedt"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-7exdet2mtdzhsq7"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-fhn4trt5n7gnzvb"
+                }
+              ],
+              "reason": "Correcting only the refused work leaves the cause of the problem in place. Such problems then accumulate in the project and degrade it. The recorded causes show whether a corrective action has worked.",
+              "examples": [
+                "The reviewer has refused four commits because the tests of a rule left out one of its requirements. The agent finds that it wrote those tests without first listing what the rule requires. It proposes to the person that it is working with that the project's instructions for agents ask for such a list. The most likely mistake is to name the missing tests as the cause: they are what the reviewer found, and they were added before the commits passed."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-27",
+                    "problem": "The reviewer refused commits again and again for problems of the same kind, and each refusal was dealt with on its own.",
+                    "ruling": "The owner ruled that, at the start of each session, the agent looks for the cause of the refusals, explains the problem and proposes ways to solve it.",
                     "type": "textual"
                   }
                 ]

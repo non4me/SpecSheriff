@@ -397,6 +397,36 @@ test("@spec s-tq39ewyqr8u2wnt sheriff request-approval prints that a node is app
   assert.match(run.stdout, new RegExp(`^${sid("term")}: not approved: it states more than the decision settles$`, "m"), run.stderr);
 });
 
+test("@spec s-7exdet2mtdzhsq7 sheriff refusals prints a refusal by sheriff request-approval, and sheriff refusals --record records its cause", () => {
+  const root = project();
+  sheriff(root, "reindex");
+  approve(root, [sid("ours")], { me: OWNER });
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "approved");
+  editSpec(root, (d) => Object.assign(d.nodes[1].children[0], { text: `${d.nodes[1].children[0].text} Reworded.`, status: "draft" }));
+  const { env } = fakeRunners();
+  const asked = spawnSync(process.execPath, [CLI, "request-approval", sid("ours"), "--replacement"], { cwd: root, encoding: "utf8", env });
+  assert.equal(asked.status, 1, asked.stderr);
+  const printed = sheriff(root, "refusals");
+  assert.equal(printed.status, 0, printed.stderr);
+  assert.match(printed.stdout, new RegExp(`^1\\. \\S+ request-approval --replacement\\n {3}1\\.1 ${sid("ours")}: it states more than the decision settles$`, "m"));
+  const result = join(root, "result.json");
+  writeFileSync(result, JSON.stringify([{ cause: 1, findings: ["1.1"] }, { cause: "Haste", findings: ["1.2"] }]));
+  const refused = sheriff(root, "refusals", "--record", result);
+  assert.equal(refused.status, 1);
+  assert.equal(refused.stdout, "item 1: the log holds no cause 1\nitem 2: the log holds no finding 1.2\nnothing was recorded\n");
+  writeFileSync(result, JSON.stringify([{ cause: "The decision is not read again", findings: ["1.1"] }]));
+  const recorded = sheriff(root, "refusals", "--record", result);
+  assert.equal(recorded.status, 0, recorded.stderr);
+  assert.equal(recorded.stdout, "recorded under cause 1: The decision is not read again\n");
+  assert.match(sheriff(root, "refusals").stdout, /No finding waits for its cause\.\n\nRecorded causes:\n\n1\. The decision is not read again\n {3}findings: 1\n/);
+});
+
+test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff refusals, which prints what an agent needs in order to analyse the reviewer's refusals, and records the causes and the corrective actions", () => {
+  const usage = sheriff(project()).stdout;
+  assert.match(usage, /^ {2}refusals \[--record <file>\] {2}print the findings of the reviewer's refusals that have no recorded cause, the recorded causes and\n +how to analyse the findings, or record the result of the analysis/m);
+});
+
 test("@spec s-tq39ewyqr8u2wnt sheriff request-approval prints every reason why a node is not approved, where there are several", () => {
   const root = project();
   sheriff(root, "reindex");
