@@ -1434,10 +1434,10 @@
                   "title": "The limits of a test",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "f8bdf65d9b6254b214ca20efced190de8b26bcbdd20bf6c0cab896d16cde0e2e",
+                    "fingerprint": "45d5a9c3ec4a3f4ccbbc8e8367049eaed22883f67fee437fed97b63d9d48a4bb",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-28T21:36:12Z"
+                    "updatedAt": "2026-12-28T22:07:06Z"
                   },
                   "text": "A test checks only what is stated in the rule that its SpecTag (§s-8xw4mgvpexyvw5q) names.",
                   "refs": [
@@ -1462,9 +1462,9 @@
                       "from": "s-86t7hk7gzyxm5vz"
                     }
                   ],
-                  "reason": "The code is written to pass the tests (§s-rah8b37kytb682y). So a test that checks anything more puts into the code behaviour that the rule does not state.",
+                  "reason": "The code is written to pass the tests (§s-rah8b37kytb682y). So a test that checks anything more causes the code to have behaviour that the rule does not state.",
                   "examples": [
-                    "A rule says: \"The system refunds an order only once.\" Its test checks that the system does not refund the same order twice. The most likely mistake is to check in that test that the customer receives an email about the refund, which the rule does not state."
+                    "A rule says: \"The system refunds an order only once.\" Its test checks that the system does not refund the same order twice. The most likely mistake is to check in that test that the customer receives an email about the refund, something that the rule does not state."
                   ],
                   "meta": {
                     "decisions": [

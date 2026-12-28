@@ -261,7 +261,7 @@ test("@spec s-86t7hk7gzyxm5vz whenever an agent is about to write or change the 
       "each condition", "each exception", "each case", "each value", "each limit",
       "a word that narrows a requirement, such as \"latest\" or \"only\", an entry of its own on the list",
       "2. Add to each requirement on the list a way in which the code could break that requirement and no other",
-      "3. Write the tests so that at least one of them fails for each way of breaking the code that the list names",
+      "3. Write the tests so that at least one of them fails for each listed way in which the code could break a requirement",
       "4. Go through the list again",
       "Name for each requirement the test that fails if the code breaks it",
       "write a test for each requirement that has none",
