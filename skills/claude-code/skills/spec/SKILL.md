@@ -27,5 +27,19 @@ form a SpecTag takes. Before you do anything that a node in that list describes,
 Where the text of any node leaves you unsure what the node requires, print the node with
 `sheriff show <sid>`, which also shows the links to it from other nodes.
 
+Whenever you are about to write or change the tests of a rule, do the following, in this order:
+1. Write out, in the session, a list of every requirement that the rule states, including each condition,
+   each exception, each case, each value and each limit. Give a word that narrows a requirement, such as
+   "latest" or "only", an entry of its own on the list.
+2. Add to each requirement on the list a way in which the code could break that requirement and no other.
+3. Write the tests so that at least one of them fails for each way of breaking the code that the list names.
+4. Go through the list again. Name for each requirement the test that fails if the code breaks it, and write
+   a test for each requirement that has none.
+5. Go through everything that is checked by the tests whose SpecTag names the rule, and find the words of the
+   rule that state it. Where there are no such words, move the check to a test of the rule that states it.
+   Where no rule states it, remove the check, or have a rule changed first.
+
+Where you have another agent write or change the tests, give these steps to that agent.
+
 To work on a node with its owners, use the skill `spec-review`. To bring a project's existing documents
 into the specification, use the skill `spec-adopt`.

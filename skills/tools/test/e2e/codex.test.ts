@@ -251,6 +251,32 @@ test("@spec s-napfbkb4dv28vg7 spec has the agent read, before anything else, wha
   }
 });
 
+test("@spec s-86t7hk7gzyxm5vz whenever an agent is about to write or change the tests of a rule, spec has it do the following in this order: list the rule's requirements, each with a way in which the code could break that requirement, write the tests, go through the list again, and find in the rule the words that state everything that the tests check; and has it give these steps to any other agent that writes or changes the tests", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec").body.replace(/\s+/g, " ");
+    let from = 0;
+    for (const phrase of [
+      "Whenever you are about to write or change the tests of a rule, do the following, in this order:",
+      "1. Write out, in the session, a list of every requirement that the rule states",
+      "each condition", "each exception", "each case", "each value", "each limit",
+      "a word that narrows a requirement, such as \"latest\" or \"only\", an entry of its own on the list",
+      "2. Add to each requirement on the list a way in which the code could break that requirement and no other",
+      "3. Write the tests so that at least one of them fails for each way of breaking the code that the list names",
+      "4. Go through the list again",
+      "Name for each requirement the test that fails if the code breaks it",
+      "write a test for each requirement that has none",
+      "5. Go through everything that is checked by the tests whose SpecTag names the rule, and find the words of the rule that state it",
+      "Where there are no such words, move the check to a test of the rule that states it",
+      "Where no rule states it, remove the check, or have a rule changed first",
+      "Where you have another agent write or change the tests, give these steps to that agent",
+    ]) {
+      const at = body.indexOf(phrase, from);
+      assert.ok(at >= 0, `${plugin}: missing, or out of order: ${phrase}`);
+      from = at + phrase.length;
+    }
+  }
+});
+
 test("@spec s-66um223fcxhhyrf spec-review's description names drafting or changing a node, showing a node to an owner and working with an owner who reviews a part of the specification, and the skill loads spec first", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const { description, body } = skill(plugin, "spec-review");

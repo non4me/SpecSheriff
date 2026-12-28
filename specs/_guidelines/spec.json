@@ -592,6 +592,10 @@
                       "to": "s-kgbzk2ph9e6jfb4"
                     },
                     {
+                      "type": "refines",
+                      "from": "s-ep9hy2yqcqwq6ph"
+                    },
+                    {
                       "type": "cites",
                       "from": "s-rd9nftptjuz6bwv"
                     },
@@ -1301,6 +1305,14 @@
                   "refs": [
                     {
                       "type": "cites",
+                      "from": "s-snnrrpjbqmakgcm"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-ep9hy2yqcqwq6ph"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-hheus6f395ynqvc"
                     },
                     {
@@ -1364,6 +1376,106 @@
                     }
                   ],
                   "reason": "A test without a reference to its rule tests something nobody can name. A test names a rule's behaviour, which survives refactoring that moves and renames the code underneath it. So a test's reference to its rule is stable."
+                },
+                {
+                  "location": "_guidelines/spec/1.4.3",
+                  "sid": "s-snnrrpjbqmakgcm",
+                  "kind": "TextRule",
+                  "title": "Completeness of a rule's tests",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "7fe489635dce299b01cd19a92cd32850d4d463721a216ed44a00bf0e2ccfbb3c",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-28T21:36:12Z"
+                  },
+                  "text": "The tests of a rule check every requirement that the rule states, including each condition, each exception and each case. A requirement is checked if at least one of those tests would fail if the code broke that requirement. The tests of a rule are all the tests bound to it by SpecTags (§s-8xw4mgvpexyvw5q), directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).",
+                  "refs": [
+                    {
+                      "type": "cites",
+                      "to": "s-8xw4mgvpexyvw5q"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-6fw72j65jkqrfpf"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-rah8b37kytb682y"
+                    },
+                    {
+                      "type": "checks",
+                      "from": "s-eqqzhb7tu4cmsg7"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-86t7hk7gzyxm5vz"
+                    }
+                  ],
+                  "reason": "The code is written to pass the tests (§s-rah8b37kytb682y). So a requirement that they leave out can be missing from the code while every test passes.",
+                  "examples": [
+                    "A rule says: \"The system refunds an order only if it was paid within the last thirty days, and only once.\" Its tests check that the system refunds an order paid thirty days ago, does not refund an order paid thirty-one days ago, and does not refund the same order twice. The most likely mistake is to leave out the test of the second refund."
+                  ],
+                  "meta": {
+                    "decisions": [
+                      {
+                        "date": "2026-12-28",
+                        "problem": "Only the rules for the independent reviewer required complete tests, and no rule required them of whoever writes the tests. In one project, 86 of the reviewer's 131 findings said that the tests of a rule left out a condition or a case.",
+                        "ruling": "The owner decided that a rule of the guidelines should require that the tests of a rule check every requirement that the rule states.",
+                        "type": "textual"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "location": "_guidelines/spec/1.4.4",
+                  "sid": "s-ep9hy2yqcqwq6ph",
+                  "kind": "TextRule",
+                  "title": "The limits of a test",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "f8bdf65d9b6254b214ca20efced190de8b26bcbdd20bf6c0cab896d16cde0e2e",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-28T21:36:12Z"
+                  },
+                  "text": "A test checks only what is stated in the rule that its SpecTag (§s-8xw4mgvpexyvw5q) names.",
+                  "refs": [
+                    {
+                      "type": "refines",
+                      "to": "s-2jcmb9xe9d64t2t"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-8xw4mgvpexyvw5q"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-rah8b37kytb682y"
+                    },
+                    {
+                      "type": "checks",
+                      "from": "s-zn4vrdpnv9bch62"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-86t7hk7gzyxm5vz"
+                    }
+                  ],
+                  "reason": "The code is written to pass the tests (§s-rah8b37kytb682y). So a test that checks anything more puts into the code behaviour that the rule does not state.",
+                  "examples": [
+                    "A rule says: \"The system refunds an order only once.\" Its test checks that the system does not refund the same order twice. The most likely mistake is to check in that test that the customer receives an email about the refund, which the rule does not state."
+                  ],
+                  "meta": {
+                    "decisions": [
+                      {
+                        "date": "2026-12-28",
+                        "problem": "Only the rules for the independent reviewer required a test to check nothing beyond what its rule states. In one project, 16 of the reviewer's 131 findings said that a test checked something that its rule does not state.",
+                        "ruling": "The owner decided that a rule of the guidelines should require that the tests of a rule check nothing beyond what the rule states.",
+                        "type": "textual"
+                      }
+                    ]
+                  }
                 }
               ]
             },
@@ -1395,6 +1507,10 @@
                     {
                       "type": "checks",
                       "from": "s-ddd2e96uke4y83j"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-86t7hk7gzyxm5vz"
                     }
                   ],
                   "reason": "The one-way approach keeps the code in agreement with the specification and ensures that there is always a single source of truth."
@@ -6121,6 +6237,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-snnrrpjbqmakgcm"
+                },
+                {
+                  "type": "cites",
                   "from": "s-8xw4mgvpexyvw5q"
                 },
                 {
@@ -6175,6 +6295,14 @@
                 {
                   "type": "cites",
                   "to": "s-6fw72j65jkqrfpf"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-snnrrpjbqmakgcm"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ep9hy2yqcqwq6ph"
                 },
                 {
                   "type": "cites",
@@ -6295,6 +6423,10 @@
                 {
                   "type": "cites",
                   "from": "s-napfbkb4dv28vg7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-86t7hk7gzyxm5vz"
                 },
                 {
                   "type": "cites",
@@ -8576,6 +8708,10 @@
                                 "to": "s-m4h279nbaqkpa3t"
                               },
                               {
+                                "type": "checks",
+                                "to": "s-ep9hy2yqcqwq6ph"
+                              },
+                              {
                                 "type": "cites",
                                 "to": "s-hheus6f395ynqvc"
                               },
@@ -8618,6 +8754,10 @@
                               {
                                 "type": "checks",
                                 "to": "s-nyh9yk22ba6g77q"
+                              },
+                              {
+                                "type": "checks",
+                                "to": "s-snnrrpjbqmakgcm"
                               },
                               {
                                 "type": "cites",

@@ -14238,6 +14238,10 @@
             },
             {
               "type": "cites",
+              "from": "s-86t7hk7gzyxm5vz"
+            },
+            {
+              "type": "cites",
               "from": "s-66um223fcxhhyrf"
             },
             {
@@ -14258,6 +14262,59 @@
         },
         {
           "location": "_guidelines/tools/50",
+          "sid": "s-86t7hk7gzyxm5vz",
+          "kind": "TextRule",
+          "title": "How `spec` has an agent write tests",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "70b82a5d6dc8017ea350070246ee523d874fa866d32895315102a76ac4c217b5",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-28T21:36:12Z"
+          },
+          "text": "Whenever an agent is about to write or change the tests of a rule, `spec` (§s-napfbkb4dv28vg7) has the agent do the following, in this order:\n1. write out, in the session, a list of every requirement that the rule states, including each condition, each exception, each case, each value and each limit. A word that narrows a requirement, such as \"latest\" or \"only\", gets an entry of its own on the list;\n2. add to each requirement on the list a way in which the code could break that requirement and no other;\n3. write the tests so that at least one of them fails for each way of breaking the code that the list names;\n4. go through the list again, name for each requirement the test that fails if the code breaks it, and write a test for each requirement that has none;\n5. go through everything that is checked by the tests whose SpecTag (§s-8xw4mgvpexyvw5q) names the rule, and find the words of the rule that state it. Where there are no such words, the agent moves the check to a test of the rule that states it. Where no rule states it, the agent removes the check, or has a rule changed first (§s-4gk82vt7zhzp4jt).\n\nWhere the agent has another agent write or change the tests, `spec` has the first agent give these steps to the other.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-snnrrpjbqmakgcm"
+            },
+            {
+              "type": "implements",
+              "to": "s-ep9hy2yqcqwq6ph"
+            },
+            {
+              "type": "cites",
+              "to": "s-napfbkb4dv28vg7"
+            },
+            {
+              "type": "cites",
+              "to": "s-8xw4mgvpexyvw5q"
+            },
+            {
+              "type": "cites",
+              "to": "s-4gk82vt7zhzp4jt"
+            }
+          ],
+          "reason": "An agent that writes tests straight from a rule's text checks the rule's main requirement and overlooks some of the others. In a list that has an entry for each requirement, a requirement without a test is easy to see.",
+          "examples": [
+            "A rule says: \"The system shows an operator the latest failed request of each user.\" The agent's list has an entry for \"latest\", with this way of breaking the code: the system shows the user's first failed request. So one of the tests gives a user two failed requests and checks that the system shows the later one. The most likely mistake is a test in which each user has only one failed request. That test passes whichever failed request the system shows."
+          ],
+          "meta": {
+            "decisions": [
+              {
+                "date": "2026-12-28",
+                "problem": "In a trial on eight rules, tests that an agent wrote straight from a rule missed 22 of the 181 requirements. Tests that it wrote after listing the rule's requirements, with a way of breaking each, missed 7.",
+                "ruling": "The owner decided that the skill `spec` should have the agent list the requirements, each with a way of breaking it, before the agent writes the tests. The agent should go through the list again afterwards. Breaking the code on purpose to see whether a test fails is not required: the log of the reviewer's refusals will show whether it is needed.",
+                "type": "textual"
+              }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-86t7hk7gzyxm5vz whenever an agent is about to write or change the tests of a rule, spec has it do the following in this order: list the rule's requirements, each with a way in which the code could break that requirement, write the tests, go through the list again, and find in the rule the words that state everything that the tests check; and has it give these steps to any other agent that writes or changes the tests"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/51",
           "sid": "s-49tybqcw5ruk76e",
           "kind": "section",
           "title": "The skill `spec-review`",
@@ -14282,7 +14339,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/50.1",
+              "location": "_guidelines/tools/51.1",
               "sid": "s-66um223fcxhhyrf",
               "kind": "TextRule",
               "title": "When `spec-review` is loaded",
@@ -14310,7 +14367,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/50.2",
+              "location": "_guidelines/tools/51.2",
               "sid": "s-5sv8d7uh259gkz2",
               "kind": "TextRule",
               "title": "Before a node is shown",
@@ -14354,7 +14411,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/50.3",
+              "location": "_guidelines/tools/51.3",
               "sid": "s-27htacsbfafr6sy",
               "kind": "TextRule",
               "title": "A proposed name",
@@ -14397,7 +14454,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/50.4",
+              "location": "_guidelines/tools/51.4",
               "sid": "s-9pj7y7pbz3x5cx8",
               "kind": "TextRule",
               "title": "A proposed term",
@@ -14454,7 +14511,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/50.5",
+              "location": "_guidelines/tools/51.5",
               "sid": "s-x23exz5n43avevw",
               "kind": "TextRule",
               "title": "How nodes are shown and how a part of the specification is reread",
@@ -14494,7 +14551,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/50.6",
+              "location": "_guidelines/tools/51.6",
               "sid": "s-4e6arzc3gk582z9",
               "kind": "TextRule",
               "title": "Recording an approval",
@@ -14554,7 +14611,7 @@
           "status": "approved"
         },
         {
-          "location": "_guidelines/tools/51",
+          "location": "_guidelines/tools/52",
           "sid": "s-qd9fprmeg8pe6n6",
           "kind": "TextRule",
           "title": "The skill `spec-adopt`",
@@ -14710,7 +14767,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/52",
+          "location": "_guidelines/tools/53",
           "sid": "s-ttsc8tpnu46q53s",
           "kind": "TextRule",
           "title": "The skill `spec-init`",
@@ -14897,7 +14954,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/53",
+          "location": "_guidelines/tools/54",
           "sid": "s-jn3rauw6a8zeefn",
           "kind": "TextRule",
           "title": "The skill `spec-remove`",
@@ -14948,7 +15005,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/54",
+          "location": "_guidelines/tools/55",
           "sid": "s-h343yq2mua648eg",
           "kind": "TextRule",
           "title": "The skill `spec-settings`",
@@ -14998,7 +15055,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/55",
+          "location": "_guidelines/tools/56",
           "sid": "s-4xhnj5v8nd5vgb5",
           "kind": "TextRule",
           "title": "The skill `spec-doctor`",
@@ -15091,7 +15148,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/56",
+          "location": "_guidelines/tools/57",
           "sid": "s-n76wt2bkqdmh78x",
           "kind": "TextRule",
           "title": "The agent's hooks for Codex CLI",
@@ -15209,7 +15266,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/57",
+          "location": "_guidelines/tools/58",
           "sid": "s-ja2ktbsdvk7svbx",
           "kind": "TextRule",
           "title": "The nodes in the files of the SpecSheriff tools",
@@ -15258,7 +15315,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/58",
+          "location": "_guidelines/tools/59",
           "sid": "s-fx3fej4vcdsuyxu",
           "kind": "TextRule",
           "title": "The wording of the guidelines in a SpecSheriff plugin",
@@ -15339,7 +15396,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/59",
+          "location": "_guidelines/tools/60",
           "sid": "s-wmzzwuqkjwdjx7m",
           "kind": "TextRule",
           "title": "The simple commands in an agent's shell command",
@@ -15388,7 +15445,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/60",
+          "location": "_guidelines/tools/61",
           "sid": "s-jgn5784wyv78tg7",
           "kind": "TextRule",
           "title": "An agent's command that bypasses the git hooks",
@@ -15448,7 +15505,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/61",
+          "location": "_guidelines/tools/62",
           "sid": "s-qkk3qp4cmj3wxus",
           "kind": "section",
           "title": "The agent's hooks in each harness",
@@ -15457,7 +15514,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/61.1",
+              "location": "_guidelines/tools/62.1",
               "sid": "s-gp5r2hrv4bdjpyu",
               "kind": "TextRule",
               "title": "The core command of the agent's hooks",
@@ -15690,7 +15747,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.2",
+              "location": "_guidelines/tools/62.2",
               "sid": "s-zgt989rnrc9nvhj",
               "kind": "TextRule",
               "title": "A hook whose core command fails",
@@ -15789,7 +15846,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.3",
+              "location": "_guidelines/tools/62.3",
               "sid": "s-m2qsxzzws6yz85t",
               "kind": "TextRule",
               "title": "The refusal while the SpecSheriff tools are missing",
@@ -15851,7 +15908,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.4",
+              "location": "_guidelines/tools/62.4",
               "sid": "s-hj5xnuvwub55mmz",
               "kind": "TextRule",
               "title": "The hook protocol of Claude Code",
@@ -15919,7 +15976,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.5",
+              "location": "_guidelines/tools/62.5",
               "sid": "s-ydsev4dacrnxrhe",
               "kind": "TextRule",
               "title": "The hook protocol of Codex CLI",
@@ -15973,7 +16030,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.6",
+              "location": "_guidelines/tools/62.6",
               "sid": "s-4h648t7483wv67w",
               "kind": "TextRule",
               "title": "The hook protocol of Copilot",
@@ -16064,7 +16121,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.7",
+              "location": "_guidelines/tools/62.7",
               "sid": "s-th8crfjnkbugbzy",
               "kind": "TextRule",
               "title": "The hook protocol of Cursor",
@@ -16159,7 +16216,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.8",
+              "location": "_guidelines/tools/62.8",
               "sid": "s-5yejpmsuqsndd5z",
               "kind": "TextRule",
               "title": "The hook protocol of Grok Build",
@@ -16264,7 +16321,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.9",
+              "location": "_guidelines/tools/62.9",
               "sid": "s-zxj7zu5attznvtd",
               "kind": "TextRule",
               "title": "The hook protocol of Antigravity",
@@ -16386,7 +16443,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.10",
+              "location": "_guidelines/tools/62.10",
               "sid": "s-dj9er8zyus2p42z",
               "kind": "TextRule",
               "title": "The hook protocol of OpenCode and Pi",
@@ -16470,7 +16527,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.11",
+              "location": "_guidelines/tools/62.11",
               "sid": "s-j3ytkvzn6uwby3d",
               "kind": "TextRule",
               "title": "The hook protocol of Gemini CLI",
@@ -16540,7 +16597,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.12",
+              "location": "_guidelines/tools/62.12",
               "sid": "s-k8qphu739ragm5t",
               "kind": "TextRule",
               "title": "The hook protocol of Qwen Code",
@@ -16619,7 +16676,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.13",
+              "location": "_guidelines/tools/62.13",
               "sid": "s-u29jvhueah3b2cp",
               "kind": "TextRule",
               "title": "How the plugin for Claude Code starts the agent's hooks",
@@ -16719,7 +16776,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.14",
+              "location": "_guidelines/tools/62.14",
               "sid": "s-22swtqvtgs8249j",
               "kind": "TextRule",
               "title": "How the agent's hooks start in Antigravity",
@@ -16792,7 +16849,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/61.15",
+              "location": "_guidelines/tools/62.15",
               "sid": "s-ev7ra9sz287qjfd",
               "kind": "TextRule",
               "title": "Time limits of the agent's hooks in Antigravity, Gemini CLI and Qwen Code",
@@ -16859,7 +16916,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/62",
+          "location": "_guidelines/tools/63",
           "sid": "s-rbaedkj9eazft3d",
           "kind": "section",
           "title": "The MCP server",
@@ -16868,7 +16925,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/62.1",
+              "location": "_guidelines/tools/63.1",
               "sid": "s-5ck7pr66axygaue",
               "kind": "TextRule",
               "title": "The tools of the MCP server",
@@ -16996,7 +17053,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/62.2",
+              "location": "_guidelines/tools/63.2",
               "sid": "s-93esspm958ur235",
               "kind": "TextRule",
               "title": "What the MCP server declares about its tools",
@@ -17043,7 +17100,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/62.3",
+              "location": "_guidelines/tools/63.3",
               "sid": "s-kwen5ekfv9hwzev",
               "kind": "TextRule",
               "title": "How the MCP server tells an agent which tool to call",
@@ -17101,7 +17158,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/62.4",
+              "location": "_guidelines/tools/63.4",
               "sid": "s-kfppcmny6fppx6d",
               "kind": "TextRule",
               "title": "The project that a tool of the MCP server reads",
@@ -17196,7 +17253,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/62.5",
+              "location": "_guidelines/tools/63.5",
               "sid": "s-j8gy5s39ch8xu2v",
               "kind": "TextRule",
               "title": "Long answers from the MCP server",
@@ -17245,7 +17302,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/62.6",
+              "location": "_guidelines/tools/63.6",
               "sid": "s-sy7wbwzt98jp2zt",
               "kind": "TextRule",
               "title": "The skills that the MCP server gives an agent",
@@ -17355,7 +17412,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/62.7",
+              "location": "_guidelines/tools/63.7",
               "sid": "s-w5y62j9zkt6u9a9",
               "kind": "TextRule",
               "title": "The skills that the MCP server gives a harness",
@@ -17419,7 +17476,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/63",
+          "location": "_guidelines/tools/64",
           "sid": "s-38rzvkxyh2fmj9g",
           "kind": "TextRule",
           "title": "Printing a node together with the nodes linked to it",
@@ -17493,7 +17550,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/64",
+          "location": "_guidelines/tools/65",
           "sid": "s-mstkhqxrrga8p4y",
           "kind": "section",
           "title": "The npm package",
@@ -17502,7 +17559,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/64.1",
+              "location": "_guidelines/tools/65.1",
               "sid": "s-vbj3whcmhceq69y",
               "kind": "TextRule",
               "title": "What the npm package holds",
@@ -17626,7 +17683,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.2",
+              "location": "_guidelines/tools/65.2",
               "sid": "s-9f6nfsdhnmeae9r",
               "kind": "TextRule",
               "title": "The npm package in place of a SpecSheriff plugin",
@@ -17726,7 +17783,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.3",
+              "location": "_guidelines/tools/65.3",
               "sid": "s-zdrpbbjuwna7w2w",
               "kind": "TextRule",
               "title": "The commands of the npm package",
@@ -17776,7 +17833,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.4",
+              "location": "_guidelines/tools/65.4",
               "sid": "s-ghnh4dgx5aw8ddp",
               "kind": "TextRule",
               "title": "How a harness starts the MCP server from the npm package",
@@ -17822,7 +17879,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.5",
+              "location": "_guidelines/tools/65.5",
               "sid": "s-9hc55sfxyaxudej",
               "kind": "TextRule",
               "title": "The npm package's copy of the SpecSheriff tools",
@@ -17930,7 +17987,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.6",
+              "location": "_guidelines/tools/65.6",
               "sid": "s-zzyezavpg3k69e6",
               "kind": "TextRule",
               "title": "How the npm package turns the git hooks on",
@@ -18002,7 +18059,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.7",
+              "location": "_guidelines/tools/65.7",
               "sid": "s-p83tx24zu8tydw6",
               "kind": "TextRule",
               "title": "The skills in the npm package",
@@ -18109,7 +18166,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.8",
+              "location": "_guidelines/tools/65.8",
               "sid": "s-54zv8kp3kapmcwy",
               "kind": "TextRule",
               "title": "The plugin for OpenCode and Pi",
@@ -18257,7 +18314,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.9",
+              "location": "_guidelines/tools/65.9",
               "sid": "s-nabhskstujukpw5",
               "kind": "TextRule",
               "title": "The project's plugin file for OpenCode or Pi",
@@ -18355,7 +18412,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.10",
+              "location": "_guidelines/tools/65.10",
               "sid": "s-zfg8vs9gpper3bv",
               "kind": "TextRule",
               "title": "The skills of the plugin for OpenCode and Pi",
@@ -18434,7 +18491,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.11",
+              "location": "_guidelines/tools/65.11",
               "sid": "s-587nhdwch2m86re",
               "kind": "TextRule",
               "title": "The project's hook file for Gemini CLI or Qwen Code",
@@ -18591,7 +18648,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.12",
+              "location": "_guidelines/tools/65.12",
               "sid": "s-cd2c5abbsyvcq6h",
               "kind": "TextRule",
               "title": "The project's skill files for Gemini CLI or Qwen Code",
