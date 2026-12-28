@@ -148,7 +148,7 @@ test("@spec s-m76xuqwahcmak4r in the case of an owner's decision, refuses every 
   const { root, config } = project();
   const absent = check(root, config, [sid("drafted rule"), sid("renamed")], decision("The owner chose wording B."));
   assert.deepEqual(absent.due, []);
-  for (const name of ["drafted rule", "renamed"]) assert.match(reasons(absent, name), /the quoted message is not a message that was typed into one of the project's sessions/);
+  for (const name of ["drafted rule", "renamed"]) assert.match(reasons(absent, name), /the quoted message is not a message that was typed into one of the project's sessions in Claude Code, Antigravity CLI, OpenCode, Pi, Gemini CLI or Qwen Code,/);
   typed(root, config, "B", "2020-01-01T00:00:00.000Z");
   const early = check(root, config, [sid("drafted rule"), sid("renamed")], decision("B"));
   assert.deepEqual(early.due, [sid("drafted rule")]);

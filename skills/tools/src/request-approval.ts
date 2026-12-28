@@ -109,7 +109,7 @@ export function checkRequest(root: string, sids: string[], request: RequestCase,
     const time = approval ? approvedAt(root, sid, approval) : null;
     if (approval && !time) reasons.push("no commit records when its last approval was given");
     if (request.kind === "decision") {
-      if (!message) reasons.push("the quoted message is not a message that was typed into one of the project's sessions in Claude Code, Antigravity CLI, OpenCode or Pi, as it was recorded during the session");
+      if (!message) reasons.push("the quoted message is not a message that was typed into one of the project's sessions in Claude Code, Antigravity CLI, OpenCode, Pi, Gemini CLI or Qwen Code, as it was recorded during the session");
       else if (time && Date.parse(time) > Date.parse(message.timestamp)) reasons.push(`its last approval was recorded at ${time}, after the quoted message was typed at ${message.timestamp}`);
     } else if (request.kind === "implements") {
       const rule = spec.nodes.get(request.rule);
