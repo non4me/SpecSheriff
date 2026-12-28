@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
 import { fakeRunners } from "../fake-runners.ts";
+import { writeRefusals } from "../refusals-log.ts";
 import { assertHeldIn, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, codexHook, pathWithRunners, PLUGIN, withoutNode, TOOLS } from "../plugin.ts";
 import { SCHEMA_VERSION } from "../fixture.ts";
 
@@ -842,6 +843,14 @@ test("@spec s-n76wt2bkqdmh78x before an edit made with apply_patch, sheriff hook
   assert.match(reason(patch("*** Update File: specs/_approvals.jsonl", "*** Move to: old-approvals.txt", "@@", "-forged", "+kept")), /specs\/_approvals\.jsonl: /);
   assert.match(reason(patch("*** Update File: notes.txt", "*** Move to: specs/_confirmations.jsonl", "@@", "-one", "+two")), /specs\/_confirmations\.jsonl: /);
   assert.equal(reason(patch("*** Update File: notes.txt", "*** Move to: notes-moved.txt", "@@", "-one", "+two")), "");
+});
+
+test("@spec s-477gtdrkw34dzxw the agent's hook for Codex that runs when a session starts asks the agent to analyse the findings in the log of the reviewer's refusals for which no cause is recorded", () => {
+  const root = setUpForCodex();
+  writeRefusals(root);
+  const run = codexHook("SessionStart", codexHome(), root, "{}");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /holds 2 findings for which no cause is recorded/);
 });
 
 test("@spec s-477gtdrkw34dzxw the agent's hook for Codex that runs when a session starts names each extension of the guidelines that the project has chosen and that the plugin does not deliver", () => {

@@ -616,7 +616,9 @@ says. If Node.js is missing, the agent gives you a command that installs it. Tha
   with Cursor, Grok Build and Antigravity, for each agent's own tools that edit files and run shell commands. [What the checks
   refuse](#what-the-checks-refuse) says what each hook checks. The hook that runs when a session starts also runs
   the checks of the repository's setup, as `sheriff doctor` does, and has the agent tell you about each check that
-  fails. The hook that runs before a shell command lets a
+  fails. If findings that led the independent reviewer to refuse something have no recorded cause yet, the same hook asks
+  the agent to look for their causes. The agent explains each cause to you and proposes corrective actions for it. You choose
+  one of these actions or none. The hook that runs before a shell command lets a
   command whose text contains a call to `sheriff approve` that approves a node run only after you confirm the
   command. In Cursor, in Antigravity and in a Claude Code session whose permission mode is
   `bypassPermissions`, the hook instead refuses such a command, because it could run there without your confirmation. The reason that the hook gives tells the agent to ask you to run the

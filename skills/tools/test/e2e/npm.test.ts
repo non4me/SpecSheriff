@@ -17,6 +17,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { codeProject, OPEN, put } from "../code-project.ts";
 import { BASE, file, node, NONE, OWN, OWNER, repo, sid } from "../fixture.ts";
 import { ARCHIVE, CODEX_PLUGIN, filesIn, nodesIn, PLUGIN, pluginCopy, slashed, toolsOf, withoutMeta } from "../plugin.ts";
+import { writeRefusals } from "../refusals-log.ts";
 import { REPO } from "../repo.ts";
 import { markmapView, packagesInD3, RELEASES_IN_D3, RELEASES_IN_MARKMAP_VIEW } from "../embedded.ts";
 
@@ -734,6 +735,23 @@ test("@spec s-9f6nfsdhnmeae9r in OpenCode and Pi, the hook that runs when a sess
     assert.match(said("gone"), /sheriff settings extension gone off withdraws the choice of the extension/, text);
     assert.match(said("lost"), /a later release of the SpecSheriff tools might deliver the extension/, text);
     assert.equal(said("views"), "", "an extension that the npm package delivers");
+  }
+});
+
+test("@spec s-fhn4trt5n7gnzvb in OpenCode, Pi, Gemini CLI and Qwen Code, the hook that runs when a session starts asks the agent to analyse the findings in the log of the reviewer's refusals that have no recorded cause, and gives it the command that runs the npm package's tools", () => {
+  const m = machine();
+  assert.equal(run(m, m.home, ["install"]).status, 0);
+  const root = folder("project");
+  git(root, m, "init", "-q");
+  writeFileSync(`${root}/sheriff.config.json`, '{ "code": [], "tests": [] }\n');
+  writeRefusals(root);
+  for (const harness of ["opencode", "pi", "gemini", "qwen"]) {
+    const start = spawnSync(process.execPath, [`${m.tools}/plugin/hooks/session-start.mjs`, "--agent", harness], { cwd: m.home, env: m.env, input: JSON.stringify({ cwd: root }), encoding: "utf8" });
+    assert.equal(start.status, 0, start.stderr);
+    const answer = JSON.parse(start.stdout) as { text?: string; hookSpecificOutput?: { additionalContext: string } };
+    const text = answer.text ?? answer.hookSpecificOutput!.additionalContext;
+    assert.match(text, /holds 2 findings for which no cause is recorded/, harness);
+    assert.ok(text.includes(`node "${m.tools}/dist/cli.js" refusals`), text);
   }
 });
 

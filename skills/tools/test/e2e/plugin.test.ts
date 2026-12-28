@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+import { writeRefusals } from "../refusals-log.ts";
 import { gitConfig, REPO } from "../repo.ts";
 import { antigravityHook, antigravityHooks, ARCHIVE, assertHeldIn, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, filesIn, handed, harnessHook, hookCommand, inShell, nodesIn, pathWithNode, pathWithoutNpm, pathWithRunners, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutNode, TOOLS, toolsOf } from "../plugin.ts";
 
@@ -1921,6 +1922,42 @@ test("@spec s-477gtdrkw34dzxw when a session starts in a repository that uses Sp
   const start = pluginHook("session-start", withPath(plugins(), pathWithNode("18.0.0")), initialised());
   assert.equal(start.status, 0, start.stderr);
   assert.ok(start.stdout.includes(`they need Node.js ${needed()} or later, and this machine runs Node.js 18.0.0`), start.stdout);
+});
+
+test("@spec s-fhn4trt5n7gnzvb where findings in the log of the reviewer's refusals have no recorded cause, the agent's hook that runs when a session starts says how many there are and asks the agent to analyse them with the command that it gives in full, before starting a new task and after finishing any task that the agent is in the middle of", () => {
+  const root = gitRepo(true);
+  writeRefusals(root);
+  const start = pluginHook("session-start", userMachine(), root);
+  assert.equal(start.status, 0, start.stderr);
+  const said = start.stdout.split("\n").find((line) => line.includes("the reviewer's refusals")) ?? "";
+  assert.match(said, /^SpecSheriff: the log of the reviewer's refusals holds 2 findings for which no cause is recorded\./, start.stdout);
+  assert.match(said, /Before you start a new task, run .* and follow the instructions that it prints/);
+  assert.match(said, /If you are in the middle of a task, finish that task first/);
+  const command = /run `(.*?)`/.exec(said)![1]!;
+  const run = spawnSync("sh", ["-c", command], { cwd: root, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /^ {3}2\.2 /m);
+  assert.match(run.stdout, /^How to analyse the findings and record the result:$/m);
+});
+
+test("@spec s-fhn4trt5n7gnzvb the agent's hook that runs when a session starts says nothing about the log of the reviewer's refusals where the clone has none, where each finding in it has a recorded cause or where the root of the repository holds no sheriff.config.json", () => {
+  const [without, analysed, outside] = [gitRepo(true), gitRepo(true), gitRepo(false)];
+  writeRefusals(analysed, true);
+  writeRefusals(outside);
+  for (const root of [without, analysed, outside]) {
+    const start = pluginHook("session-start", userMachine(), root);
+    assert.equal(start.status, 0, start.stderr);
+    assert.doesNotMatch(start.stdout, /refusals/, root);
+  }
+});
+
+test("@spec s-fhn4trt5n7gnzvb in Copilot, Cursor, Grok Build and Antigravity, the agent's hook that runs when a session starts asks the agent to analyse the findings that have no recorded cause", () => {
+  for (const harness of ["copilot", ...DECLARED, "antigravity"] as const) {
+    const root = slashed(gitRepo(true));
+    writeRefusals(root);
+    const stdout = harness === "antigravity" ? antigravityHook("session-start", userMachine().env, slashed(join(root, ".git", "data")), antigravityInput(root)).stdout : besideClaudeCode(harness, root).stdout;
+    assert.match(stdout, /holds 2 findings for which no cause is recorded/, harness);
+  }
 });
 
 test("@spec s-eajb9dhnynmz77u when a session starts, the agent's hook names each chosen extension that the plugin does not deliver", () => {

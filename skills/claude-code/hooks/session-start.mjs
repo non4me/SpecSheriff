@@ -222,6 +222,8 @@ async function inProject(root) {
   if (!installed) return;
   // Each chosen extension of the guidelines that the plugin does not deliver, with what can be done about it (s-eajb9dhnynmz77u).
   script(`${tools}/dist/missing-extensions.js`, root);
+  // The findings in the log of the reviewer's refusals that have no recorded cause, which the agent is asked to analyse (s-fhn4trt5n7gnzvb).
+  script(`${tools}/dist/refusals-session.js`, root);
   // The viewer of the specification: started where the settings turn that on, and told about this session (s-8hp4kz9xthqc6u8).
   script(`${tools}/dist/viewer-session.js`, "start", root);
 }
