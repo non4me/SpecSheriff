@@ -278,6 +278,39 @@ test("@spec s-86t7hk7gzyxm5vz whenever an agent is about to write or change the 
   }
 });
 
+test("@spec s-yaxfcg6weq6kp24 whenever an agent is about to change the system's code in a way that requires a task file, the skill spec has it do the following in this order: look for a task file, write one or bring one back, compare the steps with the requirements of the task's rules, check each boundary between two steps, carry out the steps one at a time, and delete the task file", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec").body.replace(/\s+/g, " ");
+    let from = 0;
+    for (const phrase of [
+      "Whenever you are about to change the system's code in a way that requires a task file under the guidelines, do the following, in this order:",
+      "1. Look for a task file, `sheriff.task.md`, at the root of the repository",
+      "If it belongs to the task at hand, go on to item 5 and start with the first step that is not marked as done",
+      "If it belongs to another task, ask the user whether to finish that task first or to abandon it and delete its task file in a commit of its own",
+      "2. If there is no task file, write one, before you write any test or code",
+      "Where the change is one more step of a task whose task file has been deleted, bring that file back from the repository's history instead, and add the step to it",
+      "3. Compare the steps with each requirement of each rule that the task implements, and add to a step each requirement that no step implements",
+      "Where the task is not to implement a requirement, do one of the following:",
+      "propose to an owner of the rule that the rule be divided, so that the task implements in full the rule that contains what the task needs",
+      "where the rule's contents belong together in one node, and the requirement depends on something that the system does not have yet and that the rule itself does not ask for, add a todo to the rule, and name in the task file the part that the task leaves out",
+      "4. Check each boundary between two steps",
+      "Each step is one thing that the system does or knows, which can be understood, tested and reviewed on its own",
+      "All of its tests and all of its code can be written without anything that a later step adds, and no later step completes or rewrites it",
+      "Move each boundary that breaks any of these conditions",
+      "The size of a step, the number of its rules and the files that its code is in never decide where a boundary lies",
+      "A change that only prepares the code for a later step is a step of its own",
+      "5. Carry out the steps one at a time",
+      "For each step, write the tests and then the code, mark the step as done in the task file, and make the commit",
+      "While the specification is approved, that commit also contains the approval of each rule that this step is the first to implement",
+      "6. Once every step is marked as done, delete the task file in a commit of its own",
+    ]) {
+      const at = body.indexOf(phrase, from);
+      assert.ok(at >= 0, `${plugin}: missing, or out of order: ${phrase}`);
+      from = at + phrase.length;
+    }
+  }
+});
+
 test("@spec s-66um223fcxhhyrf spec-review's description names drafting or changing a node, showing a node to an owner and working with an owner who reviews a part of the specification, and the skill loads spec first", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const { description, body } = skill(plugin, "spec-review");

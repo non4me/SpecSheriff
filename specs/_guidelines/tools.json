@@ -14685,6 +14685,9 @@
                 "ruling": "The owner agreed that the agent should analyse the change first and write the plan down, and that the skill should have the agent divide the task into units of meaning.",
                 "type": "textual"
               }
+            ],
+            "tests": [
+              "skills/tools/test/e2e/codex.test.ts::@spec s-yaxfcg6weq6kp24 whenever an agent is about to change the system's code in a way that requires a task file, the skill spec has it do the following in this order: look for a task file, write one or bring one back, compare the steps with the requirements of the task's rules, check each boundary between two steps, carry out the steps one at a time, and delete the task file"
             ]
           }
         },
