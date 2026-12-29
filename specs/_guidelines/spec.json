@@ -480,6 +480,14 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-nvdr83c635bsmhe"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-dp76x2zfcrk6a9j"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-f5rz6b7dhxejjts"
                     },
                     {
@@ -489,6 +497,14 @@
                     {
                       "type": "cites",
                       "from": "s-4s3aru64yudz4kh"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-kbb9uqt5pthmgar"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-yaxfcg6weq6kp24"
                     }
                   ],
                   "reason": "Kept on its node, a todo shows whoever reads the node what work on it is still pending. Kept in a comment, it is missed wherever the todos are collected. Left in place once done or given up, it still shows the work as pending. Kept on one node where it concerns several, it leaves behind no copy that would still show the work as pending."
@@ -540,6 +556,10 @@
                     {
                       "type": "cites",
                       "from": "s-kh8qcd5kxgh9z3j"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-fyr7c22b5mtg26b"
                     },
                     {
                       "type": "implements",
@@ -1384,12 +1404,12 @@
                   "title": "Completeness of a rule's tests",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "7fe489635dce299b01cd19a92cd32850d4d463721a216ed44a00bf0e2ccfbb3c",
+                    "fingerprint": "21c369d926b325f31dbddec349a38c8059d6c0597ba379a1ab63f2592c76dc4b",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-28T21:36:12Z"
+                    "updatedAt": "2026-12-29T14:17:18Z"
                   },
-                  "text": "The tests of a rule check every requirement that the rule states, including each condition, each exception and each case. A requirement is checked if at least one of those tests would fail if the code broke that requirement. The tests of a rule are all the tests bound to it by SpecTags (§s-8xw4mgvpexyvw5q), directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).",
+                  "text": "The tests of a rule check every requirement that the rule states, including each condition, each exception and each case. The only exception is a part of the rule that a task has left out (§s-dp76x2zfcrk6a9j), until a later task implements that part. A requirement is checked if at least one of those tests would fail if the code broke that requirement. The tests of a rule are all the tests bound to it by SpecTags (§s-8xw4mgvpexyvw5q), directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).",
                   "refs": [
                     {
                       "type": "cites",
@@ -1402,6 +1422,10 @@
                     {
                       "type": "cites",
                       "to": "s-rah8b37kytb682y"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-dp76x2zfcrk6a9j"
                     },
                     {
                       "type": "checks",
@@ -1685,10 +1709,12 @@
                   "title": "What the checks enforce",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "84a2152c71b6d66acb42ba55df44f33d3777d0fcc7005dc6d982c068c73f9853",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "1270de54dc74c9284af35293f4adac7060fb594f5e809641d6e2c427a7b2bc0d",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-29T14:17:18Z"
                   },
-                  "text": "The following are checked mechanically:\n- that the specification conforms to the rules of the guidelines that the main table of checks (§s-jau82aq9juv9zzh), or the table of checks of an extension (§s-gpzs5fcxvp6jkrp), lists;\n- that the specification and the code still agree with each other.\n\nEvery check except the review (§s-m4h279nbaqkpa3t) is deterministic.\n\nA failed check refuses the change, unless the table that lists the check says otherwise (§s-jau82aq9juv9zzh).",
+                  "text": "The following are checked mechanically:\n- that the specification conforms to the rules of the guidelines that the main table of checks (§s-jau82aq9juv9zzh), or the table of checks of an extension (§s-gpzs5fcxvp6jkrp), lists;\n- that the specification and the code still agree with each other;\n- that the task file (§s-rrgwyrexcb2schp), and each commit that changes the system's code, conform to the rules on tasks that the main table of checks lists.\n\nEvery check except the review (§s-m4h279nbaqkpa3t) is deterministic.\n\nA failed check refuses the change, unless the table that lists the check says otherwise (§s-jau82aq9juv9zzh).",
                   "refs": [
                     {
                       "type": "cites",
@@ -1701,6 +1727,10 @@
                     {
                       "type": "cites",
                       "to": "s-m4h279nbaqkpa3t"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-rrgwyrexcb2schp"
                     }
                   ],
                   "reason": "Every check but the review is binary, so a refusal requires nobody's judgement. A check that sometimes refuses for a reason nobody can reproduce is bypassed at the first opportunity and never trusted again."
@@ -5179,6 +5209,14 @@
                       "to": "s-juucyammgq4shq8"
                     },
                     {
+                      "type": "cites",
+                      "from": "s-dp76x2zfcrk6a9j"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-sezkj22xwmrw3mk"
+                    },
+                    {
                       "type": "implements",
                       "from": "s-5sv8d7uh259gkz2"
                     }
@@ -6046,6 +6084,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-xa55sq7xg3e3rvp"
+                },
+                {
+                  "type": "cites",
                   "from": "s-83ev4wwesbwnhnp"
                 },
                 {
@@ -6063,6 +6105,10 @@
                 {
                   "type": "cites",
                   "from": "s-qyjw8xez6t6adc3"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-rrgwyrexcb2schp"
                 },
                 {
                   "type": "implements",
@@ -6170,6 +6216,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-bgbj96w9bsupxqd"
+                },
+                {
+                  "type": "cites",
                   "from": "s-6c4hyyrnprekk32"
                 },
                 {
@@ -6183,6 +6233,10 @@
                 {
                   "type": "cites",
                   "from": "s-n4m5zvh96yb299p"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-yaxfcg6weq6kp24"
                 },
                 {
                   "type": "cites",
@@ -6354,6 +6408,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
                   "from": "s-tjsv2wv4j2cuapa"
                 },
                 {
@@ -6407,6 +6465,10 @@
                 {
                   "type": "cites",
                   "from": "s-7vpsdsy8dpqdy6r"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-bgbj96w9bsupxqd"
                 },
                 {
                   "type": "cites",
@@ -6684,12 +6746,12 @@
               "title": "The main table of checks",
               "status": "approved",
               "approval": {
-                "fingerprint": "b28590c5b72c6f51aee1995418905a3e7e72f2ae937662df526af1a7bb062bb3",
+                "fingerprint": "3a2f36126aafb02d7c68059d90dde4e6e397560da82ac4a4e5c758a08dc9493b",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-24T17:57:08Z"
+                "updatedAt": "2026-12-29T14:17:18Z"
               },
-              "text": "This table contains the complete list of the checks of the SpecSheriff guidelines that run after an edit to the specification or to the code, including its tests.",
+              "text": "This table contains the complete list of the checks of the SpecSheriff guidelines that run after an edit to the specification, to the code, including its tests, or to the task file (§s-rrgwyrexcb2schp).",
               "refs": [
                 {
                   "type": "implements",
@@ -6766,6 +6828,10 @@
                 {
                   "type": "implements",
                   "to": "s-5ah25f6gy99panq"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-rrgwyrexcb2schp"
                 },
                 {
                   "type": "refines",
@@ -8642,6 +8708,10 @@
                               {
                                 "type": "implements",
                                 "from": "s-jgejd5rpd9d43pd"
+                              },
+                              {
+                                "type": "cites",
+                                "from": "s-yaxfcg6weq6kp24"
                               }
                             ],
                             "reason": "An approved rule committed without its test or its code would let the specification state what the system does not do, and nobody would notice. A test run counts neither a skipped test nor a failing test that is expected to fail as failed. So, if this check accepted such a test, a rule whose only test is marked in either of these ways would pass both this check and the test run, although nothing checks the rule. While the specification is a draft, the work is focused on the specification itself, so an approved rule may still lack its test or its code.",
@@ -8904,6 +8974,186 @@
                       }
                     }
                   ]
+                },
+                {
+                  "heading": "The task file",
+                  "rows": [
+                    {
+                      "cells": {
+                        "check": {
+                          "node": {
+                            "location": "_guidelines/spec/10.1.59",
+                            "sid": "s-ugqjgwud8ycemrm",
+                            "kind": "TextRule",
+                            "status": "approved",
+                            "approval": {
+                              "fingerprint": "24978c6a956fa32ed15264da34917eb1b293c0d29ba5dd33c2a2f12076aeb940",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-29T14:17:18Z"
+                            },
+                            "text": "The task file (§s-rrgwyrexcb2schp), if the repository holds one, contains everything that the rule on its contents (§s-fyr7c22b5mtg26b) requires of every task file. Each sid given for a rule that a step implements, or that the task implements only in part, names a rule",
+                            "refs": [
+                              {
+                                "type": "checks",
+                                "to": "s-fyr7c22b5mtg26b"
+                              },
+                              {
+                                "type": "cites",
+                                "to": "s-rrgwyrexcb2schp"
+                              },
+                              {
+                                "type": "implements",
+                                "from": "s-kbb9uqt5pthmgar"
+                              }
+                            ]
+                          }
+                        },
+                        "cost": {
+                          "text": "refused, naming what the task file lacks"
+                        }
+                      }
+                    },
+                    {
+                      "cells": {
+                        "check": {
+                          "node": {
+                            "location": "_guidelines/spec/10.1.60",
+                            "sid": "s-nvdr83c635bsmhe",
+                            "kind": "TextRule",
+                            "status": "approved",
+                            "approval": {
+                              "fingerprint": "4e5fee258badcdcb1f4a4ac8d9f881a0f18229224b4909fae5b4f00bdbcc0738",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-29T14:17:18Z"
+                            },
+                            "text": "Each rule that the task file (§s-rrgwyrexcb2schp) names as implemented only in part (§s-dp76x2zfcrk6a9j) has a todo or is cited in one (§s-t28j22vbdmmeqnh)",
+                            "refs": [
+                              {
+                                "type": "checks",
+                                "to": "s-dp76x2zfcrk6a9j"
+                              },
+                              {
+                                "type": "cites",
+                                "to": "s-rrgwyrexcb2schp"
+                              },
+                              {
+                                "type": "cites",
+                                "to": "s-t28j22vbdmmeqnh"
+                              },
+                              {
+                                "type": "implements",
+                                "from": "s-kbb9uqt5pthmgar"
+                              }
+                            ]
+                          }
+                        },
+                        "cost": {
+                          "text": "refused, naming the rule"
+                        }
+                      }
+                    },
+                    {
+                      "cells": {
+                        "check": {
+                          "node": {
+                            "location": "_guidelines/spec/10.1.61",
+                            "sid": "s-bfh5qun4wwrbg5a",
+                            "kind": "TextRule",
+                            "status": "approved",
+                            "approval": {
+                              "fingerprint": "b6e81d6b4b49a99cf47f8cfe52a5c3b0a1810c085adae0fda02e2aa5bb61d349",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-29T14:17:18Z"
+                            },
+                            "text": "Each commit, except a merge commit, marks at most one step of the task file (§s-rrgwyrexcb2schp) as done. Where such a commit leaves the task file in the repository, every step that an earlier commit marked as done stays as it was",
+                            "refs": [
+                              {
+                                "type": "checks",
+                                "to": "s-qdnarhfm5gc273w"
+                              },
+                              {
+                                "type": "cites",
+                                "to": "s-rrgwyrexcb2schp"
+                              },
+                              {
+                                "type": "implements",
+                                "from": "s-7yxhhxff68hbedh"
+                              }
+                            ]
+                          }
+                        },
+                        "cost": {
+                          "text": "refused, naming each step concerned"
+                        }
+                      }
+                    },
+                    {
+                      "cells": {
+                        "check": {
+                          "node": {
+                            "location": "_guidelines/spec/10.1.62",
+                            "sid": "s-xa55sq7xg3e3rvp",
+                            "kind": "TextRule",
+                            "status": "approved",
+                            "approval": {
+                              "fingerprint": "6fee1f7e1289516292727b161efcd3dd7c1bbf2c8c510b8c2a5ad5005e3679ec",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-29T14:17:18Z"
+                            },
+                            "text": "Each commit, except a merge commit, that makes a change to the system's code (§s-hheus6f395ynqvc) for which a task file (§s-rrgwyrexcb2schp) is needed marks a step of the task file as done",
+                            "refs": [
+                              {
+                                "type": "checks",
+                                "to": "s-rrgwyrexcb2schp"
+                              },
+                              {
+                                "type": "checks",
+                                "to": "s-qdnarhfm5gc273w"
+                              },
+                              {
+                                "type": "cites",
+                                "to": "s-hheus6f395ynqvc"
+                              },
+                              {
+                                "type": "cites",
+                                "from": "s-epaw9sgyaajzn8g"
+                              },
+                              {
+                                "type": "cites",
+                                "from": "s-qzthyh7yqvfhsa2"
+                              },
+                              {
+                                "type": "implements",
+                                "from": "s-bgbj96w9bsupxqd"
+                              },
+                              {
+                                "type": "implements",
+                                "from": "s-fhm9dj8sze74tkv"
+                              }
+                            ],
+                            "reason": "Only a commit shows whether the code that was changed belongs to a step of a task. An agent works under the rules of SpecSheriff, so a commit that it makes without marking a step is refused. A person can have reasons of their own for a change, such as a one-line correction, so a person is only warned.",
+                            "meta": {
+                              "decisions": [
+                                {
+                                  "date": "2026-12-29",
+                                  "problem": "Refusing every commit that marks no step as done would make a person write a task file in order to correct one line. Only warning about every such commit would let an agent change code without a plan.",
+                                  "ruling": "The owner decided that a commit that marks no step as done is refused if an agent that works under the rules of SpecSheriff initiated it. If a person initiated it for reasons of their own, the commit only gets a warning. A script cannot see who initiated a commit, so the SpecSheriff tools go by who runs `git commit`.",
+                                  "type": "textual"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "cost": {
+                          "text": "refused where an agent makes the commit; reported as a warning where a person makes it. Either way, the message says whether the task file is missing or the commit marks no step"
+                        }
+                      }
+                    }
+                  ]
                 }
               ],
               "meta": {
@@ -8925,12 +9175,12 @@
               "title": "When the checks run",
               "status": "approved",
               "approval": {
-                "fingerprint": "b3baee649d7270cd062f16736c9c25bd142e8d147009c192be9a91a4496be812",
+                "fingerprint": "bf0fd8d9746643b1609fb6171e0dd5ef731d941352a3dfa53bb2a55b321b3b8a",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-17T12:32:10Z"
+                "updatedAt": "2026-12-29T14:17:18Z"
               },
-              "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a shell command whose text contains a call to the command that records an owner's own approval of a node: the check that lets the shell command run only after the person that the agent is working with confirms it, and that refuses the shell command where the agent's harness cannot ask for that confirmation (§s-ctkr3q6j9fpf4sw);\n- before an agent runs a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks: the check that refuses the shell command (§s-pq2c9y7b69ttjsg);\n- when an agent requests an approval on an owner's behalf (§s-m76xuqwahcmak4r): the checks that can refuse the request before the reviewer judges it;\n- once an agent's request for an approval on an owner's behalf has passed the checks that can refuse it: the review of the request, in which an independent reviewer makes the judgement that the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names for such a request;\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension;\n- on a commit: every check in those tables except the tests and the review;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
+              "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a shell command whose text contains a call to the command that records an owner's own approval of a node: the check that lets the shell command run only after the person that the agent is working with confirms it, and that refuses the shell command where the agent's harness cannot ask for that confirmation (§s-ctkr3q6j9fpf4sw);\n- before an agent runs a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks: the check that refuses the shell command (§s-pq2c9y7b69ttjsg);\n- when an agent requests an approval on an owner's behalf (§s-m76xuqwahcmak4r): the checks that can refuse the request before the reviewer judges it;\n- once an agent's request for an approval on an owner's behalf has passed the checks that can refuse it: the review of the request, in which an independent reviewer makes the judgement that the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names for such a request;\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension. The only exception is the check that finds a commit that changes the system's code and marks no step of the task file as done (§s-xa55sq7xg3e3rvp), which runs only on a commit;\n- on a commit: every check in those tables except the tests and the review;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
               "refs": [
                 {
                   "type": "cites",
@@ -8971,6 +9221,10 @@
                 {
                   "type": "cites",
                   "to": "s-yn5tdx2bp4f5rq7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-xa55sq7xg3e3rvp"
                 },
                 {
                   "type": "cites",
@@ -9057,7 +9311,7 @@
                   "from": "s-587nhdwch2m86re"
                 }
               ],
-              "reason": "Each check except the tests runs at the earliest moment at which everything it reads is available, so a mistake is caught and fixed where it is made.",
+              "reason": "Each check except the tests runs at the earliest moment at which it can give a correct result, so a mistake is caught and fixed where it is made.",
               "meta": {
                 "todos": [
                   {
@@ -9065,6 +9319,14 @@
                     "by": "the agent, when the owner withdrew the plans to support the less widely used harnesses",
                     "text": "Say what holds in a harness that has no hooks able to refuse an edit or a shell command. Three rules that this rule cites (§s-83ev4wwesbwnhnp, §s-ctkr3q6j9fpf4sw, §s-pq2c9y7b69ttjsg) say unconditionally which edits and shell commands the SpecSheriff tools refuse, and this rule says unconditionally when they do so. In a harness without such hooks, the SpecSheriff tools refuse nothing before the commit, and run no check after an edit. An agent there can still use the MCP server of the npm package `specsheriff`, which provides the skills and some of the checks."
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-epaw9sgyaajzn8g after an agent's edit that changes the code, no check refuses the edit because no step of the task file is marked as done",
+                  "skills/tools/test/e2e/hooks.test.ts::@spec s-epaw9sgyaajzn8g a commit is refused where one of the project's own tools changes the commit message, which git does not pass to any hook on a push",
+                  "skills/tools/test/e2e/hooks.test.ts::@spec s-epaw9sgyaajzn8g a push is refused where one of the project's own tools changes what is staged or the working tree, apart from the files that git ignores",
+                  "skills/tools/test/e2e/hooks.test.ts::@spec s-epaw9sgyaajzn8g a push runs the tests of the system's code, of the project's own checks and of its own generators",
+                  "skills/tools/test/e2e/hooks.test.ts::@spec s-epaw9sgyaajzn8g on a push, the tests run only while the specification is approved and the project's own guidelines name a push as the moment at which the tests run",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-epaw9sgyaajzn8g when an agent requests an approval, the checks that can refuse the request run before the reviewer judges it, and the reviewer judges only the nodes that have passed them"
                 ]
               }
             },
@@ -9469,11 +9731,12 @@
               "title": "The specification's approval status",
               "status": "approved",
               "approval": {
-                "fingerprint": "3987c55bf6eb8ade2cadcee400d47425913d54a3eb2455a263b8f658099566b4",
+                "fingerprint": "d6dad87c9663211bcfa9e7b176d544f8c226ab026305522a6f63744db6072677",
                 "by": "vladimir.troyanenko@gmail.com",
-                "updatedAt": "2026-12-06T15:50:02Z"
+                "byReviewer": true,
+                "updatedAt": "2026-12-29T14:17:18Z"
               },
-              "text": "Only an owner of the specification approves it or returns it to draft. That owner records each such act in a separate entry, which names that owner. Only the latest such entry determines the specification's approval status.\n\nBefore the approval procedure records an approval of the specification, it runs the checks listed in the main table of checks (§s-jau82aq9juv9zzh) or in the table of checks of an extension. It skips the review and the checks that need a commit message or a run of the tests. It runs the others as if the specification were approved and one commit added the whole specification and all of the system's code (§s-hheus6f395ynqvc). It shows the approving owner what they find, for example a symbol that no SpecTag (§s-8xw4mgvpexyvw5q) binds or an approved rule that has no test or no code. If the checks find anything, the procedure records the approval only after the owner confirms the approval. While the specification's `strict` flag is on, the procedure refuses to record the approval in the cases that the rule on that flag names (§s-q3pfzyaxvpr2zj2).",
+              "text": "Only an owner of the specification approves it or returns it to draft. That owner records each such act in a separate entry, which names that owner. Only the latest such entry determines the specification's approval status.\n\nBefore the approval procedure records an approval of the specification, it runs the checks listed in the main table of checks (§s-jau82aq9juv9zzh) or in the table of checks of an extension. It skips the review, the checks that need a commit message or a run of the tests, and the check that finds a commit that changes the system's code and marks no step of the task file as done (§s-xa55sq7xg3e3rvp). It runs the others as if the specification were approved and one commit added the whole specification and all of the system's code (§s-hheus6f395ynqvc). It shows the approving owner what they find, for example a symbol that no SpecTag (§s-8xw4mgvpexyvw5q) binds or an approved rule that has no test or no code. If the checks find anything, the procedure records the approval only after the owner confirms the approval. While the specification's `strict` flag is on, the procedure refuses to record the approval in the cases that the rule on that flag names (§s-q3pfzyaxvpr2zj2).",
               "refs": [
                 {
                   "type": "refines",
@@ -9498,6 +9761,10 @@
                 {
                   "type": "cites",
                   "to": "s-x8uzc8z44pwtd3h"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-xa55sq7xg3e3rvp"
                 },
                 {
                   "type": "cites",
@@ -9607,7 +9874,8 @@
               ],
               "meta": {
                 "tests": [
-                  "skills/tools/test/e2e/commands.test.ts::@spec s-qzthyh7yqvfhsa2 sheriff settings status approved --confirm shows the owner what the checks before an approval find, and records the approval"
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-qzthyh7yqvfhsa2 sheriff settings status approved --confirm shows the owner what the checks before an approval find, and records the approval",
+                  "skills/tools/test/e2e/commands.test.ts::@spec s-qzthyh7yqvfhsa2 the checks before an approval include the checks of an extension that the project has chosen, and leave out the review, the checks of a commit message and the run of the tests"
                 ]
               }
             },
@@ -10390,6 +10658,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
                   "from": "s-t9j29hppag2nren"
                 },
                 {
@@ -10419,6 +10691,10 @@
                 {
                   "type": "cites",
                   "from": "s-7vpsdsy8dpqdy6r"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-bgbj96w9bsupxqd"
                 }
               ],
               "reason": "A generated file often comes from many nodes, some of them drafts. The rule lets that file be regenerated as soon as each approval is given, yet implement only what the nodes' owners have approved (§s-utvqbypzhmgndug).",
@@ -10896,12 +11172,12 @@
               "title": "The analysis of the reviewer's refusals",
               "status": "approved",
               "approval": {
-                "fingerprint": "6148ed77d795760993b0636fc84089452892d6963697f83f7d5b9a373ba0d922",
+                "fingerprint": "401850ac3ba45e347647269b19194457fedfe2755e3ec99ce78a84a9c3a8fc88",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-28T11:28:34Z"
+                "updatedAt": "2026-12-29T14:11:32Z"
               },
-              "text": "When a session starts, the SpecSheriff tools have the agent analyse each finding in the log of the reviewer's refusals (§s-ha5knz6fw2kcemj) that has no recorded cause. The agent does the following before it starts a new task:\n\n- it finds the cause of each finding: what in the way the work is done led to the problem or, where the finding is mistaken, what misled the reviewer. Several findings can have the same cause;\n- it explains each cause to the person that it is working with, and names the nodes and the places in the code that the findings concern;\n- it proposes corrective actions for each cause, that is, actions that keep the cause from leading to further refusals. That person chooses one of them or none;\n- it records in the log the cause of each finding and the corrective action that was chosen.\n\nOnce a corrective action has been carried out, the agent records that in the log too.\n\nWhere the log already holds the cause of a finding, the agent records the finding under that cause. Where a corrective action for that cause has already been carried out, the agent says so in its explanation.",
+              "text": "When a session starts, the SpecSheriff tools have the agent analyse each finding in the log of the reviewer's refusals (§s-ha5knz6fw2kcemj) that has no recorded cause. The agent does the following before it starts any new work:\n\n- it finds the cause of each finding: what in the way the work is done led to the problem or, where the finding is mistaken, what misled the reviewer. Several findings can have the same cause;\n- it explains each cause to the person that it is working with, and names the nodes and the places in the code that the findings concern;\n- it proposes corrective actions for each cause, that is, actions that keep the cause from leading to further refusals. That person chooses one of them or none;\n- it records in the log the cause of each finding and the corrective action that was chosen.\n\nOnce a corrective action has been carried out, the agent records that in the log too.\n\nWhere the log already holds the cause of a finding, the agent records the finding under that cause. Where a corrective action for that cause has already been carried out, the agent says so in its explanation.",
               "refs": [
                 {
                   "type": "cites",
@@ -10934,6 +11210,455 @@
                     "date": "2026-12-27",
                     "problem": "The reviewer refused commits again and again for problems of the same kind, and each refusal was dealt with on its own.",
                     "ruling": "The owner ruled that, at the start of each session, the agent looks for the cause of the refusals, explains the problem and proposes ways to solve it.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "location": "_guidelines/spec/11",
+          "sid": "s-t23n3bxxg7x5kxa",
+          "kind": "section",
+          "title": "Tasks",
+          "status": "approved",
+          "text": "How a change to the system's code is planned before it is made, and how it is divided into commits.",
+          "refs": [],
+          "children": [
+            {
+              "location": "_guidelines/spec/11.1",
+              "sid": "s-rrgwyrexcb2schp",
+              "kind": "TextRule",
+              "title": "The task file",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "c4c68e2cf4fe940eff6b5a3ab9c1a42bbc99d0b9e738e8c5bb24a14af3823582",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-29T14:17:18Z"
+              },
+              "text": "Whoever is going to change the system's code (§s-hheus6f395ynqvc) first writes a task file. The task file says what the change is to achieve and by which steps. A change that is planned as a whole in this way is a task. Every task has a task file, even a task of a single step.\n\nThe task file is written once the rules that the task starts from have been approved, and before any test or code is written or changed. A rule that is written later, such as a node of the technical appendix, is added to the step that implements it.\n\nA change that affects nothing but SpecTags (§s-8xw4mgvpexyvw5q) or code generated from the specification (§s-qyjw8xez6t6adc3) needs no task file.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-hheus6f395ynqvc"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-8xw4mgvpexyvw5q"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-qyjw8xez6t6adc3"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-5j9s5dstbawdd69"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-jau82aq9juv9zzh"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ugqjgwud8ycemrm"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-nvdr83c635bsmhe"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-bfh5qun4wwrbg5a"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-xa55sq7xg3e3rvp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-fyr7c22b5mtg26b"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-p7f5g2fv6as7q26"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-dp76x2zfcrk6a9j"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sezkj22xwmrw3mk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qdnarhfm5gc273w"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zrk74kau78qxh83"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zefk589ykh37b8u"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kbb9uqt5pthmgar"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-7yxhhxff68hbedh"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-bgbj96w9bsupxqd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-x29efvyv77tv3qc"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-yaxfcg6weq6kp24"
+                }
+              ],
+              "reason": "Without a plan written beforehand, what belongs to a change is decided while the code is being written, so nobody can tell whether the change is complete. A task file also lets the work be resumed where it stopped, for example after a session has ended unexpectedly.",
+              "examples": [
+                "An owner has approved two rules on the export of an account's data. The agent writes the task file, and only then the first test. The most likely mistake is to leave out the task file because the whole change fits into one commit."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-28",
+                    "problem": "Agents planned a change only in the session, or not at all. When a session ended in the middle of a change, the plan was lost, and the independent reviewer of a commit could not tell what the commit was meant to do.",
+                    "ruling": "The owner decided that, before the tests and the code are written, a file is written that states the problem to be solved, the reason for solving it and the plan. Every task has this file, even a task with only one step, so that there is only one way of working.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/11.2",
+              "sid": "s-fyr7c22b5mtg26b",
+              "kind": "TextRule",
+              "title": "The contents of the task file",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "86c2b48a30479820228b598c5ddad83362f695fa04e3e5ee2901cf9e4cde577d",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-29T14:17:18Z"
+              },
+              "text": "The task file (§s-rrgwyrexcb2schp) states:\n- the title of the task;\n- what the task is to solve;\n- why that is to be solved;\n- the steps of the task (§s-p7f5g2fv6as7q26), in the order in which they are to be carried out;\n- for each step: its title, what is to be done in it, and the sid of each rule that the step implements in full or in part. For a step that implements no rule, such as one that only prepares the code for a later step, the task file says why the step is needed;\n- for each rule that the task implements only in part (§s-dp76x2zfcrk6a9j): the rule's sid, the part that the task leaves out, what the system still lacks for this part, and the later task that is to implement this part.\n\nThe task file refers to what the system must do only by the sids of the rules that state it (§s-xqs2e24mx5253ye).",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-p7f5g2fv6as7q26"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-dp76x2zfcrk6a9j"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-xqs2e24mx5253ye"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-ugqjgwud8ycemrm"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-dp76x2zfcrk6a9j"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-x29efvyv77tv3qc"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-yaxfcg6weq6kp24"
+                }
+              ],
+              "reason": "The task file tells whoever reviews a commit or resumes the work what each commit is meant to do and what is left for later. Without it, a requirement that was simply forgotten looks like one that was left out on purpose.",
+              "examples": [
+                "A rule says that the history of a request shows the name of whoever made each change. The system does not store the names of external systems yet. The task file cites the rule, says that the task leaves out the names of external systems because the system does not store them yet, and names the later task that is to add them. The most likely mistake is to write only that the task does not deal with external systems. Nobody can then tell which rule is implemented only in part."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-28",
+                    "problem": "In a trial, a task file contained a general sentence about what the task left out. In each of ten runs, the independent reviewer passed over a requirement that nobody had meant to leave out. In the five runs in which the reviewer's reasons were recorded, the reviewer quoted that sentence.",
+                    "ruling": "The owner agreed that the task file states the problem to be solved, the reason for solving it and the plan, and that it cites rules and states none. As a result of the trial, the task file names each part of a rule that the task leaves out.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/11.3",
+              "sid": "s-p7f5g2fv6as7q26",
+              "kind": "TextRule",
+              "title": "The steps of a task",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "04b26490cab874e6cd07c5fe817f3f709c2ca44172b8af5178df19937d12274e",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-29T14:17:18Z"
+              },
+              "text": "Each step of a task (§s-rrgwyrexcb2schp) is one unit of meaning: one thing that the system does or knows, which can be understood, tested and reviewed on its own. So the boundary between two steps lies where one such thing ends and the next begins, whatever the size of the steps, the number of their rules and the files that their code is in. The only exception is a change that only prepares the code for a later step: it is a step of its own.\n\nWhoever plans a task divides it so that both of the following hold for each step:\n- all of its tests and all of its code can be written without anything that a later step adds;\n- the step finishes what it does: a later step may use it, but does not complete or rewrite it.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-fyr7c22b5mtg26b"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sezkj22xwmrw3mk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-qdnarhfm5gc273w"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-yaxfcg6weq6kp24"
+                }
+              ],
+              "reason": "Each step is tested and reviewed before the next one is begun. A step whose boundary follows from its size or from a file often contains tests or code that only a later step completes, so nobody can judge whether the step is right.",
+              "examples": [
+                "A task lets a user cancel a request. Its first step cancels a request that is waiting, and its second step stops a request that is being processed. Each step adds what it needs to the storage, to the service and to the user interface. The most likely mistake is to make one step for the storage, one for the service and one for the user interface. None of these can be tested on its own against the rules on cancellation."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-28",
+                    "problem": "Agents planned a separate step for each program of the system. Some steps could not be finished without a later one, so they were joined into commits that were too large to review.",
+                    "ruling": "The owner decided that a task is divided into units of meaning, with clean boundaries between them, and never by size or by the number of rules. Each step is one unit of meaning, so that all of its tests and code can be written within that step.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/11.4",
+              "sid": "s-dp76x2zfcrk6a9j",
+              "kind": "TextRule",
+              "title": "The rules that a task implements",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "9155d17631ac2a26bae770fd439cba825b5fe1bdcc737a87972eafbb173f5690",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-29T14:17:18Z"
+              },
+              "text": "Each rule that a task (§s-rrgwyrexcb2schp) implements is implemented in full by the end of the task. Where a task is to implement only some of a rule's requirements, and the rule on the contents of a node (§s-6j8ystpj2yzcchq) requires these to be in a node of their own, the rule is first divided. The task then implements in full the rule that contains the requirements it needs.\n\nThe only exception is a rule whose contents belong in one node (§s-6j8ystpj2yzcchq), where part of what the rule asks for depends on something that the system does not have yet and that the rule itself does not ask for. The task implements the rest of that rule. The task file names the part that the task leaves out (§s-fyr7c22b5mtg26b), and a todo that is kept on that rule or cites it records that part (§s-t28j22vbdmmeqnh).",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-6j8ystpj2yzcchq"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-fyr7c22b5mtg26b"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-t28j22vbdmmeqnh"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-snnrrpjbqmakgcm"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-nvdr83c635bsmhe"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-fyr7c22b5mtg26b"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-yaxfcg6weq6kp24"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-86t7hk7gzyxm5vz"
+                }
+              ],
+              "reason": "A rule that is implemented only in part states something that is not true of the system. Its SpecTags do not show which part is missing.",
+              "examples": [
+                "A rule says that a report lists the orders of a month and that an operator can download the report. A task is to implement only the list. The list can be shown correctly without the download, so the rule is divided into two, and the task implements the rule on the list in full. The most likely mistake is to keep the rule as it is and leave the download to a later task."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-29",
+                    "problem": "The independent reviewer refused commits that implemented a rule only in part. Each of those rules joined requirements for two programs or for two data stores, and those requirements could be implemented separately.",
+                    "ruling": "The owner decided that a task implements each of its rules in full, and that a rule of which a task could implement only a part is divided first. The owner allowed one exception: a rule that cannot be divided, part of which depends on something that the system does not have yet.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/11.5",
+              "sid": "s-sezkj22xwmrw3mk",
+              "kind": "TextRule",
+              "title": "A rule that several steps implement",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "896e80d4c553bc1c1032a75f356b9f44153134f4eb7900b968881fc4547cbdce",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-29T14:17:18Z"
+              },
+              "text": "A rule stays whole, however the work is divided into tasks (§s-rrgwyrexcb2schp) and steps (§s-p7f5g2fv6as7q26), unless the rule on the contents of a node (§s-6j8ystpj2yzcchq) requires it to be divided. Where several steps implement one rule, each of them implements in full the part that it adds.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-p7f5g2fv6as7q26"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-6j8ystpj2yzcchq"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-yaxfcg6weq6kp24"
+                }
+              ],
+              "reason": "A rule holds what its reader needs together, for example all the states of a request. If a rule were split to fit the steps, its reader would have to look for those states in several places.",
+              "examples": [
+                "A rule lists the states of a request. The step on cancelling a waiting request adds the state \"cancelled\", and the step on retries adds the state \"retried\". The rule keeps its whole list, and each step adds its own state together with everything that the system does in that state. The most likely mistake is to make a rule of its own for each state, so that each step has a rule that it implements in full."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-28",
+                    "problem": "In a trial, agents that were told to implement each rule in full in one step split rules to fit their steps, and 21 of their 35 splits harmed the specification. Agents that were told to divide the work into units of meaning and to keep the rules whole made no split that harmed the specification.",
+                    "ruling": "The owner agreed that a rule is never split for the sake of a plan.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/11.6",
+              "sid": "s-qdnarhfm5gc273w",
+              "kind": "TextRule",
+              "title": "One commit for each step",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "605f3101f53a6f1f44e9107b10d40b463740e8d4288128fef49b25a370085c5f",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-29T14:17:18Z"
+              },
+              "text": "Each step of a task (§s-p7f5g2fv6as7q26) is carried out in one commit. That commit marks only this step as done in the task file (§s-rrgwyrexcb2schp).\n\nA step that is marked as done stays as it is. Whoever carries out the task can change and remove the other steps, and add new ones, at any time.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-p7f5g2fv6as7q26"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-bfh5qun4wwrbg5a"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-xa55sq7xg3e3rvp"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-x29efvyv77tv3qc"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-yaxfcg6weq6kp24"
+                }
+              ],
+              "reason": "Compared with its step, a commit shows whether it does what was planned. Two steps in one commit, or a step changed after its commit, would make that comparison impossible.",
+              "examples": [
+                "While carrying out the first step of a task, an agent finds that the second step also has to change how a request is stored. In the commit of the first step, it marks that step as done and adds the change to the description of the second. The most likely mistake is to carry out both steps and mark both in one commit."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-28",
+                    "problem": "Commits contained parts of several pieces of work, so the independent reviewer refused them for what they left unfinished.",
+                    "ruling": "The owner decided that each step of the plan is one commit. The plan can be changed while the task is carried out: OpenSpec, another tool for spec-driven development, had to give up locked phases, which left no way back to refine the plan.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/11.7",
+              "sid": "s-zrk74kau78qxh83",
+              "kind": "TextRule",
+              "title": "How long the task file is kept",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "eb420543a1e686882e2c4c8eb1168b65740e0a8726ed3b43ab6014ca7dc6b17e",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-29T14:17:18Z"
+              },
+              "text": "The repository keeps the task file (§s-rrgwyrexcb2schp) at least from the commit of the task's first step until the last commit of the task. The last commit only deletes the task file.\n\nIf the task needs another step after that commit, for example because a push was refused, the commit of that step brings the task file back. A new last commit then deletes it.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-7yxhhxff68hbedh"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-yaxfcg6weq6kp24"
+                }
+              ],
+              "reason": "The task file describes the work and not the system, so a finished task leaves it only in the history, where the result can still be compared with it.",
+              "examples": [
+                "A task has one step. One commit carries out the step and marks it as done, and a second commit deletes the task file. The most likely mistake is to delete the task file in the commit of the last step."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-28",
+                    "problem": "A file that describes finished work goes out of date and misleads whoever reads it later.",
+                    "ruling": "The owner decided that the file is kept in git and deleted when the task is finished. It is deleted in a separate commit: a file that one commit both added and deleted would never be in the history.",
                     "type": "textual"
                   }
                 ]

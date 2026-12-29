@@ -8,7 +8,7 @@ import { file, node, OWNER, repo, sid, writing } from "../fixture.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
 import { approveSpecification, codeProject, OPEN, OWN_GENERATORS, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
-import { CODEX_TOOLS, codexHome, codexHook, current, handed, pathWithNode, PLUGIN, plugins, slashed, TOOLS } from "../plugin.ts";
+import { CODEX_TOOLS, codexHome, codexHook, current, handed, pathWithNode, PLUGIN, pluginHook, plugins, slashed, TOOLS } from "../plugin.ts";
 
 // Each test runs a hook as it is installed: an agent's hook by the command that the hooks file of the plugin for Claude Code
 // declares, and a git hook as git runs the hook that sheriff init writes into .githooks/.
@@ -436,6 +436,58 @@ test("@spec s-477gtdrkw34dzxw the commit-msg hook runs sheriff review only after
   const passed = commitWith(`Accounts: opening doubles the amount (${sid("open")})`);
   assert.equal(passed.status, 0, passed.stdout + passed.stderr);
   assert.deepEqual(linesOf(reviewer.log), ["review"], "the review runs once sheriff commit-message has passed");
+});
+
+/** A project that sheriff init has set up, committed with a task file that contains the two given steps. */
+function withTask(first: string, second: string): string {
+  const root = hooked();
+  put(root, "sheriff.task.md", taskFile(first, second));
+  git(root, "add", "-A");
+  const setUp = commit(root, "Set up");
+  assert.equal(setUp.status, 0, setUp.stdout + setUp.stderr);
+  return root;
+}
+const taskFile = (first: string, second: string) => `# Accounts\n\n## What is to be solved\nThe amount is wrong.\n\n## Why\nPeople lose money.\n\n## Steps\n${first}${second}`;
+const taskStep = (box: string, title: string, what: string) => `- [${box}] **${title}** ${what}\n  Rules: §${sid("open")}\n`;
+
+test("@spec s-477gtdrkw34dzxw the git hooks give the SpecSheriff tools the environment variables by which the tools tell an agent's commit from a person's and recognise a commit made by git commit --amend", () => {
+  const second = taskStep(" ", "Halving", "The amount is halved.");
+  const root = withTask(taskStep(" ", "Doubling", "The amount is doubled."), second);
+  const said = `Accounts: the amount is doubled (${sid("open")})`;
+  const reviewer = fakeReviewer();
+  const commitWith = (env: NodeJS.ProcessEnv, ...args: string[]) => {
+    git(root, "add", "-A");
+    const run = spawnSync("git", ["commit", "-qm", said, ...args], { cwd: root, encoding: "utf8", env: { ...current(reviewer.env), ...env } });
+    return { status: run.status, out: run.stdout + run.stderr };
+  };
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 2;"));
+  const byAgent = commitWith({ CLAUDECODE: "1" });
+  assert.notEqual(byAgent.status, 0);
+  assert.match(byAgent.out, /^sheriff\.task\.md: the commit changes the system's code and marks no step/m);
+  const byPerson = commitWith({});
+  assert.equal(byPerson.status, 0, byPerson.out);
+  assert.match(byPerson.out, /^sheriff\.task\.md: reported: the commit changes the system's code and marks no step/m);
+
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return 2 * amount;"));
+  put(root, "sheriff.task.md", taskFile(taskStep("x", "Doubling", "The amount is doubled."), second));
+  const marking = commitWith({ CLAUDECODE: "1" });
+  assert.equal(marking.status, 0, marking.out);
+  // The step that the replaced commit marked is changed, which only a commit that replaces it may do.
+  put(root, "sheriff.task.md", taskFile(taskStep("x", "Doubling", "The amount is multiplied by two."), second));
+  const amending = commitWith({ CLAUDECODE: "1" }, "--amend");
+  assert.equal(amending.status, 0, amending.out);
+  put(root, "sheriff.task.md", taskFile(taskStep("x", "Doubling", "The amount is doubled once more."), second));
+  const later = commitWith({ CLAUDECODE: "1" });
+  assert.notEqual(later.status, 0);
+  assert.match(later.out, /"Doubling" was marked as done before the commit and is changed/);
+});
+
+test("@spec s-epaw9sgyaajzn8g after an agent's edit that changes the code, no check refuses the edit because no step of the task file is marked as done", () => {
+  const root = withTask(taskStep(" ", "Doubling", "The amount is doubled."), "");
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 2;"));
+  const run = pluginHook("after-edit", { ...machine, env: { ...machine.env, CLAUDECODE: "1" } }, root);
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.stdout, "");
 });
 
 test("@spec s-33ayhgzqvqcf8qu a commit that the reviewer refuses in the commit-msg hook is added to the log of the clone, also where the commit is made in a linked working tree", () => {

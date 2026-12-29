@@ -1,12 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { implemented, implementing, parentSpecification, readCommit, type Commit } from "./binding.ts";
 import type { Tag } from "./code.ts";
-import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
+import { loadConfig, ownerSettings, strictDefault, type Config } from "./config.ts";
 import { fingerprint } from "./model.ts";
 import { missingExtensions, ruleKinds } from "./schema.ts";
 import { git } from "./diff.ts";
+import { runGenerators } from "./generators.ts";
 import { codeReader } from "./lists.ts";
 import { loadSpecification, type Specification } from "./spec-files.ts";
+import { unmarkedChange } from "./task.ts";
 import type { Finding } from "./validate.ts";
 import { compareFiles } from "./versions.ts";
 
@@ -77,9 +79,11 @@ async function boundByChangedCode(root: string, spec: Specification, commit: Com
 
 /**
  * A commit's message contains the sid of each node to which a SpecTag binds code that the commit adds or changes
- * (s-qqs2svksmjct753). A refusal names each node whose sid the message lacks, by its file, its sid and its location.
+ * (s-qqs2svksmjct753). A refusal names each node whose sid the message lacks, by its file, its sid and its location. Where `env`,
+ * the environment of the git hook, is given, the function also checks that a commit that changes code marks a step of the task file as
+ * done (s-bgbj96w9bsupxqd).
  */
-export async function message(root: string, text: string): Promise<Finding[]> {
+export async function message(root: string, text: string, { env }: { env?: NodeJS.ProcessEnv } = {}): Promise<Finding[]> {
   // The check reads which kinds of node need code from the schemas of the chosen extensions, so it does not run while one of them is
   // missing from the plugin (s-mhsb6fjsq5xn6c9).
   const missing = missingExtensions(root);
@@ -96,7 +100,23 @@ export async function message(root: string, text: string): Promise<Finding[]> {
     findings.push({ where: "the message", message: `the commit adds or changes code bound to ${node}, and the message does not name it` });
   }
   if (ownerSettings(config, strictDefault(root)).approved) findings.push(...lagging(root, spec, commit, text));
+  if (env) findings.push(...await unmarkedChange(root, env, async (parent) => changesCode(root, spec, config, parent === "HEAD" ? commit : await readCommit(root, config, spec, parent), parent)));
   return findings;
+}
+
+/**
+ * Whether the commit changes anything in the system's code but SpecTags and code generated from the specification (s-bgbj96w9bsupxqd). A file
+ * that the commit removes counts as generated where the project's generators print it from the specification as the commit's parent contains it.
+ * `parent` names that parent.
+ */
+function changesCode(root: string, spec: Specification, config: Config, commit: Commit, parent: string): boolean {
+  let paths = [...commit.changedBeyondTags];
+  for (const state of [spec, parentSpecification(root, parent)]) {
+    if (!paths.length || !state) break;
+    const generated = new Set(runGenerators(root, state, config).files.map((f) => f.path));
+    paths = paths.filter((p) => !generated.has(p));
+  }
+  return paths.length > 0;
 }
 
 /** The specification as a commit holds it, each node with the approval that `sheriff reindex` would move into it (s-gb8s9657a65hqmv). */

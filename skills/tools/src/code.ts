@@ -57,6 +57,8 @@ export interface CodeTest {
   skipped: boolean;
   /** The test's syntax tree, with its comments left out and its name left out except for its SpecTag (s-u6mj5yv8ngnz79v). */
   shape: string;
+  /** The same syntax tree without the SpecTag, by which a commit that changes nothing in the test but its SpecTag is recognised (s-bgbj96w9bsupxqd). */
+  untagged: string;
   text: string;
 }
 
@@ -427,8 +429,9 @@ function readDialect(path: string, root: Node, d: Description): CodeFile {
     noneAlone(tags, file.problems);
     return tags;
   };
-  // Each `$comment` is left out of a shape: its SpecTags are compared separately (s-u6mj5yv8ngnz79v).
-  const comments: Leave = (n) => ((n.type === "pair" && keyOf(n) === "$comment") || n.type === "comment" ? null : undefined);
+  // Each `$comment` is left out of a shape: its SpecTags are compared separately (s-u6mj5yv8ngnz79v). The commas are left out too, so
+  // that a `$comment` leaves no trace of itself in the shape.
+  const comments: Leave = (n) => ((n.type === "pair" && keyOf(n) === "$comment") || n.type === "comment" || n.type === "," ? null : undefined);
   const own: Node[] = [];
   const top = root.namedChildren.find((n) => n?.type === "object");
   file.fileTags = tagsIn(top);
@@ -478,8 +481,8 @@ function testOf(node: Node, d: Description): CodeTest | null {
     const sid = LEADING_TAG.exec(leading)?.[1] ?? null;
     const bare = sid ? null : LEADING_SID.exec(leading)?.[1] ?? null;
     // The test's name is left out of its shape, except for its SpecTag (s-u6mj5yv8ngnz79v).
-    const shape = shapeOf(node, (n) => (n.startIndex === first.startIndex && n.type === first.type ? `name=${sid ?? ""}` : n.type === d.comment ? null : undefined));
-    return { name, sid, bare, at: line(first), start: line(node), end: lastLine(node), skipped, shape, text: node.text };
+    const shapeWith = (tag: string) => shapeOf(node, (n) => (n.startIndex === first.startIndex && n.type === first.type ? `name=${tag}` : n.type === d.comment ? null : undefined));
+    return { name, sid, bare, at: line(first), start: line(node), end: lastLine(node), skipped, shape: shapeWith(sid ?? ""), untagged: shapeWith(""), text: node.text };
   }
   if (d.tests.functions && node.type === "function_definition") {
     const name = node.childForFieldName("name")?.text ?? "";
@@ -489,12 +492,15 @@ function testOf(node: Node, d: Description): CodeTest | null {
     let bare: string | null = null;
     let at = line(holder);
     let skipped = false;
-    for (const decorator of holder.namedChildren.filter((c) => c?.type === "decorator")) {
+    const decorators = holder.namedChildren.filter((c) => c?.type === "decorator");
+    const tagging = new Set<number>();
+    for (const decorator of decorators) {
       const m = new RegExp(`^@${d.tests.mark!.replace(/\./g, "\\.")}\\(\\s*["'](@spec )?(s-[^"']*)["']`).exec(decorator!.text);
       if (m && SID.test(m[2]!)) {
         if (m[1]) sid = m[2]!;
         else bare = m[2]!;
         at = line(decorator!);
+        tagging.add(decorator!.startIndex);
       }
       const mark = /^@([\w.]+)/.exec(decorator!.text)?.[1];
       if (mark && (d.tests.skips ?? []).includes(mark)) skipped = true;
@@ -504,8 +510,10 @@ function testOf(node: Node, d: Description): CodeTest | null {
       if (p.type === "class_definition") qualified = `${p.childForFieldName("name")?.text}.${qualified}`;
     }
     const named = node.childForFieldName("name");
-    const shape = shapeOf(holder, (n) => (named && n.startIndex === named.startIndex && n.type === named.type ? "name" : n.type === d.comment ? null : undefined));
-    return { name: qualified, sid, bare: sid ? null : bare, at, start: line(holder), end: lastLine(holder), skipped, shape, text: holder.text };
+    const leave: Leave = (n) => (named && n.startIndex === named.startIndex && n.type === named.type ? "name" : n.type === d.comment ? null : undefined);
+    // Without its mark, a test that has no other decorator is the function alone.
+    const untagged = shapeOf(decorators.length > tagging.size ? holder : node, (n) => (n.type === "decorator" && tagging.has(n.startIndex) ? null : leave(n)));
+    return { name: qualified, sid, bare: sid ? null : bare, at, start: line(holder), end: lastLine(holder), skipped, shape: shapeOf(holder, leave), untagged, text: holder.text };
   }
   return null;
 }

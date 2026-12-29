@@ -719,6 +719,14 @@ function passingReviewer(m: Machine): string {
   return `${bin}/runs`;
 }
 
+test("@spec s-f5rz6b7dhxejjts sheriff install, run from the npm package, puts a copy of the package's SpecSheriff tools on the machine", () => {
+  const m = machine();
+  const installed = run(m, m.home, ["install"]);
+  assert.equal(installed.status, 0, installed.stderr);
+  const copy = spawnSync(process.execPath, [`${m.tools}/dist/cli.js`, "--version"], { cwd: m.home, env: m.env, encoding: "utf8" });
+  assert.equal(copy.stdout.trim(), VERSION, copy.stderr);
+});
+
 test("@spec s-9f6nfsdhnmeae9r in OpenCode and Pi, the hook that runs when a session starts names each chosen extension that the npm package does not deliver, and the command that withdraws the choice if the SpecSheriff tools keep the extension's removal manifest", () => {
   const m = machine();
   assert.equal(run(m, m.home, ["install"]).status, 0);

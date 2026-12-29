@@ -54,10 +54,11 @@ Commands:
   guide                       print the guidelines and where the specification stands
   types                       write the files that the project's own code generators print from the
                               last approved wording of each node
-  binding                     check the specification against the code and the tests
+  binding                     check the specification against the code and the tests, and check the task file
   untagged                    list the system's code and the tests that no SpecTag binds
   citations                   check the sids in the code, the tests and the documents
-  commit-message <file>       check a commit's message against the code it changes
+  commit-message <file>       check a commit's message against the code it changes, and check that a commit that changes the
+                              code marks a step of the task file as done
   review <file>               ask the independent reviewer for its verdict on the commit being made
   refusals [--record <file>]  print the findings of the reviewer's refusals that have no recorded cause, the recorded causes and
                               how to analyse the findings, or record the result of the analysis, which the file holds as a
@@ -279,7 +280,7 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       if (!args[0]) throw new Error("name the file holding the commit's message");
       const text = readFileSync(args[0], "utf8");
       const notice = (m: string) => process.stderr.write(m);
-      const findings = command === "commit-message" ? await message(root, text) : await review(root, text, { notice });
+      const findings = command === "commit-message" ? await message(root, text, { env: process.env }) : await review(root, text, { notice });
       // A warning, such as a finding about a comment, does not cause the commit to be refused (s-68ds99w8wd67aae).
       for (const f of findings) process.stdout.write(`${f.where}: ${f.reported ? "reported: " : ""}${f.message}\n`);
       return findings.some((f) => !f.reported) ? 1 : 0;

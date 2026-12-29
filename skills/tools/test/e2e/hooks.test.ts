@@ -426,6 +426,110 @@ function changeTestsRule(root: string, change: (rule: any) => void): void {
   sheriff(root, "reindex");
 }
 
+test("@spec s-epaw9sgyaajzn8g on a push, the tests run only while the specification is approved and the project's own guidelines name a push as the moment at which the tests run", () => {
+  const root = pushing();
+  testCommand(root, FAILING);
+  const push = (message: string) => {
+    git(root, "add", "-A");
+    const run = commit(root, message);
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    return git(root, "push", "-q", "origin", "HEAD");
+  };
+  const named = git(root, "push", "-q", "origin", "HEAD");
+  assert.notEqual(named.status, 0);
+  assert.match(named.stderr, /the tests ran/);
+  changeTestsRule(root, (rule) => (rule.list.members = ["commit"]));
+  sheriff(root, "approve", sid("tests run"));
+  const notNamed = push("Tests at a commit");
+  assert.equal(notNamed.status, 0, notNamed.stderr);
+  assert.doesNotMatch(notNamed.stderr, /the tests ran/);
+  changeTestsRule(root, (rule) => (rule.list.members = ["push"]));
+  sheriff(root, "approve", sid("tests run"));
+  approveSpecification(root, { withdraw: true });
+  const draft = push("A draft again");
+  assert.equal(draft.status, 0, draft.stderr);
+  assert.doesNotMatch(draft.stderr, /the tests ran/);
+});
+
+/**
+ * Gives the project at `root` a check and a generator of its own, each with tests, and a test command that runs these tests and those of the
+ * system's code. Returns the names of the test files in the order in which they run, and a function that commits these files and pushes the
+ * commit. The function says whether the push succeeded and which test files ran. The tests in the file that `failing` names fail.
+ */
+function withOwnTests(root: string) {
+  withGenerator(root);
+  const guidelines = join(root, "specs", "_guidelines", "project.json");
+  const data = JSON.parse(readFileSync(guidelines, "utf8"));
+  data.nodes[0].children.push(node("our checks", {
+    refs: [{ type: "refines", to: "s-2fau85dfyyeq66m" }],
+    list: { of: "the project's own checks", property: "name", members: [{ name: "limits" }] },
+  }));
+  writeFileSync(guidelines, JSON.stringify(data, null, 2) + "\n");
+  put(root, "check.mjs", "process.stdin.resume();\n");
+  const path = join(root, "sheriff.config.json");
+  const settings = JSON.parse(readFileSync(path, "utf8"));
+  settings.checks = [{ rule: sid("our checks"), name: "limits", command: "node check.mjs", code: ["check.mjs"], tests: ["check.test.mjs"] }];
+  settings.generators[0].tests = ["gen.test.mjs"];
+  const tests = ["test/open.test.mjs", "check.test.mjs", "gen.test.mjs"];
+  settings.testCommand = `node ${tests[0]} && node ${tests[1]} && node ${tests[2]}`;
+  writeFileSync(path, JSON.stringify(settings, null, 2) + "\n");
+  sheriff(root, "reindex");
+  sheriff(root, "approve", sid("our checks"));
+  const log = slashed(join(mkdtempSync(join(tmpdir(), "sheriff-tests-")), "log"));
+  const push = (failing?: string) => {
+    rmSync(log, { force: true });
+    for (const test of tests) put(root, test, `import { appendFileSync } from "node:fs";\nappendFileSync("${log}", "${test}\\n");\nprocess.exit(${test === failing ? 1 : 0});\n`);
+    git(root, "add", "-A");
+    // The hooks for the commit are bypassed, since only the push is tested here.
+    assert.equal(git(root, "commit", "-qnm", `Tests, failing: ${failing}`).status, 0);
+    const passed = git(root, "push", "-q", "origin", "HEAD").status === 0;
+    return { passed, ran: existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean) : [] };
+  };
+  return { tests, push };
+}
+
+test("@spec s-epaw9sgyaajzn8g a push runs the tests of the system's code, of the project's own checks and of its own generators", () => {
+  const { tests, push } = withOwnTests(pushing());
+  assert.deepEqual(push().ran, tests);
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook refuses a push where a test of the system's code, of one of the project's own checks or of one of its own generators fails", () => {
+  const { tests, push } = withOwnTests(pushing());
+  for (const test of tests) assert.equal(push(test).passed, false, test);
+  assert.equal(push().passed, true);
+});
+
+test("@spec s-epaw9sgyaajzn8g a commit is refused where one of the project's own tools changes the commit message, which git does not pass to any hook on a push", () => {
+  const root = hooked();
+  assert.equal(commit(root, "Set up").status, 0);
+  put(root, ".githooks/commit-msg.d/10-own.sh", '#!/bin/sh\necho "A line of our own" >> "$1"\n');
+  git(root, "add", ".githooks");
+  const run = commit(root, "A tool of our own");
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /10-own\.sh changed the commit's message/);
+});
+
+test("@spec s-epaw9sgyaajzn8g a push is refused where one of the project's own tools changes what is staged or the working tree, apart from the files that git ignores", () => {
+  const root = pushing(false);
+  mkdirSync(join(root, ".githooks", "pre-push.d"));
+  const pushWith = (script: string) => {
+    writeFileSync(join(root, ".githooks", "pre-push.d", "10-own.sh"), `#!/bin/sh\n${script}\n`);
+    git(root, "add", ".githooks");
+    const run = commit(root, "A tool of our own");
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    return git(root, "push", "-q", "origin", "HEAD");
+  };
+  const ignored = pushWith("mkdir -p build && echo ran > build/ran.txt");
+  assert.equal(ignored.status, 0, ignored.stderr);
+  const wrote = pushWith("echo stray > stray.out");
+  assert.notEqual(wrote.status, 0);
+  assert.match(wrote.stderr, /10-own\.sh.*changed files of the working tree: stray\.out/);
+  rmSync(join(root, "stray.out"));
+  const staged = pushWith("echo extra > extra.txt && git add extra.txt");
+  assert.notEqual(staged.status, 0);
+  assert.match(staged.stderr, /10-own\.sh.*changed what is staged/);
+});
+
 test("@spec s-b6qdtghnyha3fhk the pre-push hook runs the tests where a push sends only an annotated tag that points to a commit for which they run", () => {
   const root = pushing();
   testCommand(root, FAILING);

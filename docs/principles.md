@@ -48,6 +48,9 @@ Checks that produce the same result for the same change hold the chain of rule, 
 - git hooks run on every commit, as the last checks on each participant's machine that can refuse the commit,
   whoever made the change.
 
+One check also depends on who makes the commit. Where a commit changes the system's code and marks no step of
+the task file as done, the check refuses an agent's commit and only warns a person.
+
 A team that needs the git hooks' checks to apply to everyone also runs them in CI.
 
 An independent reviewer makes the judgements that are not deterministic:

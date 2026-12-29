@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { readCode, readsForTags, type CodeComment, type CodeFile, type CodeSymbol, type Tag } from "./code.ts";
-import { compareFiles, tagText, type Unit } from "./versions.ts";
+import { changesMoreThanTags, compareFiles, tagText, type Unit } from "./versions.ts";
 import { allSymbols, boundLists, codeReader, noCommentFormats, readAll, readOwnTools } from "./lists.ts";
 import { BINDINGS, parseBindings, readBindings, type Bindings } from "./bindings.ts";
 import { loadConfig, ownerSettings, readsAs, strictDefault, type Config } from "./config.ts";
@@ -15,6 +15,7 @@ import { judgedHere } from "./reindex.ts";
 import { Ajv2020 } from "#ajv";
 import { approvedWordings } from "./approved-wording.ts";
 import { loadSpecification, specificationOf, specPaths, writesGuidelines, type Located, type SpecFile, type SpecNode, type Specification } from "./spec-files.ts";
+import { incompleteTask, markedSteps } from "./task.ts";
 import type { Finding } from "./validate.ts";
 
 export interface BindingFinding extends Finding {
@@ -46,6 +47,8 @@ export interface Commit {
   earlier: Map<unknown, Tag[]>;
   /** The paths whose entry in the bindings file the commit adds or changes. */
   changedEntries: Set<string>;
+  /** The files of the system's code, tests included, in which the commit changes anything but SpecTags (s-bgbj96w9bsupxqd). */
+  changedBeyondTags: Set<string>;
   /** The comments that the commit adds or changes, by file (s-7vpsdsy8dpqdy6r). */
   changedComments: Map<string, CodeComment[]>;
 }
@@ -54,21 +57,22 @@ export interface Commit {
 /**
  * The code and the tests as the commit leaves them, and which of them it adds, changes or removes (s-2x58az67bm6cxq2). Each
  * file that the commit changes is compared with the same file in the commit's parent, at the path that the file had there.
- * Each file whose entry in the bindings file, `sheriff.bindings.json`, the commit changes is compared in the same way.
+ * Each file whose entry in the bindings file, `sheriff.bindings.json`, the commit changes is compared in the same way. `parent` names the
+ * commit's parent, by default the last commit.
  */
-export async function readCommit(root: string, config: Config, spec = loadSpecification(root)): Promise<Commit> {
+export async function readCommit(root: string, config: Config, spec = loadSpecification(root), parent = "HEAD"): Promise<Commit> {
   const reads = (path: string) => readsAs(config, path);
   const bindings = readBindings(root);
-  const parentBindings = parseBindings(before(root, BINDINGS));
+  const parentBindings = parseBindings(before(root, BINDINGS, parent));
   const read = codeReader(root, spec, bindings);
   const readParent = codeReader(root, spec, parentBindings);
   const tracked = trackedFiles(root).filter((p) => existsSync(join(root, p)));
   const codeFiles = await readAll(root, tracked.filter((p) => reads(p) === "code"), read);
   const testFiles = await readAll(root, tracked.filter((p) => reads(p) === "tests"), read);
   const now = new Map([...codeFiles, ...testFiles].map((f) => [f.path, f]));
-  const changed = changes(root);
+  const changed = changes(root, parent);
   const compared = changed.filter((c) => reads(c.path) !== null).map((c) => ({ path: c.path, before: c.before ?? c.path }));
-  const commit: Commit = { codeFiles, testFiles, changedSymbols: new Map(), changedTests: new Map(), changedFiles: new Set(), removed: [], addedLines: new Map(), earlier: new Map(), changedEntries: new Set(), changedComments: new Map() };
+  const commit: Commit = { codeFiles, testFiles, changedSymbols: new Map(), changedTests: new Map(), changedFiles: new Set(), removed: [], addedLines: new Map(), earlier: new Map(), changedEntries: new Set(), changedBeyondTags: new Set(), changedComments: new Map() };
   for (const c of changed) commit.addedLines.set(c.path, new Set(c.added.map((l) => l.line)));
   const entry = (tags: Tag[] | undefined) => (tags ?? []).map(tagText).sort().join("\n");
   for (const path of new Set([...bindings.entries.keys(), ...parentBindings.entries.keys()])) {
@@ -78,9 +82,11 @@ export async function readCommit(root: string, config: Config, spec = loadSpecif
     if (reads(path) !== null && !compared.some((c) => c.path === path)) compared.push({ path, before: path });
   }
   for (const c of compared) {
-    const was = before(root, c.before);
+    const was = before(root, c.before, parent);
     const old = was === null ? null : await readParent(c.before, was);
-    const { added, changed, removed } = compareFiles(old, now.get(c.path) ?? null, reads(c.path) === "tests");
+    const comparison = compareFiles(old, now.get(c.path) ?? null, reads(c.path) === "tests");
+    const { added, changed, removed } = comparison;
+    if (changesMoreThanTags(comparison)) commit.changedBeyondTags.add(c.path);
     // A comment is added or changed where its text differs from that of every comment of the file in the parent.
     const earlierComments = new Set((old?.comments ?? []).map((x) => x.key));
     const fresh = (now.get(c.path)?.comments ?? []).filter((x) => x.key && !earlierComments.has(x.key));
@@ -140,7 +146,7 @@ export async function untagged(root: string): Promise<string[]> {
   return found.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : a.line - b.line)).map((f) => f.text);
 }
 
-export async function binding(root: string): Promise<BindingFinding[]> {
+export async function binding(root: string, env: NodeJS.ProcessEnv = process.env): Promise<BindingFinding[]> {
   // Nothing is checked while a file states a version of the structure other than the one that this release writes (s-w4dgedsxjrq9fdh).
   const versions = versionRefusals(root);
   if (versions.length) return versions;
@@ -196,6 +202,7 @@ export async function binding(root: string): Promise<BindingFinding[]> {
   findings.push(...implementationFindings(root, spec, config, commit, new Set(producedCode.keys()), running, isRule));
   findings.push(...generatedCopies(root, spec, config));
   findings.push(...locationsOutside(root, config, spec));
+  findings.push(...incompleteTask(root, spec, isRule), ...markedSteps(root, env));
   return findings;
 }
 

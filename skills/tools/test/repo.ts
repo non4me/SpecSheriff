@@ -2,6 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { HARNESS_VARIABLES } from "../src/task.ts";
 
 /** The root of the repository the tests run in, whose specs/ they read and never write. */
 export const REPO = resolve(fileURLToPath(new URL(".", import.meta.url)), "../../..");
@@ -14,6 +15,10 @@ if (!process.env.SHERIFF_TEST_GIT_CONFIG) {
   process.env.GIT_CONFIG_GLOBAL = file;
   process.env.SHERIFF_TEST_GIT_CONFIG = file;
 }
+
+// An agent may be running the tests. The commits that the tests make are a person's all the same (s-fhm9dj8sze74tkv), except in a test
+// that sets one of these variables itself.
+for (const name of HARNESS_VARIABLES) delete process.env[name];
 
 /** A global git configuration of its own, empty, for a test that reads or writes the user's settings. */
 export function gitConfig(): string {

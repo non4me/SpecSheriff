@@ -1930,15 +1930,15 @@ test("@spec s-477gtdrkw34dzxw when a session starts in a repository that uses Sp
   assert.ok(start.stdout.includes(`they need Node.js ${needed()} or later, and this machine runs Node.js 18.0.0`), start.stdout);
 });
 
-test("@spec s-fhn4trt5n7gnzvb where findings in the log of the reviewer's refusals have no recorded cause, the agent's hook that runs when a session starts says how many there are and asks the agent to analyse them with the command that it gives in full, before starting a new task and after finishing any task that the agent is in the middle of", () => {
+test("@spec s-fhn4trt5n7gnzvb where findings in the log of the reviewer's refusals have no recorded cause, the agent's hook that runs when a session starts says how many there are and asks the agent to analyse them with the command that the hook gives in full, before starting any new work and after finishing any piece of work that the agent is in the middle of", () => {
   const root = gitRepo(true);
   writeRefusals(root);
   const start = pluginHook("session-start", userMachine(), root);
   assert.equal(start.status, 0, start.stderr);
   const said = start.stdout.split("\n").find((line) => line.includes("the reviewer's refusals")) ?? "";
   assert.match(said, /^SpecSheriff: the log of the reviewer's refusals holds 2 findings for which no cause is recorded\./, start.stdout);
-  assert.match(said, /Before you start a new task, run .* and follow the instructions that it prints/);
-  assert.match(said, /If you are in the middle of a task, finish that task first/);
+  assert.match(said, /Before you start any new work, run .* and follow the instructions that it prints/);
+  assert.match(said, /If you are in the middle of a piece of work, finish it first/);
   const command = /run `(.*?)`/.exec(said)![1]!;
   const run = spawnSync("sh", ["-c", command], { cwd: root, encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);

@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
@@ -151,18 +152,22 @@ test("@spec s-e3495enbc5h75c3 sheriff markdown refuses to run where the project 
 
 test("@spec s-f5rz6b7dhxejjts sheriff markdown, sheriff map and sheriff guide write the export, write the map and print the guidelines", () => {
   const root = project();
+  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify(file("_guidelines/extensions", "views", node("a rule of the extension")), null, 2) + "\n");
   sheriff(root, "reindex");
   const exported = sheriff(root, "markdown");
   assert.equal(exported.status, 0, exported.stderr);
   assert.match(exported.stdout, /written: md-version\/contracts\/c\.md/);
+  assert.match(readFileSync(join(root, "md-version", "contracts", "c.md"), "utf8"), /^#+ .*shared$/m);
   const rendered = sheriff(root, "map");
   assert.equal(rendered.status, 0, rendered.stderr);
-  assert.match(readFileSync(join(root, "specs", "_map", "index.html"), "utf8"), /markmap/);
+  const map = readFileSync(join(root, "specs", "_map", "index.html"), "utf8");
+  for (const part of [/markmap/, /shared/, /ours/]) assert.match(map, part);
   const guided = sheriff(root, "guide");
   assert.equal(guided.status, 0, guided.stderr);
   assert.match(guided.stdout, /contracts: 4 nodes, 0 approved/);
   assert.match(guided.stdout, /The specification is a draft\./);
-  assert.ok(guided.stdout.includes(sid("project")));
+  // The guidelines that the project follows are those of SpecSheriff, those of the chosen extensions and its own.
+  for (const rule of ["base", "a rule of the extension", "project"]) assert.ok(guided.stdout.includes(sid(rule)), rule);
 });
 
 test("@spec s-a8fn72xa782wvbk sheriff types writes the files that a project's own generator prints, naming each file it writes and each node whose last approved wording is found neither in the files nor on the current branch", () => {
@@ -192,6 +197,7 @@ test("@spec s-f5rz6b7dhxejjts sheriff show prints a node by its sid or its locat
   assert.equal(sheriff(root, "show", sid("shared")).stdout, run.stdout);
   assert.doesNotMatch(run.stdout, /^## /m);
   assert.match(sheriff(root, "show", sid("shared"), "--incoming").stdout, /^## contracts\/2\.1 ours$/m);
+  assert.match(sheriff(root, "show", sid("ours"), "--outgoing").stdout, /^## contracts\/1 shared$/m);
 });
 
 test("@spec s-2dhbqy43tcm6qj2 sheriff show prints a node to its standard output, and refuses to run without the node's sid or location", () => {
@@ -363,14 +369,40 @@ test("@spec s-chsfpkgpmfk4fft with no terminal attached, sheriff settings status
 test("@spec s-qzthyh7yqvfhsa2 sheriff settings status approved --confirm shows the owner what the checks before an approval find, and records the approval", () => {
   const root = codeProject();
   for (const name of ["domains", "views"]) put(root, `specs/_guidelines/extensions/${name}.json`, JSON.stringify(file("_guidelines/extensions", name), null, 2) + "\n");
-  editSpec(root, (d) => (d.nodes[0].children = d.nodes[0].children.filter((n: any) => n.sid !== sid("draft"))));
+  editSpec(root, (d) => (d.nodes[0].children = [...d.nodes[0].children.filter((n: any) => n.sid !== sid("draft")), node("uncoded")]));
+  approve(root, [sid("uncoded")], { me: OWNER });
+  sheriff(root, "reindex");
   put(root, "src/pad.ts", "/** @spec none formatting only, no rule of the system */\nexport function pad(s: string) {\n  return s.padStart(4);\n}\n\nexport function raw(s: string) {\n  return s;\n}\n");
   git(root, "add", "-A");
   git(root, "commit", "-qm", "next");
   const run = sheriff(root, "settings", "status", "approved", "--confirm");
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /src\/pad\.ts:6: raw carries no SpecTag that binds it/);
+  // Only an approved specification requires each approved rule to have code and a test. The specification is still a draft here, and the
+  // checks run as if it were approved: they find the approved rule "states", which has no test, and "uncoded", which has no code either.
+  assert.match(run.stdout, new RegExp(`${sid("states")} .*: an approved rule that the commit includes lacks a test that runs`));
+  assert.match(run.stdout, new RegExp(`${sid("uncoded")} .*: an approved rule that the commit includes lacks .*code`));
   assert.match(run.stdout, /recorded in sheriff\.config\.json/);
+  // The checks treat all of the code as added by one commit, and the check for a commit that marks no step of the task file is skipped.
+  assert.doesNotMatch(run.stdout, /task file/);
+});
+
+test("@spec s-qzthyh7yqvfhsa2 the checks before an approval include the checks of an extension that the project has chosen, and leave out the review, the checks of a commit message and the run of the tests", () => {
+  const root = codeProject();
+  for (const name of ["domains", "views"]) put(root, `specs/_guidelines/extensions/${name}.json`, JSON.stringify(file("_guidelines/extensions", name), null, 2) + "\n");
+  // The table of checks of the Domains extension has every domain's folder hold the domain's header, which the folder specs/bank/ lacks.
+  put(root, "specs/bank/a.json", JSON.stringify(file("bank", "a", node("loans", { kind: "section", text: "Loans.", children: [node("lend")] })), null, 2) + "\n");
+  const tested = join(mkdtempSync(join(tmpdir(), "sheriff-tested-")), "tested").replaceAll("\\", "/");
+  const settings = JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+  put(root, "sheriff.config.json", JSON.stringify({ ...settings, extensions: [{ name: "domains", chosen: true, by: OWNER }], testCommand: `node -e "require('fs').writeFileSync('${tested}', '')"` }, null, 2) + "\n");
+  assert.equal(sheriff(root, "reindex").status, 0);
+  const { env, ran } = fakeRunners();
+  const run = spawnSync(process.execPath, [CLI, "settings", "status", "approved", "--confirm"], { cwd: root, encoding: "utf8", env });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /specs\/bank\/: domain bank has no header/);
+  assert.throws(ran, /ENOENT/, "no reviewer runs");
+  assert.doesNotMatch(run.stdout, /the message/);
+  assert.ok(!existsSync(tested), "the project's tests do not run");
 });
 
 test("@spec s-tq39ewyqr8u2wnt sheriff request-approval prints, for each node that it names, whether the node is now approved and, for a node that is not, each reason why", () => {

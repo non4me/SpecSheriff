@@ -8,6 +8,6 @@ const waiting = waitingFindings(readRefusals(process.argv[2] ?? process.cwd())).
 if (waiting) {
   const cli = join(dirname(fileURLToPath(import.meta.url)), "cli.js").replaceAll("\\", "/");
   process.stdout.write(
-    `SpecSheriff: the log of the reviewer's refusals holds ${waiting === 1 ? "1 finding" : `${waiting} findings`} for which no cause is recorded. Before you start a new task, run \`node "${cli}" refusals\` and follow the instructions that it prints. If you are in the middle of a task, finish that task first.\n`,
+    `SpecSheriff: the log of the reviewer's refusals holds ${waiting === 1 ? "1 finding" : `${waiting} findings`} for which no cause is recorded. Before you start any new work, run \`node "${cli}" refusals\` and follow the instructions that it prints. If you are in the middle of a piece of work, finish it first.\n`,
   );
 }

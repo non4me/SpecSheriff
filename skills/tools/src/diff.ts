@@ -51,14 +51,14 @@ function unquoted(path: string): string {
   return Buffer.from(bytes).toString("utf8");
 }
 
-/** The commit everything is compared with: the last one, or the empty tree where there is none. */
-export function base(root: string): string {
-  return git(root, "rev-parse", "--verify", "-q", "HEAD").ok ? "HEAD" : EMPTY_TREE;
+/** What a commit is compared with: the commit that `ref` names, by default the last one, or the empty tree where there is none. */
+export function base(root: string, ref = "HEAD"): string {
+  return git(root, "rev-parse", "--verify", "-q", ref).ok ? ref : EMPTY_TREE;
 }
 
-/** What the file held in the last commit, or nothing. */
-export function before(root: string, path: string): string | null {
-  const shown = git(root, "show", `${base(root)}:${path}`);
+/** The contents of the file in the commit that `ref` names, by default the last one, or null where that commit does not contain the file. */
+export function before(root: string, path: string, ref = "HEAD"): string | null {
+  const shown = git(root, "show", `${base(root, ref)}:${path}`);
   return shown.ok ? shown.out : null;
 }
 
@@ -74,8 +74,11 @@ export function trackedFiles(root: string): string[] {
   return [...new Set(listedFiles(listed.out))].sort();
 }
 
-/** The commit being made: the working tree's difference from the last commit, line by line, a file git does not know yet added whole. */
-export function changes(root: string): FileChange[] {
+/**
+ * The commit being made: the differences, line by line, between the working tree and the commit that `ref` names, by default the last one. A file
+ * that git does not know yet counts as added in full.
+ */
+export function changes(root: string, ref = "HEAD"): FileChange[] {
   const out: FileChange[] = [];
   let current: FileChange | null = null;
   let oldAt = 0;
@@ -83,7 +86,7 @@ export function changes(root: string): FileChange[] {
   // Whether the lines read so far for the current file include its first hunk. A line of a hunk that starts with `--- ` or
   // `+++ `, such as a removed line `-- note`, is a line of the file and not one of its headers.
   let inHunk = false;
-  for (const raw of git(root, "diff", base(root), "-U0", "-M", "--no-color", "--no-ext-diff").out.split("\n")) {
+  for (const raw of git(root, "diff", base(root, ref), "-U0", "-M", "--no-color", "--no-ext-diff").out.split("\n")) {
     if (raw.startsWith("diff --git ")) {
       const m = / ("b\/(?:[^"\\]|\\.)*"|b\/.*)$/.exec(raw);
       current = { path: m ? unquoted(m[1]!).slice(2) : "", added: [], removed: [] };

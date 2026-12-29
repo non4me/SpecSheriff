@@ -17,6 +17,8 @@ export interface Unit {
   text: string;
   symbol?: CodeSymbol;
   test?: CodeTest;
+  /** True for a symbol inside another one, whose code is also part of the code of the symbol that encloses it. */
+  nested?: true;
   /** For a unit that the commit changes: the same unit in the commit's parent. */
   was?: Unit;
 }
@@ -46,7 +48,7 @@ export function unitsOf(file: CodeFile, tests = false): Unit[] {
   };
   const visit = (s: CodeSymbol, outer: string) => {
     const key = keyed(`${outer}${s.name}`);
-    units.push({ kind: "symbol", key, tags: s.tags, shape: s.shape, text: s.text, symbol: s });
+    units.push({ kind: "symbol", key, tags: s.tags, shape: s.shape, text: s.text, symbol: s, ...(outer ? { nested: true as const } : {}) });
     for (const inner of s.inner) visit(inner, `${key}/`);
   };
   if (!tests) file.symbols.forEach((s) => visit(s, ""));
@@ -87,4 +89,30 @@ export function compareFiles(was: CodeFile | null, now: CodeFile | null, tests =
   });
   out.removed = removed;
   return out;
+}
+
+const SPEC_TAG = /@spec (?:s-[2-9a-hjkmnp-z]{15} ?|none .*)/g;
+
+/** A text without its SpecTags. A line that contains nothing but SpecTags and the characters that mark a comment is left out entirely. */
+const withoutTags = (text: string) => text.split("\n").flatMap((line) => {
+  const rest = line.replace(SPEC_TAG, "");
+  return rest !== line && !/[\p{L}\p{N}]/u.test(rest) ? [] : [rest];
+}).join("\n");
+
+/**
+ * Whether a commit changes anything in a file but SpecTags (s-bgbj96w9bsupxqd), judged by the comparison of the file's two versions. The code of
+ * a symbol nested in another is judged as part of the symbol that encloses it. A test in which only the SpecTag in its name has changed
+ * shows up as one test removed and one added, so each added test is matched with a removed one that has the same syntax tree apart from its SpecTag.
+ */
+export function changesMoreThanTags({ added, changed, removed }: FileComparison): boolean {
+  // Where no grammar parses a file bound as a whole, its shape is its text, SpecTags included.
+  const body = (u: Unit) => (u.test ? u.test.untagged : u.kind === "file" && u.shape === u.text ? withoutTags(u.shape) : u.shape);
+  if (changed.some((u) => body(u) !== body(u.was!))) return true;
+  const left = removed.map((u) => ({ kind: u.kind, body: body(u), nested: u.nested }));
+  for (const u of added) {
+    const same = u.test ? left.findIndex((r) => r.kind === "test" && r.body === body(u)) : -1;
+    if (same >= 0) left.splice(same, 1);
+    else if (!u.nested && body(u)) return true;
+  }
+  return left.some((r) => !r.nested && r.body);
 }

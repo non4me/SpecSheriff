@@ -256,6 +256,19 @@ test("@spec s-xh3pb9bhmkugvys runs the reviewer on the nodes that pass the check
   assert.deepEqual([never.status, never.approval], ["draft", undefined]);
 });
 
+test("@spec s-epaw9sgyaajzn8g when an agent requests an approval, the checks that can refuse the request run before the reviewer judges it, and the reviewer judges only the nodes that have passed them", () => {
+  const { root, config } = project();
+  const none = reviewer(falls("never approved"));
+  const refused = request(root, config, [sid("never approved")], { kind: "replacement" }, none);
+  assert.deepEqual(refused.map((o) => o.approved), [false]);
+  assert.equal(none.input, undefined, "the reviewer does not run where the checks refuse every node");
+  const run = reviewer(falls("never approved", "renamed"));
+  const outcomes = request(root, config, [sid("never approved"), sid("renamed")], { kind: "replacement" }, run);
+  assert.ok(run.input.includes(sid("renamed")), "the reviewer judges the node that has passed the checks");
+  assert.ok(!run.input.includes(sid("never approved")), "the reviewer is not given the node that the checks refuse");
+  assert.deepEqual(outcomes.map((o) => o.approved), [false, true]);
+});
+
 test("@spec s-33ayhgzqvqcf8qu a request that names an owner's decision and that the reviewer refuses is in the log as request-approval --decision, and a node that a check refuses is not among its findings", () => {
   const { root, config } = project();
   typed(root, config, "Agreed.", LATER());

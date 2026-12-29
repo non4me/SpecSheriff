@@ -64,9 +64,20 @@ async function answersThroughEachTool(client: Client, root: string, mode: string
   assert.match((await call(client, "check")).text, /found nothing to report/, mode);
 }
 
-test("@spec s-f5rz6b7dhxejjts sheriff mcp runs the MCP server, through which an agent prints a node, the nodes linked to it and the guidelines, and runs the checks", async (t) => {
+test("@spec s-f5rz6b7dhxejjts sheriff mcp runs the MCP server, through which an agent prints a node, the nodes linked to it and the guidelines, and runs the checks of sheriff validate, sheriff binding and sheriff citations", async (t) => {
   const root = project();
   for (const mode of ["auto", "legacy"] as const) await answersThroughEachTool(await connected(t, root, mode), root, mode);
+  // Each of the three commands now refuses something of its own.
+  const path = join(root, "specs", "contracts", "c.json");
+  writeFileSync(path, readFileSync(path, "utf8").replace("What cited rule requires.", `See §${sid("citing rule")}.`));
+  writeFileSync(join(root, "sheriff.task.md"), "Nothing of a task.\n");
+  writeFileSync(join(root, "README.md"), `See §${NONE}.\n`);
+  const { text } = await call(await connected(t, root), "check");
+  for (const command of ["validate", "binding", "citations"]) {
+    const { status, stdout } = sheriff(root, command);
+    assert.equal(status, 1, command);
+    assert.ok(text.includes(stdout), `${command}: ${text}`);
+  }
 });
 
 test("@spec s-5ck7pr66axygaue the running MCP server offers the tools show, show_linked, check and guide, and each tool answers a valid call with the output of the commands that it runs", async (t) => {

@@ -1,0 +1,277 @@
+// The task file: how it is read (s-x29efvyv77tv3qc), what `sheriff binding` refuses in it, and the steps that a commit marks as done.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { git } from "./diff.ts";
+import type { Specification } from "./spec-files.ts";
+import type { Finding } from "./validate.ts";
+
+/** The task file at the root of the repository (s-zefk589ykh37b8u). */
+export const TASK_FILE = "sheriff.task.md";
+
+const SOLVED = "What is to be solved";
+const WHY = "Why";
+const LEFT_OUT = "What the task leaves out";
+const STEPS = "Steps";
+
+interface Line {
+  at: number;
+  text: string;
+  /** Whether the line is part of a fenced code block, where neither a heading nor a list item starts. */
+  fenced: boolean;
+}
+
+interface Section {
+  at: number;
+  lines: Line[];
+}
+
+/** An item of a list, with the lines of its text. The first line comes without the item's marker. */
+interface Item {
+  at: number;
+  lines: Line[];
+}
+
+/** A step of the task. Its title is empty where the step has none. */
+export interface Step {
+  at: number;
+  done: boolean;
+  title: string;
+  /** What is to be done in the step: its text without its title and its `Rules:` lines. */
+  description: string;
+  /** Each `Rules:` line: its number and the text that follows `Rules:`. */
+  rules: Array<{ at: number; text: string }>;
+  /** The whole text of the step apart from its checkbox, by which two versions of the step are compared. */
+  text: string;
+}
+
+export interface TaskFile {
+  title: string;
+  sections: Map<string, Section>;
+  steps: Step[];
+}
+
+const collapsed = (text: string) => text.replace(/\s+/g, " ").trim();
+const saysSomething = (text: string) => /[\p{L}\p{N}]/u.test(text);
+/** The sids that a text cites, each written as `§` followed by the sid. */
+const cited = (text: string) => [...new Set([...text.matchAll(/§(s-[2-9a-hjkmnp-z]{15})\b/g)].map((m) => m[1]!))];
+
+/**
+ * The items of the list that a section contains, and the first line of each paragraph outside them. An item goes on until the next item of
+ * the same list, or until a line that follows a blank line and is indented less than the item's text. A list inside an item is part of the item.
+ */
+function itemsOf(lines: Line[]): { items: Item[]; outside: Line[] } {
+  const items: Item[] = [];
+  const outside: Line[] = [];
+  let item: Item | null = null;
+  let indent = 0;
+  let afterBlank = true;
+  for (const line of lines) {
+    const blank = !line.text.trim();
+    const marker = line.fenced ? null : /^( *)([-*+]|\d{1,9}[.)])(?:( {1,4})|$)/.exec(line.text);
+    if (marker && marker[1]!.length < (item ? indent : 4)) {
+      indent = marker[0].length;
+      item = { at: line.at, lines: [{ ...line, text: line.text.slice(indent) }] };
+      items.push(item);
+    } else if (item && (blank || !afterBlank || /^ */.exec(line.text)![0].length >= indent)) item.lines.push(line);
+    else {
+      item = null;
+      if (!blank && afterBlank) outside.push(line);
+    }
+    afterBlank = blank;
+  }
+  return { items, outside };
+}
+
+/** The step that a list item describes, or none where the item has no checkbox. */
+function stepOf({ at, lines }: Item): Step[] {
+  const box = /^\[([ xX])\](?: +|$)/.exec(lines[0]!.text);
+  if (!box) return [];
+  const own = [{ ...lines[0]!, text: lines[0]!.text.slice(box[0].length) }, ...lines.slice(1)];
+  const isRules = (l: Line) => l !== own[0] && !l.fenced && l.text.trimStart().startsWith("Rules:");
+  const body = own.filter((l) => !isRules(l)).map((l) => l.text).join("\n");
+  const bold = /^(\*\*|__)(?=\S)((?:(?!\n\s*\n)[\s\S])*?\S)\1/.exec(body);
+  return [{
+    at,
+    done: box[1] !== " ",
+    title: collapsed(bold?.[2] ?? ""),
+    description: collapsed(body.slice(bold?.[0].length ?? 0)),
+    rules: own.filter(isRules).map((l) => ({ at: l.at, text: l.text.trim().slice("Rules:".length).trim() })),
+    text: collapsed(own.map((l) => l.text).join("\n")),
+  }];
+}
+
+/** Reads a task file. Whatever the file lacks is empty or absent in the result. This function refuses nothing. An HTML comment is read as blank. */
+export function readTask(text: string): TaskFile {
+  const task: TaskFile = { title: "", sections: new Map(), steps: [] };
+  const shown = text.replace(/\r\n/g, "\n").replace(/\t/g, "    ").replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ""));
+  let section: Section | null = null;
+  let fence = "";
+  shown.split("\n").forEach((raw, i) => {
+    const mark = /^\s*(`{3,}|~{3,})/.exec(raw)?.[1];
+    const line = { at: i + 1, text: raw, fenced: Boolean(fence || mark) };
+    if (mark && !fence) fence = mark;
+    else if (mark && mark.startsWith(fence)) fence = "";
+    const heading = line.fenced ? null : /^ {0,3}(#{1,2})(?: +(.*?))??(?: +#+)? *$/.exec(raw);
+    if (!heading) section?.lines.push(line);
+    else if (heading[1] === "#") {
+      task.title ||= collapsed(heading[2] ?? "");
+      section = null;
+    } else {
+      section = { at: line.at, lines: [] };
+      const name = collapsed(heading[2] ?? "");
+      if (!task.sections.has(name)) task.sections.set(name, section);
+    }
+  });
+  task.steps = itemsOf(task.sections.get(STEPS)?.lines ?? []).items.flatMap(stepOf);
+  return task;
+}
+
+/** The task file as the commit leaves it, or nothing where the repository holds none. */
+function taskNow(root: string): TaskFile | null {
+  const path = join(root, TASK_FILE);
+  return existsSync(path) ? readTask(readFileSync(path, "utf8")) : null;
+}
+
+const named = (step: Step) => (step.title ? `the step "${step.title}"` : "the step");
+
+/**
+ * What the task file lacks (s-kbb9uqt5pthmgar), one refusal for each thing missing or wrong. A sid that names no node is left to
+ * `sheriff citations`.
+ */
+export function incompleteTask(root: string, spec: Specification, isRule: (kind?: string) => boolean): Finding[] {
+  const task = taskNow(root);
+  if (!task) return [];
+  const found: Finding[] = [];
+  const refuse = (at: number | null, message: string) => found.push({ where: at === null ? TASK_FILE : `${TASK_FILE}:${at}`, message });
+  const notRules = (at: number, sids: string[]) => {
+    for (const sid of sids) if (spec.nodes.has(sid) && !isRule(spec.nodes.get(sid)!.node.kind)) refuse(at, `${sid} names a node of the kind ${spec.nodes.get(sid)!.node.kind}, which is not a rule`);
+  };
+
+  if (!task.title) refuse(null, 'the title of the task is missing: it is a first-level heading, "# <title>"');
+  for (const name of [SOLVED, WHY]) {
+    const section = task.sections.get(name);
+    if (!section) refuse(null, `the task file lacks the section "## ${name}"`);
+    else if (!section.lines.some((l) => l.text.trim())) refuse(section.at, `the section "## ${name}" is empty`);
+  }
+
+  const left = task.sections.get(LEFT_OUT);
+  if (left) {
+    const { items, outside } = itemsOf(left.lines);
+    if (!items.length && !outside.length) refuse(left.at, `the section "## ${LEFT_OUT}" is empty: leave the section out where the task implements each of its rules in full`);
+    for (const line of outside) refuse(line.at, `the section "## ${LEFT_OUT}" is a list with one item for each part of a rule that is left out, and this line is in no item`);
+    const todos = [...spec.nodes.values()].flatMap(({ node }) => ((node.meta?.todos ?? []) as Array<{ text: string }>).map((todo) => ({ sid: node.sid, cites: cited(todo.text) })));
+    for (const { at, lines } of items) {
+      const text = lines.map((l) => l.text).join("\n");
+      const sids = cited(text);
+      if (!sids.length) refuse(at, "the item cites no rule: name the rule that the task implements only in part, by § followed by its sid");
+      else if (!saysSomething(text.replace(/§s-[2-9a-z]+/g, ""))) refuse(at, "the item only cites a rule: say which part of the rule is left out, what that part depends on that the system does not have yet, and which later task implements that part");
+      notRules(at, sids);
+      for (const sid of sids) {
+        if (!isRule(spec.nodes.get(sid)?.node.kind) || todos.some((todo) => todo.sid === sid || todo.cites.includes(sid))) continue;
+        refuse(at, `the task implements ${sid} only in part, and the rule neither has a todo nor is cited in one: add a todo on the part that is left out`);
+      }
+    }
+  }
+
+  const steps = task.sections.get(STEPS);
+  if (!steps) refuse(null, `the task file lacks the section "## ${STEPS}"`);
+  else if (!task.steps.length) refuse(steps.at, `the section "## ${STEPS}" contains no step: each step is a list item with a checkbox, "- [ ] **<title>** <what is to be done>"`);
+  const first = new Map<string, Step>();
+  for (const step of task.steps) {
+    if (!step.title) refuse(step.at, "the step lacks a title: it stands in bold at the start of the step");
+    else if (first.has(step.title)) refuse(step.at, `${named(step)} has the same title as the step in line ${first.get(step.title)!.at}`);
+    else first.set(step.title, step);
+    if (!saysSomething(step.description)) refuse(step.at, `${named(step)} does not say what is to be done in it`);
+    if (!step.rules.length) refuse(step.at, `${named(step)} lacks the line "Rules:", which cites each rule that the step implements`);
+    for (const { at, text } of step.rules) {
+      const sids = cited(text);
+      if (!sids.length && !/^none, because\s+\S/.test(text)) refuse(at, `the line "Rules:" of ${named(step)} neither cites a rule, by § followed by its sid, nor says why the step is needed, as "Rules: none, because <reason>"`);
+      notRules(at, sids);
+    }
+  }
+  return found;
+}
+
+/**
+ * Whether `git commit --amend` makes the commit, so that the commit replaces the one that `HEAD` names (s-7yxhhxff68hbedh). Git gives its
+ * hooks the author date of the commit being made, and a commit that replaces another keeps the author date of the commit that it replaces.
+ */
+function amending(root: string, env: NodeJS.ProcessEnv): boolean {
+  const authored = env.GIT_AUTHOR_DATE?.replace(/^@/, "");
+  return Boolean(authored) && git(root, "log", "-1", "--format=%ad", "--date=raw", "HEAD").out.trim() === authored;
+}
+
+/** Whether the commit being made is a merge commit. Where it replaces a merge commit, git sets no `MERGE_HEAD`, and `HEAD` has a second parent. */
+const merging = (root: string, env: NodeJS.ProcessEnv) =>
+  git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD").ok || (amending(root, env) && git(root, "rev-parse", "-q", "--verify", "HEAD^2").ok);
+
+/** The parent of the commit being made. The parent of a commit that `git commit --amend` makes is that of the commit that it replaces. */
+const parentOf = (root: string, env: NodeJS.ProcessEnv) => (amending(root, env) ? "HEAD~1" : "HEAD");
+
+/**
+ * The version of the task file before the commit being made (s-7yxhhxff68hbedh): the one in the commit's parent or, where the parent has
+ * none, the one deleted by the latest commit that deleted the task file, provided that this version gives the task the same title.
+ */
+function taskBefore(root: string, now: TaskFile, env: NodeJS.ProcessEnv): TaskFile | null {
+  const parent = parentOf(root, env);
+  const held = git(root, "show", `${parent}:${TASK_FILE}`);
+  if (held.ok) return readTask(held.out);
+  // With --full-history, git also follows a merged branch on which alone the task file existed.
+  const deleting = git(root, "log", "-1", "--full-history", "--diff-filter=D", "--format=%H", parent, "--", TASK_FILE).out.trim();
+  const deleted = deleting ? git(root, "show", `${deleting}~1:${TASK_FILE}`) : { ok: false, out: "" };
+  const was = deleted.ok ? readTask(deleted.out) : null;
+  return was?.title === now.title ? was : null;
+}
+
+/** The steps that the commit being made marks as done (s-7yxhhxff68hbedh). */
+const marked = (now: TaskFile, before: TaskFile | null) => now.steps.filter((s) => s.done && !before?.steps.some((b) => b.done && b.title === s.title));
+
+/**
+ * Refuses a commit that marks more than one step as done, and a commit that leaves a task file in the repository but changes or removes in it a
+ * step that was marked as done before the commit (s-7yxhhxff68hbedh). A merge commit is refused in neither case.
+ */
+export function markedSteps(root: string, env: NodeJS.ProcessEnv): Finding[] {
+  const now = taskNow(root);
+  if (!now || merging(root, env)) return [];
+  const before = taskBefore(root, now, env);
+  const found: Finding[] = [];
+  const steps = marked(now, before);
+  if (steps.length > 1) {
+    found.push({ where: TASK_FILE, message: `the commit marks ${steps.length} steps as done, ${steps.map((s) => `"${s.title}"`).join(" and ")}: each step is carried out in a commit of its own` });
+  }
+  for (const was of before?.steps ?? []) {
+    if (!was.done) continue;
+    const kept = now.steps.find((s) => s.title === was.title);
+    if (kept?.done && kept.text === was.text) continue;
+    const how = !kept ? "is removed" : kept.done ? "is changed" : "is no longer marked as done";
+    found.push({ where: kept ? `${TASK_FILE}:${kept.at}` : TASK_FILE, message: `${named(was)} was marked as done before the commit and ${how}: such a step stays as it is` });
+  }
+  return found;
+}
+
+/**
+ * The environment variables that the agents' harnesses set for the shell commands that the agents run (s-fhm9dj8sze74tkv). Git passes them on
+ * to its hooks. A harness without a variable of its own in this list is recognised by `AI_AGENT`.
+ */
+export const HARNESS_VARIABLES = [
+  "CLAUDECODE", "CODEX_THREAD_ID", "COPILOT_CLI", "COPILOT_AGENT", "CURSOR_AGENT", "GROK_AGENT",
+  "ANTIGRAVITY_AGENT", "GEMINI_CLI", "QWEN_CODE", "OPENCODE", "PI_CODING_AGENT", "AI_AGENT",
+];
+
+/** Whether an agent makes the commit, judged by the environment of the git hook (s-fhm9dj8sze74tkv). Grok Build sets its variable to `1`. */
+const madeByAgent = (env: NodeJS.ProcessEnv) => HARNESS_VARIABLES.some((name) => (name === "GROK_AGENT" ? env[name] === "1" : env[name] !== undefined));
+
+/**
+ * The finding on a commit that changes the system's code and marks no step of the task file as done (s-bgbj96w9bsupxqd): a refusal where an
+ * agent makes the commit, and a warning where a person does. `changesCode` says whether the commit, compared with the given parent, changes
+ * anything in the system's code but SpecTags and generated code. It is called only where the commit is not a merge commit and marks no step.
+ */
+export async function unmarkedChange(root: string, env: NodeJS.ProcessEnv, changesCode: (parent: string) => Promise<boolean>): Promise<Finding[]> {
+  if (merging(root, env)) return [];
+  const now = taskNow(root);
+  if ((now && marked(now, taskBefore(root, now, env)).length) || !(await changesCode(parentOf(root, env)))) return [];
+  const message = now
+    ? "the commit changes the system's code and marks no step of the task file as done: mark the step that the commit carries out"
+    : "the commit changes the system's code, and the repository holds no task file: write one, with the step that the commit carries out marked as done";
+  return [{ where: TASK_FILE, message, ...(madeByAgent(env) ? {} : { reported: true as const }) }];
+}
