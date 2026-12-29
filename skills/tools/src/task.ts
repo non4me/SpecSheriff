@@ -164,7 +164,7 @@ export function incompleteTask(root: string, spec: Specification, isRule: (kind?
       const text = lines.map((l) => l.text).join("\n");
       const sids = cited(text);
       if (!sids.length) refuse(at, "the item cites no rule: name the rule that the task implements only in part, by § followed by its sid");
-      else if (!saysSomething(text.replace(/§s-[2-9a-z]+/g, ""))) refuse(at, "the item only cites a rule: say which part of the rule is left out, what that part depends on that the system does not have yet, and which later task implements that part");
+      else if (!saysSomething(text.replace(/§s-[2-9a-z]+/g, ""))) refuse(at, "the item only cites a rule: say which part of the rule is left out, and name the thing that this part depends on and that the system does not have yet, and the later task that implements this part");
       notRules(at, sids);
       for (const sid of sids) {
         if (!isRule(spec.nodes.get(sid)?.node.kind) || todos.some((todo) => todo.sid === sid || todo.cites.includes(sid))) continue;

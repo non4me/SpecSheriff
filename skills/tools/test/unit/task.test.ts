@@ -314,7 +314,7 @@ test("@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code where 
   }
 });
 
-test("@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code and marks no step of the task file, and only warns a person, telling both to mark the step", async () => {
+test("@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code and marks no step of the task file as done, and only warns a person, telling both to mark the step that the commit carries out", async () => {
   const root = planned(task(ticked(A) + open(B)));
   put(root, "src/open.ts", CHANGED);
   for (const [env, reported] of [[AGENT, undefined], [{}, true]] as const) {

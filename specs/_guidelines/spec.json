@@ -1404,12 +1404,12 @@
                   "title": "Completeness of a rule's tests",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "21c369d926b325f31dbddec349a38c8059d6c0597ba379a1ab63f2592c76dc4b",
+                    "fingerprint": "ab219bec45b0a3b9375bddb1e6f75909cac3bd5ef59449dcb54c64834807020d",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-29T14:17:18Z"
+                    "updatedAt": "2026-12-29T16:36:53Z"
                   },
-                  "text": "The tests of a rule check every requirement that the rule states, including each condition, each exception and each case. The only exception is a part of the rule that a task has left out (§s-dp76x2zfcrk6a9j), until a later task implements that part. A requirement is checked if at least one of those tests would fail if the code broke that requirement. The tests of a rule are all the tests bound to it by SpecTags (§s-8xw4mgvpexyvw5q), directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).",
+                  "text": "The tests of a rule check every requirement that the rule states, including each condition, each exception and each case. The only exception is a part of the rule that a task has left out (§s-dp76x2zfcrk6a9j), and this exception lasts only until a later task implements that part. A requirement is checked if at least one of those tests would fail if the code broke that requirement. The tests of a rule are all the tests bound to it by SpecTags (§s-8xw4mgvpexyvw5q), directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).",
                   "refs": [
                     {
                       "type": "cites",
@@ -1709,12 +1709,12 @@
                   "title": "What the checks enforce",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "1270de54dc74c9284af35293f4adac7060fb594f5e809641d6e2c427a7b2bc0d",
+                    "fingerprint": "fbf62c3f5bdea347d689240a144df1628a725d8c96c3488906be6f00fe5a118a",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-29T14:17:18Z"
+                    "updatedAt": "2026-12-29T16:36:53Z"
                   },
-                  "text": "The following are checked mechanically:\n- that the specification conforms to the rules of the guidelines that the main table of checks (§s-jau82aq9juv9zzh), or the table of checks of an extension (§s-gpzs5fcxvp6jkrp), lists;\n- that the specification and the code still agree with each other;\n- that the task file (§s-rrgwyrexcb2schp), and each commit that changes the system's code, conform to the rules on tasks that the main table of checks lists.\n\nEvery check except the review (§s-m4h279nbaqkpa3t) is deterministic.\n\nA failed check refuses the change, unless the table that lists the check says otherwise (§s-jau82aq9juv9zzh).",
+                  "text": "The following are checked mechanically:\n- that the specification conforms to those rules of the guidelines that are listed in the main table of checks (§s-jau82aq9juv9zzh) or in the table of checks of an extension (§s-gpzs5fcxvp6jkrp);\n- that the specification and the code still agree with each other;\n- that the task file (§s-rrgwyrexcb2schp), and each commit that changes the system's code, conform to the rules on tasks that are listed in the main table of checks.\n\nEvery check except the review (§s-m4h279nbaqkpa3t) is deterministic.\n\nA failed check refuses the change, unless the table that lists the check says otherwise (§s-jau82aq9juv9zzh).",
                   "refs": [
                     {
                       "type": "cites",
@@ -6746,10 +6746,10 @@
               "title": "The main table of checks",
               "status": "approved",
               "approval": {
-                "fingerprint": "3a2f36126aafb02d7c68059d90dde4e6e397560da82ac4a4e5c758a08dc9493b",
+                "fingerprint": "b08337da2d1456540843fec9346768deea874a7a4f8756b472b0f703629f0631",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T14:17:18Z"
+                "updatedAt": "2026-12-29T16:36:53Z"
               },
               "text": "This table contains the complete list of the checks of the SpecSheriff guidelines that run after an edit to the specification, to the code, including its tests, or to the task file (§s-rrgwyrexcb2schp).",
               "refs": [
@@ -9099,10 +9099,10 @@
                             "kind": "TextRule",
                             "status": "approved",
                             "approval": {
-                              "fingerprint": "6fee1f7e1289516292727b161efcd3dd7c1bbf2c8c510b8c2a5ad5005e3679ec",
+                              "fingerprint": "d22a36d85611c324d6a75fa541047e1d6ac40cd57a7d363151387d75b29917bd",
                               "by": "vladimir.troyanenko@gmail.com",
                               "byReviewer": true,
-                              "updatedAt": "2026-12-29T14:17:18Z"
+                              "updatedAt": "2026-12-29T16:36:53Z"
                             },
                             "text": "Each commit, except a merge commit, that makes a change to the system's code (§s-hheus6f395ynqvc) for which a task file (§s-rrgwyrexcb2schp) is needed marks a step of the task file as done",
                             "refs": [
@@ -9135,7 +9135,7 @@
                                 "from": "s-fhm9dj8sze74tkv"
                               }
                             ],
-                            "reason": "Only a commit shows whether the code that was changed belongs to a step of a task. An agent works under the rules of SpecSheriff, so a commit that it makes without marking a step is refused. A person can have reasons of their own for a change, such as a one-line correction, so a person is only warned.",
+                            "reason": "Only a commit shows whether the code that was changed belongs to a step of a task. An agent works under the rules of SpecSheriff, so a commit that it makes without marking a step as done is refused. A person can have reasons of their own for making a change such as a one-line correction, so a person is only warned.",
                             "meta": {
                               "decisions": [
                                 {
@@ -9149,7 +9149,7 @@
                           }
                         },
                         "cost": {
-                          "text": "refused where an agent makes the commit; reported as a warning where a person makes it. Either way, the message says whether the task file is missing or the commit marks no step"
+                          "text": "refused where an agent makes the commit; reported as a warning where a person makes it. Either way, the refusal or the warning says whether the task file is missing or the commit marks no step as done"
                         }
                       }
                     }
@@ -11233,12 +11233,12 @@
               "title": "The task file",
               "status": "approved",
               "approval": {
-                "fingerprint": "c4c68e2cf4fe940eff6b5a3ab9c1a42bbc99d0b9e738e8c5bb24a14af3823582",
+                "fingerprint": "4519efbd1a02a76d7c5a15015f14d590d78818700d9d902fecb29c7965e002c3",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T14:17:18Z"
+                "updatedAt": "2026-12-29T16:36:53Z"
               },
-              "text": "Whoever is going to change the system's code (§s-hheus6f395ynqvc) first writes a task file. The task file says what the change is to achieve and by which steps. A change that is planned as a whole in this way is a task. Every task has a task file, even a task of a single step.\n\nThe task file is written once the rules that the task starts from have been approved, and before any test or code is written or changed. A rule that is written later, such as a node of the technical appendix, is added to the step that implements it.\n\nA change that affects nothing but SpecTags (§s-8xw4mgvpexyvw5q) or code generated from the specification (§s-qyjw8xez6t6adc3) needs no task file.",
+              "text": "Whoever is going to change the system's code (§s-hheus6f395ynqvc) first writes a task file. The task file says what the change is to achieve and by which steps. A change that is planned as a whole in this way is a task. Every task has a task file, even a task with only one step.\n\nThe task file is written once the rules that the task starts from have been approved, and before any test or code is written or changed. A rule that is written later, such as a node of the technical appendix, is added to the step that implements it.\n\nA change that affects nothing but SpecTags (§s-8xw4mgvpexyvw5q) or code generated from the specification (§s-qyjw8xez6t6adc3) needs no task file.",
               "refs": [
                 {
                   "type": "cites",
@@ -11351,12 +11351,12 @@
               "title": "The contents of the task file",
               "status": "approved",
               "approval": {
-                "fingerprint": "86c2b48a30479820228b598c5ddad83362f695fa04e3e5ee2901cf9e4cde577d",
+                "fingerprint": "dd239f7813e070f9dd539275f884e212b49d95e00da942a2d626fcbc274312e1",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T14:17:18Z"
+                "updatedAt": "2026-12-29T16:36:53Z"
               },
-              "text": "The task file (§s-rrgwyrexcb2schp) states:\n- the title of the task;\n- what the task is to solve;\n- why that is to be solved;\n- the steps of the task (§s-p7f5g2fv6as7q26), in the order in which they are to be carried out;\n- for each step: its title, what is to be done in it, and the sid of each rule that the step implements in full or in part. For a step that implements no rule, such as one that only prepares the code for a later step, the task file says why the step is needed;\n- for each rule that the task implements only in part (§s-dp76x2zfcrk6a9j): the rule's sid, the part that the task leaves out, what the system still lacks for this part, and the later task that is to implement this part.\n\nThe task file refers to what the system must do only by the sids of the rules that state it (§s-xqs2e24mx5253ye).",
+              "text": "The task file (§s-rrgwyrexcb2schp) states:\n- the title of the task;\n- the problem that the task is to solve;\n- why that problem is to be solved;\n- the steps of the task (§s-p7f5g2fv6as7q26), in the order in which they are to be carried out;\n- for each step: its title, what is to be done in it, and the sid of each rule that the step implements in full or in part. For a step that implements no rule, such as one that only prepares the code for a later step, the task file says why the step is needed;\n- for each rule that the task implements only in part (§s-dp76x2zfcrk6a9j): the rule's sid, the part that the task leaves out, the thing that this part depends on and that the system does not have yet, and the later task that is to implement this part.\n\nThe task file refers to what the system must do only by the sids of the rules that state it (§s-xqs2e24mx5253ye).",
               "refs": [
                 {
                   "type": "cites",
@@ -11413,12 +11413,12 @@
               "title": "The steps of a task",
               "status": "approved",
               "approval": {
-                "fingerprint": "04b26490cab874e6cd07c5fe817f3f709c2ca44172b8af5178df19937d12274e",
+                "fingerprint": "276e59f0f170094da9d039eb6ff448daa26f6e646c9cfb84a8ab9d05f6207e06",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T14:17:18Z"
+                "updatedAt": "2026-12-29T16:36:53Z"
               },
-              "text": "Each step of a task (§s-rrgwyrexcb2schp) is one unit of meaning: one thing that the system does or knows, which can be understood, tested and reviewed on its own. So the boundary between two steps lies where one such thing ends and the next begins, whatever the size of the steps, the number of their rules and the files that their code is in. The only exception is a change that only prepares the code for a later step: it is a step of its own.\n\nWhoever plans a task divides it so that both of the following hold for each step:\n- all of its tests and all of its code can be written without anything that a later step adds;\n- the step finishes what it does: a later step may use it, but does not complete or rewrite it.",
+              "text": "Each step of a task (§s-rrgwyrexcb2schp) is one unit of meaning: one thing that the system does or knows, which can be understood, tested and reviewed on its own. So the boundary between two steps lies where one such thing ends and the next begins, whatever the size of the steps, the number of their rules and the files that their code is in. The only exception is a change that only prepares the code for a later step: it is a step of its own.\n\nWhoever plans a task divides it so that both of the following hold for each step:\n- all of its tests and all of its code can be written without anything that a later step adds;\n- the step completes its own work: a later step may use the result, but does not complete or rewrite it.",
               "refs": [
                 {
                   "type": "cites",
@@ -11441,9 +11441,9 @@
                   "from": "s-yaxfcg6weq6kp24"
                 }
               ],
-              "reason": "Each step is tested and reviewed before the next one is begun. A step whose boundary follows from its size or from a file often contains tests or code that only a later step completes, so nobody can judge whether the step is right.",
+              "reason": "Each step is tested and reviewed before the next one is begun. A step whose boundary is set by its size or by the file that its code is in often contains tests or code that only a later step completes, so nobody can judge whether the step is right.",
               "examples": [
-                "A task lets a user cancel a request. Its first step cancels a request that is waiting, and its second step stops a request that is being processed. Each step adds what it needs to the storage, to the service and to the user interface. The most likely mistake is to make one step for the storage, one for the service and one for the user interface. None of these can be tested on its own against the rules on cancellation."
+                "A task is to let a user cancel a request. Its first step covers cancelling a request that is waiting, and its second step covers stopping a request that is being processed. Each step changes the storage, the service and the user interface as needed. The most likely mistake is to make one step for the storage, one for the service and one for the user interface. None of these can be tested on its own against the rules on cancellation."
               ],
               "meta": {
                 "decisions": [
@@ -11529,10 +11529,10 @@
               "title": "A rule that several steps implement",
               "status": "approved",
               "approval": {
-                "fingerprint": "896e80d4c553bc1c1032a75f356b9f44153134f4eb7900b968881fc4547cbdce",
+                "fingerprint": "d9fdbad497cfc3780c956774e6057520a5950589775162358069ba59b206de00",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T14:17:18Z"
+                "updatedAt": "2026-12-29T16:36:53Z"
               },
               "text": "A rule stays whole, however the work is divided into tasks (§s-rrgwyrexcb2schp) and steps (§s-p7f5g2fv6as7q26), unless the rule on the contents of a node (§s-6j8ystpj2yzcchq) requires it to be divided. Where several steps implement one rule, each of them implements in full the part that it adds.",
               "refs": [
@@ -11553,7 +11553,7 @@
                   "from": "s-yaxfcg6weq6kp24"
                 }
               ],
-              "reason": "A rule holds what its reader needs together, for example all the states of a request. If a rule were split to fit the steps, its reader would have to look for those states in several places.",
+              "reason": "A rule keeps together what its reader needs to see together, for example all the states of a request. If a rule were split to fit the steps, its reader would have to look for those states in several places.",
               "examples": [
                 "A rule lists the states of a request. The step on cancelling a waiting request adds the state \"cancelled\", and the step on retries adds the state \"retried\". The rule keeps its whole list, and each step adds its own state together with everything that the system does in that state. The most likely mistake is to make a rule of its own for each state, so that each step has a rule that it implements in full."
               ],
@@ -11575,10 +11575,10 @@
               "title": "One commit for each step",
               "status": "approved",
               "approval": {
-                "fingerprint": "605f3101f53a6f1f44e9107b10d40b463740e8d4288128fef49b25a370085c5f",
+                "fingerprint": "5cb5dbc0b1ff78f8005e598423b48e6fdd76a361001808534f8a65be05d55dc1",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T14:17:18Z"
+                "updatedAt": "2026-12-29T16:36:53Z"
               },
               "text": "Each step of a task (§s-p7f5g2fv6as7q26) is carried out in one commit. That commit marks only this step as done in the task file (§s-rrgwyrexcb2schp).\n\nA step that is marked as done stays as it is. Whoever carries out the task can change and remove the other steps, and add new ones, at any time.",
               "refs": [
@@ -11607,7 +11607,7 @@
                   "from": "s-yaxfcg6weq6kp24"
                 }
               ],
-              "reason": "Compared with its step, a commit shows whether it does what was planned. Two steps in one commit, or a step changed after its commit, would make that comparison impossible.",
+              "reason": "Comparing a commit with its step shows whether the commit does what was planned. Two steps in one commit, or a step changed after its commit, would make that comparison impossible.",
               "examples": [
                 "While carrying out the first step of a task, an agent finds that the second step also has to change how a request is stored. In the commit of the first step, it marks that step as done and adds the change to the description of the second. The most likely mistake is to carry out both steps and mark both in one commit."
               ],
@@ -11629,10 +11629,10 @@
               "title": "How long the task file is kept",
               "status": "approved",
               "approval": {
-                "fingerprint": "eb420543a1e686882e2c4c8eb1168b65740e0a8726ed3b43ab6014ca7dc6b17e",
+                "fingerprint": "77e5ec89437f524859e240602e0e9a6b6aa278209a033191420513133f565a30",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T14:17:18Z"
+                "updatedAt": "2026-12-29T16:36:53Z"
               },
               "text": "The repository keeps the task file (§s-rrgwyrexcb2schp) at least from the commit of the task's first step until the last commit of the task. The last commit only deletes the task file.\n\nIf the task needs another step after that commit, for example because a push was refused, the commit of that step brings the task file back. A new last commit then deletes it.",
               "refs": [
@@ -11649,7 +11649,7 @@
                   "from": "s-yaxfcg6weq6kp24"
                 }
               ],
-              "reason": "The task file describes the work and not the system, so a finished task leaves it only in the history, where the result can still be compared with it.",
+              "reason": "The task file describes the work and not the system, so once the task is finished, the file remains only in the repository's history, where the result can still be compared with it.",
               "examples": [
                 "A task has one step. One commit carries out the step and marks it as done, and a second commit deletes the task file. The most likely mistake is to delete the task file in the commit of the last step."
               ],
