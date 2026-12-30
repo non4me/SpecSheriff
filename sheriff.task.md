@@ -16,7 +16,7 @@ In a project with many rules of its own, half of the sessions received only a pa
 - [x] **The commands that print what an agent reads before its work.** `sheriff guide` prints only the rules that some work needs, or the nodes whose sids it is given. The new command `sheriff step` prints what a step of the task needs. The commit adds the new rules on these commands to the specification, and their sids to the next line.
   Rules: §s-zxdnncgwhhvp5ys, §s-sq4dnnrap93jkgw, §s-hcqvjvsapkpx69s, §s-e723hhg6yfj8jmb, §s-f5rz6b7dhxejjts, §s-jk8v3srrved7ram, §s-k4nqjr96ux7a5m7, §s-38rzvkxyh2fmj9g, §s-t9j29hppag2nren, §s-s2cv5n62qe6zq3g
   Takes into account: §s-2dhbqy43tcm6qj2, §s-ce24ynwabt5yx8h, §s-eferktypcj7njt5, §s-w4dgedsxjrq9fdh, §s-5fewsp22mmdz7y6, §s-x29efvyv77tv3qc, §s-rp46jyt787c6ka5
-- [ ] **The MCP server offers the same.** The tool `guide` accepts the kinds of work or the sids of nodes, and the server tells an agent when to pass them.
+- [x] **The MCP server offers the same.** The tool `guide` accepts the kinds of work or the sids of nodes, and the server tells an agent when to pass them.
   Rules: §s-5ck7pr66axygaue, §s-kwen5ekfv9hwzev
   Takes into account: §s-j8gy5s39ch8xu2v, §s-sy7wbwzt98jp2zt
 - [ ] **Each shared rule says which work needs it.** Every rule of the SpecSheriff guidelines and of their extensions is given its kinds of work, and the npm package passes them on to each project.

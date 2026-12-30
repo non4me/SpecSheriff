@@ -43,10 +43,11 @@ export function runSheriff(root: string, args: string[]): Promise<Run> {
 }
 
 /** The commands that a tool runs, in the order in which it runs them. */
-function commandsOf(tool: ToolName, { node, direction }: ToolArguments): string[][] {
+function commandsOf(tool: ToolName, { node, direction, for: kinds, sids }: ToolArguments): string[][] {
   if (tool === "show") return [["show", node!]];
   if (tool === "show_linked") return [["show", node!, `--${direction}`]];
-  return tool === "check" ? [["validate"], ["binding"], ["citations"]] : [["guide"]];
+  if (tool === "check") return [["validate"], ["binding"], ["citations"]];
+  return [["guide", ...(kinds ? ["--for", kinds.join(",")] : []), ...(sids ?? [])]];
 }
 
 /**

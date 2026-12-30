@@ -151,7 +151,8 @@ The MCP server gives the agent these tools:
 
 - `show` returns one node of the specification, with a list of its links;
 - `show_linked` returns a node together with the nodes linked to it;
-- `guide` returns the guidelines that the project follows;
+- `guide` returns all the guidelines that the project follows, or only those that the given kinds of work need, or the nodes with
+  the given sids;
 - `check` checks the specification, and the code and the tests bound to it;
 - `skill` returns one of SpecSheriff's skills. Each skill tells the agent how to do one kind of work with SpecSheriff, such as
   setting a project up or going over the specification with its owners.

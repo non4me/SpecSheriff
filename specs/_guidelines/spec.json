@@ -3280,6 +3280,14 @@
                 {
                   "type": "implements",
                   "from": "s-hcqvjvsapkpx69s"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-5ck7pr66axygaue"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-kwen5ekfv9hwzev"
                 }
               ],
               "reason": "The guidelines are long, but each kind of work needs only some of their rules. An agent that reads only those rules follows them as well as an agent that reads all of the guidelines. It also keeps more of its context window for the project's own rules and code.",

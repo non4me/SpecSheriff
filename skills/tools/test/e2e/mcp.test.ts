@@ -59,6 +59,8 @@ async function answersThroughEachTool(client: Client, root: string, mode: string
     ["show_linked", { node: sid("citing rule"), direction: "outgoing" }, ["show", sid("citing rule"), "--outgoing"]],
     ["show_linked", { node: sid("cited rule"), direction: "incoming" }, ["show", sid("cited rule"), "--incoming"]],
     ["guide", {}, ["guide"]],
+    ["guide", { for: ["commit", "tests"] }, ["guide", "--for", "commit,tests"]],
+    ["guide", { sids: [sid("cited rule"), sid("citing rule")] }, ["guide", sid("cited rule"), sid("citing rule")]],
   ];
   for (const [tool, args, command] of asked) assert.deepEqual(await call(client, tool, args), { text: sheriff(root, ...command).stdout, isError: false }, `${mode}: ${tool}`);
   assert.match((await call(client, "check")).text, /found nothing to report/, mode);
@@ -95,8 +97,10 @@ test("@spec s-5ck7pr66axygaue check reports the refusals of its commands without
   const checked = await call(client, "check");
   assert.ok(checked.text.startsWith(refused.stdout) && refused.stdout.includes(sid("cited rule")), checked.text);
   assert.equal(checked.isError, false);
-  const unknown = await call(client, "show", { node: NONE });
-  assert.ok(unknown.isError && unknown.text.includes(`${NONE}: no node`), unknown.text);
+  for (const [tool, args] of [["show", { node: NONE }], ["guide", { sids: [NONE] }]] as const) {
+    const unknown = await call(client, tool, args);
+    assert.ok(unknown.isError && unknown.text.includes(`${NONE}: no node`), unknown.text);
+  }
 });
 
 test("@spec s-5ck7pr66axygaue the answer from check is an error where one of its commands refuses to run", async (t) => {
@@ -114,6 +118,14 @@ test("@spec s-5ck7pr66axygaue show and show_linked refuse a call without a node,
     // The SDK's client throws an error of the protocol, and returns an error of the tool.
     const said = await call(client, tool, args).catch((error: Error) => ({ text: error.message, isError: true }));
     assert.ok(said.isError && !said.text.includes("cited rule"), `${tool} ${JSON.stringify(args)}: ${said.text}`);
+  }
+});
+
+test("@spec s-5ck7pr66axygaue guide returns an error for a call with an unknown kind of work, with kinds of work as well as sids, or with an empty list of either", async (t) => {
+  const client = await connected(t, project());
+  for (const args of [{ for: ["cooking"] }, { for: ["code"], sids: [sid("cited rule")] }, { for: [] }, { sids: [] }]) {
+    const said = await call(client, "guide", args).catch((error: Error) => ({ text: error.message, isError: true }));
+    assert.ok(said.isError && !said.text.includes("Where the specification stands"), `${JSON.stringify(args)}: ${said.text}`);
   }
 });
 

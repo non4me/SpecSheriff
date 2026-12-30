@@ -1915,6 +1915,10 @@
                 {
                   "type": "cites",
                   "from": "s-k4nqjr96ux7a5m7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-5ck7pr66axygaue"
                 }
               ],
               "reason": "One command gives an agent the rules that its work needs and the titles of the others, so the agent neither reads all of the guidelines nor overlooks a rule that is not marked for its work.",
@@ -1977,6 +1981,10 @@
                 {
                   "type": "cites",
                   "from": "s-k4nqjr96ux7a5m7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-5ck7pr66axygaue"
                 }
               ],
               "reason": "An agent that has chosen several nodes by their titles reads them all with one command, without the links, the approvals and the metadata that `sheriff show` prints.",
@@ -17635,12 +17643,12 @@
               "title": "The tools of the MCP server",
               "status": "approved",
               "approval": {
-                "fingerprint": "e7befebc1e32d339cc579668357e242d7d47840b01fffa679d6dc3ddab291939",
+                "fingerprint": "60a8e3c4a773f3e3a32eb17d60bba25658485ac47a8142c1e49e81ae21a3cb1c",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-25T14:31:34Z"
+                "updatedAt": "2026-12-30T18:46:24Z"
               },
-              "text": "`sheriff mcp` is the MCP server of the SpecSheriff tools: a process that offers an agent tools, that is, functions that the agent can call, through the Model Context Protocol (MCP). The agent's harness starts that process. The harness and the process exchange the protocol's messages over the process's standard input and standard output.\n\nThe MCP server offers the agent the following tools. Each of them runs commands of the SpecSheriff tools at the root of the project's repository (§s-kfppcmny6fppx6d), and answers with what those commands print to their standard output and standard error:\n- `show` runs `sheriff show` (§s-2dhbqy43tcm6qj2) for the node whose sid or location the agent passes in the argument `node`;\n- `show_linked` runs `sheriff show --outgoing` or `sheriff show --incoming` (§s-38rzvkxyh2fmj9g) for the node whose sid or location the agent passes in the argument `node`. The agent passes the direction in the required argument `direction`: `outgoing` or `incoming`;\n- `check` runs `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-4kd2pave7vm4hmd), in this order. It runs each of them regardless of what the others have found;\n- `guide` runs `sheriff guide` (§s-jk8v3srrved7ram).\n\nThe MCP server also offers the tool `skill`, which runs no command, but only where the SpecSheriff tools that run the server come directly from the npm package `specsheriff` (§s-sy7wbwzt98jp2zt).\n\nWhere the commands that `check` runs print nothing, `check` answers that they found nothing to report.\n\nThe MCP server sets an answer's `isError` to `true` in each of the following cases:\n- `sheriff show` refuses the argument or refuses to run;\n- `sheriff guide` refuses to run;\n- a command that `check` runs refuses to run or stops with an error;\n- the npm package contains no skill with the name that the agent passes to `skill` (§s-sy7wbwzt98jp2zt);\n- the tool has no project that it may read (§s-kfppcmny6fppx6d), or the page that the agent asks for does not exist (§s-j8gy5s39ch8xu2v).",
+              "text": "`sheriff mcp` is the MCP server of the SpecSheriff tools: a process that offers an agent tools, that is, functions that the agent can call, through the Model Context Protocol (MCP). The agent's harness starts that process. The harness and the process exchange the protocol's messages over the process's standard input and standard output.\n\nThe MCP server offers the agent the following tools. Each of them runs commands of the SpecSheriff tools at the root of the project's repository (§s-kfppcmny6fppx6d), and answers with what those commands print to their standard output and standard error:\n- `show` runs `sheriff show` (§s-2dhbqy43tcm6qj2) for the node whose sid or location the agent passes in the argument `node`;\n- `show_linked` runs `sheriff show --outgoing` or `sheriff show --incoming` (§s-38rzvkxyh2fmj9g) for the node whose sid or location the agent passes in the argument `node`. The agent passes the direction in the required argument `direction`: `outgoing` or `incoming`;\n- `check` runs `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-4kd2pave7vm4hmd), in this order. It runs each of them regardless of what the others have found;\n- `guide` runs `sheriff guide` (§s-jk8v3srrved7ram). Where the agent passes one or more kinds of work (§s-zxdnncgwhhvp5ys) in the optional argument `for`, `guide` runs `sheriff guide --for` with them (§s-sq4dnnrap93jkgw). Where the agent passes one or more sids in the optional argument `sids`, `guide` runs `sheriff guide` with them (§s-hcqvjvsapkpx69s).\n\nThe MCP server also offers the tool `skill`, which runs no command, but only where the SpecSheriff tools that run the server come directly from the npm package `specsheriff` (§s-sy7wbwzt98jp2zt).\n\nWhere the commands that `check` runs print nothing, `check` answers that they found nothing to report.\n\nThe MCP server sets an answer's `isError` to `true` in each of the following cases:\n- `sheriff show` refuses the argument or refuses to run;\n- `sheriff guide` refuses to run;\n- a command that `check` runs refuses to run or stops with an error;\n- the npm package contains no skill with the name that the agent passes to `skill` (§s-sy7wbwzt98jp2zt);\n- the tool has no project that it may read (§s-kfppcmny6fppx6d), or the page that the agent asks for does not exist (§s-j8gy5s39ch8xu2v).",
               "refs": [
                 {
                   "type": "implements",
@@ -17673,6 +17681,18 @@
                 {
                   "type": "cites",
                   "to": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zxdnncgwhhvp5ys"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sq4dnnrap93jkgw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hcqvjvsapkpx69s"
                 },
                 {
                   "type": "cites",
@@ -17742,6 +17762,7 @@
                 ],
                 "tests": [
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue check reports the refusals of its commands without marking its answer as an error, and an unknown sid is an error",
+                  "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue guide returns an error for a call with an unknown kind of work, with kinds of work as well as sids, or with an empty list of either",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue show and show_linked refuse a call without a node, and show_linked refuses one without a direction or with an unknown direction",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue the answer from check is an error where one of its commands refuses to run",
                   "skills/tools/test/e2e/mcp.test.ts::@spec s-5ck7pr66axygaue the running MCP server offers the tools show, show_linked, check and guide, and each tool answers a valid call with the output of the commands that it runs",
@@ -17752,7 +17773,8 @@
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue check runs sheriff validate, sheriff binding and sheriff citations in this order, whatever each finds, and its findings are not an error",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue check says that its commands found nothing to report where they print nothing",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue show, show_linked and guide each run their command and answer with what it prints to its standard output and its standard error",
-                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue skill answers with an error where the npm package contains no skill with the name that the agent passes"
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue skill answers with an error where the npm package contains no skill with the name that the agent passes",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-5ck7pr66axygaue the `for` argument of guide accepts one or more of the kinds of work that the schema of a node lists, and its `sids` argument accepts one or more sids"
                 ]
               }
             },
@@ -17810,12 +17832,12 @@
               "title": "How the MCP server tells an agent which tool to call",
               "status": "approved",
               "approval": {
-                "fingerprint": "352611ca1a561d0ad67fd82c35d83905c5a11b9deca6986a00f5bb8880dadec5",
+                "fingerprint": "8bf96492ff3a420584777c5edc20b1c1943e5fc981c4a834646fb5c1161d1bd6",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-25T13:42:45Z"
+                "updatedAt": "2026-12-30T18:46:24Z"
               },
-              "text": "The MCP server tells an agent which of its tools (§s-5ck7pr66axygaue) to call in each of the following cases:\n\n| The agent's task | Tool | `direction` |\n|---|---|---|\n| to read one node | `show` | |\n| to write code or a test for a node | `show_linked` | `outgoing` |\n| to check a new wording of a node against the nodes that it refers to | `show_linked` | `outgoing` |\n| to change or remove a node | `show_linked` | `incoming` |\n| to see how other nodes implement or refine a node | `show_linked` | `incoming` |\n| to check the specification after a change to a node, or to code or a test bound to a node | `check` | |\n| to learn the project's guidelines before the session's first change to a node, or to code or a test bound to a node | `guide` | |\n| to answer a question about how the project keeps and implements its specification | `guide` | |\n| to do work for which there is a skill | `skill` (§s-sy7wbwzt98jp2zt) | |\n\nWhere the agent knows neither the sid nor the location of a node, the MCP server tells the agent to find the sid in the files of the specification and to pass it to the tool that the table names for the agent's task.\n\nThe MCP server names every case in the table, and says how to find a sid, both in its instructions and in the descriptions of its tools and their arguments. So an agent that gets only one of the two knows which tool to call. Where the MCP server does not offer `skill`, it names neither that tool nor its case. The instructions are a text about the server as a whole that MCP lets a server give an agent.\n\nThe description of a tool also states what the tool returns. Where the agent may need another tool instead, the description names that tool. The description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it.\n\nThe instructions and the description of each tool are each at most 4,096 characters long.",
+              "text": "The MCP server tells an agent which of its tools (§s-5ck7pr66axygaue) to call in each of the following cases:\n\n| The agent's task | Tool | Argument that depends on the task |\n|---|---|---|\n| to read one node | `show` | |\n| to write code or a test for a node | `show_linked` | `direction`: `outgoing` |\n| to check a new wording of a node against the nodes that it refers to | `show_linked` | `direction`: `outgoing` |\n| to change or remove a node | `show_linked` | `direction`: `incoming` |\n| to see how other nodes implement or refine a node | `show_linked` | `direction`: `incoming` |\n| to check the specification after a change to a node, or to code or a test bound to a node | `check` | |\n| to learn the guidelines that a kind of work needs (§s-zxdnncgwhhvp5ys), before the session's first work of that kind | `guide` | `for`: that kind of work |\n| to read several nodes whose sids the agent knows | `guide` | `sids`: the sids of these nodes |\n| to answer a question about how the project keeps and implements its specification | `guide` | `for`: the kinds of work that the question concerns, if any |\n| to do work for which there is a skill | `skill` (§s-sy7wbwzt98jp2zt) | |\n\nWhere the agent knows neither the sid nor the location of a node, the MCP server tells the agent to find the sid in the files of the specification and to pass it to the tool that the table names for the agent's task.\n\nThe MCP server names every case in the table, and says how to find a sid, both in its instructions and in the descriptions of its tools and their arguments. So an agent that gets only one of the two knows which tool to call. Where the MCP server does not offer `skill`, it names neither that tool nor its case. The instructions are a text about the server as a whole that MCP lets a server give an agent.\n\nThe description of a tool also states what the tool returns. Where the agent may need another tool instead, the description names that tool. The description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it.\n\nThe instructions and the description of each tool are each at most 4,096 characters long.",
               "refs": [
                 {
                   "type": "implements",
@@ -17828,6 +17850,10 @@
                 {
                   "type": "cites",
                   "to": "s-sy7wbwzt98jp2zt"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-zxdnncgwhhvp5ys"
                 },
                 {
                   "type": "cites",
@@ -17852,6 +17878,7 @@
                   "skills/tools/test/e2e/npm.test.ts::@spec s-kwen5ekfv9hwzev with the skills of the npm package, the server's instructions and the description of the tool skill are each at most 4,096 characters long",
                   "skills/tools/test/e2e/plugin-tools.test.ts::@spec s-kwen5ekfv9hwzev the MCP server run from the SpecSheriff tools installed in a plugin's root mentions neither the MCP tool named skill nor the case in which an agent calls it",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev names each case in which an agent calls a tool, both in the instructions and in the tool's description",
+                  "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev names each kind of work that an agent can pass to guide, both in the instructions and in the description of the `for` argument",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev says how to find a sid, both in the instructions and in the descriptions of the tools and their arguments",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev the description of a tool states what the tool returns and names the tool that the agent may need instead",
                   "skills/tools/test/unit/mcp.test.ts::@spec s-kwen5ekfv9hwzev the description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it",

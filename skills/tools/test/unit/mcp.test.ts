@@ -4,9 +4,11 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { kindsOfWork } from "../../src/guide.ts";
 import { answer, answerSkill, pageOf, projectRoot } from "../../src/mcp.ts";
 import { skillsIn } from "../../src/mcp-skills.ts";
 import { INSTRUCTIONS, instructionsWith, skillTool, TOOLS, type ToolName } from "../../src/mcp-tools.ts";
+import { REPO } from "../repo.ts";
 import { recordingSystemCalls } from "../system-calls.ts";
 
 const slashed = (path: string) => realpathSync.native(path).replaceAll("\\", "/");
@@ -56,6 +58,9 @@ test("@spec s-5ck7pr66axygaue show, show_linked and guide each run their command
   const incoming = await call("show_linked", { node: "contracts/x", direction: "incoming" }, printed);
   assert.deepEqual(incoming, { text: "# a node\na notice\n", isError: false, ran: ["show contracts/x --incoming"] });
   assert.deepEqual(await call("guide", {}, printed), { text: "# the guidelines\n", isError: false, ran: ["guide"] });
+  assert.deepEqual(await call("guide", { for: ["tests", "code"] }, printed), { text: "# the guidelines\n", isError: false, ran: ["guide --for tests,code"] });
+  assert.deepEqual((await call("guide", { for: ["commit"] }, printed)).ran, ["guide --for commit"]);
+  assert.deepEqual((await call("guide", { sids: ["s-a", "s-b"] }, printed)).ran, ["guide s-a s-b"]);
   // An answer that says that nothing was found would hide that the command printed nothing.
   for (const [tool, args] of [["show", { node: "contracts/x" }], ["show_linked", { node: "contracts/x", direction: "outgoing" }], ["guide", {}]] as const) {
     assert.equal((await call(tool, args)).text, "", tool);
@@ -338,8 +343,9 @@ test("@spec s-kwen5ekfv9hwzev names each case in which an agent calls a tool, bo
     ["show_linked", [INCOMING[0], /before you change or remove a node/], [INCOMING[1], /before you change or remove the node/]],
     ["show_linked", [INCOMING[0], /to see how other nodes implement or refine it/], [INCOMING[1], /first those that implement or refine it.*to see how the node is implemented by other nodes/]],
     ["check", ["Is the specification in order?", /Call check after you change a node, or code or a test that is bound to a node/], ["", /after you change a node, or code or a test that is bound to a node/]],
-    ["guide", ["Call guide", /once in a session, before you first write or change a node, or code or a test that is bound to a node/], ["", /once in a session, before you first write or change a node, or code or a test that is bound to a node/]],
-    ["guide", ["How is a node written, changed, approved or implemented in this project?", /Call guide to answer such a question/], ["", /to answer a question about how the project keeps and implements its specification/]],
+    ["guide", ["Which guidelines does this work need?", /Before you first do a kind of work in a session, call guide with that kind in "for"/], ["- Before you first do a kind of work in a session", /to learn the guidelines that this work needs\. Pass that kind of work in "for"\./]],
+    ["guide", ["What do several nodes say?", /Call guide with their sids in "sids"\./], ["- To read several nodes", /whose sids you know.*Pass their sids in "sids"\./]],
+    ["guide", ["How is a node written, changed, approved or implemented in this project?", /Call guide to answer such a question, with the kinds of work that it concerns, if any, in "for"\./], ["- To answer a question", /about how the project keeps and implements its specification\. Pass the kinds of work that the question concerns, if any, in "for"\./]],
   ];
   for (const [tool, [from, told], [part, described]] of cases) {
     assert.match(point(INSTRUCTIONS, from), told);
@@ -352,13 +358,15 @@ test("@spec s-kwen5ekfv9hwzev says how to find a sid, both in the instructions a
   assert.match(INSTRUCTIONS, /neither its sid nor its location, search those files only to find the sid, and then call the tool that answers your question/);
   assert.match(TOOLS.show_linked.description, /does not name its node, search the files in specs\/ for the sid of that node, and then call this tool with the sid/);
   for (const tool of ["show", "show_linked"] as const) assert.match(TOOLS[tool].properties.node.description, /know neither, search the files in specs\/ only to find the sid/, tool);
+  assert.match(TOOLS.guide.properties.sids.description, /do not know the sid of a node, search the files in specs\/ only to find it/);
 });
 
 test("@spec s-kwen5ekfv9hwzev the description of a tool states what the tool returns and names the tool that the agent may need instead", () => {
   for (const [name, { description }] of Object.entries(TOOLS)) assert.match(description, /\breturns\b/i, name);
   assert.match(TOOLS.show.description, /To read the linked nodes as well, call show_linked/);
   assert.match(TOOLS.show_linked.description, /To read a node alone, call show\./);
-  assert.match(TOOLS.guide.description, /To read one of those, call show\./);
+  assert.match(TOOLS.guide.description, /To see a node's links too, call show\./);
+  assert.match(TOOLS.guide.description, /To find out which nodes a change would concern, call show_linked instead\./);
 });
 
 test("@spec s-kwen5ekfv9hwzev the description of an argument states what the agent passes in it and, where the agent may leave it out, when to pass it", () => {
@@ -371,6 +379,20 @@ test("@spec s-kwen5ekfv9hwzev the description of an argument states what the age
   for (const [name, { properties }] of Object.entries(TOOLS)) {
     assert.match(properties.project.description, /On Windows, the path begins with a drive letter/, name);
     assert.equal(/knows in which repository the session started, the folder must be in that repository or in one of its worktrees/.test(properties.project.description), name === "check", name);
+  }
+});
+
+test("@spec s-5ck7pr66axygaue the `for` argument of guide accepts one or more of the kinds of work that the schema of a node lists, and its `sids` argument accepts one or more sids", () => {
+  const { for: kinds, sids } = TOOLS.guide.properties;
+  assert.deepEqual([kinds.type, kinds.items.enum, kinds.minItems], ["array", kindsOfWork(REPO), 1]);
+  assert.deepEqual([sids.type, sids.items, sids.minItems], ["array", { type: "string" }, 1]);
+  assert.deepEqual(TOOLS.guide.required, [], "the agent may leave out both");
+});
+
+test("@spec s-kwen5ekfv9hwzev names each kind of work that an agent can pass to guide, both in the instructions and in the description of the `for` argument", () => {
+  for (const kind of kindsOfWork(REPO)) {
+    assert.match(point(INSTRUCTIONS, "Which guidelines does this work need?"), new RegExp(`\\b${kind}\\b`), kind);
+    assert.ok(TOOLS.guide.properties.for.description.includes(`"${kind}" for `), kind);
   }
 });
 
