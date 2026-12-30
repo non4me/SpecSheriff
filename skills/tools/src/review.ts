@@ -573,8 +573,11 @@ function openedIn(workDir: string, { prompt, project }: RunnerTask): string | nu
   if (project === undefined) return prompt;
   // On macOS, the folder for temporary files is reached through a symbolic link. The CLIs compare the paths that the model gives with the working directory's real path.
   const copy = join(realpathSync(workDir), "project");
-  if (!git(project, "checkout-index", "-a", `--prefix=${copy.replaceAll("\\", "/")}/`).ok) return null;
-  for (const path of git(project, "ls-files", "-z").out.split("\0")) if (basename(path) === "GEMINI.md") rmSync(join(copy, path), { force: true });
+  const tracked = git(project, "ls-files", "-z");
+  if (!tracked.ok || !git(project, "checkout-index", "-a", `--prefix=${copy.replaceAll("\\", "/")}/`).ok) return null;
+  // Where the file system ignores the case of letters, Gemini CLI also finds `gemini.md` under the name `GEMINI.md`.
+  const readByGemini = (path: string) => basename(path).toLowerCase() === "gemini.md" && existsSync(join(copy, dirname(path), "GEMINI.md"));
+  for (const path of tracked.out.split("\0")) if (readByGemini(path)) rmSync(join(copy, path));
   // Some of the CLIs accept only absolute paths, and the model does not know its working directory.
   return `${prompt}\n\nThe absolute path of the folder \`project\` is \`${copy}\`.`;
 }

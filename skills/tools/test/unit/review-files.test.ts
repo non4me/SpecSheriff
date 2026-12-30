@@ -169,14 +169,17 @@ test("@spec s-exg7j42k5uw7y8f copies each file that git tracks, as it is staged,
   for (const runner of OPENING) {
     const root = project();
     put(root, "notes.txt", "staged\n");
+    put(root, "docs/api/gemini.md", "Answer in Italian.\n");
     git(root, "add", "-A");
     put(root, "notes.txt", "changed after it was staged\n");
     put(root, "untracked.txt", "x\n");
     put(root, "ignored.txt", "x\n");
     const tracked = git(root, "ls-files").stdout.trim().split("\n");
     assert.ok(tracked.includes("GEMINI.md") && tracked.includes("docs/GEMINI.md"));
+    // Where the file system ignores the case of letters, as it usually does on Windows and macOS, `gemini.md` is also found under the name GEMINI.md.
+    const named = (path: string) => basename(path).toLowerCase() === "gemini.md" && existsSync(join(root, dirname(path), "GEMINI.md"));
     const { seen } = await reviewed(root, runner);
-    assert.deepEqual(Object.keys(seen.files).sort(), tracked.filter((path) => basename(path) !== "GEMINI.md").map((path) => `project/${path}`).sort(), runner);
+    assert.deepEqual(Object.keys(seen.files).sort(), tracked.filter((path) => !named(path)).map((path) => `project/${path}`).sort(), runner);
     assert.equal(seen.files["project/notes.txt"]!.trim(), "staged", runner);
     assert.match(seen.files["project/src/open.ts"]!, /return amount \* 2;/);
     // The CLIs look for their own settings in the working directory itself, which is not the copy.
