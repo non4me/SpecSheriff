@@ -8,7 +8,7 @@
       "sid": "s-fca9eumq4jabf6n",
       "kind": "section",
       "title": "Working with the specification",
-      "status": "approved",
+      "status": "draft",
       "text": "How the specification is kept and implemented.",
       "refs": [],
       "children": [
@@ -17,7 +17,7 @@
           "sid": "s-5z5setyh8putqph",
           "kind": "section",
           "title": "The foundations",
-          "status": "approved",
+          "status": "draft",
           "text": "The principles that every other rule of the guidelines refines, in the order in which a change passes through them: the node, the rule, its approval, its test and its code, with the checks holding the whole path together.",
           "refs": [],
           "children": [
@@ -1836,7 +1836,7 @@
               "sid": "s-wsyeghgzyht2474",
               "kind": "section",
               "title": "The checks",
-              "status": "approved",
+              "status": "draft",
               "text": "What holds together the whole path from a node to the code.",
               "refs": [],
               "children": [
@@ -1881,14 +1881,14 @@
                   "sid": "s-m4h279nbaqkpa3t",
                   "kind": "TextRule",
                   "title": "What the independent reviewer judges",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "aa9fc36edb89e40490ab2f79a43eb8d9bdd6fe65d801f1a89627a799b13e8bb9",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
                     "updatedAt": "2026-12-18T01:17:10Z"
                   },
-                  "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it (§s-nyh9yk22ba6g77q):\n- for every commit that changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3): whether that code does what the rules named in the commit say and does nothing that they do not say;\n- for every commit that changes the system's code outside the files generated from the specification: whether, for each rule to which that code is bound before or after the commit, the tests bound to the rule check everything that the rule requires;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether each node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.",
+                  "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it and of the project's files that they let it open (§s-nyh9yk22ba6g77q):\n- for every commit that changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3): whether that code does what the rules named in the commit say and does nothing that they do not say;\n- for every commit that changes the system's code outside the files generated from the specification: whether, for each rule to which that code is bound before or after the commit, the tests bound to the rule check everything that the rule requires;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether each node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.",
                   "refs": [
                     {
                       "type": "cites",
@@ -2028,6 +2028,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-exg7j42k5uw7y8f"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-v36s7dm8s3yewtr"
                     },
                     {
@@ -2037,6 +2041,10 @@
                     {
                       "type": "cites",
                       "from": "s-68ds99w8wd67aae"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-avvnasjhsfkgajh"
                     },
                     {
                       "type": "cites",
@@ -7028,15 +7036,15 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-kgqxg4gunzynwsv"
-                },
-                {
-                  "type": "cites",
                   "from": "s-7vpsdsy8dpqdy6r"
                 },
                 {
                   "type": "cites",
                   "from": "s-bgbj96w9bsupxqd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-exg7j42k5uw7y8f"
                 },
                 {
                   "type": "cites",
@@ -7331,7 +7339,7 @@
           "sid": "s-m4dxqgfgew9afer",
           "kind": "section",
           "title": "The checks and the procedures",
-          "status": "approved",
+          "status": "draft",
           "text": "How a change to the specification or the code is checked, and how the procedures that SpecSheriff provides behave.",
           "refs": [],
           "children": [
@@ -10279,14 +10287,14 @@
               "sid": "s-nyh9yk22ba6g77q",
               "kind": "TextRule",
               "title": "What the reviewer is given",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "335e6ea8a6be82b2db0a4a5f515cffd48e27fe7b998274783d0bba8d12191ef1",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
                 "updatedAt": "2026-12-26T17:35:54Z"
               },
-              "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to code or a test that the commit adds, changes or removes, and of each rule that a SpecTag binds to code or a test that a comment added or changed by the commit describes;\n- for each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes outside the files generated from the specification: the tests bound to the rule, directly or through a chain of `implements` links (§s-sn6au3vcr9uy5pm), as they are after the commit;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording as it was before the commit and as it is after it, and the tests and the code bound to the rule, directly or through a chain of `implements` links (§s-sn6au3vcr9uy5pm), as they are after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nFor an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r), the SpecSheriff tools give the reviewer the request and the wording of each node that the request names. Depending on the case that the request names, they also give the reviewer:\n- where the request names the case of an owner's decision:\n  - the owner's message that the request quotes, as it was recorded in the session in which the owner typed it;\n  - the messages that the agent in that session wrote to the owner between the owner's preceding message and the quoted one;\n  - what the owner and the agent in that session wrote to each other after the quoted message;\n  - each message that reached that session through a channel, such as a Telegram chat, after the owner typed the quoted message, with the sender that the channel names;\n  - for each node that was approved before the request, its wording as it was at its last approval;\n- where the request names the case that applies to a node of the technical appendix: the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule;\n- where the request names the case that applies to a replacement that keeps the node's meaning: the node's wording as it was at its last approval.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe only content of the project's sessions that the SpecSheriff tools give the reviewer is what this rule lists for a request that names the case of an owner's decision. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
+              "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to code or a test that the commit adds, changes or removes, and of each rule that a SpecTag binds to code or a test that a comment added or changed by the commit describes;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording before the commit and after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nThe SpecSheriff tools also show the reviewer of a commit the following tests and code, as they are after the commit:\n- the code and the tests that the commit adds or changes, and the code and the tests described by each comment that the commit adds or changes, outside the files generated from the specification;\n- for each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes outside the files generated from the specification: the tests bound to the rule, directly or through a chain of `implements` links;\n- for each rule whose implementation, according to the commit's message, needs no change: the tests and the code bound to the rule, directly or through a chain of `implements` links.\n\nThe reviewer of a commit opens these tests and this code itself. The SpecSheriff tools tell it where they are. Of the files of the project and of the user, the reviewer can read only those that git tracks, as they are after the commit. It can change none of them. Where the SpecSheriff tools cannot restrict the reviewer in this way, they give it these tests and this code in full instead.\n\nFor an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r), the SpecSheriff tools give the reviewer the request and the wording of each node that the request names. Depending on the case that the request names, they also give the reviewer:\n- where the request names the case of an owner's decision:\n  - the owner's message that the request quotes, as it was recorded in the session in which the owner typed it;\n  - the messages that the agent in that session wrote to the owner between the owner's preceding message and the quoted one;\n  - what the owner and the agent in that session wrote to each other after the quoted message;\n  - each message that reached that session through a channel, such as a Telegram chat, after the owner typed the quoted message, with the sender that the channel names;\n  - for each node that was approved before the request, its wording as it was at its last approval;\n- where the request names the case that applies to a node of the technical appendix: the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule;\n- where the request names the case that applies to a replacement that keeps the node's meaning: the node's wording as it was at its last approval.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe only content of the project's sessions that the SpecSheriff tools give the reviewer is what this rule lists for a request that names the case of an owner's decision. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
               "refs": [
                 {
                   "type": "refines",
@@ -10357,6 +10365,10 @@
                   "from": "s-4bwa4zepd4nwcv8"
                 },
                 {
+                  "type": "implements",
+                  "from": "s-exg7j42k5uw7y8f"
+                },
+                {
                   "type": "cites",
                   "from": "s-xr5xxa9cxf2mq5u"
                 },
@@ -10393,7 +10405,7 @@
                   "from": "s-xh3pb9bhmkugvys"
                 }
               ],
-              "reason": "The reviewer makes the judgements that no deterministic check can make (§s-m4h279nbaqkpa3t). It can judge only from what it is shown. Shown only what each judgement needs, it judges according to the rules and to what the owner decided, not to what the author of the change meant. Of the conversation around the owner's message, it is shown only what it needs to understand the decision and to tell whether the decision remains in force.",
+              "reason": "The reviewer makes the judgements that no deterministic check can make (§s-m4h279nbaqkpa3t). It can judge only from what it reads. Nothing that the author of a commit left out of it reaches the reviewer of that commit, so the reviewer judges according to the rules and to what the owner decided, not according to what that author meant. A reviewer that opens the files itself sees the tests and the code in their original form. It reads only as much of them as its judgements need. Of the conversation around the owner's message, it is given only what it needs to understand the decision and to tell whether the decision remains in force.",
               "meta": {
                 "decisions": [
                   {
@@ -10407,6 +10419,12 @@
                     "problem": "An owner may revoke or amend a decision in a message sent through a channel, such as a Telegram chat. A reviewer given only what the owner typed into the session would not see that message. The SpecSheriff tools cannot tell the owner's messages in a channel from those of the channel's other members.",
                     "ruling": "The owner decided that the reviewer is given every message that reached the session through a channel after the quoted message, with the sender that the channel names. The owner accepted that the reviewer then also reads the messages of the channel's other members and cannot verify who wrote a message.",
                     "type": "textual"
+                  },
+                  {
+                    "date": "2026-12-28",
+                    "problem": "The SpecSheriff tools gave the reviewer of a commit all the tests and all the code as one text that they had composed. For a large commit, that text was far longer than what the reviewer needed to read. The reviewer could not look at the tests and the code in their original form.",
+                    "ruling": "The owner decided that the reviewer of a commit opens the tests and the code itself and can only read them. Where this is impossible, the SpecSheriff tools give the reviewer the tests and the code as one text.",
+                    "type": "textual"
                   }
                 ],
                 "tests": [
@@ -10416,7 +10434,10 @@
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner between the owner's preceding message and the quoted message, what the owner and the agent wrote after the quoted message, the messages that reached the session through a channel after the quoted message, with their senders, and each approved node's wording at its last approval"
                 ],
                 "readBefore": []
-              }
+              },
+              "examples": [
+                "A commit changes one function, and a rule that the function implements has forty tests in three files. The reviewer is told on which lines of these files the tests are, and opens the files itself. The most likely mistake is to let the reviewer open the files in the folder where the commit's author works. That folder can also hold files that git does not track, such as the author's notes, and changes that are not part of the commit."
+              ]
             },
             {
               "location": "_guidelines/spec/10.5",
@@ -10480,6 +10501,10 @@
                 {
                   "type": "cites",
                   "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vp24dqydygztqbt"
                 },
                 {
                   "type": "implements",

@@ -8,7 +8,7 @@
       "sid": "s-qtq7t32yfqj2yzw",
       "kind": "section",
       "title": "The tools",
-      "status": "approved",
+      "status": "draft",
       "text": "How the SpecSheriff tools carry out the SpecSheriff guidelines, the extensions of the guidelines (§s-mbmnsnxenmavu3z), and the checks and code generators that a project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze).",
       "refs": [
         {
@@ -6244,7 +6244,7 @@
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
-          "status": "approved",
+          "status": "draft",
           "text": "How each check of the main table of checks (§s-jau82aq9juv9zzh) and of the table of checks of each extension of the guidelines (§s-gpzs5fcxvp6jkrp) is carried out, and which command carries it out.",
           "refs": [
             {
@@ -9656,7 +9656,7 @@
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
-              "status": "approved",
+              "status": "draft",
               "text": "How the checks that neither `sheriff validate` nor `sheriff binding` makes are carried out, and which command carries out each.",
               "refs": [
                 {
@@ -10164,14 +10164,14 @@
                   "sid": "s-vp24dqydygztqbt",
                   "kind": "TextRule",
                   "title": "The review of a commit",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "b842be044bf45f7fb673298256c3a5a5096eae640af4bada19b326cf60b5dad6",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
                     "updatedAt": "2026-12-18T01:17:10Z"
                   },
-                  "text": "`sheriff review` refuses a commit where the verdict of the independent reviewer (§s-m4h279nbaqkpa3t) refuses it. The refusal lists each finding of the verdict (§s-68ds99w8wd67aae). Where the commit leaves the specification a draft, `sheriff review` disregards each finding on a statement that a rule's implementation needs no change (§s-kgqxg4gunzynwsv). In that case, it refuses the commit only where the verdict lists a finding on code, on the tests of a rule or on a node that the commit approves.\n\n`sheriff review` asks for a verdict only on a commit for which the reviewer must make at least one of the following judgements (§s-epaw9sgyaajzn8g):\n- the judgement on the code that the commit adds or changes (§s-rd9nftptjuz6bwv);\n- the judgement on the tests of each rule bound, before or after the commit, to code or a test that the commit adds, changes or removes (§s-swwa85yvjyb4zpf);\n- the judgement on each comment that the commit adds or changes (§s-7vpsdsy8dpqdy6r);\n- the judgement on each statement in the commit's message that a rule's implementation needs no change (§s-kgqxg4gunzynwsv);\n- the judgement on each node of the technical appendix (§s-tj38pvm38nepaf5) that the commit approves and that implements a rule of the base specification (§s-5x737t9nee4zgaa, §s-4bwa4zepd4nwcv8).\n\nWhere `sheriff review` asks for a verdict, it gives the reviewer everything that the rule on what the reviewer is given lists for the commit (§s-nyh9yk22ba6g77q). The files generated from the specification, which `sheriff review` leaves out of the commit's change, are the files that `sheriff types` generates (§s-a8fn72xa782wvbk). `sheriff review` tells the reviewer which of those files the commit changes.",
+                  "text": "`sheriff review` refuses a commit where the verdict of the independent reviewer (§s-m4h279nbaqkpa3t) refuses it. The refusal lists each finding of the verdict (§s-68ds99w8wd67aae). Where the commit leaves the specification a draft, `sheriff review` disregards each finding on a statement that a rule's implementation needs no change (§s-kgqxg4gunzynwsv). In that case, it refuses the commit only where the verdict lists a finding on code, on the tests of a rule or on a node that the commit approves.\n\n`sheriff review` asks for a verdict only on a commit for which the reviewer must make at least one of the following judgements (§s-epaw9sgyaajzn8g):\n- the judgement on the code that the commit adds or changes (§s-rd9nftptjuz6bwv);\n- the judgement on the tests of each rule bound, before or after the commit, to code or a test that the commit adds, changes or removes (§s-swwa85yvjyb4zpf);\n- the judgement on each comment that the commit adds or changes (§s-7vpsdsy8dpqdy6r);\n- the judgement on each statement in the commit's message that a rule's implementation needs no change (§s-kgqxg4gunzynwsv);\n- the judgement on each node of the technical appendix (§s-tj38pvm38nepaf5) that the commit approves and that implements a rule of the base specification (§s-5x737t9nee4zgaa, §s-4bwa4zepd4nwcv8).\n\nWhere `sheriff review` asks for a verdict, it gives the reviewer everything that the rule on what the reviewer is given lists for the commit (§s-nyh9yk22ba6g77q). It also shows the reviewer the tests and the code that the same rule lists (§s-exg7j42k5uw7y8f). The files generated from the specification, which `sheriff review` leaves out of the commit's change, are the files that `sheriff types` generates (§s-a8fn72xa782wvbk). `sheriff review` tells the reviewer which of those files the commit changes.\n\nWhere the runner (§s-xr5xxa9cxf2mq5u) ends with an error, the refusal or the warning (§s-94k7b6r5kf65udf) also names each part of what `sheriff review` gave the reviewer, with that part's length in characters.",
                   "refs": [
                     {
                       "type": "implements",
@@ -10227,6 +10227,18 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-exg7j42k5uw7y8f"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-xr5xxa9cxf2mq5u"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-94k7b6r5kf65udf"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-rd9nftptjuz6bwv"
                     },
                     {
@@ -10236,11 +10248,16 @@
                     {
                       "type": "cites",
                       "from": "s-68ds99w8wd67aae"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-u2n5hwwqkb6zk4z"
                     }
                   ],
                   "reason": "Each run of the reviewer is paid for by the user who commits (§s-tnz9zgqx8c629a7), so `sheriff review` runs the reviewer only on a commit that needs one of the reviewer's judgements.",
                   "examples": [
-                    "A commit changes only the wording of a draft rule. It changes no code and no comment in the code, its message contains no statement that a rule's implementation needs no change, and it approves no node. So `sheriff review` does not run the reviewer, and the commit passes the review. The most likely mistake is to run the reviewer on every commit, which makes the user who commits pay for a run that has nothing to judge."
+                    "A commit changes only the wording of a draft rule. It changes no code and no comment in the code, its message contains no statement that a rule's implementation needs no change, and it approves no node. So `sheriff review` does not run the reviewer, and the commit passes the review. The most likely mistake is to run the reviewer on every commit, which makes the user who commits pay for a run that has nothing to judge.",
+                    "What `sheriff review` gives the reviewer of a large commit is longer than the model accepts, so the runner ends with an error. The refusal gives the runner's error. It also names each part with its length, such as 900,000 characters for the commit's change and 40,000 for the wording of the nodes, so the commit's author sees which part is too long. The most likely mistake is to give only the runner's error, which can be as short as \"Prompt is too long\"."
                   ],
                   "meta": {
                     "tests": [
@@ -10255,13 +10272,6 @@
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt gives the reviewer the wording of a node in a cell with the headings of its column and its group and the text cells of its row, and with no title",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt leaves out every file that `sheriff types` writes, including those of a project's generator, names those of them that the commit changes, and keeps the bindings file",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt refuses a commit for a finding on code, on the tests of a rule or on a node that the commit approves, whether the specification is a draft or approved, and lists each such finding"
-                    ],
-                    "todos": [
-                      {
-                        "date": "2026-11-27",
-                        "by": "the agent, after a commit that the reviewer could not review",
-                        "text": "A commit whose change is larger than the reviewer's model can read cannot be reviewed: the runner responds with \"Prompt is too long\", and the review refuses the commit for that reason. Such a commit passes only after it has been split by hand into smaller commits, each of which keeps the lists of tests in each node consistent with the tests that the commit contains. A rule on how the SpecSheriff tools handle a change of that size, or on how they help to split it, would resolve this problem."
-                      }
                     ]
                   }
                 },
@@ -10270,12 +10280,12 @@
                   "sid": "s-rd9nftptjuz6bwv",
                   "kind": "TextRule",
                   "title": "The judgement on the code that a commit changes",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "f07826fb27519805baff646a733dca6ab51ea0a513003db0dd71b194f044bccb",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it for a defect in the code that the commit adds or changes (§s-zn4vrdpnv9bch62). Each finding names the rule that it concerns, the file and the line.\n\nThe reviewer judges the changed code in every commit that adds or changes the system's code (§s-hheus6f395ynqvc), including its tests, outside the files generated from the specification (§s-qyjw8xez6t6adc3). Besides what `sheriff review` gives the reviewer in every review (§s-vp24dqydygztqbt), it gives the reviewer the changed code outside the files generated from the specification. That code consists of the following, each in full, as the commit leaves it, with its file, its lines and the SpecTags (§s-8xw4mgvpexyvw5q) that bind it:\n- each symbol (§s-kgbzk2ph9e6jfb4) whose code the commit adds or changes (§s-2x58az67bm6cxq2);\n- each file that the commit adds or changes and that is bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft);\n- each test that the commit adds or changes.\n\nWhere the commit adds or changes the code outside every symbol of a file, which the SpecSheriff tools treat as one more symbol (§s-2x58az67bm6cxq2), `sheriff review` gives the reviewer that code in the same way.\n\nThe reviewer refuses the commit where any of the following holds:\n- a changed symbol or file whose SpecTags name rules does something that none of those rules states;\n- a changed test checks something that the rule its SpecTag names does not state;\n- the changed code other than tests leaves out something required by a rule that a SpecTag on that code names, or by a rule that the commit's message names anywhere other than in an `Implementation-Needs-No-Change` trailer (§s-7gab4ptjt2khfr5);\n- a changed symbol or file carries a SpecTag naming a rule that it does not implement;\n- a changed symbol or file carries `@spec none` (§s-5z5gnu7pahr82xp), but implements the system's logic (§s-2jcmb9xe9d64t2t);\n- a changed symbol or file carries `@spec none` whose text does not say what the technology that the system is built with requires of it (§s-5z5gnu7pahr82xp).\n\nA finding on code that carries `@spec none` names the rule on how code is bound to its rules (§s-kgbzk2ph9e6jfb4) as the rule that it concerns.",
+                  "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it for a defect in the code that the commit adds or changes (§s-zn4vrdpnv9bch62). Each finding names the rule that it concerns, the file and the line.\n\nThe reviewer judges the changed code in every commit that adds or changes the system's code (§s-hheus6f395ynqvc), including its tests, outside the files generated from the specification (§s-qyjw8xez6t6adc3). Besides what `sheriff review` gives the reviewer in every review (§s-vp24dqydygztqbt), it shows the reviewer (§s-exg7j42k5uw7y8f) the changed code outside the files generated from the specification. That code consists of the following:\n- each symbol (§s-kgbzk2ph9e6jfb4) whose code the commit adds or changes (§s-2x58az67bm6cxq2);\n- each file that the commit adds or changes and that is bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft);\n- each test that the commit adds or changes.\n\nWhere the commit adds or changes the code outside every symbol of a file, which the SpecSheriff tools treat as one more symbol (§s-2x58az67bm6cxq2), `sheriff review` shows the reviewer that code in the same way.\n\nThe reviewer refuses the commit where any of the following holds:\n- a changed symbol or file whose SpecTags (§s-8xw4mgvpexyvw5q) name rules does something that none of those rules states;\n- a changed test checks something that the rule its SpecTag names does not state;\n- the changed code other than tests leaves out something required by a rule that a SpecTag on that code names, or by a rule that the commit's message names anywhere other than in an `Implementation-Needs-No-Change` trailer (§s-7gab4ptjt2khfr5);\n- a changed symbol or file carries a SpecTag naming a rule that it does not implement;\n- a changed symbol or file carries `@spec none` (§s-5z5gnu7pahr82xp), but implements the system's logic (§s-2jcmb9xe9d64t2t);\n- a changed symbol or file carries `@spec none` whose text does not say what the technology that the system is built with requires of it (§s-5z5gnu7pahr82xp).\n\nA finding on code that carries `@spec none` names the rule on how code is bound to its rules (§s-kgbzk2ph9e6jfb4) as the rule that it concerns.",
                   "refs": [
                     {
                       "type": "implements",
@@ -10331,12 +10341,16 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-exg7j42k5uw7y8f"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-vp24dqydygztqbt"
                     }
                   ],
                   "reason": "A SpecTag shows only which rule a piece of code is meant to implement. Whether the code does only what that rule says, including in the unchanged lines around a change, can be judged only by reading it.",
                   "examples": [
-                    "A commit changes one line of the function `close`, whose SpecTag names a rule saying that an account can be closed only when its balance is zero. An unchanged line of the same function also sends the account holder an email. The reviewer is given the whole function and finds that no rule its SpecTag names says anything about the email. `sheriff review` refuses the commit, naming the rule and that line. The most likely mistake is to give the reviewer only the changed line, so that the email goes unnoticed."
+                    "A commit changes one line of the function `close`, whose SpecTag names a rule saying that an account can be closed only when its balance is zero. An unchanged line of the same function also sends the account holder an email. The reviewer is shown the whole function and finds that no rule its SpecTag names says anything about the email. `sheriff review` refuses the commit, naming the rule and that line. The most likely mistake is to show the reviewer only the changed line, so that the email goes unnoticed."
                   ],
                   "meta": {
                     "tests": [
@@ -10351,14 +10365,14 @@
                   "sid": "s-swwa85yvjyb4zpf",
                   "kind": "TextRule",
                   "title": "The judgement on the tests of a rule",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "81846dfa136e590de0d5874458b38928aff5ea32c5149aaffc82f4fc294f70be",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
                     "updatedAt": "2026-12-18T01:17:10Z"
                   },
-                  "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it because the tests of a rule leave out something that the rule requires (§s-eqqzhb7tu4cmsg7). Each finding names the rule and what its tests leave out.\n\nThe reviewer judges the tests of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to a symbol (§s-kgbzk2ph9e6jfb4), a file bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft) or a test that the commit adds, changes or removes (§s-2x58az67bm6cxq2) outside the files generated from the specification (§s-qyjw8xez6t6adc3).\n\nFor each such rule, `sheriff review` gives the reviewer the rule's wording and each test bound to the rule, directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf). It gives each test in full, as the commit leaves it, with its file, its lines and its SpecTags.\n\nThe reviewer refuses the commit unless, for each requirement that each such rule states, including each condition, each exception and each case, at least one test bound to the rule would fail if the system's code broke that requirement. This also holds for a requirement that code generated from the specification carries out.",
+                  "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it because the tests of a rule leave out something that the rule requires (§s-eqqzhb7tu4cmsg7). Each finding names the rule and what its tests leave out.\n\nThe reviewer judges the tests of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to a symbol (§s-kgbzk2ph9e6jfb4), a file bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft) or a test that the commit adds, changes or removes (§s-2x58az67bm6cxq2) outside the files generated from the specification (§s-qyjw8xez6t6adc3).\n\nFor each such rule, `sheriff review` gives the reviewer the rule's wording, and shows the reviewer (§s-exg7j42k5uw7y8f) each test bound to the rule, directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).\n\nThe reviewer refuses the commit unless, for each requirement that each such rule states, including each condition, each exception and each case, at least one test bound to the rule would fail if the system's code broke that requirement. This also holds for a requirement that code generated from the specification carries out.",
                   "refs": [
                     {
                       "type": "implements",
@@ -10398,12 +10412,16 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-exg7j42k5uw7y8f"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-vp24dqydygztqbt"
                     }
                   ],
                   "reason": "A SpecTag on a test shows only which rule the test is meant to check. Whether the tests of a rule check everything that the rule requires can be judged only by reading the rule and all of its tests together, including the tests that the commit leaves as they were.",
                   "examples": [
-                    "A rule says that a refund is paid only for an order paid within the last thirty days, and only once for each order. A commit changes the function `refund`, whose SpecTag names that rule. The rule's tests, which the commit leaves as they were, check that an order paid a week ago is refunded and that one paid two months ago is not. No test checks that a second refund of the same order is refused. `sheriff review` refuses the commit, naming the rule and the second refund. The most likely mistake is to give the reviewer only the tests that the commit changes, so that a requirement left out by the tests that it leaves unchanged goes unnoticed."
+                    "A rule says that a refund is paid only for an order paid within the last thirty days, and only once for each order. A commit changes the function `refund`, whose SpecTag names that rule. The rule's tests, which the commit leaves as they were, check that an order paid a week ago is refunded and that one paid two months ago is not. No test checks that a second refund of the same order is refused. `sheriff review` refuses the commit, naming the rule and the case of a second refund. The most likely mistake is to show the reviewer only the tests that the commit changes, so that a requirement that the unchanged tests do not check goes unnoticed."
                   ],
                   "meta": {
                     "tests": [
@@ -10418,12 +10436,12 @@
                   "sid": "s-kgqxg4gunzynwsv",
                   "kind": "TextRule",
                   "title": "The judgement on a statement that a rule's implementation needs no change",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "f140d9dd8929b4f3c3369f4f2c47c993944f3c6e461b559f4f6269c641792b8b",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "`sheriff review` refuses a commit whose message, in the judgement of the independent reviewer (§s-m4h279nbaqkpa3t), falsely states that a rule's implementation needs no change (§s-nudrdn5xvcg262k). Each finding names the rule. `sheriff review` refuses a commit because of such a finding only where the commit leaves the specification approved (§s-qzthyh7yqvfhsa2). Where the commit leaves it a draft, `sheriff review` disregards such a finding silently.\n\nA commit's message states that a rule's implementation needs no change by means of a trailer (§s-7gab4ptjt2khfr5). The reviewer judges the statement about each rule that such a trailer names, whatever the specification's approval status. For each such rule, `sheriff review` gives the reviewer the tests and the code bound to the rule (§s-6fw72j65jkqrfpf) as the commit leaves them, each in full, with its file, its lines and its SpecTags (§s-8xw4mgvpexyvw5q).",
+                  "text": "`sheriff review` refuses a commit whose message, in the judgement of the independent reviewer (§s-m4h279nbaqkpa3t), falsely states that a rule's implementation needs no change (§s-nudrdn5xvcg262k). Each finding names the rule. `sheriff review` refuses a commit because of such a finding only where the commit leaves the specification approved (§s-qzthyh7yqvfhsa2). Where the commit leaves it a draft, `sheriff review` disregards such a finding silently.\n\nA commit's message uses a trailer (§s-7gab4ptjt2khfr5) to state that a rule's implementation needs no change. The reviewer judges the statement about each rule that such a trailer names, whatever the specification's approval status. For each such rule, `sheriff review` shows the reviewer (§s-exg7j42k5uw7y8f) the tests and the code bound to the rule (§s-6fw72j65jkqrfpf).",
                   "refs": [
                     {
                       "type": "implements",
@@ -10447,7 +10465,7 @@
                     },
                     {
                       "type": "cites",
-                      "to": "s-8xw4mgvpexyvw5q"
+                      "to": "s-exg7j42k5uw7y8f"
                     },
                     {
                       "type": "cites",
@@ -10460,7 +10478,7 @@
                   ],
                   "reason": "Whether a rule's tests and code fit its wording after the commit can be judged only by reading all of them, including those that the commit leaves as they were.",
                   "examples": [
-                    "The specification is approved, and a commit corrects a misspelt word in the text of an approved rule without changing its tests or code. Its message ends with the trailer `Implementation-Needs-No-Change: s-…`, which names the rule. The reviewer is given the rule's wording before the commit and after it, its tests and its code, and finds that they fit the new wording. The commit passes. The most likely mistake is to give the reviewer only the code that the commit changes, and here there is none, so that the statement is judged against nothing."
+                    "The specification is approved, and a commit corrects a misspelt word in the text of an approved rule without changing its tests or code. The commit's message ends with the trailer `Implementation-Needs-No-Change: s-…`, which names the rule. The reviewer is given the rule's wording before the commit and after it, is shown its tests and its code, and finds that they fit the new wording. The commit passes. The most likely mistake is to show the reviewer only the code that the commit changes, and here there is none, so that the statement is judged against nothing."
                   ],
                   "meta": {
                     "tests": [
@@ -10549,12 +10567,12 @@
                   "sid": "s-7vpsdsy8dpqdy6r",
                   "kind": "TextRule",
                   "title": "The judgement on a comment that a commit adds or changes",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "650d3fc858220d63a3212b307c59b265b4128845e26ba486183da6053f79e32d",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "`sheriff review` reports each finding of the independent reviewer (§s-m4h279nbaqkpa3t) on a comment that a commit adds or changes (§s-td4e3rdga6azav9) only as a warning. Each such finding names the file, the line and the problem, and also each rule that the comment contradicts.\n\nThe reviewer judges the comments in the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3). In a file whose syntax trees the SpecSheriff tools build (§s-u6mj5yv8ngnz79v), the comments are the parts of the file that the SpecSheriff tools treat as comments and leave out of the trees. In any other file, the reviewer itself tells the comments apart from the code.\n\nA commit adds or changes a comment where, with whitespace left out, the comment's text differs from the text of every comment in the same file in the commit's parent (§s-2x58az67bm6cxq2). The reviewer judges the text of a comment, except its SpecTags (§s-8xw4mgvpexyvw5q), since a change to a SpecTag is a change to the code (§s-9j2mmnuuwmx5ksn).\n\nThe reviewer judges comments on every commit that adds or changes a comment, including a commit that changes no code. `sheriff review` gives the reviewer the code that each such comment describes, in addition to what it gives the reviewer in every review (§s-vp24dqydygztqbt). That code is the following, in full, as the commit leaves it, with its file, its lines and the SpecTags that bind it:\n- for a comment in a file bound as a whole (§s-kgbzk2ph9e6jfb4): that file;\n- for a comment in a symbol (§s-kgbzk2ph9e6jfb4) or a test, or directly above one (§s-33fw3ga4ctd94dq): the innermost such symbol or test;\n- for any other comment: the symbol or the test that follows it, or the whole file where no symbol or test follows it.\n\nThe reviewer finds a problem with a comment only where either of the following holds:\n- the comment states something that the code it describes does not do;\n- the comment contradicts a rule that a SpecTag on that code names.",
+                  "text": "`sheriff review` reports each finding of the independent reviewer (§s-m4h279nbaqkpa3t) on a comment that a commit adds or changes (§s-td4e3rdga6azav9) only as a warning. Each such finding names the file, the line and the problem, and also each rule that the comment contradicts.\n\nThe reviewer judges the comments in the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3). In a file whose syntax trees the SpecSheriff tools build (§s-u6mj5yv8ngnz79v), the comments are the parts of the file that the SpecSheriff tools treat as comments and leave out of the trees. In any other file, the reviewer itself tells the comments apart from the code.\n\nA commit adds or changes a comment where, with whitespace left out, the comment's text differs from the text of every comment in the same file in the commit's parent (§s-2x58az67bm6cxq2). The reviewer judges the text of a comment, except its SpecTags (§s-8xw4mgvpexyvw5q), since a change to a SpecTag is a change to the code (§s-9j2mmnuuwmx5ksn).\n\nThe reviewer judges comments in every commit that adds or changes a comment, including a commit that changes no code. `sheriff review` shows the reviewer (§s-exg7j42k5uw7y8f) the code that each such comment describes, in addition to what it gives the reviewer in every review (§s-vp24dqydygztqbt). That code is the following:\n- for a comment in a file bound as a whole (§s-kgbzk2ph9e6jfb4): that file;\n- for a comment in a symbol (§s-kgbzk2ph9e6jfb4) or a test, or directly above one (§s-33fw3ga4ctd94dq): the innermost such symbol or test;\n- for any other comment: the symbol or the test that follows it, or the whole file where no symbol or test follows it.\n\nThe reviewer finds a problem with a comment only where either of the following holds:\n- the comment states something that the code it describes does not do;\n- the comment contradicts a rule that a SpecTag on that code names.",
                   "refs": [
                     {
                       "type": "implements",
@@ -10599,6 +10617,10 @@
                     {
                       "type": "cites",
                       "to": "s-2x58az67bm6cxq2"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-exg7j42k5uw7y8f"
                     },
                     {
                       "type": "cites",
@@ -10866,6 +10888,96 @@
                       "skills/tools/test/unit/task.test.ts::@spec s-fhm9dj8sze74tkv takes every other commit to be made by a person, such as one made where GROK_AGENT has a value other than 1"
                     ]
                   }
+                },
+                {
+                  "location": "_guidelines/tools/35.3.15",
+                  "sid": "s-exg7j42k5uw7y8f",
+                  "kind": "TextRule",
+                  "title": "How the reviewer is shown code and tests",
+                  "status": "draft",
+                  "text": "`sheriff review` shows a piece of code or a test to the independent reviewer (§s-m4h279nbaqkpa3t) of a commit by naming the path of its file in the repository, its lines and the SpecTags (§s-8xw4mgvpexyvw5q) that bind it to nodes, as the commit leaves them.\n\nWith each of the following runners (§s-xr5xxa9cxf2mq5u), the reviewer of a commit opens the project's files itself:\n- `claude` (§s-3wh8uhgn9jr2k74);\n- `codex` (§s-u2n5hwwqkb6zk4z), where the check of its sandbox passes;\n- `gemini` (§s-c6bhrnzh25g6ue9);\n- `qwen` (§s-m2r2ecxq6kauuaj).\n\nFor a review in which the reviewer opens the files itself, `sheriff review` copies the project's files into the folder `project` in the runner's working directory. It deletes the copy after the run, whatever the outcome of the run. The copy contains each file that git tracks, as it is staged, other than the files named `GEMINI.md`.\n\nIn any other review of a commit, `sheriff review` also gives the reviewer the text of each piece of code and of each test in full, as the commit leaves it. Where the same piece or the same test is to be shown several times, for example because it is bound to several rules, `sheriff review` gives its text only the first time.",
+                  "reason": "A reviewer that opens the files itself needs far fewer tokens for a large commit than one that is given every test in full. It can also look at any other file that bears on its judgements. But some CLIs do more than let it read the project's files:\n- some run the hooks and start the servers that are named by the settings in their working directory;\n- Gemini CLI adds each `GEMINI.md` in the folder that contains a file that it reads, or in a folder above that folder, to what the model reads;\n- Antigravity CLI, which the runner `agy` (§s-9rbcbua7cex8uty) runs, lets the model read any file in the folder for temporary files.",
+                  "examples": [
+                    "A project's repository holds `.gemini/settings.json`, which names an MCP server. With the runner `gemini`, that file is in the copy, in `project/.gemini`, where Gemini CLI does not look for its settings. The most likely mistake is to make the copy the working directory itself. Gemini CLI then starts the project's server."
+                  ],
+                  "refs": [
+                    {
+                      "type": "implements",
+                      "to": "s-nyh9yk22ba6g77q"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-m4h279nbaqkpa3t"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-8xw4mgvpexyvw5q"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-xr5xxa9cxf2mq5u"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-3wh8uhgn9jr2k74"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-u2n5hwwqkb6zk4z"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-c6bhrnzh25g6ue9"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-m2r2ecxq6kauuaj"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-9rbcbua7cex8uty"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-vp24dqydygztqbt"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-rd9nftptjuz6bwv"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-swwa85yvjyb4zpf"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-kgqxg4gunzynwsv"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-7vpsdsy8dpqdy6r"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-avvnasjhsfkgajh"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-3wh8uhgn9jr2k74"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-u2n5hwwqkb6zk4z"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-c6bhrnzh25g6ue9"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-m2r2ecxq6kauuaj"
+                    }
+                  ]
                 }
               ]
             }
@@ -11585,7 +11697,7 @@
           "sid": "s-v36s7dm8s3yewtr",
           "kind": "section",
           "title": "Who runs the reviewer",
-          "status": "approved",
+          "status": "draft",
           "text": "How `sheriff review` runs the independent reviewer (§s-m4h279nbaqkpa3t), and how it reads the reviewer's verdict.",
           "refs": [
             {
@@ -11687,6 +11799,14 @@
                 {
                   "type": "cites",
                   "from": "s-nz83vj6screqddp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-vp24dqydygztqbt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-exg7j42k5uw7y8f"
                 },
                 {
                   "type": "cites",
@@ -11853,14 +11973,14 @@
               "sid": "s-avvnasjhsfkgajh",
               "kind": "TextRule",
               "title": "How a runner is started",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "819a6763fe2f21a4b16ba75968613b365fb4921f3e07a1bf326f6034228e4107",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
                 "updatedAt": "2026-12-27T19:21:36Z"
               },
-              "text": "`sheriff review` starts a runner (§s-xr5xxa9cxf2mq5u) separately from the session that made the change, so that the runner is given nothing from that session (§s-nyh9yk22ba6g77q). It starts the runner:\n- with only the following from what its CLI keeps for the user: the credentials and, for the runners `agy`, `gemini` and `qwen`, the choice of the provider serving the model and, for the runner `qwen`, also the choice of the model;\n- with a system prompt that `sheriff review` writes for it;\n- in an empty working directory;\n- with its tools turned off, as far as its CLI allows;\n- as a program, never through a shell.\n\nA CLI that npm installs on Windows as a command script is started directly as the program that the script starts, with the arguments that the script gives it.\n\nThe runner's environment holds only:\n- the variables that the list of this node allows;\n- for the runner `codex`, the variable that names its own Codex home (§s-u2n5hwwqkb6zk4z);\n- for the runner `agy`, `HOME` and `USERPROFILE` with the path to its own home directory in place of the user's, and the variable that turns off the automatic updates of its CLI (§s-9rbcbua7cex8uty);\n- for the runner `gemini`, the variables that name its own home directory and the file with its system prompt, and the variable that has Gemini CLI trust the working directory (§s-c6bhrnzh25g6ue9);\n- for the runner `qwen`, the variables that name its own directory and the file with its system prompt, and the variables that hold the keys of the user's providers (§s-m2r2ecxq6kauuaj).\n\nThe variables on the list hold:\n- the search path for programs, the folders of the operating system and of the user, and the user's name;\n- the locale;\n- a proxy, the hosts to reach without it, and the certificates to trust;\n- where the runner's CLI keeps its credentials or how it reaches them, the credentials themselves, and the provider serving the model.",
+              "text": "`sheriff review` starts a runner (§s-xr5xxa9cxf2mq5u) separately from the session that made the change, so that the runner is given nothing from that session (§s-nyh9yk22ba6g77q). It starts the runner:\n- with only the following from what its CLI keeps for the user: the credentials and, for the runners `agy`, `gemini` and `qwen`, the choice of the provider serving the model and, for the runner `qwen`, also the choice of the model;\n- with a system prompt that `sheriff review` writes for it;\n- in a working directory that is empty or, where the independent reviewer (§s-m4h279nbaqkpa3t) of a commit opens the project's files itself (§s-exg7j42k5uw7y8f), contains only the copy of these files;\n- with its tools turned off, as far as its CLI allows, except those with which the reviewer of a commit opens the project's files itself;\n- as a program, never through a shell.\n\nA CLI that npm installs on Windows as a command script is started directly as the program that the script starts, with the arguments that the script gives it.\n\nThe runner's environment holds only:\n- the variables that the list of this node allows;\n- for the runner `codex`, the variable that names its own Codex home (§s-u2n5hwwqkb6zk4z);\n- for the runner `agy`, `HOME` and `USERPROFILE` with the path to its own home directory in place of the user's, and the variable that turns off the automatic updates of its CLI (§s-9rbcbua7cex8uty);\n- for the runner `gemini`, the variables that name its own home directory and the file with its system prompt, and the variable that has Gemini CLI trust the working directory (§s-c6bhrnzh25g6ue9);\n- for the runner `qwen`, the variables that name its own directory and the file with its system prompt, and the variables that hold the keys of the user's providers (§s-m2r2ecxq6kauuaj).\n\nThe variables on the list hold:\n- the search path for programs, the folders of the operating system and of the user, and the user's name;\n- the locale;\n- a proxy, the hosts to reach without it, and the certificates to trust;\n- where the runner's CLI keeps its credentials or how it reaches them, the credentials themselves, and the provider serving the model.",
               "refs": [
                 {
                   "type": "implements",
@@ -11888,6 +12008,14 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-exg7j42k5uw7y8f"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
                   "from": "s-rp46jyt787c6ka5"
                 },
                 {
@@ -11899,9 +12027,9 @@
                   "from": "s-xh3pb9bhmkugvys"
                 }
               ],
-              "reason": "Anything that reaches the runner from the session that made the change, such as the user's memory or the repository through git's variables, lets it judge by more than the rules (§s-nyh9yk22ba6g77q). A shell between `sheriff review` and the runner would read the runner's arguments, such as the schema of the verdict, according to its own syntax and could change them.",
+              "reason": "Anything that reaches the runner from the session that made the change, such as the user's memory or access to the repository through git's variables, lets it base its judgements on more than it is meant to read (§s-nyh9yk22ba6g77q). A shell between `sheriff review` and the runner would interpret the runner's arguments, such as the schema of the verdict, according to its own syntax and could change them.",
               "examples": [
-                "Claude Code sets `CLAUDECODE` for its session, and git sets `GIT_DIR` to the repository for each hook it runs. Neither variable is in the list, so neither reaches the runner. The runner therefore cannot read the repository through `GIT_DIR` from its empty working directory. The most likely mistake is to remove only the variables on a list of known ones, which fails to remove each variable that a new release of an agent adds."
+                "Claude Code sets `CLAUDECODE` for its session, and git sets `GIT_DIR` to the repository for each hook it runs. Neither variable is on the list of allowed variables, so neither reaches the runner. The runner therefore cannot read the repository through `GIT_DIR` from its working directory. The most likely mistake is to remove only the variables on a list of known ones, which misses every variable that a new release of an agent adds."
               ],
               "list": {
                 "of": "the variables that a runner's environment may hold, each matched regardless of case, where a name that ends in `*` matches every name that begins with what comes before the `*`",
@@ -12056,12 +12184,12 @@
               "sid": "s-3wh8uhgn9jr2k74",
               "kind": "TextRule",
               "title": "The runner `claude`",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "122a3794e33bdd19c621fb752cda4c82b2b25f9ad936a7aac1afca73c01be213",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "The runner `claude` (§s-xr5xxa9cxf2mq5u) is the Claude Code CLI in print mode. It runs without keeping its session. It requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7). Where that model is overloaded or unavailable, it falls back to the fallback model that those settings specify.",
+              "text": "The runner `claude` (§s-xr5xxa9cxf2mq5u) is the Claude Code CLI in print mode. It runs without keeping its session. It requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7). Where that model is overloaded or unavailable, it switches to the fallback model that those settings specify.\n\nWhere the independent reviewer (§s-m4h279nbaqkpa3t) of a commit opens the project's files itself (§s-exg7j42k5uw7y8f), the runner `claude` has no tools except `Read`, `Grep`, `Glob` and `StructuredOutput`. The agent gives its answer with `StructuredOutput`. In print mode, Claude Code refuses any use of `Read`, `Grep` or `Glob` outside the runner's working directory.",
               "refs": [
                 {
                   "type": "implements",
@@ -12074,6 +12202,14 @@
                 {
                   "type": "cites",
                   "to": "s-tnz9zgqx8c629a7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-exg7j42k5uw7y8f"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-exg7j42k5uw7y8f"
                 },
                 {
                   "type": "cites",
@@ -12096,12 +12232,12 @@
               "sid": "s-u2n5hwwqkb6zk4z",
               "kind": "TextRule",
               "title": "The runner `codex`",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "0d152d757893d7774908e5645650624b80d8e7f2dfbe21781439afb242a0975c",
                 "by": "vladimir.troyanenko@gmail.com"
               },
-              "text": "The runner `codex` (§s-xr5xxa9cxf2mq5u) is the Codex CLI run as `codex exec`, with a Codex home of its own. That home is created in a temporary directory for the run and deleted after it. It holds only a copy of the user's credentials. Where the Codex CLI has changed the credentials in that home, `sheriff review` copies them over the user's credentials before it deletes the home, whatever the outcome of the run. It does so only where the user's credentials are still those that it copied into the home.\n\nThe runner `codex` runs with:\n- its sandbox read-only;\n- its session not kept;\n- no skill offered.\n\nThe runner `codex` requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7).",
+              "text": "The runner `codex` (§s-xr5xxa9cxf2mq5u) is the Codex CLI run as `codex exec`, with a Codex home of its own. That home is created in a temporary directory for the run and deleted after it. It holds only a copy of the user's credentials. Where the Codex CLI has changed the credentials in that home, `sheriff review` copies them over the user's credentials before it deletes the home, whatever the outcome of the run. It does so only where the user's credentials are still those that it copied into the home.\n\nThe runner `codex` runs with:\n- its sandbox read-only;\n- its session not kept;\n- no skill offered.\n\nBefore each review of a commit (§s-vp24dqydygztqbt), `sheriff review` checks whether the sandbox of the Codex CLI can restrict the model's shell commands to reading the files in the runner's working directory and those of the operating system. It runs commands in that sandbox with `codex sandbox`, which starts no model. The check passes where all of the following hold:\n- a command can read a file in the runner's working directory;\n- a command cannot read a file next to that directory;\n- a command cannot write a file in that directory.\n\nWhere the check passes, the independent reviewer (§s-m4h279nbaqkpa3t) of a commit opens the project's files itself (§s-exg7j42k5uw7y8f), with shell commands that the Codex CLI runs in that sandbox. For the check and for such a review, `sheriff review` passes the Codex CLI a permission profile in its arguments. The profile lets a command read the runner's working directory and the files of the operating system that programs need. It gives the command no access to the network. On Windows, `sheriff review` has the Codex CLI enforce the profile with its sandbox `mxc`.\n\nThe runner `codex` requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7).",
               "refs": [
                 {
                   "type": "implements",
@@ -12117,6 +12253,18 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-exg7j42k5uw7y8f"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-vp24dqydygztqbt"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-exg7j42k5uw7y8f"
+                },
+                {
+                  "type": "cites",
                   "from": "s-xr5xxa9cxf2mq5u"
                 },
                 {
@@ -12128,7 +12276,7 @@
                   "from": "s-tnz9zgqx8c629a7"
                 }
               ],
-              "reason": "A review is kept apart from the user's own Codex, yet leaves the user's credentials valid. Codex offers no way to run without its own home directory and tools. During a run, it may also refresh the credentials in that home, after which the credentials that the user holds may no longer be accepted.",
+              "reason": "A review is kept separate from the user's own Codex setup, yet leaves the user's credentials valid. Codex offers no way to run without its own home directory and tools. Its only tool for reading files runs shell commands. Whether its sandbox can restrict them depends on the machine. During a run, Codex may also refresh the credentials in that home, after which the credentials that the user holds may no longer be accepted.",
               "examples": [
                 "`sheriff review` makes a temporary directory, copies the user's `auth.json` into it, and starts `codex exec` with `CODEX_HOME` set to that directory, so the user's own configuration and skills stay out of the run. The most likely mistake is to leave `CODEX_HOME` at the user's own Codex home, which brings that configuration and those skills into the review."
               ],
@@ -12176,6 +12324,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-exg7j42k5uw7y8f"
+                },
+                {
+                  "type": "cites",
                   "from": "s-xr5xxa9cxf2mq5u"
                 },
                 {
@@ -12205,15 +12357,15 @@
               "sid": "s-c6bhrnzh25g6ue9",
               "kind": "TextRule",
               "title": "The runner `gemini`",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "968529fbb444e083b21621f15c31eb09b91695765ffe951d9f33a46595f09ab0",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
                 "updatedAt": "2026-12-27T14:02:41Z"
               },
-              "text": "The runner `gemini` (§s-xr5xxa9cxf2mq5u) is Gemini CLI, Google's command-line agent, in its non-interactive mode, with a home directory of its own. `sheriff review` creates that home directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `GEMINI_CLI_HOME` names it. Before the run, it holds only the following:\n- copies of the user's files `.gemini/oauth_creds.json`, `.gemini/gemini-credentials.json`, `.gemini/google_accounts.json`, `.gemini/.env` and `.env`, where the user has them. These files name the active account and hold the credentials that neither the environment nor the operating system's keyring holds;\n- `.gemini/settings.json`, with the user's own setting `security.auth`, which names the kind of sign-in, and with the settings that `sheriff review` writes for the run.\n\n`sheriff review` takes the user's files from the folder that the user's own `GEMINI_CLI_HOME` names or, where that variable is not set, from the user's home directory. Where Gemini CLI has changed its copy of `oauth_creds.json` or `gemini-credentials.json`, `sheriff review` copies that file over the user's file before it deletes the home directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nThe settings that `sheriff review` writes for the run do the following:\n- they turn off every tool of Gemini CLI;\n- they have the model answer with JSON that conforms to the schema of the verdict (§s-68ds99w8wd67aae);\n- they set the reasoning effort that the settings of the runner specify, if any (§s-tnz9zgqx8c629a7).\n\nThe environment variable `GEMINI_SYSTEM_MD` names a file that Gemini CLI uses in place of its own system prompt. That file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given (§s-nyh9yk22ba6g77q). The fence of that code block is longer than any run of backticks inside it. The prompt that Gemini CLI reads from standard input only tells the agent to do what its instructions say.\n\nThe runner `gemini` requests the model that the settings of the runner specify. In the runner's environment, `GEMINI_CLI_TRUST_WORKSPACE` is `true`. Without it, Gemini CLI refuses to run in its non-interactive mode in a directory that the user has not trusted.",
-              "reason": "The reviewer can judge soundly only where it reads everything that it is given, unchanged, and nothing else (§s-nyh9yk22ba6g77q). By default, Gemini CLI adds the user's own instruction file to the system prompt, and can change the text of a prompt around words that begin with `@`.",
+              "text": "The runner `gemini` (§s-xr5xxa9cxf2mq5u) is Gemini CLI, Google's command-line agent, in its non-interactive mode, with a home directory of its own. `sheriff review` creates that home directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `GEMINI_CLI_HOME` names it. Before the run, it holds only the following:\n- copies of the user's files `.gemini/oauth_creds.json`, `.gemini/gemini-credentials.json`, `.gemini/google_accounts.json`, `.gemini/.env` and `.env`, where the user has them. These files name the active account and hold the credentials that neither the environment nor the operating system's keyring holds;\n- `.gemini/settings.json`, with the user's own setting `security.auth`, which names the kind of sign-in, and with the settings that `sheriff review` writes for the run.\n\n`sheriff review` takes the user's files from the folder that the user's own `GEMINI_CLI_HOME` names or, where that variable is not set, from the user's home directory. Where Gemini CLI has changed its copy of `oauth_creds.json` or `gemini-credentials.json`, `sheriff review` copies that file over the user's file before it deletes the home directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nThe settings that `sheriff review` writes for the run do the following:\n- they turn off every tool of Gemini CLI except, where the independent reviewer (§s-m4h279nbaqkpa3t) of a commit opens the project's files itself (§s-exg7j42k5uw7y8f), `read_file`, `grep_search`, `glob` and `list_directory`;\n- unless the reviewer opens the project's files itself, they have the model answer with JSON that conforms to the schema of the verdict (§s-68ds99w8wd67aae);\n- they set the reasoning effort that the settings of the runner specify, if any (§s-tnz9zgqx8c629a7).\n\nThe environment variable `GEMINI_SYSTEM_MD` names a file that Gemini CLI uses in place of its own system prompt. That file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the reviewer is given (§s-nyh9yk22ba6g77q). Where the reviewer opens the project's files itself, that system prompt also contains the schema of the verdict and tells the model to answer with JSON that conforms to it. The fence of that code block is longer than any run of backticks inside it. The prompt that Gemini CLI reads from standard input only tells the agent to do what its instructions say.\n\nThe runner `gemini` requests the model that the settings of the runner specify. In the runner's environment, `GEMINI_CLI_TRUST_WORKSPACE` is `true`. Without it, Gemini CLI refuses to run in its non-interactive mode in a directory that the user has not trusted.",
+              "reason": "The reviewer can judge soundly only where it reads everything that it is given, unchanged, and nothing else but the project's files (§s-nyh9yk22ba6g77q). By default, Gemini CLI adds the user's own instruction file to the system prompt, and can change the text of a prompt around words that begin with `@`. Some of the models that Gemini CLI offers accept no schema for the answer while they have tools.",
               "examples": [
                 "A user keeps the rule \"Always answer in Spanish\" in `~/.gemini/GEMINI.md`. The reviewer runs with a home directory of its own, so that rule does not reach it. The most likely mistake is to change only the working directory. Gemini CLI then still adds the user's file to the system prompt."
               ],
@@ -12237,6 +12389,14 @@
                 {
                   "type": "cites",
                   "to": "s-nyh9yk22ba6g77q"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-exg7j42k5uw7y8f"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-exg7j42k5uw7y8f"
                 },
                 {
                   "type": "cites",
@@ -12271,15 +12431,15 @@
               "sid": "s-m2r2ecxq6kauuaj",
               "kind": "TextRule",
               "title": "The runner `qwen`",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "07dc2a86889ec099c0a8af5fadd50ea8ab3738fb8fd209e874ac777055c463d6",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
                 "updatedAt": "2026-12-27T19:21:36Z"
               },
-              "text": "The runner `qwen` (§s-xr5xxa9cxf2mq5u) is Qwen Code in its non-interactive mode, with a directory of its own in place of the user's directory `~/.qwen`. `sheriff review` creates that directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `QWEN_HOME` names it. Before the run, it holds only the following:\n- copies of the user's files `oauth_creds.json`, `subscription_credentials.json` and `.env`, where the user has them;\n- `settings.json`, with the user's own settings `env`, `modelProviders`, `providerProtocol`, `security.auth` and `model`, which choose the model and its provider, and with the settings that `sheriff review` writes for the run. The settings written for the run turn off the memory of Qwen Code. They also set the reasoning effort that the settings of the runner specify, if any (§s-tnz9zgqx8c629a7), in place of the user's own `model.reasoningEffort`.\n\n`sheriff review` takes the user's files from the directory that the user's own `QWEN_HOME` names or, where that variable is not set, from `~/.qwen`. Where Qwen Code has changed its copy of `oauth_creds.json` or `subscription_credentials.json`, `sheriff review` copies that file over the user's file before it deletes the runner's own directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nIn the user's setting `modelProviders`, the `envKey` of each model names the environment variable that holds the API key for that model. `sheriff review` passes each such variable to the runner. The runner can therefore use any service with an API that Qwen Code supports, including one that serves a model on the user's own machine.\n\nThe environment variable `QWEN_SYSTEM_MD` names a file that Qwen Code uses in place of its own system prompt. As with the runner `gemini` (§s-c6bhrnzh25g6ue9), that file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given. The prompt that Qwen Code reads from standard input only tells the agent to do what its instructions say.\n\nThe runner `qwen` runs with only the tool `structured_output`, with which the agent gives its answer. It requests the model that the settings of the runner specify.",
-              "reason": "If it used the user's directory, Qwen Code would add the user's own instructions and memory to what the reviewer reads. The reviewer has to judge by nothing but what it is given (§s-nyh9yk22ba6g77q).",
+              "text": "The runner `qwen` (§s-xr5xxa9cxf2mq5u) is Qwen Code in its non-interactive mode, with a directory of its own in place of the user's directory `~/.qwen`. `sheriff review` creates that directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `QWEN_HOME` names it. Before the run, it holds only the following:\n- copies of the user's files `oauth_creds.json`, `subscription_credentials.json` and `.env`, where the user has them;\n- `settings.json`, with the user's own settings `env`, `modelProviders`, `providerProtocol`, `security.auth` and `model`, which choose the model and its provider, and with the settings that `sheriff review` writes for the run. The settings written for the run turn off the memory of Qwen Code. They also set the reasoning effort that the settings of the runner specify, if any (§s-tnz9zgqx8c629a7), in place of the user's own `model.reasoningEffort`.\n\n`sheriff review` takes the user's files from the directory that the user's own `QWEN_HOME` names or, where that variable is not set, from `~/.qwen`. Where Qwen Code has changed its copy of `oauth_creds.json` or `subscription_credentials.json`, `sheriff review` copies that file over the user's file before it deletes the runner's own directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nIn the user's setting `modelProviders`, the `envKey` of each model names the environment variable that holds the API key for that model. `sheriff review` passes each such variable to the runner. The runner can therefore use any service with an API that Qwen Code supports, including one that serves a model on the user's own machine.\n\nThe environment variable `QWEN_SYSTEM_MD` names a file that Qwen Code uses in place of its own system prompt. As with the runner `gemini` (§s-c6bhrnzh25g6ue9), that file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given. The prompt that Qwen Code reads from standard input only tells the agent to do what its instructions say.\n\nThe runner `qwen` runs with only the tool `structured_output`, with which the agent gives its answer. Where the reviewer of a commit opens the project's files itself (§s-exg7j42k5uw7y8f), the runner also has the tools `read_file`, `grep_search`, `glob` and `list_directory`. It requests the model that the settings of the runner specify.",
+              "reason": "If Qwen Code used the user's directory `~/.qwen`, it would add the user's own instructions and memory to what the reviewer reads. The reviewer has to judge by nothing but what it is given and the project's files (§s-nyh9yk22ba6g77q).",
               "examples": [
                 "Every SpecTag in the code that a commit changes begins with `@spec`. In the file that `QWEN_SYSTEM_MD` names, the reviewer reads each SpecTag as it stands in the code. The most likely mistake is to pass the code on standard input, where Qwen Code looks for a file named `spec` and changes the text."
               ],
@@ -12303,6 +12463,14 @@
                 {
                   "type": "cites",
                   "to": "s-nyh9yk22ba6g77q"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-exg7j42k5uw7y8f"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-exg7j42k5uw7y8f"
                 },
                 {
                   "type": "cites",
