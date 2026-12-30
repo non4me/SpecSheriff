@@ -32,8 +32,8 @@
     "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "node --test \"test/unit/**/*.test.ts\"",
-    "test:e2e": "node --test \"test/e2e/**/*.test.ts\""
+    "test:unit": "node scripts/run-tests.mjs \"test/unit/**/*.test.ts\"",
+    "test:e2e": "node scripts/run-tests.mjs \"test/e2e/**/*.test.ts\""
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.6.0",
