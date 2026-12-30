@@ -9,7 +9,8 @@ import { NONE, sid } from "../fixture.ts";
 import { codeProject, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, withGenerator } from "../code-project.ts";
 
 const TASK = "sheriff.task.md";
-const step = (title: string, { done = false, rules = `§${sid("open")}`, what = "The system does it." } = {}) => `- [${done ? "x" : " "}] **${title}** ${what}\n  Rules: ${rules}\n`;
+const step = (title: string, { done = false, rules = `§${sid("open")}`, account = "none", what = "The system does it." } = {}) =>
+  `- [${done ? "x" : " "}] **${title}** ${what}\n  Rules: ${rules}\n  Takes into account: ${account}\n`;
 /** The text of a task file that lacks nothing, with the given steps. */
 const task = (steps: string, { title = "Accounts can be opened", leaves = "" } = {}) =>
   `# ${title}\n\n## What is to be solved\nNobody can open an account.\n\n## Why\nPeople wait.\n\n${leaves && `## What the task leaves out\n${leaves}\n`}## Steps\n${steps}`;
@@ -49,11 +50,13 @@ test("@spec s-zefk589ykh37b8u finds the task file only at sheriff.task.md in the
 test("@spec s-x29efvyv77tv3qc accepts a task file with a title, the sections and steps in the form that the rule describes", async () => {
   assert.deepEqual(await refusedIn(task(step("Opening an account.") + step("Listing the states", { rules: `§${sid("open")}, §${sid("states")}` }))), []);
   // A checkbox can contain a capital X, and a step that implements no rule says why it is needed.
-  assert.deepEqual(await refusedIn(task(`- [X] **Opening an account.** The system opens it.\n  Rules: §${sid("open")}\n${step("Moving the store", { rules: "none, because the next step stops the processing from outside" })}`)), []);
+  assert.deepEqual(await refusedIn(task(`- [X] **Opening an account.** The system opens it.\n  Rules: §${sid("open")}\n  Takes into account: none\n${step("Moving the store", { rules: "none, because the next step stops the processing from outside" })}`)), []);
   // A step can run over several lines, contain a list of its own and an example in a fence, and the list can be numbered.
-  const long = `1. [ ] **Opening\n   an account** The system opens the account:\n\n   - with its owner;\n   - with its amount.\n\n   \`\`\`\n   ## Steps\n   \`\`\`\n\n   Rules: §${sid("open")}\n2. [ ] **Listing** The states are listed.\n   Rules: §${sid("states")}\n`;
+  const long = `1. [ ] **Opening\n   an account** The system opens the account:\n\n   - with its owner;\n   - with its amount.\n\n   \`\`\`\n   ## Steps\n   \`\`\`\n\n   Rules: §${sid("open")}\n   Takes into account: §${sid("states")}\n2. [ ] **Listing** The states are listed.\n   Rules: §${sid("states")}\n   Takes into account: none\n`;
   assert.deepEqual(await refusedIn(task(long)), []);
   assert.deepEqual(await refusedIn(task(step("Opening an account.")).replaceAll("\n", "\r\n")), []);
+  // A step can take several nodes into account, and a node that is not a rule, such as a section.
+  assert.deepEqual(await refusedIn(task(step("Opening an account.", { account: `§${sid("states")}, §${sid("accounts")}` }))), []);
 });
 
 test("@spec s-x29efvyv77tv3qc accepts the section on what the task leaves out where each of its items cites a rule and says what is left out", async () => {
@@ -71,9 +74,19 @@ test("@spec s-x29efvyv77tv3qc finds a step only in a list item with a checkbox, 
 });
 
 test("@spec s-x29efvyv77tv3qc finds the rules of a step only in its Rules: line, each cited by § followed by its sid", async () => {
-  await onlyRefusal(task(`- [ ] **Opening an account.** The system opens it (§${sid("open")}).\n`), /^sheriff\.task\.md:10: the step "Opening an account\." lacks the line "Rules:"/);
-  await onlyRefusal(task(`- [ ] **Opening an account.** The system opens it. Rules: §${sid("open")}\n`), /lacks the line "Rules:"/);
+  await onlyRefusal(task(`- [ ] **Opening an account.** The system opens it (§${sid("open")}).\n  Takes into account: none\n`), /^sheriff\.task\.md:10: the step "Opening an account\." lacks the line "Rules:"/);
+  for (const before of [" ", "\n  It follows these "]) {
+    await onlyRefusal(task(`- [ ] **Opening an account.** The system opens it.${before}Rules: §${sid("open")}\n  Takes into account: none\n`), /lacks the line "Rules:"/);
+  }
   await onlyRefusal(task(step("Opening an account.", { rules: sid("open") })), /^sheriff\.task\.md:11: .*neither cites a rule, .* nor says why the step is needed/);
+});
+
+test("@spec s-x29efvyv77tv3qc finds the nodes that a step takes into account only in its Takes into account: line, each cited by § followed by its sid", async () => {
+  const opening = (rest: string) => task(`- [ ] **Opening an account.** The system opens it.${rest}\n  Rules: §${sid("open")}\n`);
+  for (const rest of [` It lists the states (§${sid("states")}).`, ` Takes into account: §${sid("states")}`, `\n  It Takes into account: §${sid("states")}`]) {
+    await onlyRefusal(opening(rest), /^sheriff\.task\.md:10: the step "Opening an account\." lacks the line "Takes into account:"/);
+  }
+  await onlyRefusal(task(step("Opening an account.", { account: sid("states") })), /^sheriff\.task\.md:12: .*"Takes into account:".*neither cites a node/);
 });
 
 test("@spec s-kbb9uqt5pthmgar refuses a task file that lacks the title of the task", async () => {
@@ -106,8 +119,8 @@ test("@spec s-kbb9uqt5pthmgar refuses the section ## What the task leaves out wh
 });
 
 test("@spec s-kbb9uqt5pthmgar refuses a step that lacks a title, and two steps with the same title", async () => {
-  await onlyRefusal(task(`- [ ] The system opens an account.\n  Rules: §${sid("open")}\n`), /^sheriff\.task\.md:10: .*lacks a title/);
-  await onlyRefusal(task(step("Opening an account.") + step("Listing the states.") + step("Opening an account.")), /^sheriff\.task\.md:14: .*"Opening an account\.".*line 10/);
+  await onlyRefusal(task(`- [ ] The system opens an account.\n  Rules: §${sid("open")}\n  Takes into account: none\n`), /^sheriff\.task\.md:10: .*lacks a title/);
+  await onlyRefusal(task(step("Opening an account.") + step("Listing the states.") + step("Opening an account.")), /^sheriff\.task\.md:16: .*"Opening an account\.".*line 10/);
 });
 
 test("@spec s-kbb9uqt5pthmgar refuses a step that does not say what is to be done in it", async () => {
@@ -115,9 +128,16 @@ test("@spec s-kbb9uqt5pthmgar refuses a step that does not say what is to be don
 });
 
 test("@spec s-kbb9uqt5pthmgar refuses a step without a Rules: line, and a Rules: line that neither cites a rule nor says why the step is needed", async () => {
-  await onlyRefusal(task("- [ ] **Opening an account.** The system opens it.\n"), /^sheriff\.task\.md:10: the step "Opening an account\." lacks the line "Rules:"/);
+  await onlyRefusal(task("- [ ] **Opening an account.** The system opens it.\n  Takes into account: none\n"), /^sheriff\.task\.md:10: the step "Opening an account\." lacks the line "Rules:"/);
   for (const rules of ["", "none", "none, because", "to be found"]) {
     await onlyRefusal(task(step("Opening an account.", { rules })), /^sheriff\.task\.md:11: .*neither cites a rule, .* nor says why the step is needed/);
+  }
+});
+
+test("@spec s-kbb9uqt5pthmgar refuses a step without a Takes into account: line, and such a line that neither cites a node nor is Takes into account: none", async () => {
+  await onlyRefusal(task(`- [ ] **Opening an account.** The system opens it.\n  Rules: §${sid("open")}\n`), /^sheriff\.task\.md:10: the step "Opening an account\." lacks the line "Takes into account:"/);
+  for (const account of ["", "nothing", "none, because the step is small", "to be found"]) {
+    await onlyRefusal(task(step("Opening an account.", { account })), /^sheriff\.task\.md:12: the line "Takes into account:" of the step "Opening an account\." neither cites a node, .* nor is "Takes into account: none"/);
   }
 });
 
@@ -136,9 +156,9 @@ test("@spec s-kbb9uqt5pthmgar refuses an item of the section ## What the task le
 
 test("@spec s-kbb9uqt5pthmgar leaves it to sheriff citations to refuse a sid that names no node", async () => {
   const root = codeProject();
-  put(root, TASK, task(step("Opening an account.", { rules: `§${NONE}` }), { leaves: `- §${NONE}: the external name.\n` }));
+  put(root, TASK, task(step("Opening an account.", { rules: `§${NONE}`, account: `§${NONE}` }), { leaves: `- §${NONE}: the external name.\n` }));
   assert.deepEqual(await refused(root), []);
-  assert.deepEqual((await citationsOutside(root)).map((f) => f.where), [`${TASK}:10`, `${TASK}:14`]);
+  assert.deepEqual((await citationsOutside(root)).map((f) => f.where), [`${TASK}:10`, `${TASK}:14`, `${TASK}:15`]);
 });
 
 test("@spec s-kbb9uqt5pthmgar refuses nothing where the repository holds no task file", async () => {
@@ -188,6 +208,7 @@ test("@spec s-7yxhhxff68hbedh refuses a commit that changes, unticks or removes 
   for (const [steps, what] of [
     [step(A, { done: true, what: "Another text." }) + open(B, C), /^sheriff\.task\.md:10: .*"Opening an account\.".*marked as done.*changed/],
     [step(A, { done: true, rules: `§${sid("states")}` }) + open(B, C), /"Opening an account\.".*changed/],
+    [step(A, { done: true, account: `§${sid("states")}` }) + open(B, C), /"Opening an account\.".*changed/],
     [open(A, B, C), /^sheriff\.task\.md:10: .*"Opening an account\."/],
     [open(B, C), /^sheriff\.task\.md: .*"Opening an account\.".*removed/],
   ] as const) {

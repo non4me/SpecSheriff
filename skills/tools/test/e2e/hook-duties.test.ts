@@ -448,7 +448,7 @@ function withTask(first: string, second: string): string {
   return root;
 }
 const taskFile = (first: string, second: string) => `# Accounts\n\n## What is to be solved\nThe amount is wrong.\n\n## Why\nPeople lose money.\n\n## Steps\n${first}${second}`;
-const taskStep = (box: string, title: string, what: string) => `- [${box}] **${title}** ${what}\n  Rules: §${sid("open")}\n`;
+const taskStep = (box: string, title: string, what: string) => `- [${box}] **${title}** ${what}\n  Rules: §${sid("open")}\n  Takes into account: none\n`;
 
 test("@spec s-477gtdrkw34dzxw the git hooks give the SpecSheriff tools the environment variables by which the tools tell an agent's commit from a person's and recognise a commit made by git commit --amend", () => {
   const second = taskStep(" ", "Halving", "The amount is halved.");

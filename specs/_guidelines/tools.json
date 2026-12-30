@@ -9303,12 +9303,12 @@
                   "title": "An incomplete task file",
                   "status": "approved",
                   "approval": {
-                    "fingerprint": "bc25de576fae91120d7a7a690d226775e0c8af10e7c5bac7db082accbc4aefdf",
+                    "fingerprint": "d74f31f16d29d8e6405f833eec01fcb3be6923dab2f7969334ae1f287c7ba659",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-29T14:17:18Z"
+                    "updatedAt": "2026-12-30T17:33:12Z"
                   },
-                  "text": "`sheriff binding` refuses the task file (§s-rrgwyrexcb2schp) in each of the following cases (§s-ugqjgwud8ycemrm, §s-nvdr83c635bsmhe, §s-x29efvyv77tv3qc):\n- it lacks the title of the task;\n- it lacks the section `## What is to be solved` or `## Why`, or one of them is empty;\n- it lacks the section `## Steps`, or that section contains no step;\n- the section `## What the task leaves out` is empty, or contains anything other than list items that each cite a rule and contain text besides the citation;\n- a step lacks a title, or two steps have the same title;\n- a step does not say what is to be done in it;\n- a step lacks the line `Rules:`, or that line neither cites a rule nor says why the step is needed;\n- the line `Rules:` of a step, or an item of the section `## What the task leaves out`, cites a node that is not a rule, such as a section;\n- an item of the section `## What the task leaves out` cites a rule that neither has a todo (§s-t28j22vbdmmeqnh) nor is cited in one.\n\nEach refusal names the task file and, where there is one, the line, and says what is missing or wrong there. A sid that names no node is left to `sheriff citations` (§s-m8nmfsxkcfu7cjp).",
+                  "text": "`sheriff binding` refuses the task file (§s-rrgwyrexcb2schp) in each of the following cases (§s-ugqjgwud8ycemrm, §s-nvdr83c635bsmhe, §s-x29efvyv77tv3qc):\n- it lacks the title of the task;\n- it lacks the section `## What is to be solved` or `## Why`, or one of them is empty;\n- it lacks the section `## Steps`, or that section contains no step;\n- the section `## What the task leaves out` is empty, or contains anything other than list items that each cite a rule and contain text besides the citation;\n- a step lacks a title, or two steps have the same title;\n- a step does not say what is to be done in it;\n- a step lacks the line `Rules:`, or that line neither cites a rule nor says why the step is needed;\n- a step lacks the line `Takes into account:`, or that line neither cites a node nor is `Takes into account: none`;\n- the line `Rules:` of a step, or an item of the section `## What the task leaves out`, cites a node that is not a rule, such as a section;\n- an item of the section `## What the task leaves out` cites a rule that neither has a todo (§s-t28j22vbdmmeqnh) nor is cited in one.\n\nEach refusal names the task file and, where there is one, the line, and says what is missing or wrong there. A sid that names no node is left to `sheriff citations` (§s-m8nmfsxkcfu7cjp).",
                   "refs": [
                     {
                       "type": "implements",
@@ -9349,6 +9349,7 @@
                       "skills/tools/test/unit/task.test.ts::@spec s-kbb9uqt5pthmgar refuses a step that does not say what is to be done in it",
                       "skills/tools/test/unit/task.test.ts::@spec s-kbb9uqt5pthmgar refuses a step that lacks a title, and two steps with the same title",
                       "skills/tools/test/unit/task.test.ts::@spec s-kbb9uqt5pthmgar refuses a step without a Rules: line, and a Rules: line that neither cites a rule nor says why the step is needed",
+                      "skills/tools/test/unit/task.test.ts::@spec s-kbb9uqt5pthmgar refuses a step without a Takes into account: line, and such a line that neither cites a node nor is Takes into account: none",
                       "skills/tools/test/unit/task.test.ts::@spec s-kbb9uqt5pthmgar refuses a task file that lacks the section ## What is to be solved or the section ## Why, or in which one of these sections is empty",
                       "skills/tools/test/unit/task.test.ts::@spec s-kbb9uqt5pthmgar refuses a task file that lacks the section on the steps, or whose section on the steps contains no step",
                       "skills/tools/test/unit/task.test.ts::@spec s-kbb9uqt5pthmgar refuses a task file that lacks the title of the task",
@@ -11183,12 +11184,12 @@
           "title": "The form of the task file",
           "status": "approved",
           "approval": {
-            "fingerprint": "5481083e23761dd974f68f903def4647947480c3de935d75a63e55505a25eb4f",
+            "fingerprint": "9f6dc356bdda4a1f4963f3da123ad5f32858767790f0afe703796dd00d076634",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-29T16:37:05Z"
+            "updatedAt": "2026-12-30T17:33:12Z"
           },
-          "text": "The task file (§s-rrgwyrexcb2schp, §s-zefk589ykh37b8u) is written in Markdown. It contains:\n- a first-level heading, which is the title of the task;\n- the section `## What is to be solved`;\n- the section `## Why`;\n- the section `## What the task leaves out`, if the task implements a rule only in part. This section is a list with one item for each part that is left out. Each item cites the rule and says which part is left out. It also names the thing that this part depends on and that the system does not have yet, and the later task that is to implement this part;\n- the section `## Steps`, a list with one item for each step.\n\nEach item of the section `## Steps` is a task list item, as GitHub Flavored Markdown defines it. Such an item describes a step, not a task. It contains:\n- a checkbox: `[ ]` or, once the step is marked as done (§s-qdnarhfm5gc273w), `[x]` or `[X]`;\n- the title of the step, in bold and different from the titles of the other steps;\n- what is to be done in the step;\n- a line of its own that begins, after its indentation, with `Rules:` and cites each rule that the step implements. For a step that implements no rule, this line is `Rules: none, because` followed by the reason why the step is needed.\n\nA rule is cited by `§` followed by its sid.",
+          "text": "The task file (§s-rrgwyrexcb2schp, §s-zefk589ykh37b8u) is written in Markdown. It contains:\n- a first-level heading, which is the title of the task;\n- the section `## What is to be solved`;\n- the section `## Why`;\n- the section `## What the task leaves out`, if the task implements a rule only in part. This section is a list with one item for each part that is left out. Each item cites the rule and says which part is left out. It also names the thing that this part depends on and that the system does not have yet, and the later task that is to implement this part;\n- the section `## Steps`, a list with one item for each step.\n\nEach item of the section `## Steps` is a task list item, as GitHub Flavored Markdown defines it. Such an item describes a step, not a task. It contains:\n- a checkbox: `[ ]` or, once the step is marked as done (§s-qdnarhfm5gc273w), `[x]` or `[X]`;\n- the title of the step, in bold and different from the titles of the other steps;\n- what is to be done in the step;\n- a line of its own that begins, after its indentation, with `Rules:` and cites each rule that the step implements. For a step that implements no rule, this line is `Rules: none, because` followed by the reason why the step is needed;\n- a line of its own that begins, after its indentation, with `Takes into account:` and cites each node that the step takes into account (§s-s2cv5n62qe6zq3g). For a step that takes no node into account, this line is `Takes into account: none`.\n\nA node is cited by `§` followed by its sid.",
           "refs": [
             {
               "type": "implements",
@@ -11208,6 +11209,10 @@
             },
             {
               "type": "cites",
+              "to": "s-s2cv5n62qe6zq3g"
+            },
+            {
+              "type": "cites",
               "from": "s-kbb9uqt5pthmgar"
             },
             {
@@ -11219,9 +11224,9 @@
               "from": "s-yaxfcg6weq6kp24"
             }
           ],
-          "reason": "People and agents read and write the task file as ordinary text, while the SpecSheriff tools still find in it each step, its state and its rules.",
+          "reason": "People and agents read and write the task file as ordinary text, while the SpecSheriff tools still find in it each step, its state, its rules and the nodes that it takes into account.",
           "examples": [
-            "A step that is not done yet has the following two lines: `- [ ] **Cancelling a waiting request.** The system takes the request out of the queue and tells the user who made it.` and `  Rules: §<sid>, §<sid>`. The most likely mistake is to cite the rules only in the description of the step. The SpecSheriff tools look for the rules of a step only in its `Rules:` line."
+            "A step that is not done yet has the following three lines: `- [ ] **Cancelling a waiting request.** The system takes the request out of the queue and tells the user who made it.`, `  Rules: §<sid>, §<sid>` and `  Takes into account: §<sid>`. The most likely mistake is to cite the rules only in the description of the step. The SpecSheriff tools look for the rules of a step only in its `Rules:` line."
           ],
           "meta": {
             "decisions": [
@@ -11236,6 +11241,7 @@
               "skills/tools/test/unit/task.test.ts::@spec s-x29efvyv77tv3qc accepts a task file with a title, the sections and steps in the form that the rule describes",
               "skills/tools/test/unit/task.test.ts::@spec s-x29efvyv77tv3qc accepts the section on what the task leaves out where each of its items cites a rule and says what is left out",
               "skills/tools/test/unit/task.test.ts::@spec s-x29efvyv77tv3qc finds a step only in a list item with a checkbox, and takes the step to be marked as done where the checkbox contains x or X",
+              "skills/tools/test/unit/task.test.ts::@spec s-x29efvyv77tv3qc finds the nodes that a step takes into account only in its Takes into account: line, each cited by § followed by its sid",
               "skills/tools/test/unit/task.test.ts::@spec s-x29efvyv77tv3qc finds the rules of a step only in its Rules: line, each cited by § followed by its sid"
             ]
           }

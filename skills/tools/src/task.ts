@@ -13,6 +13,10 @@ const WHY = "Why";
 const LEFT_OUT = "What the task leaves out";
 const STEPS = "Steps";
 
+/** The beginnings of the two lines of a step that cite nodes. */
+const RULES = "Rules:";
+const ACCOUNT = "Takes into account:";
+
 interface Line {
   at: number;
   text: string;
@@ -36,10 +40,12 @@ export interface Step {
   at: number;
   done: boolean;
   title: string;
-  /** What is to be done in the step: its text without its title and its `Rules:` lines. */
+  /** What is to be done in the step: its text without its title, its `Rules:` lines and its `Takes into account:` lines. */
   description: string;
   /** Each `Rules:` line: its number and the text that follows `Rules:`. */
   rules: Array<{ at: number; text: string }>;
+  /** Each `Takes into account:` line: its number and the text that follows `Takes into account:`. */
+  account: Array<{ at: number; text: string }>;
   /** The whole text of the step apart from its checkbox, by which two versions of the step are compared. */
   text: string;
 }
@@ -87,15 +93,17 @@ function stepOf({ at, lines }: Item): Step[] {
   const box = /^\[([ xX])\](?: +|$)/.exec(lines[0]!.text);
   if (!box) return [];
   const own = [{ ...lines[0]!, text: lines[0]!.text.slice(box[0].length) }, ...lines.slice(1)];
-  const isRules = (l: Line) => l !== own[0] && !l.fenced && l.text.trimStart().startsWith("Rules:");
-  const body = own.filter((l) => !isRules(l)).map((l) => l.text).join("\n");
+  const begins = (l: Line, label: string) => l !== own[0] && !l.fenced && l.text.trimStart().startsWith(label);
+  const after = (label: string) => own.filter((l) => begins(l, label)).map((l) => ({ at: l.at, text: l.text.trim().slice(label.length).trim() }));
+  const body = own.filter((l) => !begins(l, RULES) && !begins(l, ACCOUNT)).map((l) => l.text).join("\n");
   const bold = /^(\*\*|__)(?=\S)((?:(?!\n\s*\n)[\s\S])*?\S)\1/.exec(body);
   return [{
     at,
     done: box[1] !== " ",
     title: collapsed(bold?.[2] ?? ""),
     description: collapsed(body.slice(bold?.[0].length ?? 0)),
-    rules: own.filter(isRules).map((l) => ({ at: l.at, text: l.text.trim().slice("Rules:".length).trim() })),
+    rules: after(RULES),
+    account: after(ACCOUNT),
     text: collapsed(own.map((l) => l.text).join("\n")),
   }];
 }
@@ -182,11 +190,15 @@ export function incompleteTask(root: string, spec: Specification, isRule: (kind?
     else if (first.has(step.title)) refuse(step.at, `${named(step)} has the same title as the step in line ${first.get(step.title)!.at}`);
     else first.set(step.title, step);
     if (!saysSomething(step.description)) refuse(step.at, `${named(step)} does not say what is to be done in it`);
-    if (!step.rules.length) refuse(step.at, `${named(step)} lacks the line "Rules:", which cites each rule that the step implements`);
+    if (!step.rules.length) refuse(step.at, `${named(step)} lacks the line "${RULES}", which cites each rule that the step implements`);
     for (const { at, text } of step.rules) {
       const sids = cited(text);
-      if (!sids.length && !/^none, because\s+\S/.test(text)) refuse(at, `the line "Rules:" of ${named(step)} neither cites a rule, by § followed by its sid, nor says why the step is needed, as "Rules: none, because <reason>"`);
+      if (!sids.length && !/^none, because\s+\S/.test(text)) refuse(at, `the line "${RULES}" of ${named(step)} neither cites a rule, by § followed by its sid, nor says why the step is needed, as "${RULES} none, because <reason>"`);
       notRules(at, sids);
+    }
+    if (!step.account.length) refuse(step.at, `${named(step)} lacks the line "${ACCOUNT}", which cites each node that the step takes into account, or is "${ACCOUNT} none"`);
+    for (const { at, text } of step.account) {
+      if (!cited(text).length && text !== "none") refuse(at, `the line "${ACCOUNT}" of ${named(step)} neither cites a node, by § followed by its sid, nor is "${ACCOUNT} none"`);
     }
   }
   return found;

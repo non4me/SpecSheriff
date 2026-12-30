@@ -204,7 +204,7 @@ test("@spec s-f5rz6b7dhxejjts sheriff commit-message checks the message against 
   assert.equal(refused.status, 1, "the commit marks no step");
   assert.match(refused.said, /^sheriff\.task\.md: /m);
   assert.doesNotMatch(refused.said, /the message does not name it/);
-  put(root, "sheriff.task.md", `# Doubling\n\n## What is to be solved\nAmounts are too small.\n\n## Why\nPeople ask.\n\n## Steps\n- [x] **Doubling the amount.** It is doubled.\n  Rules: §${sid("open")}\n`);
+  put(root, "sheriff.task.md", `# Doubling\n\n## What is to be solved\nAmounts are too small.\n\n## Why\nPeople ask.\n\n## Steps\n- [x] **Doubling the amount.** It is doubled.\n  Rules: §${sid("open")}\n  Takes into account: none\n`);
   const passed = message();
   assert.equal(passed.status, 0, passed.said);
   run(["review", "message.txt"]);

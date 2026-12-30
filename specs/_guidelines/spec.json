@@ -4153,6 +4153,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-s2cv5n62qe6zq3g"
+                },
+                {
+                  "type": "cites",
                   "from": "s-t9j29hppag2nren"
                 },
                 {
@@ -11351,12 +11355,12 @@
               "title": "The contents of the task file",
               "status": "approved",
               "approval": {
-                "fingerprint": "dd239f7813e070f9dd539275f884e212b49d95e00da942a2d626fcbc274312e1",
+                "fingerprint": "d158925e60c4ecf5a962bd1b3a7490e1c3992bf8dabd81c86cadf5ac361a56ed",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T16:36:53Z"
+                "updatedAt": "2026-12-30T17:19:44Z"
               },
-              "text": "The task file (§s-rrgwyrexcb2schp) states:\n- the title of the task;\n- the problem that the task is to solve;\n- why that problem is to be solved;\n- the steps of the task (§s-p7f5g2fv6as7q26), in the order in which they are to be carried out;\n- for each step: its title, what is to be done in it, and the sid of each rule that the step implements in full or in part. For a step that implements no rule, such as one that only prepares the code for a later step, the task file says why the step is needed;\n- for each rule that the task implements only in part (§s-dp76x2zfcrk6a9j): the rule's sid, the part that the task leaves out, the thing that this part depends on and that the system does not have yet, and the later task that is to implement this part.\n\nThe task file refers to what the system must do only by the sids of the rules that state it (§s-xqs2e24mx5253ye).",
+              "text": "The task file (§s-rrgwyrexcb2schp) states:\n- the title of the task;\n- the problem that the task is to solve;\n- why that problem is to be solved;\n- the steps of the task (§s-p7f5g2fv6as7q26), in the order in which they are to be carried out;\n- for each step: its title, what is to be done in it, the sid of each rule that the step implements in full or in part, and the sid of each node that the step takes into account (§s-s2cv5n62qe6zq3g). For a step that implements no rule, such as one that only prepares the code for a later step, the task file says why the step is needed;\n- for each rule that the task implements only in part (§s-dp76x2zfcrk6a9j): the rule's sid, the part that the task leaves out, the thing that this part depends on and that the system does not have yet, and the later task that is to implement this part.\n\nThe task file refers to what the system must do only by the sids of the rules that state it (§s-xqs2e24mx5253ye).",
               "refs": [
                 {
                   "type": "cites",
@@ -11375,12 +11379,20 @@
                   "to": "s-xqs2e24mx5253ye"
                 },
                 {
+                  "type": "cites",
+                  "to": "s-s2cv5n62qe6zq3g"
+                },
+                {
                   "type": "checks",
                   "from": "s-ugqjgwud8ycemrm"
                 },
                 {
                   "type": "cites",
                   "from": "s-dp76x2zfcrk6a9j"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-s2cv5n62qe6zq3g"
                 },
                 {
                   "type": "implements",
@@ -11431,6 +11443,10 @@
                 {
                   "type": "cites",
                   "from": "s-sezkj22xwmrw3mk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-s2cv5n62qe6zq3g"
                 },
                 {
                   "type": "cites",
@@ -11570,6 +11586,56 @@
             },
             {
               "location": "_guidelines/spec/11.6",
+              "sid": "s-s2cv5n62qe6zq3g",
+              "kind": "TextRule",
+              "title": "The nodes that a step takes into account",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "ce52aab30ceb5f33cf32a7a455aa24e687d410cd8c0412ff1b47f7c62d30fe3c",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-30T17:33:12Z"
+              },
+              "text": "A step of a task (§s-p7f5g2fv6as7q26) takes a node into account if whoever carries out the step needs the node to write the step's tests and code correctly. The rules that the step implements are not among these nodes. Such a node can be, for example, a term that a rule of the step uses, or a rule that the step's code could break.\n\nFor each step, whoever plans the task considers the following nodes, decides which of them the step takes into account, and names these in the task file (§s-fyr7c22b5mtg26b):\n- each node to which a rule that the step implements has a link;\n- each node that has a link of any type other than `cites` (§s-sn6au3vcr9uy5pm) to such a rule;\n- each other node that they know to bear on the step.\n\nBefore an agent carries out a step, it reads in full the rules that the step implements and the nodes that the step takes into account. Where the agent finds that the step has to take another node into account, it reads that node too and adds its sid to the task file.",
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-p7f5g2fv6as7q26"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sn6au3vcr9uy5pm"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-fyr7c22b5mtg26b"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-fyr7c22b5mtg26b"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-x29efvyv77tv3qc"
+                }
+              ],
+              "reason": "An agent that reads only the rules that it implements can break other rules without noticing. An agent that reads the whole specification fills its context window with nodes that the step does not need. The choice is recorded in the task file, so it is not lost when the work is interrupted. A reviewer can also see from it which nodes the step had to respect.",
+              "examples": [
+                "A step implements a rule on cancelling a request. The rule uses the term \"account request\", and a second rule, which refines the first, says that a request of an archived account cannot be cancelled. The step takes both nodes into account. The most likely mistake is to name every node that is linked to the rule without considering whether the step needs it."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-29",
+                    "problem": "Agents chose for themselves which parts of a project's specification to read before they wrote code. Nothing recorded the choice, so it was lost when a session ended, and no reviewer could see it. Following links to any depth from a single rule can reach most of a specification.",
+                    "ruling": "The owner decided that a script proposes an initial list of the nodes that a step takes into account. The agent accepts, extends or narrows this list, considering the state of the project and the phase of the task. The proposal goes one link deep and no further.",
+                    "type": "textual"
+                  }
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/11.7",
               "sid": "s-qdnarhfm5gc273w",
               "kind": "TextRule",
               "title": "One commit for each step",
@@ -11623,7 +11689,7 @@
               }
             },
             {
-              "location": "_guidelines/spec/11.7",
+              "location": "_guidelines/spec/11.8",
               "sid": "s-zrk74kau78qxh83",
               "kind": "TextRule",
               "title": "How long the task file is kept",
