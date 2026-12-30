@@ -421,7 +421,7 @@ an environment variable, a git alias, or a command passed as a string to another
 - `commit-msg` checks that the message of a commit that changes code names every rule to which a SpecTag binds the code that the commit
   adds or changes (`sheriff commit-message`). Then an independent reviewer makes the judgements
   that no check can make (`sheriff review`). The reviewer is Claude Code, Codex CLI, Antigravity CLI, Gemini CLI or Qwen Code. It is given
-  only the change and the rules that bear on it, and it can neither read nor change your files. It judges whether the code does what its rules say and nothing that they do
+  the change and the rules that bear on it, and it reads the code and the tests in a copy of the files that git tracks. It cannot change your files. It judges whether the code does what its rules say and nothing that they do
   not say, whether the tests of each rule whose code the commit changes check everything that the rule
   requires, and whether each comment that the commit adds or changes agrees with the code and its rules.
   It also judges a commit message's statement that a rule's implementation needs no change, and a node
@@ -627,7 +627,7 @@ from `sheriff json` must from then on read `owners`, a list.
 ## What the plugin runs, sends and fetches
 
 Everything the plugin does happens on your machine, with one exception. The independent reviewer sends Claude
-the changes that a commit makes, and what Claude needs to judge an agent's request to approve nodes on your behalf.
+the changes that a commit makes, the project's files that Claude opens to judge them, and what Claude needs to judge an agent's request to approve nodes on your behalf.
 It sends them through Claude Code and under your account. Where `review.runner` in the project's `sheriff.config.json`
 is set to `codex`, the reviewer sends the same data to OpenAI instead, through Codex CLI and under the account with
 which you signed in to Codex CLI. Where it is set to `agy`, the reviewer sends the data to Google, through Antigravity CLI and
@@ -713,27 +713,35 @@ Besides what `spec-init` writes into the repository, the plugin writes the follo
 ### What it sends
 
 On each commit that gives the reviewer something to judge, as [What the checks refuse](#what-the-checks-refuse)
-describes, `sheriff review` runs your `claude` command, the CLI of Claude Code. It runs Claude Code with no tools,
+describes, `sheriff review` runs your `claude` command, the CLI of Claude Code. It runs Claude Code with
 no MCP servers, none of your settings files and no saved session, and gives it only the following:
-- the reviewer's instructions, which are the same for every commit;
+- the reviewer's instructions;
 - the commit message;
 - the wording of each rule that the commit message names;
 - the wording of each rule to which a SpecTag binds code or a test that the commit adds, changes or removes;
 - the wording of each rule to which a SpecTag binds code or a test described by a comment that the commit adds or changes;
-- the code and the comments that the commit adds or changes, with the code that each such comment describes;
-- for each rule to which a SpecTag binds code or a test, where the commit adds, changes or removes that code or test:
-  all the tests bound to that rule, directly or through `implements` links, as they stand after the commit. These
-  include the tests that the commit does not change;
+- the comments that the commit adds or changes;
 - for each rule whose implementation, as the commit message states, needs no change: the rule's wording before
-  and after the commit, and the code and the tests bound to the rule. That code may include code that the commit
-  does not change;
+  and after the commit;
 - for each node of the technical appendix that the commit approves: its wording, and the rules of the base
   specification that bear on it;
 - the commit's diff, in which each file that the commit changes and that is generated from the specification is
-  listed by name only.
+  listed by name only;
+- the path, the line numbers and the SpecTags of each piece of code and of each test that the reviewer needs for its judgements:
+  - the code and the tests that the commit adds or changes;
+  - the code described by each comment that the commit adds or changes;
+  - for each rule to which a SpecTag binds code or a test that the commit adds, changes or removes: all the tests bound to
+    that rule, directly or through `implements` links, including those that the commit does not change;
+  - for each rule whose implementation, as the commit message states, needs no change: the code and the tests bound to
+    the rule, including those that the commit does not change.
 
-When the agent asks the reviewer to approve nodes on your behalf, `sheriff request-approval` runs your `claude`
-command in the same way, and gives it only the following:
+The reviewer opens the code and the tests itself, in a copy of your project's files. `sheriff review` makes the copy in a temporary folder
+and deletes it after the review. The copy contains the files that git tracks, as they are staged, except those named `GEMINI.md`. During the review,
+the only tools that Claude Code has are `Read`, `Grep`, `Glob` and the one with which it gives its answer. With the first three, it can open any file in the copy, and
+no other file on your machine. Claude Code also sends whatever it reads in the copy.
+
+When the agent asks the reviewer to approve nodes on your behalf, `sheriff request-approval` also runs your `claude`
+command, but with no copy of your files and no tools to open them. It gives the command only the following:
 - the reviewer's instructions for such a request;
 - the request, with the wording of each node that it names;
 - where the request rests on a decision of yours:
@@ -759,7 +767,7 @@ command in the same way, and gives it only the following:
 `sheriff request-approval` cannot find a decision that you typed into another agent, into the Antigravity app or into the Antigravity IDE. In that case, you approve the node yourself, with
 `sheriff approve`.
 
-`sheriff doctor --read`, whether you or the agent run it, runs your `claude` command as `sheriff review` does, and
+`sheriff doctor --read`, whether you or the agent runs it, runs your `claude` command as `sheriff request-approval` does, and
 gives that command only the following:
 - the instructions of the reader of instruction files for agents;
 - the text of each instruction file for agents outside SpecSheriff's block of instructions, with the file's path, the
@@ -774,7 +782,11 @@ environment in which you commit. Claude Code then sends all of this to that prov
 settings files, so a provider that you set only in a settings file is not used for the review.
 
 Where another agent runs the reviewer, each of the three `sheriff` commands above runs that agent's CLI instead of
-`claude` and gives it the same data. Codex CLI sends the data to OpenAI. Antigravity CLI sends the data to Google, under the account with which
+`claude` and gives it the same data, with one exception. Antigravity CLI is given no copy of your files. For the review of a commit, it is given the
+text of each piece of code and of each test in the list above instead. The same holds for Codex CLI if its sandbox cannot restrict the model's shell commands to
+reading the copy and the files of the operating system. `sheriff review` checks this before each review.
+
+Codex CLI sends the data to OpenAI. Antigravity CLI sends the data to Google, under the account with which
 you signed in to Antigravity and at your expense. Where the environment variable `GOOGLE_GEMINI_BASE_URL` names a different address
 for the Gemini API, and Antigravity CLI is set to use that API, the data goes to that address instead. Gemini CLI also sends the data to that address if you
 use Gemini CLI with an API key. In every other case, Gemini CLI sends the data to Google, under the account with which you signed in to Gemini CLI. Qwen Code sends the data to the provider of the model that you have chosen in Qwen Code.

@@ -113,10 +113,16 @@ one agent for both reviewers, with the value `claude`, `codex`, `agy`, `gemini` 
 ## The reviewer
 
 At each commit that changes code, the commit-msg hook asks an independent reviewer whether the code
-does only what its rules say and whether the tests of those rules check everything that the rules require. With this plugin it runs `codex exec` in an empty folder, with its own
+does only what its rules say and whether the tests of those rules check everything that the rules require. With this plugin, the hook runs `codex exec` in a temporary folder, with a
 Codex home made for the run. That home contains only a copy of your sign-in credentials. None of your settings,
-instructions, skills or hooks reach the reviewer. Its tools are turned off, and it cannot write to any file.
-If Codex refreshes that copy during the run, `sheriff review` overwrites your own credentials with it, so that
+instructions, skills or hooks reach the reviewer.
+
+The reviewer opens the code and the tests itself, in a copy of the files that git tracks. The commit-msg hook makes the copy in the temporary folder in which `codex exec` runs, and deletes it
+after the review. The reviewer opens the files with shell commands, which Codex runs in its sandbox. There, a command can read only the copy and the
+files of the operating system. It cannot write to any file or reach the network. Before each review, the hook checks that the sandbox enforces
+these limits on reading and writing. If it does not, the reviewer is given the text of the code and of the tests instead, and its shell commands are turned off.
+
+If Codex refreshes the copy of your sign-in credentials during the run, `sheriff review` overwrites your own credentials with it, so that
 you stay signed in to Codex. If your credentials have changed in the meantime, it leaves them as they are.
 The reviewer is also given the environment variables `CODEX_API_KEY` and `CODEX_ACCESS_TOKEN`, whichever of them you
 have set. With them, it can sign in with your API key or access token if Codex keeps no sign-in credentials for you.

@@ -8,7 +8,7 @@
       "sid": "s-qtq7t32yfqj2yzw",
       "kind": "section",
       "title": "The tools",
-      "status": "draft",
+      "status": "approved",
       "text": "How the SpecSheriff tools carry out the SpecSheriff guidelines, the extensions of the guidelines (§s-mbmnsnxenmavu3z), and the checks and code generators that a project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze).",
       "refs": [
         {
@@ -6244,7 +6244,7 @@
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
-          "status": "draft",
+          "status": "approved",
           "text": "How each check of the main table of checks (§s-jau82aq9juv9zzh) and of the table of checks of each extension of the guidelines (§s-gpzs5fcxvp6jkrp) is carried out, and which command carries it out.",
           "refs": [
             {
@@ -9656,7 +9656,7 @@
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
-              "status": "draft",
+              "status": "approved",
               "text": "How the checks that neither `sheriff validate` nor `sheriff binding` makes are carried out, and which command carries out each.",
               "refs": [
                 {
@@ -10281,10 +10281,12 @@
                   "sid": "s-rd9nftptjuz6bwv",
                   "kind": "TextRule",
                   "title": "The judgement on the code that a commit changes",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "f07826fb27519805baff646a733dca6ab51ea0a513003db0dd71b194f044bccb",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "e09206750a141895a29f722be5a2b27b03a40221354c912c4ce1c2d55c91558f",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-30T21:26:50Z"
                   },
                   "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it for a defect in the code that the commit adds or changes (§s-zn4vrdpnv9bch62). Each finding names the rule that it concerns, the file and the line.\n\nThe reviewer judges the changed code in every commit that adds or changes the system's code (§s-hheus6f395ynqvc), including its tests, outside the files generated from the specification (§s-qyjw8xez6t6adc3). Besides what `sheriff review` gives the reviewer in every review (§s-vp24dqydygztqbt), it shows the reviewer (§s-exg7j42k5uw7y8f) the changed code outside the files generated from the specification. That code consists of the following:\n- each symbol (§s-kgbzk2ph9e6jfb4) whose code the commit adds or changes (§s-2x58az67bm6cxq2);\n- each file that the commit adds or changes and that is bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft);\n- each test that the commit adds or changes.\n\nWhere the commit adds or changes the code outside every symbol of a file, which the SpecSheriff tools treat as one more symbol (§s-2x58az67bm6cxq2), `sheriff review` shows the reviewer that code in the same way.\n\nThe reviewer refuses the commit where any of the following holds:\n- a changed symbol or file whose SpecTags (§s-8xw4mgvpexyvw5q) name rules does something that none of those rules states;\n- a changed test checks something that the rule its SpecTag names does not state;\n- the changed code other than tests leaves out something required by a rule that a SpecTag on that code names, or by a rule that the commit's message names anywhere other than in an `Implementation-Needs-No-Change` trailer (§s-7gab4ptjt2khfr5);\n- a changed symbol or file carries a SpecTag naming a rule that it does not implement;\n- a changed symbol or file carries `@spec none` (§s-5z5gnu7pahr82xp), but implements the system's logic (§s-2jcmb9xe9d64t2t);\n- a changed symbol or file carries `@spec none` whose text does not say what the technology that the system is built with requires of it (§s-5z5gnu7pahr82xp).\n\nA finding on code that carries `@spec none` names the rule on how code is bound to its rules (§s-kgbzk2ph9e6jfb4) as the rule that it concerns.",
                   "refs": [
@@ -10355,9 +10357,14 @@
                   ],
                   "meta": {
                     "tests": [
+                      "skills/tools/test/unit/gates.test.ts::@spec s-rd9nftptjuz6bwv asks the reviewer to refuse the commit in each case that the rule lists and, in a finding on code that carries `@spec none`, to name the rule on how code is bound to its rules",
                       "skills/tools/test/unit/gates.test.ts::@spec s-rd9nftptjuz6bwv gives the reviewer each changed file bound as a whole and the changed code outside every symbol, whole, with its lines and the SpecTags at the file's start",
                       "skills/tools/test/unit/gates.test.ts::@spec s-rd9nftptjuz6bwv gives the runner the changed symbols and tests of the system's code, telling a symbol with no SpecTag from one that carries `@spec none`",
-                      "skills/tools/test/unit/gates.test.ts::@spec s-rd9nftptjuz6bwv gives the runner the nodes with their reasons and each changed symbol in full with the SpecTags that bind it, and asks it to judge each symbol, file and test"
+                      "skills/tools/test/unit/gates.test.ts::@spec s-rd9nftptjuz6bwv gives the runner the nodes with their reasons and each changed symbol in full with the SpecTags that bind it, and asks it to judge each symbol, file and test",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-rd9nftptjuz6bwv judges no code in the files generated from the specification",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-rd9nftptjuz6bwv refuses the commit for a finding on the changed code, and names the rule, the file and the line",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-rd9nftptjuz6bwv shows the reviewer only the symbols, the files bound as a whole, the tests and the code outside every symbol that the commit adds or changes",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-rd9nftptjuz6bwv shows each changed symbol, each changed file bound as a whole, the changed code outside every symbol and each changed test to a reviewer that opens the files itself"
                     ]
                   }
                 },
@@ -10366,12 +10373,12 @@
                   "sid": "s-swwa85yvjyb4zpf",
                   "kind": "TextRule",
                   "title": "The judgement on the tests of a rule",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "81846dfa136e590de0d5874458b38928aff5ea32c5149aaffc82f4fc294f70be",
+                    "fingerprint": "15a622c455444a1be47d83220bf591280ac2a17e4a2ef4788c60cd8660513b1e",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-18T01:17:10Z"
+                    "updatedAt": "2026-12-30T21:26:50Z"
                   },
                   "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it because the tests of a rule leave out something that the rule requires (§s-eqqzhb7tu4cmsg7). Each finding names the rule and what its tests leave out.\n\nThe reviewer judges the tests of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to a symbol (§s-kgbzk2ph9e6jfb4), a file bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft) or a test that the commit adds, changes or removes (§s-2x58az67bm6cxq2) outside the files generated from the specification (§s-qyjw8xez6t6adc3).\n\nFor each such rule, `sheriff review` gives the reviewer the rule's wording, and shows the reviewer (§s-exg7j42k5uw7y8f) each test bound to the rule, directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).\n\nThe reviewer refuses the commit unless, for each requirement that each such rule states, including each condition, each exception and each case, at least one test bound to the rule would fail if the system's code broke that requirement. This also holds for a requirement that code generated from the specification carries out.",
                   "refs": [
@@ -10428,7 +10435,11 @@
                     "tests": [
                       "skills/tools/test/unit/gates.test.ts::@spec s-swwa85yvjyb4zpf asks the reviewer to refuse the commit unless every requirement of the rule has a test that would fail if the code broke that requirement, including each condition, each exception, each case and each requirement that generated code carries out",
                       "skills/tools/test/unit/gates.test.ts::@spec s-swwa85yvjyb4zpf gives the reviewer, for each rule bound to the code that the commit changes, every test bound to the rule directly or through implements links, including the tests that the commit leaves unchanged",
-                      "skills/tools/test/unit/gates.test.ts::@spec s-swwa85yvjyb4zpf leaves out the tests of a rule bound only to code in the files generated from the specification"
+                      "skills/tools/test/unit/gates.test.ts::@spec s-swwa85yvjyb4zpf has the reviewer judge the tests of each rule that a SpecTag binds, before or after the commit, to a symbol, a file bound as a whole or a test that the commit adds, changes or removes, and gives the reviewer the rule's wording",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-swwa85yvjyb4zpf leaves out the tests of a rule bound only to code in the files generated from the specification",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-swwa85yvjyb4zpf refuses the commit for a finding on the tests of a rule, and names the rule and what its tests leave out",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-swwa85yvjyb4zpf shows the reviewer the tests bound to a rule through a chain of several implements links",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-swwa85yvjyb4zpf shows a reviewer that opens the files itself, for each rule bound to the code that the commit changes, each test bound to the rule directly or through implements links"
                     ]
                   }
                 },
@@ -10437,10 +10448,12 @@
                   "sid": "s-kgqxg4gunzynwsv",
                   "kind": "TextRule",
                   "title": "The judgement on a statement that a rule's implementation needs no change",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "f140d9dd8929b4f3c3369f4f2c47c993944f3c6e461b559f4f6269c641792b8b",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "ecabad30a7447c999c16c978f06af1266d6478a0c2de9bbe691900a3710068aa",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-30T21:26:50Z"
                   },
                   "text": "`sheriff review` refuses a commit whose message, in the judgement of the independent reviewer (§s-m4h279nbaqkpa3t), falsely states that a rule's implementation needs no change (§s-nudrdn5xvcg262k). Each finding names the rule. `sheriff review` refuses a commit because of such a finding only where the commit leaves the specification approved (§s-qzthyh7yqvfhsa2). Where the commit leaves it a draft, `sheriff review` disregards such a finding silently.\n\nA commit's message uses a trailer (§s-7gab4ptjt2khfr5) to state that a rule's implementation needs no change. The reviewer judges the statement about each rule that such a trailer names, whatever the specification's approval status. For each such rule, `sheriff review` shows the reviewer (§s-exg7j42k5uw7y8f) the tests and the code bound to the rule (§s-6fw72j65jkqrfpf).",
                   "refs": [
@@ -10483,7 +10496,11 @@
                   ],
                   "meta": {
                     "tests": [
-                      "skills/tools/test/unit/gates.test.ts::@spec s-kgqxg4gunzynwsv gives the reviewer, for each rule that a trailer names, its wording before and after the commit, and the code and the tests bound to it in full, directly or through implements links"
+                      "skills/tools/test/unit/gates.test.ts::@spec s-kgqxg4gunzynwsv gives the reviewer, for each rule that a trailer names, its wording before and after the commit, and the code and the tests bound to it in full, directly or through implements links",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-kgqxg4gunzynwsv refuses the commit for a finding on a statement that a rule's implementation needs no change, naming the rule, only where the commit leaves the specification approved, and disregards the finding silently where the commit leaves it a draft",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-kgqxg4gunzynwsv shows the reviewer the code and the tests bound to a rule through a chain of several implements links",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-kgqxg4gunzynwsv shows the reviewer, for each of several rules that trailers name, the code bound to the rule, including each file bound as a whole",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-kgqxg4gunzynwsv shows a reviewer that opens the files itself, for each rule that a trailer names, the code and the tests bound to the rule"
                     ]
                   }
                 },
@@ -10568,10 +10585,12 @@
                   "sid": "s-7vpsdsy8dpqdy6r",
                   "kind": "TextRule",
                   "title": "The judgement on a comment that a commit adds or changes",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "650d3fc858220d63a3212b307c59b265b4128845e26ba486183da6053f79e32d",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "03d2b5398d58b9bb05323a10b82feeb76c39cfc842da66cd185e5a9c5e7f9677",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-30T21:26:50Z"
                   },
                   "text": "`sheriff review` reports each finding of the independent reviewer (§s-m4h279nbaqkpa3t) on a comment that a commit adds or changes (§s-td4e3rdga6azav9) only as a warning. Each such finding names the file, the line and the problem, and also each rule that the comment contradicts.\n\nThe reviewer judges the comments in the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3). In a file whose syntax trees the SpecSheriff tools build (§s-u6mj5yv8ngnz79v), the comments are the parts of the file that the SpecSheriff tools treat as comments and leave out of the trees. In any other file, the reviewer itself tells the comments apart from the code.\n\nA commit adds or changes a comment where, with whitespace left out, the comment's text differs from the text of every comment in the same file in the commit's parent (§s-2x58az67bm6cxq2). The reviewer judges the text of a comment, except its SpecTags (§s-8xw4mgvpexyvw5q), since a change to a SpecTag is a change to the code (§s-9j2mmnuuwmx5ksn).\n\nThe reviewer judges comments in every commit that adds or changes a comment, including a commit that changes no code. `sheriff review` shows the reviewer (§s-exg7j42k5uw7y8f) the code that each such comment describes, in addition to what it gives the reviewer in every review (§s-vp24dqydygztqbt). That code is the following:\n- for a comment in a file bound as a whole (§s-kgbzk2ph9e6jfb4): that file;\n- for a comment in a symbol (§s-kgbzk2ph9e6jfb4) or a test, or directly above one (§s-33fw3ga4ctd94dq): the innermost such symbol or test;\n- for any other comment: the symbol or the test that follows it, or the whole file where no symbol or test follows it.\n\nThe reviewer finds a problem with a comment only where either of the following holds:\n- the comment states something that the code it describes does not do;\n- the comment contradicts a rule that a SpecTag on that code names.",
                   "refs": [
@@ -10643,7 +10662,13 @@
                   "meta": {
                     "tests": [
                       "skills/tools/test/unit/gates.test.ts::@spec s-7vpsdsy8dpqdy6r asks for a verdict on a commit that changes only comments, and gives the reviewer each changed comment with the code that it describes",
-                      "skills/tools/test/unit/gates.test.ts::@spec s-7vpsdsy8dpqdy6r counts a comment whose text differs only in its SpecTags or its whitespace as unchanged"
+                      "skills/tools/test/unit/gates.test.ts::@spec s-7vpsdsy8dpqdy6r asks the reviewer to judge the text of a comment without its SpecTags, to find a problem only where the comment states something that the code does not do or contradicts a rule that a SpecTag on that code names, and to name each rule that it contradicts",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-7vpsdsy8dpqdy6r counts a comment whose text differs only in its SpecTags or its whitespace as unchanged",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-7vpsdsy8dpqdy6r judges a comment only where its text, with whitespace ignored, differs from the text of every comment in the same file in the commit's parent",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-7vpsdsy8dpqdy6r judges only the comments in the system's code, and none in the files generated from the specification",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-7vpsdsy8dpqdy6r names, as the code that a comment describes, the innermost symbol or test that the comment is in or directly above, otherwise the symbol or the test that follows it, and otherwise the whole file",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-7vpsdsy8dpqdy6r only warns of a finding on a comment, and names the file, the line, the problem and the rules that the comment contradicts",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-7vpsdsy8dpqdy6r shows a reviewer that opens the files itself, for each comment that the commit adds or changes, the comment and the location of the code that it describes"
                     ]
                   }
                 },
@@ -10895,7 +10920,13 @@
                   "sid": "s-exg7j42k5uw7y8f",
                   "kind": "TextRule",
                   "title": "How the reviewer is shown code and tests",
-                  "status": "draft",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "4a4d126b3c1431c6a09a12df5a1004cacaa381c0c38f8b219767340900e8d72c",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-30T21:26:50Z"
+                  },
                   "text": "`sheriff review` shows a piece of code or a test to the independent reviewer (§s-m4h279nbaqkpa3t) of a commit by naming the path of its file in the repository, its lines and the SpecTags (§s-8xw4mgvpexyvw5q) that bind it to nodes, as the commit leaves them.\n\nWith each of the following runners (§s-xr5xxa9cxf2mq5u), the reviewer of a commit opens the project's files itself:\n- `claude` (§s-3wh8uhgn9jr2k74);\n- `codex` (§s-u2n5hwwqkb6zk4z), where the check of its sandbox passes;\n- `gemini` (§s-c6bhrnzh25g6ue9);\n- `qwen` (§s-m2r2ecxq6kauuaj).\n\nFor a review in which the reviewer opens the files itself, `sheriff review` copies the project's files into the folder `project` in the runner's working directory. It deletes the copy after the run, whatever the outcome of the run. The copy contains each file that git tracks, as it is staged, other than the files named `GEMINI.md`.\n\nIn any other review of a commit, `sheriff review` also gives the reviewer the text of each piece of code and of each test in full, as the commit leaves it. Where the same piece or the same test is to be shown several times, for example because it is bound to several rules, `sheriff review` gives its text only the first time.",
                   "reason": "A reviewer that opens the files itself needs far fewer tokens for a large commit than one that is given every test in full. It can also look at any other file that bears on its judgements. But some CLIs do more than let it read the project's files:\n- some run the hooks and start the servers that are named by the settings in their working directory;\n- Gemini CLI adds each `GEMINI.md` in the folder that contains a file that it reads, or in a folder above that folder, to what the model reads;\n- Antigravity CLI, which the runner `agy` (§s-9rbcbua7cex8uty) runs, lets the model read any file in the folder for temporary files.",
                   "examples": [
@@ -10978,7 +11009,16 @@
                       "type": "cites",
                       "from": "s-m2r2ecxq6kauuaj"
                     }
-                  ]
+                  ],
+                  "meta": {
+                    "tests": [
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f copies each file that git tracks, as it is staged, other than the files named GEMINI.md, into the folder project in the runner's working directory, and nothing else",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f deletes the copy after a run that gave a verdict, after one that ended with an error and after one that exceeded its time limit",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f gives the reviewer the text of each piece of code and of each test in full with the runner agy, and with the runner codex where the check of its sandbox fails, and copies no file",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f where a piece of code or a test is to be shown several times, gives its text only the first time",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f with the runners claude, codex, gemini and qwen, shows the reviewer each piece of code and each test by its path in the repository, its line numbers and its SpecTags, without its text"
+                    ]
+                  }
                 }
               ]
             }
@@ -11698,7 +11738,7 @@
           "sid": "s-v36s7dm8s3yewtr",
           "kind": "section",
           "title": "Who runs the reviewer",
-          "status": "draft",
+          "status": "approved",
           "text": "How `sheriff review` runs the independent reviewer (§s-m4h279nbaqkpa3t), and how it reads the reviewer's verdict.",
           "refs": [
             {
@@ -11974,12 +12014,12 @@
               "sid": "s-avvnasjhsfkgajh",
               "kind": "TextRule",
               "title": "How a runner is started",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "819a6763fe2f21a4b16ba75968613b365fb4921f3e07a1bf326f6034228e4107",
+                "fingerprint": "ec56aa0df0ea433e5a75b5e24b452338b189216d93492be08d03ac37a8d503a8",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-27T19:21:36Z"
+                "updatedAt": "2026-12-30T21:26:50Z"
               },
               "text": "`sheriff review` starts a runner (§s-xr5xxa9cxf2mq5u) separately from the session that made the change, so that the runner is given nothing from that session (§s-nyh9yk22ba6g77q). It starts the runner:\n- with only the following from what its CLI keeps for the user: the credentials and, for the runners `agy`, `gemini` and `qwen`, the choice of the provider serving the model and, for the runner `qwen`, also the choice of the model;\n- with a system prompt that `sheriff review` writes for it;\n- in a working directory that is empty or, where the independent reviewer (§s-m4h279nbaqkpa3t) of a commit opens the project's files itself (§s-exg7j42k5uw7y8f), contains only the copy of these files;\n- with its tools turned off, as far as its CLI allows, except those with which the reviewer of a commit opens the project's files itself;\n- as a program, never through a shell.\n\nA CLI that npm installs on Windows as a command script is started directly as the program that the script starts, with the arguments that the script gives it.\n\nThe runner's environment holds only:\n- the variables that the list of this node allows;\n- for the runner `codex`, the variable that names its own Codex home (§s-u2n5hwwqkb6zk4z);\n- for the runner `agy`, `HOME` and `USERPROFILE` with the path to its own home directory in place of the user's, and the variable that turns off the automatic updates of its CLI (§s-9rbcbua7cex8uty);\n- for the runner `gemini`, the variables that name its own home directory and the file with its system prompt, and the variable that has Gemini CLI trust the working directory (§s-c6bhrnzh25g6ue9);\n- for the runner `qwen`, the variables that name its own directory and the file with its system prompt, and the variables that hold the keys of the user's providers (§s-m2r2ecxq6kauuaj).\n\nThe variables on the list hold:\n- the search path for programs, the folders of the operating system and of the user, and the user's name;\n- the locale;\n- a proxy, the hosts to reach without it, and the certificates to trust;\n- where the runner's CLI keeps its credentials or how it reaches them, the credentials themselves, and the provider serving the model.",
               "refs": [
@@ -12115,16 +12155,17 @@
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-avvnasjhsfkgajh gives Antigravity CLI the path to its own home directory in HOME and USERPROFILE, and the variable that turns its automatic updates off, and passes on one of the user's variables only where the list of variables allows it",
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-avvnasjhsfkgajh gives Antigravity CLI, of what it keeps for the user, only the credentials and the choice of the provider serving the model, with the reviewer's own system prompt and no tool but finish",
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-avvnasjhsfkgajh starts Antigravity CLI in an empty directory, with none of the variables of the session that made the change",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh of everything that the Codex CLI keeps for the user, sheriff review gives it only the credentials, in a Codex home of its own that the variable CODEX_HOME names. sheriff review starts the Codex CLI in an empty directory, with the system prompt that sheriff review writes, and with only those of the user's variables that the list of variables allows",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh of everything that the Codex CLI keeps for the user, sheriff review gives it only the credentials, in a Codex home of its own that the variable CODEX_HOME names. Where the reviewer does not open the project's files itself, sheriff review starts the Codex CLI in an empty directory. It starts the Codex CLI with the system prompt that sheriff review writes, and with only those of the user's variables that the list of variables allows",
                   "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh passes a runner only the environment variables that it needs, and none that an agent or git sets",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh sheriff review starts the Codex CLI with the reviewer's own system prompt, and turns off every tool that a setting can turn off. sheriff review also keeps the Codex CLI from reading any AGENTS.md, because another user of the machine could put one into the system's temporary directory",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the Claude Code CLI in an empty directory, with the system prompt that sheriff review writes and with none of the settings, servers, commands, tools, sessions or variables of the session that made the change",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the Claude Code CLI with no tools, settings, MCP servers or slash commands, and with the reviewer's own system prompt",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh sheriff review starts the Codex CLI with the reviewer's own system prompt and, where the reviewer does not open the project's files itself, turns off every tool that a setting can turn off. sheriff review also keeps the Codex CLI from reading any AGENTS.md, because another user of the machine could put one into the system's temporary directory",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the Claude Code CLI with no settings, MCP servers or slash commands, with the reviewer's own system prompt and, where the reviewer does not open the project's files itself, with no tools",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the Claude Code CLI with the system prompt that sheriff review writes, with none of the settings, servers, commands, tools or variables of the session that made the change, without keeping a session and, where the reviewer does not open the project's files itself, in an empty directory",
                   "skills/tools/test/unit/gates.test.ts::@spec s-avvnasjhsfkgajh starts the program that an npm command script starts, with the arguments that the script passes, rather than starting the script through a shell",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-avvnasjhsfkgajh gives Gemini CLI and Qwen Code only the following from what each of them keeps for the user: the credentials, the settings that name the provider serving the model and, for Qwen Code, the settings that name the model",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-avvnasjhsfkgajh has Gemini CLI and Qwen Code stop looking for .env and for instruction files at the directory made for the run, so that neither CLI reads a file that another user of the machine has put into the directory for temporary files. The .env in the directory made for the run contains only what the user's own .env contains",
-                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code in an empty directory, with the runner's own variables, with those of the user's variables that the list allows and, for Qwen Code, with those that hold the keys of the user's providers. None of the variables of the session that made the change reaches them",
-                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code with the system prompt that sheriff review writes and with their tools turned off, as far as each of the two CLIs allows. Qwen Code returns its answer through the tool structured_output, so this tool stays on"
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code with the system prompt that sheriff review writes and, where the reviewer does not open the project's files itself, with their tools turned off, as far as each of the two CLIs allows. Qwen Code returns its answer through the tool structured_output, so this tool stays on",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code, where the reviewer does not open the project's files itself, in an empty directory, with each runner's own variables, with those of the user's variables that the list allows and, for Qwen Code, with those that hold the keys of the user's providers. None of the variables of the session that made the change reaches them",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-avvnasjhsfkgajh where the reviewer opens the project's files itself, starts the runner in a working directory that contains only the copy of these files, and turns off every tool that is not needed to open them"
                 ]
               }
             },
@@ -12185,10 +12226,12 @@
               "sid": "s-3wh8uhgn9jr2k74",
               "kind": "TextRule",
               "title": "The runner `claude`",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "122a3794e33bdd19c621fb752cda4c82b2b25f9ad936a7aac1afca73c01be213",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "915941582a1febf7b824c6ba14c0df57ab42079bdc9c7f0abf262ce5c197580a",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-30T21:26:50Z"
               },
               "text": "The runner `claude` (§s-xr5xxa9cxf2mq5u) is the Claude Code CLI in print mode. It runs without keeping its session. It requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7). Where that model is overloaded or unavailable, it switches to the fallback model that those settings specify.\n\nWhere the independent reviewer (§s-m4h279nbaqkpa3t) of a commit opens the project's files itself (§s-exg7j42k5uw7y8f), the runner `claude` has no tools except `Read`, `Grep`, `Glob` and `StructuredOutput`. The agent gives its answer with `StructuredOutput`. In print mode, Claude Code refuses any use of `Read`, `Grep` or `Glob` outside the runner's working directory.",
               "refs": [
@@ -12224,7 +12267,8 @@
               "reason": "In print mode, the CLI answers once and exits, with no session that could carry an earlier conversation into the review (§s-m4h279nbaqkpa3t).",
               "meta": {
                 "tests": [
-                  "skills/tools/test/unit/gates.test.ts::@spec s-3wh8uhgn9jr2k74 starts the Claude Code CLI in print mode, without keeping a session, with the given model, reasoning effort and fallback model"
+                  "skills/tools/test/unit/gates.test.ts::@spec s-3wh8uhgn9jr2k74 starts the Claude Code CLI in print mode, without keeping a session, with the given model, reasoning effort and fallback model",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-3wh8uhgn9jr2k74 where the reviewer opens the project's files itself, gives Claude Code no tools other than Read, Grep, Glob and the one with which it gives its answer"
                 ]
               }
             },
@@ -12233,10 +12277,12 @@
               "sid": "s-u2n5hwwqkb6zk4z",
               "kind": "TextRule",
               "title": "The runner `codex`",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "0d152d757893d7774908e5645650624b80d8e7f2dfbe21781439afb242a0975c",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "3a7ed658abbd618bc0fdf85da708172f58591a419cc640da1128793b265a5c0e",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-30T21:26:50Z"
               },
               "text": "The runner `codex` (§s-xr5xxa9cxf2mq5u) is the Codex CLI run as `codex exec`, with a Codex home of its own. That home is created in a temporary directory for the run and deleted after it. It holds only a copy of the user's credentials. Where the Codex CLI has changed the credentials in that home, `sheriff review` copies them over the user's credentials before it deletes the home, whatever the outcome of the run. It does so only where the user's credentials are still those that it copied into the home.\n\nThe runner `codex` runs with:\n- its sandbox read-only;\n- its session not kept;\n- no skill offered.\n\nBefore each review of a commit (§s-vp24dqydygztqbt), `sheriff review` checks whether the sandbox of the Codex CLI can restrict the model's shell commands to reading the files in the runner's working directory and those of the operating system. It runs commands in that sandbox with `codex sandbox`, which starts no model. The check passes where all of the following hold:\n- a command can read a file in the runner's working directory;\n- a command cannot read a file next to that directory;\n- a command cannot write a file in that directory.\n\nWhere the check passes, the independent reviewer (§s-m4h279nbaqkpa3t) of a commit opens the project's files itself (§s-exg7j42k5uw7y8f), with shell commands that the Codex CLI runs in that sandbox. For the check and for such a review, `sheriff review` passes the Codex CLI a permission profile in its arguments. The profile lets a command read the runner's working directory and the files of the operating system that programs need. It gives the command no access to the network. On Windows, `sheriff review` has the Codex CLI enforce the profile with its sandbox `mxc`.\n\nThe runner `codex` requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7).",
               "refs": [
@@ -12285,7 +12331,10 @@
                 "tests": [
                   "skills/tools/test/unit/gates.test.ts::@spec s-u2n5hwwqkb6zk4z copies credentials that the Codex CLI refreshed during a run over the user's credentials, whatever the outcome of the run, unless the user's credentials have changed in the meantime",
                   "skills/tools/test/unit/gates.test.ts::@spec s-u2n5hwwqkb6zk4z runs the Codex CLI with a Codex home of its own holding a copy of the user's sign-in credentials and nothing else, which is deleted after the run",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-u2n5hwwqkb6zk4z starts the Codex CLI with the codex exec command, in a read-only sandbox, without keeping a session, with no skills and with the given model and reasoning effort"
+                  "skills/tools/test/unit/gates.test.ts::@spec s-u2n5hwwqkb6zk4z starts the Codex CLI with the codex exec command, without keeping a session, with no skills, with the given model and reasoning effort and, where the reviewer does not open the project's files itself, with the sandbox option set to read-only",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-u2n5hwwqkb6zk4z checks with the command codex sandbox, before each review, that a command in the sandbox of the Codex CLI can read a file in the runner's working directory, and can neither read a file next to that directory nor write a file in it. Where the check fails, the reviewer is given the text of the code and of the tests",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-u2n5hwwqkb6zk4z leaves the Codex CLI its shell commands where the reviewer opens the project's files itself, and otherwise turns them off and keeps the sandbox read-only",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-u2n5hwwqkb6zk4z passes the Codex CLI, for the check of its sandbox and for a review in which the reviewer opens the files, a permission profile with which a command can read only the working directory and the operating system's files, can write to no file and has no access to the network. On Windows, sheriff review also has the Codex CLI use its mxc sandbox"
                 ]
               }
             },
@@ -12358,12 +12407,12 @@
               "sid": "s-c6bhrnzh25g6ue9",
               "kind": "TextRule",
               "title": "The runner `gemini`",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "968529fbb444e083b21621f15c31eb09b91695765ffe951d9f33a46595f09ab0",
+                "fingerprint": "e713205f633414e576b002a7e64b645f1578578c7f2afc5f35f0b6677aeaf9c1",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-27T14:02:41Z"
+                "updatedAt": "2026-12-30T21:26:50Z"
               },
               "text": "The runner `gemini` (§s-xr5xxa9cxf2mq5u) is Gemini CLI, Google's command-line agent, in its non-interactive mode, with a home directory of its own. `sheriff review` creates that home directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `GEMINI_CLI_HOME` names it. Before the run, it holds only the following:\n- copies of the user's files `.gemini/oauth_creds.json`, `.gemini/gemini-credentials.json`, `.gemini/google_accounts.json`, `.gemini/.env` and `.env`, where the user has them. These files name the active account and hold the credentials that neither the environment nor the operating system's keyring holds;\n- `.gemini/settings.json`, with the user's own setting `security.auth`, which names the kind of sign-in, and with the settings that `sheriff review` writes for the run.\n\n`sheriff review` takes the user's files from the folder that the user's own `GEMINI_CLI_HOME` names or, where that variable is not set, from the user's home directory. Where Gemini CLI has changed its copy of `oauth_creds.json` or `gemini-credentials.json`, `sheriff review` copies that file over the user's file before it deletes the home directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nThe settings that `sheriff review` writes for the run do the following:\n- they turn off every tool of Gemini CLI except, where the independent reviewer (§s-m4h279nbaqkpa3t) of a commit opens the project's files itself (§s-exg7j42k5uw7y8f), `read_file`, `grep_search`, `glob` and `list_directory`;\n- unless the reviewer opens the project's files itself, they have the model answer with JSON that conforms to the schema of the verdict (§s-68ds99w8wd67aae);\n- they set the reasoning effort that the settings of the runner specify, if any (§s-tnz9zgqx8c629a7).\n\nThe environment variable `GEMINI_SYSTEM_MD` names a file that Gemini CLI uses in place of its own system prompt. That file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the reviewer is given (§s-nyh9yk22ba6g77q). Where the reviewer opens the project's files itself, that system prompt also contains the schema of the verdict and tells the model to answer with JSON that conforms to it. The fence of that code block is longer than any run of backticks inside it. The prompt that Gemini CLI reads from standard input only tells the agent to do what its instructions say.\n\nThe runner `gemini` requests the model that the settings of the runner specify. In the runner's environment, `GEMINI_CLI_TRUST_WORKSPACE` is `true`. Without it, Gemini CLI refuses to run in its non-interactive mode in a directory that the user has not trusted.",
               "reason": "The reviewer can judge soundly only where it reads everything that it is given, unchanged, and nothing else but the project's files (§s-nyh9yk22ba6g77q). By default, Gemini CLI adds the user's own instruction file to the system prompt, and can change the text of a prompt around words that begin with `@`. Some of the models that Gemini CLI offers accept no schema for the answer while they have tools.",
@@ -12420,10 +12469,11 @@
                 "tests": [
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 copies oauth_creds.json and gemini-credentials.json over the user's files where Gemini CLI has changed its copies, whatever the outcome of the run, unless the user's file has changed in the meantime",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 gives the reviewer its system prompt and its whole input in the file that GEMINI_SYSTEM_MD names, with the input in one code block whose fence is longer than any run of backticks in the input. The prompt that it passes on standard input only tells the agent to do what its instructions say",
-                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 has the settings written for the run turn off every tool of Gemini CLI, have the model answer with JSON that conforms to the schema of the verdict, and set the reasoning effort only where the runner's settings specify one",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 requests the model that the runner's settings specify, and has Gemini CLI trust the working directory",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 runs Gemini CLI in its non-interactive mode with a home directory of its own, which GEMINI_CLI_HOME names and which is deleted after the run, whatever its outcome. Before the run, that directory contains only copies of the user's files that name the active account or hold credentials, and settings.json with the user's own setting security.auth and the settings written for the run",
-                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 takes the user's files from the folder that the user's own GEMINI_CLI_HOME names or, where that variable is not set, from the user's home directory"
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 takes the user's files from the folder that the user's own GEMINI_CLI_HOME names or, where that variable is not set, from the user's home directory",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-c6bhrnzh25g6ue9 writes settings for the run that set the reasoning effort only where the runner's settings specify one and, where the reviewer does not open the project's files itself, turn off every tool of Gemini CLI and have the model answer with JSON that conforms to the schema of the verdict",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-c6bhrnzh25g6ue9 leaves Gemini CLI only the tools read_file, grep_search, glob and list_directory where the reviewer opens the project's files itself. The system prompt then contains the schema of the verdict and tells the model to answer with JSON that conforms to it, and the settings written for the run specify no schema"
                 ]
               }
             },
@@ -12432,12 +12482,12 @@
               "sid": "s-m2r2ecxq6kauuaj",
               "kind": "TextRule",
               "title": "The runner `qwen`",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "07dc2a86889ec099c0a8af5fadd50ea8ab3738fb8fd209e874ac777055c463d6",
+                "fingerprint": "744371ea171accc9a8acecadf7c010051a779656b6f5b49eabc7380e7f9ba5d7",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-27T19:21:36Z"
+                "updatedAt": "2026-12-30T21:26:50Z"
               },
               "text": "The runner `qwen` (§s-xr5xxa9cxf2mq5u) is Qwen Code in its non-interactive mode, with a directory of its own in place of the user's directory `~/.qwen`. `sheriff review` creates that directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `QWEN_HOME` names it. Before the run, it holds only the following:\n- copies of the user's files `oauth_creds.json`, `subscription_credentials.json` and `.env`, where the user has them;\n- `settings.json`, with the user's own settings `env`, `modelProviders`, `providerProtocol`, `security.auth` and `model`, which choose the model and its provider, and with the settings that `sheriff review` writes for the run. The settings written for the run turn off the memory of Qwen Code. They also set the reasoning effort that the settings of the runner specify, if any (§s-tnz9zgqx8c629a7), in place of the user's own `model.reasoningEffort`.\n\n`sheriff review` takes the user's files from the directory that the user's own `QWEN_HOME` names or, where that variable is not set, from `~/.qwen`. Where Qwen Code has changed its copy of `oauth_creds.json` or `subscription_credentials.json`, `sheriff review` copies that file over the user's file before it deletes the runner's own directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nIn the user's setting `modelProviders`, the `envKey` of each model names the environment variable that holds the API key for that model. `sheriff review` passes each such variable to the runner. The runner can therefore use any service with an API that Qwen Code supports, including one that serves a model on the user's own machine.\n\nThe environment variable `QWEN_SYSTEM_MD` names a file that Qwen Code uses in place of its own system prompt. As with the runner `gemini` (§s-c6bhrnzh25g6ue9), that file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given. The prompt that Qwen Code reads from standard input only tells the agent to do what its instructions say.\n\nThe runner `qwen` runs with only the tool `structured_output`, with which the agent gives its answer. Where the reviewer of a commit opens the project's files itself (§s-exg7j42k5uw7y8f), the runner also has the tools `read_file`, `grep_search`, `glob` and `list_directory`. It requests the model that the settings of the runner specify.",
               "reason": "If Qwen Code used the user's directory `~/.qwen`, it would add the user's own instructions and memory to what the reviewer reads. The reviewer has to judge by nothing but what it is given and the project's files (§s-nyh9yk22ba6g77q).",
@@ -12493,8 +12543,9 @@
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj passes to Qwen Code each variable that an envKey in the user's setting modelProviders names",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj requests the model that the runner's settings specify, and sets the reasoning effort that they specify in place of the user's own",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj runs Qwen Code in its non-interactive mode with a directory of its own, which QWEN_HOME names and which is deleted after the run, whatever its outcome. Before the run, that directory contains only copies of the user's files with credentials, and settings.json with the user's own settings that choose the model and its provider and with the setting that turns off Qwen Code's memory",
-                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj runs Qwen Code with only the tool structured_output",
-                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj takes the user's files from the directory that the user's own QWEN_HOME names or, where that variable is not set, from ~/.qwen"
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj runs Qwen Code with only the tool structured_output where the reviewer does not open the project's files itself",
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-m2r2ecxq6kauuaj takes the user's files from the directory that the user's own QWEN_HOME names or, where that variable is not set, from ~/.qwen",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-m2r2ecxq6kauuaj gives Qwen Code the tools read_file, grep_search, glob and list_directory in addition to structured_output where the reviewer opens the project's files itself"
                 ]
               }
             },

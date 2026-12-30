@@ -602,12 +602,18 @@ test("@spec s-hkrnp6gsgg9rs27 gives the reviewer the messages around a message t
   assert.doesNotMatch(given("Agreed in Claude Code."), EARLIER);
 });
 
-test("@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specification that bear on a node of the technical appendix, and a node's wording at its last approval for a replacement", () => {
+test("@spec s-nyh9yk22ba6g77q gives the reviewer, for a node of the technical appendix, the wording of the rule of the base specification that the node implements, of each rule with a link to or from that rule, and of each rule in the same top-level section as that rule. Where the request names a replacement, it gives the node's wording at its last approval", () => {
   const { root, config } = project();
+  editBase(root, (nodes) => {
+    nodes.push(node("limits", { kind: "section", text: "Limits.", children: [node("linked to"), node("linking", { refs: [{ type: "cites", to: sid("idle limit") }] }), node("unrelated")] }));
+    named(nodes[0].children, "idle limit").refs = [{ type: "cites", to: sid("linked to") }];
+  });
   const implemented = reviewer(falls());
   request(root, config, [sid("timeout")], { kind: "implements", rule: sid("idle limit") }, implemented);
   assert.match(implemented.input, new RegExp(`\\(${sid("idle limit")}\\)`));
   assert.match(implemented.input, /What timeout requires\./);
+  for (const name of ["idle limit", "linked to", "linking", "drafted rule"]) assert.ok(implemented.input.includes(`What ${name} requires.`), name);
+  for (const name of ["unrelated", "their rule"]) assert.ok(!implemented.input.includes(`What ${name} requires.`), name);
   const replaced = reviewer(falls());
   request(root, config, [sid("renamed")], { kind: "replacement" }, replaced);
   assert.ok(replaced.input.includes("What renamed requires.") && replaced.input.includes("What renamed requires, with the term renamed."));

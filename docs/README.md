@@ -29,9 +29,9 @@ change touches is traced exactly, and an agent is given the rules that bear on i
 the whole specification.
 
 Checks that give the same result for the same change hold the chain of rule, test and code together. The agent's hooks run them
-at each edit that the agent makes. The git hooks run them at every commit, as the last checks on each machine
+on each edit that the agent makes. The git hooks run them at every commit, as the last checks on each machine
 that can refuse the commit (§s-83ev4wwesbwnhnp, §s-jau82aq9juv9zzh). An independent reviewer,
-which sees only the change and the rules that bear on it, makes the judgements that no such check can
+which is given only the change and the rules that bear on it and reads the project's files itself, makes the judgements that no such check can
 make (§s-m4h279nbaqkpa3t, §s-nyh9yk22ba6g77q):
 - on every commit that changes code, whether that code does only what its rules say;
 - on every commit that changes code, whether the tests of each rule whose code it changes check

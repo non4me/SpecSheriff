@@ -196,7 +196,7 @@ function refreshed(name: Name): void {
 test("@spec s-c6bhrnzh25g6ue9 copies oauth_creds.json and gemini-credentials.json over the user's files where Gemini CLI has changed its copies, whatever the outcome of the run, unless the user's file has changed in the meantime", () => refreshed("gemini"));
 test("@spec s-m2r2ecxq6kauuaj copies oauth_creds.json and subscription_credentials.json over the user's files where Qwen Code has changed its copies, whatever the outcome of the run, unless the user's file has changed in the meantime", () => refreshed("qwen"));
 
-test("@spec s-c6bhrnzh25g6ue9 has the settings written for the run turn off every tool of Gemini CLI, have the model answer with JSON that conforms to the schema of the verdict, and set the reasoning effort only where the runner's settings specify one", () => {
+test("@spec s-c6bhrnzh25g6ue9 writes settings for the run that set the reasoning effort only where the runner's settings specify one and, where the reviewer does not open the project's files itself, turn off every tool of Gemini CLI and have the model answer with JSON that conforms to the schema of the verdict", () => {
   const { run } = machine("gemini");
   const { seen } = run();
   assert.deepEqual(settingsOf("gemini", seen).tools, { core: [] });
@@ -242,7 +242,7 @@ test("@spec s-m2r2ecxq6kauuaj passes to Qwen Code each variable that an envKey i
   assert.equal(run(undefined, { env: { MY_KEY: undefined } }).seen.env.MY_KEY, undefined);
 });
 
-test("@spec s-m2r2ecxq6kauuaj runs Qwen Code with only the tool structured_output", () => {
+test("@spec s-m2r2ecxq6kauuaj runs Qwen Code with only the tool structured_output where the reviewer does not open the project's files itself", () => {
   const { seen } = machine("qwen").run();
   assert.equal(seen.args[seen.args.indexOf("--core-tools") + 1], "structured_output");
   // The tools that Qwen Code 0.32.0 offers although --core-tools does not name them.
@@ -300,7 +300,7 @@ test("@spec s-avvnasjhsfkgajh gives Gemini CLI and Qwen Code only the following 
   }
 });
 
-test("@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code with the system prompt that sheriff review writes and with their tools turned off, as far as each of the two CLIs allows. Qwen Code returns its answer through the tool structured_output, so this tool stays on", () => {
+test("@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code with the system prompt that sheriff review writes and, where the reviewer does not open the project's files itself, with their tools turned off, as far as each of the two CLIs allows. Qwen Code returns its answer through the tool structured_output, so this tool stays on", () => {
   const [gemini, qwen] = [machine("gemini").run().seen, machine("qwen").run().seen];
   for (const seen of [gemini, qwen]) assert.ok(seen.system.startsWith(`${SYSTEM_PROMPT}\n\n\`\`\`\n`));
   assert.deepEqual(settingsOf("gemini", gemini).tools, { core: [] });
@@ -308,7 +308,7 @@ test("@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code with the system pr
   assert.match(qwen.args[qwen.args.indexOf("--exclude-tools") + 1]!, /^agent,.*,skill,.*,update_goal$/);
 });
 
-test("@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code in an empty directory, with the runner's own variables, with those of the user's variables that the list allows and, for Qwen Code, with those that hold the keys of the user's providers. None of the variables of the session that made the change reaches them", () => {
+test("@spec s-avvnasjhsfkgajh starts Gemini CLI and Qwen Code, where the reviewer does not open the project's files itself, in an empty directory, with each runner's own variables, with those of the user's variables that the list allows and, for Qwen Code, with those that hold the keys of the user's providers. None of the variables of the session that made the change reaches them", () => {
   const allowed = {
     gemini: { GEMINI_API_KEY: "k", GEMINI_API_KEY_AUTH_MECHANISM: "bearer", GEMINI_CLI_CUSTOM_HEADERS: "h", GEMINI_CLI_USE_COMPUTE_ADC: "true", GEMINI_FORCE_FILE_STORAGE: "true", GEMINI_FORCE_ENCRYPTED_FILE_STORAGE: "false", GEMINI_MODEL: "m", GOOGLE_API_KEY: "g", GOOGLE_GENAI_USE_VERTEXAI: "true", CLOUD_SHELL: "true", WSL_DISTRO_NAME: "Ubuntu" },
     qwen: { DASHSCOPE_API_KEY: "d", QWEN_MODEL: "m", QWEN_OAUTH: "o", OPENAI_API_KEY: "a" },

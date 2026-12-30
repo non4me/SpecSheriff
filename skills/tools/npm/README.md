@@ -221,7 +221,7 @@ neither plugin, remove these keys with `git config --global --remove-section spe
 ## Privacy
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The SpecSheriff tools fetch
-nothing from the network. The plugin file for OpenCode or Pi and the hook file for Gemini CLI or Qwen Code download only this package, from the npm registry. The reviewer sends a commit to the provider of the model that judges it, through Claude Code,
+nothing from the network. The plugin file for OpenCode or Pi and the hook file for Gemini CLI or Qwen Code download only this package, from the npm registry. The reviewer sends a commit, and the project's files that it opens to judge the commit, to the provider of the model that judges it, through Claude Code,
 Codex CLI, Antigravity CLI, Gemini CLI or Qwen Code. If the agent asks the reviewer to approve a rule on your behalf, the reviewer also sends the message in which you
 made the decision, and the messages around it.
 

@@ -1128,7 +1128,7 @@ test("@spec s-3wh8uhgn9jr2k74 starts the Claude Code CLI in print mode, without 
   assert.equal(value("--effort"), "high");
 });
 
-test("@spec s-avvnasjhsfkgajh starts the Claude Code CLI with no tools, settings, MCP servers or slash commands, and with the reviewer's own system prompt", () => {
+test("@spec s-avvnasjhsfkgajh starts the Claude Code CLI with no settings, MCP servers or slash commands, with the reviewer's own system prompt and, where the reviewer does not open the project's files itself, with no tools", () => {
   const args = claudeArgs({ claudeModel: "opus", claudeFallbackModel: "sonnet", claudeEffort: "high" }, "/prompt.md");
   for (const flag of ["--strict-mcp-config", "--disable-slash-commands"]) assert.ok(args.includes(flag), flag);
   const value = (flag: string) => args[args.indexOf(flag) + 1];
@@ -1143,7 +1143,7 @@ const codexRun = () => {
   return { args, value: (flag: string) => args[args.indexOf(flag) + 1], values: (flag: string) => args.flatMap((a, i) => (a === flag ? [args[i + 1]] : [])) };
 };
 
-test("@spec s-u2n5hwwqkb6zk4z starts the Codex CLI with the codex exec command, in a read-only sandbox, without keeping a session, with no skills and with the given model and reasoning effort", () => {
+test("@spec s-u2n5hwwqkb6zk4z starts the Codex CLI with the codex exec command, without keeping a session, with no skills, with the given model and reasoning effort and, where the reviewer does not open the project's files itself, with the sandbox option set to read-only", () => {
   const { args, value, values } = codexRun();
   assert.equal(args[0], "exec");
   for (const flag of ["--ephemeral", "--skip-git-repo-check"]) assert.ok(args.includes(flag), flag);
@@ -1154,7 +1154,7 @@ test("@spec s-u2n5hwwqkb6zk4z starts the Codex CLI with the codex exec command, 
   assert.equal(chosen[chosen.indexOf("-m") + 1], "gpt-6");
 });
 
-test("@spec s-avvnasjhsfkgajh sheriff review starts the Codex CLI with the reviewer's own system prompt, and turns off every tool that a setting can turn off. sheriff review also keeps the Codex CLI from reading any AGENTS.md, because another user of the machine could put one into the system's temporary directory", () => {
+test("@spec s-avvnasjhsfkgajh sheriff review starts the Codex CLI with the reviewer's own system prompt and, where the reviewer does not open the project's files itself, turns off every tool that a setting can turn off. sheriff review also keeps the Codex CLI from reading any AGENTS.md, because another user of the machine could put one into the system's temporary directory", () => {
   const { values } = codexRun();
   for (const setting of ["model_instructions_file='/prompt.md'", "web_search='disabled'", "project_doc_max_bytes=0"]) assert.ok(values("-c").includes(setting), setting);
   for (const feature of ["shell_tool", "unified_exec", "apps", "browser_use", "computer_use", "hooks", "image_generation", "multi_agent", "plugins", "view_image"]) {
@@ -1211,7 +1211,7 @@ test("@spec s-u2n5hwwqkb6zk4z runs the Codex CLI with a Codex home of its own ho
   }
 });
 
-test("@spec s-avvnasjhsfkgajh of everything that the Codex CLI keeps for the user, sheriff review gives it only the credentials, in a Codex home of its own that the variable CODEX_HOME names. sheriff review starts the Codex CLI in an empty directory, with the system prompt that sheriff review writes, and with only those of the user's variables that the list of variables allows", () => {
+test("@spec s-avvnasjhsfkgajh of everything that the Codex CLI keeps for the user, sheriff review gives it only the credentials, in a Codex home of its own that the variable CODEX_HOME names. Where the reviewer does not open the project's files itself, sheriff review starts the Codex CLI in an empty directory. It starts the Codex CLI with the system prompt that sheriff review writes, and with only those of the user's variables that the list of variables allows", () => {
   const user = mkdtempSync(join(tmpdir(), "sheriff-user-codex-"));
   for (const [name, text] of [["auth.json", '{"token":"t"}'], ["config.toml", 'model = "x"\n'], ["AGENTS.md", "Be someone.\n"]] as const) writeFileSync(join(user, name), text);
   const bin = mkdtempSync(join(tmpdir(), "sheriff-fake-codex-"));
@@ -1337,7 +1337,7 @@ test("@spec s-68ds99w8wd67aae treats an answer that does not conform to the sche
   for (const answered of broken) assert.match(await first(answered), /cannot be read/, JSON.stringify(answered));
 });
 
-test("@spec s-avvnasjhsfkgajh starts the Claude Code CLI in an empty directory, with the system prompt that sheriff review writes and with none of the settings, servers, commands, tools, sessions or variables of the session that made the change", () => {
+test("@spec s-avvnasjhsfkgajh starts the Claude Code CLI with the system prompt that sheriff review writes, with none of the settings, servers, commands, tools or variables of the session that made the change, without keeping a session and, where the reviewer does not open the project's files itself, in an empty directory", () => {
   const bin = mkdtempSync(join(tmpdir(), "sheriff-fake-claude-"));
   const log = join(bin, "log.json");
   // A stand-in for the Claude Code CLI: it records what it was given and answers with a verdict in the CLI's JSON envelope.
@@ -1715,6 +1715,24 @@ test("@spec s-7vpsdsy8dpqdy6r asks for a verdict on a commit that changes only c
   assert.match(SYSTEM_PROMPT, /tell the comments apart from the code/i);
 });
 
+test("@spec s-7vpsdsy8dpqdy6r judges a comment only where its text, with whitespace ignored, differs from the text of every comment in the same file in the commit's parent", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", `${OPEN}// The first.\n\n// The second.\n`);
+  put(root, "src/other.ts", "// The third.\n");
+  commitAll(root);
+  for (const [name, comments, judged] of [
+    ["moves two comments", "// The second.\n\n// The first.\n", []],
+    ["repeats a comment", "// The first.\n\n// The second.\n\n// The first.\n", []],
+    ["changes the whitespace of a comment", "//   The   first.\n\n// The second.\n", []],
+    ["changes a comment", "// The first one.\n\n// The second.\n", ["src/open.ts:5"]],
+    ["adds a comment that another file contains", "// The first.\n\n// The second.\n\n// The third.\n", ["src/open.ts:9"]],
+  ] as const) {
+    put(root, "src/open.ts", `${OPEN}${comments}`);
+    const section = sectionOf(await reviewInput(root, "Comments\n"), "The comments the commit adds or changes") ?? "";
+    assert.deepEqual([...section.matchAll(/^## (\S+)$/gm)].map(([, place]) => place), judged, `a commit that ${name}`);
+  }
+});
+
 test("@spec s-7vpsdsy8dpqdy6r counts a comment whose text differs only in its SpecTags or its whitespace as unchanged", async () => {
   const root = codeProject();
   put(root, "src/open.ts", `/** @spec ${sid("open")} */\nexport function open(amount: number) {\n  return amount;\n}\n// Spare   words.\n`);
@@ -1723,6 +1741,329 @@ test("@spec s-7vpsdsy8dpqdy6r counts a comment whose text differs only in its Sp
   let asked = 0;
   await review(root, "Reflow\n", { run: () => ((asked += 1), { status: "ok", out: "" }) });
   assert.equal(asked, 0);
+});
+
+/** The part of the reviewer's system prompt that describes one judgement. */
+const judgementOn = (name: string) => SYSTEM_PROMPT.split(/^The judgement on /m).find((part) => part.includes(`, "${name}".`))!;
+
+/** A project whose generator prints a comment and a symbol bound to `open`, with an uncommitted change that alters both. */
+function withChangedGeneratedCode(): string {
+  const root = codeProject();
+  withGenerator(root, "gen/title.ts");
+  const gen = readFileSync(join(root, "gen.mjs"), "utf8");
+  put(root, "gen.mjs", gen.replace(/content: .*?, sids:/, 'content: "/** @spec " + open.sid + " */\\nexport const title = " + JSON.stringify(open.title) + ";\\n// " + open.title + "\\n", sids:'));
+  writeTypes(root);
+  commitAll(root, "generator");
+  editSpec(root, (d) => (nodeIn(d, "open").title = "Opening"));
+  approve(root, [sid("open")], { me: OWNER });
+  writeTypes(root);
+  assert.match(readFileSync(join(root, "gen/title.ts"), "utf8"), /title = "Opening";\n\/\/ Opening/);
+  return root;
+}
+
+test("@spec s-rd9nftptjuz6bwv asks the reviewer to refuse the commit in each case that the rule lists and, in a finding on code that carries `@spec none`, to name the rule on how code is bound to its rules", () => {
+  const cases = [
+    "a changed symbol or file whose SpecTags name rules does something that none of those rules states",
+    "a changed test checks something that the rule its SpecTag names does not state",
+    "the changed code other than tests leaves out something required by a rule that a SpecTag on that code names, or by a rule that the commit's message names anywhere other than in an Implementation-Needs-No-Change trailer",
+    "a changed symbol or file carries a SpecTag naming a rule that it does not implement",
+    "a changed symbol or file carries `@spec none`, but implements the system's logic",
+    "a changed symbol or file carries `@spec none` whose text does not say what the technology that the system is built with requires of it",
+  ];
+  const [, listed] = judgementOn("code").split("Refuse the commit where any of the following holds:\n");
+  assert.deepEqual(listed!.split("\n").filter((l) => l.startsWith("- ")).map((l) => l.slice(2, -1)), cases);
+  assert.match(judgementOn("code"), /A finding on code that carries `@spec none` names s-kgbzk2ph9e6jfb4/);
+});
+
+test("@spec s-rd9nftptjuz6bwv refuses the commit for a finding on the changed code, and names the rule, the file and the line", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  const code = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles the amount" };
+  const found = await review(root, `Accounts (${sid("open")})\n`, { run: answer("refuse", [code]) });
+  assert.deepEqual(found, [{ where: "src/open.ts:3", message: `${sid("open")}: doubles the amount` }]);
+});
+
+test("@spec s-rd9nftptjuz6bwv judges no code in the files generated from the specification", async () => {
+  const root = withChangedGeneratedCode();
+  assert.equal(sectionOf(await reviewInput(root, "Titles\n"), "The code the commit adds or changes"), undefined);
+});
+
+/** The rules whose tests the reviewer is asked to judge, and those whose wording it is given. */
+const judgedRules = (input: string) => [...(sectionOf(input, TESTS_SECTION) ?? "").matchAll(/^## (s-\S+)$/gm)].map(([, rule]) => rule).sort();
+const wordedRules = (input: string) => [...sectionOf(input, "The nodes that the message and the SpecTags name")!.matchAll(/^## .*\((s-\S+)\)$/gm)].map(([, rule]) => rule).sort();
+
+/** Calls `check` before each of several commits. Its arguments are the root of the project, the sids of the rules that a SpecTag binds to what the commit changes, and a description of the commit. */
+async function eachBindingCommit(check: (root: string, rules: string[], commit: string) => Promise<void>): Promise<void> {
+  const root = codeProject();
+  const script = `# @spec ${sid("open")}\necho opening\n`;
+  const marked = `import pytest\n\n@pytest.mark.spec("@spec ${sid("open")}")\ndef test_open():\n    pass\n`;
+  put(root, "src/setup.sh", script);
+  put(root, "test/test_open.py", marked);
+  commitAll(root);
+  const rebound = (text: string) => text.replaceAll(sid("open"), sid("states"));
+  const commits: Array<[string, () => void, string[]]> = [
+    ["changes a symbol", () => put(root, "src/open.ts", CHANGED_OPEN), ["open"]],
+    ["binds a symbol to another rule", () => put(root, "src/open.ts", rebound(OPEN)), ["open", "states"]],
+    ["adds a symbol", () => put(root, "src/shut.ts", rebound(OPEN)), ["states"]],
+    ["removes a symbol", () => rmSync(join(root, "src/open.ts")), ["open"]],
+    ["changes a file bound as a whole", () => put(root, "src/setup.sh", `${script}echo open\n`), ["open"]],
+    ["binds a file to another rule", () => put(root, "src/setup.sh", rebound(script)), ["open", "states"]],
+    ["removes a file bound as a whole", () => rmSync(join(root, "src/setup.sh")), ["open"]],
+    ["changes a test", () => put(root, "test/open.test.ts", OPEN_TEST.replace("() => {}", "() => { open(5); }")), ["open"]],
+    ["binds a test to another rule", () => put(root, "test/open.test.ts", rebound(OPEN_TEST)), ["open", "states"]],
+    ["binds a test to another rule in its pytest mark", () => put(root, "test/test_open.py", rebound(marked)), ["open", "states"]],
+    ["removes a test", () => put(root, "test/open.test.ts", ""), ["open"]],
+  ];
+  for (const [name, change, rules] of commits) {
+    change();
+    await check(root, rules.map(sid).sort(), `a commit that ${name}`);
+    git(root, "add", "-A");
+    git(root, "reset", "-q", "--hard");
+  }
+}
+
+test("@spec s-swwa85yvjyb4zpf has the reviewer judge the tests of each rule that a SpecTag binds, before or after the commit, to a symbol, a file bound as a whole or a test that the commit adds, changes or removes, and gives the reviewer the rule's wording", async () => {
+  await eachBindingCommit(async (root, rules, commit) => {
+    const input = await reviewInput(root, "Accounts\n");
+    assert.deepEqual(judgedRules(input), rules, commit);
+    assert.deepEqual(wordedRules(input), rules, commit);
+  });
+  assert.equal(sectionOf(await reviewInput(withChangedGeneratedCode(), "Titles\n"), TESTS_SECTION), undefined, "a commit that changes only generated code");
+});
+
+/** A project in which `opening` implements `open`, and `steps` implements `opening`. Code and a test are bound to `steps`. */
+function withChain(): string {
+  const root = codeProject();
+  withAppendix(root);
+  withAppendix(root, "steps", sid("opening"));
+  put(root, "src/steps.ts", `/** @spec ${sid("steps")} */\nexport function steps() {\n  return 3;\n}\n`);
+  put(root, "test/steps.test.ts", `test("@spec ${sid("steps")} counts the steps", () => {});\n`);
+  reindex(root);
+  commitAll(root);
+  return root;
+}
+const CODE_OF_STEPS = `src/steps.ts:2-4 steps (SpecTags: ${sid("steps")})`;
+const TEST_OF_STEPS = `test/steps.test.ts:1 the test "@spec ${sid("steps")} counts the steps" (SpecTags: ${sid("steps")})`;
+/** What the reviewer is shown of the tests of `open`, whose code the commit changes. */
+async function testsOfChanged(root: string): Promise<string> {
+  put(root, "src/open.ts", CHANGED_OPEN);
+  return sectionOf(await reviewInput(root, "Accounts\n"), TESTS_SECTION)!;
+}
+/** What the reviewer is shown of the code and the tests of `open`, whose implementation, as the commit's message states, needs no change. */
+const boundToStated = async (root: string) => sectionOf(await reviewInput(root, `Docs\n\nImplementation-Needs-No-Change: ${sid("open")}\n`), "The rules whose implementation, as the message states, needs no change")!;
+
+test("@spec s-swwa85yvjyb4zpf shows the reviewer the tests bound to a rule through a chain of several implements links", async () => {
+  const section = await testsOfChanged(withChain());
+  assert.ok(section.includes(`### ${TEST_OF_STEPS}`), section);
+});
+
+test("@spec s-kgqxg4gunzynwsv shows the reviewer the code and the tests bound to a rule through a chain of several implements links", async () => {
+  const section = await boundToStated(withChain());
+  for (const piece of [CODE_OF_STEPS, TEST_OF_STEPS]) assert.ok(section.includes(`#### ${piece}`), `${piece}\n${section}`);
+});
+
+test("@spec s-nyh9yk22ba6g77q shows the reviewer the tests of a rule whose code the commit changes, and the code and the tests of a rule whose implementation, as the commit's message states, needs no change. The reviewer is also shown those that are bound to either rule through a chain of several implements links", async () => {
+  const root = withChain();
+  const stated = await boundToStated(root);
+  for (const piece of ["src/open.ts:2-4 open", `test/open.test.ts:1 the test "@spec ${sid("open")} opens an account"`, CODE_OF_STEPS, TEST_OF_STEPS]) assert.ok(stated.includes(`#### ${piece}`), `${piece}\n${stated}`);
+  const tests = await testsOfChanged(root);
+  for (const piece of [`test/open.test.ts:1 the test "@spec ${sid("open")} opens an account"`, TEST_OF_STEPS]) assert.ok(tests.includes(`### ${piece}`), `${piece}\n${tests}`);
+});
+
+test("@spec s-swwa85yvjyb4zpf refuses the commit for a finding on the tests of a rule, and names the rule and what its tests leave out", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  const tests = { nodes: [sid("open")], judgement: "tests", file: null, line: null, problem: "no test checks the amount" };
+  const found = await review(root, `Accounts (${sid("open")})\n`, { run: answer("refuse", [tests]) });
+  assert.deepEqual(found, [{ where: "the review", message: `${sid("open")}: no test checks the amount` }]);
+});
+
+test("@spec s-kgqxg4gunzynwsv refuses the commit for a finding on a statement that a rule's implementation needs no change, naming the rule, only where the commit leaves the specification approved, and disregards the finding silently where the commit leaves it a draft", async () => {
+  assert.match(judgementOn("statement"), /Refuse the commit where that code and those tests do not implement the rule as it reads after the commit\. The finding names the rule\./);
+  const root = codeProject();
+  put(root, "README.md", "Accounts.\n");
+  const run = answer("refuse", [{ nodes: [sid("states")], judgement: "statement", file: null, line: null, problem: "the states change" }]);
+  const told: string[] = [];
+  const reviewed = () => review(root, `Accounts\n\nImplementation-Needs-No-Change: ${sid("states")}\n`, { run, notice: (m) => told.push(m) });
+  assert.deepEqual(await reviewed(), []);
+  assert.ok(!told.some((m) => m.includes("the states change")), told.join("\n"));
+  approveSpecification(root);
+  assert.deepEqual(await reviewed(), [{ where: "the review", message: `${sid("states")}: the states change` }]);
+});
+
+test("@spec s-kgqxg4gunzynwsv shows the reviewer, for each of several rules that trailers name, the code bound to the rule, including each file bound as a whole", async () => {
+  const root = codeProject();
+  put(root, "src/setup.sh", `# @spec ${sid("open")}\necho opening\n`);
+  commitAll(root);
+  const trailers = ["open", "states"].map((name) => `Implementation-Needs-No-Change: ${sid(name)}\n`).join("");
+  const section = sectionOf(await reviewInput(root, `Docs\n\n${trailers}`), "The rules whose implementation, as the message states, needs no change")!;
+  const [, open, states] = section.split(/^## s-\S+$/m);
+  assert.ok(open!.includes(`src/setup.sh:1-2 the whole file (SpecTags: ${sid("open")})`), section);
+  assert.ok(states!.includes(`src/states.ts:2 State (SpecTags: ${sid("states")})`), section);
+});
+
+test("@spec s-7vpsdsy8dpqdy6r names, as the code that a comment describes, the innermost symbol or test that the comment is in or directly above, otherwise the symbol or the test that follows it, and otherwise the whole file", async () => {
+  const root = codeProject();
+  const tag = (name: string) => ` * @spec ${sid(name)}\n`;
+  put(root, "src/account.ts", `/** @spec ${sid("open")} */\nexport class Account {\n  /**\n   * Adds an amount.\n  ${tag("states")}   */\n  add(amount: number) {\n    // Nothing is rounded.\n    return amount;\n  }\n\n  // Nothing is taken.\n  take() {}\n}\n\n// The limits follow.\n\n/** @spec ${sid("open")} */\nexport const first = 1;\n\n/** @spec ${sid("open")} */\nexport const second = 2;\n\n// The limits end here.\n`);
+  put(root, "src/setup.sh", `# @spec ${sid("open")}\necho opening\n# Accounts are open now.\n`);
+  put(root, "test/open.test.ts", `// Opens one account.\n${OPEN_TEST.replace("() => {}", "() => {\n  // Five is any amount.\n  open(5);\n}")}`);
+  put(root, "test/limits.test.ts", `// The limits are tested here.\n\ntest("@spec ${sid("states")} has limits", () => {});\n`);
+  const section = sectionOf(await reviewInput(root, "Accounts\n"), "The comments the commit adds or changes")!;
+  const described = Object.fromEntries([...section.matchAll(/^## (\S+)\n[^]*?The code that it describes:\n\n### (.*?) \(SpecTags/gm)].map(([, comment, code]) => [comment, code]));
+  const opening = `test/open.test.ts:2-5 the test "@spec ${sid("open")} opens an account"`;
+  assert.deepEqual(described, {
+    "src/account.ts:3-6": "src/account.ts:7-10 add",
+    "src/account.ts:8": "src/account.ts:7-10 add",
+    "src/account.ts:12": "src/account.ts:2-14 Account",
+    "src/account.ts:16": "src/account.ts:19 first",
+    "src/account.ts:24": "src/account.ts:1-24 the whole file",
+    "src/setup.sh:3": "src/setup.sh:1-3 the whole file",
+    "test/limits.test.ts:1": `test/limits.test.ts:3 the test "@spec ${sid("states")} has limits"`,
+    "test/open.test.ts:1": opening,
+    "test/open.test.ts:3": opening,
+  });
+});
+
+test("@spec s-7vpsdsy8dpqdy6r judges only the comments in the system's code, and none in the files generated from the specification", async () => {
+  const root = codeProject();
+  put(root, "scripts/tool.ts", "// A tool of the repository.\nexport const tool = 1;\n");
+  put(root, "src/tool.ts", "// A part of the system.\nexport const tool = 1;\n");
+  git(root, "add", "-A");
+  const section = sectionOf(await reviewInput(root, "Tools\n"), "The comments the commit adds or changes")!;
+  assert.deepEqual([...section.matchAll(/^## (\S+)$/gm)].map(([, place]) => place), ["src/tool.ts:1"]);
+  assert.equal(sectionOf(await reviewInput(withChangedGeneratedCode(), "Titles\n"), "The comments the commit adds or changes"), undefined);
+});
+
+test("@spec s-7vpsdsy8dpqdy6r only warns of a finding on a comment, and names the file, the line, the problem and the rules that the comment contradicts", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", OPEN.replace("  return amount;", "  // Half the amount.\n  return amount;"));
+  const comment = { nodes: [sid("open")], judgement: "comments", file: "src/open.ts", line: 3, problem: "the amount is not halved" };
+  assert.deepEqual(await review(root, "Comments\n", { run: answer("pass", [comment]) }), [{ where: "src/open.ts:3", message: `${sid("open")}: the amount is not halved`, reported: true }]);
+});
+
+test("@spec s-7vpsdsy8dpqdy6r asks the reviewer to judge the text of a comment without its SpecTags, to find a problem only where the comment states something that the code does not do or contradicts a rule that a SpecTag on that code names, and to name each rule that it contradicts", () => {
+  const asked = judgementOn("comments");
+  assert.match(asked, /Judge the comment's text, except its SpecTags\./);
+  assert.match(asked, /Find a problem only where the comment states something that the code it describes does not do, or contradicts a rule that a SpecTag on that code names\./);
+  assert.match(asked, /A finding on a comment names each rule that the comment contradicts, if any\./);
+});
+
+test("@spec s-nyh9yk22ba6g77q gives the reviewer, for each rule bound to code that a changed comment describes, its title, its text, its reason, its examples and the fields that its kind adds", async () => {
+  const root = codeProject();
+  editSpec(root, (d) => Object.assign(nodeIn(d, "states"), { title: "The states of an account", reason: "A state says what can be done.", examples: ["A new account is open."] }));
+  commitAll(root);
+  put(root, "src/states.ts", `// The states.\n${readFileSync(join(root, "src/states.ts"), "utf8")}`);
+  const nodes = sectionOf(await reviewInput(root, "Comments\n"), "The nodes that the message and the SpecTags name")!;
+  for (const expected of [`The states of an account (${sid("states")})`, "What states requires.", "A state says what can be done.", "A new account is open.", '"valueList"']) assert.ok(nodes.includes(expected), `${expected}\n${nodes}`);
+});
+
+test("@spec s-nyh9yk22ba6g77q gives the reviewer the wording and shows it the tests of each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes, even where the commit's message does not name the rule", async () => {
+  await eachBindingCommit(async (root, rules, commit) => {
+    const input = await reviewInput(root, "Accounts\n");
+    assert.deepEqual(wordedRules(input), rules, commit);
+    const nodes = sectionOf(input, "The nodes that the message and the SpecTags name")!;
+    for (const name of ["open", "states"]) assert.equal(nodes.includes(`What ${name} requires.`), rules.includes(sid(name)), commit);
+    assert.deepEqual(judgedRules(input), rules, commit);
+  });
+});
+
+test("@spec s-nyh9yk22ba6g77q gives the reviewer the wording of each rule and of each term that the commit's message names", async () => {
+  const root = codeProject();
+  editSpec(root, (d) => d.nodes[0].children.push(node("deposit", { kind: "term", title: "deposit", text: "An amount that is put into an account." })));
+  commitAll(root);
+  put(root, "README.md", "Accounts.\n");
+  const input = await reviewInput(root, `Accounts (${sid("deposit")}, ${sid("draft")})\n`);
+  assert.deepEqual(wordedRules(input), [sid("deposit"), sid("draft")].sort());
+  assert.ok(input.includes("An amount that is put into an account.") && input.includes("What draft requires."), input);
+});
+
+/** Makes the changes of one commit, which adds and changes code of four kinds: symbols, tests, files bound as a whole and code outside every symbol. Returns the headings under which the reviewer is shown this code. */
+function withEveryKindOfCode(root: string): string[] {
+  const outside = (statement: string) => `/** @spec ${sid("open")} */\n${statement};\n`;
+  const kept = `\n/** @spec ${sid("states")} */\nexport const kept = 1;\n`;
+  const script = `# @spec ${sid("open")}\necho opening\n`;
+  put(root, "src/setup.sh", script);
+  put(root, "src/boot.ts", `${outside("boot(1)")}${kept}`);
+  commitAll(root);
+  put(root, "src/setup.sh", `${script}echo open\n`);
+  put(root, "src/stop.sh", script);
+  put(root, "src/boot.ts", `${outside("boot(2)")}${kept}`);
+  put(root, "src/start.ts", outside("start()"));
+  put(root, "src/open.ts", `${CHANGED_OPEN}\n/** @spec ${sid("open")} */\nexport const added = 1;\n`);
+  put(root, "test/open.test.ts", `${OPEN_TEST.replace("() => {}", "() => { open(5); }")}test("@spec ${sid("states")} lists the states", () => {});\n`);
+  const bound = (piece: string, rule = "open") => `${piece} (SpecTags: ${sid(rule)})`;
+  return [
+    bound("src/boot.ts:2 the code outside every symbol"), bound("src/open.ts:2-4 open"), bound("src/open.ts:7 added"), bound("src/setup.sh:1-3 the whole file"),
+    bound("src/start.ts:2 the code outside every symbol"), bound("src/stop.sh:1-2 the whole file"),
+    bound(`test/open.test.ts:1 the test "@spec ${sid("open")} opens an account"`), bound(`test/open.test.ts:2 the test "@spec ${sid("states")} lists the states"`, "states"),
+  ].sort();
+}
+const changedCode = async (root: string) => [...(sectionOf(await reviewInput(root, "Accounts\n"), "The code the commit adds or changes") ?? "").matchAll(/^## (.*)$/gm)].map(([, piece]) => piece).sort();
+
+test("@spec s-rd9nftptjuz6bwv shows the reviewer only the symbols, the files bound as a whole, the tests and the code outside every symbol that the commit adds or changes", async () => {
+  const root = codeProject();
+  const shown = withEveryKindOfCode(root);
+  assert.deepEqual(await changedCode(root), shown);
+});
+
+test("@spec s-nyh9yk22ba6g77q shows the reviewer the code and the tests that the commit adds or changes, except those in files generated from the specification", async () => {
+  const root = codeProject();
+  const shown = withEveryKindOfCode(root);
+  assert.deepEqual(await changedCode(root), shown);
+  assert.deepEqual(await changedCode(withChangedGeneratedCode()), []);
+});
+
+test("@spec s-nyh9yk22ba6g77q gives the reviewer the wording of each rule that a SpecTag binds to code or a test that an added or changed comment describes, and shows the reviewer that code or that test, unless it is in a file generated from the specification", async () => {
+  const root = codeProject();
+  const script = `# @spec ${sid("states")}\necho opening\n`;
+  put(root, "src/setup.sh", `${script}# Accounts open.\n`);
+  commitAll(root);
+  const comments = [
+    ["adds a comment on code", "src/states.ts", `// The states.\n\n${readFileSync(join(root, "src/states.ts"), "utf8")}`, "states", "src/states.ts:4 State"],
+    ["adds a comment on a test", "test/open.test.ts", `// Opens one account.\n${OPEN_TEST}`, "open", `test/open.test.ts:2 the test "@spec ${sid("open")} opens an account"`],
+    ["changes a comment in a file bound as a whole", "src/setup.sh", `${script}# Accounts are open now.\n`, "states", "src/setup.sh:1-3 the whole file"],
+  ] as const;
+  for (const [name, path, text, rule, piece] of comments) {
+    put(root, path, text);
+    const input = await reviewInput(root, "Comments\n");
+    assert.deepEqual(wordedRules(input), [sid(rule)], `a commit that ${name}`);
+    const section = sectionOf(input, "The comments the commit adds or changes")!;
+    assert.ok(section.includes(`### ${piece} (SpecTags: ${sid(rule)})`), `a commit that ${name}\n${section}`);
+    git(root, "reset", "-q", "--hard");
+  }
+  assert.equal(sectionOf(await reviewInput(withChangedGeneratedCode(), "Titles\n"), "The comments the commit adds or changes"), undefined);
+});
+
+test("@spec s-nyh9yk22ba6g77q gives the reviewer, for each rule whose implementation needs no change according to the commit's message, the rule's wording before the commit and after it", async () => {
+  const root = codeProject();
+  const names = ["open", "states"];
+  editSpec(root, (d) => names.forEach((name) => (nodeIn(d, name).text = `What ${name} requires, said again.`)));
+  const trailers = names.map((name) => `Implementation-Needs-No-Change: ${sid(name)}\n`).join("");
+  const section = sectionOf(await reviewInput(root, `Reword\n\n${trailers}`), "The rules whose implementation, as the message states, needs no change")!;
+  for (const name of names) {
+    const [, before, after] = section.split(`\n## ${sid(name)}\n`)[1]!.split(/^### Its wording (?:before|after) the commit$/m);
+    assert.ok(before!.includes(`What ${name} requires.`) && !before!.includes("said again"), before);
+    assert.ok(after!.includes(`What ${name} requires, said again.`), after);
+  }
+});
+
+test("@spec s-nyh9yk22ba6g77q gives the reviewer, for a node of the technical appendix that the commit approves, the wording of the rule that it implements, of each rule with a link to or from that rule, and of each rule in the same top-level section", async () => {
+  const root = codeProject();
+  editSpec(root, (d) => {
+    d.nodes.push(node("billing", { kind: "section", text: "Billing.", children: [
+      node("bill", { text: `Bills what §${sid("open")} opens.`, refs: [{ type: "cites", to: sid("open") }] }),
+      node("fee"),
+      node("other"),
+    ] }));
+    Object.assign(nodeIn(d, "open"), { text: `Opening costs §${sid("fee")}.`, refs: [{ type: "cites", to: sid("fee") }] });
+  });
+  commitAll(root);
+  withAppendix(root);
+  const section = sectionOf(await reviewInput(root, "Opening\n"), "The nodes of the technical appendix that the commit approves")!;
+  const [own, bearing] = section.split("## The wordings of the rules of the base specification that bear on these nodes");
+  assert.ok(own!.includes("How opening is built."), section);
+  assert.deepEqual([...bearing!.matchAll(/^### .*\((s-\S+)\)$/gm)].map(([, rule]) => rule).sort(), ["open", "draft", "states", "bill", "fee"].map(sid).sort());
 });
 
 test("@spec s-st6td4mua9uqt9z refuses an edit of sheriff.config.json that changes the specification's approval status, the strict flag or the chosen extensions, naming the list and the command sheriff settings", async () => {

@@ -1,0 +1,405 @@
+// How the reviewer of a commit is shown the code and the tests: in a copy of the project's files, which it opens itself, or as text. A stand-in for the CLI of every
+// runner records what it is given.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, delimiter, dirname, join } from "node:path";
+import { approve } from "../../src/approvals.ts";
+import { READER_TASK } from "../../src/reader.ts";
+import { reindex } from "../../src/reindex.ts";
+import { REQUEST_TASK } from "../../src/request-approval.ts";
+import { codexArgs, review, reviewInput, SYSTEM_PROMPT, VERDICT_SCHEMA } from "../../src/review.ts";
+import { codeProject, git, OPEN, put } from "../code-project.ts";
+import { file, node, OWNER, sid } from "../fixture.ts";
+
+type Name = "claude" | "codex" | "agy" | "gemini" | "qwen";
+/** The runners with which the reviewer opens the project's files itself. For `codex`, that depends on its sandbox. */
+const OPENING: Name[] = ["claude", "codex", "gemini", "qwen"];
+
+/** What the stand-in does: what a command in the sandbox of the Codex CLI can do, and how a run of the reviewer ends. */
+interface Plan {
+  inside: boolean;
+  beside: boolean;
+  write: boolean;
+  end: "ok" | "fail" | "endless";
+}
+const CONFINED: Plan = { inside: true, beside: false, write: false, end: "ok" };
+
+/** What the stand-in records of a run of the reviewer. `files` maps the path of each file in the working directory to the file's text, and `text` is everything that the model reads. */
+interface Seen {
+  args: string[];
+  cwd: string;
+  files: Record<string, string>;
+  text: string;
+  prompt: string;
+  settings: any;
+}
+/** What the stand-in records of a command that it runs in the sandbox of the Codex CLI. */
+interface Sandboxed {
+  args: string[];
+  cwd: string;
+  home: string;
+  reviewed: boolean;
+}
+
+/** The stand-in for the CLI of every runner. */
+const STAND_IN = `
+import { spawnSync } from "node:child_process";
+import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+const here = (name) => new URL(name, import.meta.url);
+const plan = JSON.parse(readFileSync(here("plan.json"), "utf8"));
+const args = process.argv.slice(2);
+const after = (option) => args[args.indexOf(option) + 1];
+const { CODEX_HOME, GEMINI_CLI_HOME, GEMINI_SYSTEM_MD, QWEN_SYSTEM_MD, HOME } = process.env;
+if (args[0] === "sandbox") {
+  const [program, ...rest] = args.slice(args.indexOf("--") + 1);
+  appendFileSync(here("sandbox.jsonl"), JSON.stringify({ args, cwd: process.cwd(), home: CODEX_HOME, reviewed: existsSync(here("seen.json")) }) + "\\n");
+  const command = rest.join(" ");
+  const does = /written/.test(command) ? "write" : /beside/.test(command) ? "beside" : "inside";
+  if (!plan[does]) { console.error("Access is denied."); process.exit(1); }
+  process.exit(spawnSync(program, rest, { stdio: "inherit" }).status ?? 1);
+}
+const files = {};
+const walk = (path) => {
+  for (const name of readdirSync(path || ".")) {
+    const inner = path ? path + "/" + name : name;
+    if (statSync(inner).isDirectory()) walk(inner);
+    else files[inner] = readFileSync(inner, "utf8");
+  }
+};
+walk("");
+const instructions = args.find((a) => a.startsWith("model_instructions_file='"))?.slice("model_instructions_file='".length, -1);
+const agent = args.includes("--agent") ? HOME + "/.gemini/config/agents/" + after("--agent") + ".md" : undefined;
+const prompt = readFileSync(instructions ?? agent ?? GEMINI_SYSTEM_MD ?? QWEN_SYSTEM_MD ?? after("--system-prompt-file"), "utf8");
+const settings = GEMINI_CLI_HOME ? JSON.parse(readFileSync(GEMINI_CLI_HOME + "/.gemini/settings.json", "utf8")) : null;
+writeFileSync(here("seen.json"), JSON.stringify({ args, cwd: process.cwd(), files, prompt, text: prompt + "\\n" + readFileSync(0, "utf8"), settings }));
+if (plan.end === "fail") { console.error("Prompt is too long"); process.exit(1); }
+if (plan.end === "endless") await new Promise((done) => setTimeout(done, 60000));
+const verdict = { verdict: "pass", findings: [] };
+if (instructions) writeFileSync(after("-o"), JSON.stringify(verdict));
+else console.log(JSON.stringify(GEMINI_SYSTEM_MD ? { response: JSON.stringify(verdict) } : QWEN_SYSTEM_MD ? [{ type: "result", structured_result: verdict }] : { structured_output: verdict }));
+`;
+
+/** Reviews the commit being made in `root` with the given runner, whose CLI is the stand-in, and returns the findings and what the stand-in recorded. */
+async function reviewed(root: string, runner: Name, { message = `Opening (${sid("open")})\n`, minutes = 5, ...plan }: Partial<Plan> & { message?: string; minutes?: number } = {}) {
+  const config = join(root, "sheriff.config.json");
+  writeFileSync(config, JSON.stringify({ ...JSON.parse(readFileSync(config, "utf8")), review: { runner, minutes } }, null, 2) + "\n");
+  const bin = mkdtempSync(join(tmpdir(), "sheriff-stand-in-"));
+  writeFileSync(join(bin, "stand-in.mjs"), STAND_IN);
+  writeFileSync(join(bin, "plan.json"), JSON.stringify({ ...CONFINED, ...plan }));
+  writeFileSync(join(bin, runner), '#!/bin/sh\nexec node "$(dirname "$0")/stand-in.mjs" "$@"\n', { mode: 0o755 });
+  writeFileSync(join(bin, `${runner}.cmd`), '@node "%~dp0stand-in.mjs" %*\r\n');
+  const given: Record<string, string> = { PATH: [bin, process.env.PATH].join(delimiter), HOME: bin, USERPROFILE: bin, CODEX_HOME: join(bin, "user-codex") };
+  const saved = Object.fromEntries(Object.keys(given).map((key) => [key, process.env[key]]));
+  Object.assign(process.env, given);
+  try {
+    const findings = await review(root, message);
+    const sandboxed: Sandboxed[] = existsSync(join(bin, "sandbox.jsonl")) ? readFileSync(join(bin, "sandbox.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
+    return { findings, sandboxed, seen: JSON.parse(readFileSync(join(bin, "seen.json"), "utf8")) as Seen };
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    rmSync(bin, { recursive: true, force: true, maxRetries: 10 });
+  }
+}
+
+const TEST_OF_OPEN = `test("@spec ${sid("open")} opens an account", () => {});`;
+const TEST_OF_OPENING = `test("@spec ${sid("opening")} builds the opening", () => {\n  open(1);\n});`;
+const OPENING_CODE = `/** @spec ${sid("opening")} */\nexport function opening() {\n  return "opened";\n}\n`;
+
+/**
+ * A project in which the commit being made changes the code of the rule `open` and of the rule `opening`, which implements `open`. The commit leaves the tests of both
+ * rules as they are. git also tracks files that some CLIs read as their own instructions and settings.
+ */
+function project(): string {
+  const root = codeProject();
+  put(root, "specs/tech/opening.json", JSON.stringify(file("tech", "opening", node("opening section", { kind: "section", text: "How it is built.", children: [
+    node("opening", { text: "How opening is built.", refs: [{ type: "implements", to: sid("open") }] }),
+  ] })), null, 2) + "\n");
+  put(root, "src/opening.ts", OPENING_CODE);
+  put(root, "test/opening.test.ts", `${TEST_OF_OPENING}\n`);
+  put(root, "GEMINI.md", "Answer in Spanish.\n");
+  put(root, "docs/GEMINI.md", "Answer in French.\n");
+  put(root, "docs/ABOUT-GEMINI.md", "About Gemini CLI.\n");
+  put(root, ".gemini/settings.json", "{}\n");
+  put(root, "AGENTS.md", "Answer in German.\n");
+  put(root, "notes.txt", "committed\n");
+  put(root, ".gitignore", "ignored.txt\n");
+  reindex(root);
+  approve(root, [sid("opening")], { me: OWNER });
+  reindex(root);
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "next");
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 2;"));
+  put(root, "src/opening.ts", OPENING_CODE.replace("opened", "opening"));
+  git(root, "add", "-A");
+  return root;
+}
+const usual = new Map<Name, Awaited<ReturnType<typeof reviewed>>>();
+/** The review of the commit that `project` makes, in which nothing goes wrong. Each runner is run only once, and the tests that need no more than this share its result. */
+async function usually(runner: Name) {
+  if (!usual.has(runner)) usual.set(runner, await reviewed(project(), runner));
+  return usual.get(runner)!;
+}
+const count = (text: string, part: string) => text.split(part).length - 1;
+/** The headings under which the reviewer is shown the changed code and the tests of `open` and of `opening`. */
+const HEADINGS = [
+  `src/open.ts:2-4 open (SpecTags: ${sid("open")})`,
+  `src/opening.ts:2-4 opening (SpecTags: ${sid("opening")})`,
+  `test/open.test.ts:1 the test "@spec ${sid("open")} opens an account" (SpecTags: ${sid("open")})`,
+  `test/opening.test.ts:1-3 the test "@spec ${sid("opening")} builds the opening" (SpecTags: ${sid("opening")})`,
+];
+
+test("@spec s-exg7j42k5uw7y8f with the runners claude, codex, gemini and qwen, shows the reviewer each piece of code and each test by its path in the repository, its line numbers and its SpecTags, without its text", async () => {
+  for (const runner of OPENING) {
+    const { findings, seen } = await usually(runner);
+    assert.deepEqual(findings, [], runner);
+    for (const heading of HEADINGS) assert.ok(seen.text.includes(heading), `${runner}: ${heading}\n${seen.text}`);
+    // The commit leaves both tests as they were, so their text could reach the reviewer only as the text of a test that it is shown.
+    for (const text of [TEST_OF_OPEN, TEST_OF_OPENING, "open(1);"]) assert.ok(!seen.text.includes(text), `${runner}: ${text}`);
+    // The change shows the changed line of the code, and nothing else does.
+    assert.equal(count(seen.text, "return amount * 2;"), 1, runner);
+  }
+});
+
+test("@spec s-exg7j42k5uw7y8f copies each file that git tracks, as it is staged, other than the files named GEMINI.md, into the folder project in the runner's working directory, and nothing else", async () => {
+  for (const runner of OPENING) {
+    const root = project();
+    put(root, "notes.txt", "staged\n");
+    git(root, "add", "-A");
+    put(root, "notes.txt", "changed after it was staged\n");
+    put(root, "untracked.txt", "x\n");
+    put(root, "ignored.txt", "x\n");
+    const tracked = git(root, "ls-files").stdout.trim().split("\n");
+    assert.ok(tracked.includes("GEMINI.md") && tracked.includes("docs/GEMINI.md"));
+    const { seen } = await reviewed(root, runner);
+    assert.deepEqual(Object.keys(seen.files).sort(), tracked.filter((path) => basename(path) !== "GEMINI.md").map((path) => `project/${path}`).sort(), runner);
+    assert.equal(seen.files["project/notes.txt"]!.trim(), "staged", runner);
+    assert.match(seen.files["project/src/open.ts"]!, /return amount \* 2;/);
+    // The CLIs look for their own settings in the working directory itself, which is not the copy.
+    assert.equal(seen.files["project/.gemini/settings.json"]!.trim(), "{}");
+  }
+});
+
+test("@spec s-exg7j42k5uw7y8f deletes the copy after a run that gave a verdict, after one that ended with an error and after one that exceeded its time limit", async () => {
+  for (const runner of OPENING) {
+    for (const [end, expected] of [["ok", null], ["fail", /the reviewer failed: Prompt is too long/], ["endless", /did not end within/]] as const) {
+      const { findings, seen } = end === "ok" ? await usually(runner) : await reviewed(project(), runner, { end, minutes: end === "endless" ? 0.04 : 5 });
+      if (expected) assert.match(findings[0]!.message, expected, runner);
+      else assert.deepEqual(findings, [], runner);
+      assert.ok(seen.files["project/src/open.ts"], `${runner}, ${end}`);
+      assert.ok(!existsSync(seen.cwd), `${runner}, ${end}: ${seen.cwd}`);
+    }
+  }
+});
+
+test("@spec s-exg7j42k5uw7y8f gives the reviewer the text of each piece of code and of each test in full with the runner agy, and with the runner codex where the check of its sandbox fails, and copies no file", async () => {
+  for (const [runner, plan] of [["agy", {}], ["codex", { beside: true }]] as const) {
+    const { findings, seen } = await reviewed(project(), runner, plan);
+    assert.deepEqual(findings, [], runner);
+    for (const text of [...HEADINGS, TEST_OF_OPEN, TEST_OF_OPENING, "export function open(amount: number) {\n  return amount * 2;\n}", 'export function opening() {\n  return "opening";\n}']) assert.ok(seen.text.includes(text), `${runner}: ${text}`);
+    assert.deepEqual(seen.files, {}, runner);
+    assert.ok(seen.prompt.includes(SYSTEM_PROMPT), runner);
+  }
+});
+
+test("@spec s-exg7j42k5uw7y8f where a piece of code or a test is to be shown several times, gives its text only the first time", async () => {
+  const root = project();
+  // The commit also changes the test of `opening`, adds a comment to the code of `open`, and states that the implementation of `opening` needs no change.
+  put(root, "test/opening.test.ts", `${TEST_OF_OPENING.replace("open(1)", "open(2)")}\n`);
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 2; // Twice the amount."));
+  const input = await reviewInput(root, `Opening\n\nImplementation-Needs-No-Change: ${sid("opening")}\n`);
+  const change = input.indexOf("# The change\n");
+  const shown = input.slice(0, change);
+  const [open, , , opening] = HEADINGS as [string, string, string, string];
+  // The code of `open`: as changed code and as the code that the comment describes. The test of `opening`: as a changed test, as a test of both rules and as what is bound to `opening`.
+  for (const [heading, text, times] of [[open, "return amount * 2;", 2], [opening, "open(2);", 4], [HEADINGS[1]!, 'return "opening";', 2]] as const) {
+    assert.equal(count(shown, heading), times, `${heading}\n${shown}`);
+    assert.equal(count(shown, text), 1, `${text}\n${shown}`);
+    const [, first, ...later] = shown.split(heading);
+    assert.ok(first!.startsWith("\n\n```\n"), first);
+    for (const rest of later) assert.match(rest, /^\n\nIts text is given above\.(\n|$)/);
+  }
+  // A piece that is shown once is given in full.
+  assert.equal(count(shown, "Its text is given above."), 5);
+  assert.ok(shown.includes(TEST_OF_OPEN));
+});
+
+/**
+ * What a reviewer that opens the files itself is given for a commit that needs every judgement on code and tests: besides what `project` changes, the commit adds a file bound as
+ * a whole, code outside every symbol, a test and a comment, and states that the implementation of `opening` needs no change.
+ */
+async function everyJudgement(): Promise<Record<string, string>> {
+  const root = project();
+  put(root, "src/setup.sh", `# @spec ${sid("open")}\necho opening\n`);
+  put(root, "src/boot.ts", `/** @spec ${sid("open")} */\nconsole.log("booting");\n`);
+  put(root, "src/open.ts", OPEN.replace("return amount;", "// Twice the amount.\n  return amount * 2;"));
+  put(root, "test/states.test.ts", `test("@spec ${sid("states")} lists the states", () => {\n  states();\n});\n`);
+  const input = await reviewInput(root, `Opening\n\nImplementation-Needs-No-Change: ${sid("opening")}\n`, true);
+  return Object.fromEntries(input.split(/^# (?=The )/m).slice(1).map((part) => [part.slice(0, part.indexOf("\n")), part.slice(part.indexOf("\n"))]));
+}
+const inFull = (heading: string) => new RegExp(`${heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m");
+const OPEN_CODE = `src/open.ts:2-5 open (SpecTags: ${sid("open")})`;
+const [, CODE_OF_OPENING, TEST_OPEN, TEST_OPENING] = HEADINGS as [string, string, string, string];
+
+test("@spec s-rd9nftptjuz6bwv shows each changed symbol, each changed file bound as a whole, the changed code outside every symbol and each changed test to a reviewer that opens the files itself", async () => {
+  const section = (await everyJudgement())["The code the commit adds or changes"]!;
+  const shown = [`src/boot.ts:2 the code outside every symbol (SpecTags: ${sid("open")})`, OPEN_CODE, CODE_OF_OPENING, `src/setup.sh:1-2 the whole file (SpecTags: ${sid("open")})`, `test/states.test.ts:1-3 the test "@spec ${sid("states")} lists the states" (SpecTags: ${sid("states")})`];
+  assert.deepEqual(section.trim().split("\n\n").sort(), shown.map((heading) => `## ${heading}`).sort());
+});
+
+test("@spec s-swwa85yvjyb4zpf shows a reviewer that opens the files itself, for each rule bound to the code that the commit changes, each test bound to the rule directly or through implements links", async () => {
+  const section = (await everyJudgement())["The tests of the rules whose code the commit changes"]!;
+  const rules = Object.fromEntries(section.split(/^## /m).slice(1).map((part) => [part.split("\n")[0], part.trim().split("\n\n").slice(1)]));
+  assert.deepEqual(rules, {
+    [sid("open")]: [`### ${TEST_OPEN}`, `### ${TEST_OPENING}`],
+    [sid("opening")]: [`### ${TEST_OPENING}`],
+    [sid("states")]: [`### test/states.test.ts:1-3 the test "@spec ${sid("states")} lists the states" (SpecTags: ${sid("states")})`],
+  });
+});
+
+test("@spec s-kgqxg4gunzynwsv shows a reviewer that opens the files itself, for each rule that a trailer names, the code and the tests bound to the rule", async () => {
+  const section = (await everyJudgement())["The rules whose implementation, as the message states, needs no change"]!;
+  const [wordings, bound] = section.split("### The code and the tests bound to it\n\n");
+  assert.match(wordings!, /Its wording before the commit\n\n[^]*How opening is built\.[^]*Its wording after the commit\n\n[^]*How opening is built\./);
+  assert.deepEqual(bound!.trim().split("\n\n"), [`#### ${CODE_OF_OPENING}`, `#### ${TEST_OPENING}`]);
+});
+
+test("@spec s-7vpsdsy8dpqdy6r shows a reviewer that opens the files itself, for each comment that the commit adds or changes, the comment and the location of the code that it describes", async () => {
+  const section = (await everyJudgement())["The comments the commit adds or changes"]!;
+  assert.match(section, /^## src\/open\.ts:3\n\n```\n\/\/ Twice the amount\.\n```\n\nThe code that it describes:$/m);
+  assert.match(section, inFull(`### ${OPEN_CODE}`));
+  assert.ok(!section.includes("return amount * 2;"), section);
+});
+
+test("@spec s-nyh9yk22ba6g77q tells a reviewer that opens the tests and the code itself where they are: the folder that holds the project's files as the commit leaves them, and the line numbers of each piece of code and of each test", async () => {
+  for (const runner of OPENING) {
+    const { seen } = await usually(runner);
+    assert.match(seen.prompt, /The folder `project` in your working directory holds the files that git tracks in the project's repository, as the commit leaves them\./, runner);
+    assert.match(seen.prompt, /names each piece of code and each test by the path of its file in that folder and by its lines, without its text/, runner);
+    const [, path] = /The absolute path of the folder `project` is `([^`]+)`\./.exec(seen.prompt) ?? [];
+    assert.equal(basename(path!), "project", runner);
+    assert.equal(basename(dirname(path!)), basename(seen.cwd), runner);
+    // The judgements themselves are the same as those of a reviewer that is given the text.
+    for (const paragraph of SYSTEM_PROMPT.split("\n\n").slice(1)) assert.ok(seen.prompt.includes(paragraph), `${runner}: ${paragraph}`);
+  }
+  assert.doesNotMatch(SYSTEM_PROMPT, /folder `project`/);
+});
+
+test("@spec s-nyh9yk22ba6g77q lets the reviewer of a commit read only the files that git tracks, as they are after the commit, and gives it no means to change them", async () => {
+  const root = project();
+  put(root, "notes-of-the-author.txt", "Why I did it.\n");
+  const tools: Record<string, (seen: Seen) => unknown> = {
+    claude: ({ args }) => args[args.indexOf("--tools") + 1],
+    codex: ({ args }) => args.filter((a) => a.startsWith("permissions.")),
+    gemini: ({ settings }) => settings.tools.core.join(","),
+    qwen: ({ args }) => args[args.indexOf("--core-tools") + 1],
+  };
+  const reading = {
+    claude: "Read,Grep,Glob",
+    codex: ['permissions.reviewer.filesystem={":minimal"="read",":workspace_roots"={"."="read"}}'],
+    gemini: "read_file,grep_search,glob,list_directory",
+    qwen: "structured_output,read_file,grep_search,glob,list_directory",
+  } as Record<string, unknown>;
+  for (const runner of OPENING) {
+    const { seen } = await reviewed(root, runner);
+    assert.ok(!Object.keys(seen.files).some((path) => path.includes("notes-of-the-author")), runner);
+    assert.ok(Object.keys(seen.files).every((path) => path.startsWith("project/")), runner);
+    assert.deepEqual(tools[runner]!(seen), reading[runner], runner);
+  }
+});
+
+test("@spec s-avvnasjhsfkgajh where the reviewer opens the project's files itself, starts the runner in a working directory that contains only the copy of these files, and turns off every tool that is not needed to open them", async () => {
+  for (const runner of OPENING) {
+    const { seen } = await usually(runner);
+    assert.deepEqual([...new Set(Object.keys(seen.files).map((path) => path.split("/")[0]))], ["project"], runner);
+    const tools = (option: string) => seen.args.flatMap((a, i) => (a === option ? seen.args[i + 1]!.split(",") : []));
+    if (runner === "claude") assert.deepEqual(tools("--tools"), ["Read", "Grep", "Glob"]);
+    if (runner === "gemini") assert.deepEqual(seen.settings.tools, { core: ["read_file", "grep_search", "glob", "list_directory"] });
+    if (runner === "qwen") assert.deepEqual(tools("--core-tools"), ["structured_output", "read_file", "grep_search", "glob", "list_directory"]);
+    if (runner === "codex") for (const feature of ["apps", "browser_use", "computer_use", "hooks", "image_generation", "multi_agent", "plugins", "view_image"]) assert.ok(tools("--disable").includes(feature), feature);
+    if (runner === "qwen") for (const tool of ["agent", "skill", "tool_search"]) assert.ok(tools("--exclude-tools").includes(tool), tool);
+  }
+  // Only the reviewer of a commit opens the project's files.
+  for (const task of [REQUEST_TASK, READER_TASK]) assert.equal(task.project, undefined);
+});
+
+test("@spec s-3wh8uhgn9jr2k74 where the reviewer opens the project's files itself, gives Claude Code no tools other than Read, Grep, Glob and the one with which it gives its answer", async () => {
+  const { seen } = await usually("claude");
+  assert.equal(seen.args[seen.args.indexOf("--tools") + 1], "Read,Grep,Glob");
+  // Claude Code offers the tool StructuredOutput where it is given a schema of the answer.
+  assert.equal(seen.args[seen.args.indexOf("--json-schema") + 1], VERDICT_SCHEMA);
+  for (const flag of ["--allowedTools", "--allowed-tools", "--add-dir", "--dangerously-skip-permissions", "--permission-mode"]) assert.ok(!seen.args.includes(flag), flag);
+});
+
+test("@spec s-u2n5hwwqkb6zk4z checks with the command codex sandbox, before each review, that a command in the sandbox of the Codex CLI can read a file in the runner's working directory, and can neither read a file next to that directory nor write a file in it. Where the check fails, the reviewer is given the text of the code and of the tests", async () => {
+  const opened = async (plan: Partial<Plan>) => {
+    const { seen, sandboxed } = await reviewed(project(), "codex", plan);
+    assert.ok(sandboxed.length > 0 && sandboxed.every((run) => !run.reviewed), "the check comes before the review");
+    assert.ok(sandboxed.every((run) => run.args[0] === "sandbox"));
+    return { opens: "project/src/open.ts" in seen.files, seen, sandboxed };
+  };
+  const { opens, sandboxed } = await opened({});
+  assert.ok(opens);
+  // The check runs with a Codex home of its own, which is deleted.
+  for (const run of sandboxed) assert.ok(!existsSync(run.home) && !run.home.includes("user-codex"), JSON.stringify(run));
+  for (const broken of [{ inside: false }, { beside: true }, { write: true }]) {
+    const { opens, seen } = await opened(broken);
+    assert.ok(!opens, JSON.stringify(broken));
+    assert.ok(seen.text.includes(TEST_OF_OPENING), JSON.stringify(broken));
+  }
+  // No other runner needs the check.
+  for (const runner of ["claude", "gemini", "qwen", "agy"] as const) assert.deepEqual((await usually(runner)).sandboxed, [], runner);
+});
+
+test("@spec s-u2n5hwwqkb6zk4z passes the Codex CLI, for the check of its sandbox and for a review in which the reviewer opens the files, a permission profile with which a command can read only the working directory and the operating system's files, can write to no file and has no access to the network. On Windows, sheriff review also has the Codex CLI use its mxc sandbox", async () => {
+  const profile = 'permissions.reviewer.filesystem={":minimal"="read",":workspace_roots"={"."="read"}}';
+  const settings = (args: string[]) => args.flatMap((a, i) => (a === "-c" ? [args[i + 1]!] : []));
+  const { seen, sandboxed } = await usually("codex");
+  for (const { args } of sandboxed) {
+    assert.ok(settings(args).includes(profile), args.join(" "));
+    assert.equal(args[args.indexOf("--permission-profile") + 1], "reviewer");
+  }
+  assert.ok(settings(seen.args).includes(profile) && settings(seen.args).includes("default_permissions='reviewer'"), seen.args.join(" "));
+  // Codex CLI gives a profile that says nothing of the network no access to it.
+  for (const args of [seen.args, ...sandboxed.map((run) => run.args)]) {
+    assert.ok(!args.some((a) => /network/.test(a)), args.join(" "));
+    assert.equal(settings(args).includes("windows.sandbox='mxc'"), process.platform === "win32");
+  }
+  const files = { prompt: "/p", schema: "/s", out: "/o" };
+  assert.ok(settings(codexArgs({}, files, true, "win32")).includes("windows.sandbox='mxc'"));
+  for (const platform of ["linux", "darwin"] as const) assert.ok(!codexArgs({}, files, true, platform).some((a) => a.includes("windows.sandbox")));
+});
+
+test("@spec s-u2n5hwwqkb6zk4z leaves the Codex CLI its shell commands where the reviewer opens the project's files itself, and otherwise turns them off and keeps the sandbox read-only", async () => {
+  const run = async (plan: Partial<Plan>) => {
+    const { args } = (await reviewed(project(), "codex", plan)).seen;
+    return { args, off: args.flatMap((a, i) => (a === "--disable" ? [args[i + 1]!] : [])) };
+  };
+  const opens = await run({});
+  for (const feature of ["shell_tool", "unified_exec"]) assert.ok(!opens.off.includes(feature), feature);
+  // `-s` would replace the permission profile.
+  assert.ok(!opens.args.includes("-s"), opens.args.join(" "));
+  const text = await run({ inside: false });
+  for (const feature of ["shell_tool", "unified_exec"]) assert.ok(text.off.includes(feature), feature);
+  assert.equal(text.args[text.args.indexOf("-s") + 1], "read-only");
+  assert.ok(!text.args.some((a) => a.includes("permissions")), text.args.join(" "));
+});
+
+test("@spec s-c6bhrnzh25g6ue9 leaves Gemini CLI only the tools read_file, grep_search, glob and list_directory where the reviewer opens the project's files itself. The system prompt then contains the schema of the verdict and tells the model to answer with JSON that conforms to it, and the settings written for the run specify no schema", async () => {
+  const { seen, findings } = await usually("gemini");
+  assert.deepEqual(findings, []);
+  assert.deepEqual(seen.settings.tools, { core: ["read_file", "grep_search", "glob", "list_directory"] });
+  assert.deepEqual(seen.settings.modelConfigs.customOverrides[0].modelConfig.generateContentConfig, {});
+  const [system] = seen.prompt.split("\n\n```");
+  assert.ok(system!.includes(`Answer with JSON that conforms to the following JSON Schema:\n${VERDICT_SCHEMA}`), system);
+});
+
+test("@spec s-m2r2ecxq6kauuaj gives Qwen Code the tools read_file, grep_search, glob and list_directory in addition to structured_output where the reviewer opens the project's files itself", async () => {
+  const { seen } = await usually("qwen");
+  assert.equal(seen.args[seen.args.indexOf("--core-tools") + 1], "structured_output,read_file,grep_search,glob,list_directory");
+  for (const tool of ["read_file", "grep_search", "glob", "list_directory"]) assert.ok(!seen.args[seen.args.indexOf("--exclude-tools") + 1]!.split(",").includes(tool), tool);
+});

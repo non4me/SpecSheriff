@@ -8,7 +8,7 @@
       "sid": "s-fca9eumq4jabf6n",
       "kind": "section",
       "title": "Working with the specification",
-      "status": "draft",
+      "status": "approved",
       "text": "How the specification is kept and implemented.",
       "refs": [],
       "children": [
@@ -17,7 +17,7 @@
           "sid": "s-5z5setyh8putqph",
           "kind": "section",
           "title": "The foundations",
-          "status": "draft",
+          "status": "approved",
           "text": "The principles that every other rule of the guidelines refines, in the order in which a change passes through them: the node, the rule, its approval, its test and its code, with the checks holding the whole path together.",
           "refs": [],
           "children": [
@@ -1836,7 +1836,7 @@
               "sid": "s-wsyeghgzyht2474",
               "kind": "section",
               "title": "The checks",
-              "status": "draft",
+              "status": "approved",
               "text": "What holds together the whole path from a node to the code.",
               "refs": [],
               "children": [
@@ -1881,12 +1881,12 @@
                   "sid": "s-m4h279nbaqkpa3t",
                   "kind": "TextRule",
                   "title": "What the independent reviewer judges",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "aa9fc36edb89e40490ab2f79a43eb8d9bdd6fe65d801f1a89627a799b13e8bb9",
+                    "fingerprint": "a03046d3b4ff50e53fe3c0e5ea0145257ea84bcd8b7f908ad8f1ae37b4fef4cb",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-18T01:17:10Z"
+                    "updatedAt": "2026-12-30T21:26:50Z"
                   },
                   "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it and of the project's files that they let it open (§s-nyh9yk22ba6g77q):\n- for every commit that changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3): whether that code does what the rules named in the commit say and does nothing that they do not say;\n- for every commit that changes the system's code outside the files generated from the specification: whether, for each rule to which that code is bound before or after the commit, the tests bound to the rule check everything that the rule requires;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether each node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.",
                   "refs": [
@@ -7339,7 +7339,7 @@
           "sid": "s-m4dxqgfgew9afer",
           "kind": "section",
           "title": "The checks and the procedures",
-          "status": "draft",
+          "status": "approved",
           "text": "How a change to the specification or the code is checked, and how the procedures that SpecSheriff provides behave.",
           "refs": [],
           "children": [
@@ -10287,12 +10287,12 @@
               "sid": "s-nyh9yk22ba6g77q",
               "kind": "TextRule",
               "title": "What the reviewer is given",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "335e6ea8a6be82b2db0a4a5f515cffd48e27fe7b998274783d0bba8d12191ef1",
+                "fingerprint": "8cd21b10bfc35f5a844f523bfaba614c46ca5bb5efe35d6433f8b25d1da497c1",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T17:35:54Z"
+                "updatedAt": "2026-12-30T21:26:50Z"
               },
               "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to code or a test that the commit adds, changes or removes, and of each rule that a SpecTag binds to code or a test that a comment added or changed by the commit describes;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording before the commit and after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nThe SpecSheriff tools also show the reviewer of a commit the following tests and code, as they are after the commit:\n- the code and the tests that the commit adds or changes, and the code and the tests described by each comment that the commit adds or changes, outside the files generated from the specification;\n- for each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes outside the files generated from the specification: the tests bound to the rule, directly or through a chain of `implements` links;\n- for each rule whose implementation, according to the commit's message, needs no change: the tests and the code bound to the rule, directly or through a chain of `implements` links.\n\nThe reviewer of a commit opens these tests and this code itself. The SpecSheriff tools tell it where they are. Of the files of the project and of the user, the reviewer can read only those that git tracks, as they are after the commit. It can change none of them. Where the SpecSheriff tools cannot restrict the reviewer in this way, they give it these tests and this code in full instead.\n\nFor an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r), the SpecSheriff tools give the reviewer the request and the wording of each node that the request names. Depending on the case that the request names, they also give the reviewer:\n- where the request names the case of an owner's decision:\n  - the owner's message that the request quotes, as it was recorded in the session in which the owner typed it;\n  - the messages that the agent in that session wrote to the owner between the owner's preceding message and the quoted one;\n  - what the owner and the agent in that session wrote to each other after the quoted message;\n  - each message that reached that session through a channel, such as a Telegram chat, after the owner typed the quoted message, with the sender that the channel names;\n  - for each node that was approved before the request, its wording as it was at its last approval;\n- where the request names the case that applies to a node of the technical appendix: the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule;\n- where the request names the case that applies to a replacement that keeps the node's meaning: the node's wording as it was at its last approval.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe only content of the project's sessions that the SpecSheriff tools give the reviewer is what this rule lists for a request that names the case of an owner's decision. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
               "refs": [
@@ -10428,10 +10428,20 @@
                   }
                 ],
                 "tests": [
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording and shows it the tests of each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes, even where the commit's message does not name the rule",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording and the tests of each rule whose test the commit removes or binds to another rule, with the tests as the commit leaves them",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording of each rule and of each term that the commit's message names",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording of each rule that a SpecTag binds to code or a test that an added or changed comment describes, and shows the reviewer that code or that test, unless it is in a file generated from the specification",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for a node of the technical appendix that the commit approves, the wording of the rule that it implements, of each rule with a link to or from that rule, and of each rule in the same top-level section",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for each rule bound to code that a changed comment describes, its title, its text, its reason, its examples and the fields that its kind adds",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for each rule whose implementation needs no change according to the commit's message, the rule's wording before the commit and after it",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q shows the reviewer the code and the tests that the commit adds or changes, except those in files generated from the specification",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q shows the reviewer the tests of a rule whose code the commit changes, and the code and the tests of a rule whose implementation, as the commit's message states, needs no change. The reviewer is also shown those that are bound to either rule through a chain of several implements links",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q tells the reviewer that each file left out of the change is generated from the specification, and that it is to treat what a rule requires of generated code as implemented by that code",
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specification that bear on a node of the technical appendix, and a node's wording at its last approval for a replacement",
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner between the owner's preceding message and the quoted message, what the owner and the agent wrote after the quoted message, the messages that reached the session through a channel after the quoted message, with their senders, and each approved node's wording at its last approval"
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for a node of the technical appendix, the wording of the rule of the base specification that the node implements, of each rule with a link to or from that rule, and of each rule in the same top-level section as that rule. Where the request names a replacement, it gives the node's wording at its last approval",
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner between the owner's preceding message and the quoted message, what the owner and the agent wrote after the quoted message, the messages that reached the session through a channel after the quoted message, with their senders, and each approved node's wording at its last approval",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-nyh9yk22ba6g77q lets the reviewer of a commit read only the files that git tracks, as they are after the commit, and gives it no means to change them",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-nyh9yk22ba6g77q tells a reviewer that opens the tests and the code itself where they are: the folder that holds the project's files as the commit leaves them, and the line numbers of each piece of code and of each test"
                 ],
                 "readBefore": []
               },
