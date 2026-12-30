@@ -22,6 +22,6 @@ In a project with many rules of its own, half of the sessions received only a pa
 - [x] **Each shared rule says which work needs it.** Every rule of the SpecSheriff guidelines and of their extensions is given its kinds of work, and the npm package passes them on to each project.
   Rules: §s-ja2ktbsdvk7svbx
   Takes into account: §s-eferktypcj7njt5, §s-fx3fej4vcdsuyxu, §s-5fewsp22mmdz7y6
-- [ ] **The skill `spec` has the agent read what its work needs.** The skill names the kinds of work, and has the agent run the new commands before its work, before each step of a task, and again after its context has been compacted.
+- [x] **The skill `spec` has the agent read what its work needs.** The skill names the kinds of work, and has the agent run the new commands before its work, before each step of a task, and again after its context has been compacted.
   Rules: §s-napfbkb4dv28vg7, §s-yaxfcg6weq6kp24, §s-p83tx24zu8tydw6, §s-s2cv5n62qe6zq3g
   Takes into account: §s-bsya3febm6u64ab, §s-p7f5g2fv6as7q26, §s-sy7wbwzt98jp2zt, §s-w5y62j9zkt6u9a9

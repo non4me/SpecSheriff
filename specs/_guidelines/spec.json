@@ -3253,10 +3253,6 @@
                 {
                   "type": "cites",
                   "from": "s-trwczfskj5zmuft"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-napfbkb4dv28vg7"
                 }
               ],
               "reason": "The SpecSheriff guidelines, shared by every project, let a tool, a skill or a reader move from one project to the next. A project may also need what they cannot foresee.\n\nA project's own rules refine or extend the rules they build on, and never contradict them, as the technical appendix does with the base. A rule of the SpecSheriff guidelines or of an extension can then be relied on in every project that uses it, without reading that project's own rules.",
@@ -3491,6 +3487,10 @@
                 {
                   "type": "implements",
                   "from": "s-hcqvjvsapkpx69s"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-napfbkb4dv28vg7"
                 },
                 {
                   "type": "cites",
@@ -12493,6 +12493,10 @@
                 {
                   "type": "implements",
                   "from": "s-e723hhg6yfj8jmb"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-yaxfcg6weq6kp24"
                 }
               ],
               "reason": "An agent that reads only the rules that it implements can break other rules without noticing. An agent that reads the whole specification fills its context window with nodes that the step does not need. The choice is recorded in the task file, so it is not lost when the work is interrupted. A reviewer can also see from it which nodes the step had to respect.",

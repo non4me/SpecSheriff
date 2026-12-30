@@ -452,7 +452,7 @@ const COMMAND = /`sheriff` here is the command .*installed in this plugin's root
 const PLACEHOLDER = /^If the path in that command begins with `\$`/;
 const ANTIGRAVITY = /^If the path to this file contains `\.gemini\/config\/plugins\/`/;
 const DIFFERENT: Record<string, RegExp[]> = {
-  spec: [/^Run `sheriff guide` and read everything/, /^After the guidelines, `sheriff guide` lists/, /^Where the text of any node leaves you unsure/],
+  spec: [/^1\. Run `sheriff guide --for/, /^2\. From the printed titles, choose/, /^To answer a question about how the project keeps/, /^The printed titles include those of nodes of the appendix/, /^Where the text of any node leaves you unsure/],
   "spec-init": [
     ANTIGRAVITY, /^First, run the following command/, /^```sh sh .*check-node\.sh"/, /^If the command prints nothing, continue with this skill/,
     /^Then run the following command/, /^```sh node .*packages\.mjs"/, /^If the command prints anything, tell the user what it printed/,
@@ -494,10 +494,13 @@ test("@spec s-p83tx24zu8tydw6 wherever a skill in the npm package has the agent 
   }
 });
 
-test("@spec s-p83tx24zu8tydw6 the skill spec in the npm package has the agent read the guidelines with the tool guide and a node with the tool show, not with sheriff guide and sheriff show", () => {
+test("@spec s-p83tx24zu8tydw6 the skill spec in the npm package has the agent use the tool guide to read the guidelines and other nodes by their sids, and the tool show to read a node together with the links to it, instead of sheriff guide and sheriff show", () => {
   const text = skillFile("spec");
-  assert.match(text, /Call the tool `guide` of the MCP server `specsheriff` and read every page of its answer before you do anything else\./);
-  assert.equal(text.match(/read the node with the tool `show`/g)?.length, 2, text);
+  assert.match(text, /1\. Call the tool `guide` of the MCP server `specsheriff` once, with all the kinds of work that you are about to do in its argument `for`, and read every page of its answer\./);
+  assert.match(text, /2\. From the returned titles, choose every other node that bears on the work at hand\. Call `guide` with the sids of these nodes in its argument `sids`, and read them\./);
+  assert.match(text, /To answer a question [^.]*, call `guide` with the kinds of work that the question concerns in `for`\. Where the question concerns none of them, call `guide` without arguments/);
+  assert.match(text, /Before you do anything that a node of the appendix describes, call `guide` with the sid of the node in `sids`, and follow the node\./);
+  assert.match(text, /read the node with the tool `show`, which also shows the links to it from other nodes\./);
   assert.doesNotMatch(text, /sheriff guide|sheriff show/);
 });
 

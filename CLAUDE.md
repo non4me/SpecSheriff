@@ -61,7 +61,8 @@ is defined in `specs/_schema/` (§s-eferktypcj7njt5). A node holds:
   a domain's header), `title`, `status` (`"draft"` or `"approved"`; the status of a section or a header is derived from
   the nodes under it), `text` (what must hold), `reason` (why, kept apart from the requirement), `list`
   (`of`, `members`, and `jsonSchema` or `valueList`, which say where the list is declared), `owners` on a section or a header, `refs`, and `meta`, which holds `decisions` (`date`, `problem`, `ruling`, `type`), `todos`, `comments`,
-  `code` and `tests`. `code` and `tests` list the code and the tests bound to the node and must agree with the SpecTags on
+  `readBefore`, `code` and `tests`. On a rule of the guidelines, `readBefore` lists the kinds of work that need the rule
+  (§s-zxdnncgwhhvp5ys). `code` and `tests` list the code and the tests bound to the node and must agree with the SpecTags on
   the code and on the tests (§s-rwqzepmrt77rv35).
 - `refs` — typed outgoing links `{type, to}`, written by hand, and incoming ones `{type, from}`,
   built by `sheriff reindex`. The types and their meanings are given in §s-sn6au3vcr9uy5pm.

@@ -290,17 +290,21 @@ lets the commit through, as above.
 **When.** The agent loads it before any of the following:
 - writing or changing a node;
 - writing or changing code or a test that a SpecTag binds, or is to bind, to a node;
+- changing how the project uses SpecSheriff, such as which extensions of the guidelines it has chosen;
 - answering a question about how the project keeps and implements its specification.
 
 Ask the agent about the guidelines, or about any rule, and it loads this skill.
 
-**What it asks.** Nothing. The agent runs `sheriff guide`, which prints the guidelines that the project follows: the SpecSheriff guidelines, each
-extension that the project has chosen, and the project's own guidelines. Each node of the guidelines is printed
-without its links, its approval and its metadata. The nodes of the appendix of the tools, which describes how the SpecSheriff
-tools implement the guidelines, are listed by title, and `sheriff show <sid>`
-prints one in full. The agent prints a node of the appendix before it does what the node describes. The
-agent also prints any node whose text leaves it unsure what the node requires. The agent then works from
-what `sheriff guide` printed.
+**What it asks.** Nothing. Before the agent first does a kind of work in a session, such as writing a test or making a commit, it
+runs `sheriff guide --for` with that kind of work. The command prints in full the rules that this work needs, and the titles of the
+other rules. The rules come from the guidelines that the project follows: the SpecSheriff guidelines, each extension that the project
+has chosen, and the project's own guidelines. The agent then prints with `sheriff guide <sid>...` every other rule that bears on its
+work, and each node of the appendix of the tools before it does what the node describes. That appendix describes how the
+SpecSheriff tools implement the guidelines. The agent also prints, with `sheriff show <sid>`, any node whose text leaves it unsure what
+the node requires.
+
+Before each step of a task, the agent runs `sheriff step`. The command prints the step, the rules that the step implements and the
+nodes that the step takes into account.
 
 **What it changes.** Nothing.
 

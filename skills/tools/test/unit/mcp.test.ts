@@ -339,13 +339,13 @@ test("@spec s-kwen5ekfv9hwzev names each case in which an agent calls a tool, bo
   const cases: Array<[ToolName, instructions: [string, RegExp], description: [string, RegExp]]> = [
     ["show", ["What does this node say?", /Call show\./], ["", /Use it to read a node/]],
     ["show_linked", [OUTGOING[0], /before you write code or a test for a node/], [OUTGOING[1], /before you write code or a test for the node/]],
-    ["show_linked", [OUTGOING[0], /to check a new wording against the terms and rules that the node refers to/], [OUTGOING[1], /to check a new wording of the node against what it relies on/]],
+    ["show_linked", [OUTGOING[0], /to check a new wording against the nodes that the node refers to/], [OUTGOING[1], /to check a new wording of the node against what it relies on/]],
     ["show_linked", [INCOMING[0], /before you change or remove a node/], [INCOMING[1], /before you change or remove the node/]],
     ["show_linked", [INCOMING[0], /to see how other nodes implement or refine it/], [INCOMING[1], /first those that implement or refine it.*to see how the node is implemented by other nodes/]],
     ["check", ["Is the specification in order?", /Call check after you change a node, or code or a test that is bound to a node/], ["", /after you change a node, or code or a test that is bound to a node/]],
     ["guide", ["Which guidelines does this work need?", /Before you first do a kind of work in a session, call guide with that kind in "for"/], ["- Before you first do a kind of work in a session", /to learn the guidelines that this work needs\. Pass that kind of work in "for"\./]],
     ["guide", ["What do several nodes say?", /Call guide with their sids in "sids"\./], ["- To read several nodes", /whose sids you know.*Pass their sids in "sids"\./]],
-    ["guide", ["How is a node written, changed, approved or implemented in this project?", /Call guide to answer such a question, with the kinds of work that it concerns, if any, in "for"\./], ["- To answer a question", /about how the project keeps and implements its specification\. Pass the kinds of work that the question concerns, if any, in "for"\./]],
+    ["guide", ["How is a node written, changed, approved or implemented in this project?", /Call guide with the kinds of work that the question concerns, if any, in "for"\./], ["- To answer a question", /about how the project keeps and implements its specification\. Pass the kinds of work that the question concerns, if any, in "for"\./]],
   ];
   for (const [tool, [from, told], [part, described]] of cases) {
     assert.match(point(INSTRUCTIONS, from), told);

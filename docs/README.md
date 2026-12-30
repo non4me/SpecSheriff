@@ -92,7 +92,9 @@ out: where the files are, the commands, the agent's hooks and git's, how each ch
 how the code and a test carry their SpecTag, who runs the reviewer and how an approval is recorded
 (§s-a4rbry4hsu34hy8). A project takes both whole, with the skills that apply them and updated with
 them, and keeps beside them guidelines of its own that refine them (§s-bsya3febm6u64ab). `sheriff guide` prints the
-guidelines that a project follows and lists the nodes of the appendix. `sheriff show <sid>` prints one node.
+guidelines that a project follows and lists the nodes of the appendix. With `--for` and the kinds of work that an agent is about to
+do, it prints in full only the rules that this work needs (§s-sq4dnnrap93jkgw). `sheriff step` prints what a step of a task needs
+from the specification (§s-e723hhg6yfj8jmb), and `sheriff show <sid>` prints one node.
 
 `sheriff mcp` runs an MCP server, through which an agent gets the same answers. MCP is the Model Context Protocol. The agent
 can print the guidelines, or a node with the nodes linked to it, and can run the checks of the specification. A harness for
@@ -106,7 +108,7 @@ bringing in what a project already has. A skill carries each out, so that an age
 way every time.
 
 - **spec** — the guidelines as they stand, printed by the tools rather than copied, for an agent about
-  to write a node, a test or code: it works from the rules in force, not from memory.
+  to write a node, a test or code. The agent reads the rules that this work needs, and works from the rules in force, not from memory.
 - **spec-review** — working on the specification with its owners, one node at a time, shown whole: an
   approval then means the owner read the whole wording.
 - **spec-adopt** — bringing a project's existing documents into nodes, walked whole, the owner agreeing

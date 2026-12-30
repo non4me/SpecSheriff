@@ -1934,6 +1934,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-napfbkb4dv28vg7"
+                },
+                {
+                  "type": "cites",
                   "from": "s-5ck7pr66axygaue"
                 }
               ],
@@ -1997,6 +2001,10 @@
                 {
                   "type": "cites",
                   "from": "s-k4nqjr96ux7a5m7"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-napfbkb4dv28vg7"
                 },
                 {
                   "type": "cites",
@@ -9558,6 +9566,10 @@
                     {
                       "type": "cites",
                       "to": "s-hcmpjmwtgfwzncu"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-yaxfcg6weq6kp24"
                     }
                   ],
                   "reason": "The agent learns what its plan lacks as soon as it has written the plan, before any test or code depends on it (§s-hcmpjmwtgfwzncu).",
@@ -11545,6 +11557,10 @@
             {
               "type": "cites",
               "from": "s-k4nqjr96ux7a5m7"
+            },
+            {
+              "type": "cites",
+              "from": "s-yaxfcg6weq6kp24"
             }
           ],
           "reason": "An agent loses what it has read when its session ends or when its context is compacted. One command then gives it back what the step needs from the project's specification, with the titles of the linked nodes that the plan may have missed.",
@@ -14884,18 +14900,20 @@
           "title": "The skill `spec`",
           "status": "approved",
           "approval": {
-            "fingerprint": "c12510720af5a35b90c3e7f6bf07b902e9d186e1026f963b02009142a18e722b",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "72eb46b13055adf5d1b029439c64a8af72c05cb27343647cdc26039d0bf11224",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-30T19:30:30Z"
           },
-          "text": "`spec` has an agent read the guidelines that the project follows (§s-u7tw6m8npxmv5tu) before doing anything else, by running `sheriff guide` (§s-jk8v3srrved7ram) and reading everything that the command prints. The description of `spec`, by which an agent decides when to load the skill, lists each of the following occasions:\n- writing or changing a node of the specification;\n- writing or changing code or a test that a SpecTag (§s-8xw4mgvpexyvw5q) binds, or is to bind, to a node;\n- answering a question about how the project keeps and implements its specification.\n\nBefore the agent does anything that a node of the appendix of the tools (§s-a4rbry4hsu34hy8) describes, `spec` has the agent print that node with `sheriff show` (§s-2dhbqy43tcm6qj2) and follow it. Where the text of any node leaves the agent unsure what the node requires, `spec` has the agent print the node with `sheriff show`, which prints it together with the links from other nodes to it.\n\n`spec` names the skill that the agent uses for each of the following:\n- working on a node with its owners: `spec-review` (§s-49tybqcw5ruk76e);\n- bringing a project's existing documents into the specification: `spec-adopt` (§s-qd9fprmeg8pe6n6).",
+          "text": "Before an agent's first work of a given kind in a session (§s-zxdnncgwhhvp5ys), `spec` has the agent do the following:\n1. run `sheriff guide --for` once, with all the kinds of work that the agent is about to do (§s-sq4dnnrap93jkgw), and read everything that the command prints;\n2. choose from the printed titles each other node that bears on the work at hand, print these nodes by giving `sheriff guide` their sids (§s-hcqvjvsapkpx69s), and read them.\n\nThe agent does both again after its context has been compacted. `spec` names each kind of work and says what it covers.\n\nWhere the agent is to answer a question about how the project keeps and implements its specification, it runs `sheriff guide --for` with the kinds of work that the question concerns. Where the question concerns none of them, the agent runs `sheriff guide` alone (§s-jk8v3srrved7ram) and reads what bears on the question.\n\nThe description of `spec`, by which an agent decides when to load the skill, lists each of the following occasions:\n- writing or changing a node of the specification;\n- writing or changing code or a test that a SpecTag (§s-8xw4mgvpexyvw5q) binds, or is to bind, to a node;\n- changing how the project uses SpecSheriff, such as which extensions of the guidelines it has chosen;\n- answering a question about how the project keeps and implements its specification.\n\nBefore the agent does anything that a node of the appendix of the tools (§s-a4rbry4hsu34hy8) describes, `spec` has the agent print that node with `sheriff guide <sid>` and follow it. Where the text of any node leaves the agent unsure what the node requires, `spec` has the agent print the node with `sheriff show` (§s-2dhbqy43tcm6qj2), which prints it together with the links from other nodes to it.\n\n`spec` names the skill that the agent uses for each of the following:\n- working on a node with its owners: `spec-review` (§s-49tybqcw5ruk76e);\n- bringing a project's existing documents into the specification: `spec-adopt` (§s-qd9fprmeg8pe6n6).",
           "refs": [
             {
               "type": "implements",
               "to": "s-bsya3febm6u64ab"
             },
             {
-              "type": "cites",
-              "to": "s-u7tw6m8npxmv5tu"
+              "type": "implements",
+              "to": "s-zxdnncgwhhvp5ys"
             },
             {
               "type": "cites",
@@ -14923,6 +14941,14 @@
             },
             {
               "type": "cites",
+              "to": "s-sq4dnnrap93jkgw"
+            },
+            {
+              "type": "cites",
+              "to": "s-hcqvjvsapkpx69s"
+            },
+            {
+              "type": "cites",
               "from": "s-kq6wmdud9c7j2k9"
             },
             {
@@ -14946,10 +14972,14 @@
               "from": "s-p83tx24zu8tydw6"
             }
           ],
-          "reason": "An agent cannot follow rules that it has not read. The rules that a project follows depend on the release of its plugin and on the extensions that the project has chosen (§s-bsya3febm6u64ab). The skill exists so that an agent begins any work on the specification, the tests or the code by reading exactly those rules.",
+          "reason": "An agent cannot follow rules that it has not read. The rules that a project follows depend on the release of its plugin and on the extensions that the project has chosen (§s-bsya3febm6u64ab). The skill exists so that an agent begins any work on the specification, the tests or the code by reading those of these rules that the work needs.",
           "meta": {
             "tests": [
-              "skills/tools/test/e2e/codex.test.ts::@spec s-napfbkb4dv28vg7 spec has the agent read, before anything else, what sheriff guide prints, then print a node with sheriff show before doing what an appendix node describes or whenever a node's text leaves the agent unsure, and it names spec-review and spec-adopt"
+              "skills/tools/test/e2e/codex.test.ts::@spec s-napfbkb4dv28vg7 before an agent first does a kind of work in a session, the skill spec has it run sheriff guide --for once with all the kinds of work that it is about to do, then read the nodes that it chooses from the printed titles, and do both again after its context has been compacted",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-napfbkb4dv28vg7 for a question about how the project keeps and implements its specification, the skill spec has the agent run sheriff guide --for with the kinds of work that the question concerns, or sheriff guide without arguments where it concerns none of them",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-napfbkb4dv28vg7 the description of the skill spec lists each occasion on which an agent loads the skill",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-napfbkb4dv28vg7 the skill spec has the agent print a node of the appendix of the tools with sheriff guide before doing what the node describes, has it print with sheriff show a node whose text leaves it unsure what the node requires, and names the skills spec-review and spec-adopt",
+              "skills/tools/test/e2e/codex.test.ts::@spec s-napfbkb4dv28vg7 the skill spec names each kind of work that the schema of a node lists, and says, as the rule on the kinds of work does, what each kind covers"
             ]
           }
         },
@@ -14960,12 +14990,12 @@
           "title": "How `spec` has an agent plan a task",
           "status": "approved",
           "approval": {
-            "fingerprint": "4707a88ba633259ca29c32e8a24bfdc798c94fd27667a4fadda17f294c3041b0",
+            "fingerprint": "b751bb201bbbb2990e3bb12fed56087dffda29781233b94a9ddd225b784fa66d",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-29T16:37:05Z"
+            "updatedAt": "2026-12-30T19:30:30Z"
           },
-          "text": "Whenever an agent is about to change the system's code (§s-hheus6f395ynqvc) in a way that requires a task file (§s-rrgwyrexcb2schp), `spec` (§s-napfbkb4dv28vg7) has the agent do the following, in this order:\n1. look for a task file in the repository (§s-x29efvyv77tv3qc). If it belongs to the task at hand, the agent goes on to item 5 and starts with the first step that is not marked as done. If it belongs to another task, the agent asks the person that it is working with whether to finish that task first or to abandon it and delete its task file in a commit of its own;\n2. if there is no task file, write one (§s-fyr7c22b5mtg26b) or, where the change is one more step of a task whose task file has been deleted, bring that file back and add the step to it (§s-zrk74kau78qxh83);\n3. compare the steps with each requirement of each rule that the task implements, and add to a step each requirement that no step implements. Where the task is not to implement a requirement, the agent follows the rule on the rules that a task implements (§s-dp76x2zfcrk6a9j): it proposes to an owner of the rule that the rule be divided or, where the exception in that rule applies, adds a todo (§s-t28j22vbdmmeqnh) to the rule and names in the task file the part that the task leaves out;\n4. check each boundary between two steps against the rule on the steps of a task (§s-p7f5g2fv6as7q26), and move each boundary that breaks that rule;\n5. carry out the steps one at a time. For each step, the agent writes the tests and then the code, marks the step as done and makes the commit. While the specification is approved, that commit also contains the approval of each rule that this step is the first to implement (§s-c4y63t285gg7jz7);\n6. once every step is marked as done, delete the task file in a commit of its own.",
+          "text": "Whenever an agent is about to change the system's code (§s-hheus6f395ynqvc) in a way that requires a task file (§s-rrgwyrexcb2schp), `spec` (§s-napfbkb4dv28vg7) has the agent do the following, in this order:\n1. look for a task file in the repository (§s-x29efvyv77tv3qc). If it belongs to the task at hand, the agent goes on to item 6 and starts with the first step that is not marked as done. If it belongs to another task, the agent asks the person that it is working with whether to finish that task first or to abandon it and delete its task file in a commit of its own;\n2. if there is no task file, write one (§s-fyr7c22b5mtg26b) or, where the change is one more step of a task whose task file has been deleted, bring that file back and add the step to it (§s-zrk74kau78qxh83);\n3. compare the steps with each requirement of each rule that the task implements, and add to a step each requirement that no step implements. Where the task is not to implement a requirement, the agent follows the rule on the rules that a task implements (§s-dp76x2zfcrk6a9j): it proposes to an owner of the rule that the rule be divided or, where the exception in that rule applies, adds a todo (§s-t28j22vbdmmeqnh) to the rule and names in the task file the part that the task leaves out;\n4. check each boundary between two steps against the rule on the steps of a task (§s-p7f5g2fv6as7q26), and move each boundary that breaks that rule;\n5. for each step, run `sheriff step` with the number of the step (§s-e723hhg6yfj8jmb), decide which nodes the step takes into account (§s-s2cv5n62qe6zq3g), and name them in the task file. The agent writes `Takes into account: none` only once it has made this decision, even though `sheriff binding` refuses the task file until then (§s-kbb9uqt5pthmgar);\n6. carry out the steps one at a time. For each step, the agent first runs `sheriff step` and reads everything that the command prints. Where another node in the list of linked nodes bears on the step, the agent reads that node too and names it in the task file. It runs the command again if its context is compacted before the step is done. The agent then writes the tests and then the code, marks the step as done and makes the commit. While the specification is approved, that commit also contains the approval of each rule that this step is the first to implement (§s-c4y63t285gg7jz7);\n7. once every step is marked as done, delete the task file in a commit of its own.",
           "refs": [
             {
               "type": "implements",
@@ -14996,6 +15026,10 @@
               "to": "s-zrk74kau78qxh83"
             },
             {
+              "type": "implements",
+              "to": "s-s2cv5n62qe6zq3g"
+            },
+            {
               "type": "cites",
               "to": "s-hheus6f395ynqvc"
             },
@@ -15014,6 +15048,14 @@
             {
               "type": "cites",
               "to": "s-c4y63t285gg7jz7"
+            },
+            {
+              "type": "cites",
+              "to": "s-e723hhg6yfj8jmb"
+            },
+            {
+              "type": "cites",
+              "to": "s-kbb9uqt5pthmgar"
             }
           ],
           "reason": "An agent that starts with the code plans only as far as the next edit. What a plan lacks is cheapest to add while no test and no code depends on the plan.",
@@ -15027,7 +15069,7 @@
               }
             ],
             "tests": [
-              "skills/tools/test/e2e/codex.test.ts::@spec s-yaxfcg6weq6kp24 whenever an agent is about to change the system's code in a way that requires a task file, the skill spec has it do the following in this order: look for a task file, write one or bring one back, compare the steps with the requirements of the task's rules, check each boundary between two steps, carry out the steps one at a time, and delete the task file"
+              "skills/tools/test/e2e/codex.test.ts::@spec s-yaxfcg6weq6kp24 whenever an agent is about to change the system's code in a way that requires a task file, the skill spec has it do the following in this order: look for a task file, write one or bring one back, compare the steps with the requirements of the task's rules, check each boundary between two steps, decide for each step which nodes it takes into account, carry out the steps one at a time, and delete the task file"
             ]
           }
         },
@@ -18874,12 +18916,12 @@
               "title": "The skills in the npm package",
               "status": "approved",
               "approval": {
-                "fingerprint": "b2a154e52d01450b5ecc975ad6dadcf9591564ac013817a26d6a36241ae4483c",
+                "fingerprint": "f5b699865fd85255d5329685b9d0817f116d41ef530065941c38c98613ad64f9",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-28T15:08:12Z"
+                "updatedAt": "2026-12-30T19:30:30Z"
               },
-              "text": "The npm package `specsheriff` (§s-vbj3whcmhceq69y) contains the same skills as the SpecSheriff plugins (§s-kq6wmdud9c7j2k9), for the MCP server to give to an agent (§s-sy7wbwzt98jp2zt) and to its harness (§s-w5y62j9zkt6u9a9). The rules on these skills also apply to the skills in the npm package, with the following differences:\n- wherever a skill has the agent run `sheriff`, the agent runs the command `sheriff` of the npm package (§s-zdrpbbjuwna7w2w);\n- `spec` (§s-napfbkb4dv28vg7) has the agent read the guidelines with the tool `guide` and a node with the tool `show` (§s-5ck7pr66axygaue), instead of running `sheriff guide` and `sheriff show` itself;\n- `spec-init` (§s-ttsc8tpnu46q53s) begins by asking the user whether to run `sheriff init` (§s-7unxytshhc4md54), and does none of the work that `spec-init` does before that question in a plugin;\n- `spec-review` has the agent give the owner the command that records the owner's approval (§s-4e6arzc3gk582z9, §s-upkur92ry6332y5), and the owner runs it. The agent never runs that command itself;\n- `spec-remove` (§s-jn3rauw6a8zeefn) offers to remove the declaration of the MCP server from the settings of the user's harness, instead of offering to remove a plugin.",
+              "text": "The npm package `specsheriff` (§s-vbj3whcmhceq69y) contains the same skills as the SpecSheriff plugins (§s-kq6wmdud9c7j2k9), for the MCP server to give to an agent (§s-sy7wbwzt98jp2zt) and to its harness (§s-w5y62j9zkt6u9a9). The rules on these skills also apply to the skills in the npm package, with the following differences:\n- wherever a skill has the agent run `sheriff`, the agent runs the command `sheriff` of the npm package (§s-zdrpbbjuwna7w2w);\n- `spec` (§s-napfbkb4dv28vg7) has the agent read the guidelines, and other nodes by their sids, with the tool `guide`, and a node together with the links to it with the tool `show` (§s-5ck7pr66axygaue), instead of running `sheriff guide` and `sheriff show` itself;\n- `spec-init` (§s-ttsc8tpnu46q53s) begins by asking the user whether to run `sheriff init` (§s-7unxytshhc4md54), and does none of the work that `spec-init` does before that question in a plugin;\n- `spec-review` has the agent give the owner the command that records the owner's approval (§s-4e6arzc3gk582z9, §s-upkur92ry6332y5), and the owner runs it. The agent never runs that command itself;\n- `spec-remove` (§s-jn3rauw6a8zeefn) offers to remove the declaration of the MCP server from the settings of the user's harness, instead of offering to remove a plugin.",
               "refs": [
                 {
                   "type": "implements",
@@ -18968,7 +19010,7 @@
                   "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 spec-remove in the npm package offers to remove the declaration of the MCP server from the settings of the user's harness, instead of offering to remove a plugin",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 spec-review in the npm package has the agent give the owner the command that records the owner's approval, and never run that command itself",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 the npm package contains the same skills as the SpecSheriff plugins, and none of these skills relies on a plugin's folder or its scripts",
-                  "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 the skill spec in the npm package has the agent read the guidelines with the tool guide and a node with the tool show, not with sheriff guide and sheriff show",
+                  "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 the skill spec in the npm package has the agent use the tool guide to read the guidelines and other nodes by their sids, and the tool show to read a node together with the links to it, instead of sheriff guide and sheriff show",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 the skills in the npm package keep each passage of the skills of the plugin for Claude Code word for word, in the same order, except the passages that rely on a plugin or its hooks",
                   "skills/tools/test/e2e/npm.test.ts::@spec s-p83tx24zu8tydw6 wherever a skill in the npm package has the agent run sheriff, the agent runs the npm package's sheriff command"
                 ]

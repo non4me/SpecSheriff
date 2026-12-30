@@ -28,16 +28,16 @@ export interface ToolDeclaration {
   required: string[];
 }
 
-export const INSTRUCTIONS = `SpecSheriff keeps this project's specification as nodes: rules, terms and sections. Each node has a permanent identifier, its sid, such as s-2dhbqy43tcm6qj2, and links to other nodes. To read a node, use these tools rather than the files in specs/. If you know neither its sid nor its location, search those files only to find the sid, and then call the tool that answers your question. The files name the nodes linked to a node only by their sids, whereas show_linked returns the text of each of them.
+export const INSTRUCTIONS = `SpecSheriff keeps this project's specification as nodes: rules, terms and sections. Each node has a permanent identifier, its sid, such as s-2dhbqy43tcm6qj2, and links to other nodes. To read a node, use these tools rather than the files in specs/. If you know neither its sid nor its location, search those files only to find the sid, and then call the tool that answers your question. The files give only the sids of the nodes linked to a node. show_linked returns the text of each of them.
 
 Call the tool that answers your question:
 - What does this node say? Call show.
-- What does this node rely on? Call show_linked with direction "outgoing". It returns the node itself too, so there is no need to call show first. Do so before you write code or a test for a node, and to check a new wording against the terms and rules that the node refers to.
+- What does this node rely on? Call show_linked with direction "outgoing". It returns the node itself too, so do not call show first. Do so before you write code or a test for a node, and to check a new wording against the nodes that the node refers to.
 - What relies on this node? Call show_linked with direction "incoming". It, too, returns the node itself. Do so before you change or remove a node, and to see how other nodes implement or refine it.
 - Is the specification in order? Call check after you change a node, or code or a test that is bound to a node.
 - What do several nodes say? Call guide with their sids in "sids".
 - Which guidelines does this work need? Before you first do a kind of work in a session, call guide with that kind in "for": planning, nodes, tests, code, commit, approval or settings. Skip it if you have already read them in this session, for example through the skill spec.
-- How is a node written, changed, approved or implemented in this project? Call guide to answer such a question, with the kinds of work that it concerns, if any, in "for".`;
+- How is a node written, changed, approved or implemented in this project? Call guide with the kinds of work that the question concerns, if any, in "for".`;
 
 const project = {
   type: "string",

@@ -7,7 +7,7 @@ import { delimiter, join } from "node:path";
 import { gitConfig, REPO } from "../repo.ts";
 import { fakeRunners } from "../fake-runners.ts";
 import { writeRefusals } from "../refusals-log.ts";
-import { assertHeldIn, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, codexHook, pathWithRunners, PLUGIN, withoutNode, TOOLS } from "../plugin.ts";
+import { assertHeldIn, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, codexHook, nodesIn, pathWithRunners, PLUGIN, withoutNode, TOOLS } from "../plugin.ts";
 import { SCHEMA_VERSION } from "../fixture.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -237,17 +237,64 @@ const skill = (plugin: string, name: string) => {
   return { description, body: body.join("---") };
 };
 
-test("@spec s-napfbkb4dv28vg7 spec has the agent read, before anything else, what sheriff guide prints, then print a node with sheriff show before doing what an appendix node describes or whenever a node's text leaves the agent unsure, and it names spec-review and spec-adopt", () => {
+/** Asserts that `body`, in which every run of whitespace is one space, contains each of `phrases` after the one before it. */
+function inOrder(body: string, phrases: string[], plugin: string): void {
+  let from = 0;
+  for (const phrase of phrases) {
+    const at = body.indexOf(phrase, from);
+    assert.ok(at >= 0, `${plugin}: missing, or out of order: ${phrase}`);
+    from = at + phrase.length;
+  }
+}
+
+test("@spec s-napfbkb4dv28vg7 before an agent first does a kind of work in a session, the skill spec has it run sheriff guide --for once with all the kinds of work that it is about to do, then read the nodes that it chooses from the printed titles, and do both again after its context has been compacted", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
-    const { description, body } = skill(plugin, "spec");
-    assert.match(description, /writing or changing a node of the specification/, plugin);
-    assert.match(description, /code or a test that a SpecTag binds, or is to bind, to a node/, plugin);
-    assert.match(description, /how the project keeps and implements its specification/, plugin);
-    assert.match(body, /Run `sheriff guide` and read everything it prints before you do anything else/, plugin);
-    assert.match(body, /Before you do anything that a node in that list describes, print the node with\s+`sheriff show <sid>` and follow it/, plugin);
-    assert.match(body, /leaves you unsure what the node requires/, plugin);
-    assert.match(body, /`spec-review`/, plugin);
-    assert.match(body, /`spec-adopt`/, plugin);
+    const body = skill(plugin, "spec").body.replace(/\s+/g, " ");
+    inOrder(body, [
+      "Before you first do a kind of work in a session, do the following, in this order:",
+      "1. Run `sheriff guide --for <kind>[,<kind>...]` once, with all the kinds of work that you are about to do, and read everything it prints",
+      "2. From the printed titles, choose every other node that bears on the work at hand. Print these nodes with `sheriff guide <sid>...`, and read them",
+      "Do both again after your context has been compacted",
+    ], plugin);
+    assert.doesNotMatch(body, /before you do anything else/, plugin);
+  }
+});
+
+test("@spec s-napfbkb4dv28vg7 the skill spec names each kind of work that the schema of a node lists, and says, as the rule on the kinds of work does, what each kind covers", () => {
+  const { enum: kinds } = json(join(REPO, "specs", "_schema", "node.schema.json")).$defs.meta.properties.readBefore.items;
+  const rule = nodesIn(json(join(REPO, "specs", "_guidelines", "spec.json"))).find(({ node }) => node.sid === "s-zxdnncgwhhvp5ys")!.node.text as string;
+  const covered = (text: string) => [...text.matchAll(/^- `([a-z]+)`: ([\s\S]*?)[;.]$/gm)].map(([, kind, covers]) => [kind, covers!.replace(/ \(§s-[a-z0-9]+\)/g, "").replace(/\s+/g, " ")]);
+  assert.deepEqual(covered(rule).map(([kind]) => kind), kinds);
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) assert.deepEqual(covered(skill(plugin, "spec").body), covered(rule), plugin);
+});
+
+test("@spec s-napfbkb4dv28vg7 for a question about how the project keeps and implements its specification, the skill spec has the agent run sheriff guide --for with the kinds of work that the question concerns, or sheriff guide without arguments where it concerns none of them", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    inOrder(skill(plugin, "spec").body.replace(/\s+/g, " "), [
+      "To answer a question about how the project keeps and implements its specification, run `sheriff guide --for` with the kinds of work that the question concerns",
+      "Where the question concerns none of them, run `sheriff guide` without arguments",
+      "read what bears on the question",
+    ], plugin);
+  }
+});
+
+test("@spec s-napfbkb4dv28vg7 the description of the skill spec lists each occasion on which an agent loads the skill", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const { description } = skill(plugin, "spec");
+    assert.match(description, /before writing or changing a node of the specification,/, plugin);
+    assert.match(description, /before writing or changing code or a test that a SpecTag binds, or is to bind, to a node,/, plugin);
+    assert.match(description, /before changing how the project uses SpecSheriff, such as which extensions of the guidelines it has chosen,/, plugin);
+    assert.match(description, /before answering a question about how the project keeps and implements its specification\./, plugin);
+  }
+});
+
+test("@spec s-napfbkb4dv28vg7 the skill spec has the agent print a node of the appendix of the tools with sheriff guide before doing what the node describes, has it print with sheriff show a node whose text leaves it unsure what the node requires, and names the skills spec-review and spec-adopt", () => {
+  for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
+    const body = skill(plugin, "spec").body.replace(/\s+/g, " ");
+    assert.match(body, /Before you do anything that a node of the appendix describes, print the node with `sheriff guide <sid>` and follow it\./, plugin);
+    assert.match(body, /Where the text of any node leaves you unsure what the node requires, print the node with `sheriff show <sid>`, which also shows the links to it from other nodes\./, plugin);
+    assert.match(body, /To work on a node with its owners, use the skill `spec-review`\./, plugin);
+    assert.match(body, /To bring a project's existing documents into the specification, use the skill `spec-adopt`\./, plugin);
   }
 });
 
@@ -278,14 +325,14 @@ test("@spec s-86t7hk7gzyxm5vz whenever an agent is about to write or change the 
   }
 });
 
-test("@spec s-yaxfcg6weq6kp24 whenever an agent is about to change the system's code in a way that requires a task file, the skill spec has it do the following in this order: look for a task file, write one or bring one back, compare the steps with the requirements of the task's rules, check each boundary between two steps, carry out the steps one at a time, and delete the task file", () => {
+test("@spec s-yaxfcg6weq6kp24 whenever an agent is about to change the system's code in a way that requires a task file, the skill spec has it do the following in this order: look for a task file, write one or bring one back, compare the steps with the requirements of the task's rules, check each boundary between two steps, decide for each step which nodes it takes into account, carry out the steps one at a time, and delete the task file", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const body = skill(plugin, "spec").body.replace(/\s+/g, " ");
     let from = 0;
     for (const phrase of [
       "Whenever you are about to change the system's code in a way that requires a task file under the guidelines, do the following, in this order:",
       "1. Look for a task file, `sheriff.task.md`, at the root of the repository",
-      "If it belongs to the task at hand, go on to item 5 and start with the first step that is not marked as done",
+      "If it belongs to the task at hand, go on to item 6 and start with the first step that is not marked as done",
       "If it belongs to another task, ask the user whether to finish that task first or to abandon it and delete its task file in a commit of its own",
       "2. If there is no task file, write one, before you write any test or code",
       "Where the change is one more step of a task whose task file has been deleted, bring that file back from the repository's history instead, and add the step to it",
@@ -299,10 +346,15 @@ test("@spec s-yaxfcg6weq6kp24 whenever an agent is about to change the system's 
       "Move each boundary that breaks any of these conditions",
       "The size of a step, the number of its rules and the files that its code is in never decide where a boundary lies",
       "A change that only prepares the code for a later step is a step of its own",
-      "5. Carry out the steps one at a time",
-      "For each step, write the tests and then the code, mark the step as done in the task file, and make the commit",
+      "5. For each step, run `sheriff step <number>`, decide which nodes the step takes into account, and name them on the step's line `Takes into account:`",
+      "Write `Takes into account: none` only once you have made this decision, even though `sheriff binding` refuses the task file until then",
+      "6. Carry out the steps one at a time",
+      "For each step, first run `sheriff step` and read everything it prints",
+      "Where another node in the list of linked nodes bears on the step, read that node too and name it in the task file",
+      "Run the command again if your context is compacted before the step is done",
+      "Then write the tests and then the code, mark the step as done in the task file, and make the commit",
       "While the specification is approved, that commit also contains the approval of each rule that this step is the first to implement",
-      "6. Once every step is marked as done, delete the task file in a commit of its own",
+      "7. Once every step is marked as done, delete the task file in a commit of its own",
     ]) {
       const at = body.indexOf(phrase, from);
       assert.ok(at >= 0, `${plugin}: missing, or out of order: ${phrase}`);
