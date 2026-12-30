@@ -288,7 +288,7 @@ test("@spec s-napfbkb4dv28vg7 the description of the skill spec lists each occas
   }
 });
 
-test("@spec s-napfbkb4dv28vg7 the skill spec has the agent print a node of the appendix of the tools with sheriff guide before doing what the node describes, has it print with sheriff show a node whose text leaves it unsure what the node requires, and names the skills spec-review and spec-adopt", () => {
+test("@spec s-napfbkb4dv28vg7 the skill spec has the agent print a node of the appendix of the tools with sheriff guide before doing what the node describes, has it use sheriff show to print a node whose text leaves it unsure what the node requires, and names the skills spec-review and spec-adopt", () => {
   for (const plugin of [PLUGIN, CODEX_PLUGIN]) {
     const body = skill(plugin, "spec").body.replace(/\s+/g, " ");
     assert.match(body, /Before you do anything that a node of the appendix describes, print the node with `sheriff guide <sid>` and follow it\./, plugin);

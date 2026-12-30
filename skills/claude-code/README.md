@@ -298,7 +298,7 @@ Ask the agent about the guidelines, or about any rule, and it loads this skill.
 **What it asks.** Nothing. Before the agent first does a kind of work in a session, such as writing a test or making a commit, it
 runs `sheriff guide --for` with that kind of work. The command prints in full the rules that this work needs, and the titles of the
 other rules. The rules come from the guidelines that the project follows: the SpecSheriff guidelines, each extension that the project
-has chosen, and the project's own guidelines. The agent then prints with `sheriff guide <sid>...` every other rule that bears on its
+has chosen, and the project's own guidelines. The agent then uses `sheriff guide <sid>...` to print every other rule that bears on its
 work, and each node of the appendix of the tools before it does what the node describes. That appendix describes how the
 SpecSheriff tools implement the guidelines. The agent also prints, with `sheriff show <sid>`, any node whose text leaves it unsure what
 the node requires.

@@ -3433,12 +3433,12 @@
               "title": "The guidelines that an agent reads before it starts work",
               "status": "approved",
               "approval": {
-                "fingerprint": "439c8bde6b7ea03c95e8f75ca0e64698cc2b8e0a5e6513513710f6ac9c38ffdf",
+                "fingerprint": "4237772145e30d35c3e0decead9c2ba3370282ffcf719eb5f180f8a8194d2b57",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-30T18:11:22Z"
+                "updatedAt": "2026-12-30T20:03:02Z"
               },
-              "text": "Before an agent's first work of a given kind in a session, the agent reads in full the rules that this kind of work needs. They are rules of the guidelines that the project follows (§s-u7tw6m8npxmv5tu). The kinds of work are:\n- `planning`: planning a change to the system's code (§s-hheus6f395ynqvc) and writing its task file (§s-rrgwyrexcb2schp);\n- `nodes`: writing or changing a node of the specification;\n- `tests`: writing or changing a test;\n- `code`: writing or changing any other code of the system;\n- `commit`: making a commit;\n- `approval`: having a node approved, or withdrawing a node's approval;\n- `settings`: in a repository that is already set up for SpecSheriff (§s-57g82ucqz3g834p), changing how the project uses SpecSheriff, such as which extensions of the guidelines (§s-mbmnsnxenmavu3z) it has chosen or which checks of its own it runs.\n\nA rule's `meta.readBefore` lists the kinds of work that need the rule. Where that list is empty, no kind of work needs the rule. Where a rule has no `meta.readBefore`, every kind of work needs it.\n\nThe agent also reads the titles of the other rules of these guidelines. It then reads in full each of those rules that bears on the work at hand.",
+              "text": "Before an agent first does a given kind of work in a session, the agent reads in full the rules that this kind of work needs. They are rules of the guidelines that the project follows (§s-u7tw6m8npxmv5tu). The kinds of work are:\n- `planning`: planning a change to the system's code (§s-hheus6f395ynqvc) and writing its task file (§s-rrgwyrexcb2schp);\n- `nodes`: writing or changing a node of the specification;\n- `tests`: writing or changing a test;\n- `code`: writing or changing any other code of the system;\n- `commit`: making a commit;\n- `approval`: having a node approved, or withdrawing a node's approval;\n- `settings`: in a repository that is already set up for SpecSheriff (§s-57g82ucqz3g834p), changing how the project uses SpecSheriff, such as which extensions of the guidelines (§s-mbmnsnxenmavu3z) it has chosen or which checks of its own it runs.\n\nA rule's `meta.readBefore` lists the kinds of work that need the rule. Where that list is empty, no kind of work needs the rule. Where a rule has no `meta.readBefore`, every kind of work needs it.\n\nThe agent also reads the titles of the other rules of these guidelines. It then reads in full each of those rules that bears on the work at hand.",
               "list": {
                 "of": "the kinds of work that a rule of the guidelines can be needed for",
                 "members": [
@@ -3505,7 +3505,7 @@
                   "from": "s-kwen5ekfv9hwzev"
                 }
               ],
-              "reason": "The guidelines are long, but each kind of work needs only some of their rules. An agent that reads only those rules follows them as well as an agent that reads all of the guidelines. It also keeps more of its context window for the project's own rules and code.",
+              "reason": "The guidelines are long, but each kind of work needs only some of their rules. An agent that reads only those rules follows them as well as an agent that reads all of the guidelines. It also has more of its context window left for the project's own rules and code.",
               "examples": [
                 "A project's own guidelines contain a rule on the wording of commit messages, and its `meta.readBefore` is `[\"commit\"]`. An agent reads that rule in full before it makes a commit, but only its title before it writes a test. The most likely mistake is to give the rule an empty list because agents seldom need it. An agent that is about to make a commit then sees only the title of the rule."
               ],
@@ -12463,12 +12463,12 @@
               "title": "The nodes that a step takes into account",
               "status": "approved",
               "approval": {
-                "fingerprint": "ce52aab30ceb5f33cf32a7a455aa24e687d410cd8c0412ff1b47f7c62d30fe3c",
+                "fingerprint": "0b72065f68cf6540924e15ffbe332b3f6e2454a0f6abea1e42482f7edd412295",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-30T17:33:12Z"
+                "updatedAt": "2026-12-30T20:03:02Z"
               },
-              "text": "A step of a task (§s-p7f5g2fv6as7q26) takes a node into account if whoever carries out the step needs the node to write the step's tests and code correctly. The rules that the step implements are not among these nodes. Such a node can be, for example, a term that a rule of the step uses, or a rule that the step's code could break.\n\nFor each step, whoever plans the task considers the following nodes, decides which of them the step takes into account, and names these in the task file (§s-fyr7c22b5mtg26b):\n- each node to which a rule that the step implements has a link;\n- each node that has a link of any type other than `cites` (§s-sn6au3vcr9uy5pm) to such a rule;\n- each other node that they know to bear on the step.\n\nBefore an agent carries out a step, it reads in full the rules that the step implements and the nodes that the step takes into account. Where the agent finds that the step has to take another node into account, it reads that node too and adds its sid to the task file.",
+              "text": "A step of a task (§s-p7f5g2fv6as7q26) takes a node into account if whoever carries out the step needs the node to write the step's tests and code correctly. The rules that the step implements are not among the nodes that the step takes into account. Such a node can be, for example, a term that is used in a rule that the step implements, or a rule that the step's code could break.\n\nFor each step, whoever plans the task considers the following nodes, decides which of them the step takes into account, and names these in the task file (§s-fyr7c22b5mtg26b):\n- each node to which a rule that the step implements has a link;\n- each node that has a link of any type other than `cites` (§s-sn6au3vcr9uy5pm) to such a rule;\n- each other node that they know to bear on the step.\n\nBefore an agent carries out a step, it reads in full the rules that the step implements and the nodes that the step takes into account. Where the agent finds that the step has to take another node into account, it reads that node too and adds its sid to the task file.",
               "refs": [
                 {
                   "type": "cites",
@@ -12499,9 +12499,9 @@
                   "from": "s-yaxfcg6weq6kp24"
                 }
               ],
-              "reason": "An agent that reads only the rules that it implements can break other rules without noticing. An agent that reads the whole specification fills its context window with nodes that the step does not need. The choice is recorded in the task file, so it is not lost when the work is interrupted. A reviewer can also see from it which nodes the step had to respect.",
+              "reason": "An agent that reads only the rules that it implements can break other rules without noticing. An agent that reads the whole specification fills its context window with nodes that the step does not need. The choice of the nodes is recorded in the task file, so it is not lost when the work is interrupted. A reviewer can also see from it which nodes the step had to respect.",
               "examples": [
-                "A step implements a rule on cancelling a request. The rule uses the term \"account request\", and a second rule, which refines the first, says that a request of an archived account cannot be cancelled. The step takes both nodes into account. The most likely mistake is to name every node that is linked to the rule without considering whether the step needs it."
+                "A step implements a rule on cancelling a request. The rule uses the term \"account request\", and a second rule, which refines the first, says that a request from an archived account cannot be cancelled. The step takes the term and the second rule into account. The most likely mistake is to name every node that is linked to the rule without considering whether the step needs it."
               ],
               "meta": {
                 "decisions": [
