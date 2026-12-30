@@ -1026,9 +1026,9 @@ test("@spec s-94k7b6r5kf65udf refuses the commit where the runner's CLI exits wi
   // of the run, and may also write a line to standard error. The Codex CLI repeats its input before it gives the reason.
   const envelope = { usage: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`figure_${i}`, 0])), is_error: true, result: "Prompt is too long", type: "result" };
   const cases: Array<[string, string, RegExp]> = [
-    [JSON.stringify(envelope), "", /the reviewer failed: Prompt is too long$/],
-    [JSON.stringify({ ...envelope, result: "The selected model may not exist." }), '[claude-code:unrecognized_model] {"model":"none"}\n', /the reviewer failed: The selected model may not exist\.$/],
-    ["", `OpenAI Codex\n--------\nuser\n${"What a rule requires.\n".repeat(5000)}\nError: Input exceeds the maximum length of 1048576 characters.\n`, /Error: Input exceeds the maximum length of 1048576 characters\.$/],
+    [JSON.stringify(envelope), "", /the reviewer failed: Prompt is too long$/m],
+    [JSON.stringify({ ...envelope, result: "The selected model may not exist." }), '[claude-code:unrecognized_model] {"model":"none"}\n', /the reviewer failed: The selected model may not exist\.$/m],
+    ["", `OpenAI Codex\n--------\nuser\n${"What a rule requires.\n".repeat(5000)}\nError: Input exceeds the maximum length of 1048576 characters.\n`, /Error: Input exceeds the maximum length of 1048576 characters\.$/m],
     ["", "", /exit status 3/],
   ];
   const cli = join(dir, "cli.mjs");
@@ -1039,6 +1039,39 @@ test("@spec s-94k7b6r5kf65udf refuses the commit where the runner's CLI exits wi
     assert.equal(findings[0]!.reported, undefined);
     assert.match(findings[0]!.message, why);
   }
+});
+
+test("@spec s-vp24dqydygztqbt names, in the refusal or in the warning, each part of what the reviewer was given, with that part's length in characters, where the runner ends with an error", async () => {
+  const root = codeProject();
+  withGenerator(root);
+  writeTypes(root);
+  commitAll(root, "generator");
+  const named = async (message: string) => {
+    let given = "";
+    const [finding, ...others] = await review(root, message, { run: (input) => ((given = input), { status: "failed", detail: "Prompt is too long" }) });
+    assert.deepEqual(others, []);
+    // Each part of the input begins with a first-level heading, and two line feeds separate it from the next one.
+    const parts = given.replace(/\n$/, "").split(/\n\n(?=^# )/m);
+    const listed = finding!.message.split("\n").filter((line) => line.startsWith("- "));
+    assert.deepEqual(listed, parts.map((part) => `- ${part.slice(2, part.indexOf("\n"))}: ${[...part].length.toLocaleString("en-US")} characters`));
+    return { finding: finding!, titles: parts.map((part) => part.slice(2, part.indexOf("\n"))) };
+  };
+  // A commit that has something for each judgement but the one on the technical appendix, and that changes a generated file. One of its characters takes two UTF-16 code units.
+  put(root, "src/open.ts", `// Opens an account 🤠.\n${CHANGED_OPEN}`);
+  put(root, "README.md", "A long document.\n".repeat(100));
+  put(root, "gen/titles.txt", "# a hand edit\n");
+  const refused = await named(`Accounts (${sid("open")})\n\nImplementation-Needs-No-Change: ${sid("states")}\n`);
+  assert.equal(refused.finding.reported, undefined);
+  assert.match(refused.finding.message, /^the reviewer failed: Prompt is too long$/m);
+  assert.deepEqual(refused.titles, [
+    "The commit's message", "The nodes that the message and the SpecTags name", "The code the commit adds or changes", TESTS_SECTION, "The comments the commit adds or changes",
+    "The rules whose implementation, as the message states, needs no change", "The change", "The files left out of the change",
+  ]);
+  git(root, "reset", "-q", "--hard");
+  put(root, "src/open.ts", `// Opens an account.\n${OPEN}`);
+  const warned = await named("Comments\n");
+  assert.equal(warned.finding.reported, true);
+  assert.match(warned.finding.message, /^the reviewer failed: Prompt is too long$/m);
 });
 
 test("@spec s-jau82aq9juv9zzh asks no review of a commit that changes no code", async () => {

@@ -296,10 +296,11 @@ export function bearingRules(spec: Specification, sid: string): string[] {
 }
 
 /**
- * Returns what the reviewer is given for a commit, and which of the reviewer's judgements the commit needs (s-vp24dqydygztqbt). `due`
- * says whether the commit needs any judgement. `onlyComments` says whether it needs only the judgement on comments.
+ * Returns what the reviewer is given for a commit, and which of the reviewer's judgements the commit needs (s-vp24dqydygztqbt). Each of the
+ * `parts` of what the reviewer is given begins with a first-level heading that names the part. `due` says whether the commit needs any
+ * judgement. `onlyComments` says whether it needs only the judgement on comments.
  */
-async function prepare(root: string, text: string): Promise<{ input: string; due: boolean; onlyComments: boolean }> {
+async function prepare(root: string, text: string): Promise<{ parts: string[]; due: boolean; onlyComments: boolean }> {
   const spec = loadSpecification(root);
   const config = loadConfig(root);
   const commit = await readCommit(root, config, spec);
@@ -383,12 +384,20 @@ async function prepare(root: string, text: string): Promise<{ input: string; due
     const list = left.map((path) => `- ${path}`).join("\n");
     sections.push(`# The files left out of the change\n\nThe commit changes these files, which are generated from the specification. They contain what a project's generator wrote, and another check compares them with what the nodes produce. They are left out of the change:\n\n${list}`);
   }
-  return { input: sections.join("\n\n") + "\n", due: beyondComments || comments.length > 0, onlyComments: !beyondComments && comments.length > 0 };
+  return { parts: sections, due: beyondComments || comments.length > 0, onlyComments: !beyondComments && comments.length > 0 };
+}
+
+const inputOf = (parts: string[]) => parts.join("\n\n") + "\n";
+
+/** Lists the parts of what the reviewer was given, each with its length in characters (s-vp24dqydygztqbt). */
+function lengthsOf(parts: string[]): string {
+  const lines = parts.map((part) => `- ${/^# (.*)/.exec(part)![1]}: ${[...part].length.toLocaleString("en-US")} characters`);
+  return `The reviewer was given the following parts:\n${lines.join("\n")}`;
 }
 
 /** What the reviewer is given for a commit (s-nyh9yk22ba6g77q). */
 export async function reviewInput(root: string, text: string): Promise<string> {
-  return (await prepare(root, text)).input;
+  return inputOf((await prepare(root, text)).parts);
 }
 
 export function claudeArgs(values: Record<string, string>, promptFile: string, schema = VERDICT_SCHEMA): string[] {
@@ -909,19 +918,20 @@ function readVerdict(out: string): Verdict | null {
  * reviewer is added to the log (s-33ayhgzqvqcf8qu).
  */
 export async function review(root: string, text: string, { run, notice }: { run?: Runner; notice?: (message: string) => void } = {}): Promise<Finding[]> {
-  const { input, due, onlyComments } = await prepare(root, text);
+  const { parts, due, onlyComments } = await prepare(root, text);
   if (!due) return [];
   const where = "the review";
   const notCarriedOut = (message: string): Finding[] => [{ where, message, ...(onlyComments ? { reported: true as const } : {}) }];
   const config = loadConfig(root);
   const { runner, minutes } = config.review;
   const { values, defaulted } = runnerSettings(root, runner);
-  const result = (run ?? RUNNER_BY_NAME[runner])(input, { minutes, values });
+  const result = (run ?? RUNNER_BY_NAME[runner])(inputOf(parts), { minutes, values });
   // If the runner's program is missing, the review did not run and used no default settings, so no notice about them is given.
   if (defaulted.length && result.status !== "missing") notice?.(defaultsNotice(runner, defaulted));
   if (result.status !== "ok") {
     const why = { missing: "no reviewer to run", timeout: "the review did not end within", failed: "the reviewer failed:" }[result.status];
-    return notCarriedOut(`${why} ${result.detail}`);
+    // The error can be that the model accepts no input as long as this one. The lengths show the commit's author which part is too long.
+    return notCarriedOut(`${why} ${result.detail}${result.status === "failed" ? `\n${lengthsOf(parts)}` : ""}`);
   }
   const verdict = readVerdict(result.out);
   if (!verdict) return notCarriedOut(`the reviewer's answer cannot be read: ${result.out.trim().slice(0, 300)}`);

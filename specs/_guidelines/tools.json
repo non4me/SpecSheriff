@@ -10164,12 +10164,12 @@
                   "sid": "s-vp24dqydygztqbt",
                   "kind": "TextRule",
                   "title": "The review of a commit",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "b842be044bf45f7fb673298256c3a5a5096eae640af4bada19b326cf60b5dad6",
+                    "fingerprint": "89eaa358d2b4f848a8b18fb4293888e1c8ca3074027ed6621b20183b4a3bcf4a",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-18T01:17:10Z"
+                    "updatedAt": "2026-12-30T21:26:50Z"
                   },
                   "text": "`sheriff review` refuses a commit where the verdict of the independent reviewer (§s-m4h279nbaqkpa3t) refuses it. The refusal lists each finding of the verdict (§s-68ds99w8wd67aae). Where the commit leaves the specification a draft, `sheriff review` disregards each finding on a statement that a rule's implementation needs no change (§s-kgqxg4gunzynwsv). In that case, it refuses the commit only where the verdict lists a finding on code, on the tests of a rule or on a node that the commit approves.\n\n`sheriff review` asks for a verdict only on a commit for which the reviewer must make at least one of the following judgements (§s-epaw9sgyaajzn8g):\n- the judgement on the code that the commit adds or changes (§s-rd9nftptjuz6bwv);\n- the judgement on the tests of each rule bound, before or after the commit, to code or a test that the commit adds, changes or removes (§s-swwa85yvjyb4zpf);\n- the judgement on each comment that the commit adds or changes (§s-7vpsdsy8dpqdy6r);\n- the judgement on each statement in the commit's message that a rule's implementation needs no change (§s-kgqxg4gunzynwsv);\n- the judgement on each node of the technical appendix (§s-tj38pvm38nepaf5) that the commit approves and that implements a rule of the base specification (§s-5x737t9nee4zgaa, §s-4bwa4zepd4nwcv8).\n\nWhere `sheriff review` asks for a verdict, it gives the reviewer everything that the rule on what the reviewer is given lists for the commit (§s-nyh9yk22ba6g77q). It also shows the reviewer the tests and the code that the same rule lists (§s-exg7j42k5uw7y8f). The files generated from the specification, which `sheriff review` leaves out of the commit's change, are the files that `sheriff types` generates (§s-a8fn72xa782wvbk). `sheriff review` tells the reviewer which of those files the commit changes.\n\nWhere the runner (§s-xr5xxa9cxf2mq5u) ends with an error, the refusal or the warning (§s-94k7b6r5kf65udf) also names each part of what `sheriff review` gave the reviewer, with that part's length in characters.",
                   "refs": [
@@ -10271,6 +10271,7 @@
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt gives the reviewer the whole change that the commit makes, including its changes to the specification, the documents and the settings",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt gives the reviewer the wording of a node in a cell with the headings of its column and its group and the text cells of its row, and with no title",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt leaves out every file that `sheriff types` writes, including those of a project's generator, names those of them that the commit changes, and keeps the bindings file",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt names, in the refusal or in the warning, each part of what the reviewer was given, with that part's length in characters, where the runner ends with an error",
                       "skills/tools/test/unit/gates.test.ts::@spec s-vp24dqydygztqbt refuses a commit for a finding on code, on the tests of a rule or on a node that the commit approves, whether the specification is a draft or approved, and lists each such finding"
                     ]
                   }
