@@ -38,6 +38,11 @@
             "members": [
               "push"
             ]
+          },
+          "meta": {
+            "readBefore": [
+              "commit"
+            ]
           }
         }
       ]

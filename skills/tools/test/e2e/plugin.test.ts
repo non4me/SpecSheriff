@@ -9,11 +9,14 @@ import { setTimeout as wait } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { writeRefusals } from "../refusals-log.ts";
 import { gitConfig, REPO } from "../repo.ts";
-import { antigravityHook, antigravityHooks, ARCHIVE, assertHeldIn, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, filesIn, handed, harnessHook, hookCommand, inShell, nodesIn, pathWithNode, pathWithoutNpm, pathWithRunners, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutNode, TOOLS, toolsOf } from "../plugin.ts";
+import { antigravityHook, antigravityHooks, ARCHIVE, assertHeldIn, CODEX_PLUGIN, CODEX_TOOLS, codexCache, codexHome, copilotHook, current, declaredHook, declaredHooks, fakeNpm, filesIn, handed, harnessHook, hookCommand, inShell, inTools, nodesIn, pathWithNode, pathWithoutNpm, pathWithRunners, PLUGIN, pluginCopy, pluginHook, plugins, type Shell, slashed, withoutNode, TOOLS, toolsOf } from "../plugin.ts";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const json = (path: string) => JSON.parse(read(path));
 const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
+
+/** The files of the SpecSheriff guidelines, of their extensions and of the appendix of the tools, by their paths in specs/_guidelines/ and in the tools' guidelines/. */
+const GUIDELINES = ["spec.json", "tools.json", ...readdirSync(join(REPO, "specs", "_guidelines", "extensions")).map((name) => `extensions/${name}`)];
 
 function gitRepo(config: boolean): string {
   const root = mkdtempSync(join(tmpdir(), "sheriff-project-"));
@@ -38,20 +41,25 @@ test("@spec s-zh2vcr3xjumppg5 the plugin for Claude Code holds the skills, the w
 
 test("@spec s-zh2vcr3xjumppg5 in the plugin for Claude Code, guidelines/ contains the wording of every node of the SpecSheriff guidelines, of each extension of them and of the appendix of the tools, the file named agent contains the runner's name, claude, and hooks/check-node.sh prints a command that installs Node.js", () => assertHeldIn(PLUGIN, "claude"));
 
-test("@spec s-ja2ktbsdvk7svbx in the SpecSheriff tools that each plugin installs, each node of the specification, including a node in a cell of a TableRule, has no `meta` and otherwise holds every property that it holds in this repository's specs/", () => {
-  const names = ["spec.json", "tools.json", ...readdirSync(join(REPO, "specs", "_guidelines", "extensions")).map((name) => `extensions/${name}`)];
-  const kept = names.flatMap((name) => nodesIn(json(join(REPO, "specs", "_guidelines", name))));
-  // Under specs/, nodes keep their `meta`, including nodes in the cells of a TableRule, so the loop below has `meta` properties to remove from the expected data.
-  assert.ok(kept.some(({ node, inCell }) => node.meta && !inCell));
-  assert.ok(kept.some(({ node, inCell }) => node.meta && inCell));
+test("@spec s-ja2ktbsdvk7svbx in the SpecSheriff tools that each plugin installs, the `meta` of each node of the specification, including a node in a cell of a TableRule, contains only `readBefore`, a node without `readBefore` has no `meta`, and every property other than `meta` is the same as in this repository's specs/", () => {
+  const kept = GUIDELINES.flatMap((name) => nodesIn(json(join(REPO, "specs", "_guidelines", name))));
+  // Under specs/, the `meta` of a node contains more, both in a cell of a TableRule and elsewhere, and some nodes have no `readBefore`.
+  for (const cell of [true, false]) assert.ok(kept.some(({ node, inCell }) => inCell === cell && Object.keys(node.meta ?? {}).some((key) => key !== "readBefore")));
+  assert.ok(kept.some(({ node }) => node.meta && !Object.keys(node.meta).includes("readBefore")));
   for (const tools of [TOOLS, CODEX_TOOLS]) {
-    for (const name of names) {
+    for (const name of GUIDELINES) {
       const text = read(`${tools}/guidelines/${name}`);
-      assert.ok(nodesIn(JSON.parse(text)).every(({ node }) => !("meta" in node)), `${tools} ${name}`);
-      const expected = JSON.parse(read(join(REPO, "specs", "_guidelines", name)));
-      for (const { node } of nodesIn(expected)) delete node.meta;
-      assert.equal(text, JSON.stringify(expected, null, 2) + "\n", `${tools} ${name}`);
+      for (const { node } of nodesIn(JSON.parse(text))) assert.ok(!("meta" in node) || Object.keys(node.meta as object).join() === "readBefore", `${tools} ${node.sid}`);
+      assert.equal(text, inTools(read(join(REPO, "specs", "_guidelines", name))), `${tools} ${name}`);
     }
+  }
+});
+
+test("@spec s-ja2ktbsdvk7svbx in the SpecSheriff tools that each plugin installs, each rule of the SpecSheriff guidelines and of their extensions, including a rule in a cell of a TableRule, has `meta.readBefore`", () => {
+  for (const tools of [TOOLS, CODEX_TOOLS]) {
+    const rules = GUIDELINES.filter((name) => name !== "tools.json").flatMap((name) => nodesIn(json(`${tools}/guidelines/${name}`))).filter(({ node }) => !["section", "header"].includes(node.kind as string));
+    assert.ok(rules.some(({ inCell }) => inCell) && rules.some(({ inCell }) => !inCell));
+    assert.deepEqual(rules.filter(({ node }) => !Array.isArray((node.meta as { readBefore?: string[] } | undefined)?.readBefore)).map(({ node }) => `${node.sid} ${node.title}`), [], tools);
   }
 });
 

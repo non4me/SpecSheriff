@@ -16,7 +16,7 @@ import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { codeProject, OPEN, put } from "../code-project.ts";
 import { BASE, file, node, NONE, OWN, OWNER, repo, sid } from "../fixture.ts";
-import { ARCHIVE, CODEX_PLUGIN, filesIn, nodesIn, PLUGIN, pluginCopy, slashed, toolsOf, withoutMeta } from "../plugin.ts";
+import { ARCHIVE, CODEX_PLUGIN, filesIn, nodesIn, PLUGIN, pluginCopy, slashed, toolsOf, inTools } from "../plugin.ts";
 import { writeRefusals } from "../refusals-log.ts";
 import { REPO } from "../repo.ts";
 import { markmapView, packagesInD3, RELEASES_IN_D3, RELEASES_IN_MARKMAP_VIEW } from "../embedded.ts";
@@ -140,7 +140,7 @@ test("@spec s-vbj3whcmhceq69y the npm package holds the SpecSheriff tools, with 
   const specs = join(REPO, "specs");
   const extensions = readdirSync(join(specs, "_guidelines", "extensions")).map((name) => `extensions/${name}`);
   assert.ok(extensions.includes("extensions/domains.json"));
-  for (const name of ["spec.json", "tools.json", ...extensions]) assert.equal(read(`${installed}/guidelines/${name}`), withoutMeta(read(join(specs, "_guidelines", name))), name);
+  for (const name of ["spec.json", "tools.json", ...extensions]) assert.equal(read(`${installed}/guidelines/${name}`), inTools(read(join(specs, "_guidelines", name))), name);
   const schemas = ["node.schema.json", "section-file.schema.json", "archive-file.schema.json", "extension.schema.json", "config.schema.json", ...readdirSync(join(specs, "_schema", "extensions")).map((name) => `extensions/${name}`)];
   for (const name of schemas) assert.equal(read(`${installed}/guidelines/_schema/${name}`), read(join(specs, "_schema", name)), name);
   assert.equal(json(`${installed}/package.json`).engines.node, json(join(tools, "package.json")).engines.node);
@@ -640,7 +640,13 @@ test("@spec s-9f6nfsdhnmeae9r the SpecSheriff tools of the npm package take the 
     writeFileSync(`${pkg}/guidelines/${name}`, JSON.stringify(nodes, null, 2) + "\n");
     return [name, rule.sid];
   }));
-  for (const { node: n } of ["spec.json", "tools.json", "extensions/domains.json", "extensions/views.json"].flatMap((name) => nodesIn(json(`${PACKAGE}/guidelines/${name}`)))) assert.ok(!("meta" in n), n.sid as string);
+  // The nodes in the npm package are the nodes under specs/, whose `meta` is cut down to `readBefore`. Each rule outside the appendix of the tools has it.
+  for (const name of ["spec.json", "tools.json", "extensions/domains.json", "extensions/views.json"]) {
+    const text = read(`${PACKAGE}/guidelines/${name}`);
+    assert.equal(text, inTools(read(join(REPO, "specs", "_guidelines", name))), name);
+    const rules = nodesIn(JSON.parse(text)).map(({ node: n }) => n as { sid: string; kind: string; meta?: { readBefore?: string[] } }).filter(({ kind }) => kind !== "section" && kind !== "header");
+    if (name !== "tools.json") assert.deepEqual(rules.filter(({ meta }) => !meta?.readBefore).map(({ sid: s }) => s), [], name);
+  }
 
   const root = folder("project");
   git(root, m, "init", "-q");

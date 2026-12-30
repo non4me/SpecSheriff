@@ -97,7 +97,10 @@
           "reason": "The files that a schema checks are hard for a person to read. The export lets a person read everything those files hold, and see where each link leads, without opening them.",
           "examples": [
             "A person outside the team reads a rule in the export and sees its reason, the decisions taken on it, and the title of every node it links to, without opening the specification's files."
-          ]
+          ],
+          "meta": {
+            "readBefore": []
+          }
         },
         {
           "location": "_guidelines/extensions/views/2",
@@ -151,7 +154,8 @@
           "meta": {
             "tests": [
               "skills/tools/test/unit/generated.test.ts::@spec s-zu8ne3wq84zchc4 the map shows the structure and each node's status only, nothing of a rule's text"
-            ]
+            ],
+            "readBefore": []
           }
         },
         {
@@ -235,7 +239,8 @@
             "tests": [
               "skills/tools/test/unit/view.test.ts::@spec s-rj7yxrktxywvxzj counts, for each box, the nodes whose approval status is not derived, and how many of them are approved",
               "skills/tools/test/unit/viewer-page.test.ts::@spec s-rj7yxrktxywvxzj shows only the approved nodes and the nodes above them, until the reader asks to see the drafts"
-            ]
+            ],
+            "readBefore": []
           }
         },
         {
@@ -312,6 +317,9 @@
           "meta": {
             "tests": [
               "skills/tools/test/unit/withdraw.test.ts::@spec s-c63ufvy8z4ypkej asks nothing and deletes the map and the human-readable export"
+            ],
+            "readBefore": [
+              "settings"
             ]
           }
         }

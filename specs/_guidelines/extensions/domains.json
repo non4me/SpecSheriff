@@ -139,7 +139,13 @@
                   "from": "s-xsuc8k8sj358z8f"
                 }
               ],
-              "reason": "A subject area's rules bear on one another and change together, so they are kept together and apart from those of other areas.\n\nOnce there are domains, the entities they share and how they work together need one place where they are agreed. That place is the contracts section, since it belongs to no domain.\n\nA domain's header names, in its `consumes` links, the sections of other domains that the domain uses (§s-yggv9myedprnaa7). A change to a domain's rules outside the sections that other domains use then leaves those domains unaffected.\n\nA system with only one such area has no line to divide it along."
+              "reason": "A subject area's rules bear on one another and change together, so they are kept together and apart from those of other areas.\n\nOnce there are domains, the entities they share and how they work together need one place where they are agreed. That place is the contracts section, since it belongs to no domain.\n\nA domain's header names, in its `consumes` links, the sections of other domains that the domain uses (§s-yggv9myedprnaa7). A change to a domain's rules outside the sections that other domains use then leaves those domains unaffected.\n\nA system with only one such area has no line to divide it along.",
+              "meta": {
+                "readBefore": [
+                  "planning",
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/extensions/domains/1.2",
@@ -166,7 +172,13 @@
                   "from": "s-8esbyvaj2yx5eqf"
                 }
               ],
-              "reason": "A large document is hard to read and edit, and hard for a language model to load into its context window. The owners of the domain decide how to divide its document. A section is the smallest part recommended for a separate document, since the rules of a section are read together."
+              "reason": "A large document is hard to read and edit, and hard for a language model to load into its context window. The owners of the domain decide how to divide its document. A section is the smallest part recommended for a separate document, since the rules of a section are read together.",
+              "meta": {
+                "readBefore": [
+                  "planning",
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/extensions/domains/1.3",
@@ -289,6 +301,9 @@
                 "tests": [
                   "skills/tools/test/unit/reindex.test.ts::@spec s-yggv9myedprnaa7 names in a header's index the headers of the domains using a section",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-yggv9myedprnaa7 rebuilds the index in a domain's header from the domain's sections"
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             },
@@ -345,7 +360,10 @@
                   "from": "s-f5brvuuu6xmkj6t"
                 }
               ],
-              "reason": "The index is built rather than written, because a table of contents kept by hand is a second copy of the sections and drifts from them. Whoever loads the header learns from the index how the domain is divided (§s-yggv9myedprnaa7), and which domains a change to a section reaches."
+              "reason": "The index is built rather than written, because a table of contents kept by hand is a second copy of the sections and drifts from them. Whoever loads the header learns from the index how the domain is divided (§s-yggv9myedprnaa7), and which domains a change to a section reaches.",
+              "meta": {
+                "readBefore": []
+              }
             },
             {
               "location": "_guidelines/extensions/domains/1.5",
@@ -411,6 +429,9 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/model.test.ts::@spec s-yccuyqbypzzx2gu builds the approval status of a domain's header from every node of the domain other than its sections and the header itself"
+                ],
+                "readBefore": [
+                  "approval"
                 ]
               }
             },
@@ -444,7 +465,12 @@
               "reason": "A rule of one domain often relies on what another domain states. A link to the node stating it makes that reliance visible in both nodes. A reliance described only in prose is visible to no reader of the other domain and to no check.",
               "examples": [
                 "A rule of the domain of jobs states that the system runs each operation declared in a table whose columns are the operation's name and its steps, whichever domain the table is in. The domains of billing and of requests each declare their operations in such a table. Each node holding such a table links to that rule. The most likely mistake is a link from that rule to each of those nodes, which would make the domain of jobs change whenever another domain begins to declare operations."
-              ]
+              ],
+              "meta": {
+                "readBefore": [
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/extensions/domains/1.7",
@@ -505,6 +531,9 @@
                     "ruling": "The owner ruled that an ordinary word cannot be the name of a term, so each term in the example has a name that shows which particular entity is meant.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             },
@@ -560,6 +589,9 @@
                     "by": "the agent, acting on EngStickler's reading of the approved wording",
                     "text": "When this rule is next changed for another reason, propose to the owner the wording \"In the entity's domain, the rule on that part links to the node of the other domain that describes that part\" instead of \"A rule of the entity's domain links to the node of the other domain that describes that part\". As it stands, the sentence can be read as requiring only that some rule of the entity's domain link to the other domain's node. In this node's examples, the rule that links to the other domain's node is the one on the part that the other domain carries out."
                   }
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             }
@@ -611,7 +643,12 @@
                   "from": "s-uxmkwbnpgtjzkgv"
                 }
               ],
-              "reason": "In complex systems it is important to see the architecture of the whole solution: how the domains are connected and interact through their hierarchy. To make this possible, a domain's header records its level in that hierarchy."
+              "reason": "In complex systems it is important to see the architecture of the whole solution: how the domains are connected and interact through their hierarchy. To make this possible, a domain's header records its level in that hierarchy.",
+              "meta": {
+                "readBefore": [
+                  "settings"
+                ]
+              }
             },
             {
               "location": "_guidelines/extensions/domains/2.2",
@@ -646,7 +683,10 @@
                   "from": "s-uxmkwbnpgtjzkgv"
                 }
               ],
-              "reason": "A drawing of the domains made by hand drifts out of step with their headers. Each such drawing also has a layout of its own. The diagram that the SpecSheriff tools always draw from the headers in the same layout shows the architecture of the whole system as the specification states it."
+              "reason": "A drawing of the domains made by hand drifts out of step with their headers. Each such drawing also has a layout of its own. The diagram that the SpecSheriff tools always draw from the headers in the same layout shows the architecture of the whole system as the specification states it.",
+              "meta": {
+                "readBefore": []
+              }
             },
             {
               "location": "_guidelines/extensions/domains/2.3",
@@ -668,7 +708,10 @@
               "reason": "With this order, every link within a row of the diagram points one way and stays short, so the connections can be read at a glance.",
               "examples": [
                 "Accounts, billing and requests are domains at the same level. Requests uses accounts, and billing has no link to either of them. The row reads: billing, accounts, requests. Billing comes first, since it has no link to another domain in the row. Requests comes right after accounts, which it uses."
-              ]
+              ],
+              "meta": {
+                "readBefore": []
+              }
             }
           ]
         },
@@ -740,7 +783,10 @@
                             "type": "implements",
                             "from": "s-8esbyvaj2yx5eqf"
                           }
-                        ]
+                        ],
+                        "meta": {
+                          "readBefore": []
+                        }
                       }
                     },
                     "cost": {
@@ -774,7 +820,10 @@
                             "type": "implements",
                             "from": "s-agc6fb3vx46pc23"
                           }
-                        ]
+                        ],
+                        "meta": {
+                          "readBefore": []
+                        }
                       }
                     },
                     "cost": {
@@ -804,7 +853,10 @@
                             "type": "implements",
                             "from": "s-agc6fb3vx46pc23"
                           }
-                        ]
+                        ],
+                        "meta": {
+                          "readBefore": []
+                        }
                       }
                     },
                     "cost": {
@@ -834,7 +886,10 @@
                             "type": "implements",
                             "from": "s-p3n666zfjdrrw6a"
                           }
-                        ]
+                        ],
+                        "meta": {
+                          "readBefore": []
+                        }
                       }
                     },
                     "cost": {
@@ -872,7 +927,10 @@
                             "type": "implements",
                             "from": "s-vuujweu57sxsa58"
                           }
-                        ]
+                        ],
+                        "meta": {
+                          "readBefore": []
+                        }
                       }
                     },
                     "cost": {
@@ -906,7 +964,10 @@
                             "type": "implements",
                             "from": "s-gvafe6bnstwab8b"
                           }
-                        ]
+                        ],
+                        "meta": {
+                          "readBefore": []
+                        }
                       }
                     },
                     "cost": {
@@ -936,7 +997,10 @@
                             "type": "implements",
                             "from": "s-uxmkwbnpgtjzkgv"
                           }
-                        ]
+                        ],
+                        "meta": {
+                          "readBefore": []
+                        }
                       }
                     },
                     "cost": {
@@ -970,7 +1034,10 @@
                             "type": "implements",
                             "from": "s-76becsjwmasc2r2"
                           }
-                        ]
+                        ],
+                        "meta": {
+                          "readBefore": []
+                        }
                       }
                     },
                     "cost": {
@@ -1004,7 +1071,10 @@
                             "type": "implements",
                             "from": "s-76becsjwmasc2r2"
                           }
-                        ]
+                        ],
+                        "meta": {
+                          "readBefore": []
+                        }
                       }
                     },
                     "cost": {
@@ -1014,7 +1084,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "meta": {
+            "readBefore": []
+          }
         },
         {
           "location": "_guidelines/extensions/domains/4",
@@ -1151,6 +1224,9 @@
             "tests": [
               "skills/tools/test/unit/withdraw.test.ts::@spec s-xsuc8k8sj358z8f asks only about a domain's level and the consumes links, and with the default answers keeps the level as a property of the section and consumes as the project's own type of link",
               "skills/tools/test/unit/withdraw.test.ts::@spec s-xsuc8k8sj358z8f where the answer is 'delete', deletes each domain's level and each consumes link"
+            ],
+            "readBefore": [
+              "settings"
             ]
           }
         }

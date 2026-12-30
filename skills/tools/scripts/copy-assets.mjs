@@ -24,16 +24,20 @@ if (earlier && basename(earlier) !== `specsheriff-${version}.tgz`) throw new Err
 
 const guidelines = new URL("../guidelines/", import.meta.url);
 mkdirSync(guidelines, { recursive: true });
-// Each node of these files of the specification, including a node in a cell of a TableRule, is copied without its `meta` (s-ja2ktbsdvk7svbx).
-function withoutMeta(value) {
-  if (Array.isArray(value)) value.forEach(withoutMeta);
+// Of the `meta` of each node of these files of the specification, including a node in a cell of a TableRule, only `readBefore` is copied (s-ja2ktbsdvk7svbx).
+function forProjects(value) {
+  if (Array.isArray(value)) value.forEach(forProjects);
   else if (value && typeof value === "object") {
-    if (typeof value.sid === "string") delete value.meta;
-    Object.values(value).forEach(withoutMeta);
+    if (typeof value.sid === "string" && value.meta) {
+      const { readBefore } = value.meta;
+      if (readBefore) value.meta = { readBefore };
+      else delete value.meta;
+    }
+    Object.values(value).forEach(forProjects);
   }
   return value;
 }
-const copyNodes = (from, to) => writeFileSync(to, JSON.stringify(withoutMeta(JSON.parse(readFileSync(from, "utf8"))), null, 2) + "\n");
+const copyNodes = (from, to) => writeFileSync(to, JSON.stringify(forProjects(JSON.parse(readFileSync(from, "utf8"))), null, 2) + "\n");
 for (const name of ["spec.json", "tools.json"]) copyNodes(new URL(`../../../specs/_guidelines/${name}`, import.meta.url), new URL(name, guidelines));
 // The extensions of the guidelines, each in a file of its own under extensions/.
 rmSync(new URL("extensions/", guidelines), { recursive: true, force: true });

@@ -326,10 +326,17 @@ export function nodesIn(data: unknown, inCell = false): Array<{ node: Record<str
   return [...own, ...Object.entries(object).flatMap(([key, value]) => nodesIn(value, inCell || key === "cells"))];
 }
 
-/** Returns the text of a file of the specification as the SpecSheriff tools hold it: each node without its `meta`, in the format of the files under specs/. */
-export function withoutMeta(text: string): string {
+/**
+ * Returns the text of a file of the specification as the SpecSheriff tools contain it, in the format of the files under specs/. The `meta` of each node
+ * contains only `readBefore`, and a node without `readBefore` has no `meta`.
+ */
+export function inTools(text: string): string {
   const data = JSON.parse(text);
-  for (const { node } of nodesIn(data)) delete node.meta;
+  for (const { node } of nodesIn(data)) {
+    const { readBefore } = (node.meta ?? {}) as { readBefore?: string[] };
+    if (readBefore) node.meta = { readBefore };
+    else delete node.meta;
+  }
   return JSON.stringify(data, null, 2) + "\n";
 }
 

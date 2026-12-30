@@ -42,7 +42,13 @@
                   },
                   "text": "The specification is the set of its nodes. The nodes are arranged in a structure. Where needed, a node also refers to other nodes through links of various types.",
                   "refs": [],
-                  "reason": "The structure of the specification and the links between its nodes help in understanding the context and the dependencies of each node."
+                  "reason": "The structure of the specification and the links between its nodes help in understanding the context and the dependencies of each node.",
+                  "meta": {
+                    "readBefore": [
+                      "planning",
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.1.2",
@@ -109,7 +115,13 @@
                       "from": "s-4bwa4zepd4nwcv8"
                     }
                   ],
-                  "reason": "The parts change at different rates. The guidelines hardly change. The base specification changes with the system's business logic or its core functionality. The technical appendix changes most often.\n\nThe rules of one subject area bear on one another and change together, so they are kept together. With the appendix divided the same way as the base, there is only one place to look for a rule's implementation."
+                  "reason": "The parts change at different rates. The guidelines hardly change. The base specification changes with the system's business logic or its core functionality. The technical appendix changes most often.\n\nThe rules of one subject area bear on one another and change together, so they are kept together. With the appendix divided the same way as the base, there is only one place to look for a rule's implementation.",
+                  "meta": {
+                    "readBefore": [
+                      "planning",
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.1.3",
@@ -128,7 +140,10 @@
                       "from": "s-7anvune6h4f6mbr"
                     }
                   ],
-                  "reason": "If the rules of the guidelines are changed, the tools that check the format and the implementation against the guidelines will stop working correctly."
+                  "reason": "If the rules of the guidelines are changed, the tools that check the format and the implementation against the guidelines will stop working correctly.",
+                  "meta": {
+                    "readBefore": []
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.1.4",
@@ -214,7 +229,13 @@
                   "reason": "The base specification is meant to outlive the technology stack: the system can be rebuilt on another stack, with another version of the technical appendix, without editing a single rule. A technology that is part of what the system does stays the same on every stack, so naming it makes no rule go stale.",
                   "examples": [
                     "A service accepts payment orders as XML messages in a format a standard defines. Every implementation must accept that format, so the base specification names it. The most likely mistake is a rule that also names the library that parses these messages, a technology the service is built with. A project's own guidelines may refine the rule in this node by listing the technologies that the project's base specification names."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "planning",
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.1.5",
@@ -277,7 +298,13 @@
                       "from": "s-4bwa4zepd4nwcv8"
                     }
                   ],
-                  "reason": "How a rule is implemented has no other home, since the base specification names a technology that the system is built with only as an example. Described less precisely, it would leave a choice to whoever implements it. That choice would then be recorded in the code, not in the specification."
+                  "reason": "How a rule is implemented has no other home, since the base specification names a technology that the system is built with only as an example. Described less precisely, it would leave a choice to whoever implements it. That choice would then be recorded in the code, not in the specification.",
+                  "meta": {
+                    "readBefore": [
+                      "planning",
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.1.6",
@@ -337,6 +364,10 @@
                     "tests": [
                       "skills/tools/test/unit/model.test.ts::@spec s-6sk8uet75dmq5qz names no owner where the specification names none",
                       "skills/tools/test/unit/model.test.ts::@spec s-6sk8uet75dmq5qz takes a node's owners from the nearest section or header that names owners, otherwise from the specification's owners"
+                    ],
+                    "readBefore": [
+                      "approval",
+                      "settings"
                     ]
                   }
                 }
@@ -363,7 +394,12 @@
                   },
                   "text": "A node contains only one numbered rule. All the parts that make up the rule — paragraphs, tables and code blocks — belong to that node rather than to nodes beside it.",
                   "refs": [],
-                  "reason": "A rule's parts only make sense together. Splitting them into nodes of their own would create a second set of locations for fragments nothing can cite."
+                  "reason": "A rule's parts only make sense together. Splitting them into nodes of their own would create a second set of locations for fragments nothing can cite.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.2.2",
@@ -414,7 +450,16 @@
                       "from": "s-m8nmfsxkcfu7cjp"
                     }
                   ],
-                  "reason": "A reference to a place breaks whenever the place changes. As a specification grows, it is reordered, and its rules may move between the parts of the specification. Since a sid is a node's permanent identifier, moving a node changes its location but never its sid, so no reference by sid breaks."
+                  "reason": "A reference to a place breaks whenever the place changes. As a specification grows, it is reordered, and its rules may move between the parts of the specification. Since a sid is a node's permanent identifier, moving a node changes its location but never its sid, so no reference by sid breaks.",
+                  "meta": {
+                    "readBefore": [
+                      "planning",
+                      "nodes",
+                      "tests",
+                      "code",
+                      "commit"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.2.3",
@@ -437,7 +482,12 @@
                       "from": "s-ydzyh9nqm3x64h4"
                     }
                   ],
-                  "reason": "Nobody notices that a reason no longer holds while it is buried inside the requirement."
+                  "reason": "Nobody notices that a reason no longer holds while it is buried inside the requirement.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.2.4",
@@ -460,7 +510,12 @@
                       "from": "s-2dhbqy43tcm6qj2"
                     }
                   ],
-                  "reason": "A node is read on its own. What bears on it and is kept elsewhere is missed by whoever reads the node. Kept apart, it also changes unseen."
+                  "reason": "A node is read on its own. What bears on it and is kept elsewhere is missed by whoever reads the node. Kept apart, it also changes unseen.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.2.5",
@@ -507,7 +562,13 @@
                       "from": "s-yaxfcg6weq6kp24"
                     }
                   ],
-                  "reason": "Kept on its node, a todo shows whoever reads the node what work on it is still pending. Kept in a comment, it is missed wherever the todos are collected. Left in place once done or given up, it still shows the work as pending. Kept on one node where it concerns several, it leaves behind no copy that would still show the work as pending."
+                  "reason": "Kept on its node, a todo shows whoever reads the node what work on it is still pending. Kept in a comment, it is missed wherever the todos are collected. Left in place once done or given up, it still shows the work as pending. Kept on one node where it concerns several, it leaves behind no copy that would still show the work as pending.",
+                  "meta": {
+                    "readBefore": [
+                      "planning",
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.2.6",
@@ -593,7 +654,15 @@
                   "reason": "Two sources of truth sooner or later disagree, and then nobody knows which of them is right. The code cannot be the source, since code cannot be checked against itself. Content that another team maintains would become a second source if it were copied into the specification, so a node of the technical appendix names that content with its version, and each new version needs the approval of the node's owners.",
                   "examples": [
                     "A service implements a payment interface whose OpenAPI description another team owns. A node of the service's technical appendix names that description and its version 3.2, and the code is checked against version 3.2. The most likely mistake is to write a rule of the base specification that names the description as the rule's content, since the base specification would then depend on a document that changes outside the specification. A project's own guidelines may refine the rule in this node by naming the kinds of external artifacts that the project's technical appendix may name."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "planning",
+                      "nodes",
+                      "tests",
+                      "code"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.2.7",
@@ -628,7 +697,15 @@
                       "from": "s-qd9fprmeg8pe6n6"
                     }
                   ],
-                  "reason": "Work beyond the rules is work nobody agreed to. Nothing in the specification checks it. It changes the system without its owners knowing.\n\nTechnical code adds nothing to what the system does. It is marked as technical (§s-kgbzk2ph9e6jfb4), so it stays visible."
+                  "reason": "Work beyond the rules is work nobody agreed to. Nothing in the specification checks it. It changes the system without its owners knowing.\n\nTechnical code adds nothing to what the system does. It is marked as technical (§s-kgbzk2ph9e6jfb4), so it stays visible.",
+                  "meta": {
+                    "readBefore": [
+                      "planning",
+                      "nodes",
+                      "tests",
+                      "code"
+                    ]
+                  }
                 }
               ]
             },
@@ -711,6 +788,9 @@
                         "ruling": "The owner ruled that a section's approval status depends on the approval status of every node under it other than a section, at any depth, and not only on that of its rules.",
                         "type": "textual"
                       }
+                    ],
+                    "readBefore": [
+                      "approval"
                     ]
                   }
                 },
@@ -780,6 +860,12 @@
                         "ruling": "The owner ruled that a section's approval status depends on the approval status of every node under it other than a section, at any depth, and not only on that of its rules.",
                         "type": "textual"
                       }
+                    ],
+                    "readBefore": [
+                      "planning",
+                      "nodes",
+                      "tests",
+                      "code"
                     ]
                   }
                 },
@@ -854,6 +940,9 @@
                         "ruling": "The owner ruled that a section's approval status depends on the approval status of every node under it other than a section, at any depth, and not only on that of its rules.",
                         "type": "textual"
                       }
+                    ],
+                    "readBefore": [
+                      "approval"
                     ]
                   },
                   "examples": [
@@ -962,6 +1051,9 @@
                     "tests": [
                       "skills/tools/test/unit/approve.test.ts::@spec s-67vekyup7y8smap lets any one of a node's owners approve it, the approval naming which",
                       "skills/tools/test/unit/approve.test.ts::@spec s-67vekyup7y8smap refuses a node none of whose owners is the one approving, naming its owners, and approves none of those named"
+                    ],
+                    "readBefore": [
+                      "approval"
                     ]
                   }
                 },
@@ -1083,6 +1175,10 @@
                     "tests": [
                       "skills/tools/test/unit/reindex.test.ts::@spec s-5ah25f6gy99panq keeps a node approved through a change of its owners and a move into a part with other owners",
                       "skills/tools/test/unit/reindex.test.ts::@spec s-5ah25f6gy99panq makes a draft each approved node for whose current wording no approval is in force, sections and headers left out, and names each"
+                    ],
+                    "readBefore": [
+                      "nodes",
+                      "approval"
                     ]
                   }
                 },
@@ -1169,6 +1265,9 @@
                     ],
                     "tests": [
                       "skills/tools/test/unit/request-approval.test.ts::@spec s-t5uw8zfxzhfdg86 tells the reviewer the conditions of each case in which a node is approved on an owner's behalf"
+                    ],
+                    "readBefore": [
+                      "approval"
                     ]
                   }
                 },
@@ -1221,7 +1320,12 @@
                       "from": "s-xybjqp2rxh8gszf"
                     }
                   ],
-                  "reason": "A withdrawal approves nothing on anyone's behalf, so whoever finds an approved rule wrong can stop any further change to its code (§s-utvqbypzhmgndug) without waiting for its owners. The name on it tells the owners whom to ask. The SpecSheriff guidelines and their extensions are approved where they are written (§s-bsya3febm6u64ab), so not just anyone may withdraw their approval."
+                  "reason": "A withdrawal approves nothing on anyone's behalf, so whoever finds an approved rule wrong can stop any further change to its code (§s-utvqbypzhmgndug) without waiting for its owners. The name on it tells the owners whom to ask. The SpecSheriff guidelines and their extensions are approved where they are written (§s-bsya3febm6u64ab), so not just anyone may withdraw their approval.",
+                  "meta": {
+                    "readBefore": [
+                      "approval"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.3.8",
@@ -1297,6 +1401,9 @@
                     "tests": [
                       "skills/tools/test/unit/model.test.ts::@spec s-9kfdycuq34beqvs builds a section's approval status from the nodes under it that are not sections",
                       "skills/tools/test/unit/reindex.test.ts::@spec s-9kfdycuq34beqvs writes the status of each section and domain's header from the nodes under it, after every change"
+                    ],
+                    "readBefore": [
+                      "approval"
                     ]
                   }
                 }
@@ -1364,7 +1471,14 @@
                       "from": "s-8wp7xm7g3u8gscq"
                     }
                   ],
-                  "reason": "A test written first tests the rule, not whatever the code happened to do."
+                  "reason": "A test written first tests the rule, not whatever the code happened to do.",
+                  "meta": {
+                    "readBefore": [
+                      "planning",
+                      "tests",
+                      "code"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.4.2",
@@ -1395,7 +1509,12 @@
                       "from": "s-qd9fprmeg8pe6n6"
                     }
                   ],
-                  "reason": "A test without a reference to its rule tests something nobody can name. A test names a rule's behaviour, which survives refactoring that moves and renames the code underneath it. So a test's reference to its rule is stable."
+                  "reason": "A test without a reference to its rule tests something nobody can name. A test names a rule's behaviour, which survives refactoring that moves and renames the code underneath it. So a test's reference to its rule is stable.",
+                  "meta": {
+                    "readBefore": [
+                      "tests"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.4.3",
@@ -1448,6 +1567,9 @@
                         "ruling": "The owner decided that a rule of the guidelines should require that the tests of a rule check every requirement that the rule states.",
                         "type": "textual"
                       }
+                    ],
+                    "readBefore": [
+                      "tests"
                     ]
                   }
                 },
@@ -1498,6 +1620,9 @@
                         "ruling": "The owner decided that a rule of the guidelines should require that the tests of a rule check nothing beyond what the rule states.",
                         "type": "textual"
                       }
+                    ],
+                    "readBefore": [
+                      "tests"
                     ]
                   }
                 }
@@ -1537,7 +1662,14 @@
                       "from": "s-86t7hk7gzyxm5vz"
                     }
                   ],
-                  "reason": "The one-way approach keeps the code in agreement with the specification and ensures that there is always a single source of truth."
+                  "reason": "The one-way approach keeps the code in agreement with the specification and ensures that there is always a single source of truth.",
+                  "meta": {
+                    "readBefore": [
+                      "planning",
+                      "tests",
+                      "code"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.5.2",
@@ -1689,7 +1821,13 @@
                     "A stylesheet whose symbols the checks cannot identify has its SpecTag in a comment at its start.",
                     "A JSON file that holds the texts a user interface shows has an entry in the bindings file. The entry names the JSON file and holds its SpecTags.",
                     "A Python file defines a function and ends with a call, outside every function, that starts a server. A comment at the start of the file holds the SpecTag of the rule that the call implements. The most likely mistake is to leave the call unbound because the file's symbols carry SpecTags."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "tests",
+                      "code"
+                    ]
+                  }
                 }
               ]
             },
@@ -1733,7 +1871,10 @@
                       "to": "s-rrgwyrexcb2schp"
                     }
                   ],
-                  "reason": "Every check but the review is binary, so a refusal requires nobody's judgement. A check that sometimes refuses for a reason nobody can reproduce is bypassed at the first opportunity and never trusted again."
+                  "reason": "Every check but the review is binary, so a refusal requires nobody's judgement. A check that sometimes refuses for a reason nobody can reproduce is bypassed at the first opportunity and never trusted again.",
+                  "meta": {
+                    "readBefore": []
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.6.2",
@@ -1963,6 +2104,11 @@
                     "tests": [
                       "skills/tools/test/unit/gates.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer, on a commit that changes code, to judge whether the tests of each rule bound to that code check everything that the rule requires",
                       "skills/tools/test/unit/request-approval.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer to judge, for each node that a request names, whether the node falls under the case that the request names"
+                    ],
+                    "readBefore": [
+                      "tests",
+                      "code",
+                      "commit"
                     ]
                   }
                 },
@@ -2022,7 +2168,13 @@
                   "reason": "The tests are not run on a commit, since a test suite takes longer than anyone should wait for a commit. A change not yet shared misleads nobody, so its tests can wait until it is shared. Where they run is the project's choice, since some suites take hours or need what a developer's machine lacks. While the specification is a draft, the work is focused on the specification itself, so no test has to pass.",
                   "examples": [
                     "A project whose tests need a database states in its own guidelines that the tests run on a shared server before a merge. A push from a developer's machine then runs no tests, and the merge waits until the tests pass."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "commit",
+                      "settings"
+                    ]
+                  }
                 }
               ]
             },
@@ -2166,7 +2318,12 @@
                       "from": "s-vbj3whcmhceq69y"
                     }
                   ],
-                  "reason": "Not every system needs every rule. Rules a project does not use only add to what its agent has to read, so they are kept apart from the rules every project shares, and each extension is kept apart from the others. The rules of an extension are carried out by tools, so the two are delivered together."
+                  "reason": "Not every system needs every rule. Rules a project does not use only add to what its agent has to read, so they are kept apart from the rules every project shares, and each extension is kept apart from the others. The rules of an extension are carried out by tools, so the two are delivered together.",
+                  "meta": {
+                    "readBefore": [
+                      "settings"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.7.2",
@@ -2196,7 +2353,12 @@
                   "reason": "A rule of the SpecSheriff guidelines then holds in every project that uses the SpecSheriff guidelines, whatever extensions the project has chosen. A project's own guidelines likewise only refine the rules that they build on, or add rules to them (§s-u7tw6m8npxmv5tu), so a reader, an agent or a tool can rely on a rule of the SpecSheriff guidelines without reading the extensions a project uses.",
                   "examples": [
                     "An extension that divides the base specification into parts refines the rule on links: a link may cross the boundary of a part. The most likely mistake is an extension that says that a check of the guidelines does not run in a project that uses that extension."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "settings"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.7.3",
@@ -2227,7 +2389,12 @@
                       "from": "s-zyaf34chxugtjyn"
                     }
                   ],
-                  "reason": "An extension may disappear or be a draft, so a rule depending on it would then be wrong."
+                  "reason": "An extension may disappear or be a draft, so a rule depending on it would then be wrong.",
+                  "meta": {
+                    "readBefore": [
+                      "settings"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.7.4",
@@ -2257,7 +2424,12 @@
                   "reason": "A project chooses each extension of the guidelines separately (§s-mbmnsnxenmavu3z). An extension that does not rely on another extension can then be used alone or together with any other extension.",
                   "examples": [
                     "A rule of an extension about data formats says that a format is declared in the section of the base specification that describes where the data of that format first appear. In a project that also divides its base specification into domains, that section is in a domain, and the rule does not need to mention domains. The most likely mistake in that case: the rule says that a format is declared in the domain where its data first appear."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "settings"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.7.5",
@@ -2451,6 +2623,9 @@
                         "ruling": "The owner ruled that the procedure that sets a repository up records, on behalf of the owner who sets the repository up, the choice of each extension that the appendix of the tools names as chosen by default, and tells that owner how to withdraw each choice.",
                         "type": "textual"
                       }
+                    ],
+                    "readBefore": [
+                      "settings"
                     ]
                   }
                 },
@@ -2509,6 +2684,9 @@
                         "ruling": "The owner ruled that every extension must have a way for a project to stop using it, much as a program is uninstalled. The procedure first removes each dependency, and then withdraws the choice.",
                         "type": "textual"
                       }
+                    ],
+                    "readBefore": [
+                      "settings"
                     ]
                   }
                 },
@@ -2556,7 +2734,12 @@
                   "reason": "The main table of checks names no particular extension (§s-chk5hnzmcpeqj25), so the checks of an extension cannot be listed in it. In one table, every check of an extension can be seen at a glance, together with what its failure costs.",
                   "examples": [
                     "An extension that divides the base specification into parts has a check that every part has a header. It lists that check in the table of checks of the extension, not in the main table of checks. The most likely mistake is a row in the main table of checks that applies only where a project has chosen that extension."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "settings"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/1.7.8",
@@ -2633,6 +2816,9 @@
                         "ruling": "The owner chose to keep the project's rules and to delete their links to the extension's nodes, together with the citations of those nodes. A rule of the project's own guidelines that is then left with nothing to refine is given a `refines` link to the rule of the SpecSheriff guidelines that lets a project add rules of its own.",
                         "type": "textual"
                       }
+                    ],
+                    "readBefore": [
+                      "settings"
                     ]
                   }
                 },
@@ -2699,6 +2885,9 @@
                         "by": "the agent, from EngStickler's reading of the rule's English",
                         "text": "In the reason, the two options that follow \"states in advance either\" are not grammatically parallel: \"states in advance either that the SpecSheriff tools generate the thing that is used, or the equivalent that keeps the meaning of the use\". A reader cannot tell whether the table names that equivalent or only states that one exists. Proposed: \"states in advance either that the SpecSheriff tools generate the thing that is used, or that an equivalent, which the table names, keeps the meaning of the use\", or another wording that a reader can read in only one way."
                       }
+                    ],
+                    "readBefore": [
+                      "settings"
                     ]
                   }
                 },
@@ -2746,6 +2935,9 @@
                         "ruling": "The owner ruled that adding the RecordType extension was a mistake, which its removal corrects. The owner made an exception to this rule for the RecordType extension: the SpecSheriff plugin keeps nothing for it, since no project uses it. If the extension is still chosen in some project, that project stops using it without help from the plugin. The rule still applies to every other extension removed from the SpecSheriff guidelines.",
                         "type": "procedural"
                       }
+                    ],
+                    "readBefore": [
+                      "settings"
                     ]
                   }
                 }
@@ -2895,7 +3087,10 @@
                   "from": "s-38rzvkxyh2fmj9g"
                 }
               ],
-              "reason": "The tools can change while the rules they carry out stay the same, so the appendix of the tools is kept apart from the rules. The guidelines hardly change, while the appendix of the tools changes with every release of the tools, as a technical appendix does."
+              "reason": "The tools can change while the rules they carry out stay the same, so the appendix of the tools is kept apart from the rules. The guidelines hardly change, while the appendix of the tools changes with every release of the tools, as a technical appendix does.",
+              "meta": {
+                "readBefore": []
+              }
             },
             {
               "location": "_guidelines/spec/2.2",
@@ -2914,7 +3109,10 @@
                   "from": "s-9c8t99cz34p28sg"
                 }
               ],
-              "reason": "Kept in separate documents, the appendix of the tools and the rules it implements can drift apart unnoticed. Bound to the rule it implements, a rule of the appendix is found when that rule changes."
+              "reason": "Kept in separate documents, the appendix of the tools and the rules it implements can drift apart unnoticed. Bound to the rule it implements, a rule of the appendix is found when that rule changes.",
+              "meta": {
+                "readBefore": []
+              }
             },
             {
               "location": "_guidelines/spec/2.3",
@@ -3061,7 +3259,12 @@
                   "from": "s-napfbkb4dv28vg7"
                 }
               ],
-              "reason": "The SpecSheriff guidelines, shared by every project, let a tool, a skill or a reader move from one project to the next. A project may also need what they cannot foresee.\n\nA project's own rules refine or extend the rules they build on, and never contradict them, as the technical appendix does with the base. A rule of the SpecSheriff guidelines or of an extension can then be relied on in every project that uses it, without reading that project's own rules."
+              "reason": "The SpecSheriff guidelines, shared by every project, let a tool, a skill or a reader move from one project to the next. A project may also need what they cannot foresee.\n\nA project's own rules refine or extend the rules they build on, and never contradict them, as the technical appendix does with the base. A rule of the SpecSheriff guidelines or of an extension can then be relied on in every project that uses it, without reading that project's own rules.",
+              "meta": {
+                "readBefore": [
+                  "settings"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/2.4",
@@ -3091,7 +3294,12 @@
               "reason": "A project's own guidelines only refine or extend a rule they build on (§s-u7tw6m8npxmv5tu). Replacing a default that such a rule sets would change the rule too. So every requirement and every value in such a rule binds each project that uses the rule, even a project that does not need that requirement or cannot meet it.",
               "examples": [
                 "A rule requires that a node be approved by at least one of its owners. A project's own guidelines may require two approvals. The most likely mistake is a rule that requires two approvals, since a project with a single owner cannot meet that rule."
-              ]
+              ],
+              "meta": {
+                "readBefore": [
+                  "settings"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/2.5",
@@ -3216,6 +3424,9 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/reindex.test.ts::@spec s-bsya3febm6u64ab leaves the status of the SpecSheriff guidelines a project takes as it stands, and judges it where they are written"
+                ],
+                "readBefore": [
+                  "settings"
                 ]
               }
             },
@@ -3283,6 +3494,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-ja2ktbsdvk7svbx"
+                },
+                {
+                  "type": "cites",
                   "from": "s-5ck7pr66axygaue"
                 },
                 {
@@ -3305,6 +3520,9 @@
                 ],
                 "tests": [
                   "skills/tools/test/unit/schema.test.ts::@spec s-zxdnncgwhhvp5ys accepts as a node's meta.readBefore a list of different kinds of work, which can be empty, and refuses anything else"
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             },
@@ -3384,7 +3602,12 @@
               "reason": "The archive keeps the removed rules that the code may have implemented, so that each can be restored. It also keeps what later work can learn from them. The last wording of such a rule shows which line of reasoning or which approach to its problem proved mistaken. A node that was never approved was never implemented, and a section requires nothing, so in the archive either would only bury the rules that had to be removed.\n\nA node may be deleted from the archive at any time, so anything relying on an archived node could break. For that reason, an archived node has no sid by which anything could name it. A sid kept in the archive could also come back into the specification in a copy of its node, and would then name two nodes. The sid of a replacement shows a reader which node replaced the rule at the time of its removal.",
               "examples": [
                 "A is archived, naming B as its replacement. Later, B is archived, naming C. A now names C."
-              ]
+              ],
+              "meta": {
+                "readBefore": [
+                  "nodes"
+                ]
+              }
             }
           ]
         },
@@ -3463,7 +3686,12 @@
               "reason": "Sections that coin their own words, or make their own rules for the same matter, stop understanding one another. A section that is part of none of them and holds only what they share gives each shared word and rule one place. Each section then remains answerable for what it alone defines.",
               "examples": [
                 "A rule of one section states that the system records each type of problem that the rules of any section declare. The rule names the columns of the table in which a type is declared: the type and its severity. The rule holds whether or not any section declares its types in such a table, so it binds only its own section and stays there. The most likely mistake is to keep in that section a rule worded as \"each section declares its types of problem in such a table\": such a rule binds every section, so it belongs in the contracts section."
-              ]
+              ],
+              "meta": {
+                "readBefore": [
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/3.2",
@@ -3526,7 +3754,12 @@
                   "from": "s-vhhqu8s2ahdksz4"
                 }
               ],
-              "reason": "A term that is defined once, in a place where every rule that needs it can cite it, means the same thing in each of those rules."
+              "reason": "A term that is defined once, in a place where every rule that needs it can cite it, means the same thing in each of those rules.",
+              "meta": {
+                "readBefore": [
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/3.3",
@@ -3575,6 +3808,9 @@
                     "ruling": "The owner ruled that a word used in its ordinary meaning is not a term. A term names something that is specific to the project, such as an export of one particular kind. The owner also applied Occam's razor: a word does not become a term merely because several rules use it, and a term is needed only to give something a special meaning within the project. The sentence on the technical meaning was added by the agent and follows from the owner's example, the word \"repository\".",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             },
@@ -3639,7 +3875,12 @@
                   "from": "s-qd9fprmeg8pe6n6"
                 }
               ],
-              "reason": "Behaviour written into a term applies in every rule that uses the word, yet none of them states it. Whoever reads such a rule does not see what it requires."
+              "reason": "Behaviour written into a term applies in every rule that uses the word, yet none of them states it. Whoever reads such a rule does not see what it requires.",
+              "meta": {
+                "readBefore": [
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/3.5",
@@ -3696,6 +3937,9 @@
                     "ruling": "The owner ruled that a term is a self-sufficient unit, defined in ordinary words. Its definition mentions another term only where the term being defined names a part, a kind or a run of what the other term names, and it always cites that term. These three cases are given as examples of one condition, because other entities need another term too. For example, an access key cannot be explained without mentioning whoever issues it. The rule also requires the definition to say what distinguishes the entity from every other entity, so that a definition shortened to comply with this rule keeps what identifies the entity.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             },
@@ -3742,6 +3986,9 @@
                     "ruling": "The owner ruled that citations lead only from a compound term to a simpler one, and that the SpecSheriff tools refuse definitions that form a circle. ISO 704:2022 also names circular definitions as one kind of deficient definition.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             }
@@ -3829,7 +4076,13 @@
                   "from": "s-g7auhqvzzbkw644"
                 }
               ],
-              "reason": "The appendix describes how the base specification's rules are implemented, so it makes no sense on its own. It exists to keep how the system is built apart from what the system does. With the appendix divided as the base is, a reader looks for the implementation of a rule in one place.\n\nThe accepted shortcomings are read as one list, so they are kept in one section, which spans the whole system as the stack does. A shortcoming is not how a rule is implemented but where the implementation is worse than it could be."
+              "reason": "The appendix describes how the base specification's rules are implemented, so it makes no sense on its own. It exists to keep how the system is built apart from what the system does. With the appendix divided as the base is, a reader looks for the implementation of a rule in one place.\n\nThe accepted shortcomings are read as one list, so they are kept in one section, which spans the whole system as the stack does. A shortcoming is not how a rule is implemented but where the implementation is worse than it could be.",
+              "meta": {
+                "readBefore": [
+                  "planning",
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/4.2",
@@ -3860,7 +4113,13 @@
                   "from": "s-694brc6fytwxc5v"
                 }
               ],
-              "reason": "A part allowed to contradict the base would leave the base without force anywhere, since no rule could be relied on without reading the implementation too.\n\nDescribed less exactly, a node would leave a choice to whoever implements it (§s-tj38pvm38nepaf5). Read alongside the nodes it implements, an appendix node restating them would be a second copy, and a copy drifts away from what it copies.\n\nA node bound to the rule it implements is found when that rule changes, and is read alongside it."
+              "reason": "A part allowed to contradict the base would leave the base without force anywhere, since no rule could be relied on without reading the implementation too.\n\nDescribed less exactly, a node would leave a choice to whoever implements it (§s-tj38pvm38nepaf5). Read alongside the nodes it implements, an appendix node restating them would be a second copy, and a copy drifts away from what it copies.\n\nA node bound to the rule it implements is found when that rule changes, and is read alongside it.",
+              "meta": {
+                "readBefore": [
+                  "planning",
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/4.3",
@@ -3879,7 +4138,13 @@
                   "to": "s-5x737t9nee4zgaa"
                 }
               ],
-              "reason": "The same rules can then be given a different look, with an appendix of its own. A rule that names its look goes stale when the look changes, although what the user can rely on has not."
+              "reason": "The same rules can then be given a different look, with an appendix of its own. A rule that names its look goes stale when the look changes, although what the user can rely on has not.",
+              "meta": {
+                "readBefore": [
+                  "planning",
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/4.4",
@@ -3938,7 +4203,13 @@
                   "from": "s-jgejd5rpd9d43pd"
                 }
               ],
-              "reason": "Technical debt needs a place of its own, or it is forgotten."
+              "reason": "Technical debt needs a place of its own, or it is forgotten.",
+              "meta": {
+                "readBefore": [
+                  "planning",
+                  "nodes"
+                ]
+              }
             }
           ]
         },
@@ -4081,6 +4352,9 @@
                   "skills/tools/test/unit/schema.test.ts::@spec s-eferktypcj7njt5 names a field nobody declared, and a required field that is missing",
                   "skills/tools/test/unit/schema.test.ts::@spec s-eferktypcj7njt5 names the field that is wrong",
                   "skills/tools/test/unit/schema.test.ts::@spec s-eferktypcj7njt5 refuses ${what}"
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             },
@@ -4153,7 +4427,12 @@
                   "from": "s-czxaqvaesmu3gru"
                 }
               ],
-              "reason": "A project needs kinds of node and properties the SpecSheriff guidelines cannot foresee. An extension of the schema that changes no definition in the schema of the SpecSheriff guidelines or of a chosen extension keeps every structure they define the same in every project. So a tool relying on one of those structures is never wrong in any project."
+              "reason": "A project needs kinds of node and properties the SpecSheriff guidelines cannot foresee. An extension of the schema that changes no definition in the schema of the SpecSheriff guidelines or of a chosen extension keeps every structure they define the same in every project. So a tool relying on one of those structures is never wrong in any project.",
+              "meta": {
+                "readBefore": [
+                  "settings"
+                ]
+              }
             }
           ]
         },
@@ -4341,6 +4620,9 @@
                     "ruling": "The citing node declares the `cites` link. Only the links that the citing node itself declares decide whether it needs one.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             },
@@ -4369,7 +4651,12 @@
                   "from": "s-38rzvkxyh2fmj9g"
                 }
               ],
-              "reason": "A link says how a node bears on another, so the linking node declares it."
+              "reason": "A link says how a node bears on another, so the linking node declares it.",
+              "meta": {
+                "readBefore": [
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/6.3",
@@ -4416,7 +4703,12 @@
                   "from": "s-qd9fprmeg8pe6n6"
                 }
               ],
-              "reason": "Whoever changes a node learns what relies on it from the links pointing at it. Those links are built only from declared links, never from citations.\n\nA node's links already name the nodes they point at. A node under it has links of its own. The nodes a built value is copied from hold the links themselves.\n\nA node of the archive is no longer part of the specification, so a change to a node it cites breaks nothing."
+              "reason": "Whoever changes a node learns what relies on it from the links pointing at it. Those links are built only from declared links, never from citations.\n\nA node's links already name the nodes they point at. A node under it has links of its own. The nodes a built value is copied from hold the links themselves.\n\nA node of the archive is no longer part of the specification, so a change to a node it cites breaks nothing.",
+              "meta": {
+                "readBefore": [
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/6.4",
@@ -4494,7 +4786,8 @@
                   "skills/tools/test/unit/model.test.ts::@spec s-bpdqd9v72wg7vsz builds no link of a project into the SpecSheriff guidelines it takes, and links within the project both ways",
                   "skills/tools/test/unit/model.test.ts::@spec s-bpdqd9v72wg7vsz builds the incoming links of the SpecSheriff guidelines as they stand",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-bpdqd9v72wg7vsz empties every incoming list and rebuilds it from the outgoing links"
-                ]
+                ],
+                "readBefore": []
               }
             },
             {
@@ -4540,6 +4833,9 @@
                     "ruling": "A `cites` link may join two terms. This replaces the earlier ruling that no type of link other than `term-relation` and `uses`, not even `cites`, binds two terms.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             },
@@ -4598,6 +4894,9 @@
                     "ruling": "The owner ruled that an ordinary word cannot be the name of a term, so each term in the example has a name that shows which particular entity is meant.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             }
@@ -4653,6 +4952,9 @@
                     "ruling": "They are called words, because the rules on terms hold only for the terms of a project's specification.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             },
@@ -4685,7 +4987,12 @@
                   "reason": "Where a rule names no actor, nobody knows who must comply with it. Nobody can then be shown to have broken it.",
                   "examples": [
                     "A rule says: \"The operator approves each refund above the limit.\" The mistake closest to that case: \"Each refund above the limit is approved\", which does not say who approves the refund."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.2.2",
@@ -4711,7 +5018,12 @@
                   "reason": "The order and layout of a node's text show how its statements relate to one another. Readers who have to work this out for themselves apply the node in different ways.",
                   "examples": [
                     "A node's text does not say “the system refuses a request whose token has expired or that names a removed user”. It says “The system refuses a request in each of these cases:”, followed by the cases as a list."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.2.3",
@@ -4740,7 +5052,12 @@
                   "examples": [
                     "A rule does not say “a limit on how many records a listing shows”, which would also let an export drop records. It says “a limit on how many records a user interface shows”.",
                     "A rule says: “The service shows an operator the queue of requests that wait for an answer. Once an operator has answered a request, the service removes that request from the queue of requests that wait for an answer.” The most likely mistake is to end the second sentence with “from the queue”, or to write the bare phrase “the queue” in the rule's reason: either phrase relies on the rule's first sentence to say which queue is meant."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.2.4",
@@ -4880,6 +5197,9 @@
                                       "ruling": "The name of a term follows its own rule instead of this one.",
                                       "type": "textual"
                                     }
+                                  ],
+                                  "readBefore": [
+                                    "nodes"
                                   ]
                                 }
                               }
@@ -4914,7 +5234,12 @@
                                     "to": "s-9w3u3wn37wksyxd"
                                   }
                                 ],
-                                "reason": "A name that does not say what it names admits many meanings. In each node that uses such a name, it means whatever that node's context suggests."
+                                "reason": "A name that does not say what it names admits many meanings. In each node that uses such a name, it means whatever that node's context suggests.",
+                                "meta": {
+                                  "readBefore": [
+                                    "nodes"
+                                  ]
+                                }
                               }
                             },
                             "typicalCase": {
@@ -4951,7 +5276,12 @@
                                     "to": "s-9w3u3wn37wksyxd"
                                   }
                                 ],
-                                "reason": "A name that consists only of a general word means whatever the context of each node suggests. A field called `type`, for example, held the kind of request in one log, the user's action in another and the kind of error in a third log."
+                                "reason": "A name that consists only of a general word means whatever the context of each node suggests. A field called `type`, for example, held the kind of request in one log, the user's action in another and the kind of error in a third log.",
+                                "meta": {
+                                  "readBefore": [
+                                    "nodes"
+                                  ]
+                                }
                               }
                             },
                             "typicalCase": {
@@ -5015,6 +5345,9 @@
                                       "ruling": "The owner ruled that an ordinary word cannot be the name of a term but can be a part of such a name, together with another word that shows which particular thing is meant. A single word can be the name of a term if it has a unique meaning, as an abbreviation specific to the project does.",
                                       "type": "textual"
                                     }
+                                  ],
+                                  "readBefore": [
+                                    "nodes"
                                   ]
                                 }
                               }
@@ -5080,6 +5413,9 @@
                                       "ruling": "The owner ruled that a term's name has one or two words, and that the SpecSheriff tools refuse a longer one. The rule also holds for the terms that were approved before it. A hyphenated compound is one word, so that the length of a name can be checked by counting only its spaces.",
                                       "type": "textual"
                                     }
+                                  ],
+                                  "readBefore": [
+                                    "nodes"
                                   ]
                                 }
                               }
@@ -5118,7 +5454,12 @@
                                     "to": "s-me9k7g34jqb4rzn"
                                   }
                                 ],
-                                "reason": "A property's key written next to the property's object means the same thing in every node, even where the key is a general word. Code font sets the key apart from the ordinary word it may coincide with."
+                                "reason": "A property's key written next to the property's object means the same thing in every node, even where the key is a general word. Code font sets the key apart from the ordinary word it may coincide with.",
+                                "meta": {
+                                  "readBefore": [
+                                    "nodes"
+                                  ]
+                                }
                               }
                             },
                             "typicalCase": {
@@ -5151,7 +5492,12 @@
                                     "to": "s-9w3u3wn37wksyxd"
                                   }
                                 ],
-                                "reason": "A name coined to express a relation that an entity has to another entity reads as the name of a new entity, and the reader looks for the definition of that new entity."
+                                "reason": "A name coined to express a relation that an entity has to another entity reads as the name of a new entity, and the reader looks for the definition of that new entity.",
+                                "meta": {
+                                  "readBefore": [
+                                    "nodes"
+                                  ]
+                                }
                               }
                             },
                             "typicalCase": {
@@ -5164,7 +5510,12 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.2.5",
@@ -5181,7 +5532,12 @@
                   "reason": "A definition by negation takes in everything it does not exclude, including what its author never meant.",
                   "examples": [
                     "A definition does not say “an operator is whoever is not a user”. It says “an operator is a person who runs the system for its users”."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.2.6",
@@ -5200,7 +5556,12 @@
                       "to": "s-xqs2e24mx5253ye"
                     }
                   ],
-                  "reason": "A list fails on whatever nobody thought of when it was written. One naming what is allowed shuts out every newcomer. One naming what is forbidden lets every newcomer in. For a given restriction, only one of those two mistakes is noticed."
+                  "reason": "A list fails on whatever nobody thought of when it was written. One naming what is allowed shuts out every newcomer. One naming what is forbidden lets every newcomer in. For a given restriction, only one of those two mistakes is noticed.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.2.7",
@@ -5242,6 +5603,9 @@
                         "ruling": "The owner ruled that an ordinary word cannot be the name of a term, so the rule in the example explains the word instead of citing a term.",
                         "type": "textual"
                       }
+                    ],
+                    "readBefore": [
+                      "nodes"
                     ]
                   }
                 }
@@ -5268,7 +5632,12 @@
                   },
                   "text": "A node's title says in a few words what the node is about, such as \"Guaranteed fields\". The text of the node states its rule. The title states only what distinguishes the node from the other nodes of its section.",
                   "refs": [],
-                  "reason": "The reader sees a title first, often in a tree or in a list alongside the titles of the other nodes in the same section, and uses it to decide which node to open. A title that stated the rule would repeat the main thought that the node's text opens with."
+                  "reason": "The reader sees a title first, often in a tree or in a list alongside the titles of the other nodes in the same section, and uses it to decide which node to open. A title that stated the rule would repeat the main thought that the node's text opens with.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.3.2",
@@ -5291,7 +5660,12 @@
                       "from": "s-5sv8d7uh259gkz2"
                     }
                   ],
-                  "reason": "A sentence holding several thoughts is read in several ways. Each reader takes a different clause for the requirement and the rest for an aside."
+                  "reason": "A sentence holding several thoughts is read in several ways. Each reader takes a different clause for the requirement and the rest for an aside.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.3.3",
@@ -5326,7 +5700,12 @@
                       "from": "s-5sv8d7uh259gkz2"
                     }
                   ],
-                  "reason": "A rule is applied from the node it is read in. A requirement it needs that is stated in another node is missed by whoever reads the rule alone. A requirement assembled from several nodes is harder to carry out than one stated whole in one node. A main thought read without its qualifications is carried out even where they narrow it.\n\nA node is approved, cited and bound to code as a whole. A SpecTag naming a node that contains requirements carried out separately does not say which of them the code implements."
+                  "reason": "A rule is applied from the node it is read in. A requirement it needs that is stated in another node is missed by whoever reads the rule alone. A requirement assembled from several nodes is harder to carry out than one stated whole in one node. A main thought read without its qualifications is carried out even where they narrow it.\n\nA node is approved, cited and bound to code as a whole. A SpecTag naming a node that contains requirements carried out separately does not say which of them the code implements.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 }
               ]
             },
@@ -5358,6 +5737,9 @@
                   "meta": {
                     "tests": [
                       "skills/tools/test/unit/generated.test.ts::@spec s-xtqebaxjrqjsjwn sheriff guide prints the number of nodes in each part of the specification, counted from the model of the specification each time it runs"
+                    ],
+                    "readBefore": [
+                      "nodes"
                     ]
                   }
                 },
@@ -5378,7 +5760,12 @@
                       "to": "s-dpe5kcz4eamv39g"
                     }
                   ],
-                  "reason": "Whoever revises or approves a rule needs to know why it exists. A walk through its paragraphs does not say that."
+                  "reason": "Whoever revises or approves a rule needs to know why it exists. A walk through its paragraphs does not say that.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 }
               ]
             },
@@ -5403,7 +5790,12 @@
                   },
                   "text": "A rule describes the system or governs how the specification is kept and implemented. Whoever writes or revises a rule removes it where it:\n\n- does neither;\n- forbids what no rule requires;\n- states the obvious.",
                   "refs": [],
-                  "reason": "A rule that does neither decides nothing.\n\nA prohibition that no rule calls for decides nothing. Each such prohibition suggests that whatever it does not name is allowed.\n\nA rule stating the obvious takes time to read and decides nothing either."
+                  "reason": "A rule that does neither decides nothing.\n\nA prohibition that no rule calls for decides nothing. Each such prohibition suggests that whatever it does not name is allowed.\n\nA rule stating the obvious takes time to read and decides nothing either.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.5.2",
@@ -5420,7 +5812,12 @@
                   "reason": "A sentence longer than its meaning requires makes the reader look for its point. A sentence shortened until it is ungrammatical can be read in more than one way. Agents then apply the rule it states in different ways.",
                   "examples": [
                     "“The system, whenever a request arrives, checks the token that the request carries” becomes “The system checks the token of each request as it arrives”, not “Token check on request arrival”."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.5.3",
@@ -5434,7 +5831,12 @@
                   },
                   "text": "Whoever writes a rule makes it a `TableRule` only where at least one of these holds:\n- the values in a column are to be checked against those that the code declares;\n- the rule's text requires something of every row;\n- a requirement in a cell needs to be a node of its own.\n\nElsewhere, a table is written in the node's text.",
                   "refs": [],
-                  "reason": "A `TableRule` costs more to write, read and maintain than a table in a node's text, so it is used only where a check or a node needs it."
+                  "reason": "A `TableRule` costs more to write, read and maintain than a table in a node's text, so it is used only where a check or a node needs it.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 }
               ]
             },
@@ -5468,7 +5870,12 @@
                       "from": "s-e2vdhfsndy5stq9"
                     }
                   ],
-                  "reason": "A specification that mixes two languages, in its nodes or in what is generated from them and read instead of them, loses the distinction between what it states and what is an aside.\n\nThe language is English because a project's guidelines include the SpecSheriff guidelines, and those are written in English. A project adopts them as written and never changes them (§s-efe2cmw9asrbt2g). So a project's own nodes in another language would mix two languages in one specification."
+                  "reason": "A specification that mixes two languages, in its nodes or in what is generated from them and read instead of them, loses the distinction between what it states and what is an aside.\n\nThe language is English because a project's guidelines include the SpecSheriff guidelines, and those are written in English. A project adopts them as written and never changes them (§s-efe2cmw9asrbt2g). So a project's own nodes in another language would mix two languages in one specification.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.6.2",
@@ -5495,7 +5902,12 @@
                       "from": "s-e2vdhfsndy5stq9"
                     }
                   ],
-                  "reason": "Set in capitals, a phrase reads as more binding than the words around it, although every word of a rule binds equally. A reader who meets capitals on every line starts reading the capitals instead of the sentence.\n\nOne or two words in capitals are most often an abbreviation or a name keeping its own spelling, which no check can tell apart from an emphasised word. So they are left alone. Three words in a row are seldom anything but emphasis. A run of abbreviations that long is rare enough to be worded around."
+                  "reason": "Set in capitals, a phrase reads as more binding than the words around it, although every word of a rule binds equally. A reader who meets capitals on every line starts reading the capitals instead of the sentence.\n\nOne or two words in capitals are most often an abbreviation or a name keeping its own spelling, which no check can tell apart from an emphasised word. So they are left alone. Three words in a row are seldom anything but emphasis. A run of abbreviations that long is rare enough to be worded around.",
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/spec/7.6.3",
@@ -5521,7 +5933,12 @@
                   "reason": "A reader, especially an agent, grasps a rule faster from an example of it than from its text alone. Kept apart from the text, an example neither lengthens it nor reads as a further requirement. A rule that requires only the minimum that every project needs leaves a project room to add rules of its own. Such an example shows where that room is to an agent that writes a project's own guidelines.",
                   "examples": [
                     "A rule says: \"The system refuses a request whose token has expired.\" An example of it: a request sent one second after its token expired is refused. A mistake: the request is refused and its user is signed out, which the text does not require."
-                  ]
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "nodes"
+                    ]
+                  }
                 }
               ]
             }
@@ -5561,7 +5978,12 @@
                   "from": "s-exxuckgakfxkycp"
                 }
               ],
-              "reason": "Where rules need to be grouped, a section is used. It brings the rules together on a principle that the section's own text describes. A section is not itself a rule."
+              "reason": "Where rules need to be grouped, a section is used. It brings the rules together on a principle that the section's own text describes. A section is not itself a rule.",
+              "meta": {
+                "readBefore": [
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/8.2",
@@ -5584,7 +6006,10 @@
                   "from": "s-zhen42p6mnaxu7w"
                 }
               ],
-              "reason": "Without this, a section containing only terms, nodes of a project's own kind or sections would be considered to contain no rules."
+              "reason": "Without this, a section containing only terms, nodes of a project's own kind or sections would be considered to contain no rules.",
+              "meta": {
+                "readBefore": []
+              }
             },
             {
               "location": "_guidelines/spec/8.3",
@@ -5653,6 +6078,9 @@
                   "skills/tools/test/unit/binding.test.ts::@spec s-vsh384ybt4w25a2 reports an approved node of a project's own kind named RecordType that needs code and has none, as it reports a node of any of the project's other kinds",
                   "skills/tools/test/unit/binding.test.ts::@spec s-vsh384ybt4w25a2 reports an approved node of a project's own kind that needs code and has none, but not one that needs no code, and lets a test carry its sid",
                   "skills/tools/test/unit/validate.test.ts::@spec s-vsh384ybt4w25a2 counts a node of a project's own kind as a rule of its section, and lets an exempts link reach it"
+                ],
+                "readBefore": [
+                  "settings"
                 ]
               }
             },
@@ -5704,7 +6132,12 @@
               "reason": "Only the project knows whether the nodes of a kind it adds are carried out by code, by tools or by people. Nobody approves an extension of the schema, so this rule subjects each such kind, and whether its nodes require an implementation in code, to an owner's approval.",
               "examples": [
                 "A project adds the kind `procedure` for the steps that an operator carries out by hand. Its extension of the schema declares `\"procedure\": {\"needsCode\": false, \"schema\": {}}` in the field `kinds`. The rule of the project's own guidelines that refines the rule on a project's own kinds of node has `TextRule.list.property` set to `name`, and its `TextRule.list.members` holds `{\"name\": \"procedure\", \"needsCode\": false}`. The most likely mistake is to declare the kind only in the extension of the schema, which nobody approves."
-              ]
+              ],
+              "meta": {
+                "readBefore": [
+                  "settings"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/8.5",
@@ -5942,7 +6375,10 @@
               "reason": "A location is computed from where a node is, so it always shows a reader where to find the node.",
               "examples": [
                 "A rule kept in `specs/_guidelines/spec.json` as the fifth node of the file's eighth section is at `_guidelines/spec/8.5`. Where an extension makes a part `requests` open with a header, the header is at `requests`, and the part's first section, kept in another of its files, is at `requests/1`. The most likely mistake is to number the header, which would put that section at `requests/2`."
-              ]
+              ],
+              "meta": {
+                "readBefore": []
+              }
             },
             {
               "location": "_guidelines/spec/8.6",
@@ -6117,6 +6553,9 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/spec-files.test.ts::@spec s-5fewsp22mmdz7y6 reads each node in a cell of a TableRule as a node of the specification, under the table, with its column, its group and the text cells of its row"
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             }
@@ -6364,7 +6803,14 @@
                   "from": "s-ttsc8tpnu46q53s"
                 }
               ],
-              "reason": "The rules binding code to the specification need a line between the system's code and whatever supports the work on the system. Tests are written before the code, and the code must conform to them (§s-rah8b37kytb682y). So the tests cannot be separated from the code and fall on its side of that line. A file's location is the same for every check, so the location draws that line."
+              "reason": "The rules binding code to the specification need a line between the system's code and whatever supports the work on the system. Tests are written before the code, and the code must conform to them (§s-rah8b37kytb682y). So the tests cannot be separated from the code and fall on its side of that line. A file's location is the same for every check, so the location draws that line.",
+              "meta": {
+                "readBefore": [
+                  "planning",
+                  "tests",
+                  "code"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/9.2",
@@ -6448,6 +6894,11 @@
                 "tests": [
                   "skills/tools/test/unit/binding.test.ts::@spec s-6fw72j65jkqrfpf counts, for a rule, the SpecTags and the tests of each rule that implements it, directly or through rules that implement those in turn",
                   "skills/tools/test/unit/binding.test.ts::@spec s-6fw72j65jkqrfpf leaves out a rule a node of the project's own guidelines exempts, by a link to it or to a section above it, and the guidelines and the technical debt"
+                ],
+                "readBefore": [
+                  "planning",
+                  "tests",
+                  "code"
                 ]
               }
             },
@@ -6612,7 +7063,13 @@
                   "from": "s-qd9fprmeg8pe6n6"
                 }
               ],
-              "reason": "Whether a rule is implemented is determined by its code and a passing test together (§s-6fw72j65jkqrfpf). A reference to the rule, written the same way in both, lets that be read off the code and the tests themselves."
+              "reason": "Whether a rule is implemented is determined by its code and a passing test together (§s-6fw72j65jkqrfpf). A reference to the rule, written the same way in both, lets that be read off the code and the tests themselves.",
+              "meta": {
+                "readBefore": [
+                  "tests",
+                  "code"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/9.4",
@@ -6654,7 +7111,14 @@
               "reason": "Tests and code that change are checked again against the rules their SpecTags name. This rule draws the line between an edit to a test or code that can affect that check and one that cannot.",
               "examples": [
                 "A commit re-indents a block of TypeScript code, adds a comment above it and changes nothing else, so the commit changes no code. By contrast, a commit that indents a key of a YAML file further, which nests the key under the key above it, changes the code."
-              ]
+              ],
+              "meta": {
+                "readBefore": [
+                  "tests",
+                  "code",
+                  "commit"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/9.5",
@@ -6709,7 +7173,10 @@
               "examples": [
                 "The specification is approved, and its `strict` flag is off. A commit changes one file, whose symbols all carry SpecTags, while two old files elsewhere carry none. The commit passes, and the checks warn once that no SpecTag binds some code outside the commit, naming the command that lists that code. Were the specification a draft, the same commit would pass with no warning. The most likely mistake is to refuse the commit because of the two old files, or to list their symbols in the warning.",
                 "An old function carries a SpecTag that names the section holding the rules it implements. That SpecTag binds nothing, so while the specification is approved and its `strict` flag is off, a commit that leaves the function unchanged passes with the warning. The most likely mistake is to treat the function as bound because it carries a SpecTag."
-              ]
+              ],
+              "meta": {
+                "readBefore": []
+              }
             },
             {
               "location": "_guidelines/spec/9.6",
@@ -6744,7 +7211,12 @@
                   "from": "s-qqs2svksmjct753"
                 }
               ],
-              "reason": "The code's behaviour changes only as a result of a change to the specification (§s-4gk82vt7zhzp4jt). The commit message records which nodes the changed code implements, for whoever reads the history."
+              "reason": "The code's behaviour changes only as a result of a change to the specification (§s-4gk82vt7zhzp4jt). The commit message records which nodes the changed code implements, for whoever reads the history.",
+              "meta": {
+                "readBefore": [
+                  "commit"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/9.7",
@@ -6787,7 +7259,8 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/reindex.test.ts::@spec s-rwqzepmrt77rv35 writes each node's meta.code and meta.tests from the SpecTags of the code and the tests, each file once, sorted, and removes a list that no SpecTag produces"
-                ]
+                ],
+                "readBefore": []
               }
             },
             {
@@ -6843,7 +7316,13 @@
                   "from": "s-jgejd5rpd9d43pd"
                 }
               ],
-              "reason": "A rule that the system's code cannot implement, or that no test can verify, would be reported as unimplemented for as long as it exists. Lifting the requirement that a rule be implemented is an owner's decision (§s-67vekyup7y8smap). An approval covers a node's wording and not its links (§s-5ah25f6gy99panq). So an exemption holds only where approved wording names what it exempts."
+              "reason": "A rule that the system's code cannot implement, or that no test can verify, would be reported as unimplemented for as long as it exists. Lifting the requirement that a rule be implemented is an owner's decision (§s-67vekyup7y8smap). An approval covers a node's wording and not its links (§s-5ah25f6gy99panq). So an exemption holds only where approved wording names what it exempts.",
+              "meta": {
+                "readBefore": [
+                  "planning",
+                  "settings"
+                ]
+              }
             }
           ]
         },
@@ -7059,7 +7538,10 @@
                                 "from": "s-7zqsstgnuc772ba"
                               }
                             ],
-                            "reason": "Where one property is given two values, a JSON parser silently keeps one of them. The SpecSheriff tools then read something other than what the file says."
+                            "reason": "Where one property is given two values, a JSON parser silently keeps one of them. The SpecSheriff tools then read something other than what the file says.",
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7105,7 +7587,10 @@
                                 "type": "implements",
                                 "from": "s-ynqb8zt3fy28asp"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7136,7 +7621,10 @@
                                 "from": "s-vke5hakwf3uyrjs"
                               }
                             ],
-                            "reason": "A node is cited by its sid, so a sid that two nodes shared would name both of them."
+                            "reason": "A node is cited by its sid, so a sid that two nodes shared would name both of them.",
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7166,7 +7654,10 @@
                                 "type": "implements",
                                 "from": "s-stxmhq3hgfndvn6"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7196,7 +7687,10 @@
                                 "type": "implements",
                                 "from": "s-yauyedny2yzvs4c"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7226,7 +7720,10 @@
                                 "type": "implements",
                                 "from": "s-vke5hakwf3uyrjs"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7258,7 +7755,10 @@
                                 "type": "implements",
                                 "from": "s-rjsepxxuhsshmnx"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7300,7 +7800,10 @@
                                 "type": "implements",
                                 "from": "s-95w92rnjuv3sst8"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7330,7 +7833,10 @@
                                 "type": "implements",
                                 "from": "s-75ue25v6r23jkk8"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7360,7 +7866,10 @@
                                 "type": "implements",
                                 "from": "s-agc6fb3vx46pc23"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7394,7 +7903,10 @@
                                 "type": "implements",
                                 "from": "s-hw84ynkvhgzcnpr"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7428,7 +7940,10 @@
                                 "type": "implements",
                                 "from": "s-c4rn9fj4czk768b"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7458,7 +7973,10 @@
                                 "type": "implements",
                                 "from": "s-qzyacnqwvaeaps4"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7493,7 +8011,10 @@
                                 "from": "s-qzyacnqwvaeaps4"
                               }
                             ],
-                            "reason": "This lets a node show what a forbidden citation looks like."
+                            "reason": "This lets a node show what a forbidden citation looks like.",
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7525,7 +8046,10 @@
                                 "type": "implements",
                                 "from": "s-pvnnr844f3y964m"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7561,7 +8085,10 @@
                                 "type": "implements",
                                 "from": "s-vhhqu8s2ahdksz4"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7591,7 +8118,10 @@
                                 "type": "implements",
                                 "from": "s-68zhvb5vfprznmd"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7621,7 +8151,10 @@
                                 "type": "implements",
                                 "from": "s-agc6fb3vx46pc23"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7654,7 +8187,10 @@
                             ],
                             "examples": [
                               "“REST API” in a sentence passes: two consecutive abbreviations. “HTTP REST API” is refused, though each of its words is an abbreviation: three consecutive words in capitals."
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7692,7 +8228,10 @@
                                 "type": "implements",
                                 "from": "s-zhen42p6mnaxu7w"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7730,7 +8269,8 @@
                                   "by": "the owner",
                                   "text": "At the tools step, `sheriff validate` (tools 7.1.12, s-qvgzubkrafadqgf) checks the second sentence as the agent explained it to the owner: for every node that declares an `exempts` link, it looks for `§<the target's sid>` in that node's text, and refuses the node where the citation is missing. A citation in the node's title or reason does not count, since 9.7 names the text. The test is written first and seen failing."
                                 }
-                              ]
+                              ],
+                              "readBefore": []
                             }
                           }
                         },
@@ -7761,7 +8301,10 @@
                                 "type": "implements",
                                 "from": "s-75r4pg4wdqu3gw5"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7795,7 +8338,10 @@
                                 "type": "implements",
                                 "from": "s-yprj7d6tnvauggr"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7837,7 +8383,10 @@
                                 "type": "implements",
                                 "from": "s-g7auhqvzzbkw644"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7867,7 +8416,10 @@
                                 "type": "implements",
                                 "from": "s-yprj7d6tnvauggr"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7901,7 +8453,10 @@
                                 "type": "implements",
                                 "from": "s-yprj7d6tnvauggr"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7931,7 +8486,10 @@
                                 "type": "implements",
                                 "from": "s-6bmnsbskg6en4nf"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -7979,7 +8537,10 @@
                                 "from": "s-4bwa4zepd4nwcv8"
                               }
                             ],
-                            "reason": "Code is written from a node of the technical appendix once the node is approved. An owner might approve the node without comparing it with every rule of the base specification. Without this check, a contradiction between the node and the base specification could reach the code."
+                            "reason": "Code is written from a node of the technical appendix once the node is approved. An owner might approve the node without comparing it with every rule of the base specification. Without this check, a contradiction between the node and the base specification could reach the code.",
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8026,7 +8587,10 @@
                                 "type": "implements",
                                 "from": "s-3xx2eukc8gtd2tx"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8064,7 +8628,10 @@
                                 "type": "implements",
                                 "from": "s-utf4mbt7ref8g9c"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8094,7 +8661,10 @@
                                 "type": "implements",
                                 "from": "s-trwczfskj5zmuft"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8132,7 +8702,8 @@
                                   "by": "agent",
                                   "text": "In the step that changes the SpecSheriff tools, the tests listed for this check are to be rewritten. They test the former mechanism: a rule that represented the specification's approval status, and the withdrawal of that rule's approval. They are to be rewritten to test the entry that records the specification's approval status. Node 7.2.3 of the appendix of the tools (s-j9r8z4xdrfkfs47), approve.ts, binding.ts, approvals.ts and model.ts are to be changed together with them."
                                 }
-                              ]
+                              ],
+                              "readBefore": []
                             }
                           }
                         },
@@ -8163,7 +8734,10 @@
                                 "type": "implements",
                                 "from": "s-j9r8z4xdrfkfs47"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8193,7 +8767,10 @@
                                 "type": "implements",
                                 "from": "s-j9r8z4xdrfkfs47"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8233,7 +8810,10 @@
                                 "type": "implements",
                                 "from": "s-mhsb6fjsq5xn6c9"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8263,7 +8843,10 @@
                                 "type": "implements",
                                 "from": "s-36x8amvunmv2kp5"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8297,7 +8880,10 @@
                                 "type": "implements",
                                 "from": "s-m8nmfsxkcfu7cjp"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8327,7 +8913,10 @@
                                 "type": "implements",
                                 "from": "s-w93jfnqynfa47pf"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8357,7 +8946,10 @@
                                 "type": "implements",
                                 "from": "s-8wp7xm7g3u8gscq"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8387,7 +8979,10 @@
                                 "type": "implements",
                                 "from": "s-t383grkn3q68dpf"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8429,7 +9024,8 @@
                                   "by": "agent",
                                   "text": "In the step that changes the SpecSheriff tools, the following changes are made, following the owner's rulings of 2026-11-13:\n- In node.schema.json, `TextRule.list.declaredIn` is replaced by two properties of `TextRule.list`: `jsonSchema` ({file, pointer}) and `valueList` ({file, symbol}).\n- `binding.ts` checks each value of a list against the schema at the location in the schema that `pointer` points to. It does so through Ajv, which the tools already use.\n- Where that place holds an `enum`, `binding.ts` also checks that the `enum` contains no value that is absent from the list.\n- The comparison with the keys of an arbitrary JSON object (the function `declaration`) is removed.\n- The nodes s-tgrnpagrb58tya7 and s-sn6au3vcr9uy5pm of spec.json and the node s-xr5xxa9cxf2mq5u of tools.json are switched to the new properties.\n- The decision is recorded in the `meta.decisions` of the rule on lists."
                                 }
-                              ]
+                              ],
+                              "readBefore": []
                             }
                           }
                         },
@@ -8468,7 +9064,10 @@
                                 "type": "implements",
                                 "from": "s-czxaqvaesmu3gru"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8498,7 +9097,10 @@
                                 "type": "implements",
                                 "from": "s-cdachayybfvg4na"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8528,7 +9130,10 @@
                                 "type": "implements",
                                 "from": "s-7pk89t8z6wymmj9"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8566,7 +9171,8 @@
                             "meta": {
                               "tests": [
                                 "skills/tools/test/unit/validate.test.ts::@spec s-vj67ztqkuhxbv7s refuses a project's own check that adds, changes or removes a file that git does not ignore, naming the check and each file"
-                              ]
+                              ],
+                              "readBefore": []
                             }
                           }
                         },
@@ -8605,7 +9211,10 @@
                                 "type": "implements",
                                 "from": "s-n4m5zvh96yb299p"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8639,7 +9248,10 @@
                                 "type": "implements",
                                 "from": "s-nh8b2hjvzasdxmd"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8673,7 +9285,10 @@
                                 "type": "implements",
                                 "from": "s-m8nmfsxkcfu7cjp"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8707,7 +9322,10 @@
                                 "type": "implements",
                                 "from": "s-dbk2vyeg8z5jxna"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8741,7 +9359,10 @@
                                 "type": "cites",
                                 "from": "s-m59dqwkw2e96wne"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8780,7 +9401,10 @@
                                 "from": "s-7gab4ptjt2khfr5"
                               }
                             ],
-                            "reason": "Without this check, an approved rule can enter the commit history with tests and code written for its earlier wording, and nobody notices. While the specification is a draft, the work is focused on the specification itself, so a rule whose tests and code lag behind its wording passes."
+                            "reason": "Without this check, an approved rule can enter the commit history with tests and code written for its earlier wording, and nobody notices. While the specification is a draft, the work is focused on the specification itself, so a rule whose tests and code lag behind its wording passes.",
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8834,7 +9458,10 @@
                             "reason": "An approved rule committed without its test or its code would let the specification state what the system does not do, and nobody would notice. A test run counts neither a skipped test nor a failing test that is expected to fail as failed. So, if this check accepted such a test, a rule whose only test is marked in either of these ways would pass both this check and the test run, although nothing checks the rule. While the specification is a draft, the work is focused on the specification itself, so an approved rule may still lack its test or its code.",
                             "examples": [
                               "The specification is approved. Code and a test not marked as skipped are bound to node N, which has an `implements` link to rule R. That code changes in a commit, so the commit includes R, and the commit passes. The most likely mistake is to refuse the commit because no SpecTag names R itself."
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8864,7 +9491,10 @@
                                 "type": "implements",
                                 "from": "s-qqs2svksmjct753"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8910,7 +9540,10 @@
                                 "type": "implements",
                                 "from": "s-rd9nftptjuz6bwv"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -8963,7 +9596,10 @@
                                 "from": "s-swwa85yvjyb4zpf"
                               }
                             ],
-                            "reason": "A requirement that none of a rule's tests checks can be broken while every test passes."
+                            "reason": "A requirement that none of a rule's tests checks can be broken while every test passes.",
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -9006,7 +9642,10 @@
                                 "from": "s-7gab4ptjt2khfr5"
                               }
                             ],
-                            "reason": "Without this check, a commit could leave a rule's tests and code lagging behind its new wording, and avoid the cost of that lag, merely by stating that the rule's implementation needs no change."
+                            "reason": "Without this check, a commit could leave a rule's tests and code lagging behind its new wording, and avoid the cost of that lag, merely by stating that the rule's implementation needs no change.",
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -9044,7 +9683,10 @@
                                 "type": "implements",
                                 "from": "s-7vpsdsy8dpqdy6r"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -9082,7 +9724,10 @@
                                 "type": "implements",
                                 "from": "s-b6qdtghnyha3fhk"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -9123,7 +9768,10 @@
                                 "type": "implements",
                                 "from": "s-kbb9uqt5pthmgar"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -9163,7 +9811,10 @@
                                 "type": "implements",
                                 "from": "s-kbb9uqt5pthmgar"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -9199,7 +9850,10 @@
                                 "type": "implements",
                                 "from": "s-7yxhhxff68hbedh"
                               }
-                            ]
+                            ],
+                            "meta": {
+                              "readBefore": []
+                            }
                           }
                         },
                         "cost": {
@@ -9261,7 +9915,8 @@
                                   "ruling": "The owner decided that a commit that marks no step as done is refused if an agent that works under the rules of SpecSheriff initiated it. If a person initiated it for reasons of their own, the commit only gets a warning. A script cannot see who initiated a commit, so the SpecSheriff tools go by who runs `git commit`.",
                                   "type": "textual"
                                 }
-                              ]
+                              ],
+                              "readBefore": []
                             }
                           }
                         },
@@ -9282,7 +9937,8 @@
                   "skills/tools/test/unit/validate.test.ts::@spec s-jau82aq9juv9zzh passes a specification that holds together",
                   "skills/tools/test/unit/validate.test.ts::@spec s-jau82aq9juv9zzh passes the SpecSheriff guidelines as this repository holds them, their approvals aside",
                   "skills/tools/test/unit/validate.test.ts::@spec s-jau82aq9juv9zzh refuses a file that does not match its schema"
-                ]
+                ],
+                "readBefore": []
               }
             },
             {
@@ -9444,7 +10100,8 @@
                   "skills/tools/test/e2e/hooks.test.ts::@spec s-epaw9sgyaajzn8g a push runs the tests of the system's code, of the project's own checks and of its own generators",
                   "skills/tools/test/e2e/hooks.test.ts::@spec s-epaw9sgyaajzn8g on a push, the tests run only while the specification is approved and the project's own guidelines name a push as the moment at which the tests run",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-epaw9sgyaajzn8g when an agent requests an approval, the checks that can refuse the request run before the reviewer judges it, and the reviewer judges only the nodes that have passed them"
-                ]
+                ],
+                "readBefore": []
               }
             },
             {
@@ -9613,7 +10270,8 @@
                     "ruling": "The refusal applies to a file named by a network path only if that path, as given, is inside the repository. An edit that reaches a file in the repository by any other network path is not refused.",
                     "type": "textual"
                   }
-                ]
+                ],
+                "readBefore": []
               }
             },
             {
@@ -9756,7 +10414,8 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q tells the reviewer that each file left out of the change is generated from the specification, and that it is to treat what a rule requires of generated code as implemented by that code",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the rules of the base specification that bear on a node of the technical appendix, and a node's wording at its last approval for a replacement",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner between the owner's preceding message and the quoted message, what the owner and the agent wrote after the quoted message, the messages that reached the session through a channel after the quoted message, with their senders, and each approved node's wording at its last approval"
-                ]
+                ],
+                "readBefore": []
               }
             },
             {
@@ -9799,7 +10458,12 @@
               "reason": "Whoever runs an agent pays for that run, so only they decide what it costs.",
               "examples": [
                 "A skill of a SpecSheriff plugin starts an agent to review a draft. That agent uses the model and the reasoning effort of the session in which the skill runs. The most likely mistake is a skill that names a model or a reasoning effort of its own, so that the person pays for a model or a reasoning effort that they did not choose."
-              ]
+              ],
+              "meta": {
+                "readBefore": [
+                  "settings"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.6",
@@ -9838,6 +10502,9 @@
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-94k7b6r5kf65udf gives the reason that Antigravity CLI reports in the error field of the JSON object that it prints",
                   "skills/tools/test/unit/gates.test.ts::@spec s-94k7b6r5kf65udf refuses the commit where the runner's CLI exits with an error, and states the reason that the CLI reports, wherever in its output the CLI prints it",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-94k7b6r5kf65udf gives the reason that Gemini CLI reports in the JSON object at the end of its standard error, and the one that Qwen Code reports in the last event that it prints"
+                ],
+                "readBefore": [
+                  "commit"
                 ]
               }
             },
@@ -9997,6 +10664,10 @@
                 "tests": [
                   "skills/tools/test/e2e/commands.test.ts::@spec s-qzthyh7yqvfhsa2 sheriff settings status approved --confirm shows the owner what the checks before an approval find, and records the approval",
                   "skills/tools/test/e2e/commands.test.ts::@spec s-qzthyh7yqvfhsa2 the checks before an approval include the checks of an extension that the project has chosen, and leave out the review, the checks of a commit message and the run of the tests"
+                ],
+                "readBefore": [
+                  "approval",
+                  "settings"
                 ]
               }
             },
@@ -10127,7 +10798,12 @@
               "examples": [
                 "The specification is approved, and its strict flag is on. Under the rule on code that no SpecTag binds (§s-kkbqcb9xrpaepwn), code that a commit does not change and that no SpecTag binds makes the checks refuse the commit. An earlier commit, made with the git hooks bypassed, added a file whose symbols carry no SpecTags. The next commit, which changes another file whose symbols all carry SpecTags, is refused, and the refusal names the command that lists the symbols of the added file. But not: that commit passes with a warning, as it would with the flag off.",
                 "A project's own guidelines may refine one of the project's own checks (§s-2fau85dfyyeq66m) so that, while the flag is on, it refuses a commit in a case where it would otherwise only report."
-              ]
+              ],
+              "meta": {
+                "readBefore": [
+                  "settings"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.9",
@@ -10242,7 +10918,12 @@
                   "from": "s-kfppcmny6fppx6d"
                 }
               ],
-              "reason": "A project's own kinds of node, and the fields they add, set requirements that no check of the SpecSheriff guidelines knows. When it runs with the shared checks, a project's check binds every participant, rather than depending on whoever remembers to run it."
+              "reason": "A project's own kinds of node, and the fields they add, set requirements that no check of the SpecSheriff guidelines knows. When it runs with the shared checks, a project's check binds every participant, rather than depending on whoever remembers to run it.",
+              "meta": {
+                "readBefore": [
+                  "settings"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.10",
@@ -10354,7 +11035,12 @@
               "reason": "A project may need code generated from the nodes of its specification, for example from nodes of the project's own kinds (§s-vsh384ybt4w25a2). Under this rule, such code implements only what the owners of the nodes that it is generated from have approved (§s-utvqbypzhmgndug). The code can also be checked against those nodes.",
               "examples": [
                 "A project whose system is written in Go lists, in its own guidelines, a generator that writes Go types from the nodes describing its data formats."
-              ]
+              ],
+              "meta": {
+                "readBefore": [
+                  "settings"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.11",
@@ -10412,7 +11098,13 @@
               "reason": "A SpecTag binds a rule to the code that implements it and to the tests written from it (§s-8xw4mgvpexyvw5q). The repository's own tools, including a project's own checks and generators, are not the system's code (§s-hheus6f395ynqvc).\n\nThe repository's own tools can be written from the rules of the guidelines in the same order as the system's code, with the test first, so a SpecTag binds them to those rules too. Counted toward a rule of the base specification or of the technical appendix, such a SpecTag would let a tool stand in for the system's code.",
               "examples": [
                 "A project's own check refuses a commit that contains a secret. Its test has the SpecTag of the rule of the project's own guidelines that the check carries out."
-              ]
+              ],
+              "meta": {
+                "readBefore": [
+                  "tests",
+                  "code"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.12",
@@ -10455,7 +11147,10 @@
                   "from": "s-m8nmfsxkcfu7cjp"
                 }
               ],
-              "reason": "Such a test feeds its check a file that holds a sid or a location as data, not as a citation of a node."
+              "reason": "Such a test feeds its check a file that holds a sid or a location as data, not as a citation of a node.",
+              "meta": {
+                "readBefore": []
+              }
             },
             {
               "location": "_guidelines/spec/10.13",
@@ -10539,7 +11234,8 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/e2e/hooks.test.ts::@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they decide whether the tests run"
-                ]
+                ],
+                "readBefore": []
               }
             },
             {
@@ -10580,7 +11276,8 @@
                   "skills/tools/test/unit/reindex.test.ts::@spec s-jsqxdx47wkkj7gp run again on what it left, the reindex changes nothing",
                   "skills/tools/test/unit/spec-files.test.ts::@spec s-jsqxdx47wkkj7gp keeps the order of keys, non-ASCII text as it is, and LF line endings",
                   "skills/tools/test/unit/spec-files.test.ts::@spec s-jsqxdx47wkkj7gp writes a file in the canonical formatting, so that writing what was read changes nothing"
-                ]
+                ],
+                "readBefore": []
               }
             },
             {
@@ -10652,7 +11349,12 @@
                   "from": "s-4xhnj5v8nd5vgb5"
                 }
               ],
-              "reason": "A project can take up SpecSheriff or stop using it without knowing which files and settings the SpecSheriff tools need, and keeps its specification, which states what its system does, either way."
+              "reason": "A project can take up SpecSheriff or stop using it without knowing which files and settings the SpecSheriff tools need, and keeps its specification, which states what its system does, either way.",
+              "meta": {
+                "readBefore": [
+                  "settings"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.16",
@@ -10721,6 +11423,10 @@
                     "by": "the agent, from the review of the nodes about instruction files for agents in the appendix of the tools",
                     "text": "The example in this node says that the instructions an agent reads are regenerated after every change to the nodes. A project writes its own instruction files for agents. The SpecSheriff tools write only their block of instructions into those files. A reader may therefore take the example to mean that those files are generated. Proposed wording for the next change to this node: \"…and any instructions for agents that a project generates from the nodes are regenerated after every change to the nodes.\""
                   }
+                ],
+                "readBefore": [
+                  "nodes",
+                  "code"
                 ]
               }
             },
@@ -10842,6 +11548,9 @@
                     "by": "the agent, from EngStickler's reading of the rule's English",
                     "text": "In the reason, \"yet implement only what the nodes' owners have approved\" reads as a contrast where none is meant. Proposed: \"and still implement only what the nodes' owners have approved\"."
                   }
+                ],
+                "readBefore": [
+                  "code"
                 ]
               }
             },
@@ -10857,7 +11566,12 @@
               },
               "text": "Whoever revises a rule first checks why it exists. Where there is no longer a reason for it, they remove the rule rather than reword it.",
               "refs": [],
-              "reason": "Reworded, a rule with no reason left would keep a requirement nobody needs."
+              "reason": "Reworded, a rule with no reason left would keep a requirement nobody needs.",
+              "meta": {
+                "readBefore": [
+                  "nodes"
+                ]
+              }
             },
             {
               "location": "_guidelines/spec/10.19",
@@ -10976,6 +11690,9 @@
                     "ruling": "The owner agreed that this rule applies only to a shell command whose text contains a call to the approval command. The skill that records an owner's approval has the agent put a call to the approval command in the text of its shell command and name every sid there. No mechanism that inspects the programs started by a shell command was added.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "approval"
                 ]
               }
             },
@@ -11118,6 +11835,9 @@
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r refuses a node whose owners do not include the person that the agent is working with, and one whose last approval someone has withdrawn",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r sets to approved the status of a node whose owner's own approval of its current wording is in force and changes nothing else in the node, even where the checks would refuse the node, and applies the checks to the other nodes that the request names",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-m76xuqwahcmak4r while the specification's strict flag is on, refuses every node other than one whose owner's own approval of its current wording is in force"
+                ],
+                "readBefore": [
+                  "approval"
                 ]
               }
             },
@@ -11233,6 +11953,9 @@
                     "ruling": "The owner ruled that this rule covers only three forms: `--no-verify` in any spelling, quoted or abbreviated; the option `-n` of `git commit`; and a change to `core.hooksPath`. A bypass through cherry-picks, rebases, `commit-tree`, environment variables or scripts remains possible. A command passed as a string to another shell or to `eval`, and a git alias that a shell command defines, are considered scripts.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "commit"
                 ]
               }
             },
@@ -11291,7 +12014,8 @@
                   "skills/tools/test/unit/refusals.test.ts::@spec s-ha5knz6fw2kcemj no commit contains the log, and a clone made from the repository lacks it",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-ha5knz6fw2kcemj the log holds the refusal of a commit and the refusal of a request for an approval, each with the reviewer's findings: the problem, the nodes that it concerns and, where it lies in a piece of code, the place",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-ha5knz6fw2kcemj the log keeps a refusal after the reviewer has passed the corrected work"
-                ]
+                ],
+                "readBefore": []
               }
             },
             {
@@ -11341,7 +12065,8 @@
                     "ruling": "The owner ruled that, at the start of each session, the agent looks for the cause of the refusals, explains the problem and proposes ways to solve it.",
                     "type": "textual"
                   }
-                ]
+                ],
+                "readBefore": []
               }
             }
           ]
@@ -11474,6 +12199,11 @@
                     "ruling": "The owner decided that, before the tests and the code are written, a file is written that states the problem to be solved, the reason for solving it and the plan. Every task has this file, even a task with only one step, so that there is only one way of working.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "planning",
+                  "tests",
+                  "code"
                 ]
               }
             },
@@ -11544,6 +12274,9 @@
                     "ruling": "The owner agreed that the task file states the problem to be solved, the reason for solving it and the plan, and that it cites rules and states none. As a result of the trial, the task file names each part of a rule that the task leaves out.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "planning"
                 ]
               }
             },
@@ -11598,6 +12331,9 @@
                     "ruling": "The owner decided that a task is divided into units of meaning, with clean boundaries between them, and never by size or by the number of rules. Each step is one unit of meaning, so that all of its tests and code can be written within that step.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "planning"
                 ]
               }
             },
@@ -11664,6 +12400,10 @@
                     "ruling": "The owner decided that a task implements each of its rules in full, and that a rule of which a task could implement only a part is divided first. The owner allowed one exception: a rule that cannot be divided, part of which depends on something that the system does not have yet.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "planning",
+                  "tests"
                 ]
               }
             },
@@ -11710,6 +12450,9 @@
                     "ruling": "The owner agreed that a rule is never split for the sake of a plan.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "planning"
                 ]
               }
             },
@@ -11764,6 +12507,11 @@
                     "ruling": "The owner decided that a script proposes an initial list of the nodes that a step takes into account. The agent accepts, extends or narrows this list, considering the state of the project and the phase of the task. The proposal goes one link deep and no further.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "planning",
+                  "tests",
+                  "code"
                 ]
               }
             },
@@ -11822,6 +12570,10 @@
                     "ruling": "The owner decided that each step of the plan is one commit. The plan can be changed while the task is carried out: OpenSpec, another tool for spec-driven development, had to give up locked phases, which left no way back to refine the plan.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "planning",
+                  "commit"
                 ]
               }
             },
@@ -11864,6 +12616,10 @@
                     "ruling": "The owner decided that the file is kept in git and deleted when the task is finished. It is deleted in a separate commit: a file that one commit both added and deleted would never be in the history.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "planning",
+                  "commit"
                 ]
               }
             }

@@ -324,6 +324,10 @@
               "skills/tools/test/unit/validate.test.ts::@spec s-zefk589ykh37b8u finds the bindings file only at sheriff.bindings.json in the root of the repository, and the project's extension of the schema only at specs/_schema/project.schema.json",
               "skills/tools/test/unit/validate.test.ts::@spec s-zefk589ykh37b8u finds the sections of the technical appendix for the stack, the technical debt and a domain at specs/tech/stack.json, specs/tech/debt.json and specs/tech/<domain>.json",
               "skills/tools/test/unit/validate.test.ts::@spec s-zefk589ykh37b8u where the project has not chosen the Domains extension, finds the base specification in specs/base/ and the section of the technical appendix that implements it at specs/tech/base.json"
+            ],
+            "readBefore": [
+              "planning",
+              "nodes"
             ]
           }
         },
@@ -508,6 +512,9 @@
               "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa reads, for each of the project's own checks and generators, the rule that lists it, its name in that rule, its command and the globs of its code and tests",
               "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa refuses a sheriff.config.json file that is not valid JSON or does not conform to its schema",
               "skills/tools/test/unit/config.test.ts::@spec s-tjsv2wv4j2cuapa treats a file as a test if it matches a pattern for tests, even if it also matches a pattern for code, as code if it matches only a pattern for code, and as neither if it matches no pattern"
+            ],
+            "readBefore": [
+              "settings"
             ]
           }
         },
@@ -675,6 +682,9 @@
               "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads the lists of every rule of project.json that refines the rule on the levels of the domains, on test fixtures, on the project's own tools that rewrite files or on the files whose format allows no comments, in the order in which those rules appear, each list in the rule's last approved wording",
               "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads the project's own kinds of node in the lists of every approved rule of project.json that refines the rule on such kinds",
               "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads when the tests are to run, in the lists of every approved rule of project.json that refines the rule on when the tests must pass"
+            ],
+            "readBefore": [
+              "settings"
             ]
           }
         },
@@ -1096,6 +1106,9 @@
                   "skills/tools/test/unit/reindex.test.ts::@spec s-ztseyetus7np6br takes the SpecTags of a file whose format the project's own guidelines list as allowing no comments from its entry in the bindings file, never from its start",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-ztseyetus7np6br writes into meta.code each file bound as a whole, by an entry of the bindings file or by SpecTags at its start, and each file in which the first comment or a definition of JSON Schema binds code to the node",
                   "skills/tools/test/unit/reindex.test.ts::@spec s-ztseyetus7np6br writes the lists of a node that is in a cell of a TableRule, and those of the rule listing a project's own check, from the check's code and tests"
+                ],
+                "readBefore": [
+                  "nodes"
                 ]
               }
             },
@@ -1759,6 +1772,9 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/show.test.ts::@spec s-fprt8xysafzjqv9 names the node that holds a todo by its sid and location alone where that node is in a cell and so has no title"
+                ],
+                "readBefore": [
+                  "planning"
                 ]
               }
             },
@@ -2120,6 +2136,9 @@
                   "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft records a change only when an owner of the specification makes it, naming that owner, and refuses a change that anyone else makes",
                   "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft records the choice of an extension only where the plugin delivers it",
                   "skills/tools/test/unit/settings.test.ts::@spec s-chsfpkgpmfk4fft sheriff settings extension <name> off records nothing while a question that the withdrawal raises is left unanswered, listing every question, and withdraws the choice once the arguments answer each"
+                ],
+                "readBefore": [
+                  "settings"
                 ]
               }
             },
@@ -2314,6 +2333,9 @@
                     "by": "the agent, from EngStickler's reading of the rule's English",
                     "text": "In \"the check for a node from which nothing is generated\", the check can be read as one about a single node. Proposed: \"the check that finds each node from which nothing is generated\"."
                   }
+                ],
+                "readBefore": [
+                  "settings"
                 ]
               }
             },
@@ -2388,6 +2410,9 @@
                 "tests": [
                   "skills/tools/test/unit/settings.test.ts::@spec s-nxgkp988mej79eg refuses to turn the strict flag on while a file of the specification fails the validation against its schema, naming sheriff validate",
                   "skills/tools/test/unit/settings.test.ts::@spec s-nxgkp988mej79eg refuses to turn the strict flag on while sheriff untagged would list anything, and turns it on once nothing is unbound"
+                ],
+                "readBefore": [
+                  "settings"
                 ]
               }
             },
@@ -2532,6 +2557,9 @@
                     "ruling": "As the owner decided on 2026-12-11, `sheriff settings` first ends each use of the extension and then withdraws the choice. For an extension removed from the SpecSheriff guidelines, it reads from the extension's removal manifest what the extension added.",
                     "type": "textual"
                   }
+                ],
+                "readBefore": [
+                  "settings"
                 ]
               }
             },
@@ -10031,6 +10059,9 @@
                       "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 ignores git's comment lines, by core.commentChar, and the scissors line with every line after it",
                       "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 passes a commit message that names every node that the SpecTags on the changed symbols name",
                       "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 refuses a commit message that leaves out a node that a changed symbol's SpecTag names, naming the node's file, sid and location"
+                    ],
+                    "readBefore": [
+                      "commit"
                     ]
                   }
                 },
@@ -10776,6 +10807,9 @@
                       "skills/tools/test/unit/task.test.ts::@spec s-bgbj96w9bsupxqd judges a commit made by git commit --amend by everything that the commit changes compared with the parent of the commit that it replaces",
                       "skills/tools/test/unit/task.test.ts::@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code and marks no step of the task file as done, and only warns a person, telling both to mark the step that the commit carries out",
                       "skills/tools/test/unit/task.test.ts::@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code where the repository holds no task file, and only warns a person, telling both to write one"
+                    ],
+                    "readBefore": [
+                      "commit"
                     ]
                   }
                 },
@@ -10968,6 +11002,10 @@
                   "skills/tools/test/unit/binding.test.ts::@spec s-5z5gnu7pahr82xp takes a node of a project's own kind as a rule that a SpecTag names only where the kind's nodes need code, even where the kind is named RecordType",
                   "skills/tools/test/unit/code.test.ts::@spec s-5z5gnu7pahr82xp refuses a text that opens with @spec but has neither form of a SpecTag, naming the forms",
                   "skills/tools/test/unit/code.test.ts::@spec s-5z5gnu7pahr82xp refuses each SpecTag on code that carries @spec none together with another SpecTag"
+                ],
+                "readBefore": [
+                  "tests",
+                  "code"
                 ]
               }
             },
@@ -11061,6 +11099,9 @@
                     "by": "the owner",
                     "text": "Support Go and Java through an extension of the guidelines for each language, and other languages later in the same way. Each such extension names the language's tree-sitter grammar. It also describes the language: what is considered a symbol, an import and a test in it, and how a test declares the rule it is written from."
                   }
+                ],
+                "readBefore": [
+                  "code"
                 ]
               }
             },
@@ -11137,6 +11178,9 @@
                 "tests": [
                   "skills/tools/test/unit/code.test.ts::@spec s-5qdjyf6t898rsd4 reads no SpecTag after the first line that holds a letter or a digit outside a SpecTag, and none in a file whose format allows no comments",
                   "skills/tools/test/unit/code.test.ts::@spec s-5qdjyf6t898rsd4 reads the SpecTags at the start of a file in a language that no language description covers, after a shebang or a declaration, as binding the whole file"
+                ],
+                "readBefore": [
+                  "code"
                 ]
               }
             },
@@ -11237,6 +11281,9 @@
                 "tests": [
                   "skills/tools/test/unit/binding.test.ts::@spec s-trwczfskj5zmuft refuses a bindings file that is not valid JSON, or that is not an object whose every key maps to a list of strings",
                   "skills/tools/test/unit/binding.test.ts::@spec s-trwczfskj5zmuft refuses an entry of the bindings file whose path names no file that the commit leaves, naming the path"
+                ],
+                "readBefore": [
+                  "code"
                 ]
               }
             },
@@ -11322,6 +11369,9 @@
                   "skills/pytest-specsheriff/tests/test_plugin.py::test_the_mark_is_registered",
                   "skills/tools/test/unit/code.test.ts::@spec s-zrsc6asgmhv8tnc reads the SpecTag a Python test declares by its mark",
                   "skills/tools/test/unit/code.test.ts::@spec s-zrsc6asgmhv8tnc reads the SpecTag a TypeScript test opens its name with, a template's leading text included"
+                ],
+                "readBefore": [
+                  "tests"
                 ]
               }
             }
@@ -11367,6 +11417,9 @@
           "meta": {
             "tests": [
               "skills/tools/test/unit/gates.test.ts::@spec s-7gab4ptjt2khfr5 reads the trailers as git interpret-trailers --parse does, each spelled exactly as given and holding a single sid"
+            ],
+            "readBefore": [
+              "commit"
             ]
           }
         },
@@ -11440,6 +11493,10 @@
               "skills/tools/test/unit/task.test.ts::@spec s-x29efvyv77tv3qc finds a step only in a list item with a checkbox, and takes the step to be marked as done where the checkbox contains x or X",
               "skills/tools/test/unit/task.test.ts::@spec s-x29efvyv77tv3qc finds the nodes that a step takes into account only in its Takes into account: line, each cited by § followed by its sid",
               "skills/tools/test/unit/task.test.ts::@spec s-x29efvyv77tv3qc finds the rules of a step only in its Rules: line, each cited by § followed by its sid"
+            ],
+            "readBefore": [
+              "planning",
+              "commit"
             ]
           }
         },
@@ -12924,6 +12981,9 @@
                   "skills/tools/test/unit/approve.test.ts::@spec s-upkur92ry6332y5 refuses to approve a section and a domain's header, whose approval status is derived",
                   "skills/tools/test/unit/approve.test.ts::@spec s-upkur92ry6332y5 replaces an approval that the reviewer gave with the owner's own approval, even where the reviewer's approval is of the current wording",
                   "skills/tools/test/unit/approve.test.ts::@spec s-upkur92ry6332y5 writes the fingerprint of the current wording, the email address of whoever approves it and the time at which the command runs, in place of whatever the approval held"
+                ],
+                "readBefore": [
+                  "approval"
                 ]
               }
             },
@@ -13000,6 +13060,9 @@
                   "skills/tools/test/unit/approve.test.ts::@spec s-xybjqp2rxh8gszf withdraws an approval on behalf of whoever runs it: writes withdrawnBy with that person's email address and updatedAt with the time at which the command runs, and makes the node a draft",
                   "skills/tools/test/unit/approve.test.ts::@spec s-xybjqp2rxh8gszf withdraws only the approval of a TableRule itself and leaves the nodes in its cells approved",
                   "skills/tools/test/unit/approve.test.ts::@spec s-xybjqp2rxh8gszf withdraws the approval whether or not it is of the node's current wording, and leaves the approval as it is where it holds withdrawnBy, and changes nothing where the node has no approval"
+                ],
+                "readBefore": [
+                  "approval"
                 ]
               }
             },
@@ -13207,6 +13270,9 @@
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt reads the sids of the nodes and exactly one of --decision, --implements and --replacement, the file given to --decision holding the quoted message",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt refuses a sid that sheriff approve refuses for a reason that does not concern the node's owners, and passes a node in a cell of a TableRule to the reviewer only where the request names that node itself",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-tq39ewyqr8u2wnt refuses to run where git's configuration sets no email address"
+                ],
+                "readBefore": [
+                  "approval"
                 ]
               }
             },
@@ -13309,6 +13375,9 @@
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID is in CLAUDE_CODE_SESSION_ID, if there is one, and otherwise the latest of all the matching messages",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the session whose ID is in QWEN_CODE_SESSION_ID, and considers no session of Gemini CLI the one in which the command runs",
                   "skills/tools/test/unit/transcripts.test.ts::@spec s-kjb577kk334zqaa takes the latest matching message of the sessions whose IDs are in ANTIGRAVITY_CONVERSATION_ID and CLAUDE_CODE_SESSION_ID, whether one of these variables is set or both are. Where those sessions have no matching message, it takes the latest one that Claude Code or Antigravity CLI recorded"
+                ],
+                "readBefore": [
+                  "approval"
                 ]
               }
             },
@@ -15984,12 +16053,12 @@
           "title": "The nodes in the files of the SpecSheriff tools",
           "status": "approved",
           "approval": {
-            "fingerprint": "8628e2a6305f0fef4104fd6d91445d25259d5fe7ac866f095545d659cc0f14a7",
+            "fingerprint": "498080a005938bbcb05bcc0b864ccf6f5c4ab8cde186f52f2b2869452194d333",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-24T22:18:23Z"
+            "updatedAt": "2026-12-30T19:14:06Z"
           },
-          "text": "In the SpecSheriff tools that a SpecSheriff plugin installs (§s-9acdarufnkp3wkk), each node of the specification in a JSON file holds every property that it holds in the repository where the SpecSheriff guidelines are written, except its `meta` (§s-eferktypcj7njt5). The same holds for each node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6).",
+          "text": "In the SpecSheriff tools that a SpecSheriff plugin installs (§s-9acdarufnkp3wkk), each node of the specification in a JSON file holds every property that it holds in the repository where the SpecSheriff guidelines are written, except for its `meta` (§s-eferktypcj7njt5). In these files, a node's `meta` holds only `meta.readBefore` (§s-zxdnncgwhhvp5ys), and a node without that property has no `meta`. Each rule of the SpecSheriff guidelines and of their extensions has that property. All of this also applies to each node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6).",
           "refs": [
             {
               "type": "implements",
@@ -16013,16 +16082,21 @@
             },
             {
               "type": "cites",
+              "to": "s-zxdnncgwhhvp5ys"
+            },
+            {
+              "type": "cites",
               "from": "s-9f6nfsdhnmeae9r"
             }
           ],
-          "reason": "A node's `meta`, such as its lists of the code and the tests bound to it (§s-rwqzepmrt77rv35), is of use only in the repository where the SpecSheriff guidelines are written. In a project, it would only take up space in the context window of an agent that reads the node.",
+          "reason": "Everything else in a node's `meta`, such as its lists of the code and the tests bound to it (§s-rwqzepmrt77rv35), is of use only in the repository where the SpecSheriff guidelines are written. In a project, it would only take up space in the context window of an agent that reads the node.",
           "examples": [
-            "In a project, `sheriff show` prints a node of the appendix of the tools without its `meta`, because the node has no `meta` in `guidelines/tools.json` in the folder of the SpecSheriff tools."
+            "In a project, `sheriff show` prints a node of the appendix of the tools without the decisions taken on it, because the node holds no decisions in `guidelines/tools.json` in the folder of the SpecSheriff tools."
           ],
           "meta": {
             "tests": [
-              "skills/tools/test/e2e/plugin.test.ts::@spec s-ja2ktbsdvk7svbx in the SpecSheriff tools that each plugin installs, each node of the specification, including a node in a cell of a TableRule, has no `meta` and otherwise holds every property that it holds in this repository's specs/"
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-ja2ktbsdvk7svbx in the SpecSheriff tools that each plugin installs, each rule of the SpecSheriff guidelines and of their extensions, including a rule in a cell of a TableRule, has `meta.readBefore`",
+              "skills/tools/test/e2e/plugin.test.ts::@spec s-ja2ktbsdvk7svbx in the SpecSheriff tools that each plugin installs, the `meta` of each node of the specification, including a node in a cell of a TableRule, contains only `readBefore`, a node without `readBefore` has no `meta`, and every property other than `meta` is the same as in this repository's specs/"
             ]
           }
         },
