@@ -176,7 +176,7 @@ test("@spec s-fx3fej4vcdsuyxu where the plugin's guidelines/ lacks the wording o
     const plugin = pluginCopy(PLUGIN, true);
     change(plugin, lacking, (held) => (held.sid = sid("a node of no plugin")));
     const sheriff = `${plugin}/hooks/sheriff.mjs`;
-    for (const args of [["validate"], ["binding"], ["citations"], ["reindex"], ["guide"], ["json"], ["show", lacking], ["show", "s-zh2vcr3xjumppg5"]]) {
+    for (const args of [["validate"], ["binding"], ["citations"], ["reindex"], ["guide"], ["guide", "--for", "code"], ["guide", lacking], ["step"], ["json"], ["show", lacking], ["show", "s-zh2vcr3xjumppg5"]]) {
       const stopped = run(sheriff, root, args);
       assert.notEqual(stopped.status, 0, args.join(" "));
       assert.match(stopped.stderr, new RegExp(`${lacking}: .*guidelines/`), args.join(" "));

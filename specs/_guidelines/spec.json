@@ -2083,6 +2083,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-zxdnncgwhhvp5ys"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-sn6au3vcr9uy5pm"
                     },
                     {
@@ -2808,6 +2812,14 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-sq4dnnrap93jkgw"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-hcqvjvsapkpx69s"
+                },
+                {
+                  "type": "cites",
                   "from": "s-rpv4fkdqqguptqd"
                 },
                 {
@@ -2939,6 +2951,10 @@
                 {
                   "type": "cites",
                   "from": "s-m42rsngtayk9g3g"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zxdnncgwhhvp5ys"
                 },
                 {
                   "type": "cites",
@@ -3205,6 +3221,87 @@
             },
             {
               "location": "_guidelines/spec/2.6",
+              "sid": "s-zxdnncgwhhvp5ys",
+              "kind": "TextRule",
+              "title": "The guidelines that an agent reads before it starts work",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "439c8bde6b7ea03c95e8f75ca0e64698cc2b8e0a5e6513513710f6ac9c38ffdf",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-30T18:11:22Z"
+              },
+              "text": "Before an agent's first work of a given kind in a session, the agent reads in full the rules that this kind of work needs. They are rules of the guidelines that the project follows (§s-u7tw6m8npxmv5tu). The kinds of work are:\n- `planning`: planning a change to the system's code (§s-hheus6f395ynqvc) and writing its task file (§s-rrgwyrexcb2schp);\n- `nodes`: writing or changing a node of the specification;\n- `tests`: writing or changing a test;\n- `code`: writing or changing any other code of the system;\n- `commit`: making a commit;\n- `approval`: having a node approved, or withdrawing a node's approval;\n- `settings`: in a repository that is already set up for SpecSheriff (§s-57g82ucqz3g834p), changing how the project uses SpecSheriff, such as which extensions of the guidelines (§s-mbmnsnxenmavu3z) it has chosen or which checks of its own it runs.\n\nA rule's `meta.readBefore` lists the kinds of work that need the rule. Where that list is empty, no kind of work needs the rule. Where a rule has no `meta.readBefore`, every kind of work needs it.\n\nThe agent also reads the titles of the other rules of these guidelines. It then reads in full each of those rules that bears on the work at hand.",
+              "list": {
+                "of": "the kinds of work that a rule of the guidelines can be needed for",
+                "members": [
+                  "planning",
+                  "nodes",
+                  "tests",
+                  "code",
+                  "commit",
+                  "approval",
+                  "settings"
+                ],
+                "jsonSchema": {
+                  "file": "specs/_schema/node.schema.json",
+                  "pointer": "#/$defs/meta/properties/readBefore/items"
+                }
+              },
+              "refs": [
+                {
+                  "type": "cites",
+                  "to": "s-u7tw6m8npxmv5tu"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hheus6f395ynqvc"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-57g82ucqz3g834p"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-mbmnsnxenmavu3z"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-t9j29hppag2nren"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-sq4dnnrap93jkgw"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-hcqvjvsapkpx69s"
+                }
+              ],
+              "reason": "The guidelines are long, but each kind of work needs only some of their rules. An agent that reads only those rules follows them as well as an agent that reads all of the guidelines. It also keeps more of its context window for the project's own rules and code.",
+              "examples": [
+                "A project's own guidelines contain a rule on the wording of commit messages, and its `meta.readBefore` is `[\"commit\"]`. An agent reads that rule in full before it makes a commit, but only its title before it writes a test. The most likely mistake is to give the rule an empty list because agents seldom need it. An agent that is about to make a commit then sees only the title of the rule."
+              ],
+              "meta": {
+                "decisions": [
+                  {
+                    "date": "2026-12-29",
+                    "problem": "Agents were told to read all the guidelines before any work. In a project with many rules of its own, half of the sessions received only part of the guidelines. In a trial, agents that read all the guidelines, agents that read the rules listed for their work and agents that chose rules by their titles did equally good work. All of them did better than agents that read no rules. A session with the list cost 40 percent less than one with all the guidelines, and a session with the titles 33 percent less.",
+                    "ruling": "The owner decided that a script should propose the rules to read, from marks that are kept in a property of their own in each rule's `meta`, and that the agent may accept the proposal, extend it or narrow it. The agent that wrote this rule decided that the set of marked rules is not to be narrowed: one command prints them all at once, so leaving one out would save nothing. Of the ways tried, the marks cost the least, and they give the same list every time.",
+                    "type": "textual"
+                  }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/schema.test.ts::@spec s-zxdnncgwhhvp5ys accepts as a node's meta.readBefore a list of different kinds of work, which can be empty, and refuses anything else"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/spec/2.7",
               "sid": "s-f2b5zvc565s242f",
               "kind": "TextRule",
               "title": "The archive",
@@ -4258,10 +4355,6 @@
                 {
                   "type": "checks",
                   "from": "s-x8usyy38qa56k6a"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-jk8v3srrved7ram"
                 },
                 {
                   "type": "cites",
@@ -5832,6 +5925,10 @@
                 {
                   "type": "cites",
                   "from": "s-4bwa4zepd4nwcv8"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-e723hhg6yfj8jmb"
                 }
               ],
               "reason": "A location is computed from where a node is, so it always shows a reader where to find the node.",
@@ -5874,6 +5971,10 @@
                 {
                   "type": "cites",
                   "from": "s-w6gybeqn2ttydqx"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sq4dnnrap93jkgw"
                 },
                 {
                   "type": "cites",
@@ -6065,6 +6166,10 @@
                 {
                   "type": "cites",
                   "from": "s-gykd3puvq9bzb9h"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zxdnncgwhhvp5ys"
                 },
                 {
                   "type": "checks",
@@ -9827,6 +9932,10 @@
                   "from": "s-jk8v3srrved7ram"
                 },
                 {
+                  "type": "cites",
+                  "from": "s-sq4dnnrap93jkgw"
+                },
+                {
                   "type": "implements",
                   "from": "s-chsfpkgpmfk4fft"
                 },
@@ -9968,6 +10077,10 @@
                 {
                   "type": "cites",
                   "from": "s-jk8v3srrved7ram"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sq4dnnrap93jkgw"
                 },
                 {
                   "type": "implements",
@@ -10497,6 +10610,10 @@
                 {
                   "type": "cites",
                   "from": "s-9ttvcwpqkehm58g"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-zxdnncgwhhvp5ys"
                 },
                 {
                   "type": "implements",
@@ -11262,6 +11379,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-zxdnncgwhhvp5ys"
+                },
+                {
+                  "type": "cites",
                   "from": "s-jau82aq9juv9zzh"
                 },
                 {
@@ -11617,6 +11738,10 @@
                 {
                   "type": "cites",
                   "from": "s-x29efvyv77tv3qc"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-e723hhg6yfj8jmb"
                 }
               ],
               "reason": "An agent that reads only the rules that it implements can break other rules without noticing. An agent that reads the whole specification fills its context window with nodes that the step does not need. The choice is recorded in the task file, so it is not lost when the work is interrupted. A reviewer can also see from it which nodes the step had to respect.",
@@ -11667,6 +11792,10 @@
                 {
                   "type": "implements",
                   "from": "s-x29efvyv77tv3qc"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-e723hhg6yfj8jmb"
                 },
                 {
                   "type": "implements",

@@ -85,7 +85,8 @@ const PURPOSES: Record<string, string[]> = {
   types: ["write the files that the project's own code generators print from the last approved wording of each node"],
   json: ["print the model of the specification as JSON, which a project's own check or generator reads"],
   todos: ["print the deferred work on the nodes", "each with its node"],
-  guide: ["print the guidelines"],
+  guide: ["[--for <kind>[,<kind>...] | <sid>...]", "print the guidelines", "only the guidelines that the given kinds of work need", "the nodes with the given sids"],
+  step: ["[<number>]", "print what an agent reads before it carries out a step of the task"],
   settings: ["show the settings that only an owner of the specification changes, or make one change", "status approved", "strict on", "extension <name> on"],
   untagged: ["list the system's code and the tests that no SpecTag binds"],
   show: ["<sid|location>", "print a node with its links, alone or followed by each node to which it has an outgoing link, or from which it has an incoming link"],
@@ -249,6 +250,30 @@ test("@spec s-f5rz6b7dhxejjts sheriff hook checks an agent's edit before it is m
   const afterCommand = hook("after-edit", "Bash", { command: "node change.mjs" });
   assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open", "OPEN"));
   assert.match(JSON.stringify(afterCommand), /more carries no SpecTag/);
+});
+
+test("@spec s-f5rz6b7dhxejjts sheriff guide prints the guidelines that the project follows, only those that the given kinds of work need, or the nodes whose sids it is given, and sheriff step prints what an agent reads before it carries out a step of the task", () => {
+  const { root, run } = project();
+  const guidelines = join(root, "specs", "_guidelines", "project.json");
+  const data = JSON.parse(readFileSync(guidelines, "utf8"));
+  data.nodes[0].children.push(node("rule on commits", { meta: { readBefore: ["commit"] } }));
+  writeFileSync(guidelines, JSON.stringify(data, null, 2) + "\n");
+  reindex(root);
+  const step = (name: string, done: boolean) => `- [${done ? "x" : " "}] **The step on ${name}.** It is done.\n  Rules: §${sid(name)}\n  Takes into account: none\n`;
+  put(root, "sheriff.task.md", `# Accounts\n\n## What is to be solved\nNo account opens.\n\n## Why\nPeople ask.\n\n## Steps\n${step("open", true)}${step("states", false)}`);
+  const written = (name: string) => `\`${sid(name)}\` · `;
+  const prints = (args: string[], full: string[], other: string[]) => {
+    const { status, stdout, said } = run(args);
+    assert.equal(status, 0, said);
+    for (const name of full) assert.ok(stdout.includes(written(name)), `${args.join(" ")}: ${name}`);
+    for (const name of other) assert.ok(!stdout.includes(written(name)), `${args.join(" ")}: not ${name}`);
+  };
+  prints(["guide"], ["base", "project", "rule on commits"], ["open", "states"]);
+  prints(["guide", "--for", "commit,tests"], ["rule on commits", "tests run"], ["project", "open", "states"]);
+  prints(["guide", "--for", "tests"], ["tests run"], ["rule on commits"]);
+  prints(["guide", sid("states"), sid("rule on commits")], ["states", "rule on commits"], ["open", "tests run"]);
+  prints(["step"], ["states"], ["open", "rule on commits"]);
+  prints(["step", "1"], ["open"], ["states", "rule on commits"]);
 });
 
 test("@spec s-f5rz6b7dhxejjts sheriff json prints the model of the specification as JSON, and sheriff types generates code from the approved wordings of the nodes, not from the wording of a draft", () => {

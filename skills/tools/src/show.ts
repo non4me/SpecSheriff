@@ -63,31 +63,45 @@ function tableMarkdown(n: SpecNode): string {
   }).join("\n\n");
 }
 
+/** Which parts of a node are written: all of them, except those that a property below leaves out (s-k4nqjr96ux7a5m7). */
+export interface Written {
+  metadata?: boolean;
+  approval?: boolean;
+  /** The nodes under the node. */
+  children?: boolean;
+  links?: "all" | "outgoing" | "none";
+}
+
+/** A node as `sheriff guide` writes it. */
+export const WITHOUT_LINKS: Written = { metadata: false, approval: false, links: "none" };
+/** A linked node as `sheriff show` writes it after a node. */
+export const LINKED: Written = { metadata: false, approval: false, links: "outgoing" };
+
 /**
- * A node as the export, the guide and `sheriff show` write it, with every value that the node's file holds for it. Each
- * non-text value is written as JSON under its key. The metadata is written only where the caller requests it, and so are
- * the nodes under the node, each at a heading level one deeper than the node above it. A node in a cell of a TableRule has
- * no title, so its heading consists of its location alone. The guide requests each node without its incoming links.
+ * A node in Markdown, with every value that the node's file holds for it, except what `written` leaves out. Each non-text value
+ * is written as JSON under its key. The nodes under the node follow it, each with a heading one level deeper than that of its parent.
+ * A node in a cell of a TableRule has no title, so its heading consists of its location alone.
  */
-export function nodeMarkdown(spec: Specification, n: SpecNode, depth: number, { metadata = true, children = true, incoming = true } = {}): string {
+export function nodeMarkdown(spec: Specification, n: SpecNode, depth: number, written: Written = {}): string {
+  const { metadata = true, approval = true, children = true, links = "all" } = written;
   const place = cellPlace(spec, n.sid);
   const parts = [`${"#".repeat(Math.min(depth, 6))} ${n.location}${place ? "" : ` ${n.title}`}`, `\`${n.sid}\` · ${n.kind} · ${n.status}`];
   if (place) parts.push(place);
   if (n.text) parts.push(n.text);
   if (n.reason) parts.push(`*Why:* ${n.reason}`);
   for (const [key, value] of Object.entries(n)) {
-    if (WRITTEN.has(key) || (key === "meta" && !metadata)) continue;
+    if (WRITTEN.has(key) || (key === "meta" && !metadata) || (key === "approval" && !approval)) continue;
     if (n.kind === "TableRule" && key === "columns") continue;
     if (n.kind === "TableRule" && key === "groups") parts.push(tableMarkdown(n));
     else if (key === "list" && listTable(value)) parts.push(listTable(value)!);
     else parts.push(typeof value === "string" ? `**${key}:** ${value}` : `**${key}:**\n\n\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\``);
   }
-  const refs = incoming ? n.refs : n.refs.filter((r) => r.to);
+  const refs = n.refs.filter((r) => links === "all" || (links === "outgoing" && r.to));
   if (refs.length) parts.push(["**Links:**", "", ...refs.map((r) => link(spec, r))].join("\n"));
   const own = parts.join("\n\n");
   // The nodes in the cells of a TableRule follow its children, in the order in which their locations are computed.
   const below = [...(n.children ?? []), ...(n.kind === "TableRule" ? cellNodes(n).map((c) => c.node) : [])];
-  return children ? [own, ...below.map((c) => nodeMarkdown(spec, c, depth + 1, { metadata, incoming }))].join("\n\n") : own;
+  return children ? [own, ...below.map((c) => nodeMarkdown(spec, c, depth + 1, written))].join("\n\n") : own;
 }
 
 /**
@@ -124,7 +138,7 @@ export function show(spec: Specification, key: string, direction?: Direction): s
   if (!at) throw new Error(`${key}: no node holds this sid or location`);
   const parts = [nodeMarkdown(spec, at.node, 1, { children: false })];
   if (direction) {
-    const linked = linkedNodes(spec, at.node, direction).map((n) => nodeMarkdown(spec, n, 2, { metadata: false, children: false, incoming: false }));
+    const linked = linkedNodes(spec, at.node, direction).map((n) => nodeMarkdown(spec, n, 2, { ...LINKED, children: false }));
     parts.push(...(linked.length ? linked : [`This node has no ${direction} links.`]));
   }
   return parts.join("\n\n") + "\n";

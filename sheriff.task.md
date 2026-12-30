@@ -13,8 +13,8 @@ In a project with many rules of its own, half of the sessions received only a pa
 - [x] **A step names the nodes that it takes into account.** Each step of the task file has a line that cites these nodes. `sheriff binding` refuses a step whose line is missing or says nothing.
   Rules: §s-s2cv5n62qe6zq3g, §s-fyr7c22b5mtg26b, §s-x29efvyv77tv3qc, §s-kbb9uqt5pthmgar
   Takes into account: §s-rrgwyrexcb2schp, §s-ugqjgwud8ycemrm, §s-qdnarhfm5gc273w, §s-7yxhhxff68hbedh, §s-m8nmfsxkcfu7cjp
-- [ ] **The commands that print what an agent reads before its work.** `sheriff guide` prints only the rules that some work needs, or the nodes whose sids it is given. The new command `sheriff step` prints what a step of the task needs. The commit adds the new rules on these commands to the specification, and their sids to the next line.
-  Rules: §s-f5rz6b7dhxejjts, §s-jk8v3srrved7ram, §s-k4nqjr96ux7a5m7, §s-38rzvkxyh2fmj9g, §s-t9j29hppag2nren, §s-s2cv5n62qe6zq3g
+- [x] **The commands that print what an agent reads before its work.** `sheriff guide` prints only the rules that some work needs, or the nodes whose sids it is given. The new command `sheriff step` prints what a step of the task needs. The commit adds the new rules on these commands to the specification, and their sids to the next line.
+  Rules: §s-zxdnncgwhhvp5ys, §s-sq4dnnrap93jkgw, §s-hcqvjvsapkpx69s, §s-e723hhg6yfj8jmb, §s-f5rz6b7dhxejjts, §s-jk8v3srrved7ram, §s-k4nqjr96ux7a5m7, §s-38rzvkxyh2fmj9g, §s-t9j29hppag2nren, §s-s2cv5n62qe6zq3g
   Takes into account: §s-2dhbqy43tcm6qj2, §s-ce24ynwabt5yx8h, §s-eferktypcj7njt5, §s-w4dgedsxjrq9fdh, §s-5fewsp22mmdz7y6, §s-x29efvyv77tv3qc, §s-rp46jyt787c6ka5
 - [ ] **The MCP server offers the same.** The tool `guide` accepts the kinds of work or the sids of nodes, and the server tells an agent when to pass them.
   Rules: §s-5ck7pr66axygaue, §s-kwen5ekfv9hwzev

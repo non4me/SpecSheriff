@@ -38,6 +38,8 @@ interface Item {
 /** A step of the task. Its title is empty where the step has none. */
 export interface Step {
   at: number;
+  /** The number of the step's last line. */
+  last: number;
   done: boolean;
   title: string;
   /** What is to be done in the step: its text without its title, its `Rules:` lines and its `Takes into account:` lines. */
@@ -59,7 +61,7 @@ export interface TaskFile {
 const collapsed = (text: string) => text.replace(/\s+/g, " ").trim();
 const saysSomething = (text: string) => /[\p{L}\p{N}]/u.test(text);
 /** The sids that a text cites, each written as `§` followed by the sid. */
-const cited = (text: string) => [...new Set([...text.matchAll(/§(s-[2-9a-hjkmnp-z]{15})\b/g)].map((m) => m[1]!))];
+export const cited = (text: string) => [...new Set([...text.matchAll(/§(s-[2-9a-hjkmnp-z]{15})\b/g)].map((m) => m[1]!))];
 
 /**
  * The items of the list that a section contains, and the first line of each paragraph outside them. An item goes on until the next item of
@@ -99,6 +101,7 @@ function stepOf({ at, lines }: Item): Step[] {
   const bold = /^(\*\*|__)(?=\S)((?:(?!\n\s*\n)[\s\S])*?\S)\1/.exec(body);
   return [{
     at,
+    last: lines.at(-1)!.at,
     done: box[1] !== " ",
     title: collapsed(bold?.[2] ?? ""),
     description: collapsed(body.slice(bold?.[0].length ?? 0)),

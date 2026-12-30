@@ -4,7 +4,7 @@ import { approvedWordings } from "./approved-wording.ts";
 import { domainDiagram, isDomain, levelsOf, partOf, PROJECT, statusNow, type Wordings } from "./model.ts";
 import { loadConfig, ownerSettings, strictDefault } from "./config.ts";
 import { installedPackage } from "./packages.ts";
-import { nodeMarkdown } from "./show.ts";
+import { nodeMarkdown, WITHOUT_LINKS } from "./show.ts";
 import { cellNodes, loadSpecification, type SpecNode, type Specification } from "./spec-files.ts";
 
 const EXPORT = "md-version";
@@ -180,15 +180,15 @@ ${LIBRARIES.map((each) => `<script>\n${library(each)}</script>`).join("\n")}
   return path.replace(/\\/g, "/");
 }
 
-/**
- * What `sheriff guide` prints (s-jk8v3srrved7ram), in this order:
- * - the figures computed from the model of the specification, the specification's approval status and its strict flag;
- * - the guidelines that the project follows: the SpecSheriff guidelines, each chosen extension and the project's own
- *   guidelines, each node with only its outgoing links and without its metadata;
- * - the name and the purpose of each extension that the plugin delivers and the project has not chosen;
- * - the list of the nodes of the appendix of the tools, in the order in which the computation of locations visits them.
- */
-export function guide(spec: Specification, settings: { approved: boolean; strict: boolean; extensions: Set<string> }): string {
+/** The settings of the project that `sheriff guide` prints or follows. */
+export interface GuideSettings {
+  approved: boolean;
+  strict: boolean;
+  extensions: Set<string>;
+}
+
+/** The figures computed from the model of the specification, the specification's approval status and its strict flag. */
+export function standing(spec: Specification, settings: GuideSettings): string {
   const counts = new Map<string, { nodes: number; approved: number }>();
   for (const { node, file } of spec.nodes.values()) {
     const { part } = partOf(file.path);
@@ -200,22 +200,43 @@ export function guide(spec: Specification, settings: { approved: boolean; strict
   const figures = [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([part, c]) => `- ${part}: ${c.nodes} nodes, ${c.approved} approved`);
   figures.push(`\nThe specification is ${settings.approved ? "approved" : "a draft"}.`);
   figures.push(`The specification's strict flag is ${settings.strict ? "on" : "off"}.`);
-  const out = [`# Where the specification stands\n\nCounted off the model as this was printed.\n\n${figures.join("\n")}`];
+  return `# Where the specification stands\n\nCounted off the model as this was printed.\n\n${figures.join("\n")}`;
+}
 
-  const extensionOf = (path: string) => path.match(/^specs\/_guidelines\/extensions\/(.+)\.json$/)?.[1];
-  const byPath = (a: { path: string }, b: { path: string }) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  const files = spec.files.filter((f) => partOf(f.path).part === "_guidelines");
-  const extensions = files.filter((f) => extensionOf(f.path)).sort(byPath);
-  const chosen = extensions.filter((f) => settings.extensions.has(extensionOf(f.path)!));
+const extensionOf = (path: string) => path.match(/^specs\/_guidelines\/extensions\/(.+)\.json$/)?.[1];
+/** The files of the guidelines, in the order of their paths. The appendix of the tools is kept beside them. */
+const guidelineFiles = (spec: Specification) =>
+  spec.files.filter((f) => partOf(f.path).part === "_guidelines").sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+
+/** The files of the guidelines that the project follows: the SpecSheriff guidelines, each chosen extension and the project's own guidelines. */
+export function followedFiles(spec: Specification, settings: GuideSettings): Specification["files"] {
+  const files = guidelineFiles(spec);
+  const chosen = files.filter((f) => extensionOf(f.path) && settings.extensions.has(extensionOf(f.path)!));
   const own = files.filter((f) => f.path !== BASE_FILE && f.path !== APPENDIX_FILE && !extensionOf(f.path));
-  const followed = [...files.filter((f) => f.path === BASE_FILE), ...chosen, ...own];
-  out.push(...followed.flatMap((f) => f.data.nodes.map((n) => nodeMarkdown(spec, n, 1, { metadata: false, incoming: false }))));
+  return [...files.filter((f) => f.path === BASE_FILE), ...chosen, ...own];
+}
 
-  const others = extensions.filter((f) => !chosen.includes(f)).map((f) => `- \`${extensionOf(f.path)}\`: ${f.data.nodes[0]?.text ?? ""}`);
+/** The given nodes and all the nodes under them, in the order in which the computation of locations visits them. */
+export const inOrder = (nodes: SpecNode[]): SpecNode[] => nodes.flatMap((n) => [n, ...inOrder([...(n.children ?? []), ...cellNodes(n).map((c) => c.node)])]);
+
+/** The nodes of the appendix of the tools. */
+export const appendixNodes = (spec: Specification): SpecNode[] => inOrder(spec.files.filter((f) => f.path === APPENDIX_FILE).flatMap((f) => f.data.nodes));
+
+/**
+ * What `sheriff guide` prints without an argument (s-jk8v3srrved7ram), in this order:
+ * - the figures computed from the model of the specification, the specification's approval status and its strict flag;
+ * - the guidelines that the project follows, each node without its links, its approval and its metadata;
+ * - the name and the purpose of each extension that the plugin delivers and the project has not chosen;
+ * - the list of the nodes of the appendix of the tools.
+ */
+export function guide(spec: Specification, settings: GuideSettings): string {
+  const followed = followedFiles(spec, settings);
+  const out = [standing(spec, settings), ...followed.flatMap((f) => f.data.nodes.map((n) => nodeMarkdown(spec, n, 1, WITHOUT_LINKS)))];
+
+  const others = guidelineFiles(spec).filter((f) => extensionOf(f.path) && !followed.includes(f)).map((f) => `- \`${extensionOf(f.path)}\`: ${f.data.nodes[0]?.text ?? ""}`);
   if (others.length) out.push(`# The other extensions of the guidelines\n\nThe project has not chosen these extensions.\n\n${others.join("\n")}`);
 
-  const inOrder = (nodes: SpecNode[]): SpecNode[] => nodes.flatMap((n) => [n, ...inOrder([...(n.children ?? []), ...cellNodes(n).map((c) => c.node)])]);
-  const listed = files.filter((f) => f.path === APPENDIX_FILE).flatMap((f) => inOrder(f.data.nodes)).map((n) => `- ${n.location}${n.title ? ` ${n.title}` : ""} (${n.sid})`);
+  const listed = appendixNodes(spec).map((n) => `- ${n.location}${n.title ? ` ${n.title}` : ""} (${n.sid})`);
   if (listed.length) out.push(`# The appendix of the tools, which is not part of the guidelines\n\n\`sheriff show <sid>\` prints each node of this list with every value that the node's file holds for it.\n\n${listed.join("\n")}`);
   return out.join("\n\n") + "\n";
 }

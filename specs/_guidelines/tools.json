@@ -518,10 +518,12 @@
           "title": "What the SpecSheriff tools read in the project's own guidelines",
           "status": "approved",
           "approval": {
-            "fingerprint": "8e0438bf7b6a42470ffaee1ccd494c92cd5ee2a141592152df43420225d5657f",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "ccf4230f4d8358077fdf9f5d4e421c8566c60fb9b6ddbb675de5f706b9c6e8b2",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-30T18:11:22Z"
           },
-          "text": "The SpecSheriff tools read the following in the project's own guidelines (§s-u7tw6m8npxmv5tu), kept in `project.json` (§s-zefk589ykh37b8u):\n- the specification's owners (§s-6sk8uet75dmq5qz): those whom the top node of `project.json` names;\n- if the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm), the levels of the domains: the members of the `TextRule.list` (§s-eferktypcj7njt5) of the rule that refines the rule on a domain's level (§s-nkyty4dy9x2v2a4);\n- test fixtures: the files that match the glob patterns in the `TextRule.list` of each rule that refines the rule on such fixtures (§s-6hha5en226aj8hu);\n- the project's own kinds of node: the members of the `TextRule.list` of the rule that refines the rule on such kinds (§s-vsh384ybt4w25a2);\n- the project's own checks and generators (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze): the members of the `TextRule.list` of the rule that `sheriff.config.json` names for each such check or generator;\n- the moment at which the tests run: the members of the `TextRule.list` of the rule that refines the rule on when the tests must pass (§s-x8uzc8z44pwtd3h), such as `push` (§s-b6qdtghnyha3fhk);\n- the project's own tools that rewrite files: the members of the `TextRule.list` of the rule that refines the rule on the order in which tools and checks run (§s-pcnyfp7gev7syax), where each member is the path of a tool relative to `.githooks/`, such as `pre-commit.d/format` (§s-n4m5zvh96yb299p);\n- the files whose format allows no comments, other than JSON files: those that match the glob patterns in the `TextRule.list` of the rule that refines the rule on how code is bound to its rules (§s-kgbzk2ph9e6jfb4);\n- the `exempts` links of the nodes of `project.json` (§s-gf6n8ge4mke3pr2).\n\nWhere an item above refers to a rule that refines another rule, the SpecSheriff tools find each such rule by its `refines` link (§s-sn6au3vcr9uy5pm) to that other rule, and read:\n- nothing, if no rule of `project.json` refines that other rule;\n- otherwise, the members of the `TextRule.list` of every rule of `project.json` that refines that other rule, in the order in which those rules appear there.\n\nThe SpecSheriff tools read the `TextRule.list` of each rule of `project.json` in the rule's last approved wording (§s-a8fn72xa782wvbk, §s-qyjw8xez6t6adc3), since a draft rule is not implemented (§s-utvqbypzhmgndug). A rule that has never been approved is treated as having an empty list. They take the `refines` links of each rule of `project.json` from the latest commit that added the rule's last approval (§s-75ue25v6r23jkk8), since an approval does not cover links (§s-5ah25f6gy99panq). Until that commit is made, they take the links from the files of the specification.",
+          "text": "The SpecSheriff tools read the following in the project's own guidelines (§s-u7tw6m8npxmv5tu), kept in `project.json` (§s-zefk589ykh37b8u):\n- the specification's owners (§s-6sk8uet75dmq5qz): those whom the top node of `project.json` names;\n- if the project has chosen the Domains extension (§s-tdm3rwsppnuh6dm), the levels of the domains: the members of the `TextRule.list` (§s-eferktypcj7njt5) of the rule that refines the rule on a domain's level (§s-nkyty4dy9x2v2a4);\n- test fixtures: the files that match the glob patterns in the `TextRule.list` of each rule that refines the rule on such fixtures (§s-6hha5en226aj8hu);\n- the project's own kinds of node: the members of the `TextRule.list` of the rule that refines the rule on such kinds (§s-vsh384ybt4w25a2);\n- the project's own checks and generators (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze): the members of the `TextRule.list` of the rule that `sheriff.config.json` names for each such check or generator;\n- the moment at which the tests run: the members of the `TextRule.list` of the rule that refines the rule on when the tests must pass (§s-x8uzc8z44pwtd3h), such as `push` (§s-b6qdtghnyha3fhk);\n- the project's own tools that rewrite files: the members of the `TextRule.list` of the rule that refines the rule on the order in which tools and checks run (§s-pcnyfp7gev7syax), where each member is the path of a tool relative to `.githooks/`, such as `pre-commit.d/format` (§s-n4m5zvh96yb299p);\n- the files whose format allows no comments, other than JSON files: those that match the glob patterns in the `TextRule.list` of the rule that refines the rule on how code is bound to its rules (§s-kgbzk2ph9e6jfb4);\n- the kinds of work that need a rule (§s-zxdnncgwhhvp5ys): the `meta.readBefore` of each rule of `project.json`;\n- the `exempts` links of the nodes of `project.json` (§s-gf6n8ge4mke3pr2).\n\nWhere an item above refers to a rule that refines another rule, the SpecSheriff tools find each such rule by its `refines` link (§s-sn6au3vcr9uy5pm) to that other rule, and read:\n- nothing, if no rule of `project.json` refines that other rule;\n- otherwise, the members of the `TextRule.list` of every rule of `project.json` that refines that other rule, in the order in which those rules appear there.\n\nThe SpecSheriff tools read the `TextRule.list` of each rule of `project.json` in the rule's last approved wording (§s-a8fn72xa782wvbk, §s-qyjw8xez6t6adc3), since a draft rule is not implemented (§s-utvqbypzhmgndug). A rule that has never been approved is treated as having an empty list. They take the `refines` links of each rule of `project.json` from the latest commit that added the rule's last approval (§s-75ue25v6r23jkk8), since an approval does not cover links (§s-5ah25f6gy99panq). Until that commit is made, they take the links from the files of the specification.",
           "refs": [
             {
               "type": "implements",
@@ -562,6 +564,10 @@
             {
               "type": "implements",
               "to": "s-x8uzc8z44pwtd3h"
+            },
+            {
+              "type": "implements",
+              "to": "s-zxdnncgwhhvp5ys"
             },
             {
               "type": "cites",
@@ -652,14 +658,23 @@
               "from": "s-n4m5zvh96yb299p"
             }
           ],
-          "reason": "The SpecSheriff tools need values that only a project's own guidelines set, such as who owns the specification (§s-m42rsngtayk9g3g). A project may give its own rules any titles and arrange those rules as it chooses, so the SpecSheriff tools find each value in the top node of `project.json`, through a link, or through a setting in `sheriff.config.json`.",
+          "reason": "The SpecSheriff tools need values that only a project's own guidelines set, such as who owns the specification (§s-m42rsngtayk9g3g). A project may give its own rules any titles and arrange those rules as it chooses, so the SpecSheriff tools find each value in the top node of `project.json`, in the `meta` of a rule, through a link, or through a setting in `sheriff.config.json`.",
           "meta": {
             "tests": [
               "skills/tools/test/unit/approved-wording.test.ts::@spec s-t9j29hppag2nren takes a rule's refines links from a commit of the current branch in a new run after the branch is reset to an earlier commit",
               "skills/tools/test/unit/approved-wording.test.ts::@spec s-t9j29hppag2nren takes a rule's refines links from the latest commit that added its last approval in each new run, as commits withdraw the approval and add it again",
               "skills/tools/test/unit/approved-wording.test.ts::@spec s-t9j29hppag2nren takes a rule's refines links from the latest commit that added its last approval, and from the files until that commit is made",
               "skills/tools/test/unit/approved-wording.test.ts::@spec s-t9j29hppag2nren takes a rule's refines links in a new run from a commit that a merge brings into the current branch, where that commit added the rule's last approval",
-              "skills/tools/test/unit/model.test.ts::@spec s-t9j29hppag2nren lists, for one hook, the project's own tools that rewrite files, from the approved rules that refine the rule on the order of tools and checks, in the order of their lists"
+              "skills/tools/test/unit/guide.test.ts::@spec s-t9j29hppag2nren the SpecSheriff tools read in the project's own guidelines the kinds of work that need each of its rules",
+              "skills/tools/test/unit/model.test.ts::@spec s-t9j29hppag2nren lists, for one hook, the project's own tools that rewrite files, from the approved rules that refine the rule on the order of tools and checks, in the order of their lists",
+              "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads as the specification's owners those whom the top node of project.json names",
+              "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads each of the project's own checks in the last approved list of the rule that sheriff.config.json names for the check",
+              "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads each of the project's own generators in the list of the rule that sheriff.config.json names for the generator",
+              "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads the levels of the domains only where the project has chosen the Domains extension",
+              "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads the links of type exempts of the approved nodes of project.json",
+              "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads the lists of every rule of project.json that refines the rule on the levels of the domains, on test fixtures, on the project's own tools that rewrite files or on the files whose format allows no comments, in the order in which those rules appear, each list in the rule's last approved wording",
+              "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads the project's own kinds of node in the lists of every approved rule of project.json that refines the rule on such kinds",
+              "skills/tools/test/unit/own-guidelines.test.ts::@spec s-t9j29hppag2nren reads when the tests are to run, in the lists of every approved rule of project.json that refines the rule on when the tests must pass"
             ]
           }
         },
@@ -679,12 +694,12 @@
               "title": "The commands that `sheriff` accepts",
               "status": "approved",
               "approval": {
-                "fingerprint": "3b2622dbe99acffc2d2d137fe546de96738761f80fb3e6702930c1fccada8aab",
+                "fingerprint": "6fbab9b9b7548592ae86a28cc080791a679315363b5dcb850a379d63129ab19a",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T16:37:05Z"
+                "updatedAt": "2026-12-30T18:11:22Z"
               },
-              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it, and checks the task file (§s-4kd2pave7vm4hmd, §s-rrgwyrexcb2schp);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes, and checks that a commit that changes the code marks a step of the task file as done (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff refusals`: prints what an agent needs in order to analyse the reviewer's refusals, and records the causes that the agent finds and the corrective actions chosen for them (§s-7exdet2mtdzhsq7, §s-5qk8uqu57m2ks2w);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff install`: puts a copy of the SpecSheriff tools of the npm package `specsheriff` on the machine (§s-9hc55sfxyaxudej);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and converts what an earlier release wrote into the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows, which an agent reads before it works on the specification (§s-jk8v3srrved7ram);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2), alone or together with the nodes linked to it (§s-38rzvkxyh2fmj9g);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh);\n- `sheriff mcp`: runs the MCP server, through which an agent prints a node, the nodes linked to it or the guidelines, and runs the checks of `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-5ck7pr66axygaue). Where there is no SpecSheriff plugin, the agent also gets SpecSheriff's skills through it (§s-sy7wbwzt98jp2zt, §s-w5y62j9zkt6u9a9).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
+              "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it, and checks the task file (§s-4kd2pave7vm4hmd, §s-rrgwyrexcb2schp);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes, and checks that a commit that changes the code marks a step of the task file as done (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit (§s-4kd2pave7vm4hmd);\n- `sheriff refusals`: prints what an agent needs in order to analyse the reviewer's refusals, and records the causes that the agent finds and the corrective actions chosen for them (§s-7exdet2mtdzhsq7, §s-5qk8uqu57m2ks2w);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff install`: puts a copy of the SpecSheriff tools of the npm package `specsheriff` on the machine (§s-9hc55sfxyaxudej);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and converts what an earlier release wrote into the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows (§s-jk8v3srrved7ram), only those that some work needs (§s-sq4dnnrap93jkgw), or the nodes whose sids it is given (§s-hcqvjvsapkpx69s);\n- `sheriff step`: prints what an agent reads before it carries out a step of the task (§s-e723hhg6yfj8jmb);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2), alone or together with the nodes linked to it (§s-38rzvkxyh2fmj9g);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh);\n- `sheriff mcp`: runs the MCP server, through which an agent prints a node, the nodes linked to it or the guidelines, and runs the checks of `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-5ck7pr66axygaue). Where there is no SpecSheriff plugin, the agent also gets SpecSheriff's skills through it (§s-sy7wbwzt98jp2zt, §s-w5y62j9zkt6u9a9).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
               "refs": [
                 {
                   "type": "implements",
@@ -860,6 +875,18 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-sq4dnnrap93jkgw"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hcqvjvsapkpx69s"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-e723hhg6yfj8jmb"
+                },
+                {
+                  "type": "cites",
                   "from": "s-bv6sfnm7q65pwk2"
                 },
                 {
@@ -883,6 +910,7 @@
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff accepts each command in the list of its commands, and reports none of them as unknown",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff approve records an owner's approval and its withdrawal, and sheriff request-approval asks the independent reviewer for an approval and records the approval that the reviewer gives",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff commit-message checks the message against the code that the commit changes, and checks that the commit marks a step of the task file as done, and sheriff review asks the independent reviewer for its verdict on the commit",
+                  "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff guide prints the guidelines that the project follows, only those that the given kinds of work need, or the nodes whose sids it is given, and sheriff step prints what an agent reads before it carries out a step of the task",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff hook checks an agent's edit before it is made and an agent's shell command before it runs, and, after either of them, writes what is generated from the nodes and runs the checks, each time answering in the form that the harness accepts",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff init sets a repository up, sheriff doctor runs the checks of the repository's setup and, with --read, has the reader of instruction files for agents read those files, and sheriff remove removes SpecSheriff and leaves the specification as it is",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff json prints the model of the specification as JSON, and sheriff types generates code from the approved wordings of the nodes, not from the wording of a draft",
@@ -1741,10 +1769,12 @@
               "title": "The guidelines that a project follows, printed in one place",
               "status": "approved",
               "approval": {
-                "fingerprint": "a6bbb7b54dbf2ebb8456bd38f37d842ecb8ec2a8a8a3457dc39f0ef8552697d4",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "184a13441e6fa7c423d5a5e27a9de7939027baa8f65dbcb6d4164ca781d35bf6",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-30T18:11:22Z"
               },
-              "text": "`sheriff guide` prints the guidelines that the project follows, each node with only its outgoing links (§s-yku67x4mehbmv6f) and without its metadata (§s-k4nqjr96ux7a5m7):\n- the SpecSheriff guidelines;\n- each extension of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g);\n- the project's own guidelines (§s-u7tw6m8npxmv5tu).\n\nFor each of the other extensions that the plugin delivers, `sheriff guide` prints the extension's name and what the extension is for.\n\nAfter the guidelines, `sheriff guide` prints a list of the nodes of the appendix of the tools (§s-a4rbry4hsu34hy8), in the order in which the computation of locations visits them (§s-ygg5kpcxgzq3m7w). The list gives each node's location (§s-kag2m9tzdnduxdx), title and sid. The heading of the list says that the appendix is not part of the guidelines. A line under the heading states that `sheriff show` prints each node of the list with every value that the node's file holds for it (§s-2dhbqy43tcm6qj2).\n\n`sheriff guide` also prints how many nodes each part of the specification holds and how many of those nodes are approved. It counts them each time it runs. It prints whether the specification is approved (§s-qzthyh7yqvfhsa2) and whether the specification's `strict` flag is on (§s-q3pfzyaxvpr2zj2).",
+              "text": "`sheriff guide` prints the guidelines that the project follows, each node without its links, its approval and its metadata (§s-k4nqjr96ux7a5m7):\n- the SpecSheriff guidelines;\n- each extension of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g);\n- the project's own guidelines (§s-u7tw6m8npxmv5tu).\n\nFor each of the other extensions that the plugin delivers, `sheriff guide` prints the extension's name and what the extension is for.\n\nAfter the guidelines, `sheriff guide` prints a list of the nodes of the appendix of the tools (§s-a4rbry4hsu34hy8), in the order in which the computation of locations visits them (§s-ygg5kpcxgzq3m7w). The list gives each node's location (§s-kag2m9tzdnduxdx), title and sid. The heading of the list says that the appendix is not part of the guidelines. A line under the heading states that `sheriff show` prints each node of the list with every value that the node's file holds for it (§s-2dhbqy43tcm6qj2).\n\n`sheriff guide` also prints how many nodes each part of the specification holds and how many of those nodes are approved. It counts them each time it runs. It prints whether the specification is approved (§s-qzthyh7yqvfhsa2) and whether the specification's `strict` flag is on (§s-q3pfzyaxvpr2zj2).",
               "refs": [
                 {
                   "type": "implements",
@@ -1776,10 +1806,6 @@
                 },
                 {
                   "type": "cites",
-                  "to": "s-yku67x4mehbmv6f"
-                },
-                {
-                  "type": "cites",
                   "to": "s-ygg5kpcxgzq3m7w"
                 },
                 {
@@ -1793,6 +1819,14 @@
                 {
                   "type": "cites",
                   "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sq4dnnrap93jkgw"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-hcqvjvsapkpx69s"
                 },
                 {
                   "type": "cites",
@@ -1812,14 +1846,10 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-38rzvkxyh2fmj9g"
-                },
-                {
-                  "type": "cites",
                   "from": "s-9f6nfsdhnmeae9r"
                 }
               ],
-              "reason": "An agent reads the guidelines before it works on the specification. Printed by one command, they are exactly the rules that the project follows, whatever release of the SpecSheriff tools it uses and whichever extensions it has chosen.\n\nThe output of `sheriff guide` contains in full only what every agent needs, so that an agent can read all of it before it starts its work. The list of the nodes of the appendix of the tools points the agent to what only some tasks need, such as the form of a SpecTag (§s-5z5gnu7pahr82xp).",
+              "reason": "Printed by one command, the guidelines are exactly the rules that the project follows, whatever release of the SpecSheriff tools it uses and whichever extensions it has chosen. The list of the nodes of the appendix of the tools points the reader to what only some tasks need, such as the form of a SpecTag (§s-5z5gnu7pahr82xp).",
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide lists the nodes of the appendix of the tools after the guidelines, in the order of their locations, each with its location, title and sid",
@@ -1828,12 +1858,137 @@
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints the nodes of each extension that the project has chosen, and the name and purpose of each extension that the plugin delivers and the project has not chosen",
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints the nodes of the guidelines and no node of the base specification, and whether the specification is approved",
                   "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide prints whether the specification's strict flag is on",
-                  "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, except for its metadata and its incoming links"
+                  "skills/tools/test/unit/generated.test.ts::@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, but without its links, its approval and its metadata"
                 ]
               }
             },
             {
               "location": "_guidelines/tools/5.11",
+              "sid": "s-sq4dnnrap93jkgw",
+              "kind": "TextRule",
+              "title": "Printing only the guidelines that some work needs",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "9e92e44df69579c2aeb93fd8ad38e84536bdc6ebe7a2f4c163a93e3ad7ce8dd1",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-30T18:11:22Z"
+              },
+              "text": "With the option `--for` and one or more kinds of work (§s-zxdnncgwhhvp5ys), separated by commas, `sheriff guide` (§s-jk8v3srrved7ram) prints only the guidelines that this work needs. It prints the following, in this order:\n- what it prints without the option about the number of nodes, the specification's approval status (§s-qzthyh7yqvfhsa2) and its `strict` flag (§s-q3pfzyaxvpr2zj2);\n- in full, each rule of the guidelines that at least one of the given kinds of work needs, in the order in which it prints them without the option, and without the sections that contain them. Where it prints a `TableRule` (§s-5fewsp22mmdz7y6), it prints the rules in the cells only as part of the table;\n- the title and the sid of each other rule of the guidelines that has a title;\n- the title and the sid of each node of the appendix of the tools (§s-a4rbry4hsu34hy8) whose `meta.readBefore` contains at least one of the given kinds of work.\n\nThe appendix is not part of the guidelines, so `sheriff guide --for` does not list a node of the appendix that has no `meta.readBefore`.\n\nAbove the titles of the rules, `sheriff guide` tells the agent to read in full each of these rules that bears on its work. Above the titles of the nodes of the appendix, it tells the agent to read a node in full before doing what the node describes, and says that `sheriff guide` without the option lists the whole appendix. In both places, it says how to print a node by its sid (§s-hcqvjvsapkpx69s).\n\n`sheriff guide` refuses to run where `--for` is given without a kind of work, or with a word that is not a kind of work. The refusal names that word and the kinds of work.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-zxdnncgwhhvp5ys"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-jk8v3srrved7ram"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-qzthyh7yqvfhsa2"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-q3pfzyaxvpr2zj2"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-5fewsp22mmdz7y6"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-a4rbry4hsu34hy8"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-hcqvjvsapkpx69s"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-hcqvjvsapkpx69s"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-k4nqjr96ux7a5m7"
+                }
+              ],
+              "reason": "One command gives an agent the rules that its work needs and the titles of the others, so the agent neither reads all of the guidelines nor overlooks a rule that is not marked for its work.",
+              "examples": [
+                "An agent is about to write a test and the code that makes it pass. It runs `sheriff guide --for tests,code`. A rule that both kinds of work need is then printed once. The most likely mistake is to run the command once for each kind of work, so that the agent reads such a rule twice."
+              ],
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/guide.test.ts::@spec s-sq4dnnrap93jkgw after the rules, sheriff guide --for lists the title and the sid of each other rule of the guidelines that has a title, tells the agent to read in full each of them that bears on its work, and says how to print one",
+                  "skills/tools/test/unit/guide.test.ts::@spec s-sq4dnnrap93jkgw at the end, sheriff guide --for lists the title and the sid of each node of the appendix whose meta.readBefore contains a given kind of work, tells the agent to read a node before doing what it describes, and says how to print one and how to list the whole appendix",
+                  "skills/tools/test/unit/guide.test.ts::@spec s-sq4dnnrap93jkgw sheriff guide --for begins with what sheriff guide prints about the number of nodes, the approval status of the specification and its strict flag",
+                  "skills/tools/test/unit/guide.test.ts::@spec s-sq4dnnrap93jkgw sheriff guide --for prints in full each rule of the guidelines that at least one of the given kinds of work needs, once, in the order in which sheriff guide prints them and without the sections",
+                  "skills/tools/test/unit/guide.test.ts::@spec s-sq4dnnrap93jkgw sheriff guide --for, where it prints a TableRule, prints the rules in its cells only as part of the table",
+                  "skills/tools/test/unit/guide.test.ts::@spec s-sq4dnnrap93jkgw sheriff guide refuses to run where --for is given without a kind of work, or with a word that is not one, naming that word and the kinds of work"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/5.12",
+              "sid": "s-hcqvjvsapkpx69s",
+              "kind": "TextRule",
+              "title": "Printing given nodes with `sheriff guide`",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "e3a36dd29447536d20d5429db6e1de284114ed4deb6062c0fb9b9a7c1f4b2adb",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-30T18:11:22Z"
+              },
+              "text": "Given the sids of one or more nodes, `sheriff guide` (§s-jk8v3srrved7ram) prints only these nodes, in the order in which the sids are given. It writes each of them as it writes a node of the guidelines (§s-k4nqjr96ux7a5m7), without the nodes under it. The nodes may be in any part of the specification or in the appendix of the tools (§s-a4rbry4hsu34hy8).\n\n`sheriff guide` refuses to run in each of the following cases:\n- a sid names no node. The refusal names that sid;\n- the option `--for` (§s-sq4dnnrap93jkgw) is given as well.",
+              "refs": [
+                {
+                  "type": "implements",
+                  "to": "s-zxdnncgwhhvp5ys"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-jk8v3srrved7ram"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-k4nqjr96ux7a5m7"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-a4rbry4hsu34hy8"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-sq4dnnrap93jkgw"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-f5rz6b7dhxejjts"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-sq4dnnrap93jkgw"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-k4nqjr96ux7a5m7"
+                }
+              ],
+              "reason": "An agent that has chosen several nodes by their titles reads them all with one command, without the links, the approvals and the metadata that `sheriff show` prints.",
+              "meta": {
+                "tests": [
+                  "skills/tools/test/unit/guide.test.ts::@spec s-hcqvjvsapkpx69s sheriff guide refuses to run where a sid names no node, naming that sid, and where --for is given as well as a sid",
+                  "skills/tools/test/unit/guide.test.ts::@spec s-hcqvjvsapkpx69s sheriff guide, given sids, prints only the nodes with these sids, in the given order and without the nodes under them, wherever in the specification they are"
+                ]
+              }
+            },
+            {
+              "location": "_guidelines/tools/5.13",
               "sid": "s-chsfpkgpmfk4fft",
               "kind": "TextRule",
               "title": "The settings that only an owner of the specification changes",
@@ -1961,7 +2116,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.12",
+              "location": "_guidelines/tools/5.14",
               "sid": "s-d3nkw9b6mn98vuw",
               "kind": "TextRule",
               "title": "The entries of the settings that only an owner changes",
@@ -2044,7 +2199,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.13",
+              "location": "_guidelines/tools/5.15",
               "sid": "s-m59dqwkw2e96wne",
               "kind": "TextRule",
               "title": "Approving the specification",
@@ -2155,7 +2310,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.14",
+              "location": "_guidelines/tools/5.16",
               "sid": "s-nxgkp988mej79eg",
               "kind": "TextRule",
               "title": "Turning the `strict` flag on",
@@ -2229,7 +2384,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.15",
+              "location": "_guidelines/tools/5.17",
               "sid": "s-n4ny597qdv9c9bu",
               "kind": "TextRule",
               "title": "Withdrawing the choice of an extension",
@@ -2373,7 +2528,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.16",
+              "location": "_guidelines/tools/5.18",
               "sid": "s-tp6yqmw7mzcp6dd",
               "kind": "TextRule",
               "title": "The uses of an extension in a project",
@@ -2456,7 +2611,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.17",
+              "location": "_guidelines/tools/5.19",
               "sid": "s-u5z2bkz75s42eqs",
               "kind": "TextRule",
               "title": "The questions that `sheriff settings` asks when it withdraws the choice of an extension",
@@ -2535,7 +2690,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.18",
+              "location": "_guidelines/tools/5.20",
               "sid": "s-uaxjwt95syhebmw",
               "kind": "TextRule",
               "title": "How an owner answers the questions about withdrawing the choice of an extension",
@@ -2590,7 +2745,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.19",
+              "location": "_guidelines/tools/5.21",
               "sid": "s-se34aku98z34rcw",
               "kind": "TextRule",
               "title": "The removal manifest of an extension",
@@ -2668,7 +2823,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.20",
+              "location": "_guidelines/tools/5.22",
               "sid": "s-mrhytjapdgd9esz",
               "kind": "TextRule",
               "title": "What `sheriff settings` declares as the project's own when it withdraws the choice of an extension",
@@ -2742,7 +2897,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.21",
+              "location": "_guidelines/tools/5.23",
               "sid": "s-ffx7sr4aqdjszwp",
               "kind": "TextRule",
               "title": "The links to an extension's nodes",
@@ -2804,7 +2959,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.22",
+              "location": "_guidelines/tools/5.24",
               "sid": "s-6v94ked34hvkb7n",
               "kind": "TextRule",
               "title": "Taking over an extension's generator",
@@ -2875,7 +3030,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.23",
+              "location": "_guidelines/tools/5.25",
               "sid": "s-3vae4cvszzyq6xt",
               "kind": "TextRule",
               "title": "Converting the domains of a project that stops using the Domains extension",
@@ -2936,7 +3091,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.24",
+              "location": "_guidelines/tools/5.26",
               "sid": "s-weuyx98r7c923ab",
               "kind": "TextRule",
               "title": "The list of code that no SpecTag binds",
@@ -2992,7 +3147,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/5.25",
+              "location": "_guidelines/tools/5.27",
               "sid": "s-8ms6e658up8p6gs",
               "kind": "TextRule",
               "title": "Checking a repository's setup on request",
@@ -4467,12 +4622,12 @@
           "title": "How a node is written in Markdown",
           "status": "approved",
           "approval": {
-            "fingerprint": "cf2504464dbf1e5e1ae10aeaa6d758331eedfb01f9fb3263a3b727052788424b",
+            "fingerprint": "b881c000ebbeda453c21b03b88737bf3a237cd83f22df4e55f247a16479015c4",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-23T20:26:00Z"
+            "updatedAt": "2026-12-30T18:11:22Z"
           },
-          "text": "`sheriff markdown` (§s-e3495enbc5h75c3), `sheriff show` (§s-2dhbqy43tcm6qj2), `sheriff guide` (§s-jk8v3srrved7ram) and `sheriff view` (§s-4s3aru64yudz4kh) write a node in Markdown in this order:\n- a heading that holds the node's location (§s-kag2m9tzdnduxdx) and its title, or only its location where the node is in a cell of a `TableRule` (§s-5fewsp22mmdz7y6) and so has no title;\n- a line that holds the node's sid, its kind and its approval status (§s-tgrnpagrb58tya7);\n- the node's text, and then its reason, which opens with `*Why:*`;\n- any other value that the node's file holds for it, except its links and the nodes under it, headed by the value's key: a value that is text is written as it is, and any other value is written as JSON;\n- the node's links, each with its type, its direction, its ratio (§s-bckzdwd35d2nefa) where it has one, and the sid, location and title of the node at the other end.\n\n`sheriff guide` (§s-jk8v3srrved7ram) leaves out each node's incoming links (§s-bpdqd9v72wg7vsz) and its metadata, which is the value of the node's `meta`. So does `sheriff show` for each linked node that it prints after a node (§s-38rzvkxyh2fmj9g).\n\nThe following values are written in a form of their own instead of as JSON:\n- a `TextRule.list` (§s-eferktypcj7njt5) any of whose members is an object: its other values as JSON, and its members as a table;\n- the `columns` and `groups` of a `TableRule`: as a table for each group of rows, under the group's heading where the group has one.\n\nThe first column of the table of a `TextRule.list` is for the property that `TextRule.list.property` names. Its other columns follow in the order in which their properties first appear. The table has a row for each member. A member that is not an object is written in the first column alone.\n\nA node in a cell of a `TableRule`, which has no title, is named in a link by its sid and location alone.\n\nA table of a `TableRule` has a column for each column of the `TableRule`, headed by that column's heading, and a row for each row of its group. A cell of the `TableRule` that holds text is written as that text. A cell that holds a node is written as the node's location and its text.\n\nIn a cell of the table of a `TextRule.list` and of a table of a `TableRule`:\n- a list or an object is written as JSON on one line;\n- each line break is written as `<br>`;\n- each `|` is written as `\\|`.\n\nA node in a cell of a `TableRule` is also written with the following before its text, since these are part of its wording (§s-5ah25f6gy99panq):\n- the heading of its column;\n- the heading of its group, where the table's rows are grouped;\n- the text of each cell of its row that holds text, under the heading of that cell's column.\n\nWhere a command writes the nodes under a node, it writes them after that node. It writes them in the order in which the computation of locations visits them (§s-ygg5kpcxgzq3m7w), so the nodes in the cells of a `TableRule` come after its children. Each of those nodes has a heading one level deeper than that of the node above it, capped at the sixth level, the deepest that Markdown has. A top-level node of a file, and the node that `sheriff show` prints, have a first-level heading. Each linked node that `sheriff show` prints after that node has a second-level heading.",
+          "text": "`sheriff markdown` (§s-e3495enbc5h75c3), `sheriff show` (§s-2dhbqy43tcm6qj2), `sheriff guide` (§s-jk8v3srrved7ram), `sheriff step` (§s-e723hhg6yfj8jmb) and `sheriff view` (§s-4s3aru64yudz4kh) write a node in Markdown in this order:\n- a heading that holds the node's location (§s-kag2m9tzdnduxdx) and its title, or only its location where the node is in a cell of a `TableRule` (§s-5fewsp22mmdz7y6) and so has no title;\n- a line that holds the node's sid, its kind and its approval status (§s-tgrnpagrb58tya7);\n- the node's text, and then its reason, which opens with `*Why:*`;\n- any other value that the node's file holds for it, except its links and the nodes under it, headed by the value's key: a value that is text is written as it is, and any other value is written as JSON;\n- the node's links, each with its type, its direction, its ratio (§s-bckzdwd35d2nefa) where it has one, and the sid, location and title of the node at the other end.\n\n`sheriff guide` (§s-jk8v3srrved7ram) leaves out each node's links, its `approval` (§s-v4qus7raqnwzneb) and its metadata, which is the value of the node's `meta`. After a node, `sheriff show` prints each linked node (§s-38rzvkxyh2fmj9g) without its incoming links (§s-bpdqd9v72wg7vsz), its `approval` and its metadata. `sheriff step` writes each rule that the step implements without its `approval`, and each node that the step takes into account as `sheriff show` writes a linked node.\n\nThe following values are written in a form of their own instead of as JSON:\n- a `TextRule.list` (§s-eferktypcj7njt5) any of whose members is an object: its other values as JSON, and its members as a table;\n- the `columns` and `groups` of a `TableRule`: as a table for each group of rows, under the group's heading where the group has one.\n\nThe first column of the table of a `TextRule.list` is for the property that `TextRule.list.property` names. Its other columns follow in the order in which their properties first appear. The table has a row for each member. A member that is not an object is written in the first column alone.\n\nA node in a cell of a `TableRule`, which has no title, is named in a link by its sid and location alone.\n\nA table of a `TableRule` has a column for each column of the `TableRule`, headed by that column's heading, and a row for each row of its group. A cell of the `TableRule` that holds text is written as that text. A cell that holds a node is written as the node's location and its text.\n\nIn a cell of the table of a `TextRule.list` and of a table of a `TableRule`:\n- a list or an object is written as JSON on one line;\n- each line break is written as `<br>`;\n- each `|` is written as `\\|`.\n\nA node in a cell of a `TableRule` is also written with the following before its text, since these are part of its wording (§s-5ah25f6gy99panq):\n- the heading of its column;\n- the heading of its group, where the table's rows are grouped;\n- the text of each cell of its row that holds text, under the heading of that cell's column.\n\nWhere a command writes the nodes under a node, it writes them after that node. It writes them in the order in which the computation of locations visits them (§s-ygg5kpcxgzq3m7w), so the nodes in the cells of a `TableRule` come after its children. Each of those nodes has a heading one level deeper than that of the node above it, capped at the sixth level, the deepest that Markdown has. A top-level node of a file, and the node that `sheriff show` prints, have a first-level heading. Each linked node that `sheriff show` prints after that node has a second-level heading. So does each node that `sheriff guide` prints for a kind of work (§s-sq4dnnrap93jkgw) or for a sid (§s-hcqvjvsapkpx69s), and each node that `sheriff step` prints.",
           "refs": [
             {
               "type": "implements",
@@ -4536,7 +4691,27 @@
             },
             {
               "type": "cites",
+              "to": "s-v4qus7raqnwzneb"
+            },
+            {
+              "type": "cites",
+              "to": "s-e723hhg6yfj8jmb"
+            },
+            {
+              "type": "cites",
+              "to": "s-sq4dnnrap93jkgw"
+            },
+            {
+              "type": "cites",
+              "to": "s-hcqvjvsapkpx69s"
+            },
+            {
+              "type": "cites",
               "from": "s-jk8v3srrved7ram"
+            },
+            {
+              "type": "cites",
+              "from": "s-hcqvjvsapkpx69s"
             },
             {
               "type": "cites",
@@ -4545,31 +4720,37 @@
             {
               "type": "cites",
               "from": "s-2dhbqy43tcm6qj2"
+            },
+            {
+              "type": "cites",
+              "from": "s-38rzvkxyh2fmj9g"
             }
           ],
-          "reason": "Every command that writes a node for a reader writes it in the same form, so a reader who knows that form from one command can read the output of any other. In that form, a reader sees everything that the node's file holds for the node, and where each of its links leads, without opening the file (§s-ce24ynwabt5yx8h).",
+          "reason": "Every command that writes a node for a reader writes it in the same form, so a reader who knows that form from one command can read the output of any other. Except where a command leaves something out, a reader of that form sees everything that the node's file holds for the node, and where each of its links leads, without opening the file (§s-ce24ynwabt5yx8h).",
           "examples": [
             "The main table of checks (§s-jau82aq9juv9zzh) is a `TableRule` whose column “What is checked” holds a node in each row and whose column “On failure” holds text. `sheriff show` prints the node of one of its rows under a heading that holds the node's location. Along with the node, `sheriff show` prints the heading “What is checked” of the node's column, the heading of its group, such as “The specification alone”, and the text of its row's cell under “On failure”, such as “refused”. The most likely mistake is to print the node without the text of its row, so its reader does not see what a failure of the check costs."
           ],
           "meta": {
             "tests": [
-              "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 sheriff guide leaves out each node's incoming links and its metadata, which the export writes",
+              "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 sheriff guide leaves out each node's links, its approval and its metadata, all of which the export writes",
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes a node with every value its file holds, each that is not text under its key as JSON",
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes a node's children after it, each under a heading one level deeper than its parent's",
               "skills/tools/test/unit/generated.test.ts::@spec s-k4nqjr96ux7a5m7 the export writes each link with its type, its direction, its ratio and the sid, location and title of the node at the other end",
+              "skills/tools/test/unit/guide.test.ts::@spec s-k4nqjr96ux7a5m7 sheriff guide leaves out the links, the approval and the metadata of each node, and writes under a second-level heading each node that it prints for a kind of work or for a sid",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 names a node at the other end of a link by its sid and location alone where that node is in a cell",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 names every link a node makes or receives by its type, its direction, its ratio and the sid, location and title of the node at the other end",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 shows a node found by its sid with every value its file holds, each that is not text under its key as JSON",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 where a list has a member that is an object, writes the values of the list other than its members as JSON, puts first the column of the property that the list names, and writes each line break in a cell as <br>",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a list whose members are objects as a table, the property it names first",
-              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a node for sheriff guide without its incoming links or its metadata",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a node in a cell with its location alone as its heading, and its column, its group and the text cells of its row before its text",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes a node's heading, the line with its sid, its text, its reason, its other values and its links, in this order",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes each value that is not text as JSON under its key, whatever the kind of the node that holds it",
+              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes for sheriff guide a node and each node under it without their links, their approvals and their metadata",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes the columns and groups of a TableRule as a table for each group, each node's cell holding its location and its text, and the nodes in its cells after it",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes the heading of a node below the sixth level at the sixth level",
               "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes the table of a TableRule and a node in one of its cells without a group heading where the rows are not grouped",
-              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes, under a second-level heading, each linked node that follows the printed node, without its incoming links or its metadata",
+              "skills/tools/test/unit/show.test.ts::@spec s-k4nqjr96ux7a5m7 writes, under a second-level heading, each linked node that follows the printed node, without its incoming links, its approval and its metadata",
+              "skills/tools/test/unit/step.test.ts::@spec s-k4nqjr96ux7a5m7 sheriff step writes each node under a second-level heading and leaves out the approval of each, as well as the incoming links and the metadata of a node that the step takes into account",
               "skills/tools/test/unit/view.test.ts::@spec s-k4nqjr96ux7a5m7 sheriff view writes a node in Markdown as sheriff show writes it, and gives a node in a cell a heading that consists of its location alone"
             ]
           }
@@ -4711,6 +4892,10 @@
             {
               "type": "cites",
               "from": "s-k4nqjr96ux7a5m7"
+            },
+            {
+              "type": "cites",
+              "from": "s-e723hhg6yfj8jmb"
             },
             {
               "type": "cites",
@@ -11221,6 +11406,10 @@
             },
             {
               "type": "cites",
+              "from": "s-e723hhg6yfj8jmb"
+            },
+            {
+              "type": "cites",
               "from": "s-yaxfcg6weq6kp24"
             }
           ],
@@ -11248,6 +11437,70 @@
         },
         {
           "location": "_guidelines/tools/39",
+          "sid": "s-e723hhg6yfj8jmb",
+          "kind": "TextRule",
+          "title": "Printing what an agent reads before a step",
+          "status": "approved",
+          "approval": {
+            "fingerprint": "e013587f7f766e1b402249c9b6792ec869f390bdf0823e043d5112e6a0d8b86d",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-30T18:11:22Z"
+          },
+          "text": "`sheriff step` prints what an agent reads before it carries out a step of the task (§s-s2cv5n62qe6zq3g). Its argument is the number of the step, counted from 1 in the order of the task file (§s-x29efvyv77tv3qc). Without an argument, it prints this for the first step that is not marked as done (§s-qdnarhfm5gc273w).\n\n`sheriff step` prints the following, in this order:\n- the title of the task, and the step as the task file states it;\n- each rule that the step implements, as `sheriff show` prints a node (§s-2dhbqy43tcm6qj2), but without its approval;\n- each node that the step takes into account, as `sheriff show` prints a linked node (§s-38rzvkxyh2fmj9g);\n- the sid, the location (§s-kag2m9tzdnduxdx) and, where it has one, the title of each other node that whoever plans the task considers because of its link with a rule that the step implements.\n\nAbove the last of these lists, `sheriff step` says that the task file is to name each node of the list that the step takes into account.\n\nWhere every step is marked as done, `sheriff step` without an argument says so and prints nothing else.\n\n`sheriff step` refuses to run in each of the following cases, and says which of them applies:\n- the repository holds no task file;\n- the task file contains no step with the given number;\n- the step cites a sid that names no node. The refusal names that sid.",
+          "refs": [
+            {
+              "type": "implements",
+              "to": "s-s2cv5n62qe6zq3g"
+            },
+            {
+              "type": "cites",
+              "to": "s-x29efvyv77tv3qc"
+            },
+            {
+              "type": "cites",
+              "to": "s-qdnarhfm5gc273w"
+            },
+            {
+              "type": "cites",
+              "to": "s-2dhbqy43tcm6qj2"
+            },
+            {
+              "type": "cites",
+              "to": "s-38rzvkxyh2fmj9g"
+            },
+            {
+              "type": "cites",
+              "to": "s-kag2m9tzdnduxdx"
+            },
+            {
+              "type": "cites",
+              "from": "s-f5rz6b7dhxejjts"
+            },
+            {
+              "type": "cites",
+              "from": "s-k4nqjr96ux7a5m7"
+            }
+          ],
+          "reason": "An agent loses what it has read when its session ends or when its context is compacted. One command then gives it back what the step needs from the project's specification, with the titles of the linked nodes that the plan may have missed.",
+          "examples": [
+            "An agent has carried out two of the four steps of a task, and its context is compacted. It runs `sheriff step` and reads the third step, its rules and the nodes that it takes into account. In the list below them, it sees a rule that the step's code would break, prints that rule and adds its sid to the step. The most likely mistake is to print the listed nodes in full as well, so that the agent reads nodes that the step does not need."
+          ],
+          "meta": {
+            "tests": [
+              "skills/tools/test/unit/step.test.ts::@spec s-e723hhg6yfj8jmb sheriff step lists the sid, the location and the title of each other node to which a rule of the step has a link, or which has a link of a type other than cites to such a rule, and says that the task file is to name those that the step takes into account",
+              "skills/tools/test/unit/step.test.ts::@spec s-e723hhg6yfj8jmb sheriff step names a linked node that is in a cell of a TableRule, and so has no title, by its sid and location alone",
+              "skills/tools/test/unit/step.test.ts::@spec s-e723hhg6yfj8jmb sheriff step prints each rule of the step as sheriff show prints a node, but without its approval, and each node that the step takes into account as sheriff show prints a linked node",
+              "skills/tools/test/unit/step.test.ts::@spec s-e723hhg6yfj8jmb sheriff step prints the step with every line that the task file holds for it, and no line of another step",
+              "skills/tools/test/unit/step.test.ts::@spec s-e723hhg6yfj8jmb sheriff step prints the title of the task and the step as the task file states it, then the rules that the step implements, the nodes that it takes into account and the list of the other linked nodes",
+              "skills/tools/test/unit/step.test.ts::@spec s-e723hhg6yfj8jmb sheriff step refuses to run where the repository holds no task file, where the task file contains no step with the given number, and where the step cites a sid that names no node, and says which of these cases applies",
+              "skills/tools/test/unit/step.test.ts::@spec s-e723hhg6yfj8jmb sheriff step takes the step with the given number, counted from 1 in the order of the task file, and, without a number, the first step that is not marked as done",
+              "skills/tools/test/unit/step.test.ts::@spec s-e723hhg6yfj8jmb sheriff step without a number says that every step is marked as done where that is so, and prints nothing else"
+            ]
+          }
+        },
+        {
+          "location": "_guidelines/tools/40",
           "sid": "s-v36s7dm8s3yewtr",
           "kind": "section",
           "title": "Who runs the reviewer",
@@ -11261,7 +11514,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/39.1",
+              "location": "_guidelines/tools/40.1",
               "sid": "s-xr5xxa9cxf2mq5u",
               "kind": "TextRule",
               "title": "Which runner runs the reviewer",
@@ -11446,7 +11699,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.2",
+              "location": "_guidelines/tools/40.2",
               "sid": "s-68ds99w8wd67aae",
               "kind": "TextRule",
               "title": "The reviewer's verdict",
@@ -11515,7 +11768,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.3",
+              "location": "_guidelines/tools/40.3",
               "sid": "s-avvnasjhsfkgajh",
               "kind": "TextRule",
               "title": "How a runner is started",
@@ -11666,7 +11919,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.4",
+              "location": "_guidelines/tools/40.4",
               "sid": "s-wgedv32rdaqca9k",
               "kind": "TextRule",
               "title": "The time limit of a run",
@@ -11718,7 +11971,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.5",
+              "location": "_guidelines/tools/40.5",
               "sid": "s-3wh8uhgn9jr2k74",
               "kind": "TextRule",
               "title": "The runner `claude`",
@@ -11758,7 +12011,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.6",
+              "location": "_guidelines/tools/40.6",
               "sid": "s-u2n5hwwqkb6zk4z",
               "kind": "TextRule",
               "title": "The runner `codex`",
@@ -11807,7 +12060,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.7",
+              "location": "_guidelines/tools/40.7",
               "sid": "s-9rbcbua7cex8uty",
               "kind": "TextRule",
               "title": "The runner `agy`",
@@ -11867,7 +12120,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.8",
+              "location": "_guidelines/tools/40.8",
               "sid": "s-c6bhrnzh25g6ue9",
               "kind": "TextRule",
               "title": "The runner `gemini`",
@@ -11933,7 +12186,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.9",
+              "location": "_guidelines/tools/40.9",
               "sid": "s-m2r2ecxq6kauuaj",
               "kind": "TextRule",
               "title": "The runner `qwen`",
@@ -11996,7 +12249,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/39.10",
+              "location": "_guidelines/tools/40.10",
               "sid": "s-tnz9zgqx8c629a7",
               "kind": "TextRule",
               "title": "The settings of each runner",
@@ -12132,7 +12385,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/40",
+          "location": "_guidelines/tools/41",
           "sid": "s-vjszt6fks73wedt",
           "kind": "section",
           "title": "The log of the reviewer's refusals",
@@ -12150,7 +12403,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/40.1",
+              "location": "_guidelines/tools/41.1",
               "sid": "s-33ayhgzqvqcf8qu",
               "kind": "TextRule",
               "title": "The file that holds the log",
@@ -12225,7 +12478,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/40.2",
+              "location": "_guidelines/tools/41.2",
               "sid": "s-7exdet2mtdzhsq7",
               "kind": "TextRule",
               "title": "The command `sheriff refusals`",
@@ -12278,7 +12531,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/40.3",
+              "location": "_guidelines/tools/41.3",
               "sid": "s-fhn4trt5n7gnzvb",
               "kind": "TextRule",
               "title": "Findings awaiting analysis at the start of a session",
@@ -12325,7 +12578,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/41",
+          "location": "_guidelines/tools/42",
           "sid": "s-e75g25ajrm2kqj5",
           "kind": "section",
           "title": "The approvals of nodes",
@@ -12343,7 +12596,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/41.1",
+              "location": "_guidelines/tools/42.1",
               "sid": "s-v4qus7raqnwzneb",
               "kind": "TextRule",
               "title": "How an approval is recorded",
@@ -12418,6 +12671,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-k4nqjr96ux7a5m7"
+                },
+                {
+                  "type": "cites",
                   "from": "s-95w92rnjuv3sst8"
                 },
                 {
@@ -12474,7 +12731,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.2",
+              "location": "_guidelines/tools/42.2",
               "sid": "s-f5brvuuu6xmkj6t",
               "kind": "TextRule",
               "title": "The fingerprint of a node's wording",
@@ -12554,7 +12811,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.3",
+              "location": "_guidelines/tools/42.3",
               "sid": "s-upkur92ry6332y5",
               "kind": "TextRule",
               "title": "Approving a node",
@@ -12663,7 +12920,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.4",
+              "location": "_guidelines/tools/42.4",
               "sid": "s-xybjqp2rxh8gszf",
               "kind": "TextRule",
               "title": "Withdrawing the approval of a node",
@@ -12739,7 +12996,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.5",
+              "location": "_guidelines/tools/42.5",
               "sid": "s-bv6sfnm7q65pwk2",
               "kind": "TextRule",
               "title": "An agent's command that records an owner's own approval",
@@ -12839,7 +13096,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.6",
+              "location": "_guidelines/tools/42.6",
               "sid": "s-tq39ewyqr8u2wnt",
               "kind": "TextRule",
               "title": "Asking the independent reviewer for an approval",
@@ -12946,7 +13203,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.7",
+              "location": "_guidelines/tools/42.7",
               "sid": "s-kjb577kk334zqaa",
               "kind": "TextRule",
               "title": "Finding the owner's message",
@@ -13048,7 +13305,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.8",
+              "location": "_guidelines/tools/42.8",
               "sid": "s-hhdfb9wskj7vzk3",
               "kind": "TextRule",
               "title": "The messages typed into Antigravity CLI",
@@ -13095,7 +13352,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.9",
+              "location": "_guidelines/tools/42.9",
               "sid": "s-zuuaup8sa488s84",
               "kind": "TextRule",
               "title": "The messages typed into Gemini CLI or Qwen Code",
@@ -13156,7 +13413,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.10",
+              "location": "_guidelines/tools/42.10",
               "sid": "s-29zm96b52k276p3",
               "kind": "TextRule",
               "title": "The messages that the reviewer of a request is given",
@@ -13215,7 +13472,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.11",
+              "location": "_guidelines/tools/42.11",
               "sid": "s-ww3xw6dqee2uequ",
               "kind": "TextRule",
               "title": "The messages of a session in Antigravity CLI",
@@ -13263,7 +13520,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.12",
+              "location": "_guidelines/tools/42.12",
               "sid": "s-hkrnp6gsgg9rs27",
               "kind": "TextRule",
               "title": "The messages of a session in Gemini CLI or Qwen Code",
@@ -13316,7 +13573,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.13",
+              "location": "_guidelines/tools/42.13",
               "sid": "s-kx8mj6w8zznr3xh",
               "kind": "TextRule",
               "title": "The record of a session in OpenCode or Pi",
@@ -13396,7 +13653,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/41.14",
+              "location": "_guidelines/tools/42.14",
               "sid": "s-xh3pb9bhmkugvys",
               "kind": "TextRule",
               "title": "The reviewer's verdict on a request",
@@ -13488,7 +13745,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/42",
+          "location": "_guidelines/tools/43",
           "sid": "s-4mej6ccn7xu3d3p",
           "kind": "TextRule",
           "title": "A git hook runs the SpecSheriff tools that are kept on the machine",
@@ -13703,7 +13960,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/43",
+          "location": "_guidelines/tools/44",
           "sid": "s-n4m5zvh96yb299p",
           "kind": "TextRule",
           "title": "The project's own tools in a git hook",
@@ -13776,7 +14033,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/44",
+          "location": "_guidelines/tools/45",
           "sid": "s-zh2vcr3xjumppg5",
           "kind": "TextRule",
           "title": "The plugin for Claude Code",
@@ -14026,7 +14283,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/45",
+          "location": "_guidelines/tools/46",
           "sid": "s-zbetn7hsz4cp2xn",
           "kind": "TextRule",
           "title": "The options of the plugin for Claude Code",
@@ -14098,7 +14355,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/46",
+          "location": "_guidelines/tools/47",
           "sid": "s-nu2cspnmzvkbfdd",
           "kind": "TextRule",
           "title": "How a project declares the plugin for Claude Code",
@@ -14167,7 +14424,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/47",
+          "location": "_guidelines/tools/48",
           "sid": "s-2pdy9gw2jrjvfb4",
           "kind": "TextRule",
           "title": "The plugin for Codex CLI",
@@ -14299,7 +14556,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/48",
+          "location": "_guidelines/tools/49",
           "sid": "s-9acdarufnkp3wkk",
           "kind": "TextRule",
           "title": "How a SpecSheriff plugin gets the SpecSheriff tools",
@@ -14462,7 +14719,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/49",
+          "location": "_guidelines/tools/50",
           "sid": "s-kq6wmdud9c7j2k9",
           "kind": "TextRule",
           "title": "The skills of the SpecSheriff plugins",
@@ -14544,7 +14801,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/50",
+          "location": "_guidelines/tools/51",
           "sid": "s-napfbkb4dv28vg7",
           "kind": "TextRule",
           "title": "The skill `spec`",
@@ -14620,7 +14877,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/51",
+          "location": "_guidelines/tools/52",
           "sid": "s-yaxfcg6weq6kp24",
           "kind": "TextRule",
           "title": "How `spec` has an agent plan a task",
@@ -14698,7 +14955,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/52",
+          "location": "_guidelines/tools/53",
           "sid": "s-86t7hk7gzyxm5vz",
           "kind": "TextRule",
           "title": "How `spec` has an agent write tests",
@@ -14761,7 +15018,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/53",
+          "location": "_guidelines/tools/54",
           "sid": "s-49tybqcw5ruk76e",
           "kind": "section",
           "title": "The skill `spec-review`",
@@ -14786,7 +15043,7 @@
           ],
           "children": [
             {
-              "location": "_guidelines/tools/53.1",
+              "location": "_guidelines/tools/54.1",
               "sid": "s-66um223fcxhhyrf",
               "kind": "TextRule",
               "title": "When `spec-review` is loaded",
@@ -14814,7 +15071,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/53.2",
+              "location": "_guidelines/tools/54.2",
               "sid": "s-5sv8d7uh259gkz2",
               "kind": "TextRule",
               "title": "Before a node is shown",
@@ -14858,7 +15115,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/53.3",
+              "location": "_guidelines/tools/54.3",
               "sid": "s-27htacsbfafr6sy",
               "kind": "TextRule",
               "title": "A proposed name",
@@ -14901,7 +15158,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/53.4",
+              "location": "_guidelines/tools/54.4",
               "sid": "s-9pj7y7pbz3x5cx8",
               "kind": "TextRule",
               "title": "A proposed term",
@@ -14958,7 +15215,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/53.5",
+              "location": "_guidelines/tools/54.5",
               "sid": "s-x23exz5n43avevw",
               "kind": "TextRule",
               "title": "How nodes are shown and how a part of the specification is reread",
@@ -14998,7 +15255,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/53.6",
+              "location": "_guidelines/tools/54.6",
               "sid": "s-4e6arzc3gk582z9",
               "kind": "TextRule",
               "title": "Recording an approval",
@@ -15058,7 +15315,7 @@
           "status": "approved"
         },
         {
-          "location": "_guidelines/tools/54",
+          "location": "_guidelines/tools/55",
           "sid": "s-qd9fprmeg8pe6n6",
           "kind": "TextRule",
           "title": "The skill `spec-adopt`",
@@ -15214,7 +15471,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/55",
+          "location": "_guidelines/tools/56",
           "sid": "s-ttsc8tpnu46q53s",
           "kind": "TextRule",
           "title": "The skill `spec-init`",
@@ -15401,7 +15658,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/56",
+          "location": "_guidelines/tools/57",
           "sid": "s-jn3rauw6a8zeefn",
           "kind": "TextRule",
           "title": "The skill `spec-remove`",
@@ -15452,7 +15709,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/57",
+          "location": "_guidelines/tools/58",
           "sid": "s-h343yq2mua648eg",
           "kind": "TextRule",
           "title": "The skill `spec-settings`",
@@ -15502,7 +15759,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/58",
+          "location": "_guidelines/tools/59",
           "sid": "s-4xhnj5v8nd5vgb5",
           "kind": "TextRule",
           "title": "The skill `spec-doctor`",
@@ -15595,7 +15852,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/59",
+          "location": "_guidelines/tools/60",
           "sid": "s-n76wt2bkqdmh78x",
           "kind": "TextRule",
           "title": "The agent's hooks for Codex CLI",
@@ -15713,7 +15970,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/60",
+          "location": "_guidelines/tools/61",
           "sid": "s-ja2ktbsdvk7svbx",
           "kind": "TextRule",
           "title": "The nodes in the files of the SpecSheriff tools",
@@ -15762,7 +16019,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/61",
+          "location": "_guidelines/tools/62",
           "sid": "s-fx3fej4vcdsuyxu",
           "kind": "TextRule",
           "title": "The wording of the guidelines in a SpecSheriff plugin",
@@ -15843,7 +16100,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/62",
+          "location": "_guidelines/tools/63",
           "sid": "s-wmzzwuqkjwdjx7m",
           "kind": "TextRule",
           "title": "The simple commands in an agent's shell command",
@@ -15892,7 +16149,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/63",
+          "location": "_guidelines/tools/64",
           "sid": "s-jgn5784wyv78tg7",
           "kind": "TextRule",
           "title": "An agent's command that bypasses the git hooks",
@@ -15952,7 +16209,7 @@
           }
         },
         {
-          "location": "_guidelines/tools/64",
+          "location": "_guidelines/tools/65",
           "sid": "s-qkk3qp4cmj3wxus",
           "kind": "section",
           "title": "The agent's hooks in each harness",
@@ -15961,7 +16218,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/64.1",
+              "location": "_guidelines/tools/65.1",
               "sid": "s-gp5r2hrv4bdjpyu",
               "kind": "TextRule",
               "title": "The core command of the agent's hooks",
@@ -16194,7 +16451,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.2",
+              "location": "_guidelines/tools/65.2",
               "sid": "s-zgt989rnrc9nvhj",
               "kind": "TextRule",
               "title": "A hook whose core command fails",
@@ -16293,7 +16550,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.3",
+              "location": "_guidelines/tools/65.3",
               "sid": "s-m2qsxzzws6yz85t",
               "kind": "TextRule",
               "title": "The refusal while the SpecSheriff tools are missing",
@@ -16355,7 +16612,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.4",
+              "location": "_guidelines/tools/65.4",
               "sid": "s-hj5xnuvwub55mmz",
               "kind": "TextRule",
               "title": "The hook protocol of Claude Code",
@@ -16423,7 +16680,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.5",
+              "location": "_guidelines/tools/65.5",
               "sid": "s-ydsev4dacrnxrhe",
               "kind": "TextRule",
               "title": "The hook protocol of Codex CLI",
@@ -16477,7 +16734,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.6",
+              "location": "_guidelines/tools/65.6",
               "sid": "s-4h648t7483wv67w",
               "kind": "TextRule",
               "title": "The hook protocol of Copilot",
@@ -16568,7 +16825,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.7",
+              "location": "_guidelines/tools/65.7",
               "sid": "s-th8crfjnkbugbzy",
               "kind": "TextRule",
               "title": "The hook protocol of Cursor",
@@ -16663,7 +16920,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.8",
+              "location": "_guidelines/tools/65.8",
               "sid": "s-5yejpmsuqsndd5z",
               "kind": "TextRule",
               "title": "The hook protocol of Grok Build",
@@ -16768,7 +17025,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.9",
+              "location": "_guidelines/tools/65.9",
               "sid": "s-zxj7zu5attznvtd",
               "kind": "TextRule",
               "title": "The hook protocol of Antigravity",
@@ -16890,7 +17147,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.10",
+              "location": "_guidelines/tools/65.10",
               "sid": "s-dj9er8zyus2p42z",
               "kind": "TextRule",
               "title": "The hook protocol of OpenCode and Pi",
@@ -16974,7 +17231,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.11",
+              "location": "_guidelines/tools/65.11",
               "sid": "s-j3ytkvzn6uwby3d",
               "kind": "TextRule",
               "title": "The hook protocol of Gemini CLI",
@@ -17044,7 +17301,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.12",
+              "location": "_guidelines/tools/65.12",
               "sid": "s-k8qphu739ragm5t",
               "kind": "TextRule",
               "title": "The hook protocol of Qwen Code",
@@ -17123,7 +17380,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.13",
+              "location": "_guidelines/tools/65.13",
               "sid": "s-u29jvhueah3b2cp",
               "kind": "TextRule",
               "title": "How the plugin for Claude Code starts the agent's hooks",
@@ -17223,7 +17480,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.14",
+              "location": "_guidelines/tools/65.14",
               "sid": "s-22swtqvtgs8249j",
               "kind": "TextRule",
               "title": "How the agent's hooks start in Antigravity",
@@ -17296,7 +17553,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/64.15",
+              "location": "_guidelines/tools/65.15",
               "sid": "s-ev7ra9sz287qjfd",
               "kind": "TextRule",
               "title": "Time limits of the agent's hooks in Antigravity, Gemini CLI and Qwen Code",
@@ -17363,7 +17620,7 @@
           ]
         },
         {
-          "location": "_guidelines/tools/65",
+          "location": "_guidelines/tools/66",
           "sid": "s-rbaedkj9eazft3d",
           "kind": "section",
           "title": "The MCP server",
@@ -17372,7 +17629,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/65.1",
+              "location": "_guidelines/tools/66.1",
               "sid": "s-5ck7pr66axygaue",
               "kind": "TextRule",
               "title": "The tools of the MCP server",
@@ -17500,7 +17757,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/65.2",
+              "location": "_guidelines/tools/66.2",
               "sid": "s-93esspm958ur235",
               "kind": "TextRule",
               "title": "What the MCP server declares about its tools",
@@ -17547,7 +17804,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/65.3",
+              "location": "_guidelines/tools/66.3",
               "sid": "s-kwen5ekfv9hwzev",
               "kind": "TextRule",
               "title": "How the MCP server tells an agent which tool to call",
@@ -17605,7 +17862,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/65.4",
+              "location": "_guidelines/tools/66.4",
               "sid": "s-kfppcmny6fppx6d",
               "kind": "TextRule",
               "title": "The project that a tool of the MCP server reads",
@@ -17700,7 +17957,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/65.5",
+              "location": "_guidelines/tools/66.5",
               "sid": "s-j8gy5s39ch8xu2v",
               "kind": "TextRule",
               "title": "Long answers from the MCP server",
@@ -17749,7 +18006,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/65.6",
+              "location": "_guidelines/tools/66.6",
               "sid": "s-sy7wbwzt98jp2zt",
               "kind": "TextRule",
               "title": "The skills that the MCP server gives an agent",
@@ -17859,7 +18116,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/65.7",
+              "location": "_guidelines/tools/66.7",
               "sid": "s-w5y62j9zkt6u9a9",
               "kind": "TextRule",
               "title": "The skills that the MCP server gives a harness",
@@ -17923,18 +18180,18 @@
           ]
         },
         {
-          "location": "_guidelines/tools/66",
+          "location": "_guidelines/tools/67",
           "sid": "s-38rzvkxyh2fmj9g",
           "kind": "TextRule",
           "title": "Printing a node together with the nodes linked to it",
           "status": "approved",
           "approval": {
-            "fingerprint": "1ce80e0c63b8fbef3c9593597521baa85e6eeb6f5e50cac6b949ec05226cccaf",
+            "fingerprint": "d5ce35312e307fd3edd035986aa9780a12b42500477f3f6f15e41c540a809387",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-23T20:26:00Z"
+            "updatedAt": "2026-12-30T18:11:22Z"
           },
-          "text": "With the option `--outgoing` or `--incoming`, `sheriff show` (§s-2dhbqy43tcm6qj2) prints a node and then each node that is linked to it directly:\n- with `--outgoing`, each node to which the printed node has an outgoing link (§s-yku67x4mehbmv6f);\n- with `--incoming`, each node from which the printed node has an incoming link (§s-bpdqd9v72wg7vsz).\n\n`sheriff show` prints the node itself as it does without these options. It prints each linked node once, without the nodes under it. In all other respects, it prints that node as `sheriff guide` prints a node (§s-jk8v3srrved7ram): with only its outgoing links and without its metadata.\n\nThe linked nodes whose only link with the printed node in the chosen direction is a `cites` link (§s-sn6au3vcr9uy5pm) come after all the others. Within each of these groups, the linked nodes come in the order of the links in the printed node.\n\nWhere no node is linked to the printed node in the chosen direction, `sheriff show` says so after the printed node.\n\n`sheriff show` refuses to run when it is given both options.",
+          "text": "With the option `--outgoing` or `--incoming`, `sheriff show` (§s-2dhbqy43tcm6qj2) prints a node and then each node that is linked to it directly:\n- with `--outgoing`, each node to which the printed node has an outgoing link (§s-yku67x4mehbmv6f);\n- with `--incoming`, each node from which the printed node has an incoming link (§s-bpdqd9v72wg7vsz).\n\n`sheriff show` prints the node itself as it does without these options. It prints each linked node once, without the nodes under it. It prints that node as it prints the node itself, except that it leaves out that node's incoming links, its approval and its metadata (§s-k4nqjr96ux7a5m7).\n\nThe linked nodes whose only link with the printed node in the chosen direction is a `cites` link (§s-sn6au3vcr9uy5pm) come after all the others. Within each of these groups, the linked nodes come in the order of the links in the printed node.\n\nWhere no node is linked to the printed node in the chosen direction, `sheriff show` says so after the printed node.\n\n`sheriff show` refuses to run when it is given both options.",
           "refs": [
             {
               "type": "implements",
@@ -17954,11 +18211,11 @@
             },
             {
               "type": "cites",
-              "to": "s-jk8v3srrved7ram"
+              "to": "s-sn6au3vcr9uy5pm"
             },
             {
               "type": "cites",
-              "to": "s-sn6au3vcr9uy5pm"
+              "to": "s-k4nqjr96ux7a5m7"
             },
             {
               "type": "cites",
@@ -17967,6 +18224,10 @@
             {
               "type": "cites",
               "from": "s-k4nqjr96ux7a5m7"
+            },
+            {
+              "type": "cites",
+              "from": "s-e723hhg6yfj8jmb"
             },
             {
               "type": "cites",
@@ -17988,16 +18249,16 @@
             ],
             "tests": [
               "skills/tools/test/e2e/commands.test.ts::@spec s-38rzvkxyh2fmj9g sheriff show --outgoing and --incoming print a node with the nodes linked to it, and both options together are refused",
-              "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g prints a linked node without the nodes under it, with only its outgoing links and without its metadata",
+              "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g prints a linked node without the nodes under it, with only its outgoing links and without its approval and its metadata",
               "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g prints a node as it does without --incoming and then, once each, the nodes from which it has an incoming link, with those that only cite it coming last",
               "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g prints a node as it does without --outgoing and then, once each, the nodes to which it has an outgoing link, with those that it only cites coming last",
-              "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g prints each linked node as sheriff guide prints it, except for the level of its heading",
+              "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g prints each linked node as it prints the node itself, except for the level of its heading, its incoming links, its approval and its metadata",
               "skills/tools/test/unit/show.test.ts::@spec s-38rzvkxyh2fmj9g says, after the printed node, that no node is linked to it in the chosen direction"
             ]
           }
         },
         {
-          "location": "_guidelines/tools/67",
+          "location": "_guidelines/tools/68",
           "sid": "s-mstkhqxrrga8p4y",
           "kind": "section",
           "title": "The npm package",
@@ -18006,7 +18267,7 @@
           "refs": [],
           "children": [
             {
-              "location": "_guidelines/tools/67.1",
+              "location": "_guidelines/tools/68.1",
               "sid": "s-vbj3whcmhceq69y",
               "kind": "TextRule",
               "title": "What the npm package holds",
@@ -18130,7 +18391,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.2",
+              "location": "_guidelines/tools/68.2",
               "sid": "s-9f6nfsdhnmeae9r",
               "kind": "TextRule",
               "title": "The npm package in place of a SpecSheriff plugin",
@@ -18230,7 +18491,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.3",
+              "location": "_guidelines/tools/68.3",
               "sid": "s-zdrpbbjuwna7w2w",
               "kind": "TextRule",
               "title": "The commands of the npm package",
@@ -18280,7 +18541,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.4",
+              "location": "_guidelines/tools/68.4",
               "sid": "s-ghnh4dgx5aw8ddp",
               "kind": "TextRule",
               "title": "How a harness starts the MCP server from the npm package",
@@ -18326,7 +18587,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.5",
+              "location": "_guidelines/tools/68.5",
               "sid": "s-9hc55sfxyaxudej",
               "kind": "TextRule",
               "title": "The npm package's copy of the SpecSheriff tools",
@@ -18434,7 +18695,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.6",
+              "location": "_guidelines/tools/68.6",
               "sid": "s-zzyezavpg3k69e6",
               "kind": "TextRule",
               "title": "How the npm package turns the git hooks on",
@@ -18506,7 +18767,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.7",
+              "location": "_guidelines/tools/68.7",
               "sid": "s-p83tx24zu8tydw6",
               "kind": "TextRule",
               "title": "The skills in the npm package",
@@ -18613,7 +18874,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.8",
+              "location": "_guidelines/tools/68.8",
               "sid": "s-54zv8kp3kapmcwy",
               "kind": "TextRule",
               "title": "The plugin for OpenCode and Pi",
@@ -18761,7 +19022,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.9",
+              "location": "_guidelines/tools/68.9",
               "sid": "s-nabhskstujukpw5",
               "kind": "TextRule",
               "title": "The project's plugin file for OpenCode or Pi",
@@ -18859,7 +19120,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.10",
+              "location": "_guidelines/tools/68.10",
               "sid": "s-zfg8vs9gpper3bv",
               "kind": "TextRule",
               "title": "The skills of the plugin for OpenCode and Pi",
@@ -18938,7 +19199,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.11",
+              "location": "_guidelines/tools/68.11",
               "sid": "s-587nhdwch2m86re",
               "kind": "TextRule",
               "title": "The project's hook file for Gemini CLI or Qwen Code",
@@ -19095,7 +19356,7 @@
               }
             },
             {
-              "location": "_guidelines/tools/67.12",
+              "location": "_guidelines/tools/68.12",
               "sid": "s-cd2c5abbsyvcq6h",
               "kind": "TextRule",
               "title": "The project's skill files for Gemini CLI or Qwen Code",

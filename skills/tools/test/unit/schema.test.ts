@@ -49,6 +49,13 @@ for (const [what, node] of Object.entries(accepted)) {
   });
 }
 
+test("@spec s-zxdnncgwhhvp5ys accepts as a node's meta.readBefore a list of different kinds of work, which can be empty, and refuses anything else", () => {
+  const errors = (readBefore: unknown) => schema.check(file({ ...ok, meta: { readBefore } }));
+  const kinds = ["planning", "nodes", "tests", "code", "commit", "approval", "settings"];
+  for (const list of [[], ["tests"], kinds]) assert.deepEqual(errors(list), [], JSON.stringify(list));
+  for (const wrong of ["tests", null, ["rules"], ["tests", "tests"], ["tests", 1]]) assert.notDeepEqual(errors(wrong), [], JSON.stringify(wrong));
+});
+
 test("@spec s-eferktypcj7njt5 names the field that is wrong", () => {
   const [error] = schema.check(file({ ...ok, children: [{ ...ok, status: "done" }] }));
   assert.match(error!, /\/nodes\/0\/children\/0\/status/);

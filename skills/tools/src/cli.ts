@@ -5,7 +5,8 @@ import { AGENT_OPTIONS } from "./agents.ts";
 import { approve } from "./approvals.ts";
 import { binding, citationsOutside, parentSpecification, untagged } from "./binding.ts";
 import { doctor } from "./doctor.ts";
-import { exportMarkdown, guide, render } from "./generated.ts";
+import { exportMarkdown, render } from "./generated.ts";
+import { guideText } from "./guide.ts";
 import { runHook } from "./hooks/run.ts";
 import { init, remove } from "./init.ts";
 import { message } from "./message.ts";
@@ -14,6 +15,7 @@ import { recordAnalysis, refusalsReport } from "./refusals.ts";
 import { review } from "./review.ts";
 import { reindex, rewriteTests, writeLists } from "./reindex.ts";
 import { changeSetting, parseChange, settingsText, type Change } from "./settings.ts";
+import { stepText } from "./step.ts";
 import { answerAtTerminal, exitPlan } from "./withdraw.ts";
 import { show, todos } from "./show.ts";
 import { loadConfig, modelFlags, ownerSettings, strictDefault } from "./config.ts";
@@ -51,7 +53,11 @@ Commands:
   view [--port <n>]           start the viewer of the specification at http://127.0.0.1:<port>/ in the background,
                               unless it already runs, where the Views or the Domains extension is chosen; it runs as
                               long as the agent's session or the terminal that asked for it runs
-  guide                       print the guidelines and where the specification stands
+  guide [--for <kind>[,<kind>...] | <sid>...]
+                              print the guidelines and where the specification stands, only the guidelines that the given
+                              kinds of work need, or the nodes with the given sids
+  step [<number>]             print what an agent reads before it carries out a step of the task: the step, its rules, the
+                              nodes that it takes into account and the names of the other nodes linked with its rules
   types                       write the files that the project's own code generators print from the
                               last approved wording of each node
   binding                     check the specification against the code and the tests, and check the task file
@@ -176,7 +182,7 @@ async function chooseSettings(me: string): Promise<number> {
  * checked at the start of `run`. `sheriff validate`, `sheriff binding`, `sheriff reindex` and `sheriff hook before-edit` make that check
  * themselves (s-w4dgedsxjrq9fdh).
  */
-const GATED = new Set(["approve", "request-approval", "markdown", "map", "json", "guide", "types", "commit-message", "review", "init", "settings", "untagged", "citations", "show", "todos", "view"]);
+const GATED = new Set(["approve", "request-approval", "markdown", "map", "json", "guide", "types", "commit-message", "review", "init", "settings", "untagged", "citations", "show", "step", "todos", "view"]);
 
 /** Whether the arguments of `sheriff settings` ask it to withdraw the choice of an extension. Withdrawing that choice converts each file that states an earlier version of the structure of a file (s-w4dgedsxjrq9fdh). */
 function withdrawing(command: string, args: string[]): boolean {
@@ -259,7 +265,10 @@ async function run(command: string | undefined, args: string[]): Promise<number>
       process.stdout.write(JSON.stringify(modelOf(spec, modelFlags(root, loadConfig(root), spec)), null, 2) + "\n");
       return 0;
     case "guide":
-      process.stdout.write(guide(loadSpecification(root), ownerSettings(loadConfig(root), strictDefault(root))));
+      process.stdout.write(guideText(root, loadSpecification(root), ownerSettings(loadConfig(root), strictDefault(root)), args));
+      return 0;
+    case "step":
+      process.stdout.write(stepText(root, loadSpecification(root), args[0]));
       return 0;
     case "types": {
       const report = writeTypes(root);

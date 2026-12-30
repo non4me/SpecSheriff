@@ -621,6 +621,22 @@
             ],
             "additionalProperties": false
           }
+        },
+        "readBefore": {
+          "$comment": "On a rule of the guidelines: the kinds of work that need the rule, so that an agent reads the rule in full before it starts such work. An empty list means that no kind of work needs the rule. Without this property, every kind of work needs it. On a node of the appendix of the tools: the kinds of work for which sheriff guide --for names the node (s-zxdnncgwhhvp5ys, s-sq4dnnrap93jkgw).",
+          "type": "array",
+          "items": {
+            "enum": [
+              "planning",
+              "nodes",
+              "tests",
+              "code",
+              "commit",
+              "approval",
+              "settings"
+            ]
+          },
+          "uniqueItems": true
         }
       },
       "additionalProperties": false

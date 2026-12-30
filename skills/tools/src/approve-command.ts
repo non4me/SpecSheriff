@@ -1,7 +1,7 @@
 /** The commands that `sheriff` accepts (s-f5rz6b7dhxejjts), other than `approve`. */
 const OTHER_COMMANDS = new Set([
   "validate", "binding", "citations", "hook", "commit-message", "review", "refusals", "init", "install", "remove", "doctor", "request-approval", "reindex",
-  "types", "json", "todos", "guide", "settings", "untagged", "show", "markdown", "map", "view", "mcp",
+  "types", "json", "todos", "guide", "step", "settings", "untagged", "show", "markdown", "map", "view", "mcp",
 ]);
 
 /** Matches a mention of the SpecSheriff tools in a command. */

@@ -200,31 +200,40 @@ const blockOf = (md: string, heading: string) => {
   return next < 0 ? md.slice(start) : md.slice(start, start + heading.length + next);
 };
 
-test("@spec s-k4nqjr96ux7a5m7 sheriff guide leaves out each node's incoming links and its metadata, which the export writes", () => {
+/** The project `everything`, in which one rule is approved. */
+function approved(): string {
   const root = everything();
+  approve(root, [sid("listed rule")], { me: OWNER });
+  reindex(root);
+  return root;
+}
+
+test("@spec s-k4nqjr96ux7a5m7 sheriff guide leaves out each node's links, its approval and its metadata, all of which the export writes", () => {
+  const root = approved();
   exportMarkdown(root);
   const out = guide(loadSpecification(root), settingsOf(root));
   const md = exported(root, loc("_guidelines", "spec"));
-  for (const left of [`- implements ← ${sid("listed rule")}`, "**meta:**", "Add blue."]) assert.ok(md.includes(left) && !out.includes(left), left);
-  assert.ok(!out.includes(" ← ") && out.includes(`- implements → ${sid("base")}`), out);
+  for (const left of [`- implements ← ${sid("listed rule")}`, `- implements → ${sid("base")}`, "**Links:**", "**approval:**", "**meta:**", "Add blue."]) assert.ok(md.includes(left) && !out.includes(left), left);
 });
 
-test("@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, except for its metadata and its incoming links", () => {
-  const root = everything();
+test("@spec s-jk8v3srrved7ram sheriff guide writes each node of the guidelines as the export does, but without its links, its approval and its metadata", () => {
+  const root = approved();
   exportMarkdown(root);
   const spec = loadSpecification(root);
   const out = guide(spec, settingsOf(root));
   const md = exported(root, loc("_guidelines", "spec"));
   const heading = (name: string) => `## ${spec.nodes.get(sid(name))!.node.location} ${name}`;
   const listed = blockOf(md, heading("listed rule"));
-  const metadata = listed.slice(listed.indexOf("**meta:**"), listed.indexOf("**Links:**"));
-  assert.ok(metadata.includes("Which colours."));
-  assert.equal(blockOf(out, heading("listed rule")), listed.replace(metadata, ""), "the export of a node, its metadata left out");
-  assert.ok(md.includes(`- implements ← ${sid("listed rule")}`), "the export holds the incoming link");
-  assert.ok(!out.includes(" ← "), out);
-  assert.ok(!blockOf(out, `# ${spec.nodes.get(sid("base"))!.node.location} base`).includes("**Links:**"), "a node whose only link is incoming has no links written");
-  assert.ok(!out.includes("Which colours.") && !out.includes("**meta:**"));
-  assert.ok(out.includes(`**list:**`) && out.includes(`- implements → ${sid("base")}`));
+  /** The part of the node's export from the given key up to the next key or, where none follows, to the end of the export. */
+  const value = (key: string) => {
+    const found = new RegExp(`\\*\\*${key}:\\*\\*[^]*?(?=\\*\\*\\w+:\\*\\*|$)`).exec(listed)?.[0];
+    assert.ok(found, key);
+    return found;
+  };
+  const left = ["approval", "meta", "Links"].map(value);
+  assert.ok(left[0]!.includes("fingerprint") && left[1]!.includes("Which colours.") && left[2]!.includes(`- implements → ${sid("base")}`));
+  assert.equal(blockOf(out, heading("listed rule")).trimEnd(), left.reduce((text, each) => text.replace(each, ""), listed).trimEnd());
+  assert.ok(out.includes("**list:**"));
 });
 
 test("@spec s-jk8v3srrved7ram sheriff guide prints the nodes of each extension that the project has chosen, and the name and purpose of each extension that the plugin delivers and the project has not chosen", () => {

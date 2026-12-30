@@ -2,8 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { reindex } from "../../src/reindex.ts";
 import { loadSpecification, type SpecNode } from "../../src/spec-files.ts";
-import { guide } from "../../src/generated.ts";
-import { nodeMarkdown, show, todos } from "../../src/show.ts";
+import { nodeMarkdown, show, todos, WITHOUT_LINKS } from "../../src/show.ts";
 import { file, NONE, node, OWNER, repo, sid, table } from "../fixture.ts";
 import { REPO } from "../repo.ts";
 
@@ -79,13 +78,15 @@ test("@spec s-k4nqjr96ux7a5m7 writes a node in a cell with its location alone as
   assert.ok(out.indexOf(place) < out.indexOf("What first check requires."), out);
 });
 
-test("@spec s-k4nqjr96ux7a5m7 writes a node for sheriff guide without its incoming links or its metadata", () => {
+test("@spec s-k4nqjr96ux7a5m7 writes for sheriff guide a node and each node under it without their links, their approvals and their metadata", () => {
   const spec = fixture();
-  const forGuide = (name: string) => nodeMarkdown(spec, spec.nodes.get(sid(name))!.node, 1, { metadata: false, incoming: false });
-  assert.ok(show(spec, sid("Bill")).includes(`- term-relation 0..*:1 ← ${sid("payer")}`), "sheriff show writes the incoming link");
-  assert.ok(!forGuide("Bill").includes(" ← ") && !forGuide("Bill").includes("**Links:**"), forGuide("Bill"));
-  assert.ok(forGuide("payer").includes(`- term-relation 1:0..* → ${sid("Bill")}`), forGuide("payer"));
-  assert.ok(!forGuide("billed rule").includes("**meta:**") && !forGuide("billed rule").includes("Add USD."), forGuide("billed rule"));
+  const at = (name: string) => spec.nodes.get(sid(name))!.node;
+  at("billed rule").approval = { fingerprint: "a fingerprint", by: OWNER };
+  const forGuide = (name: string) => nodeMarkdown(spec, at(name), 1, WITHOUT_LINKS);
+  const left = [` ← ${sid("payer")}`, ` → ${sid("Bill")}`, "**Links:**", "**meta:**", "Add USD.", "**approval:**", "a fingerprint"];
+  const whole = nodeMarkdown(spec, at("billing"), 1);
+  for (const each of left) assert.ok(whole.includes(each) && !forGuide("billing").includes(each), each);
+  for (const name of ["Bill", "payer", "billed rule"]) assert.ok(forGuide("billing").includes(forGuide(name).slice(2)), name);
 });
 
 test("@spec s-k4nqjr96ux7a5m7 names a node at the other end of a link by its sid and location alone where that node is in a cell", () => {
@@ -204,20 +205,27 @@ test("@spec s-38rzvkxyh2fmj9g prints a node as it does without --incoming and th
   assert.ok(first > 0 && last > first, out);
 });
 
-test("@spec s-38rzvkxyh2fmj9g prints a linked node without the nodes under it, with only its outgoing links and without its metadata", () => {
+test("@spec s-38rzvkxyh2fmj9g prints a linked node without the nodes under it, with only its outgoing links and without its approval and its metadata", () => {
   const spec = linked();
+  spec.nodes.get(sid("refined"))!.node.approval = { fingerprint: "a fingerprint", by: OWNER };
+  assert.ok(show(spec, sid("refined")).includes("a fingerprint"));
   const out = show(spec, sid("middle"), "outgoing");
   const refined = out.split(/^## /m).find((s) => /^\S+ refined\n/.test(s)) ?? "";
   assert.ok(refined.includes("What refined requires.") && refined.includes(`- cites → ${sid("only cited")}`), refined);
-  assert.ok(!refined.includes(" ← ") && !refined.includes("**meta:**") && !refined.includes("Refine it further."), refined);
+  for (const left of [" ← ", "**meta:**", "Refine it further.", "**approval:**", "a fingerprint"]) assert.ok(!refined.includes(left), left);
   assert.ok(!out.includes("What under refined requires.") && !out.includes("What under middle requires."), out);
 });
 
-test("@spec s-38rzvkxyh2fmj9g prints each linked node as sheriff guide prints it, except for the level of its heading", () => {
-  const printed = guide(spec, { approved: true, strict: false, extensions: new Set() });
-  const sections = show(spec, "s-kag2m9tzdnduxdx", "outgoing").split(/^## /m).slice(1);
+test("@spec s-38rzvkxyh2fmj9g prints each linked node as it prints the node itself, except for the level of its heading, its incoming links, its approval and its metadata", () => {
+  const sections = show(spec, "s-kag2m9tzdnduxdx", "outgoing").split(/^#(?=# )/m).slice(1);
   assert.ok(sections.length > 0);
-  for (const section of sections) assert.ok(printed.includes(`# ${section.trimEnd()}\n`), section);
+  for (const section of sections) {
+    const itself = show(spec, /^`(s-\w+)`/m.exec(section)![1]!);
+    const kept = itself
+      .replace(/^\*\*(?:approval|meta):\*\*\n\n```json\n[^]*?\n```\n\n/gm, "")
+      .replace(/^- \S+(?: \S+)? ← .*\n/gm, "");
+    assert.equal(section.trimEnd(), kept.replace(/\*\*Links:\*\*\s*$/, "").trimEnd());
+  }
 });
 
 test("@spec s-38rzvkxyh2fmj9g says, after the printed node, that no node is linked to it in the chosen direction", () => {
@@ -227,14 +235,15 @@ test("@spec s-38rzvkxyh2fmj9g says, after the printed node, that no node is link
   }
 });
 
-test("@spec s-k4nqjr96ux7a5m7 writes, under a second-level heading, each linked node that follows the printed node, without its incoming links or its metadata", () => {
+test("@spec s-k4nqjr96ux7a5m7 writes, under a second-level heading, each linked node that follows the printed node, without its incoming links, its approval and its metadata", () => {
   const spec = linked();
+  spec.nodes.get(sid("refined"))!.node.approval = { fingerprint: "a fingerprint", by: OWNER };
   const { location } = spec.nodes.get(sid("refined"))!.node;
   const out = show(spec, sid("middle"), "outgoing");
   assert.ok(out.startsWith("# "), out);
   assert.ok(out.includes(`\n\n## ${location} refined\n\n\`${sid("refined")}\` · TextRule · draft\n\nWhat refined requires.\n\n**Links:**\n\n- cites → `), out);
   const after = out.slice(out.indexOf("\n## "));
-  assert.ok(!after.includes(" ← ") && !after.includes("**meta:**"), after);
+  assert.ok(!after.includes(" ← ") && !after.includes("**meta:**") && !after.includes("**approval:**"), after);
 });
 
 test("@spec s-k4nqjr96ux7a5m7 writes a list whose members are objects as a table, the property it names first", () => {

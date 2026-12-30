@@ -295,8 +295,8 @@ lets the commit through, as above.
 Ask the agent about the guidelines, or about any rule, and it loads this skill.
 
 **What it asks.** Nothing. The agent runs `sheriff guide`, which prints the guidelines that the project follows: the SpecSheriff guidelines, each
-extension that the project has chosen, and the project's own guidelines. Each node of the guidelines is printed with
-its wording and its outgoing links. The nodes of the appendix of the tools, which describes how the SpecSheriff
+extension that the project has chosen, and the project's own guidelines. Each node of the guidelines is printed
+without its links, its approval and its metadata. The nodes of the appendix of the tools, which describes how the SpecSheriff
 tools implement the guidelines, are listed by title, and `sheriff show <sid>`
 prints one in full. The agent prints a node of the appendix before it does what the node describes. The
 agent also prints any node whose text leaves it unsure what the node requires. The agent then works from
@@ -485,11 +485,23 @@ use the plugin only in Antigravity, put `specsheriff.antigravityPluginData` ther
 
 An alias can shorten that command to `sheriff <command>`. `sheriff show <sid>` prints a node with its links. With `--outgoing`,
 it also prints the nodes to which that node links, and with `--incoming`, the nodes that link to it.
-`sheriff binding` prints what the code and the tests lack, `sheriff guide` prints the guidelines that the project follows,
-`sheriff approve <sid>` records an owner's approval, and
+`sheriff binding` prints what the code and the tests lack, `sheriff approve <sid>` records an owner's approval, and
 `sheriff request-approval <sid>... --decision <file> | --implements <sid> | --replacement` asks the independent
-reviewer to approve nodes on an owner's behalf, in the case that its option names. Where an owner has approved a node's
+reviewer to approve nodes on an owner's behalf, in the case named by the chosen option. Where an owner has approved a node's
 current wording without the reviewer and that approval is in force, `sheriff request-approval` only marks the node approved.
+
+`sheriff guide` prints the guidelines that the project follows. With `--for` and one or more kinds of work, such as
+`sheriff guide --for tests,code`, it prints in full only the rules that this work needs, and the titles of the others.
+`sheriff guide <sid>...` prints the nodes with the given sids.
+
+`sheriff step` prints what an agent reads before it carries out the next step of the task file:
+
+- the step;
+- the rules that the step implements;
+- the nodes that the step takes into account;
+- the titles of the other nodes linked with these rules.
+
+`sheriff step 2` prints the same for the second step of the task file.
 
 Where the project has chosen the Views or the Domains extension, `sheriff view` starts the viewer of
 the specification in the background and prints its address. The viewer is a web page that is redrawn
