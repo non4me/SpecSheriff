@@ -16,6 +16,8 @@ export interface RefusalFinding {
 interface Refusal {
   at: string;
   subject: string;
+  /** Only in a refusal of a task: the commit whose files the reviewer judged. */
+  commit?: string;
   findings: RefusalFinding[];
 }
 
@@ -58,12 +60,13 @@ function addLines(root: string, lines: object[]): void {
 
 /**
  * Adds a refusal to the log (s-33ayhgzqvqcf8qu), given the findings that led to it. With no such finding, there is no refusal, and nothing
- * is added. Where the line cannot be added, `notice` is told why, and the function returns as usual, so the refusal itself is unaffected.
+ * is added. `commit` is given only where a task is refused: the commit whose files the reviewer judged. Where the line cannot be added,
+ * `notice` is told why, and the function returns as usual, so the refusal itself is unaffected.
  */
-export function addRefusal(root: string, subject: string, findings: RefusalFinding[], notice?: (message: string) => void): void {
+export function addRefusal(root: string, subject: string, findings: RefusalFinding[], notice?: (message: string) => void, commit?: string): void {
   if (!findings.length) return;
   try {
-    addLines(root, [{ at: now(), subject, findings }]);
+    addLines(root, [{ at: now(), subject, commit, findings }]);
   } catch (error) {
     notice?.(`sheriff: this refusal could not be added to the log of the reviewer's refusals: ${(error as Error).message}\n`);
   }

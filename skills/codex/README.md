@@ -104,7 +104,7 @@ session that starts after the teammate has trusted that hook.
 
 A project set up for one agent is set up for the other by running `spec-init` in the other agent: the git hooks
 are the same, and each agent's own declarations are added alongside the other agent's. Where a machine has
-both plugins, the git hooks run the tools of the newer release. The reviewer of each commit is run by
+both plugins, the git hooks run the tools of the newer release. The reviewer of each commit and of each task is run by
 the agent whose plugin supplies the tools that the git hooks run. The reviewer that judges a request for approval is run by the agent
 that sends the request. In both cases, that agent's CLI must be installed on the machine. If it is not, the reviewer is
 run by the first of these that is installed: Claude Code, Codex CLI, Antigravity CLI, Gemini CLI, Qwen Code. `review.runner` in `sheriff.config.json` can name
@@ -113,13 +113,15 @@ one agent for both reviewers, with the value `claude`, `codex`, `agy`, `gemini` 
 ## The reviewer
 
 At each commit that changes code, the commit-msg hook asks an independent reviewer whether the code
-does only what its rules say and whether the tests of those rules check everything that the rules require. With this plugin, the hook runs `codex exec` in a temporary folder, with a
+does only what its rules say and whether the tests of those rules check everything that the rules require. A task is a change that is planned
+in the task file, `sheriff.task.md`, and its last commit deletes this file. On a push that sends the last commit of a task, the pre-push hook asks the reviewer whether the task as a
+whole is accomplished. With this plugin, both hooks run `codex exec` in a temporary folder, with a
 Codex home made for the run. That home contains only a copy of your sign-in credentials. None of your settings,
 instructions, skills or hooks reach the reviewer.
 
-The reviewer opens the code and the tests itself, in a copy of the files that git tracks. The commit-msg hook makes the copy in the temporary folder in which `codex exec` runs, and deletes it
+The reviewer opens the code and the tests itself, in a copy of the files that git tracks. `sheriff review`, which both hooks run, makes the copy in the temporary folder in which `codex exec` runs, and deletes it
 after the review. The reviewer opens the files with shell commands, which Codex runs in its sandbox. There, a command can read only the copy and the
-files of the operating system. It cannot write to any file or reach the network. Before each review, the hook checks that the sandbox enforces
+files of the operating system. It cannot write to any file or reach the network. Before each review, `sheriff review` checks that the sandbox enforces
 these limits on reading and writing. If it does not, the reviewer is given the text of the code and of the tests instead, and its shell commands are turned off.
 
 If Codex refreshes the copy of your sign-in credentials during the run, `sheriff review` overwrites your own credentials with it, so that
@@ -139,7 +141,7 @@ The reviewer, and the reader of instruction files for agents that `sheriff docto
 given what the guide to the plugin for Claude Code lists for each of them under the heading [What it
 sends](../claude-code/README.md#what-it-sends). Codex sends all of this to OpenAI, under the account to which your
 sign-in credentials belong and at your expense. The reviewer is also given every `OPENAI_*` variable of the environment
-in which you make the commit. Where one of them, such as `OPENAI_BASE_URL`, points Codex to an endpoint other than OpenAI's, Codex
+in which you make the commit or the push. Where one of them, such as `OPENAI_BASE_URL`, points Codex to an endpoint other than OpenAI's, Codex
 sends all of this to that endpoint instead. The reviewer's Codex home contains none of your settings, so a model provider that you have
 configured only in them is not used for the review.
 
@@ -162,7 +164,7 @@ to its default.
 
 ## Privacy
 
-SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a commit
+SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a commit, a task
 or a request only so that a model can judge it. That model is an OpenAI model, or Claude where Claude Code runs the reviewer, or the model
 that Antigravity CLI, Gemini CLI or Qwen Code uses where that agent runs the reviewer. The program that runs the reviewer saves no record of
 the review session on your machine. The SpecSheriff tools keep the findings of each refusal by the reviewer in a log on your machine,

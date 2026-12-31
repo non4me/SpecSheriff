@@ -17,7 +17,7 @@
           "sid": "s-5z5setyh8putqph",
           "kind": "section",
           "title": "The foundations",
-          "status": "draft",
+          "status": "approved",
           "text": "The principles that every other rule of the guidelines refines, in the order in which a change passes through them: the node, the rule, its approval, its test and its code, with the checks holding the whole path together.",
           "refs": [],
           "children": [
@@ -1844,7 +1844,7 @@
               "sid": "s-wsyeghgzyht2474",
               "kind": "section",
               "title": "The checks",
-              "status": "draft",
+              "status": "approved",
               "text": "What holds together the whole path from a node to the code.",
               "refs": [],
               "children": [
@@ -1853,12 +1853,12 @@
                   "sid": "s-5j9s5dstbawdd69",
                   "kind": "TextRule",
                   "title": "What the checks enforce",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "fbf62c3f5bdea347d689240a144df1628a725d8c96c3488906be6f00fe5a118a",
+                    "fingerprint": "bbbe82caf1db46c3ee064718f8df9839d083afd49bde10209bfd8cb97cb73388",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-29T16:36:53Z"
+                    "updatedAt": "2026-12-31T11:28:15Z"
                   },
                   "text": "The following are checked mechanically:\n- that the specification conforms to those rules of the guidelines that are listed in the main table of checks (§s-jau82aq9juv9zzh) or in the table of checks of an extension (§s-gpzs5fcxvp6jkrp);\n- that the specification and the code still agree with each other;\n- that the task file (§s-rrgwyrexcb2schp), each commit that changes the system's code, and each finished task conform to the rules on tasks that are listed in the main table of checks.\n\nEvery check except the review (§s-m4h279nbaqkpa3t) is deterministic.\n\nA failed check refuses the change, unless the table that lists the check says otherwise (§s-jau82aq9juv9zzh).",
                   "refs": [
@@ -1889,12 +1889,12 @@
                   "sid": "s-m4h279nbaqkpa3t",
                   "kind": "TextRule",
                   "title": "What the independent reviewer judges",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "a03046d3b4ff50e53fe3c0e5ea0145257ea84bcd8b7f908ad8f1ae37b4fef4cb",
+                    "fingerprint": "88e8fda34dcdaf3630bd8b3ad3b77968068fd52fb210b89877b2e3ec09b1588d",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-30T21:26:50Z"
+                    "updatedAt": "2026-12-31T11:28:15Z"
                   },
                   "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it and of the project's files that they let it open (§s-nyh9yk22ba6g77q, §s-4uatwmdqxdvef94):\n- for every commit that changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3): whether that code does what the rules named in the commit say and does nothing that they do not say;\n- for every commit that changes the system's code outside the files generated from the specification: whether, for each rule to which that code is bound before or after the commit, the tests bound to the rule check everything that the rule requires;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for every push that sends the last commit of a task (§s-rrgwyrexcb2schp, §s-zrk74kau78qxh83) of which at least one step is marked as done: whether the task is accomplished. A task is accomplished if all of the following hold after the push:\n  - the task has achieved what the task file says that it is to achieve;\n  - each rule that the task implements is implemented in full. The only exception is a part of a rule that the task file names as left out and that the rule on the rules that a task implements (§s-dp76x2zfcrk6a9j) allows the task to leave out;\n  - the tests bound to each rule that the task implements check everything that the rule requires, apart from such a part;\n  - the code and the tests of each step are consistent with those of the other steps;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether each node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.",
                   "refs": [
@@ -2157,7 +2157,8 @@
                     ],
                     "tests": [
                       "skills/tools/test/unit/gates.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer, on a commit that changes code, to judge whether the tests of each rule bound to that code check everything that the rule requires",
-                      "skills/tools/test/unit/request-approval.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer to judge, for each node that a request names, whether the node falls under the case that the request names"
+                      "skills/tools/test/unit/request-approval.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer to judge, for each node that a request names, whether the node falls under the case that the request names",
+                      "skills/tools/test/unit/review-task.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer of a task whether the task has achieved what its task file says that it is to achieve, whether each of its rules is implemented and tested in full, and whether its steps are consistent with one another"
                     ],
                     "readBefore": [
                       "tests",
@@ -7398,12 +7399,12 @@
               "sid": "s-jau82aq9juv9zzh",
               "kind": "TableRule",
               "title": "The main table of checks",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "b08337da2d1456540843fec9346768deea874a7a4f8756b472b0f703629f0631",
+                "fingerprint": "5a0247a46a636e06b0f98c3ddb10a87a5aaf201403b5c47f86d6adec0d7c2c7b",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T16:36:53Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "This table contains the complete list of the checks of the SpecSheriff guidelines that run after an edit to the specification, to the code, including its tests, or to the task file (§s-rrgwyrexcb2schp).",
               "refs": [
@@ -9990,7 +9991,13 @@
                             "location": "_guidelines/spec/10.1.63",
                             "sid": "s-ys53mz68fgm9drv",
                             "kind": "TextRule",
-                            "status": "draft",
+                            "status": "approved",
+                            "approval": {
+                              "fingerprint": "9783a70638d212ffde86991aeb258d8b5c038f6301996cd4f9c5f9250c7549bf",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-31T11:28:15Z"
+                            },
                             "text": "Each task (§s-rrgwyrexcb2schp) that the independent reviewer judges on a push is accomplished in the sense defined by the rule on what the reviewer judges (§s-m4h279nbaqkpa3t)",
                             "refs": [
                               {
@@ -10050,12 +10057,12 @@
               "sid": "s-epaw9sgyaajzn8g",
               "kind": "TextRule",
               "title": "When the checks run",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "bf0fd8d9746643b1609fb6171e0dd5ef731d941352a3dfa53bb2a55b321b3b8a",
+                "fingerprint": "d1abc1c160019c3b4add84e059ffc8c03148d66ca281711be0eb51d5be5d6eb9",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-29T14:17:18Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a shell command whose text contains a call to the command that records an owner's own approval of a node: the check that lets the shell command run only after the person that the agent is working with confirms it, and that refuses the shell command where the agent's harness cannot ask for that confirmation (§s-ctkr3q6j9fpf4sw);\n- before an agent runs a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks: the check that refuses the shell command (§s-pq2c9y7b69ttjsg);\n- when an agent requests an approval on an owner's behalf (§s-m76xuqwahcmak4r): the checks that can refuse the request before the reviewer judges it;\n- once an agent's request for an approval on an owner's behalf has passed the checks that can refuse it: the review of the request, in which an independent reviewer makes the judgement that the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names for such a request;\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension. The only exception is the check that finds a commit that changes the system's code and marks no step of the task file as done (§s-xa55sq7xg3e3rvp), which runs only on a commit;\n- on a commit: every check in those tables except the tests and the reviews;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names a judgement: the review of each task (§s-rrgwyrexcb2schp) that the judgement concerns, in which an independent reviewer makes that judgement;\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
               "refs": [
@@ -10558,7 +10565,13 @@
               "sid": "s-4uatwmdqxdvef94",
               "kind": "TextRule",
               "title": "What the reviewer of a task is given",
-              "status": "draft",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "d1dd884b51aca75a3629abb65c68324a58fab9a09490123bb1dfa033b831d112",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-31T11:28:15Z"
+              },
               "text": "For the review of a task (§s-rrgwyrexcb2schp), the SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) the following:\n- the task file (§s-fyr7c22b5mtg26b) as it was just before the last commit of the task deleted it (§s-zrk74kau78qxh83);\n- each change that a commit of the task made to the task file;\n- the message of each commit of the task;\n- the wording (§s-5ah25f6gy99panq), as it is after the push, of each node that the task file or one of these messages names;\n- the path of each file that the commits of the task add, change or remove, apart from the files generated from the specification (§s-qyjw8xez6t6adc3).\n\nThey also show the reviewer the code and the tests that are bound, directly or through a chain of `implements` links (§s-sn6au3vcr9uy5pm), to each rule that the task implements, as they are after the push.\n\nThe reviewer opens this code and these tests itself. The SpecSheriff tools tell it where they are. Of the files of the project and of the user, the reviewer can read only those that git tracks, as they are after the push. It can change none of them. Where the SpecSheriff tools cannot restrict the reviewer in this way, they give it this code and these tests in full instead.",
               "reason": "To judge whether a task is accomplished, the reviewer needs to see both what the task was to achieve and what it has achieved. No single commit shows both.",
               "examples": [
@@ -10627,7 +10640,18 @@
                 }
               ],
               "meta": {
-                "readBefore": []
+                "readBefore": [],
+                "tests": [
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-4uatwmdqxdvef94 gives the reviewer of a task the code and the tests in full where the SpecSheriff tools cannot restrict what it reads",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-4uatwmdqxdvef94 tells a task's reviewer that opens the code and the tests itself where they are, lets it read only the files that git tracks, as they are after the push, and lets it change nothing",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-4uatwmdqxdvef94 gives the reviewer each change that a commit of the task made to the task file, so that a step that a commit removed is still seen",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-4uatwmdqxdvef94 gives the reviewer the path of each file that the commits of the task add, change or remove",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-4uatwmdqxdvef94 gives the reviewer the task file as it was just before the last commit of the task deleted it",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-4uatwmdqxdvef94 gives the reviewer the whole message of each commit of the task",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-4uatwmdqxdvef94 gives the reviewer the wording, as it is after the push, of each node that the task file or the message of one of the task's commits names",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-4uatwmdqxdvef94 leaves the files generated from the specification out of the list of the files that the task changed",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-4uatwmdqxdvef94 shows the reviewer the code and the tests that are bound, directly or through a chain of implements links, to each rule that the task implements, as they are after the push"
+                ]
               }
             },
             {
@@ -10723,10 +10747,12 @@
               "sid": "s-94k7b6r5kf65udf",
               "kind": "TextRule",
               "title": "A review that cannot be carried out",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "ebbb1c7eeee3e086f8e4085783eff2173cf42d18f9fb1afa8610d45a33d1e1c8",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "479df7a2117b2992bd09bbb5ea823dd44e0ea742370ca564fa855a868a4cbb27",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "The SpecSheriff tools refuse a commit for which the reviewer must make at least one judgement other than the one on comments (§s-m4h279nbaqkpa3t), or a push for which the reviewer must make a judgement, unless the reviewer gives an answer that the tools can read. The refusal says why the review could not be carried out. Where a commit needs only the judgement on comments, the tools issue a warning that says why the review could not be carried out.",
               "refs": [
@@ -10762,7 +10788,8 @@
                 "tests": [
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-94k7b6r5kf65udf gives the reason that Antigravity CLI reports in the error field of the JSON object that it prints",
                   "skills/tools/test/unit/gates.test.ts::@spec s-94k7b6r5kf65udf refuses the commit where the runner's CLI exits with an error, and states the reason that the CLI reports, wherever in its output the CLI prints it",
-                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-94k7b6r5kf65udf gives the reason that Gemini CLI reports in the JSON object at the end of its standard error, and the one that Qwen Code reports in the last event that it prints"
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-94k7b6r5kf65udf gives the reason that Gemini CLI reports in the JSON object at the end of its standard error, and the one that Qwen Code reports in the last event that it prints",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-94k7b6r5kf65udf refuses the push where the review of a task cannot be carried out, and says why"
                 ],
                 "readBefore": [
                   "commit"
@@ -11494,6 +11521,13 @@
               ],
               "meta": {
                 "tests": [
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax a commit is refused where any one of the project's own tools, generators and checks fails, and where any one SpecSheriff check fails",
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax on a commit, the check for a key written more than once and the validation against the schema run after the project's own tools that rewrite files. The project's own checks and the other SpecSheriff checks run only after both have passed",
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax on a commit, the project's own tools that rewrite files run first, then its generators, then the rest of its own tools and its own checks, and then the SpecSheriff checks. Every one of these runs regardless of what failed before it",
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax on a push, the project's own tools that rewrite files run first, then the rest of its own tools, and then the reviewer of a finished task, even where some of these tools have failed",
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax on a push, the tests of the system's code run even where one of the project's own tools has failed, and the push is refused",
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they look for the tasks that the push finishes",
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax where the SpecSheriff tools cannot run, the project's own tools still run on a commit and on a push, and the git hook says that no SpecSheriff check ran. The commit or the push is refused only where one of the project's own tools fails",
                   "skills/tools/test/e2e/hooks.test.ts::@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they decide whether the tests run"
                 ],
                 "readBefore": []

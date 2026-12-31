@@ -98,8 +98,8 @@ node "${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs" session-start --plugin-only "--data=
    the files holding its tests, under the key `tests`, such as `src/**/*.ts` and `test/**/*.test.ts`;
    and the command that runs the tests, under the key `testCommand`. A pattern that is only a folder's
    name matches none of the files inside that folder.
-3. The independent reviewer runs on each commit in which it has something to judge, at the user's
-   expense, with the settings that the user's git configuration holds for its runner. The runner is the
+3. The independent reviewer runs on each commit in which it has something to judge and on each push that
+   completes a task, at the user's expense, with the settings that the user's git configuration holds for its runner. The runner is the
    agent's CLI that `sheriff review` starts for each review: `claude` is the Claude Code CLI, `codex` is the
    Codex CLI, `agy` is Antigravity CLI, `gemini` is Gemini CLI and `qwen` is Qwen Code.
 

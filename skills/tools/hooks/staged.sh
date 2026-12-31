@@ -1,6 +1,7 @@
-# Sourced by the hooks that judge the commit being made: writes what is staged out to a directory of
-# its own and points git at it, so that the checks read the commit, never what it does not hold. It places
-# there too what git ignores outside specs/, which git also ignores there.
+# Sourced by the hooks that judge the commit being made, and by the pre-push hook for each task that it has reviewed. It writes the
+# files in git's index out to a directory of its own and makes that directory git's working tree, so that the checks read only
+# what the commit holds. For a commit, the index is what is staged. The pre-push hook first reads the pushed commit into an index
+# of its own. This script also places in that directory what git ignores outside specs/, which git also ignores there.
 root=$(git rev-parse --show-toplevel) || exit 1
 case "${GIT_INDEX_FILE:-}" in
   "" | /* | [A-Za-z]:*) ;;

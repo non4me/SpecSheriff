@@ -288,7 +288,7 @@ function reviewerSettings(runner) {
   const asked = `specsheriff.review.${runner}Asked`;
   const lacking = defaults.filter(({ now }) => now === null);
   if (git("config", "--get", asked) !== "true" && lacking.length) {
-    tell(`SpecSheriff: the independent reviewer runs at this user's cost, on each commit that gives it something to judge and when the agent asks it to approve nodes on this user's behalf. These settings of its runner ${runner} are not confirmed on this machine:`);
+    tell(`SpecSheriff: the independent reviewer runs at this user's cost, on each commit that gives it something to judge, on each push that completes a task and when the agent asks it to approve nodes on this user's behalf. These settings of its runner ${runner} are not confirmed on this machine:`);
     for (const { key, shown } of lacking) tell(`  ${key}: default ${shown}`);
     tell("Offer the user each default to confirm or replace, and write each value they answer, the default included, with git config --global specsheriff.review.<setting> <value>. Write nothing they have not answered; until they do, each review runs at the default and says so. This is asked once on this machine.");
     git("config", "--global", asked, "true");

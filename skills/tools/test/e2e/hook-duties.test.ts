@@ -1,13 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { file, node, OWNER, repo, sid, writing } from "../fixture.ts";
+import { ORDER_RULE } from "../../src/model.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
-import { approveSpecification, codeProject, OPEN, OWN_GENERATORS, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
+import { approveSpecification, cite, codeProject, commitAll, OPEN, OWN_GENERATORS, put, stepText, taskText, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
 import { CODEX_TOOLS, codexHome, codexHook, current, handed, pathWithNode, PLUGIN, pluginHook, plugins, slashed, TOOLS } from "../plugin.ts";
 
 // Each test runs a hook as it is installed: an agent's hook by the command that the hooks file of the plugin for Claude Code
@@ -298,22 +299,26 @@ function withPath(env: NodeJS.ProcessEnv, dir: string): NodeJS.ProcessEnv {
 
 /**
  * A fake Claude Code CLI that the reviewer's runner, claude, starts. It is placed first on a separate PATH. Each time it runs, it
- * appends a line to the file `log` and a line with its arguments to the file `args`. It answers with the verdict `verdict`, which passes the commit unless a test gives another. On Windows, sheriff review starts the program
+ * appends a line to the file `log` and a line with its arguments to the file `args`. To the file `seen`, it appends what it is given: its input and the code of `src/open.ts` in its copy of the project's files. It answers with the verdict `verdict`, which passes the commit unless a test gives another. On Windows, sheriff review starts the program
  * that an npm command shim (a .cmd file) points to. On other systems, it starts the program `claude` on the PATH.
  */
-function fakeReviewer(verdict: object = { verdict: "pass", findings: [] }): { env: NodeJS.ProcessEnv; log: string; args: string } {
+function fakeReviewer(verdict: object = { verdict: "pass", findings: [] }): { env: NodeJS.ProcessEnv; log: string; args: string; seen: string } {
   const bin = slashed(mkdtempSync(join(tmpdir(), "sheriff-reviewer-")));
   const log = `${bin}/runs`;
   const args = `${bin}/args`;
+  const seen = `${bin}/seen`;
   writeFileSync(join(bin, "reviewer.js"), [
     `require("fs").appendFileSync(${JSON.stringify(log)}, "review\\n");`,
     `require("fs").appendFileSync(${JSON.stringify(args)}, process.argv.slice(2).join(" ") + "\\n");`,
-    "process.stdin.resume();",
-    `process.stdin.on("end", () => process.stdout.write(${JSON.stringify(JSON.stringify(verdict))}));`,
+    'let input = "";',
+    'process.stdin.on("data", (chunk) => (input += chunk)).on("end", () => {',
+    `  require("fs").appendFileSync(${JSON.stringify(seen)}, JSON.stringify({ input, open: require("fs").readFileSync("project/src/open.ts", "utf8") }) + "\\n");`,
+    `  process.stdout.write(${JSON.stringify(JSON.stringify(verdict))});`,
+    "});",
   ].join("\n") + "\n");
   writeFileSync(join(bin, "claude.cmd"), '@node "%~dp0\\reviewer.js" %*\r\n');
   writeFileSync(join(bin, "claude"), `#!/bin/sh\nexec node "${bin}/reviewer.js" "$@"\n`, { mode: 0o755 });
-  return { env: withPath(current(machine.env), bin), log, args };
+  return { env: withPath(current(machine.env), bin), log, args, seen };
 }
 
 test("@spec s-477gtdrkw34dzxw the checks that are run on a commit read an extension that the project has chosen, and the extension's schema, as they are delivered with the SpecSheriff tools that run those checks", () => {
@@ -544,6 +549,365 @@ test("@spec s-477gtdrkw34dzxw the commit-msg hook copies what is staged into a s
   const after = lines.slice(lines.indexOf("commit-msg") + 1);
   assert.ok(lines.includes("commit-msg") && after.length > 0, lines.join("\n"));
   assert.ok(after.every((line) => line === "generator, notes.txt absent"), lines.join("\n"));
+});
+
+/** Gives a project a bare repository on disk as its origin. */
+function withOrigin(root: string): string {
+  const remote = mkdtempSync(join(tmpdir(), "sheriff-remote-"));
+  git(remote, "init", "-q", "--bare");
+  git(root, "remote", "add", "origin", remote);
+  return root;
+}
+/** A project that sheriff init has set up, with all of its files committed. Its specification is a draft, so no test runs before a push. */
+function drafted(): string {
+  const root = withOrigin(hooked());
+  commitAll(root, "Set up");
+  return root;
+}
+/** Adds to a project, without the git hooks, the two commits of a task that makes the code of "open" return `amount`, and returns the last one. */
+function finishTask(root: string, title: string, amount: string): string {
+  put(root, "src/open.ts", OPEN.replace("return amount;", `return ${amount};`));
+  put(root, "sheriff.task.md", taskText(title, stepText("Changing the amount.", cite("open"))));
+  commitAll(root, `Accounts: ${title} (${sid("open")})`);
+  rmSync(join(root, "sheriff.task.md"));
+  return commitAll(root, `Accounts: ${title} is finished`);
+}
+/** Pushes the given refs on a machine where the CLI of the reviewer's runner is the given fake. */
+function push(root: string, reviewer: { env: NodeJS.ProcessEnv }, ...refs: string[]) {
+  const { status, stderr } = spawnSync("git", ["push", "-q", "origin", ...refs], { cwd: root, encoding: "utf8", env: current(reviewer.env) });
+  return { status, stderr };
+}
+const WRONG = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "the amount is wrong" };
+const REFUSAL = { verdict: "refuse", findings: [WRONG] };
+
+test("@spec s-477gtdrkw34dzxw the pre-push hook compares the working tree with the pushed commit, then runs sheriff review for the task, and then runs the tests, until one of these gives it a reason to refuse the push", () => {
+  const root = pushing();
+  const tests = logFile();
+  testCommand(root, `echo tests >> '${tests}'`);
+  finishTask(root, "Amounts", "amount * 2");
+  const refusing = fakeReviewer(REFUSAL);
+  put(root, "notes.txt", "a draft\n");
+  const differing = push(root, refusing, "HEAD");
+  assert.notEqual(differing.status, 0);
+  assert.match(differing.stderr, /notes\.txt/);
+  assert.deepEqual([linesOf(refusing.log), linesOf(tests)], [[], []], "neither the review nor the tests run");
+  rmSync(join(root, "notes.txt"));
+  const refused = push(root, refusing, "HEAD");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /the amount is wrong/);
+  assert.deepEqual([linesOf(refusing.log), linesOf(tests)], [["review"], []], "the tests do not run");
+  const passing = fakeReviewer();
+  const pushed = push(root, passing, "HEAD");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.deepEqual([linesOf(passing.log), linesOf(tests)], [["review"], ["tests"]]);
+});
+
+/** Adds to a project a generator that needs a library that git ignores. `sheriff review` can tell that a file is generated, and so exclude it from the files that a task changed, only where the generator finds that library. */
+function generatingWithLibrary(root: string): void {
+  withGenerator(root);
+  withLibrary(root);
+  sheriff(root, "types");
+  sheriff(root, "reindex");
+}
+
+test("@spec s-477gtdrkw34dzxw for the review of a task, the pre-push hook writes out the files of the commit whose files the reviewer judges to a directory of its own, with the files that git ignores, and runs sheriff review there", () => {
+  const root = drafted();
+  const main = git(root, "branch", "--show-current").stdout.trim();
+  put(root, ".gitignore", "md-version/\nspecs/_map/\nnode_modules/\n");
+  commitAll(root, "The libraries are ignored");
+  git(root, "checkout", "-q", "-b", "work");
+  generatingWithLibrary(root);
+  finishTask(root, "Amounts", "amount * 2");
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 4;"));
+  commitAll(root, "A later change");
+  git(root, "checkout", "-q", main);
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 9;"));
+  git(root, "add", "-A");
+  put(root, "notes.txt", "Not staged.\n");
+  const status = git(root, "status", "--porcelain").stdout;
+  const reviewer = fakeReviewer();
+  const pushed = push(root, reviewer, "work");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  const [seen, ...others] = linesOf(reviewer.seen).map((line) => JSON.parse(line));
+  assert.deepEqual(others, []);
+  assert.match(seen.open, /return amount \* 4;/);
+  assert.match(seen.input, /^- src\/open\.ts$/m);
+  assert.doesNotMatch(seen.input, /^- gen\/titles\.txt$/m, "the generator found its library");
+  assert.equal(git(root, "status", "--porcelain").stdout, status, "what is staged and the working tree stay as they were");
+});
+
+test("@spec s-6xq3kzr8wfm2n7p the pre-push hook places the files that git ignores in the directory into which it writes out the files of a pushed commit, so that a project's generator finds a library installed for the project", () => {
+  const root = drafted();
+  generatingWithLibrary(root);
+  finishTask(root, "Amounts", "amount * 2");
+  const reviewer = fakeReviewer();
+  const generatedIsNamed = (ref: string) => {
+    const pushed = push(root, reviewer, `HEAD:refs/heads/${ref}`);
+    assert.equal(pushed.status, 0, pushed.stderr);
+    git(root, "update-ref", "-d", `refs/remotes/origin/${ref}`);
+    return /^- gen\/titles\.txt$/m.test(JSON.parse(linesOf(reviewer.seen).at(-1)!).input);
+  };
+  assert.equal(generatedIsNamed("with"), false, "the generator found its library");
+  rmSync(join(root, "node_modules"), { recursive: true });
+  assert.equal(generatedIsNamed("without"), true, "without the library, the generator fails");
+});
+
+test("@spec s-3bupkra3tg7wd6c a push that sends the last commit of a task runs the reviewer once, and is refused where the verdict refuses the task. No other push runs the reviewer", () => {
+  const root = drafted();
+  const last = finishTask(root, "Amounts", "amount * 2");
+  const passing = fakeReviewer();
+  const earlier = push(root, passing, `${last}~1:refs/heads/work`);
+  assert.equal(earlier.status, 0, earlier.stderr);
+  assert.deepEqual(linesOf(passing.log), [], "the push does not send the last commit");
+  const refused = push(root, fakeReviewer(REFUSAL), "HEAD");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, new RegExp(`^the task "Amounts": src/open\\.ts:3: ${sid("open")}: the amount is wrong$`, "m"));
+  git(root, "tag", "-a", "v1", "-m", "v1");
+  const tagged = push(root, fakeReviewer(REFUSAL), "v1");
+  assert.notEqual(tagged.status, 0, "a tag also sends the last commit");
+  const pushed = push(root, passing, "HEAD:refs/heads/work");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.deepEqual(linesOf(passing.log), ["review"]);
+  for (const ref of ["HEAD:refs/heads/another", "v1", ":refs/heads/work"]) {
+    const again = push(root, passing, ref);
+    assert.equal(again.status, 0, again.stderr);
+  }
+  assert.deepEqual(linesOf(passing.log), ["review"], "a remote-tracking branch contains the last commit");
+});
+
+test("@spec s-3bupkra3tg7wd6c where several refs of a push contain the last commit of a task, the pre-push hook has the task reviewed once, on the files of the commit pointed to by the first of these refs that git passes to the hook", () => {
+  const root = drafted();
+  const passed = logFile();
+  put(root, ".githooks/pre-push.d/refs.sh", `#!/bin/sh\ncat >> '${passed}'\n`);
+  finishTask(root, "Amounts", "amount * 2");
+  const factors = new Map<string, number>();
+  for (const factor of [4, 5]) {
+    put(root, "src/open.ts", OPEN.replace("return amount;", `return amount * ${factor};`));
+    factors.set(commitAll(root, `A later change, ${factor}`), factor);
+  }
+  const commits = [...factors.keys()];
+  const judged = [commits, [...commits].reverse()].map((order, i) => {
+    rmSync(passed, { force: true });
+    const reviewer = fakeReviewer();
+    const branches = order.map((_, n) => `push-${i}-${n}`);
+    const pushed = push(root, reviewer, ...order.map((commit, n) => `${commit}:refs/heads/${branches[n]}`));
+    assert.equal(pushed.status, 0, pushed.stderr);
+    // Without the remote-tracking branches, the next push finishes the task again.
+    for (const branch of branches) git(root, "update-ref", "-d", `refs/remotes/origin/${branch}`);
+    const first = linesOf(passed)[0]!.split(" ")[1]!;
+    const seen = linesOf(reviewer.seen).map((line) => JSON.parse(line).open);
+    assert.equal(seen.length, 1, "the task is reviewed once");
+    assert.ok(seen[0].includes(`return amount * ${factors.get(first)};`), seen[0]);
+    return first;
+  });
+  assert.deepEqual(judged, commits, "git passes the refs of the two pushes in opposite orders");
+});
+
+test("@spec s-33ayhgzqvqcf8qu where sheriff review refuses several tasks on one push, it adds one line to the log for each of them", () => {
+  const root = drafted();
+  finishTask(root, "Amounts", "amount * 2");
+  const pushedCommit = finishTask(root, "More amounts", "amount * 3");
+  const refused = push(root, fakeReviewer(REFUSAL), "HEAD");
+  assert.notEqual(refused.status, 0);
+  const log = linesOf(join(root, ".git", "specsheriff", "refusals.jsonl")).map((line) => JSON.parse(line));
+  assert.deepEqual(log.map(({ subject }) => subject).sort(), ["Amounts", "More amounts"]);
+  for (const { commit: judged, findings } of log) assert.deepEqual([judged, findings], [pushedCommit, [WRONG]]);
+});
+
+test("@spec s-b6qdtghnyha3fhk the pre-push hook says that no test ran, but only where it has found no reason to refuse the push", () => {
+  const root = drafted();
+  finishTask(root, "Amounts", "amount * 2");
+  const refused = push(root, fakeReviewer(REFUSAL), "HEAD");
+  assert.notEqual(refused.status, 0);
+  assert.doesNotMatch(refused.stderr, /no test ran/);
+  const pushed = push(root, fakeReviewer(), "HEAD");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.match(pushed.stderr, /no test ran/);
+  put(root, ".githooks/pre-push.d/fails.sh", "#!/bin/sh\nexit 1\n");
+  commitAll(root, "A tool that fails");
+  const failed = push(root, fakeReviewer(), "HEAD");
+  assert.notEqual(failed.status, 0);
+  assert.doesNotMatch(failed.stderr, /no test ran/);
+});
+
+/**
+ * A project with all of its files committed. The project has the following of its own:
+ * - two tools named `tidy`, one for the pre-commit hook and one for the pre-push hook. The project's guidelines list both as tools that rewrite files;
+ * - a generator named `generator`;
+ * - two tools named `scan`, one for each of these hooks. This name comes before `tidy` in byte order;
+ * - a check named `check`.
+ *
+ * Each of these appends its name to the file `log` when it runs. The function `during` runs an action. During the action, each of these whose
+ * name is in `failing` fails. The function returns the result of the action and the lines that the action added to the log, without repeated lines.
+ */
+function withOwnSteps(log: string) {
+  const root = hooked();
+  const guidelines = (name: string, change: (children: object[]) => void) => {
+    const path = join(root, "specs", "_guidelines", name);
+    const data = JSON.parse(readFileSync(path, "utf8"));
+    change(data.nodes[0].children);
+    writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+  };
+  const OWN_CHECKS = "s-2fau85dfyyeq66m";
+  const refined = { [ORDER_RULE]: "the order of tools and checks", [OWN_GENERATORS]: "a project's own generators", [OWN_CHECKS]: "a project's own checks" };
+  guidelines("spec.json", (children) => children.push(...Object.entries(refined).map(([id, name]) => ({ ...node(name), sid: id }))));
+  withGenerator(root);
+  guidelines("project.json", (children) => children.push(
+    node("our rewriters", { refs: [{ type: "refines", to: ORDER_RULE }], list: { of: "the tools that rewrite files", members: ["pre-commit.d/tidy.sh", "pre-push.d/tidy.sh"] } }),
+    node("our checks", { refs: [{ type: "refines", to: OWN_CHECKS }], list: { of: "the project's own checks", members: ["check"] } }),
+  ));
+  const settings = join(root, "sheriff.config.json");
+  const checks = [{ rule: sid("our checks"), name: "check", command: "node check.mjs", code: ["check.mjs"], tests: [] }];
+  writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), checks }, null, 2) + "\n");
+  sheriff(root, "reindex");
+  sheriff(root, "approve", ...Object.keys(refined), sid("our rewriters"), sid("our checks"));
+  sheriff(root, "types");
+  sheriff(root, "reindex");
+  // A tool, the generator or the check fails where a file named `<log>-<its name>` exists.
+  for (const path of ["pre-commit.d/tidy", "pre-commit.d/scan", "pre-push.d/tidy", "pre-push.d/scan"]) {
+    const name = path.split("/")[1];
+    put(root, `.githooks/${path}.sh`, `#!/bin/sh\necho ${name} >> '${log}'\n[ ! -e '${log}-${name}' ]\n`);
+  }
+  const logging = (name: string) => `import { appendFileSync, existsSync } from "node:fs";\nappendFileSync("${log}", "${name}\\n");\nif (existsSync("${log}-${name}")) throw new Error("the ${name} fails");\n`;
+  put(root, "gen.mjs", logging("generator") + readFileSync(join(root, "gen.mjs"), "utf8"));
+  put(root, "check.mjs", `${logging("check")}process.stdin.resume();\n`);
+  commitAll(root, "Set up");
+  const during = <T>(failing: string[], action: () => T): { result: T; ran: string[] } => {
+    for (const name of failing) writeFileSync(`${log}-${name}`, "");
+    rmSync(log, { force: true });
+    const result = action();
+    for (const name of failing) rmSync(`${log}-${name}`);
+    return { result, ran: [...new Set(linesOf(log))] };
+  };
+  return { root, during };
+}
+/** Commits everything in the working tree through the git hooks. It returns the exit status, and the output of git and of the hooks as a single string. */
+function commitEverything(root: string) {
+  const { status, stdout } = spawnSync("sh", ["-c", "git add -A && git commit -qm 'Docs: a change' 2>&1"], { cwd: root, encoding: "utf8", env: current(machine.env) });
+  return { status, said: stdout };
+}
+const OWN_STEPS = ["tidy", "generator", "scan", "check"];
+/** For each step in OWN_STEPS, in the same order, what is printed when that step fails. */
+const FAILURES = [/tidy\.sh failed/, /the generator fails/, /scan\.sh failed/, /the check fails/];
+/** One change for each of `sheriff validate`, `sheriff binding` and `sheriff citations`, which only that command refuses, and what the command then prints. */
+const BREACHES: Array<{ breach: (root: string) => void; said: RegExp }> = [
+  { breach: (root) => put(root, "specs/contracts/c.json", readFileSync(join(root, "specs/contracts/c.json"), "utf8").replace(/"location": "contracts\/1"/, '"location": "contracts/77"')), said: /contracts\/77/ },
+  { breach: (root) => put(root, "src/open.ts", OPEN + "export function close() {}\n"), said: /close carries no SpecTag/ },
+  { breach: (root) => put(root, "README.md", `See ${cite("no such node")}.\n`), said: new RegExp(`README\\.md.*${sid("no such node")}`) },
+];
+/** Checks that the text matches each of the patterns, and that the first match of each comes after the first match of the pattern before it. */
+function assertOrder(text: string, patterns: RegExp[]): void {
+  const places = patterns.map((pattern) => text.search(pattern));
+  assert.ok(places.every((place, i) => place > (places[i - 1] ?? -1)), `${places.join(", ")}\n${text}`);
+}
+
+test("@spec s-pcnyfp7gev7syax on a commit, the project's own tools that rewrite files run first, then its generators, then the rest of its own tools and its own checks, and then the SpecSheriff checks. Every one of these runs regardless of what failed before it", () => {
+  const { root, during } = withOwnSteps(logFile());
+  put(root, "notes.txt", "A note.\n");
+  const passed = during([], () => commitEverything(root));
+  assert.equal(passed.result.status, 0, passed.result.said);
+  assert.deepEqual(passed.ran, OWN_STEPS);
+  for (const { breach } of BREACHES) breach(root);
+  const refused = during(OWN_STEPS, () => commitEverything(root));
+  assert.notEqual(refused.result.status, 0);
+  assert.deepEqual(refused.ran, OWN_STEPS);
+  for (const { said } of BREACHES) assertOrder(refused.result.said, [...FAILURES, said]);
+});
+
+test("@spec s-pcnyfp7gev7syax a commit is refused where any one of the project's own tools, generators and checks fails, and where any one SpecSheriff check fails", () => {
+  const { root, during } = withOwnSteps(logFile());
+  put(root, "notes.txt", "A note.\n");
+  for (const [i, failing] of OWN_STEPS.entries()) {
+    const { result } = during([failing], () => commitEverything(root));
+    assert.notEqual(result.status, 0, failing);
+    assert.match(result.said, FAILURES[i]!);
+  }
+  for (const { breach, said } of BREACHES) {
+    breach(root);
+    const { status, said: output } = commitEverything(root);
+    assert.notEqual(status, 0, output);
+    assert.match(output, said);
+    for (const other of BREACHES) if (other.said !== said) assert.doesNotMatch(output, other.said);
+    git(root, "reset", "-q", "--hard");
+  }
+});
+
+test("@spec s-pcnyfp7gev7syax on a commit, the check for a key written more than once and the validation against the schema run after the project's own tools that rewrite files. The project's own checks and the other SpecSheriff checks run only after both have passed", () => {
+  const { root, during } = withOwnSteps(logFile());
+  for (const { breach } of BREACHES) breach(root);
+  const path = join(root, "specs", "contracts", "c.json");
+  const text = readFileSync(path, "utf8");
+  for (const [broken, said] of [['"status": "draft",\n      "status": ', /is written 2 times in one object/], ['"unknown": 1,\n      "status": ', /unknown/]] as const) {
+    writeFileSync(path, text.replace('"status": ', broken));
+    const { result, ran } = during(["tidy"], () => commitEverything(root));
+    assert.notEqual(result.status, 0);
+    assertOrder(result.said, [FAILURES[0]!, said]);
+    for (const other of BREACHES) assert.doesNotMatch(result.said, other.said);
+    assert.ok(ran.includes("scan") && !ran.includes("check"), ran.join(", "));
+  }
+});
+
+test("@spec s-pcnyfp7gev7syax on a push, the project's own tools that rewrite files run first, then the rest of its own tools, and then the reviewer of a finished task, even where some of these tools have failed", () => {
+  const reviewer = fakeReviewer();
+  const { root, during } = withOwnSteps(reviewer.log);
+  withOrigin(root);
+  finishTask(root, "Amounts", "amount * 2");
+  for (const failing of [["tidy", "scan"], ["tidy"], ["scan"], []]) {
+    const { result, ran } = during(failing, () => push(root, reviewer, "HEAD"));
+    assert.equal(result.status === 0, failing.length === 0, result.stderr);
+    // sheriff review runs the generator to find out which of the changed files are generated.
+    assert.deepEqual(ran, ["tidy", "scan", "generator", "review"], result.stderr);
+  }
+});
+
+test("@spec s-pcnyfp7gev7syax on a push, the tests of the system's code run even where one of the project's own tools has failed, and the push is refused", () => {
+  const root = pushing();
+  const log = logFile();
+  put(root, ".githooks/pre-push.d/fails.sh", `#!/bin/sh\necho tool >> '${log}'\nexit 1\n`);
+  git(root, "add", "-A");
+  testCommand(root, `echo tests >> '${log}'`);
+  const { status, stderr } = git(root, "push", "-q", "origin", "HEAD");
+  assert.notEqual(status, 0);
+  assert.match(stderr, /fails\.sh failed/);
+  assert.deepEqual(linesOf(log), ["tool", "tests"]);
+});
+
+test("@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they look for the tasks that the push finishes", () => {
+  const root = drafted();
+  const first = finishTask(root, "Amounts", "amount * 2");
+  // Without the object of an earlier commit, git cannot read the history of the task file.
+  const lost = git(root, "rev-parse", `${first}~2`).stdout.trim();
+  const object = join(root, ".git", "objects", lost.slice(0, 2), lost.slice(2));
+  chmodSync(object, 0o666);
+  rmSync(object);
+  const refused = push(root, fakeReviewer(), "HEAD");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /the push is refused, since the SpecSheriff tools could not find the tasks that it finishes/);
+});
+
+test("@spec s-pcnyfp7gev7syax where the SpecSheriff tools cannot run, the project's own tools still run on a commit and on a push, and the git hook says that no SpecSheriff check ran. The commit or the push is refused only where one of the project's own tools fails", () => {
+  const root = hooked();
+  commitAll(root, "Set up");
+  withOrigin(root);
+  const log = logFile();
+  // The tool `a` fails where a file named `<log>-fails` exists.
+  for (const hook of ["pre-commit", "pre-push"]) {
+    put(root, `.githooks/${hook}.d/a.sh`, `#!/bin/sh\necho '${hook} a' >> '${log}'\n[ ! -e '${log}-fails' ]\n`);
+    put(root, `.githooks/${hook}.d/b.sh`, `#!/bin/sh\necho '${hook} b' >> '${log}'\n`);
+  }
+  // On this machine, the hooks find no SpecSheriff tools.
+  const { env } = plugins();
+  for (const [hook, args] of [["pre-commit", ["commit", "-q", "--allow-empty", "-m", "A change"]], ["pre-push", ["push", "-q", "origin", "HEAD"]]] as const) {
+    for (const fails of [true, false]) {
+      if (fails) writeFileSync(`${log}-fails`, "");
+      else rmSync(`${log}-fails`);
+      rmSync(log, { force: true });
+      const { status, stderr } = spawnSync("git", args, { cwd: root, encoding: "utf8", env });
+      assert.equal(status === 0, !fails, `${hook}: ${stderr}`);
+      assert.match(stderr, /no check of SpecSheriff ran/, hook);
+      assert.deepEqual(linesOf(log), [`${hook} a`, `${hook} b`]);
+    }
+  }
 });
 
 /** The PATH without the directories that hold Node.js, so that a hook finds no Node.js on it. */

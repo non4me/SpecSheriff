@@ -63,6 +63,25 @@ export function codeProject(): string {
   return root;
 }
 
+/** Cites nodes, given by their names in the test, in the way that a task file does. */
+export const cite = (...names: string[]) => names.map((name) => `§${sid(name)}`).join(", ");
+
+/** A step of a task file with the given title, which implements `rules`. Unless the test says otherwise, it is marked as done and takes no node into account. */
+export const stepText = (title: string, rules: string, { done = true, considered = "none" } = {}) =>
+  `- [${done ? "x" : " "}] **${title}** The step is carried out.\n  Rules: ${rules}\n  Takes into account: ${considered}\n`;
+
+/** The text of a task file with the given title and steps. */
+export const taskText = (title: string, ...steps: string[]) =>
+  `# ${title}\n\n## What is to be solved\n\nThe amounts are wrong.\n\n## Why\n\nPeople lose money.\n\n## Steps\n\n${steps.join("")}`;
+
+/** Commits everything in the working tree, without the git hooks, and returns the commit's hash. */
+export function commitAll(root: string, message: string): string {
+  git(root, "add", "-A");
+  const run = git(root, "commit", "-qnm", message);
+  if (run.status !== 0) throw new Error(run.stdout + run.stderr);
+  return git(root, "rev-parse", "HEAD").stdout.trim();
+}
+
 /** The base's rule on a project's own generators, which the rule listing them refines. */
 export const OWN_GENERATORS = "s-km4x4s26kv7pjze";
 

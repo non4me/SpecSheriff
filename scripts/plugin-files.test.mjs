@@ -50,7 +50,7 @@ test("the SpecSheriff tools that the plugin for Claude Code installs contain eve
     [...files(plugin), ...files(join(tools, "hooks"))].flatMap((f) => [...readFileSync(f, "utf8").matchAll(/\bdist\/([\w-]+\.js)\b/g)].map((m) => m[1])),
   );
   assert.ok(named.has("cli.js"), "the hooks run dist/cli.js");
-  const missing = [...named, "viewer-session.js", "own-tools.js", "push-mode.js", "place-ignored.js"].filter((name) => !existsSync(join(tools, "dist", name)));
+  const missing = [...named, "viewer-session.js", "own-tools.js", "push-mode.js", "push-tasks.js", "place-ignored.js"].filter((name) => !existsSync(join(tools, "dist", name)));
   assert.deepEqual(missing, []);
 });
 

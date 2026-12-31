@@ -12,7 +12,7 @@ import { init, remove } from "./init.ts";
 import { message } from "./message.ts";
 import { parseRequest, requestApproval } from "./request-approval.ts";
 import { recordAnalysis, refusalsReport } from "./refusals.ts";
-import { review } from "./review.ts";
+import { review, reviewTask } from "./review.ts";
 import { reindex, rewriteTests, writeLists } from "./reindex.ts";
 import { changeSetting, parseChange, settingsText, type Change } from "./settings.ts";
 import { stepText } from "./step.ts";
@@ -65,7 +65,9 @@ Commands:
   citations                   check the sids in the code, the tests and the documents
   commit-message <file>       check a commit's message against the code it changes, and check that a commit that changes the
                               code marks a step of the task file as done
-  review <file>               ask the independent reviewer for its verdict on the commit being made
+  review <file> | --task <last commit> <commit>
+                              ask the independent reviewer for its verdict on the commit being made, or on a task whose
+                              last commit a push sends, judged by the files of the second commit
   refusals [--record <file>]  print the findings of the reviewer's refusals that have no recorded cause, the recorded causes and
                               how to analyse the findings, or record the result of the analysis, which the file holds as a
                               JSON array
@@ -286,10 +288,14 @@ async function run(command: string | undefined, args: string[]): Promise<number>
     }
     case "commit-message":
     case "review": {
-      if (!args[0]) throw new Error("name the file holding the commit's message");
-      const text = readFileSync(args[0], "utf8");
+      const [file, last, judged] = args;
+      const ofTask = command === "review" && file === "--task";
+      if (!file || (ofTask && !judged)) {
+        throw new Error(`name the file that contains the commit's message${command === "review" ? ", or, after --task, the last commit of a task and the commit whose files the reviewer judges" : ""}`);
+      }
       const notice = (m: string) => process.stderr.write(m);
-      const findings = command === "commit-message" ? await message(root, text, { env: process.env }) : await review(root, text, { notice });
+      const text = ofTask ? "" : readFileSync(file, "utf8");
+      const findings = ofTask ? await reviewTask(root, last!, judged!, { notice }) : command === "review" ? await review(root, text, { notice }) : await message(root, text, { env: process.env });
       // A warning, such as a finding about a comment, does not cause the commit to be refused (s-68ds99w8wd67aae).
       for (const f of findings) process.stdout.write(`${f.where}: ${f.reported ? "reported: " : ""}${f.message}\n`);
       return findings.some((f) => !f.reported) ? 1 : 0;

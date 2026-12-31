@@ -329,6 +329,36 @@ test("@spec s-8a5eyy5n5hnsgrs the pre-push hook compares the working tree only w
   assert.equal(deleted.status, 0, deleted.stderr);
 });
 
+test("@spec s-8a5eyy5n5hnsgrs the pre-push hook refuses a push where the working tree differs from at least one commit that a pushed ref points to, directly or through a tag. The hook names each file in which the working tree differs from such a commit", () => {
+  const root = pushing();
+  const main = git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.trim();
+  for (const branch of ["one", "two"]) {
+    git(root, "checkout", "-q", "-b", branch, main);
+    put(root, `docs/${branch}.md`, "Written on a branch.\n");
+    git(root, "add", "-A");
+    assert.equal(commit(root, `Docs: ${branch}`).status, 0);
+  }
+  git(root, "checkout", "-q", main);
+  git(root, "tag", "-a", "annotated", "-m", "A tag", "one");
+  git(root, "tag", "light", "two");
+  git(root, "tag", "-a", "same", "-m", "A tag", main);
+  for (const [refs, differing] of [[["annotated"], ["one"]], [["light"], ["two"]], [["one", main, "light"], ["one", "two"]], [[main, "same"], []]] as const) {
+    const { status, stderr } = git(root, "push", "-q", "origin", ...refs);
+    assert.equal(status === 0, differing.length === 0, stderr);
+    for (const branch of ["one", "two"] as const) assert.equal(stderr.includes(`docs/${branch}.md`), differing.some((d) => d === branch), stderr);
+  }
+});
+
+test("@spec s-8a5eyy5n5hnsgrs the tests started by the pre-push hook run in the working tree, where they find the files that git ignores", () => {
+  const root = pushing();
+  testCommand(root, `node -e "require('fs').readFileSync('build/out.js')"`);
+  const without = git(root, "push", "-q", "origin", "HEAD");
+  assert.notEqual(without.status, 0);
+  put(root, "build/out.js", "built here\n");
+  const pushed = git(root, "push", "-q", "origin", "HEAD");
+  assert.equal(pushed.status, 0, pushed.stderr);
+});
+
 test("@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they decide whether the tests run", () => {
   const root = pushing();
   // A commit made without the hooks, in which project.json stores its nodes in an object rather than a list.

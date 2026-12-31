@@ -159,7 +159,7 @@ fails, and says that no SpecSheriff check ran; the hooks stay on.
 
 The skills work in your session, with the model and the reasoning effort you choose there; the plugin sets
 neither. Only the independent reviewer runs outside your session, and you pay for it. It runs on each commit
-that gives it something to judge, as [What the checks refuse](#what-the-checks-refuse) describes. It also runs when
+that gives it something to judge and on each push that completes a task, as [What the checks refuse](#what-the-checks-refuse) describes. It also runs when
 the agent asks it, with `sheriff request-approval`, to approve nodes on your behalf. The reviewer does not run if the
 checks that this command runs first leave no node to judge. When you enable the plugin, Claude Code asks you once
 for the reviewer's settings, through the plugin's options. Each option is a list of values that begins with its default, so the dialog opens with
@@ -246,7 +246,7 @@ The method has a plugin for each agent, and each plugin is installed and updated
 The plugin for Codex CLI has [its own guide](https://github.com/non4me/SpecSheriff/blob/main/skills/codex/README.md).
 A project set up for one agent is set up for the other by running `spec-init` in the other agent: the git hooks are the
 same, and each agent's declarations are added alongside the other agent's. Where a machine has both plugins, the git
-hooks run the tools of the newer release. The reviewer of each commit is run by the agent whose plugin supplies the tools
+hooks run the tools of the newer release. The reviewer of each commit and of each task is run by the agent whose plugin supplies the tools
 that the git hooks run. The reviewer that judges a
 request for approval is run by the agent whose plugin sends the request. In both cases, that agent's CLI must be installed on the
 machine. [The agent that runs the reviewer](#the-agent-that-runs-the-reviewer) says which agent runs the reviewer if it is not, and
@@ -426,11 +426,19 @@ an environment variable, a git alias, or a command passed as a string to another
   requires, and whether each comment that the commit adds or changes agrees with the code and its rules.
   It also judges a commit message's statement that a rule's implementation needs no change, and a node
   of the technical appendix that the commit approves. A finding about a comment is only a warning.
-- `pre-push` runs the project's own tools for that hook. Where the project's own guidelines name a
-  push as the moment at which the tests run, it also runs the tests with the command that
-  `sheriff.config.json` names. Before that, it refuses the push if the working tree differs from the
-  commits being tested.
-  Where `pre-push` runs no tests, it says why for each ref that the push creates or updates. In the commit that the ref
+- `pre-push` runs the project's own tools for that hook and then does the following, until one of these actions gives it a
+  reason to refuse the push:
+  - It compares the working tree with the commits to be tested, and refuses the push if they differ. It does this only where
+    the project's own guidelines name a push as the moment at which the tests run.
+  - It has the independent reviewer judge each task that the push completes (`sheriff review --task`). A task is a change that is
+    planned in the task file, `sheriff.task.md`. The last commit of the task deletes this file. The reviewer judges whether the
+    task has achieved what its task file says that it is to achieve, whether each rule that the task implements is implemented
+    and tested in full, and whether the steps of the task are consistent with one another. The reviewer is not run again when you push the same
+    commits to another branch.
+  - It runs the tests with the command that `sheriff.config.json` names, where the project's own guidelines name a push as the
+    moment at which the tests run.
+
+  Where `pre-push` finds no reason to refuse the push but runs no tests, it says why for each ref that the push creates or updates. In the commit that the ref
   points to, one or both of these hold:
   - the specification is a draft;
   - the project's own guidelines do not name a push as the moment at which the tests run.
@@ -445,6 +453,7 @@ an environment variable, a git alias, or a command passed as a string to another
 | a SpecTag names a draft node | Nothing unapproved is implemented: have the rule approved first. |
 | a rule whose code changes has no test | Write the test first; it carries the rule's SpecTag. |
 | the message names no node | In the commit message, name the sid of every rule to which a SpecTag binds the changed code. |
+| `the task "Greetings": …` | The reviewer refused the push because the task is not accomplished. The message names what is missing. Bring the task file back with one more step, carry out the step, delete the file again and push. |
 | the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that implements the system's logic is refused here. |
 | an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn. One of its owners approves it again. Where its approval was not withdrawn, the independent reviewer may approve it on an owner's behalf instead, in the cases that the guidelines list. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
 | the `by` field of an entry in `approvalStatus`, `strict` or `extensions` names someone who is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
@@ -627,7 +636,7 @@ from `sheriff json` must from then on read `owners`, a list.
 ## What the plugin runs, sends and fetches
 
 Everything the plugin does happens on your machine, with one exception. The independent reviewer sends Claude
-the changes that a commit makes, the project's files that Claude opens to judge them, and what Claude needs to judge an agent's request to approve nodes on your behalf.
+the changes that a commit makes, what Claude needs to judge a task on a push, the project's files that Claude opens to judge the commit or the task, and what Claude needs to judge an agent's request to approve nodes on your behalf.
 It sends them through Claude Code and under your account. Where `review.runner` in the project's `sheriff.config.json`
 is set to `codex`, the reviewer sends the same data to OpenAI instead, through Codex CLI and under the account with
 which you signed in to Codex CLI. Where it is set to `agy`, the reviewer sends the data to Google, through Antigravity CLI and
@@ -659,7 +668,8 @@ says. If Node.js is missing, the agent gives you a command that installs it. Tha
   says.
 - **The git hooks.** In a repository set up with `spec-init`, on every commit and every push, git runs the hooks
   that `sheriff init` writes into `.githooks/`. Each hook runs the project's own tools from `.githooks/<hook>.d/`.
-  `pre-commit` and `commit-msg` also run the checks of SpecSheriff, and `commit-msg` runs the reviewer. `pre-push` also runs the
+  `pre-commit` and `commit-msg` also run the checks of SpecSheriff, and `commit-msg` runs the reviewer. `pre-push` runs the
+  reviewer on each task that the push completes. It also runs the
   project's tests, with the command that you gave to `spec-init`. It runs them only after an owner has approved both the
   specification and the rule "When the tests run" of the project's own guidelines.
 - **The viewer of the specification.** It is a web server that listens only on `127.0.0.1`, so only your own
@@ -735,8 +745,20 @@ no MCP servers, none of your settings files and no saved session, and gives it o
   - for each rule whose implementation, as the commit message states, needs no change: the code and the tests bound to
     the rule, including those that the commit does not change.
 
+On each push that completes a task, `sheriff review` runs your `claude` command in the same way, once for each such task. It gives
+the command only the following:
+- the reviewer's instructions for a task;
+- the task file, `sheriff.task.md`, as it was just before the last commit of the task deleted it;
+- each change that a commit of the task made to the task file;
+- the message of each commit of the task;
+- the wording of each node that the task file or one of these messages names;
+- the path of each file that the commits of the task add, change or remove, except the files generated from the specification;
+- the path, the line numbers and the SpecTags of all the code and all the tests bound to each rule that the task implements,
+  directly or through `implements` links.
+
 The reviewer opens the code and the tests itself, in a copy of your project's files. `sheriff review` makes the copy in a temporary folder
-and deletes it after the review. The copy contains the files that git tracks, as they are staged, except those named `GEMINI.md`. During the review,
+and deletes it after the review. The copy contains the files that git tracks, except those named `GEMINI.md`. For the review of a commit, it contains
+them as they are staged, and for the review of a task, as the pushed commit contains them. During the review,
 the only tools that Claude Code has are `Read`, `Grep`, `Glob` and the one with which it gives its answer. With the first three, it can open any file in the copy, and
 no other file on your machine. Claude Code also sends whatever it reads in the copy.
 
@@ -782,8 +804,8 @@ environment in which you commit. Claude Code then sends all of this to that prov
 settings files, so a provider that you set only in a settings file is not used for the review.
 
 Where another agent runs the reviewer, each of the three `sheriff` commands above runs that agent's CLI instead of
-`claude` and gives it the same data, with one exception. Antigravity CLI is given no copy of your files. For the review of a commit, it is given the
-text of each piece of code and of each test in the list above instead. The same holds for Codex CLI if its sandbox cannot restrict the model's shell commands to
+`claude` and gives it the same data, with one exception. Antigravity CLI is given no copy of your files. For the review of a commit or of a task, it is given the
+text of each piece of code and of each test in the lists above instead. The same holds for Codex CLI if its sandbox cannot restrict the model's shell commands to
 reading the copy and the files of the operating system. `sheriff review` checks this before each review.
 
 Codex CLI sends the data to OpenAI. Antigravity CLI sends the data to Google, under the account with which
@@ -820,7 +842,7 @@ project's settings declare the marketplace `specsheriff-marketplace` with automa
 ### Privacy
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The reviewer sends a
-commit or a request only so that a model can judge it. That model is Claude, or an OpenAI model where Codex CLI runs the reviewer, or the model
+commit, a task or a request only so that a model can judge it. That model is Claude, or an OpenAI model where Codex CLI runs the reviewer, or the model
 that Antigravity CLI, Gemini CLI or Qwen Code uses where that agent runs the reviewer. The program that runs the reviewer saves no record of
 the review session on your machine. The SpecSheriff tools keep the findings of each refusal by the reviewer in a log on your machine,
 `.git/specsheriff/refusals.jsonl`, which is never committed. Anthropic keeps what Claude Code sends for as long as

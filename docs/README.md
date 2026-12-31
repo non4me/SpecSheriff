@@ -31,7 +31,7 @@ the whole specification.
 Checks that give the same result for the same change hold the chain of rule, test and code together. The agent's hooks run them
 on each edit that the agent makes. The git hooks run them at every commit, as the last checks on each machine
 that can refuse the commit (§s-83ev4wwesbwnhnp, §s-jau82aq9juv9zzh). An independent reviewer,
-which is given only the change and the rules that bear on it and reads the project's files itself, makes the judgements that no such check can
+which is given only the change and the rules that bear on it, and which reads the project's files itself, makes the judgements that no such check can
 make (§s-m4h279nbaqkpa3t, §s-nyh9yk22ba6g77q):
 - on every commit that changes code, whether that code does only what its rules say;
 - on every commit that changes code, whether the tests of each rule whose code it changes check
@@ -40,9 +40,12 @@ make (§s-m4h279nbaqkpa3t, §s-nyh9yk22ba6g77q):
   the code and with its rules;
 - on a commit whose message states that a rule's implementation needs no change, whether that is true;
 - on a commit that approves a node of the technical appendix, whether the node refines the rules of the
-  base specification that it implements and contradicts none of them.
+  base specification that it implements and contradicts none of them;
+- on a push that completes a task, whether the task as a whole is accomplished (§s-3bupkra3tg7wd6c). For this judgement, the
+  reviewer is given the task file, with the changes that the commits of the task made to it, the messages of these commits and
+  the wording of the rules that the task file and these messages name (§s-4uatwmdqxdvef94).
 
-A finding about a comment is only a warning. Where the reviewer refuses a commit, it names the rule and, where the
+A finding about a comment is only a warning. Where the reviewer refuses a commit or a push, it names the rule and, where the
 problem lies in a particular piece of code, the line.
 
 The base specification names no technology; a technical appendix beside it says how the system is
@@ -64,8 +67,8 @@ Each principle is stated in full in [the principles document](principles.md):
   the rule, then its test, then the code.
 - [Rule, test and code bound by the sid](principles.md#rule-test-and-code-bound-by-the-sid).
 - [Deterministic checks hold every participant to the contract](principles.md#deterministic-checks-hold-every-participant-to-the-contract):
-  at each edit an agent makes and at every commit, with an independent reviewer for the judgements
-  that no check can make.
+  at each edit an agent makes, at every commit and at every push, with an independent reviewer for the
+  judgements that no check can make.
 - [A rule is self-sufficient](principles.md#a-rule-is-self-sufficient): everything that bears on a
   rule is in its node.
 - [Nothing unapproved is implemented](principles.md#nothing-unapproved-is-implemented): a rule

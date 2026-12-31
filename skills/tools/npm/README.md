@@ -183,7 +183,8 @@ plugin for OpenCode and Pi when it starts, or by SpecSheriff's hooks when a sess
 ## What the git hooks do
 
 The git hooks check every commit, whether an agent or a person makes it. They refuse a commit whose specification, tests and
-code do not agree with one another. An independent reviewer then judges what no script can judge. The reviewer runs under your account, through the first
+code do not agree with one another. An independent reviewer then judges what no script can judge. On a push that completes a task planned in the
+task file `sheriff.task.md`, the reviewer also judges whether the task as a whole is accomplished. The reviewer runs under your account, through the first
 of the following CLIs that is installed on the machine: Claude Code, Codex CLI, Antigravity CLI, Gemini CLI, Qwen Code. `review.runner` in
 `sheriff.config.json` can name one of them for the whole project, with the value `claude`, `codex`, `agy`, `gemini` or `qwen`.
 Qwen Code can run the reviewer with a model from any provider that you have set up in Qwen Code, or with a model on your own machine.
@@ -221,7 +222,7 @@ neither plugin, remove these keys with `git config --global --remove-section spe
 ## Privacy
 
 SpecSheriff collects no data about you or your project, and its authors receive nothing. The SpecSheriff tools fetch
-nothing from the network. The plugin file for OpenCode or Pi and the hook file for Gemini CLI or Qwen Code download only this package, from the npm registry. The reviewer sends a commit, and the project's files that it opens to judge the commit, to the provider of the model that judges it, through Claude Code,
+nothing from the network. The plugin file for OpenCode or Pi and the hook file for Gemini CLI or Qwen Code download only this package, from the npm registry. The reviewer sends a commit or a task, and the project's files that it opens to judge the commit or the task, to the provider of the model that judges it, through Claude Code,
 Codex CLI, Antigravity CLI, Gemini CLI or Qwen Code. If the agent asks the reviewer to approve a rule on your behalf, the reviewer also sends the message in which you
 made the decision, and the messages around it.
 

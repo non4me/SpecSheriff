@@ -253,13 +253,28 @@ export interface FinishedTask {
  * The commits that added the task file (`A`) or deleted it (`D`) in the given range of the history, the latest first. With --full-history, git
  * also follows a merged branch, even if the task file existed only on that branch.
  */
-const commitsWith = (root: string, change: "A" | "D", ...range: string[]) =>
-  git(root, "log", "--full-history", `--diff-filter=${change}`, "--format=%H", ...range, "--", TASK_FILE).out.split("\n").filter(Boolean);
+function commitsWith(root: string, change: "A" | "D", ...range: string[]): string[] {
+  const found = git(root, "log", "--full-history", `--diff-filter=${change}`, "--format=%H", ...range, "--", TASK_FILE);
+  if (!found.ok) throw new Error(`git could not read the history of ${TASK_FILE}`);
+  return found.out.split("\n").filter(Boolean);
+}
+
+/** The text of the task file in the given commit. */
+const textAt = (root: string, commit: string) => git(root, "show", `${commit}:${TASK_FILE}`).out;
+
+/**
+ * Returns the commit that deleted the file of the task that the commit `added` continues (s-kmy56vbupvjbqtc), or nothing if `added` begins a
+ * new task. The commit `added` added a task file. It continues a task if the latest of its ancestors that deleted a task file deleted one with
+ * the same title as the file that `added` added.
+ */
+function continuedFrom(root: string, added: string): string | undefined {
+  const deleting = commitsWith(root, "D", "-1", added)[0];
+  return deleting && readTask(textAt(root, `${deleting}~1`)).title === readTask(textAt(root, added)).title ? deleting : undefined;
+}
 
 /** The task that the commit `last` finished by deleting the task file, with the commits of the task (s-kmy56vbupvjbqtc). */
 export function finishedTask(root: string, last: string): FinishedTask {
-  const textAt = (commit: string) => git(root, "show", `${commit}:${TASK_FILE}`).out;
-  const text = textAt(`${last}~1`);
+  const text = textAt(root, `${last}~1`);
   const commits: string[] = [];
   for (let deleting: string | undefined = last; deleting; ) {
     // Another task that a merge brought into the branch may have been added later than this one. Its file was deleted before `deleting`.
@@ -267,11 +282,26 @@ export function finishedTask(root: string, last: string): FinishedTask {
     if (!added) break;
     const later = git(root, "rev-list", "--reverse", "--topo-order", "--ancestry-path", "--no-merges", `${added}..${deleting}`).out.split("\n").filter(Boolean);
     commits.unshift(added, ...later);
-    // The task goes on from an earlier one where the task file deleted last before `added` had the same title.
-    const before: string | undefined = commitsWith(root, "D", "-1", added)[0];
-    deleting = before && readTask(textAt(`${before}~1`)).title === readTask(textAt(added)).title ? before : undefined;
+    deleting = continuedFrom(root, added);
   }
   return { last, text, file: readTask(text), commits };
+}
+
+/**
+ * The tasks that a push finishes (s-3bupkra3tg7wd6c): those that have at least one step marked as done, and whose last commit is reachable
+ * from one of the given commits and is contained in no remote-tracking branch. The given commits are those that the refs of the push point to, in the
+ * order in which git passes the refs to the hook. Each task is returned with the first of these commits from which its last commit is
+ * reachable. The reviewer judges the files of that commit.
+ */
+export function finishedTasks(root: string, pushed: string[]): Array<{ last: string; judged: string }> {
+  const judged = new Map<string, string>();
+  for (const commit of pushed) for (const last of commitsWith(root, "D", commit, "--not", "--remotes")) if (!judged.has(last)) judged.set(last, commit);
+  if (!judged.size) return [];
+  // Where the push also sends a commit that continues a task, the commit that deleted the task file before is not the task's last commit, even if
+  // the task has not been finished again.
+  const continued = new Set(commitsWith(root, "A", ...pushed, "--not", "--remotes").map((added) => continuedFrom(root, added)));
+  return [...judged].map(([last, commit]) => ({ last, judged: commit }))
+    .filter(({ last }) => !continued.has(last) && readTask(textAt(root, `${last}~1`)).steps.some((step) => step.done));
 }
 
 /** The steps that the commit being made marks as done (s-7yxhhxff68hbedh). */

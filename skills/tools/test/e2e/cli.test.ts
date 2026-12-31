@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LEVELS_RULE } from "../../src/model.ts";
 import { reindex } from "../../src/reindex.ts";
 import { readServer, recordsDir } from "../../src/viewer-life.ts";
-import { codeProject, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, titlesOf, withGenerator } from "../code-project.ts";
+import { cite, codeProject, commitAll, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, stepText, taskText, titlesOf, withGenerator } from "../code-project.ts";
 import { fakeRunners } from "../fake-runners.ts";
 import { file, freePorts, node, NONE, OWNER, repo, sid } from "../fixture.ts";
 import { REPO } from "../repo.ts";
@@ -73,7 +73,7 @@ const PURPOSES: Record<string, string[]> = {
   citations: ["check the sids in the code, the tests and the documents"],
   hook: ["judge the edit (before-edit) or the shell command (before-command)", "write what is generated from the nodes and run the checks after an edit or a shell command (after-edit)"],
   "commit-message": ["check a commit's message against the code it changes", "check that a commit that changes the code marks a step of the task file as done"],
-  review: ["ask the independent reviewer for its verdict on the commit being made"],
+  review: ["<file> | --task <last commit> <commit>", "ask the independent reviewer for its verdict on the commit being made, or on a task whose last commit a push sends"],
   refusals: ["print the findings of the reviewer's refusals that have no recorded cause", "record the result of the analysis"],
   init: ["set the repository up: the git hooks, the agent's plugin or hooks, settings"],
   remove: ["take out of the repository what init writes, leaving specs/ as it is"],
@@ -210,6 +210,26 @@ test("@spec s-f5rz6b7dhxejjts sheriff commit-message checks the message against 
   assert.equal(passed.status, 0, passed.said);
   run(["review", "message.txt"]);
   assert.match(ran().input, /return amount \* 2;/, "the reviewer is given the commit");
+});
+
+test("@spec s-f5rz6b7dhxejjts sheriff review asks the independent reviewer for its verdict on a task, given the last commit of the task and the commit whose files the reviewer judges", () => {
+  const { root, ran, run } = project();
+  put(root, "sheriff.task.md", taskText("Doubling", stepText("Doubling the amount.", cite("open"))));
+  commitAll(root, `Accounts: the amount is doubled (${sid("open")})`);
+  rmSync(join(root, "sheriff.task.md"));
+  const last = commitAll(root, "Accounts: the task is finished");
+  put(root, "docs/later.md", "Later.\n");
+  const judged = commitAll(root, "Docs: a note");
+  // The stand-in for the reviewer's CLI gives an answer that is no verdict.
+  const refused = run(["review", "--task", last, judged]);
+  assert.equal(refused.status, 1, refused.said);
+  assert.match(refused.stdout, /^the task "Doubling": the reviewer's answer cannot be read/m);
+  assert.match(ran().input, /^# The task file\n\n```\n# Doubling$/m);
+  for (const args of [["--task", last], ["--task"], []]) {
+    const { status, said } = run(["review", ...args]);
+    assert.notEqual(status, 0);
+    assert.match(said, /name the file that contains the commit's message, or, after --task, the last commit of a task and the commit whose files the reviewer judges/);
+  }
 });
 
 test("@spec s-f5rz6b7dhxejjts sheriff refusals prints what an agent needs in order to analyse the reviewer's refusals, and, with --record, records the causes and the corrective actions", () => {

@@ -21,6 +21,7 @@ SpecSheriff holds the code to the specification, change by change. Every rule ha
 Every test and every piece of code bears the sid of the rule it is written from. Through these sids, what a change
 touches is traced exactly. Hooks check each edit an agent makes and every commit.
 An independent reviewer refuses a commit whose code does something that the rules it implements do not state.
+On a push that completes a task, the reviewer also judges whether the task as a whole is accomplished.
 
 ## The principles
 

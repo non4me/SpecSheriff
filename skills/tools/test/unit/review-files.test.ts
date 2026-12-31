@@ -1,4 +1,4 @@
-// How the reviewer of a commit is shown the code and the tests: in a copy of the project's files, which it opens itself, or as text. A stand-in for the CLI of every
+// How the reviewer of a commit or of a task is shown the code and the tests: in a copy of the project's files, which it opens itself, or as text. A stand-in for the CLI of every
 // runner records what it is given.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,8 +9,8 @@ import { approve } from "../../src/approvals.ts";
 import { READER_TASK } from "../../src/reader.ts";
 import { reindex } from "../../src/reindex.ts";
 import { REQUEST_TASK } from "../../src/request-approval.ts";
-import { codexArgs, review, reviewInput, SYSTEM_PROMPT, VERDICT_SCHEMA } from "../../src/review.ts";
-import { codeProject, git, OPEN, put } from "../code-project.ts";
+import { codexArgs, review, reviewInput, reviewTask, SYSTEM_PROMPT, TASK_PROMPT, TASK_VERDICT_SCHEMA, VERDICT_SCHEMA } from "../../src/review.ts";
+import { cite, codeProject, commitAll, git, OPEN, put, stepText, taskText } from "../code-project.ts";
 import { file, node, OWNER, sid } from "../fixture.ts";
 
 type Name = "claude" | "codex" | "agy" | "gemini" | "qwen";
@@ -26,7 +26,7 @@ interface Plan {
 }
 const CONFINED: Plan = { inside: true, beside: false, write: false, end: "ok" };
 
-/** What the stand-in records of a run of the reviewer. `files` maps the path of each file in the working directory to the file's text, and `text` is everything that the model reads. */
+/** What the stand-in records of a run of the reviewer. `files` maps the path of each file in the working directory to the file's text, and `text` is everything that the model reads. `schema` is the schema that the answer has to conform to. The CLI is given it in an option, either directly or as the path of a file. */
 interface Seen {
   args: string[];
   cwd: string;
@@ -34,6 +34,7 @@ interface Seen {
   text: string;
   prompt: string;
   settings: any;
+  schema: string | null;
 }
 /** What the stand-in records of a command that it runs in the sandbox of the Codex CLI. */
 interface Sandboxed {
@@ -72,8 +73,10 @@ walk("");
 const instructions = args.find((a) => a.startsWith("model_instructions_file='"))?.slice("model_instructions_file='".length, -1);
 const agent = args.includes("--agent") ? HOME + "/.gemini/config/agents/" + after("--agent") + ".md" : undefined;
 const prompt = readFileSync(instructions ?? agent ?? GEMINI_SYSTEM_MD ?? QWEN_SYSTEM_MD ?? after("--system-prompt-file"), "utf8");
+const option = ["--json-schema", "--output-schema"].find((name) => args.includes(name));
+const schema = option ? after(option).startsWith("{") ? after(option) : readFileSync(after(option).replace(/^@/, ""), "utf8") : null;
 const settings = GEMINI_CLI_HOME ? JSON.parse(readFileSync(GEMINI_CLI_HOME + "/.gemini/settings.json", "utf8")) : null;
-writeFileSync(here("seen.json"), JSON.stringify({ args, cwd: process.cwd(), files, prompt, text: prompt + "\\n" + readFileSync(0, "utf8"), settings }));
+writeFileSync(here("seen.json"), JSON.stringify({ args, cwd: process.cwd(), files, prompt, text: prompt + "\\n" + readFileSync(0, "utf8"), settings, schema }));
 if (plan.end === "fail") { console.error("Prompt is too long"); process.exit(1); }
 if (plan.end === "endless") await new Promise((done) => setTimeout(done, 60000));
 const verdict = { verdict: "pass", findings: [] };
@@ -81,8 +84,11 @@ if (instructions) writeFileSync(after("-o"), JSON.stringify(verdict));
 else console.log(JSON.stringify(GEMINI_SYSTEM_MD ? { response: JSON.stringify(verdict) } : QWEN_SYSTEM_MD ? [{ type: "result", structured_result: verdict }] : { structured_output: verdict }));
 `;
 
-/** Reviews the commit being made in `root` with the given runner, whose CLI is the stand-in, and returns the findings and what the stand-in recorded. */
-async function reviewed(root: string, runner: Name, { message = `Opening (${sid("open")})\n`, minutes = 5, ...plan }: Partial<Plan> & { message?: string; minutes?: number } = {}) {
+/**
+ * Reviews the commit being made in `root` or, where `task` is given, the task whose last commit it is. The CLI of the given runner is the stand-in. The function returns the findings and
+ * what the stand-in recorded.
+ */
+async function reviewed(root: string, runner: Name, { message = `Opening (${sid("open")})\n`, minutes = 5, task, ...plan }: Partial<Plan> & { message?: string; minutes?: number; task?: string } = {}) {
   const config = join(root, "sheriff.config.json");
   writeFileSync(config, JSON.stringify({ ...JSON.parse(readFileSync(config, "utf8")), review: { runner, minutes } }, null, 2) + "\n");
   const bin = mkdtempSync(join(tmpdir(), "sheriff-stand-in-"));
@@ -94,7 +100,7 @@ async function reviewed(root: string, runner: Name, { message = `Opening (${sid(
   const saved = Object.fromEntries(Object.keys(given).map((key) => [key, process.env[key]]));
   Object.assign(process.env, given);
   try {
-    const findings = await review(root, message);
+    const findings = await (task ? reviewTask(root, task, task) : review(root, message));
     const sandboxed: Sandboxed[] = existsSync(join(bin, "sandbox.jsonl")) ? readFileSync(join(bin, "sandbox.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
     return { findings, sandboxed, seen: JSON.parse(readFileSync(join(bin, "seen.json"), "utf8")) as Seen };
   } finally {
@@ -316,8 +322,7 @@ test("@spec s-nyh9yk22ba6g77q lets the reviewer of a commit read only the files 
 });
 
 test("@spec s-avvnasjhsfkgajh where the reviewer opens the project's files itself, starts the runner in a working directory that contains only the copy of these files, and turns off every tool that is not needed to open them", async () => {
-  for (const runner of OPENING) {
-    const { seen } = await usually(runner);
+  for (const [runner, { seen }] of await onBoth(...OPENING)) {
     assert.deepEqual([...new Set(Object.keys(seen.files).map((path) => path.split("/")[0]))], ["project"], runner);
     const tools = (option: string) => seen.args.flatMap((a, i) => (a === option ? seen.args[i + 1]!.split(",") : []));
     if (runner === "claude") assert.deepEqual(tools("--tools"), ["Read", "Grep", "Glob"]);
@@ -326,16 +331,17 @@ test("@spec s-avvnasjhsfkgajh where the reviewer opens the project's files itsel
     if (runner === "codex") for (const feature of ["apps", "browser_use", "computer_use", "hooks", "image_generation", "multi_agent", "plugins", "view_image"]) assert.ok(tools("--disable").includes(feature), feature);
     if (runner === "qwen") for (const tool of ["agent", "skill", "tool_search"]) assert.ok(tools("--exclude-tools").includes(tool), tool);
   }
-  // Only the reviewer of a commit opens the project's files.
+  // Only the reviewer of a commit or of a task opens the project's files.
   for (const task of [REQUEST_TASK, READER_TASK]) assert.equal(task.project, undefined);
 });
 
 test("@spec s-3wh8uhgn9jr2k74 where the reviewer opens the project's files itself, gives Claude Code no tools other than Read, Grep, Glob and the one with which it gives its answer", async () => {
-  const { seen } = await usually("claude");
-  assert.equal(seen.args[seen.args.indexOf("--tools") + 1], "Read,Grep,Glob");
-  // Claude Code offers the tool StructuredOutput where it is given a schema of the answer.
-  assert.equal(seen.args[seen.args.indexOf("--json-schema") + 1], VERDICT_SCHEMA);
-  for (const flag of ["--allowedTools", "--allowed-tools", "--add-dir", "--dangerously-skip-permissions", "--permission-mode"]) assert.ok(!seen.args.includes(flag), flag);
+  for (const [, { seen }, schema] of await onBoth("claude")) {
+    assert.equal(seen.args[seen.args.indexOf("--tools") + 1], "Read,Grep,Glob");
+    // Claude Code offers the tool StructuredOutput where it is given a schema of the answer.
+    assert.equal(seen.args[seen.args.indexOf("--json-schema") + 1], schema);
+    for (const flag of ["--allowedTools", "--allowed-tools", "--add-dir", "--dangerously-skip-permissions", "--permission-mode"]) assert.ok(!seen.args.includes(flag), flag);
+  }
 });
 
 test("@spec s-u2n5hwwqkb6zk4z checks with the command codex sandbox, before each review, that a command in the sandbox of the Codex CLI can read a file in the runner's working directory, and can neither read a file next to that directory nor write a file in it. Where the check fails, the reviewer is given the text of the code and of the tests", async () => {
@@ -393,16 +399,127 @@ test("@spec s-u2n5hwwqkb6zk4z leaves the Codex CLI its shell commands where the 
 });
 
 test("@spec s-c6bhrnzh25g6ue9 leaves Gemini CLI only the tools read_file, grep_search, glob and list_directory where the reviewer opens the project's files itself. The system prompt then contains the schema of the verdict and tells the model to answer with JSON that conforms to it, and the settings written for the run specify no schema", async () => {
-  const { seen, findings } = await usually("gemini");
-  assert.deepEqual(findings, []);
-  assert.deepEqual(seen.settings.tools, { core: ["read_file", "grep_search", "glob", "list_directory"] });
-  assert.deepEqual(seen.settings.modelConfigs.customOverrides[0].modelConfig.generateContentConfig, {});
-  const [system] = seen.prompt.split("\n\n```");
-  assert.ok(system!.includes(`Answer with JSON that conforms to the following JSON Schema:\n${VERDICT_SCHEMA}`), system);
+  for (const [, { seen, findings }, schema] of await onBoth("gemini")) {
+    assert.deepEqual(findings, []);
+    assert.deepEqual(seen.settings.tools, { core: ["read_file", "grep_search", "glob", "list_directory"] });
+    assert.deepEqual(seen.settings.modelConfigs.customOverrides[0].modelConfig.generateContentConfig, {});
+    const [system] = seen.prompt.split("\n\n```");
+    assert.ok(system!.includes(`Answer with JSON that conforms to the following JSON Schema:\n${schema}`), system);
+  }
 });
 
 test("@spec s-m2r2ecxq6kauuaj gives Qwen Code the tools read_file, grep_search, glob and list_directory in addition to structured_output where the reviewer opens the project's files itself", async () => {
-  const { seen } = await usually("qwen");
-  assert.equal(seen.args[seen.args.indexOf("--core-tools") + 1], "structured_output,read_file,grep_search,glob,list_directory");
-  for (const tool of ["read_file", "grep_search", "glob", "list_directory"]) assert.ok(!seen.args[seen.args.indexOf("--exclude-tools") + 1]!.split(",").includes(tool), tool);
+  for (const [, { seen }] of await onBoth("qwen")) {
+    assert.equal(seen.args[seen.args.indexOf("--core-tools") + 1], "structured_output,read_file,grep_search,glob,list_directory");
+    for (const tool of ["read_file", "grep_search", "glob", "list_directory"]) assert.ok(!seen.args[seen.args.indexOf("--exclude-tools") + 1]!.split(",").includes(tool), tool);
+  }
+});
+
+/** The project that `project` makes, in which a finished task has changed the code of `open` and of `opening`. Only the last commit of the task is checked out. */
+function finished(): { root: string; task: string } {
+  const root = project();
+  put(root, "sheriff.task.md", taskText("Opening", stepText("Doubling the amount.", cite("open")), stepText("Naming the result.", cite("opening"))));
+  commitAll(root, `Opening (${sid("open")}, ${sid("opening")})`);
+  rmSync(join(root, "sheriff.task.md"));
+  return { root, task: commitAll(root, "Opening: the task is finished") };
+}
+let shared: ReturnType<typeof finished> | undefined;
+const ofTask = new Map<Name, Awaited<ReturnType<typeof reviewed>>>();
+/** The review of the task of `finished`, in which nothing goes wrong. Each runner is run only once. */
+async function taskUsually(runner: Name) {
+  const { root, task } = (shared ??= finished());
+  if (!ofTask.has(runner)) ofTask.set(runner, await reviewed(root, runner, { task }));
+  return ofTask.get(runner)!;
+}
+
+/** For each of the given runners, the review of a commit and that of a task, in which nothing goes wrong, each with the schema of its verdict. */
+async function onBoth(...runners: Name[]) {
+  const reviews: Array<[Name, Awaited<ReturnType<typeof reviewed>>, string]> = [];
+  for (const runner of runners) reviews.push([runner, await usually(runner), VERDICT_SCHEMA], [runner, await taskUsually(runner), TASK_VERDICT_SCHEMA]);
+  return reviews;
+}
+
+test("@spec s-9rbcbua7cex8uty gives the reviewer of a task its system prompt and its whole input in the file that defines the reviewer as an agent, the input in one code block", async () => {
+  const { seen } = await taskUsually("agy");
+  const [system, input, ...rest] = seen.prompt.split(/^`{4,}$/m);
+  assert.deepEqual(rest.map((text) => text.trim()), [""]);
+  assert.ok(system!.includes(TASK_PROMPT), system);
+  assert.match(input!, /^\n# The task file\n/);
+  assert.match(input!, /^# The files that the task changed\n\n(- .*\n)*- src\/open\.ts\n/m);
+});
+
+test("@spec s-exg7j42k5uw7y8f with the runners claude, codex, gemini and qwen, shows the reviewer of a task each piece of code and each test without its text, and copies each file as it is in the commit whose files the reviewer judges", async () => {
+  for (const runner of OPENING) {
+    const { findings, seen } = await taskUsually(runner);
+    assert.deepEqual(findings, [], runner);
+    for (const heading of HEADINGS) assert.ok(seen.text.includes(heading), `${runner}: ${heading}\n${seen.text}`);
+    for (const text of [TEST_OF_OPEN, "open(1);", "return amount * 2;", 'return "opening";']) assert.ok(!seen.text.includes(text), `${runner}: ${text}`);
+    const tracked = git(shared!.root, "ls-tree", "-r", "--name-only", "HEAD").stdout.trim().split("\n");
+    assert.deepEqual(Object.keys(seen.files).sort(), tracked.filter((path) => basename(path) !== "GEMINI.md").map((path) => `project/${path}`).sort(), runner);
+    assert.match(seen.files["project/src/open.ts"]!, /return amount \* 2;/, runner);
+    // The test names the runner in the settings of the working tree only, so the commit holds no such setting.
+    assert.ok(!seen.files["project/sheriff.config.json"]!.includes('"runner"'), runner);
+    assert.ok(!existsSync(seen.cwd), `${runner}: ${seen.cwd}`);
+  }
+});
+
+test("@spec s-exg7j42k5uw7y8f gives the reviewer of a task the text of each piece of code and of each test in full, and only once, where the runner is agy, and where it is codex and the check of its sandbox fails", async () => {
+  const { root, task } = (shared ??= finished());
+  for (const [runner, plan] of [["agy", {}], ["codex", { write: true }]] as const) {
+    const { findings, seen } = await reviewed(root, runner, { task, ...plan });
+    assert.deepEqual(findings, [], runner);
+    for (const heading of HEADINGS) assert.ok(seen.text.includes(heading), `${runner}: ${heading}`);
+    // The test and the code of `opening` are bound to both rules of the task.
+    for (const text of [TEST_OF_OPEN, TEST_OF_OPENING, "return amount * 2;", 'return "opening";']) assert.equal(count(seen.text, text), 1, `${runner}: ${text}`);
+    assert.deepEqual(seen.files, {}, runner);
+    assert.ok(seen.prompt.includes(TASK_PROMPT), runner);
+  }
+  assert.doesNotMatch(TASK_PROMPT, /folder `project`/);
+});
+
+test("@spec s-4uatwmdqxdvef94 tells a task's reviewer that opens the code and the tests itself where they are, lets it read only the files that git tracks, as they are after the push, and lets it change nothing", async () => {
+  const reads: Record<string, (seen: Seen) => boolean> = {
+    claude: ({ args }) => args[args.indexOf("--tools") + 1] === "Read,Grep,Glob",
+    codex: ({ args }) => args.includes('permissions.reviewer.filesystem={":minimal"="read",":workspace_roots"={"."="read"}}') && !args.includes("-s"),
+    gemini: ({ settings }) => settings.tools.core.join() === "read_file,grep_search,glob,list_directory",
+    qwen: ({ args }) => args[args.indexOf("--core-tools") + 1] === "structured_output,read_file,grep_search,glob,list_directory",
+  };
+  for (const runner of OPENING) {
+    const { seen } = await taskUsually(runner);
+    assert.match(seen.prompt, /The folder `project` in your working directory holds the files that git tracks in the project's repository, as the push leaves them\./, runner);
+    assert.match(seen.prompt, /names each piece of code and each test by the path of its file in that folder and by its lines, without its text/, runner);
+    const [, path] = /The absolute path of the folder `project` is `([^`]+)`\./.exec(seen.prompt) ?? [];
+    assert.equal(basename(dirname(path!)), basename(seen.cwd), runner);
+    assert.ok(Object.keys(seen.files).every((file) => file.startsWith("project/")), runner);
+    assert.ok(reads[runner]!(seen), `${runner}: ${seen.args.join(" ")}`);
+  }
+});
+
+test("@spec s-4uatwmdqxdvef94 gives the reviewer of a task the code and the tests in full where the SpecSheriff tools cannot restrict what it reads", async () => {
+  const { root, task } = (shared ??= finished());
+  const { seen } = await reviewed(root, "agy", { task });
+  for (const text of [TEST_OF_OPEN, TEST_OF_OPENING, "export function open(amount: number) {\n  return amount * 2;\n}", 'export function opening() {\n  return "opening";\n}']) assert.ok(seen.text.includes(text), text);
+});
+
+test("@spec s-xr5xxa9cxf2mq5u hands everything that the reviewer of a task is given to the runner that review.runner in sheriff.config.json names", async () => {
+  const parts = ["The task file", "How the commits of the task changed the task file", "The messages of the task's commits", "The nodes that the task file and the messages name", "The code and the tests of the rules that the task implements", "The files that the task changed"];
+  for (const runner of [...OPENING, "agy"] as const) {
+    const { seen } = await taskUsually(runner);
+    for (const part of parts) assert.ok(seen.text.includes(`# ${part}\n`), `${runner}: ${part}`);
+  }
+});
+
+test("@spec s-68ds99w8wd67aae gives the CLI of every runner the schema of the verdict on a commit for the review of a commit, and that of the verdict on a task for the review of a task", async () => {
+  for (const [runner, { seen }, schema] of await onBoth("claude", "codex", "agy", "qwen")) assert.equal(seen.schema, schema, runner);
+  // Where the reviewer opens the project's files itself, Gemini CLI is given the schema in the system prompt.
+  for (const [, { seen }, schema] of await onBoth("gemini")) assert.ok(seen.prompt.includes(schema), seen.prompt);
+});
+
+test("@spec s-u2n5hwwqkb6zk4z checks the sandbox of the Codex CLI before the review of a task too", async () => {
+  const { seen, sandboxed } = await taskUsually("codex");
+  assert.ok(sandboxed.length > 0 && sandboxed.every((run) => !run.reviewed));
+  assert.ok("project/src/open.ts" in seen.files);
+  const { root, task } = shared!;
+  const refused = await reviewed(root, "codex", { task, beside: true });
+  assert.deepEqual(refused.seen.files, {});
 });

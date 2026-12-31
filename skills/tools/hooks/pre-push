@@ -1,11 +1,13 @@
 #!/bin/sh
-# The tests of the system's code pass before a commit is pushed, by the command sheriff.config.json names.
-# They run in the working tree, so the push is refused, naming each file, while the working tree differs
-# from the commit any ref the push creates or updates names, the files the working tree ignores left aside.
-# The tests run only where a ref that the push creates or updates points to a commit that leaves the specification
-# approved and whose project's own guidelines name a push as the moment at which the tests run. Otherwise no test
-# runs, nothing is compared, and the hook names the reason for each ref; a push that only deletes refs runs no test
-# (s-b6qdtghnyha3fhk).
+# After the project's own tools for this hook, the hook does the following, until one of these actions gives it a reason to
+# refuse the push (s-477gtdrkw34dzxw):
+# - it compares the working tree with each commit for which the tests run, because the tests run in the working tree
+#   (s-8a5eyy5n5hnsgrs);
+# - it has the independent reviewer judge each task that the push finishes (s-3bupkra3tg7wd6c);
+# - it runs the tests of the system's code with the command that sheriff.config.json names (s-b6qdtghnyha3fhk).
+# The tests run only where a ref that the push creates or updates points to a commit that leaves the specification approved and
+# whose project's own guidelines name a push as the moment at which the tests run. Otherwise nothing is compared, no test
+# runs, and the hook names the reason for each ref. A push that only deletes refs needs none of these actions.
 . "$(dirname "$0")/sheriff.sh"
 hook=pre-push
 root=$(git rev-parse --show-toplevel) || exit 1
@@ -33,35 +35,58 @@ done < "$own_input"
 # before it decided, and the push is refused (s-pcnyfp7gev7syax).
 node "$tools/dist/push-mode.js" $(cat "$work/refs") > "$work/decided"
 decided=$?
-if [ "$decided" -eq 3 ]; then
-  echo "sheriff: no test ran before the push and nothing was compared, for these reasons:" >&2
-  sed 's/^/  /' "$work/decided" >&2
-  exit $own_failed
-fi
-if [ "$decided" -ne 0 ]; then
+if [ "$decided" -ne 0 ] && [ "$decided" -ne 3 ]; then
   echo "sheriff: the push is refused, since the SpecSheriff tools could not decide whether the tests run" >&2
   exit 1
 fi
-# The working tree is compared only with the commits for which the tests run (s-8a5eyy5n5hnsgrs).
-sed -n 's/^run //p' "$work/decided" > "$work/commits"
-command=$(node -e "process.stdout.write(require('./sheriff.config.json').testCommand ?? '')") || exit 1
-if [ -z "$command" ]; then
-  echo "sheriff: sheriff.config.json names no testCommand, so the tests cannot run before the push" >&2
+if [ "$decided" -eq 0 ]; then
+  command=$(node -e "process.stdout.write(require('./sheriff.config.json').testCommand ?? '')") || exit 1
+  if [ -z "$command" ]; then
+    echo "sheriff: sheriff.config.json names no testCommand, so the tests cannot run before the push" >&2
+    exit 1
+  fi
+  # The working tree is compared only with the commits for which the tests run (s-8a5eyy5n5hnsgrs).
+  sed -n 's/^run //p' "$work/decided" > "$work/tested"
+  git ls-files --others --exclude-standard -z > "$work/paths" || exit 1
+  while read -r commit; do
+    git diff --name-only --no-renames -z "$commit" -- >> "$work/paths" || exit 1
+  done < "$work/tested"
+  git check-ignore --stdin -z < "$work/paths" > "$work/ignored"
+  [ $? -le 1 ] || exit 1
+  tr '\0' '\n' < "$work/paths" | LC_ALL=C sort -u > "$work/all"
+  tr '\0' '\n' < "$work/ignored" | LC_ALL=C sort -u > "$work/left"
+  LC_ALL=C comm -23 "$work/all" "$work/left" > "$work/differ"
+  if [ -s "$work/differ" ]; then
+    echo "sheriff: the push is refused, since the tests run in the working tree and it differs from what the push sends in these files; commit, remove or ignore each:" >&2
+    sed 's/^/  /' "$work/differ" >&2
+    exit 1
+  fi
+fi
+# push-tasks.js prints, for each task that the push finishes, its last commit and the commit whose files the reviewer judges.
+if ! node "$tools/dist/push-tasks.js" $(cat "$work/commits") > "$work/tasks"; then
+  echo "sheriff: the push is refused, since the SpecSheriff tools could not find the tasks that it finishes" >&2
   exit 1
 fi
-git ls-files --others --exclude-standard -z > "$work/paths" || exit 1
-while read -r commit; do
-  git diff --name-only --no-renames -z "$commit" -- >> "$work/paths" || exit 1
-done < "$work/commits"
-git check-ignore --stdin -z < "$work/paths" > "$work/ignored"
-[ $? -le 1 ] || exit 1
-tr '\0' '\n' < "$work/paths" | LC_ALL=C sort -u > "$work/all"
-tr '\0' '\n' < "$work/ignored" | LC_ALL=C sort -u > "$work/left"
-LC_ALL=C comm -23 "$work/all" "$work/left" > "$work/differ"
-if [ -s "$work/differ" ]; then
-  echo "sheriff: the push is refused, since the tests run in the working tree and it differs from what the push sends in these files; commit, remove or ignore each:" >&2
-  sed 's/^/  /' "$work/differ" >&2
-  exit 1
+refused=0
+while read -r last judged; do
+  # The files of that commit are written out through an index of their own, so what the author has staged stays as it is.
+  (
+    GIT_INDEX_FILE="$work/index"
+    export GIT_INDEX_FILE
+    rm -f "$GIT_INDEX_FILE"
+    git read-tree "$judged" || exit 1
+    . "$(dirname "$0")/staged.sh"
+    cd "$staged" || exit 1
+    sheriff review --task "$last" "$judged"
+  ) < /dev/null >&2 || refused=1
+done < "$work/tasks"
+[ "$refused" -eq 0 ] || exit 1
+if [ "$decided" -eq 3 ]; then
+  if [ "$own_failed" -eq 0 ]; then
+    echo "sheriff: no test ran before the push and nothing was compared, for these reasons:" >&2
+    sed 's/^/  /' "$work/decided" >&2
+  fi
+  exit $own_failed
 fi
 # When a push is made from a linked worktree, git sets GIT_DIR for this hook. A test that creates a git repository of its own
 # would inherit that variable and write into the project's repository. So the tests run without the variables that tie git to

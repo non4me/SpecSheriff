@@ -693,7 +693,7 @@
           "sid": "s-qk8ezwujq95er7x",
           "kind": "section",
           "title": "The commands",
-          "status": "draft",
+          "status": "approved",
           "text": "What each command of the SpecSheriff tools does, and which node describes it.",
           "refs": [],
           "children": [
@@ -702,12 +702,12 @@
               "sid": "s-f5rz6b7dhxejjts",
               "kind": "TextRule",
               "title": "The commands that `sheriff` accepts",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "df5a61387c6690bff5e87fd6fd1a0462fc0ab92c990310dc7f95f6db3c5bef78",
+                "fingerprint": "c5e45210ba2e277ccd749d6b1517df927fab77f8a8e294eb10aa18c3f6d4bebc",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-30T20:03:02Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "The SpecSheriff tools are run as `sheriff <command>`. They accept only the following commands. Each command is listed with its purpose and the nodes that describe it:\n- `sheriff validate`: checks that the specification holds together and that each change to it follows the guidelines (§s-4kd2pave7vm4hmd);\n- `sheriff binding`: checks the specification against the code and the tests that are bound to it, and checks the task file (§s-4kd2pave7vm4hmd, §s-rrgwyrexcb2schp);\n- `sheriff citations`: checks that each sid cited in the code, the tests and the documentation names a node of the specification (§s-4kd2pave7vm4hmd);\n- `sheriff hook`: checks an agent's edit before it is made and an agent's shell command before it runs, writes what is generated from the nodes and runs the checks after an agent's edit or shell command, and answers the agent's harness in the form that the harness accepts (§s-gp5r2hrv4bdjpyu);\n- `sheriff commit-message`: checks a commit's message against the code that the commit changes, and checks that a commit that changes the code marks a step of the task file as done (§s-4kd2pave7vm4hmd);\n- `sheriff review`: asks the independent reviewer (§s-m4h279nbaqkpa3t) for its verdict on a commit or on a task (§s-4kd2pave7vm4hmd);\n- `sheriff refusals`: prints what an agent needs in order to analyse the reviewer's refusals, and records the causes that the agent finds and the corrective actions chosen for them (§s-7exdet2mtdzhsq7, §s-5qk8uqu57m2ks2w);\n- `sheriff init`: sets a repository up for SpecSheriff (§s-7unxytshhc4md54);\n- `sheriff remove`: removes SpecSheriff from a repository and leaves the repository's specification as it is (§s-7unxytshhc4md54);\n- `sheriff install`: puts a copy of the SpecSheriff tools of the npm package `specsheriff` on the machine (§s-9hc55sfxyaxudej);\n- `sheriff doctor`: runs the checks of the repository's setup and, with `--read`, has the reader of instruction files for agents read those files (§s-8ms6e658up8p6gs, §s-y8rg2exffxayph4, §s-rp46jyt787c6ka5);\n- `sheriff approve`: records an owner's own approval of a node, or the withdrawal of an approval (§s-v4qus7raqnwzneb);\n- `sheriff request-approval`: asks the independent reviewer (§s-m4h279nbaqkpa3t) to approve nodes on an owner's behalf, and records each approval that the reviewer gives (§s-tq39ewyqr8u2wnt);\n- `sheriff reindex`: writes into the specification what the SpecSheriff tools compute from it, and converts what an earlier release wrote into the form that its own release uses (§s-ztseyetus7np6br, §s-gb8s9657a65hqmv, §s-w5wg69pvvhedsws);\n- `sheriff types`: generates parts of the system's code (§s-hheus6f395ynqvc) from the approved wordings of the nodes (§s-qyjw8xez6t6adc3, §s-a8fn72xa782wvbk);\n- `sheriff json`: prints as JSON the model of the specification, which a project's own check (§s-2fau85dfyyeq66m) or generator (§s-km4x4s26kv7pjze) reads (§s-w6gybeqn2ttydqx);\n- `sheriff todos`: prints every todo (§s-t28j22vbdmmeqnh) of the specification together with its node (§s-fprt8xysafzjqv9);\n- `sheriff guide`: prints the guidelines that the project follows (§s-jk8v3srrved7ram), only those that the given kinds of work need (§s-sq4dnnrap93jkgw), or the nodes whose sids it is given (§s-hcqvjvsapkpx69s);\n- `sheriff step`: prints what an agent reads before it carries out a step of the task (§s-e723hhg6yfj8jmb);\n- `sheriff settings`: shows and changes the specification's approval status (§s-qzthyh7yqvfhsa2), its `strict` flag (§s-q3pfzyaxvpr2zj2) and the extensions of the guidelines (§s-mbmnsnxenmavu3z) that the project has chosen (§s-chsfpkgpmfk4fft);\n- `sheriff untagged`: lists the symbols of the system's code that no SpecTag (§s-8xw4mgvpexyvw5q) binds, each with its file (§s-weuyx98r7c923ab);\n- `sheriff show`: prints one node, found by its sid or its location (§s-2dhbqy43tcm6qj2), alone or together with the nodes linked to it (§s-38rzvkxyh2fmj9g);\n- `sheriff markdown`: writes a human-readable export of the specification as Markdown (§s-e3495enbc5h75c3);\n- `sheriff map`: writes a map of the specification's structure (§s-rpv4fkdqqguptqd);\n- `sheriff view`: serves a web page that is the viewer of the specification, or that shows the diagram of the domains, and is redrawn after each change to the specification (§s-282zba8mtxvxnm5, §s-wyy7j3cmte47wag, §s-exgg4vm4ds7t9jg, §s-4s3aru64yudz4kh);\n- `sheriff mcp`: runs the MCP server, through which an agent prints a node, the nodes linked to it or the guidelines, and runs the checks of `sheriff validate`, `sheriff binding` and `sheriff citations` (§s-5ck7pr66axygaue). Where there is no SpecSheriff plugin, the agent also gets SpecSheriff's skills through it (§s-sy7wbwzt98jp2zt, §s-w5y62j9zkt6u9a9).\n\n`sheriff` with no command prints the list of its commands. `sheriff --version` prints the version number of the SpecSheriff tools. Given any other word in place of a command, `sheriff`:\n- reports that word as unknown;\n- prints the list of its commands;\n- exits with code 2.",
               "refs": [
@@ -926,6 +926,7 @@
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff json prints the model of the specification as JSON, and sheriff types generates code from the approved wordings of the nodes, not from the wording of a draft",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff refusals prints what an agent needs in order to analyse the reviewer's refusals, and, with --record, records the causes and the corrective actions",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff reindex writes into the specification what the SpecSheriff tools compute from it, and converts what an earlier release wrote into the form that its own release uses",
+                  "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff review asks the independent reviewer for its verdict on a task, given the last commit of the task and the commit whose files the reviewer judges",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff settings shows and changes the approval status, the strict flag and the choice of extensions",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff validate checks each change to the specification, sheriff binding checks the code, the tests and the task file, sheriff citations checks the sids in the code, the tests and the documentation, and sheriff untagged lists the symbols that no SpecTag binds",
                   "skills/tools/test/e2e/cli.test.ts::@spec s-f5rz6b7dhxejjts sheriff view serves a web page that contains the viewer of the specification or the diagram of the domains, and that is redrawn after each change to the specification",
@@ -4973,12 +4974,12 @@
           "sid": "s-477gtdrkw34dzxw",
           "kind": "TextRule",
           "title": "The hooks",
-          "status": "draft",
+          "status": "approved",
           "approval": {
-            "fingerprint": "36dd4d068a1b4a73d7912f13614cd318e81a9e3d3d1ad3c5e04608a01d6b6a40",
+            "fingerprint": "ac60d9da03c97fa3ab0b50dadf372a9170add11921c7ff76550773a20963306f",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-29T14:17:18Z"
+            "updatedAt": "2026-12-31T11:28:15Z"
           },
           "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit or shell command, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then does the following, in this order, until one of these actions gives it a reason to refuse the push:\n    - compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs);\n    - runs `sheriff review` for each task that the reviewer is to judge on the push (§s-3bupkra3tg7wd6c);\n    - runs the tests (§s-b6qdtghnyha3fhk).\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5), which `sheriff init` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x), Gemini CLI and Qwen Code (§s-587nhdwch2m86re), and which the plugin for OpenCode and Pi runs (§s-54zv8kp3kapmcwy):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - where Node.js is missing or older than the version that the SpecSheriff tools need, has the agent tell the user so and, where Node.js is missing, give the user the command that installs it (§s-3pn9jcjwsuhs649);\n    - installs the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - in Claude Code, writes into the user's git configuration the settings of the runner `claude` that the user has set in the plugin's options (§s-zc7kgjcecj8cnyy);\n    - runs the checks of the repository's setup, and has the agent tell the user about each check that fails (§s-y8rg2exffxayph4);\n    - names each extension of the guidelines that the project has chosen and that the installed SpecSheriff plugin does not deliver (§s-eajb9dhnynmz77u);\n    - where the log of the reviewer's refusals holds findings for which no cause is recorded, asks the agent to analyse them (§s-fhn4trt5n7gnzvb);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-nz83vj6screqddp);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools or with `apply_patch`, a hook that runs `sheriff hook before-edit` (§s-gp5r2hrv4bdjpyu), which refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - runs `sheriff hook after-edit` (§s-gp5r2hrv4bdjpyu), which writes what is generated from the nodes and runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command, a hook that runs `sheriff hook before-command` (§s-gp5r2hrv4bdjpyu), which does the following:\n    - has the user decide whether a shell command runs, where its text contains a call to the command that records an owner's own approval of a node (§s-bv6sfnm7q65pwk2);\n    - refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks (§s-jgn5784wyv78tg7).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a separate directory. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p). For the review of each task, the pre-push hook writes out the files of the commit whose files the reviewer judges (§s-3bupkra3tg7wd6c) to a directory of its own, and runs `sheriff review` there. The SpecSheriff tools place the same ignored files and directories there.\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the environment variables by which the SpecSheriff tools tell an agent's commit from a person's (§s-fhm9dj8sze74tkv) and recognise a commit that `git commit --amend` makes (§s-7yxhhxff68hbedh);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
           "refs": [
@@ -5300,6 +5301,7 @@
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or after a shell command, the agent's hook records the session's harness for the sheriff view process that is running",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw after an edit made with the file-editing tools or after a shell command, the agent's hook runs sheriff hook after-edit, which writes the files that a project's generator produces from the nodes, runs the checks, and reports to the agent the problems that the checks find",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw before an edit made with each of the file-editing tools, the agent's hook runs sheriff hook before-edit, which refuses an edit that would leave a node approved while no approval in force covers its wording",
+              "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw for the review of a task, the pre-push hook writes out the files of the commit whose files the reviewer judges to a directory of its own, with the files that git ignores, and runs sheriff review there",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw on Windows, the agent's hook that runs before an edit still refuses an edit that the checks refuse, even where the project's root contains a program named git.exe",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the checks that are run on a commit read an extension that the project has chosen, and the extension's schema, as they are delivered with the SpecSheriff tools that run those checks",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the checks that are run on a commit read the guidelines delivered with the SpecSheriff tools that run those checks",
@@ -5308,6 +5310,7 @@
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the commit-msg hook runs the project's own tools for that hook before sheriff commit-message",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the git hooks give the SpecSheriff tools the environment variables by which the tools tell an agent's commit from a person's and recognise a commit made by git commit --amend",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the pre-commit hook runs sheriff types and then the checks: sheriff types writes the files that a project's generator produces into the working tree, and the checks refuse a staged change that breaks a rule",
+              "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the pre-push hook compares the working tree with the pushed commit, then runs sheriff review for the task, and then runs the tests, until one of these gives it a reason to refuse the push",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the pre-push hook refuses a push, and runs no test, while the working tree differs from the commit that the push would send, and runs the tests once the two match",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the pre-push hook runs the project's own tools for that hook before it compares the working tree with the commit that the push would send",
               "skills/tools/test/e2e/hook-duties.test.ts::@spec s-477gtdrkw34dzxw the review that the commit-msg hook runs reads the runner's settings from the committing user's git configuration",
@@ -5345,11 +5348,12 @@
           "sid": "s-6xq3kzr8wfm2n7p",
           "kind": "TextRule",
           "title": "What git ignores, in a directory where the SpecSheriff tools run checks",
-          "status": "draft",
+          "status": "approved",
           "approval": {
-            "fingerprint": "48870000b9beb487eff420d8d574a095b7a66d73836a5332cc820f5eba346d0e",
+            "fingerprint": "049d2be5b966c0048fb3c5406110e2bcc32b5abffa0305c7c57929fb63bf034c",
             "by": "vladimir.troyanenko@gmail.com",
-            "updatedAt": "2026-12-11T00:03:58Z"
+            "byReviewer": true,
+            "updatedAt": "2026-12-31T11:28:15Z"
           },
           "text": "Where the SpecSheriff tools run checks or generators in a directory of their own, they also place there each file and each directory that meets both of these conditions:\n- it lies outside the directory `specs/`;\n- git ignores it in the working tree and would ignore it in that directory.\n\nA file or directory inside a directory placed there is reached through that directory. Each file and directory is placed at the path that it has in the working tree. The directories in which the SpecSheriff tools place such files and directories are those into which the git hooks write out what is staged or the files of a commit that is being pushed (§s-477gtdrkw34dzxw), and the one into which `sheriff settings` copies the files for the checks before an approval (§s-m59dqwkw2e96wne).\n\nFor such a file, the SpecSheriff tools place a symbolic link to it at that path. For such a directory, they create a directory at that path and place in it a symbolic link to each entry of the original directory. On Windows, the SpecSheriff tools create a junction instead of each symbolic link to a directory. On Windows, they place a copy of the file instead of each symbolic link to a file.",
           "reason": "A project's own generator or check may need a library installed for the project. Since git ignores that library, a copy of the repository's files lacks it. What is placed in that copy must not become part of what the checks judge.",
@@ -5384,6 +5388,7 @@
           ],
           "meta": {
             "tests": [
+              "skills/tools/test/e2e/hook-duties.test.ts::@spec s-6xq3kzr8wfm2n7p the pre-push hook places the files that git ignores in the directory into which it writes out the files of a pushed commit, so that a project's generator finds a library installed for the project",
               "skills/tools/test/unit/ignored.test.ts::@spec s-6xq3kzr8wfm2n7p git lists as untracked none of the files that placeIgnored places in the directory to which what is staged is written out",
               "skills/tools/test/unit/ignored.test.ts::@spec s-6xq3kzr8wfm2n7p placeIgnored places each file and each directory outside specs/ that git ignores both in the working tree and in the directory to which what is staged is written out, at the same path as in the working tree",
               "skills/tools/test/unit/settings.test.ts::@spec s-6xq3kzr8wfm2n7p sheriff settings places the files that git ignores in the copy that it makes for the checks before an approval, so that a project's generator finds a library installed for the project"
@@ -5509,10 +5514,12 @@
           "sid": "s-8a5eyy5n5hnsgrs",
           "kind": "TextRule",
           "title": "The working tree compared with what a push sends",
-          "status": "draft",
+          "status": "approved",
           "approval": {
-            "fingerprint": "5e9a7807399c1a86047bf612fa7ac838a82efcf5e0b3f59eaa91383a70908bf3",
-            "by": "vladimir.troyanenko@gmail.com"
+            "fingerprint": "9c93ed00ea13d004c5f3bddd5b389356ead1576ccae9eadf2468f06b123ab903",
+            "by": "vladimir.troyanenko@gmail.com",
+            "byReviewer": true,
+            "updatedAt": "2026-12-31T11:28:15Z"
           },
           "text": "Before a push for which the tests are to run (§s-b6qdtghnyha3fhk), the pre-push hook compares the working tree with each commit that the tests judge: each commit that is pointed to, directly or through a tag, by a ref that the push creates or updates, and that meets the conditions under which the tests run.\n\nThe hook refuses the push where either of the following holds for a file, and names each such file:\n- the file differs between the working tree and such a commit;\n- the file is in only one of the two, even where it is a file in the working tree that git does not track.\n\nThe hook leaves out the files that git ignores. The tests run in the working tree.",
           "refs": [
@@ -5536,7 +5543,9 @@
           "meta": {
             "tests": [
               "skills/tools/test/e2e/hooks.test.ts::@spec s-8a5eyy5n5hnsgrs the pre-push hook compares the working tree only with the commits for which the tests run, including the commits that tags and other branches point to, and not counting the files that git ignores",
-              "skills/tools/test/e2e/hooks.test.ts::@spec s-8a5eyy5n5hnsgrs the pre-push hook refuses a push while the working tree differs from the commit it sends, naming each such file"
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8a5eyy5n5hnsgrs the pre-push hook refuses a push where the working tree differs from at least one commit that a pushed ref points to, directly or through a tag. The hook names each file in which the working tree differs from such a commit",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8a5eyy5n5hnsgrs the pre-push hook refuses a push while the working tree differs from the commit it sends, naming each such file",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-8a5eyy5n5hnsgrs the tests started by the pre-push hook run in the working tree, where they find the files that git ignores"
             ]
           }
         },
@@ -5653,12 +5662,12 @@
           "sid": "s-p29yawkkkgk7kxb",
           "kind": "TextRule",
           "title": "Asking the user to confirm a runner's settings",
-          "status": "draft",
+          "status": "approved",
           "approval": {
-            "fingerprint": "58f73d54314dd78cac678664bade1b57722890abc886391baf2a53e9a240b7cd",
+            "fingerprint": "50049de4373d106a842aaaea512f315ff3a9ddc1f435eafdf06f898c3e0e54cd",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-27T14:02:41Z"
+            "updatedAt": "2026-12-31T11:28:15Z"
           },
           "text": "In a repository whose root holds `sheriff.config.json`, the agent's hook that runs when a session starts (§s-477gtdrkw34dzxw) names each setting of the runner that `sheriff review` would run on a commit there (§s-xr5xxa9cxf2mq5u), where the user's git configuration lacks that setting.\n\nThat runner is the one that `review.runner` in `sheriff.config.json` names, or otherwise the default runner of the SpecSheriff tools that the git hooks would use there (§s-4mej6ccn7xu3d3p, §s-xr5xxa9cxf2mq5u). For each setting, the hook names the default that `sheriff review` uses for it. It asks the agent to do the following:\n- to offer the user each default to confirm or replace;\n- to write, with `git config --global`, the value that the user gives in reply, even where that value is the default.\n\nThe hook makes this request once for each runner on each machine. After making it, the hook sets that runner's key, `specsheriff.review.<runner>Asked`, in which `<runner>` is the runner's name, to `true` in the user's git configuration. The hook stops making the request about a runner once that runner's key is `true`.",
           "refs": [
@@ -10671,7 +10680,13 @@
                   "sid": "s-3bupkra3tg7wd6c",
                   "kind": "TextRule",
                   "title": "The review of a task",
-                  "status": "draft",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "76b8652d1c0f2249345f588b900c15081c8028724697095fc52dcb721506d242",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-31T11:28:15Z"
+                  },
                   "text": "On a push, `sheriff review` reviews each task (§s-rrgwyrexcb2schp) whose last commit (§s-kmy56vbupvjbqtc) the push sends, if at least one step of the task is marked as done. It refuses the push where the verdict of the independent reviewer (§s-m4h279nbaqkpa3t) refuses a task. The refusal names the task by its title and lists each finding of the verdict (§s-68ds99w8wd67aae).\n\nA push sends a commit if both of the following hold:\n- the commit is reachable from a ref that the push creates or updates;\n- no remote-tracking branch of the repository contains the commit.\n\n`sheriff review` gives the reviewer everything that the rule on what the reviewer of a task is given lists (§s-4uatwmdqxdvef94). It also shows the reviewer the code and the tests that the same rule lists (§s-exg7j42k5uw7y8f). The rules that the task implements are those that the `Rules:` lines of its steps cite (§s-x29efvyv77tv3qc) in the task file as it was just before the last commit of the task deleted it.\n\nEach ref that the push creates or updates points to a commit, directly or through a tag. The reviewer judges the files of such a commit, if the last commit of the task is reachable from it. Where this holds for several of these refs, `sheriff review` takes the first one that git passes to the pre-push hook. So `sheriff review` reviews each task only once per push.\n\nWhere the runner (§s-xr5xxa9cxf2mq5u) ends with an error, the refusal (§s-94k7b6r5kf65udf) also names each part of what `sheriff review` gave the reviewer, with that part's length in characters.",
                   "reason": "Each run of the reviewer costs money and time, so a task is reviewed only when it is complete, and is not reviewed again when its commits are pushed to another branch.",
                   "examples": [
@@ -10746,7 +10761,21 @@
                       "type": "cites",
                       "from": "s-33ayhgzqvqcf8qu"
                     }
-                  ]
+                  ],
+                  "meta": {
+                    "tests": [
+                      "skills/tools/test/e2e/hook-duties.test.ts::@spec s-3bupkra3tg7wd6c a push that sends the last commit of a task runs the reviewer once, and is refused where the verdict refuses the task. No other push runs the reviewer",
+                      "skills/tools/test/e2e/hook-duties.test.ts::@spec s-3bupkra3tg7wd6c where several refs of a push contain the last commit of a task, the pre-push hook has the task reviewed once, on the files of the commit pointed to by the first of these refs that git passes to the hook",
+                      "skills/tools/test/unit/review-task.test.ts::@spec s-3bupkra3tg7wd6c does not review a task that has no step marked as done",
+                      "skills/tools/test/unit/review-task.test.ts::@spec s-3bupkra3tg7wd6c does not review a task that the push continues but does not finish again",
+                      "skills/tools/test/unit/review-task.test.ts::@spec s-3bupkra3tg7wd6c refuses the push where the verdict refuses the task. The refusal names the task by its title and lists each finding",
+                      "skills/tools/test/unit/review-task.test.ts::@spec s-3bupkra3tg7wd6c reviews a continued task only on its last commit, even where another ref of the push contains only the commit that first deleted its file",
+                      "skills/tools/test/unit/review-task.test.ts::@spec s-3bupkra3tg7wd6c reviews a task only where its last commit is reachable from a ref that the push creates or updates and no remote-tracking branch contains that commit",
+                      "skills/tools/test/unit/review-task.test.ts::@spec s-3bupkra3tg7wd6c reviews each task only once per push, on the files of the first commit, in the order of the refs, from which the last commit of the task is reachable",
+                      "skills/tools/test/unit/review-task.test.ts::@spec s-3bupkra3tg7wd6c the rules that the task implements are those that the Rules lines of its steps cite in the task file as it was just before the task's last commit",
+                      "skills/tools/test/unit/review-task.test.ts::@spec s-3bupkra3tg7wd6c where the runner ends with an error, the refusal names each part of what the reviewer was given, with its length in characters"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/tools/35.3.13",
@@ -10836,12 +10865,12 @@
                   "sid": "s-b6qdtghnyha3fhk",
                   "kind": "TextRule",
                   "title": "Running the tests before a push",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "864b73b368017b7d82f1ed9bdd0973036a1fa0b2b195cd3ef1419f58c25ce0a1",
+                    "fingerprint": "5c123c60dccd4a6192de3cea75683f7520d72f55149b3ad032412c0ddc17e0ce",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-28T15:42:56Z"
+                    "updatedAt": "2026-12-31T11:28:15Z"
                   },
                   "text": "The pre-push hook (§s-477gtdrkw34dzxw) refuses a push where any test of the system's code (§s-hheus6f395ynqvc), of the project's own checks (§s-2fau85dfyyeq66m) or of the project's own generators (§s-km4x4s26kv7pjze) fails (§s-aufnqn6t7y2me7a). It runs the tests with the command in `testCommand` in the project-wide settings (§s-zefk589ykh37b8u). It runs that command without the environment variables that tie git to one repository, such as `GIT_DIR`. The command `git rev-parse --local-env-vars` prints the names of these variables. The tests fail where the command in `testCommand` exits with a non-zero status. Where the hook must run the tests and the project-wide settings lack a `testCommand`, it refuses the push and says so.\n\nThe pre-push hook runs the tests only where the push creates or updates a ref that points, directly or through a tag, to a commit that meets both of the following conditions:\n- the commit leaves the specification approved (§s-qzthyh7yqvfhsa2);\n- the project's own guidelines (§s-u7tw6m8npxmv5tu), as of that commit, name a push as the moment at which the tests run (§s-x8uzc8z44pwtd3h).\n\nIn the commit that a ref points to, the SpecSheriff tools look for `push` in the `TextRule.list` (§s-eferktypcj7njt5) of each rule of `project.json` that has a `refines` link (§s-sn6au3vcr9uy5pm) to the rule on when the tests must pass (§s-x8uzc8z44pwtd3h). They read each rule of `project.json` in its last approved wording as of that commit (§s-a8fn72xa782wvbk). They take each rule's `refines` links from the latest commit that added the rule's last approval (§s-75ue25v6r23jkk8), since an approval does not cover links (§s-5ah25f6gy99panq). Where a member of such a list has the value `push` (§s-5hb9k2e34dgn284), the project's own guidelines name a push as the moment at which the tests run.\n\nWhere the pre-push hook has found no reason to refuse a push that creates or updates a ref, but the hook runs no tests, it says that no test ran. For each ref that the push creates or updates, it also says why: in the commit that the ref points to, either the specification is a draft or the project's own guidelines do not name a push as the moment at which the tests run, or both.",
                   "refs": [
@@ -10940,6 +10969,7 @@
                       }
                     ],
                     "tests": [
+                      "skills/tools/test/e2e/hook-duties.test.ts::@spec s-b6qdtghnyha3fhk the pre-push hook says that no test ran, but only where it has found no reason to refuse the push",
                       "skills/tools/test/e2e/hooks.test.ts::@spec s-b6qdtghnyha3fhk the pre-push hook accepts a push for which no test has to run, although the settings name no testCommand",
                       "skills/tools/test/e2e/hooks.test.ts::@spec s-b6qdtghnyha3fhk the pre-push hook names, for each ref that a push creates or updates, the reason why no test ran for it",
                       "skills/tools/test/e2e/hooks.test.ts::@spec s-b6qdtghnyha3fhk the pre-push hook reads the project's own guidelines as of the commit that a pushed ref points to, even where another commit is checked out",
@@ -11079,12 +11109,12 @@
                   "sid": "s-exg7j42k5uw7y8f",
                   "kind": "TextRule",
                   "title": "How the reviewer is shown code and tests",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "4a4d126b3c1431c6a09a12df5a1004cacaa381c0c38f8b219767340900e8d72c",
+                    "fingerprint": "4b1a4ea6febecbe79cd359e802b96062b4c20fad63c7d42c34d9a11754fcf719",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-30T21:26:50Z"
+                    "updatedAt": "2026-12-31T11:28:15Z"
                   },
                   "text": "`sheriff review` shows a piece of code or a test to the independent reviewer (§s-m4h279nbaqkpa3t) by naming the path of its file in the repository, its lines and the SpecTags (§s-8xw4mgvpexyvw5q) that bind it to nodes. In the review of a commit, it names them as the commit leaves them, and in the review of a task (§s-3bupkra3tg7wd6c), as they are in the commit whose files the reviewer judges.\n\nWith each of the following runners (§s-xr5xxa9cxf2mq5u), the reviewer of a commit or of a task opens the project's files itself:\n- `claude` (§s-3wh8uhgn9jr2k74);\n- `codex` (§s-u2n5hwwqkb6zk4z), where the check of its sandbox passes;\n- `gemini` (§s-c6bhrnzh25g6ue9);\n- `qwen` (§s-m2r2ecxq6kauuaj).\n\nFor a review in which the reviewer opens the files itself, `sheriff review` copies the project's files into the folder `project` in the runner's working directory. It deletes the copy after the run, whatever the outcome of the run. The copy contains each file that git tracks, other than the files named `GEMINI.md`. In the review of a commit, it contains each file as it is staged. In the review of a task, it contains each file as it is in the commit whose files the reviewer judges.\n\nIn any other review of a commit or of a task, `sheriff review` also gives the reviewer the text of each piece of code and of each test in full. Where the same piece or the same test is to be shown several times, for example because it is bound to several rules, `sheriff review` gives its text only the first time.",
                   "reason": "A reviewer that opens the files itself needs far fewer tokens for a large commit or a whole task than one that is given every test in full. It can also look at any other file that bears on its judgements. But some CLIs do more than let it read the project's files:\n- some run the hooks and start the servers that are named by the settings in their working directory;\n- Gemini CLI adds each `GEMINI.md` in the folder that contains a file that it reads, or in a folder above that folder, to what the model reads;\n- Antigravity CLI, which the runner `agy` (§s-9rbcbua7cex8uty) runs, lets the model read any file in the folder for temporary files.",
@@ -11185,9 +11215,11 @@
                     "tests": [
                       "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f copies each file that git tracks, as it is staged, other than the files named GEMINI.md, into the folder project in the runner's working directory, and nothing else",
                       "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f deletes the copy after a run that gave a verdict, after one that ended with an error and after one that exceeded its time limit",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f gives the reviewer of a task the text of each piece of code and of each test in full, and only once, where the runner is agy, and where it is codex and the check of its sandbox fails",
                       "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f gives the reviewer the text of each piece of code and of each test in full with the runner agy, and with the runner codex where the check of its sandbox fails, and copies no file",
                       "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f where a piece of code or a test is to be shown several times, gives its text only the first time",
-                      "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f with the runners claude, codex, gemini and qwen, shows the reviewer each piece of code and each test by its path in the repository, its line numbers and its SpecTags, without its text"
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f with the runners claude, codex, gemini and qwen, shows the reviewer each piece of code and each test by its path in the repository, its line numbers and its SpecTags, without its text",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-exg7j42k5uw7y8f with the runners claude, codex, gemini and qwen, shows the reviewer of a task each piece of code and each test without its text, and copies each file as it is in the commit whose files the reviewer judges"
                     ]
                   }
                 }
@@ -11917,7 +11949,7 @@
           "sid": "s-v36s7dm8s3yewtr",
           "kind": "section",
           "title": "Who runs the reviewer",
-          "status": "draft",
+          "status": "approved",
           "text": "How `sheriff review` runs the independent reviewer (§s-m4h279nbaqkpa3t), and how it reads the reviewer's verdict.",
           "refs": [
             {
@@ -11931,12 +11963,12 @@
               "sid": "s-xr5xxa9cxf2mq5u",
               "kind": "TextRule",
               "title": "Which runner runs the reviewer",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "d483a4b58ebb0679d6a6faab7a6be69fe0781556982352db298a586b608af77f",
+                "fingerprint": "e131bf3b4e055c0c68d2119875d131d9402530db1e1e841c033ea691315436c3",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-27T14:02:41Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "`sheriff review` hands to a runner everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given (§s-nyh9yk22ba6g77q, §s-4uatwmdqxdvef94). A runner is an agent's CLI that `sheriff review` starts for each review (§s-avvnasjhsfkgajh). A runner is one of the following:\n- `claude` (§s-3wh8uhgn9jr2k74);\n- `codex` (§s-u2n5hwwqkb6zk4z);\n- `agy` (§s-9rbcbua7cex8uty);\n- `gemini` (§s-c6bhrnzh25g6ue9);\n- `qwen` (§s-m2r2ecxq6kauuaj).\n\n`sheriff review` runs the runner that `review.runner` in `sheriff.config.json` names (§s-zefk589ykh37b8u). The default of `review.runner` is the first of the following runners whose CLI is in a directory on the search path for programs:\n1. the runner of the SpecSheriff plugin whose tools run `sheriff review`;\n2. `claude`;\n3. `codex`;\n4. `agy`;\n5. `gemini`;\n6. `qwen`.\n\nThe build of each SpecSheriff plugin writes the file `agent`, which names the plugin's runner:\n- `claude` for the plugin for Claude Code (§s-zh2vcr3xjumppg5);\n- `codex` for the plugin for Codex CLI (§s-2pdy9gw2jrjvfb4).\n\nSome copies of the SpecSheriff tools, such as the one that npx runs from the npm package `specsheriff` (§s-vbj3whcmhceq69y), have no file `agent`. For them, the list of runners above begins with `claude`.\n\nWhere none of these CLIs is on the search path, the default is the runner that the file `agent` names or, where there is no such file, `claude`.\n\nThe project-wide settings of the reviewer in `sheriff.config.json` are `review.runner` and `review.minutes`. `review.minutes` sets the time limit of a run of the reviewer (§s-wgedv32rdaqca9k).",
               "refs": [
@@ -12109,7 +12141,8 @@
                   "skills/tools/test/e2e/codex.test.ts::@spec s-xr5xxa9cxf2mq5u the build writes the name of each plugin's runner into the file named agent of that plugin's SpecSheriff tools, and sheriff review starts that runner, unless sheriff.config.json names another, and gives the runner the reviewer's input",
                   "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u accepts each of the runners claude, codex, agy, gemini and qwen as review.runner, whatever is installed",
                   "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u reads the reviewer's runner and the time limit of its runs from the project's settings, and reads no model or effort from them",
-                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the runner is the first of the following whose CLI is on the search path: the runner that the file named agent specifies, claude, codex, agy, gemini and qwen. Where none is, it is the runner that this file specifies, or claude if there is no such file"
+                  "skills/tools/test/unit/config.test.ts::@spec s-xr5xxa9cxf2mq5u unless the project's settings name a runner, the runner is the first of the following whose CLI is on the search path: the runner that the file named agent specifies, claude, codex, agy, gemini and qwen. Where none is, it is the runner that this file specifies, or claude if there is no such file",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-xr5xxa9cxf2mq5u hands everything that the reviewer of a task is given to the runner that review.runner in sheriff.config.json names"
                 ],
                 "decisions": [
                   {
@@ -12132,12 +12165,12 @@
               "sid": "s-68ds99w8wd67aae",
               "kind": "TextRule",
               "title": "The reviewer's verdict",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "b987b1a0ac263beb39f5cb607405561cf0d5a29ffea3993ca1e608ede0f600d5",
+                "fingerprint": "80a288f96be552ae8475106bb9387a58cfebe8fb348cf259bb9a05534c5d1747",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-18T01:17:10Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "`sheriff review` refuses a commit for which the reviewer must make a judgement other than the one on comments (§s-vp24dqydygztqbt) unless the runner (§s-xr5xxa9cxf2mq5u) gives a verdict that `sheriff review` can read (§s-94k7b6r5kf65udf). Where the commit needs only the judgement on comments (§s-7vpsdsy8dpqdy6r), `sheriff review` instead issues a warning that says why it could not read a verdict.\n\n`sheriff review` gives the runner's CLI the schema of the verdict. The runner's CLI answers with a JSON object that conforms to that schema. The verdict passes or refuses the commit. It lists its findings. Each finding names the sids of the nodes that it concerns and the problem. A finding that concerns a particular piece of code also names the file and, where the problem lies on a particular line, that line. Each finding also names the judgement that it belongs to (§s-vp24dqydygztqbt).\n\n`sheriff review` reads a verdict only from an answer that conforms to the schema of the verdict and that does one of the following:\n- passes the commit and lists only findings that belong to the judgement on comments (§s-7vpsdsy8dpqdy6r), if it lists any;\n- refuses the commit and lists at least one finding that belongs to a judgement other than the one on comments.\n\nThe verdict on a task (§s-3bupkra3tg7wd6c) has the same form as the verdict on a commit. A finding on what the tests of a rule leave out belongs to the judgement on the tests of a rule. Every other finding on a task belongs to the judgement on code. `sheriff review` reads a verdict on a task only from an answer that passes the task and lists no finding, or that refuses the task and lists at least one. Where it can read no verdict, it refuses the push.",
               "refs": [
@@ -12200,7 +12233,10 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae the schema of the verdict allows the verdicts \\\"pass\\\" and \\\"refuse\\\", and requires each finding to name its nodes, its problem, its judgement, its file and its line",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae treats an answer that does not conform to the schema of the verdict as one that cannot be read",
                   "skills/tools/test/unit/gates.test.ts::@spec s-68ds99w8wd67aae treats an answer that passes the commit with a finding on code, or refuses it with no finding, as one that cannot be read",
-                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-68ds99w8wd67aae gives Gemini CLI and Qwen Code the schema of the verdict, asks for the answer as JSON, and reads the verdict from what each of them prints"
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-68ds99w8wd67aae gives Gemini CLI and Qwen Code the schema of the verdict, asks for the answer as JSON, and reads the verdict from what each of them prints",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-68ds99w8wd67aae gives the CLI of every runner the schema of the verdict on a commit for the review of a commit, and that of the verdict on a task for the review of a task",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-68ds99w8wd67aae reads a verdict on a task only from an answer that passes the task with no finding or refuses it with at least one, and otherwise refuses the push",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-68ds99w8wd67aae the verdict on a task has the form of the verdict on a commit. A finding on what the tests of a rule leave out belongs to the judgement on tests, and every other finding to the judgement on code"
                 ]
               }
             },
@@ -12209,12 +12245,12 @@
               "sid": "s-avvnasjhsfkgajh",
               "kind": "TextRule",
               "title": "How a runner is started",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "ec56aa0df0ea433e5a75b5e24b452338b189216d93492be08d03ac37a8d503a8",
+                "fingerprint": "354fec7cabd596be79c71643e4840a2ad67d444d7061e972a506275a8bc06913",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-30T21:26:50Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "`sheriff review` starts a runner (§s-xr5xxa9cxf2mq5u) separately from the session that made the change, so that the runner is given nothing from that session (§s-nyh9yk22ba6g77q). It starts the runner:\n- with only the following from what its CLI keeps for the user: the credentials and, for the runners `agy`, `gemini` and `qwen`, the choice of the provider serving the model and, for the runner `qwen`, also the choice of the model;\n- with a system prompt that `sheriff review` writes for it;\n- in a working directory that is empty or, where the independent reviewer (§s-m4h279nbaqkpa3t) opens the project's files itself (§s-exg7j42k5uw7y8f), contains only the copy of these files;\n- with its tools turned off, as far as its CLI allows, except those with which the reviewer opens the project's files itself;\n- as a program, never through a shell.\n\nA CLI that npm installs on Windows as a command script is started directly as the program that the script starts, with the arguments that the script gives it.\n\nThe runner's environment holds only:\n- the variables that the list of this node allows;\n- for the runner `codex`, the variable that names its own Codex home (§s-u2n5hwwqkb6zk4z);\n- for the runner `agy`, `HOME` and `USERPROFILE` with the path to its own home directory in place of the user's, and the variable that turns off the automatic updates of its CLI (§s-9rbcbua7cex8uty);\n- for the runner `gemini`, the variables that name its own home directory and the file with its system prompt, and the variable that has Gemini CLI trust the working directory (§s-c6bhrnzh25g6ue9);\n- for the runner `qwen`, the variables that name its own directory and the file with its system prompt, and the variables that hold the keys of the user's providers (§s-m2r2ecxq6kauuaj).\n\nThe variables on the list hold:\n- the search path for programs, the folders of the operating system and of the user, and the user's name;\n- the locale;\n- a proxy, the hosts to reach without it, and the certificates to trust;\n- where the runner's CLI keeps its credentials or how it reaches them, the credentials themselves, and the provider serving the model.",
               "refs": [
@@ -12369,10 +12405,12 @@
               "sid": "s-wgedv32rdaqca9k",
               "kind": "TextRule",
               "title": "The time limit of a run",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "7783c2a5d10dc231b75b7fad69af1368d422f9fbc7e779f4c691881e4bb6c37f",
-                "by": "vladimir.troyanenko@gmail.com"
+                "fingerprint": "a0876f6397372abadeb165a3db0b7e66343a9020ec8799658d01d231f3f231ff",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "`sheriff review` ends a run of the independent reviewer (§s-m4h279nbaqkpa3t) that is still running after the number of minutes that `review.minutes` in `sheriff.config.json` specifies (§s-zefk589ykh37b8u). The default of `review.minutes` is twenty. `sheriff review` ends the run together with every process that the runner (§s-xr5xxa9cxf2mq5u) has started, directly or through another process.",
               "refs": [
@@ -12421,12 +12459,12 @@
               "sid": "s-3wh8uhgn9jr2k74",
               "kind": "TextRule",
               "title": "The runner `claude`",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "915941582a1febf7b824c6ba14c0df57ab42079bdc9c7f0abf262ce5c197580a",
+                "fingerprint": "e284fd0a19d3541b7e7a09ab6399cd2e89a0f17688ead7bdb365923b45773b4c",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-30T21:26:50Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "The runner `claude` (§s-xr5xxa9cxf2mq5u) is the Claude Code CLI in print mode. It runs without keeping its session. It requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7). Where that model is overloaded or unavailable, it switches to the fallback model that those settings specify.\n\nWhere the independent reviewer (§s-m4h279nbaqkpa3t) opens the project's files itself (§s-exg7j42k5uw7y8f), the runner `claude` has no tools except `Read`, `Grep`, `Glob` and `StructuredOutput`. The agent gives its answer with `StructuredOutput`. In print mode, Claude Code refuses any use of `Read`, `Grep` or `Glob` outside the runner's working directory.",
               "refs": [
@@ -12472,12 +12510,12 @@
               "sid": "s-u2n5hwwqkb6zk4z",
               "kind": "TextRule",
               "title": "The runner `codex`",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "3a7ed658abbd618bc0fdf85da708172f58591a419cc640da1128793b265a5c0e",
+                "fingerprint": "65b57000419787e580cc9bc2f2b537af37420478a063dba6f75b3ce015e11ef7",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-30T21:26:50Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "The runner `codex` (§s-xr5xxa9cxf2mq5u) is the Codex CLI run as `codex exec`, with a Codex home of its own. That home is created in a temporary directory for the run and deleted after it. It holds only a copy of the user's credentials. Where the Codex CLI has changed the credentials in that home, `sheriff review` copies them over the user's credentials before it deletes the home, whatever the outcome of the run. It does so only where the user's credentials are still those that it copied into the home.\n\nThe runner `codex` runs with:\n- its sandbox read-only;\n- its session not kept;\n- no skill offered.\n\nBefore each review of a commit (§s-vp24dqydygztqbt) or of a task (§s-3bupkra3tg7wd6c), `sheriff review` checks whether the sandbox of the Codex CLI can restrict the model's shell commands to reading the files in the runner's working directory and those of the operating system. It runs commands in that sandbox with `codex sandbox`, which starts no model. The check passes where all of the following hold:\n- a command can read a file in the runner's working directory;\n- a command cannot read a file next to that directory;\n- a command cannot write a file in that directory.\n\nWhere the check passes, the independent reviewer (§s-m4h279nbaqkpa3t) opens the project's files itself (§s-exg7j42k5uw7y8f), with shell commands that the Codex CLI runs in that sandbox. For the check and for such a review, `sheriff review` passes the Codex CLI a permission profile in its arguments. The profile lets a command read the runner's working directory and the files of the operating system that programs need. It gives the command no access to the network. On Windows, `sheriff review` has the Codex CLI enforce the profile with its sandbox `mxc`.\n\nThe runner `codex` requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7).",
               "refs": [
@@ -12531,6 +12569,7 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-u2n5hwwqkb6zk4z copies credentials that the Codex CLI refreshed during a run over the user's credentials, whatever the outcome of the run, unless the user's credentials have changed in the meantime",
                   "skills/tools/test/unit/gates.test.ts::@spec s-u2n5hwwqkb6zk4z runs the Codex CLI with a Codex home of its own holding a copy of the user's sign-in credentials and nothing else, which is deleted after the run",
                   "skills/tools/test/unit/gates.test.ts::@spec s-u2n5hwwqkb6zk4z starts the Codex CLI with the codex exec command, without keeping a session, with no skills, with the given model and reasoning effort and, where the reviewer does not open the project's files itself, with the sandbox option set to read-only",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-u2n5hwwqkb6zk4z checks the sandbox of the Codex CLI before the review of a task too",
                   "skills/tools/test/unit/review-files.test.ts::@spec s-u2n5hwwqkb6zk4z checks with the command codex sandbox, before each review, that a command in the sandbox of the Codex CLI can read a file in the runner's working directory, and can neither read a file next to that directory nor write a file in it. Where the check fails, the reviewer is given the text of the code and of the tests",
                   "skills/tools/test/unit/review-files.test.ts::@spec s-u2n5hwwqkb6zk4z leaves the Codex CLI its shell commands where the reviewer opens the project's files itself, and otherwise turns them off and keeps the sandbox read-only",
                   "skills/tools/test/unit/review-files.test.ts::@spec s-u2n5hwwqkb6zk4z passes the Codex CLI, for the check of its sandbox and for a review in which the reviewer opens the files, a permission profile with which a command can read only the working directory and the operating system's files, can write to no file and has no access to the network. On Windows, sheriff review also has the Codex CLI use its mxc sandbox"
@@ -12542,12 +12581,12 @@
               "sid": "s-9rbcbua7cex8uty",
               "kind": "TextRule",
               "title": "The runner `agy`",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "707fdee1bb2927b5e515b0d64f443e3daedaebde9d2fbd184b710981b1eb2295",
+                "fingerprint": "b9f9af66e450792a59e82fd3e9f63a102e68a22d6ad9c9e64ec38b9d9984568a",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-26T12:31:00Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "The runner `agy` (§s-xr5xxa9cxf2mq5u) is Antigravity CLI, Google's command-line agent, in print mode, with a home directory of its own. `sheriff review` creates that home directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `HOME` and `USERPROFILE` name it. Before the run, it holds only the following:\n- `.gemini/antigravity-cli/antigravity-oauth-token`, a copy of the user's file at the same path, where the user has it. Antigravity CLI keeps the user's credentials in that file when it cannot use the operating system's keyring;\n- `.config/gcloud/application_default_credentials.json`, a copy of the user's file at the same path, where the user has it. From that file, Antigravity CLI can read the credentials of a user who signs in through Google Cloud;\n- on macOS, `Library/Keychains`, a link to the user's folder at the same path, through which Antigravity CLI finds the credentials that the operating system's keyring holds;\n- `.gemini/antigravity-cli/settings.json`, with only the setting `modelProvider`, which names the provider serving the model, where the user's file at the same path holds that setting;\n- `.gemini/config/agents/specsheriff-reviewer.md`, the file that defines the independent reviewer (§s-m4h279nbaqkpa3t) as an agent of Antigravity CLI.\n\nWhere Antigravity CLI has changed its copy of `antigravity-oauth-token`, `sheriff review` copies that file over the user's file before it deletes the home directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nThe agent's file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the reviewer is given (§s-nyh9yk22ba6g77q, §s-4uatwmdqxdvef94). The fence of that code block is longer than any run of backticks inside it. The model gets the text of the agent's file as its whole system prompt. The prompt that `sheriff review` passes on the command line only tells the agent to follow its file.\n\nThe runner `agy` runs:\n- with only the tools `finish`, with which the agent gives its answer, and `manage_task`, which Antigravity CLI gives to every agent;\n- with the automatic updates of Antigravity CLI turned off.\n\nThe runner `agy` requests the model and the reasoning effort that the settings of the runner specify (§s-tnz9zgqx8c629a7).",
               "reason": "The reviewer can judge soundly only where it reads everything that it is given, unchanged, and nothing else (§s-nyh9yk22ba6g77q). By default, Antigravity CLI lets the user's hooks add text to what the model reads, cuts off a long prompt and rewrites Markdown headings.",
@@ -12601,7 +12640,8 @@
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty on macOS alone, links Library/Keychains in the home directory of the run to the user's own Library/Keychains, and leaves the user's Library/Keychains unchanged when it deletes the home directory of the run",
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty puts into the home directory of the run no credentials file that the user does not have, and no settings where the user's settings file is missing, cannot be read or lacks modelProvider",
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty requests the model and the reasoning effort that the runner's settings specify",
-                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty runs Antigravity CLI in print mode with a home directory of its own, which contains only copies of the user's credentials files, the setting modelProvider and the file that defines the reviewer as an agent, and which is deleted after the run"
+                  "skills/tools/test/unit/agy-runner.test.ts::@spec s-9rbcbua7cex8uty runs Antigravity CLI in print mode with a home directory of its own, which contains only copies of the user's credentials files, the setting modelProvider and the file that defines the reviewer as an agent, and which is deleted after the run",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-9rbcbua7cex8uty gives the reviewer of a task its system prompt and its whole input in the file that defines the reviewer as an agent, the input in one code block"
                 ]
               }
             },
@@ -12610,12 +12650,12 @@
               "sid": "s-c6bhrnzh25g6ue9",
               "kind": "TextRule",
               "title": "The runner `gemini`",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "e713205f633414e576b002a7e64b645f1578578c7f2afc5f35f0b6677aeaf9c1",
+                "fingerprint": "57be477828dc5a3edd0f52b7095d83936c24fa5573c9022dc1a6147bb0e051e3",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-30T21:26:50Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "The runner `gemini` (§s-xr5xxa9cxf2mq5u) is Gemini CLI, Google's command-line agent, in its non-interactive mode, with a home directory of its own. `sheriff review` creates that home directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `GEMINI_CLI_HOME` names it. Before the run, it holds only the following:\n- copies of the user's files `.gemini/oauth_creds.json`, `.gemini/gemini-credentials.json`, `.gemini/google_accounts.json`, `.gemini/.env` and `.env`, where the user has them. These files name the active account and hold the credentials that neither the environment nor the operating system's keyring holds;\n- `.gemini/settings.json`, with the user's own setting `security.auth`, which names the kind of sign-in, and with the settings that `sheriff review` writes for the run.\n\n`sheriff review` takes the user's files from the folder that the user's own `GEMINI_CLI_HOME` names or, where that variable is not set, from the user's home directory. Where Gemini CLI has changed its copy of `oauth_creds.json` or `gemini-credentials.json`, `sheriff review` copies that file over the user's file before it deletes the home directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nThe settings that `sheriff review` writes for the run do the following:\n- they turn off every tool of Gemini CLI except, where the independent reviewer (§s-m4h279nbaqkpa3t) opens the project's files itself (§s-exg7j42k5uw7y8f), `read_file`, `grep_search`, `glob` and `list_directory`;\n- unless the reviewer opens the project's files itself, they have the model answer with JSON that conforms to the schema of the verdict (§s-68ds99w8wd67aae);\n- they set the reasoning effort that the settings of the runner specify, if any (§s-tnz9zgqx8c629a7).\n\nThe environment variable `GEMINI_SYSTEM_MD` names a file that Gemini CLI uses in place of its own system prompt. That file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the reviewer is given (§s-nyh9yk22ba6g77q, §s-4uatwmdqxdvef94). Where the reviewer opens the project's files itself, that system prompt also contains the schema of the verdict and tells the model to answer with JSON that conforms to it. The fence of that code block is longer than any run of backticks inside it. The prompt that Gemini CLI reads from standard input only tells the agent to do what its instructions say.\n\nThe runner `gemini` requests the model that the settings of the runner specify. In the runner's environment, `GEMINI_CLI_TRUST_WORKSPACE` is `true`. Without it, Gemini CLI refuses to run in its non-interactive mode in a directory that the user has not trusted.",
               "reason": "The reviewer can judge soundly only where it reads everything that it is given, unchanged, and nothing else but the project's files (§s-nyh9yk22ba6g77q). By default, Gemini CLI adds the user's own instruction file to the system prompt, and can change the text of a prompt around words that begin with `@`. Some of the models that Gemini CLI offers accept no schema for the answer while they have tools.",
@@ -12689,12 +12729,12 @@
               "sid": "s-m2r2ecxq6kauuaj",
               "kind": "TextRule",
               "title": "The runner `qwen`",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "744371ea171accc9a8acecadf7c010051a779656b6f5b49eabc7380e7f9ba5d7",
+                "fingerprint": "ac681e33f2647d8dad284942ee3d18143911210d65457666201a21ed2c027fd3",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-30T21:26:50Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "The runner `qwen` (§s-xr5xxa9cxf2mq5u) is Qwen Code in its non-interactive mode, with a directory of its own in place of the user's directory `~/.qwen`. `sheriff review` creates that directory in a temporary directory for the run and deletes it after the run. In the runner's environment, `QWEN_HOME` names it. Before the run, it holds only the following:\n- copies of the user's files `oauth_creds.json`, `subscription_credentials.json` and `.env`, where the user has them;\n- `settings.json`, with the user's own settings `env`, `modelProviders`, `providerProtocol`, `security.auth` and `model`, which choose the model and its provider, and with the settings that `sheriff review` writes for the run. The settings written for the run turn off the memory of Qwen Code. They also set the reasoning effort that the settings of the runner specify, if any (§s-tnz9zgqx8c629a7), in place of the user's own `model.reasoningEffort`.\n\n`sheriff review` takes the user's files from the directory that the user's own `QWEN_HOME` names or, where that variable is not set, from `~/.qwen`. Where Qwen Code has changed its copy of `oauth_creds.json` or `subscription_credentials.json`, `sheriff review` copies that file over the user's file before it deletes the runner's own directory, whatever the outcome of the run. It does so only where the user's file is still the one that it copied.\n\nIn the user's setting `modelProviders`, the `envKey` of each model names the environment variable that holds the API key for that model. `sheriff review` passes each such variable to the runner. The runner can therefore use any service with an API that Qwen Code supports, including one that serves a model on the user's own machine.\n\nThe environment variable `QWEN_SYSTEM_MD` names a file that Qwen Code uses in place of its own system prompt. As with the runner `gemini` (§s-c6bhrnzh25g6ue9), that file holds the system prompt that `sheriff review` writes, followed by one Markdown code block with everything that the independent reviewer (§s-m4h279nbaqkpa3t) is given. The prompt that Qwen Code reads from standard input only tells the agent to do what its instructions say.\n\nThe runner `qwen` runs with only the tool `structured_output`, with which the agent gives its answer. Where the reviewer opens the project's files itself (§s-exg7j42k5uw7y8f), the runner also has the tools `read_file`, `grep_search`, `glob` and `list_directory`. It requests the model that the settings of the runner specify.",
               "reason": "If Qwen Code used the user's directory `~/.qwen`, it would add the user's own instructions and memory to what the reviewer reads. The reviewer has to judge by nothing but what it is given and the project's files (§s-nyh9yk22ba6g77q).",
@@ -12761,12 +12801,12 @@
               "sid": "s-tnz9zgqx8c629a7",
               "kind": "TextRule",
               "title": "The settings of each runner",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "add7abd0b9132b8b057cb50ca526f5e9b5c4c8c14d927de2e97d672f18764bc2",
+                "fingerprint": "dd7b9e892769b35ebfc1b9c80e5814399924321ac1b13147e772c6bb55591f2f",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-27T14:02:41Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "`sheriff review` reads the settings of each runner (§s-xr5xxa9cxf2mq5u) from the git configuration of the user who commits or pushes:\n- `specsheriff.review.claudeModel`, `specsheriff.review.claudeFallbackModel` and `specsheriff.review.claudeEffort`, for the runner `claude` (§s-3wh8uhgn9jr2k74);\n- `specsheriff.review.codexModel` and `specsheriff.review.codexEffort`, for the runner `codex` (§s-u2n5hwwqkb6zk4z);\n- `specsheriff.review.agyModel` and `specsheriff.review.agyEffort`, for the runner `agy` (§s-9rbcbua7cex8uty);\n- `specsheriff.review.geminiModel` and `specsheriff.review.geminiEffort`, for the runner `gemini` (§s-c6bhrnzh25g6ue9);\n- `specsheriff.review.qwenModel` and `specsheriff.review.qwenEffort`, for the runner `qwen` (§s-m2r2ecxq6kauuaj).\n\n`sheriff review` takes the model and the reasoning effort only from these settings and their defaults. Where a setting is empty, `sheriff review` leaves the choice of the setting's value to the runner's CLI. An empty `specsheriff.review.codexModel`, for example, means the model that Codex chooses for the signed-in account.\n\nA setting that the user's git configuration holds, empty or not, counts as confirmed. The agent's hooks (§s-477gtdrkw34dzxw) and the skills of each SpecSheriff plugin (§s-zh2vcr3xjumppg5, §s-2pdy9gw2jrjvfb4) ask only for a setting that this configuration lacks. They write a setting into a user's git configuration only with the value that this user gives in reply. Where the user answers with the default, they write it like any other value.\n\nThe defaults are:\n- for the runner `claude`, the model `opus` at the reasoning effort `high`, with `sonnet` as the fallback model;\n- for the runner `codex`, the model that Codex chooses, at the reasoning effort `high`;\n- for the runner `agy`, the model that Antigravity CLI chooses, at the reasoning effort `high`;\n- for the runner `gemini`, the model `pro`, Gemini CLI's name for the most capable model that it offers, at the reasoning effort that Gemini CLI chooses;\n- for the runner `qwen`, the model and the reasoning effort that the user has chosen in Qwen Code.\n\nWhere the user's git configuration lacks a setting of the runner in use, `sheriff review` uses the default value of that setting. In every review (§s-m4h279nbaqkpa3t) that runs with a default setting, `sheriff review` names each setting for which it used the default value, and says how the user confirms that setting.",
               "refs": [
@@ -12886,7 +12926,8 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 reads each runner's settings from the user's git configuration, counting an empty setting as confirmed, and uses the default of each setting that the configuration lacks",
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 runs the reviewer with the settings it has read, and in every review that ran with a default names each setting whose default it used and how the user confirms that setting",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-tnz9zgqx8c629a7 passes nothing to Gemini CLI or Qwen Code for an empty setting",
-                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-tnz9zgqx8c629a7 reads the settings of the runners gemini and qwen from the user's git configuration. By default, sheriff review runs gemini with the model pro at the reasoning effort that Gemini CLI chooses, and qwen with the model and the reasoning effort that the user has chosen in Qwen Code, and says how the user confirms each default"
+                  "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-tnz9zgqx8c629a7 reads the settings of the runners gemini and qwen from the user's git configuration. By default, sheriff review runs gemini with the model pro at the reasoning effort that Gemini CLI chooses, and qwen with the model and the reasoning effort that the user has chosen in Qwen Code, and says how the user confirms each default",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-tnz9zgqx8c629a7 runs the reviewer of a task with the settings of the user who pushes, and names each setting for which it used the default"
                 ]
               }
             }
@@ -12897,7 +12938,7 @@
           "sid": "s-vjszt6fks73wedt",
           "kind": "section",
           "title": "The log of the reviewer's refusals",
-          "status": "draft",
+          "status": "approved",
           "text": "How the SpecSheriff tools keep the log of the reviewer's refusals (§s-ha5knz6fw2kcemj) and have the agent analyse it (§s-5qk8uqu57m2ks2w).",
           "refs": [
             {
@@ -12915,12 +12956,12 @@
               "sid": "s-33ayhgzqvqcf8qu",
               "kind": "TextRule",
               "title": "The file that holds the log",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "2ea016dfebc5cbbb3268c14d66b08891a9561274f6efae19a564b4cdc51778c6",
+                "fingerprint": "f9b9550c8f786405d2b40c0987efabd956067bc3b0fc010a2acb337882edf7f3",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-28T11:28:34Z"
+                "updatedAt": "2026-12-31T11:28:15Z"
               },
               "text": "The log of the reviewer's refusals (§s-ha5knz6fw2kcemj) is the file `specsheriff/refusals.jsonl` in the directory that `git rev-parse --git-common-dir` names. All the working trees of a clone share that directory. Each line of the file is a JSON object. The SpecSheriff tools only add lines to the file. `sheriff refusals --record` adds the lines that hold causes (§s-7exdet2mtdzhsq7).\n\nWhenever a command of the SpecSheriff tools refuses anything because of the reviewer's verdict, it adds one line to the file. A single request for an approval on an owner's behalf (§s-m76xuqwahcmak4r) adds at most one line, however many of its nodes the reviewer refuses to approve. Where `sheriff review` refuses several tasks on one push, it adds one line for each of them. The line holds:\n- `at`: the time of the refusal, an RFC 3339 timestamp in UTC, precise to the second, such as `2026-12-28T09:14:05Z`;\n- `subject`: what the reviewer refused. For a commit, it is the first line of the commit's message. For a task (§s-3bupkra3tg7wd6c), it is the title of the task. For a request for an approval, it is `request-approval` and the option that selects the case (§s-tq39ewyqr8u2wnt), such as `request-approval --decision`;\n- `commit`: only where the reviewer refused a task, the hash of the commit whose files the reviewer judged;\n- `findings`: each finding that led to the refusal. A finding holds the sids of the nodes that it concerns, as `nodes`, and the description of the problem, as `problem`. A finding on a commit or on a task also holds every other property that the verdict gives it (§s-68ds99w8wd67aae). A finding that belongs to the judgement on comments (§s-7vpsdsy8dpqdy6r), or that `sheriff review` disregards (§s-kgqxg4gunzynwsv), does not lead to a refusal. In a request for an approval, each reason that the reviewer gives for not approving a node (§s-xh3pb9bhmkugvys) is a finding. Where the reviewer gives no reason for such a node, one finding says so.\n\nWhere the command cannot add the line, it says why. The refusal stays the same.",
               "refs": [
@@ -12980,6 +13021,7 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/e2e/hook-duties.test.ts::@spec s-33ayhgzqvqcf8qu a commit that the reviewer refuses in the commit-msg hook is added to the log of the clone, also where the commit is made in a linked working tree",
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-33ayhgzqvqcf8qu where sheriff review refuses several tasks on one push, it adds one line to the log for each of them",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu a finding that sheriff review disregards is not in the log, and adds no line where the verdict lists no other",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu sheriff request-approval adds a line where the reviewer approves only some of the nodes, and none where the reviewer approves all of them, where the checks leave no node for the reviewer or where the reviewer gives no verdict",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu sheriff request-approval adds one line for a request, however many of its nodes the reviewer refuses to approve, with each of the reviewer's reasons as a finding on the node that it concerns",
@@ -12989,7 +13031,8 @@
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu the log is specsheriff/refusals.jsonl in the git directory that all the working trees of a clone share",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu the subject of a refused request is request-approval and the option that selects its case",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu where the line cannot be added, sheriff review and sheriff request-approval say why, and their refusals stay the same",
-                  "skills/tools/test/unit/request-approval.test.ts::@spec s-33ayhgzqvqcf8qu a request that names an owner's decision and that the reviewer refuses is in the log as request-approval --decision, and a node that a check refuses is not among its findings"
+                  "skills/tools/test/unit/request-approval.test.ts::@spec s-33ayhgzqvqcf8qu a request that names an owner's decision and that the reviewer refuses is in the log as request-approval --decision, and a node that a check refuses is not among its findings",
+                  "skills/tools/test/unit/review-task.test.ts::@spec s-33ayhgzqvqcf8qu sheriff review adds one line for a refused task: the time, the title of the task, the commit whose files the reviewer judged, and each finding with every property that the verdict gives it"
                 ]
               }
             },
