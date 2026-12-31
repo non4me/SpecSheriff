@@ -8,7 +8,7 @@ import { file, node, OWNER, repo, sid, writing } from "../fixture.ts";
 import { ORDER_RULE } from "../../src/model.ts";
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, recordsDir } from "../../src/viewer-life.ts";
-import { approveSpecification, cite, codeProject, commitAll, OPEN, OWN_GENERATORS, put, stepText, taskText, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
+import { approveSpecification, cite, codeProject, commitAll, OPEN_WITH_NEW_TAG as OPEN, OWN_GENERATORS, put, stepText, taskText, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
 import { CODEX_TOOLS, codexHome, codexHook, current, handed, pathWithNode, PLUGIN, pluginHook, plugins, slashed, TOOLS } from "../plugin.ts";
 
 // Each test runs a hook as it is installed: an agent's hook by the command that the hooks file of the plugin for Claude Code

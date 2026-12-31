@@ -137,6 +137,9 @@ export function readTask(text: string): TaskFile {
   return task;
 }
 
+/** A step as it is written in the text of the task file. */
+export const linesOf = (text: string, step: Step) => text.split(/\r?\n/).slice(step.at - 1, step.last).join("\n").trimEnd();
+
 /** The task file as the commit leaves it, or nothing where the repository holds none. */
 function taskNow(root: string): TaskFile | null {
   const path = join(root, TASK_FILE);
@@ -306,6 +309,31 @@ export function finishedTasks(root: string, pushed: string[]): Array<{ last: str
 
 /** The steps that the commit being made marks as done (s-7yxhhxff68hbedh). */
 const marked = (now: TaskFile, before: TaskFile | null) => now.steps.filter((s) => s.done && !before?.steps.some((b) => b.done && b.title === s.title));
+
+/** The step of a task that the commit being made carries out. */
+export interface CarriedOut {
+  /** The task file as the commit leaves it. */
+  text: string;
+  /** The step as it is written in the task file. */
+  step: string;
+  /** The sids of the rules that the step implements. */
+  rules: string[];
+  /** The sids of the nodes that the step takes into account. */
+  account: string[];
+  /** The parent of the commit. */
+  parent: string;
+}
+
+/** The step that the commit being made marks as done, or nothing if the commit marks none or is a merge commit. */
+export function carriedOut(root: string, env: NodeJS.ProcessEnv): CarriedOut | null {
+  const now = taskNow(root);
+  if (!now || merging(root, env)) return null;
+  const step = marked(now, taskBefore(root, now, env))[0];
+  if (!step) return null;
+  const text = readFileSync(join(root, TASK_FILE), "utf8");
+  const citedIn = (lines: Step["rules"]) => [...new Set(lines.flatMap((line) => cited(line.text)))];
+  return { text, step: linesOf(text, step), rules: citedIn(step.rules), account: citedIn(step.account), parent: parentOf(root, env) };
+}
 
 /**
  * Refuses a commit that marks more than one step as done, and a commit that leaves a task file in the repository but changes or removes in it a

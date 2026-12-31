@@ -45,9 +45,9 @@ each edit an agent makes and at every commit; and the three parts below. SpecGat
 approval tied to the text and a deterministic gate, SpecDrive on permanent ids tagged into code
 and tests, Qodo on a model judging a change against its requirement.
 
-1. **An independent reviewer as a gate on every commit that changes code**, deliberately given nothing from the session
-   that wrote the code: only the change and the text of the rules the commit names. It refuses a
-   commit whose code does something no named rule states, or leaves out what a named rule requires,
+1. **An independent reviewer as a gate on every commit that carries out a step of a task**, deliberately given nothing from the session
+   that wrote the code: only the change, the task file with the step, and the text of the rules that bear on the commit. It refuses a
+   commit whose code does something that none of its rules states, or leaves out what the step requires,
    naming the rule and the line of code. Of the reviews described in this survey, two come nearest to SpecSheriff's reviewer.
    Qodo's review reads the ticket rather than rules, on the pull request, and only advises. Spec Kit's
    converge step has the coding agent itself compare the code with the feature's specification, and

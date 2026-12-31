@@ -8,7 +8,7 @@ import { reindex } from "../../src/reindex.ts";
 import { recordAnalysis, refusalsFile, refusalsReport } from "../../src/refusals.ts";
 import { requestApproval, type RequestCase } from "../../src/request-approval.ts";
 import { review, type RunResult, type Runner } from "../../src/review.ts";
-import { approveSpecification, codeProject, editSpec, git, nodeIn, OPEN, put } from "../code-project.ts";
+import { approveSpecification, codeProject, commitAll, editSpec, git, nodeIn, OPEN, put } from "../code-project.ts";
 import { file, node, OWNER, sid } from "../fixture.ts";
 
 const LOG = join(".git", "specsheriff", "refusals.jsonl");
@@ -24,9 +24,14 @@ const COMMENT = { nodes: [sid("open")], judgement: "comments", file: "src/open.t
 const STATEMENT = { nodes: [sid("states")], judgement: "statement", file: null, line: null, problem: "the states change" };
 const answering = (verdict: string, ...findings: object[]): Runner => () => ({ status: "ok", out: JSON.stringify({ verdict, findings }) });
 
+/** What the projects below hold in src/open.ts before a test changes it: `open` with the SpecTag of another rule. So a commit that puts the usual SpecTag back changes a SpecTag, and a review has to judge that commit. */
+const BOUND_ELSEWHERE = OPEN.replace(sid("open"), sid("states"));
+
 /** A project with a change to its code that a review has to judge. */
 function changed(): string {
   const root = codeProject();
+  put(root, "src/open.ts", BOUND_ELSEWHERE);
+  commitAll(root, "bound elsewhere");
   put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 2;"));
   return root;
 }
@@ -35,6 +40,7 @@ function changed(): string {
 function reworded(): string {
   const root = codeProject();
   put(root, "specs/tech/base.json", JSON.stringify(file("tech", "base", node("base tech", { kind: "section", text: "Built.", children: [node("built", { refs: [{ type: "implements", to: sid("open") }] })] })), null, 2) + "\n");
+  put(root, "src/open.ts", BOUND_ELSEWHERE);
   reindex(root);
   approve(root, [sid("built")], { me: OWNER });
   reindex(root);

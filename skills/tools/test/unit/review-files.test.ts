@@ -11,7 +11,7 @@ import { reindex } from "../../src/reindex.ts";
 import { addRefusal } from "../../src/refusals.ts";
 import { REQUEST_TASK } from "../../src/request-approval.ts";
 import { codexArgs, REFUSED_TASK_FILES_PROMPT, REFUSED_TASK_PROMPT, review, reviewInput, reviewTask, SYSTEM_PROMPT, TASK_PROMPT, TASK_VERDICT_SCHEMA, VERDICT_SCHEMA } from "../../src/review.ts";
-import { cite, codeProject, commitAll, git, OPEN, put, stepText, taskText } from "../code-project.ts";
+import { cite, codeProject, commitAll, git, markStep, OPEN, put, stepText, taskText } from "../code-project.ts";
 import { file, node, OWNER, sid } from "../fixture.ts";
 
 type Name = "claude" | "codex" | "agy" | "gemini" | "qwen";
@@ -146,6 +146,7 @@ function project(): string {
   git(root, "commit", "-qm", "next");
   put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 2;"));
   put(root, "src/opening.ts", OPENING_CODE.replace("opened", "opening"));
+  markStep(root, "open", "opening");
   git(root, "add", "-A");
   return root;
 }
@@ -265,13 +266,12 @@ test("@spec s-rd9nftptjuz6bwv shows each changed symbol, each changed file bound
   assert.deepEqual(section.trim().split("\n\n").sort(), shown.map((heading) => `## ${heading}`).sort());
 });
 
-test("@spec s-swwa85yvjyb4zpf shows a reviewer that opens the files itself, for each rule bound to the code that the commit changes, each test bound to the rule directly or through implements links", async () => {
-  const section = (await everyJudgement())["The tests of the rules whose code the commit changes"]!;
+test("@spec s-swwa85yvjyb4zpf shows a reviewer that opens the files itself, for each rule that the step marked by the commit implements, each test bound to the rule directly or through implements links", async () => {
+  const section = (await everyJudgement())["The tests of the rules that the step implements"]!;
   const rules = Object.fromEntries(section.split(/^## /m).slice(1).map((part) => [part.split("\n")[0], part.trim().split("\n\n").slice(1)]));
   assert.deepEqual(rules, {
     [sid("open")]: [`### ${TEST_OPEN}`, `### ${TEST_OPENING}`],
     [sid("opening")]: [`### ${TEST_OPENING}`],
-    [sid("states")]: [`### test/states.test.ts:1-3 the test "@spec ${sid("states")} lists the states" (SpecTags: ${sid("states")})`],
   });
 });
 
@@ -287,6 +287,13 @@ test("@spec s-7vpsdsy8dpqdy6r shows a reviewer that opens the files itself, for 
   assert.match(section, /^## src\/open\.ts:3\n\n```\n\/\/ Twice the amount\.\n```\n\nThe code that it describes:$/m);
   assert.match(section, inFull(`### ${OPEN_CODE}`));
   assert.ok(!section.includes("return amount * 2;"), section);
+});
+
+test("@spec s-m4h279nbaqkpa3t tells a reviewer that opens the files itself to also open what an earlier step of the task added, where the changed code uses it, and to compare the two", async () => {
+  for (const runner of OPENING) {
+    const { seen } = await usually(runner);
+    assert.match(seen.prompt, /where the changed code uses something that an earlier step of the task added, open that too and compare the two\./, runner);
+  }
 });
 
 test("@spec s-nyh9yk22ba6g77q tells a reviewer that opens the tests and the code itself where they are: the folder that holds the project's files as the commit leaves them, and the line numbers of each piece of code and of each test", async () => {

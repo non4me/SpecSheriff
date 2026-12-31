@@ -421,9 +421,12 @@ an environment variable, a git alias, or a command passed as a string to another
 - `commit-msg` checks that the message of a commit that changes code names every rule to which a SpecTag binds the code that the commit
   adds or changes (`sheriff commit-message`). Then an independent reviewer makes the judgements
   that no check can make (`sheriff review`). The reviewer is Claude Code, Codex CLI, Antigravity CLI, Gemini CLI or Qwen Code. It is given
-  the change and the rules that bear on it, and it reads the code and the tests in a copy of the files that git tracks. It cannot change your files. It judges whether the code does what its rules say and nothing that they do
-  not say, whether the tests of each rule whose code the commit changes check everything that the rule
-  requires, and whether each comment that the commit adds or changes agrees with the code and its rules.
+  the change and the rules that bear on it, and it reads the code and the tests in a copy of the files that git tracks. It cannot change your files.
+  Where the commit marks a step in the task file as done, the reviewer is also given the task file, and judges whether the commit
+  carries out that step: whether it does everything that the step calls for and makes no other change to the code, whether its code does what the rules say
+  and nothing that they do not say, and whether tests check everything that the commit implements. On every commit, the reviewer judges
+  whether each comment that the commit adds or changes agrees with the code and its rules. On every commit except a merge commit, it
+  also judges whether each SpecTag that the commit adds or changes is correct.
   It also judges a commit message's statement that a rule's implementation needs no change, and a node
   of the technical appendix that the commit approves. A finding about a comment is only a warning.
 - `pre-push` runs the project's own tools for that hook and then does the following, until one of these actions gives it a
@@ -454,7 +457,7 @@ an environment variable, a git alias, or a command passed as a string to another
 | a rule whose code changes has no test | Write the test first; it carries the rule's SpecTag. |
 | the message names no node | In the commit message, name the sid of every rule to which a SpecTag binds the changed code. |
 | `the task "Greetings": …` | The reviewer refused the push because the task is not accomplished. The message names what is missing. Bring the task file back with one more step, carry out the step, delete the file again and push. The reviewer then judges only two things: whether its findings have been resolved, and the changes made since the refusal. |
-| the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that implements the system's logic is refused here. |
+| the reviewer names a node and a line | The code does something that its rules do not state or that the step of the task does not call for, or it leaves out something that the rules or the step require. Change the code, or change the rule first, with its owner. `@spec none` on code that implements the system's logic is refused here. |
 | an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn. One of its owners approves it again. Where its approval was not withdrawn, the independent reviewer may approve it on an owner's behalf instead, in the cases that the guidelines list. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
 | the `by` field of an entry in `approvalStatus`, `strict` or `extensions` names someone who is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
 
@@ -727,6 +730,8 @@ describes, `sheriff review` runs your `claude` command, the CLI of Claude Code. 
 no MCP servers, none of your settings files and no saved session, and gives it only the following:
 - the reviewer's instructions;
 - the commit message;
+- where the commit marks a step in the task file as done: the task file, that step, and the wording of each node that the step names
+  on its `Rules:` and `Takes into account:` lines;
 - the wording of each rule that the commit message names;
 - the wording of each rule to which a SpecTag binds code or a test that the commit adds, changes or removes;
 - the wording of each rule to which a SpecTag binds code or a test described by a comment that the commit adds or changes;
@@ -740,8 +745,9 @@ no MCP servers, none of your settings files and no saved session, and gives it o
 - the path, the line numbers and the SpecTags of each piece of code and of each test that the reviewer needs for its judgements:
   - the code and the tests that the commit adds or changes;
   - the code described by each comment that the commit adds or changes;
-  - for each rule to which a SpecTag binds code or a test that the commit adds, changes or removes: all the tests bound to
-    that rule, directly or through `implements` links, including those that the commit does not change;
+  - where the commit marks a step in the task file as done, for each rule that the step implements and for each rule to which a
+    SpecTag binds a test that the commit changes or removes: all the tests bound to that rule, directly or through
+    `implements` links, including those that the commit does not change;
   - for each rule whose implementation, as the commit message states, needs no change: the code and the tests bound to
     the rule, including those that the commit does not change.
 

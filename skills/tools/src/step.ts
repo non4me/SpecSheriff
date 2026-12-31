@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LINKED, nodeMarkdown, type Written } from "./show.ts";
 import type { Specification } from "./spec-files.ts";
-import { cited, readTask, TASK_FILE } from "./task.ts";
+import { cited, linesOf, readTask, TASK_FILE } from "./task.ts";
 
 /**
  * What `sheriff step` prints for the step with the given number or, without a number, for the first step that is not marked as done.
@@ -27,7 +27,7 @@ export function stepText(root: string, spec: Specification, number?: string): st
   const linked = new Set(rules.flatMap((sid) => node(sid).refs.flatMap((r) => r.to ?? (r.type === "cites" ? [] : r.from!))));
   const others = [...linked].filter((sid) => spec.nodes.has(sid) && !rules.includes(sid) && !account.includes(sid)).map(node);
 
-  const out = [`# ${task.title}`, text.split(/\r?\n/).slice(step.at - 1, step.last).join("\n").trimEnd()];
+  const out = [`# ${task.title}`, linesOf(text, step)];
   const inFull = (heading: string, sids: string[], written: Written) => {
     if (sids.length) out.push(`# ${heading}`, ...sids.map((sid) => nodeMarkdown(spec, node(sid), 2, { ...written, children: false })));
   };

@@ -17,7 +17,7 @@
           "sid": "s-5z5setyh8putqph",
           "kind": "section",
           "title": "The foundations",
-          "status": "draft",
+          "status": "approved",
           "text": "The principles that every other rule of the guidelines refines, in the order in which a change passes through them: the node, the rule, its approval, its test and its code, with the checks holding the whole path together.",
           "refs": [],
           "children": [
@@ -1860,7 +1860,7 @@
               "sid": "s-wsyeghgzyht2474",
               "kind": "section",
               "title": "The checks",
-              "status": "draft",
+              "status": "approved",
               "text": "What holds together the whole path from a node to the code.",
               "refs": [],
               "children": [
@@ -1905,12 +1905,12 @@
                   "sid": "s-m4h279nbaqkpa3t",
                   "kind": "TextRule",
                   "title": "What the independent reviewer judges",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "88e8fda34dcdaf3630bd8b3ad3b77968068fd52fb210b89877b2e3ec09b1588d",
+                    "fingerprint": "4942591c639c83e15d8513457b94a9912b5adc40cfd2658ea2239266ae25de86",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-31T11:28:15Z"
+                    "updatedAt": "2026-12-31T19:08:31Z"
                   },
                   "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it and of the project's files that they let it open (§s-nyh9yk22ba6g77q, §s-4uatwmdqxdvef94):\n- for every commit, other than a merge commit, that marks a step of a task as done (§s-rrgwyrexcb2schp, §s-qdnarhfm5gc273w): whether the commit carries out that step correctly. A commit carries out its step correctly if all of the following hold:\n  - the commit does everything that the task file says is to be done in that step, and makes no change to the system's code (§s-hheus6f395ynqvc) that the step does not call for;\n  - the system's code that the commit adds or changes outside the files generated from the specification (§s-qyjw8xez6t6adc3) does what the rules say. Code whose SpecTags (§s-8xw4mgvpexyvw5q) name rules does nothing beyond what those rules say, and code marked as technical (§s-kgbzk2ph9e6jfb4) implements none of the system's logic;\n  - the code and the tests that the commit adds or changes are consistent with those of the steps that were carried out earlier;\n  - the tests bound to each rule that the step implements check every part of that rule that the commit implements, and each requirement that the tests checked before the commit and that a rule still states is still checked after it;\n- for every commit, other than a merge commit, that adds or changes a SpecTag outside the files generated from the specification: whether the SpecTag is correct. A SpecTag that names a rule is correct if the code that it binds implements that rule, or if the test that it binds checks that rule. A SpecTag that marks code as technical is correct if that code implements none of the system's logic and the SpecTag says what the technology that the system is built with requires of that code;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for every push that sends the last commit of a task (§s-rrgwyrexcb2schp, §s-zrk74kau78qxh83) of which at least one step is marked as done: whether the task is accomplished. A task is accomplished if all of the following hold after the push:\n  - the task has achieved what the task file says that it is to achieve;\n  - each rule that the task implements is implemented in full. The only exception is a part of a rule that the task file names as left out and that the rule on the rules that a task implements (§s-dp76x2zfcrk6a9j) allows the task to leave out;\n  - the tests bound to each rule that the task implements check everything that the rule requires, apart from such a part;\n  - the code and the tests of each step are consistent with those of the other steps;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether each node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.\n\nWhen the reviewer judges whether a commit carries out its step correctly, a defect that was there before the commit counts only if the commit makes it worse.",
                   "refs": [
@@ -2200,8 +2200,9 @@
                       }
                     ],
                     "tests": [
-                      "skills/tools/test/unit/gates.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer, on a commit that changes code, to judge whether the tests of each rule bound to that code check everything that the rule requires",
                       "skills/tools/test/unit/request-approval.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer to judge, for each node that a request names, whether the node falls under the case that the request names",
+                      "skills/tools/test/unit/review-files.test.ts::@spec s-m4h279nbaqkpa3t tells a reviewer that opens the files itself to also open what an earlier step of the task added, where the changed code uses it, and to compare the two",
+                      "skills/tools/test/unit/review-step.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer to judge a commit against the step that it marks, the commit's code against the rules and the earlier steps, and its tests against what the commit implements, and to count a defect that was there before the commit against it only if the commit makes the defect worse",
                       "skills/tools/test/unit/review-task.test.ts::@spec s-m4h279nbaqkpa3t asks the reviewer of a task whether the task has achieved what its task file says that it is to achieve, whether each of its rules is implemented and tested in full, and whether its steps are consistent with one another"
                     ],
                     "readBefore": [
@@ -7443,12 +7444,12 @@
               "sid": "s-jau82aq9juv9zzh",
               "kind": "TableRule",
               "title": "The main table of checks",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "5a0247a46a636e06b0f98c3ddb10a87a5aaf201403b5c47f86d6adec0d7c2c7b",
+                "fingerprint": "bf41b0c0aa1a99bdf18bbe70bb245ef6c54617ac1c88f762b7ff33001083c987",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-31T11:28:15Z"
+                "updatedAt": "2026-12-31T19:08:31Z"
               },
               "text": "This table contains the complete list of the checks of the SpecSheriff guidelines that run after an edit to the specification, to the code, including its tests, or to the task file (§s-rrgwyrexcb2schp).",
               "refs": [
@@ -9612,10 +9613,12 @@
                             "location": "_guidelines/spec/10.1.54",
                             "sid": "s-zn4vrdpnv9bch62",
                             "kind": "TextRule",
-                            "status": "draft",
+                            "status": "approved",
                             "approval": {
-                              "fingerprint": "d7dcecc14352d789a71191f961d5477500d4a9116d4475819fbe76f9a6486111",
-                              "by": "vladimir.troyanenko@gmail.com"
+                              "fingerprint": "ce98a7f105eb84be042bea2f5df1123f776e5a814ee0dd8b8c4974f75597726c",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-31T19:08:31Z"
                             },
                             "text": "Each commit, except a merge commit, that marks a step of a task (§s-rrgwyrexcb2schp) as done carries out that step correctly in the sense defined by the rule on what the reviewer judges (§s-m4h279nbaqkpa3t)",
                             "refs": [
@@ -9653,7 +9656,11 @@
                               }
                             ],
                             "meta": {
-                              "readBefore": []
+                              "readBefore": [],
+                              "tests": [
+                                "skills/tools/test/unit/review-step.test.ts::@spec s-zn4vrdpnv9bch62 does not judge a merge commit against a step that is marked on one of the merged branches, even if git commit --amend makes the merge commit",
+                                "skills/tools/test/unit/review-step.test.ts::@spec s-zn4vrdpnv9bch62 refuses a commit that does not carry out its step correctly, naming each problem, the rules that it concerns and, where it lies in the code, the file and the line"
+                              ]
                             },
                             "reason": "A defect is found before the next step is built on it."
                           }
@@ -10095,7 +10102,7 @@
                 "tests": [
                   "skills/tools/test/e2e/commands.test.ts::@spec s-jau82aq9juv9zzh sheriff validate refuses a removed node an approval was given for, read against the last commit",
                   "skills/tools/test/unit/binding.test.ts::@spec s-jau82aq9juv9zzh passes code and tests that agree with the specification",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-jau82aq9juv9zzh asks no review of a commit that changes no code",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-jau82aq9juv9zzh asks for no review of a commit that changes only a document and marks no step of a task",
                   "skills/tools/test/unit/gates.test.ts::@spec s-jau82aq9juv9zzh passes a message of a commit that changes no code",
                   "skills/tools/test/unit/validate.test.ts::@spec s-jau82aq9juv9zzh passes a specification that holds together",
                   "skills/tools/test/unit/validate.test.ts::@spec s-jau82aq9juv9zzh passes the SpecSheriff guidelines as this repository holds them, their approvals aside",
@@ -10450,12 +10457,12 @@
               "sid": "s-nyh9yk22ba6g77q",
               "kind": "TextRule",
               "title": "What the reviewer is given",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "8cd21b10bfc35f5a844f523bfaba614c46ca5bb5efe35d6433f8b25d1da497c1",
+                "fingerprint": "2be6d70566d3fd7854a959c8e7d802131aea0cb115d8a273a401ddd2e4bf4650",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-30T21:26:50Z"
+                "updatedAt": "2026-12-31T19:08:31Z"
               },
               "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- where the commit marks a step of a task as done (§s-rrgwyrexcb2schp): the task file as it is after the commit, which step the commit marks, and the wording of each rule that this step implements and of each node that it takes into account (§s-s2cv5n62qe6zq3g);\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to code or a test that the commit adds, changes or removes outside the files generated from the specification, and of each rule that a SpecTag binds to code or a test that a comment added or changed by the commit describes;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording before the commit and after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nThe SpecSheriff tools also show the reviewer of a commit the following tests and code, as they are after the commit:\n- the code and the tests that the commit adds or changes, and the code and the tests described by each comment that the commit adds or changes, outside the files generated from the specification;\n- where the commit marks a step of a task as done, for each rule that this step implements and for each rule to which a SpecTag binds, before or after the commit, a test that the commit changes or removes: the tests bound to the rule, directly or through a chain of `implements` links;\n- for each rule whose implementation, according to the commit's message, needs no change: the tests and the code bound to the rule, directly or through a chain of `implements` links.\n\nThe reviewer of a commit opens these tests and this code itself. The SpecSheriff tools tell it where they are. Of the files of the project and of the user, the reviewer can read only those that git tracks, as they are after the commit. It can change none of them. Where the SpecSheriff tools cannot restrict the reviewer in this way, they give it these tests and this code in full instead.\n\nFor an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r), the SpecSheriff tools give the reviewer the request and the wording of each node that the request names. Depending on the case that the request names, they also give the reviewer:\n- where the request names the case of an owner's decision:\n  - the owner's message that the request quotes, as it was recorded in the session in which the owner typed it;\n  - the messages that the agent in that session wrote to the owner between the owner's preceding message and the quoted one;\n  - what the owner and the agent in that session wrote to each other after the quoted message;\n  - each message that reached that session through a channel, such as a Telegram chat, after the owner typed the quoted message, with the sender that the channel names;\n  - for each node that was approved before the request, its wording as it was at its last approval;\n- where the request names the case that applies to a node of the technical appendix: the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule;\n- where the request names the case that applies to a replacement that keeps the node's meaning: the node's wording as it was at its last approval.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe only content of the project's sessions that the SpecSheriff tools give the reviewer is what this rule lists for a request that names the case of an owner's decision. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
               "refs": [
@@ -10602,23 +10609,26 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q finds which file each part of the commit's diff belongs to, whatever characters the file's path contains",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer a commit's change to a submodule whatever the user's git settings on submodules say, even where the commit changes nothing else",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the commit's change, without the files generated from the specification, even where the commit changes so many of them that their paths are too long for one command line",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording and shows it the tests of each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes, even where the commit's message does not name the rule",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording and the tests of each rule whose test the commit removes or binds to another rule, with the tests as the commit leaves them",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording of each rule and of each term that the commit's message names",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording of each rule that a SpecTag binds to code or a test that an added or changed comment describes, and shows the reviewer that code or that test, unless it is in a file generated from the specification",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording of each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes outside the files generated from the specification, even where the commit's message does not name the rule and the commit marks no step of a task as done",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for a node of the technical appendix that the commit approves, the wording of the rule that it implements, of each rule with a link to or from that rule, and of each rule in the same top-level section",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for each rule bound to code that a changed comment describes, its title, its text, its reason, its examples and the fields that its kind adds",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for each rule whose implementation needs no change according to the commit's message, the rule's wording before the commit and after it",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q leaves a file generated from the specification out of the commit's change even where the user has set git to detect copies and the file is a copy of another file",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q shows the reviewer that the commit deletes a file even where git takes a file generated from the specification for that file, renamed",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q shows the reviewer the code and the tests that the commit adds or changes, except those in files generated from the specification",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q shows the reviewer the tests of a rule whose code the commit changes, and the code and the tests of a rule whose implementation, as the commit's message states, needs no change. The reviewer is also shown those that are bound to either rule through a chain of several implements links",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q shows the reviewer the tests of a rule that the step marked by the commit implements, and the code and the tests of a rule whose implementation, as the commit's message states, needs no change. Both include what is bound to the rule through a chain of several implements links",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q tells the reviewer that each file left out of the change is generated from the specification, and that it is to treat what a rule requires of generated code as implemented by that code",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q where a commit marks a step, gives the reviewer the wording and the tests of each rule whose test the commit removes, with the tests as the commit leaves them",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer nothing from the project's sessions for a commit, for a task, or for a request that names any case other than an owner's decision",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for a node of the technical appendix, the wording of the rule of the base specification that the node implements, of each rule with a link to or from that rule, and of each rule in the same top-level section as that rule. Where the request names a replacement, it gives the node's wording at its last approval",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer, for an owner's decision, the quoted message, what the agent wrote to the owner between the owner's preceding message and the quoted message, what the owner and the agent wrote after the quoted message, the messages that reached the session through a channel after the quoted message, with their senders, and each approved node's wording at its last approval",
                   "skills/tools/test/unit/review-files.test.ts::@spec s-nyh9yk22ba6g77q lets the reviewer of a commit read only the files that git tracks, as they are after the commit, and gives it no means to change them",
-                  "skills/tools/test/unit/review-files.test.ts::@spec s-nyh9yk22ba6g77q tells a reviewer that opens the tests and the code itself where they are: the folder that holds the project's files as the commit leaves them, and the line numbers of each piece of code and of each test"
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-nyh9yk22ba6g77q tells a reviewer that opens the tests and the code itself where they are: the folder that holds the project's files as the commit leaves them, and the line numbers of each piece of code and of each test",
+                  "skills/tools/test/unit/review-step.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the commit's message, the task file as it is after the commit, the step that the commit marks as done, and the wording of each rule that this step implements and of each node that this step takes into account",
+                  "skills/tools/test/unit/review-step.test.ts::@spec s-nyh9yk22ba6g77q where a commit marks a step, also gives the reviewer the wording of each rule and of each term that the commit's message names, and of each rule that a SpecTag binds to code that the commit changes or removes",
+                  "skills/tools/test/unit/review-step.test.ts::@spec s-nyh9yk22ba6g77q where a commit marks a step, gives the reviewer, for each rule to which a SpecTag binds a test that the commit changes or removes, the tests bound to the rule, directly or through a chain of implements links"
                 ],
                 "readBefore": []
               },
@@ -10876,6 +10886,7 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-94k7b6r5kf65udf gives the reason that Antigravity CLI reports in the error field of the JSON object that it prints",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-94k7b6r5kf65udf refuses each commit that needs a judgement other than the one on comments, whichever judgement it is, where the review cannot be carried out, and says why",
                   "skills/tools/test/unit/gates.test.ts::@spec s-94k7b6r5kf65udf refuses the commit where git cannot print what the commit changes, since the tools then cannot tell which judgements the commit needs",
                   "skills/tools/test/unit/gates.test.ts::@spec s-94k7b6r5kf65udf refuses the commit where the runner's CLI exits with an error, and states the reason that the CLI reports, wherever in its output the CLI prints it",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-94k7b6r5kf65udf gives the reason that Gemini CLI reports in the JSON object at the end of its standard error, and the one that Qwen Code reports in the last event that it prints",

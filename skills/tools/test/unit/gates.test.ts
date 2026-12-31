@@ -17,7 +17,7 @@ import { approve } from "../../src/approvals.ts";
 import { fingerprint } from "../../src/model.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
 import { recordingSystemCalls } from "../system-calls.ts";
-import { approveSpecification, codeProject, editSpec, forget, generatingMany, git, nodeIn, OPEN, OPEN_TEST, put, stageSubmodule, SUBMODULE_SETTINGS, titlesOf, withGenerator } from "../code-project.ts";
+import { approveSpecification, codeProject, editSpec, forget, generatingMany, git, markStep, nodeIn, OPEN, OPEN_TEST, put, stageSubmodule, SUBMODULE_SETTINGS, titlesOf, withGenerator } from "../code-project.ts";
 
 const CHANGED_OPEN = OPEN.replace("return amount;", "return amount * 2;");
 const texts = (findings: Array<{ where: string; message: string }>) => findings.map((f) => `${f.where}: ${f.message}`);
@@ -737,6 +737,7 @@ test("@spec s-tnz9zgqx8c629a7 reads each runner's settings from the user's git c
 test("@spec s-tnz9zgqx8c629a7 runs the reviewer with the settings it has read, and in every review that ran with a default names each setting whose default it used and how the user confirms that setting", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   const msg = `Accounts (${sid("open")})\n`;
   let given: unknown;
   const notices: string[] = [];
@@ -760,6 +761,7 @@ test("@spec s-tnz9zgqx8c629a7 runs the reviewer with the settings it has read, a
 test("@spec s-tnz9zgqx8c629a7 names no setting whose default it would have used where the runner's program is missing, since no review ran", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   const notices: string[] = [];
   const run: Runner = () => ({ status: "missing", detail: "the Claude Code CLI, claude, is not installed" });
   const findings = await withUserConfig({}, () => review(root, `Accounts (${sid("open")})\n`, { run, notice: (m) => notices.push(m) }));
@@ -789,7 +791,7 @@ test("@spec s-vp24dqydygztqbt gives the reviewer the change and the wording of t
   put(root, "src/open.ts", CHANGED_OPEN);
   put(root, "test/open.test.ts", `${OPEN_TEST}test("@spec ${sid("states")} lists the states", () => {});\n`);
   const input = await reviewInput(root, `Accounts (${sid("open")})\n`);
-  const nodes = sectionOf(input, "The nodes that the message and the SpecTags name")!;
+  const nodes = sectionOf(input, "The nodes that bear on the commit")!;
   assert.ok(input.includes("return amount * 2;"));
   assert.ok(nodes.includes("What open requires."), nodes);
   assert.ok(nodes.includes("Opening with 5 keeps 5."), nodes);
@@ -809,7 +811,7 @@ test("@spec s-vp24dqydygztqbt gives the reviewer a node's wording without the no
   const root = codeProject();
   approve(root, [sid("open")], { me: OWNER });
   put(root, "src/open.ts", CHANGED_OPEN);
-  const nodes = sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), "The nodes that the message and the SpecTags name")!;
+  const nodes = sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), "The nodes that bear on the commit")!;
   assert.ok(nodes.includes("What open requires."), nodes);
   assert.ok(!nodes.includes('"approval"') && !nodes.includes(OWNER), nodes);
 });
@@ -826,7 +828,7 @@ test("@spec s-vp24dqydygztqbt gives the reviewer the wording of a node in a cell
     }),
   ] })), null, 2) + "\n");
   reindex(root);
-  const nodes = sectionOf(await reviewInput(root, `Checks (${sid("row check")})\n`), "The nodes that the message and the SpecTags name")!;
+  const nodes = sectionOf(await reviewInput(root, `Checks (${sid("row check")})\n`), "The nodes that bear on the commit")!;
   for (const part of ["- column: What is checked", "- group: On a commit", "- On failure: refused", "What row check requires."]) assert.ok(nodes.includes(part), nodes);
   assert.ok(!nodes.includes("undefined"), nodes);
 });
@@ -845,21 +847,20 @@ test("@spec s-vp24dqydygztqbt asks for a verdict on a commit whose message state
   assert.equal(asked, 2);
 });
 
-test("@spec s-vp24dqydygztqbt asks for a verdict on a commit that adds or changes code, whether or not the code is bound to a rule, on one that removes something bound to a rule, whether code or a test, and on one that only adds or changes a comment", async () => {
+test("@spec s-vp24dqydygztqbt asks for a verdict on a commit that marks no step of a task but adds or changes a SpecTag or a comment", async () => {
   const root = codeProject();
   put(root, "src/shut.ts", `// Shuts an account.\n/** @spec ${sid("open")} */\nexport const shut = 1;\n`);
+  put(root, "src/shut.conf", `# @spec ${sid("open")}\n# Shuts an account.\nshut = 1\n`);
   reindex(root);
   commitAll(root);
   const commits: Record<string, () => void> = {
-    "adds code": () => put(root, "src/more.ts", `/** @spec ${sid("open")} */\nexport const more = 1;\n`),
-    "changes code": () => put(root, "src/open.ts", CHANGED_OPEN),
-    "adds code bound to no rule": () => put(root, "src/wiring.ts", "/** @spec none wiring */\nexport const wiring = 1;\n"),
-    "removes code": () => rmSync(join(root, "src/shut.ts")),
+    "adds code with a SpecTag": () => put(root, "src/more.ts", `/** @spec ${sid("open")} */\nexport const more = 1;\n`),
+    "adds code marked as technical": () => put(root, "src/wiring.ts", "/** @spec none wiring */\nexport const wiring = 1;\n"),
+    "binds code to another rule": () => put(root, "src/open.ts", OPEN.replace(sid("open"), sid("states"))),
     "adds a test": () => put(root, "test/open.test.ts", `${OPEN_TEST}test("@spec ${sid("open")} opens an account twice", () => {});\n`),
-    "changes a test": () => put(root, "test/open.test.ts", OPEN_TEST.replace("() => {}", "() => { open(5); }")),
-    "removes a test": () => put(root, "test/open.test.ts", ""),
     "adds a comment": () => put(root, "src/open.ts", `// Opens an account.\n${OPEN}`),
     "changes a comment": () => put(root, "src/shut.ts", readFileSync(join(root, "src/shut.ts"), "utf8").replace("Shuts an account.", "Closes an account.")),
+    "changes a comment in a file whose syntax tree is not built": () => put(root, "src/shut.conf", readFileSync(join(root, "src/shut.conf"), "utf8").replace("Shuts an account.", "Closes an account.")),
   };
   for (const [name, change] of Object.entries(commits)) {
     change();
@@ -877,7 +878,11 @@ test("@spec s-vp24dqydygztqbt asks for no verdict on a commit that needs none of
   commitAll(root);
   const commits: Record<string, () => void> = {
     "changes only the wording of a draft rule": () => editSpec(root, (d) => (nodeIn(d, "draft").text = "What draft requires now.")),
-    "removes only code bound to no rule": () => rmSync(join(root, "src/wiring.ts")),
+    "removes code bound to no rule": () => rmSync(join(root, "src/wiring.ts")),
+    "changes code and marks no step": () => put(root, "src/open.ts", CHANGED_OPEN),
+    "removes code bound to a rule and marks no step": () => rmSync(join(root, "src/open.ts")),
+    "changes a test and marks no step": () => put(root, "test/open.test.ts", OPEN_TEST.replace("() => {}", "() => { open(5); }")),
+    "removes a test and marks no step": () => put(root, "test/open.test.ts", ""),
     "changes only a document": () => put(root, "README.md", "Accounts.\n"),
     "approves a rule of the base specification": () => (approve(root, [sid("draft")], { me: OWNER }), reindex(root)),
     "approves a node of the technical appendix that implements no rule of the base specification": () => {
@@ -1045,6 +1050,7 @@ test("@spec s-vp24dqydygztqbt gives the reviewer the whole change that the commi
 test("@spec s-68ds99w8wd67aae passes where the reviewer passes, and refuses, naming the nodes, the file and the line of each finding", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   assert.deepEqual(await review(root, `Accounts (${sid("open")})\n`, { run: answer("pass") }), []);
   const refused = texts(await review(root, `Accounts (${sid("open")})\n`, { run: answer("refuse", [{ nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles what the rule does not ask to double" }]) }));
   assert.deepEqual(refused, [`src/open.ts:3: ${sid("open")}: doubles what the rule does not ask to double`]);
@@ -1053,6 +1059,7 @@ test("@spec s-68ds99w8wd67aae passes where the reviewer passes, and refuses, nam
 test("@spec s-68ds99w8wd67aae reads a verdict that passes with findings on comments alone, each a warning, and one that refuses with a finding under a judgement other than the one on comments", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   const msg = `Accounts (${sid("open")})\n`;
   const comment = { nodes: [sid("open")], judgement: "comments", file: "src/open.ts", line: 2, problem: "the comment says it halves" };
   const code = { nodes: [sid("open")], judgement: "code", file: null, line: null, problem: "doubles" };
@@ -1066,6 +1073,7 @@ test("@spec s-68ds99w8wd67aae reads a verdict that passes with findings on comme
 test("@spec s-68ds99w8wd67aae refuses the commit where the review cannot be carried out, and says why", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   const msg = `Accounts (${sid("open")})\n`;
   assert.match(texts(await review(root, msg, { run: () => ({ status: "missing", detail: "claude" }) }))[0]!, /no reviewer to run/);
   assert.match(texts(await review(root, msg, { run: () => ({ status: "timeout", detail: "20 minutes" }) }))[0]!, /did not end/);
@@ -1087,8 +1095,9 @@ test("@spec s-68ds99w8wd67aae only warns, saying why no verdict could be read, w
     assert.equal(findings[0]!.reported, true, findings[0]!.message);
     assert.match(findings[0]!.message, why);
   }
-  // With a change to the code as well, each of those failures refuses the commit.
+  // Where the commit also marks a step, each of those failures refuses the commit.
   put(root, "src/open.ts", `// Opens an account.\n${CHANGED_OPEN}`);
+  markStep(root, "open");
   for (const [result, why] of failures) {
     const findings = await review(root, `Accounts (${sid("open")})\n`, { run: () => result });
     assert.equal(findings.length, 1);
@@ -1097,10 +1106,56 @@ test("@spec s-68ds99w8wd67aae only warns, saying why no verdict could be read, w
   }
 });
 
+/**
+ * Commits that need a judgement other than the one on comments, each for a different reason. The key names what the reviewer has to judge.
+ * The value holds what the commit changes, apart from a comment that each of these commits adds, and the commit's message.
+ */
+const NEEDING_ANOTHER_JUDGEMENT: Record<string, [change: (root: string) => void, message: string]> = {
+  "a step": [(root) => markStep(root, "open"), "Accounts\n"],
+  "a SpecTag": [(root) => put(root, "src/wiring.ts", "/** @spec none the module loader finds the module by this name */\nexport const wiring = 1;\n"), "Accounts\n"],
+  "a statement that a rule's implementation needs no change": [() => {}, `Accounts\n\nImplementation-Needs-No-Change: ${sid("open")}\n`],
+  "a node of the technical appendix": [(root) => withAppendix(root), "Accounts\n"],
+};
+/** What the review of each of these commits reports if the reviewer's run ends with `result`: the message, and whether it is only a warning. */
+async function reportedOnEach(result: ReturnType<Runner>): Promise<Array<{ judged: string; message: string; warning: boolean }>> {
+  const reported = [];
+  for (const [judged, [change, message]] of Object.entries(NEEDING_ANOTHER_JUDGEMENT)) {
+    const root = codeProject();
+    put(root, "src/open.ts", `// Opens an account.\n${OPEN}`);
+    change(root);
+    const findings = await review(root, message, { run: () => result });
+    assert.equal(findings.length, 1, judged);
+    reported.push({ judged, message: findings[0]!.message, warning: Boolean(findings[0]!.reported) });
+  }
+  return reported;
+}
+
+test("@spec s-68ds99w8wd67aae refuses each commit that needs a judgement other than the one on comments, whichever judgement it is, unless the reviewer gives a verdict that can be read", async () => {
+  for (const { judged, message, warning } of await reportedOnEach({ status: "ok", out: "I think it is fine." })) {
+    assert.match(message, /cannot be read/, judged);
+    assert.equal(warning, false, judged);
+  }
+});
+
+test("@spec s-94k7b6r5kf65udf refuses each commit that needs a judgement other than the one on comments, whichever judgement it is, where the review cannot be carried out, and says why", async () => {
+  const failures: Array<[ReturnType<Runner>, RegExp]> = [
+    [{ status: "missing", detail: "claude" }, /no reviewer to run/],
+    [{ status: "timeout", detail: "20 minutes" }, /did not end/],
+    [{ status: "failed", detail: "the service is overloaded" }, /the service is overloaded/],
+  ];
+  for (const [result, why] of failures) {
+    for (const { judged, message, warning } of await reportedOnEach(result)) {
+      assert.match(message, why, judged);
+      assert.equal(warning, false, judged);
+    }
+  }
+});
+
 test("@spec s-94k7b6r5kf65udf refuses the commit where the runner's CLI exits with an error, and states the reason that the CLI reports, wherever in its output the CLI prints it", async () => {
   const dir = mkdtempSync(join(tmpdir(), "sheriff-failing-"));
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   // The outputs follow those that the CLIs printed on 2026-12-23. The Claude Code CLI gives the reason in `result`, after the figures
   // of the run, and may also write a line to standard error. The Codex CLI repeats its input before it gives the reason.
   const envelope = { usage: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`figure_${i}`, 0])), is_error: true, result: "Prompt is too long", type: "result" };
@@ -1135,17 +1190,19 @@ test("@spec s-vp24dqydygztqbt names, in the refusal or in the warning, each part
     assert.deepEqual(listed, parts.map((part) => `- ${part.slice(2, part.indexOf("\n"))}: ${[...part].length.toLocaleString("en-US")} characters`));
     return { finding: finding!, titles: parts.map((part) => part.slice(2, part.indexOf("\n"))) };
   };
-  // A commit that has something for each judgement but the one on the technical appendix, and that changes a generated file. One of its characters takes two UTF-16 code units.
+  // A commit that has something for each judgement but those on SpecTags and on the technical appendix, and that changes a generated file. One of its characters takes two UTF-16 code units.
   put(root, "src/open.ts", `// Opens an account 🤠.\n${CHANGED_OPEN}`);
   put(root, "README.md", "A long document.\n".repeat(100));
   put(root, "gen/titles.txt", "# a hand edit\n");
+  markStep(root, "open");
   const refused = await named(`Accounts (${sid("open")})\n\nImplementation-Needs-No-Change: ${sid("states")}\n`);
   assert.equal(refused.finding.reported, undefined);
   assert.match(refused.finding.message, /^the reviewer failed: Prompt is too long$/m);
   assert.deepEqual(refused.titles, [
-    "The commit's message", "The nodes that the message and the SpecTags name", "The code the commit adds or changes", TESTS_SECTION, "The comments the commit adds or changes",
+    "The commit's message", "The task file", "The step that the commit marks as done", "The nodes that bear on the commit", "The code the commit adds or changes", TESTS_SECTION, "The comments the commit adds or changes",
     "The rules whose implementation, as the message states, needs no change", "The change", "The files left out of the change",
   ]);
+  git(root, "add", "-A");
   git(root, "reset", "-q", "--hard");
   put(root, "src/open.ts", `// Opens an account.\n${OPEN}`);
   const warned = await named("Comments\n");
@@ -1153,7 +1210,7 @@ test("@spec s-vp24dqydygztqbt names, in the refusal or in the warning, each part
   assert.match(warned.finding.message, /^the reviewer failed: Prompt is too long$/m);
 });
 
-test("@spec s-jau82aq9juv9zzh asks no review of a commit that changes no code", async () => {
+test("@spec s-jau82aq9juv9zzh asks for no review of a commit that changes only a document and marks no step of a task", async () => {
   const root = codeProject();
   put(root, "README.md", "Reworded.\n");
   let asked = false;
@@ -1373,6 +1430,7 @@ test("@spec s-68ds99w8wd67aae holds the Claude Code CLI's answer to the schema o
 test("@spec s-68ds99w8wd67aae reads the verdict from structured_output, where the Claude Code CLI puts the answer that conforms to the schema, whatever text result holds", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   const msg = `Accounts (${sid("open")})\n`;
   const finding = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles" };
   const envelope: Runner = () => ({ status: "ok", out: JSON.stringify({ result: "The commit is refused.", structured_output: { verdict: "refuse", findings: [finding] } }) });
@@ -1384,6 +1442,7 @@ test("@spec s-68ds99w8wd67aae reads the verdict from structured_output, where th
 test("@spec s-68ds99w8wd67aae treats an answer that passes the commit with a finding on code, or refuses it with no finding, as one that cannot be read", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   const msg = `Accounts (${sid("open")})\n`;
   const finding = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles" };
   assert.match(texts(await review(root, msg, { run: answer("pass", [finding]) }))[0]!, /cannot be read/);
@@ -1393,6 +1452,7 @@ test("@spec s-68ds99w8wd67aae treats an answer that passes the commit with a fin
 test("@spec s-68ds99w8wd67aae treats an answer that does not conform to the schema of the verdict as one that cannot be read", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   const finding = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles" };
   const verdict = { verdict: "refuse", findings: [finding] };
   const without = (o: object, key: string) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
@@ -1484,18 +1544,15 @@ test("@spec s-avvnasjhsfkgajh starts the program that an npm command script star
   assert.deepEqual(programOfShim(js, "C:\\npm"), { program: process.execPath, args: ["C:\\npm\\node_modules\\@openai\\codex\\bin\\codex.js"] });
 });
 
-test("@spec s-rd9nftptjuz6bwv gives the runner the nodes with their reasons and each changed symbol in full with the SpecTags that bind it, and asks it to judge each symbol, file and test", async () => {
+test("@spec s-rd9nftptjuz6bwv gives the runner the nodes with their reasons and each changed symbol in full with the SpecTags that bind it", async () => {
   const root = codeProject();
   editSpec(root, (d) => (nodeIn(d, "open").reason = "An account holds what is put in."));
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   const input = await reviewInput(root, `Accounts (${sid("open")})\n`);
   assert.ok(input.includes("An account holds what is put in."), input);
   const code = sectionOf(input, "The code the commit adds or changes");
   assert.ok(code && code.includes("src/open.ts:2-4 open") && code.includes(sid("open")) && code.includes("return amount * 2;"), input);
-  assert.match(SYSTEM_PROMPT, /each changed symbol, file and test/i);
-  assert.match(SYSTEM_PROMPT, /a changed test checks something that the rule its SpecTag names does not state/i);
-  assert.match(SYSTEM_PROMPT, /a SpecTag naming a rule that it does not implement/i);
-  assert.match(SYSTEM_PROMPT, /`@spec none`.*s-kgbzk2ph9e6jfb4/s);
 });
 
 test("@spec s-rd9nftptjuz6bwv gives the runner the changed symbols and tests of the system's code, telling a symbol with no SpecTag from one that carries `@spec none`", async () => {
@@ -1545,68 +1602,22 @@ test("@spec s-kgqxg4gunzynwsv gives the reviewer, for each rule that a trailer n
   assert.match(SYSTEM_PROMPT, /"statement"/);
 });
 
-const TESTS_SECTION = "The tests of the rules whose code the commit changes";
+const TESTS_SECTION = "The tests of the rules that the step implements";
+const OTHER_TESTS_SECTION = "The tests of the other rules whose tests the commit changes or removes";
 
-test("@spec s-m4h279nbaqkpa3t asks the reviewer, on a commit that changes code, to judge whether the tests of each rule bound to that code check everything that the rule requires", async () => {
-  const root = codeProject();
-  put(root, "src/open.ts", CHANGED_OPEN);
-  assert.ok(sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), TESTS_SECTION));
-  assert.match(SYSTEM_PROMPT, /The judgement on the tests of a rule, "tests"/);
-  const docs = codeProject();
-  put(docs, "README.md", "Opening keeps the amount.\n");
-  assert.equal(sectionOf(await reviewInput(docs, "Docs\n"), TESTS_SECTION), undefined);
-});
-
-test("@spec s-swwa85yvjyb4zpf gives the reviewer, for each rule bound to the code that the commit changes, every test bound to the rule directly or through implements links, including the tests that the commit leaves unchanged", async () => {
-  const root = codeProject();
-  withAppendix(root);
-  put(root, "test/opening.test.ts", `test("@spec ${sid("opening")} builds the opening", () => {\n  open(1);\n});\n`);
-  put(root, "test/states.test.ts", `test("@spec ${sid("states")} lists the states", () => {});\n`);
-  reindex(root);
-  commitAll(root);
-  put(root, "src/open.ts", CHANGED_OPEN);
-  const input = await reviewInput(root, `Accounts (${sid("open")})\n`);
-  const section = sectionOf(input, TESTS_SECTION)!;
-  assert.ok(section, input);
-  for (const expected of [`## ${sid("open")}`, `test/open.test.ts:1 the test "@spec ${sid("open")} opens an account"`, `test/opening.test.ts:1-3 the test "@spec ${sid("opening")} builds the opening"`, "open(1);"]) {
-    assert.ok(section.includes(expected), `${expected}\n${section}`);
-  }
-  assert.ok(!section.includes("lists the states"), section);
-  assert.ok(sectionOf(input, "The nodes that the message and the SpecTags name")!.includes("What open requires."), input);
-});
-
-test("@spec s-swwa85yvjyb4zpf leaves out the tests of a rule bound only to code in the files generated from the specification", async () => {
-  const root = codeProject();
-  withGenerator(root);
-  writeTypes(root);
-  commitAll(root, "generator");
-  editSpec(root, (d) => (nodeIn(d, "open").title = "Opening"));
-  approve(root, [sid("open")], { me: OWNER });
-  writeTypes(root);
-  git(root, "add", "-A");
-  assert.equal(sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), TESTS_SECTION), undefined);
-  put(root, "src/open.ts", CHANGED_OPEN);
-  assert.ok(sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), TESTS_SECTION));
-});
-
-test("@spec s-swwa85yvjyb4zpf asks the reviewer to refuse the commit unless every requirement of the rule has a test that would fail if the code broke that requirement, including each condition, each exception, each case and each requirement that generated code carries out", () => {
-  assert.match(SYSTEM_PROMPT, /including each condition, each exception and each case, at least one of those tests would fail if the system's code broke that requirement/);
-  assert.match(SYSTEM_PROMPT, /also holds for a requirement that code generated from the specification carries out/);
-  assert.match(SYSTEM_PROMPT, /names the rule and, as its problem, what its tests leave out/);
-});
-
-test("@spec s-nyh9yk22ba6g77q gives the reviewer the wording and the tests of each rule whose test the commit removes or binds to another rule, with the tests as the commit leaves them", async () => {
+test("@spec s-nyh9yk22ba6g77q where a commit marks a step, gives the reviewer the wording and the tests of each rule whose test the commit removes, with the tests as the commit leaves them", async () => {
   const root = codeProject();
   put(root, "test/open.test.ts", `${OPEN_TEST}test("@spec ${sid("open")} opens an account twice", () => {});\n`);
   reindex(root);
   commitAll(root);
   put(root, "test/open.test.ts", `${OPEN_TEST}test("@spec ${sid("states")} opens an account twice", () => {});\n`);
   reindex(root);
+  markStep(root, "draft");
   const input = await reviewInput(root, "Accounts\n");
-  const nodes = sectionOf(input, "The nodes that the message and the SpecTags name")!;
+  const nodes = sectionOf(input, "The nodes that bear on the commit")!;
   assert.ok(nodes.includes("What open requires.") && nodes.includes("What states requires."), nodes);
-  const tests = sectionOf(input, TESTS_SECTION)!;
-  for (const expected of [`## ${sid("open")}`, `## ${sid("states")}`, `the test "@spec ${sid("open")} opens an account"`, `the test "@spec ${sid("states")} opens an account twice"`]) {
+  const tests = sectionOf(input, OTHER_TESTS_SECTION)!;
+  for (const expected of [`## ${sid("open")}`, `the test "@spec ${sid("open")} opens an account"`]) {
     assert.ok(tests.includes(expected), `${expected}\n${tests}`);
   }
   assert.ok(!tests.includes(`@spec ${sid("open")} opens an account twice`), tests);
@@ -1788,10 +1799,43 @@ test("@spec s-7vpsdsy8dpqdy6r asks for a verdict on a commit that changes only c
   assert.match(first!, /^src\/open\.ts:1-4\n[\s\S]*Opens an account with the amount given\.[\s\S]*src\/open\.ts:5-8 open/);
   assert.match(second!, /^src\/open\.ts:6\n[\s\S]*The amount is kept as it is\.[\s\S]*src\/open\.ts:5-8 open/);
   assert.match(third!, /^src\/states\.ts:4\n[\s\S]*The states end here\.[\s\S]*src\/states\.ts:1-4 the whole file/);
-  const nodes = sectionOf(input, "The nodes that the message and the SpecTags name")!;
+  const nodes = sectionOf(input, "The nodes that bear on the commit")!;
   assert.ok(nodes.includes("What states requires."), nodes);
   assert.match(SYSTEM_PROMPT, /"comments"/);
   assert.match(SYSTEM_PROMPT, /tell the comments apart from the code/i);
+});
+
+test("@spec s-7vpsdsy8dpqdy6r has the reviewer itself tell the comments apart from the code in each file that a commit adds or changes and whose syntax tree the SpecSheriff tools do not build, even if the commit marks no step of a task as done", async () => {
+  const root = codeProject();
+  const settings = (comment: string) => `# @spec ${sid("open")}\n# ${comment}\nopening = 1\n`;
+  put(root, "src/account.conf", settings("The smallest amount."));
+  const project = join(root, "specs", "_guidelines", "project.json");
+  const data = JSON.parse(readFileSync(project, "utf8"));
+  data.nodes[0].children = [...(data.nodes[0].children ?? []), node("no comments", { refs: [{ type: "refines", to: "s-kgbzk2ph9e6jfb4" }], list: { of: "the files whose format allows no comments", members: ["src/**/*.txt"] } })];
+  writeFileSync(project, JSON.stringify(data, null, 2) + "\n");
+  reindex(root);
+  approve(root, [sid("no comments")], { me: OWNER });
+  put(root, "src/limits.txt", "largest 1\n");
+  put(root, "sheriff.bindings.json", JSON.stringify({ "src/limits.txt": [`@spec ${sid("open")}`] }, null, 2) + "\n");
+  reindex(root);
+  commitAll(root);
+  let asked = 0;
+  const failing: Runner = () => ((asked += 1), { status: "failed", detail: "no answer" });
+  // A format that allows no comments gives the reviewer nothing to judge.
+  put(root, "src/limits.txt", "largest 2\n");
+  assert.deepEqual(await review(root, "Accounts\n", { run: failing }), []);
+  assert.equal(asked, 0);
+  put(root, "src/account.conf", settings("The first amount."));
+  // The commit needs only the judgement on comments, so a review that cannot be carried out is only a warning.
+  const [warned] = await review(root, "Accounts\n", { run: failing });
+  assert.equal(asked, 1);
+  assert.equal(warned?.reported, true);
+  const input = await reviewInput(root, "Accounts\n");
+  assert.ok(input.includes(settings("The first amount.").trim()), input);
+  const section = sectionOf(input, "The comments the commit adds or changes") ?? "";
+  assert.match(section, /^\s*## src\/account\.conf\n\nThe comments of this file are not listed\. Tell them apart from the code yourself\.\n/);
+  assert.ok(!section.includes("limits.txt"), section);
+  assert.match(SYSTEM_PROMPT, /Where the section names a file without listing its comments, tell the comments apart from the code yourself, and judge each comment that the commit adds or changes\./);
 });
 
 test("@spec s-7vpsdsy8dpqdy6r judges a comment only where its text, with whitespace ignored, differs from the text of every comment in the same file in the commit's parent", async () => {
@@ -1840,36 +1884,23 @@ function withChangedGeneratedCode(): string {
   return root;
 }
 
-test("@spec s-rd9nftptjuz6bwv asks the reviewer to refuse the commit in each case that the rule lists and, in a finding on code that carries `@spec none`, to name the rule on how code is bound to its rules", () => {
-  const cases = [
-    "a changed symbol or file whose SpecTags name rules does something that none of those rules states",
-    "a changed test checks something that the rule its SpecTag names does not state",
-    "the changed code other than tests leaves out something required by a rule that a SpecTag on that code names, or by a rule that the commit's message names anywhere other than in an Implementation-Needs-No-Change trailer",
-    "a changed symbol or file carries a SpecTag naming a rule that it does not implement",
-    "a changed symbol or file carries `@spec none`, but implements the system's logic",
-    "a changed symbol or file carries `@spec none` whose text does not say what the technology that the system is built with requires of it",
-  ];
-  const [, listed] = judgementOn("code").split("Refuse the commit where any of the following holds:\n");
-  assert.deepEqual(listed!.split("\n").filter((l) => l.startsWith("- ")).map((l) => l.slice(2, -1)), cases);
-  assert.match(judgementOn("code"), /A finding on code that carries `@spec none` names s-kgbzk2ph9e6jfb4/);
-});
-
 test("@spec s-rd9nftptjuz6bwv refuses the commit for a finding on the changed code, and names the rule, the file and the line", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   const code = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "doubles the amount" };
   const found = await review(root, `Accounts (${sid("open")})\n`, { run: answer("refuse", [code]) });
   assert.deepEqual(found, [{ where: "src/open.ts:3", message: `${sid("open")}: doubles the amount` }]);
 });
 
-test("@spec s-rd9nftptjuz6bwv judges no code in the files generated from the specification", async () => {
+test("@spec s-rd9nftptjuz6bwv where a commit marks a step, shows the reviewer no code from the files generated from the specification", async () => {
   const root = withChangedGeneratedCode();
+  markStep(root, "open");
   assert.equal(sectionOf(await reviewInput(root, "Titles\n"), "The code the commit adds or changes"), undefined);
 });
 
-/** The rules whose tests the reviewer is asked to judge, and those whose wording it is given. */
-const judgedRules = (input: string) => [...(sectionOf(input, TESTS_SECTION) ?? "").matchAll(/^## (s-\S+)$/gm)].map(([, rule]) => rule).sort();
-const wordedRules = (input: string) => [...sectionOf(input, "The nodes that the message and the SpecTags name")!.matchAll(/^## .*\((s-\S+)\)$/gm)].map(([, rule]) => rule).sort();
+/** The rules whose wording the reviewer is given. */
+const wordedRules = (input: string) => [...sectionOf(input, "The nodes that bear on the commit")!.matchAll(/^## .*\((s-\S+)\)$/gm)].map(([, rule]) => rule).sort();
 
 /** Calls `check` before each of several commits. Its arguments are the root of the project, the sids of the rules that a SpecTag binds to what the commit changes, and a description of the commit. */
 async function eachBindingCommit(check: (root: string, rules: string[], commit: string) => Promise<void>): Promise<void> {
@@ -1901,15 +1932,6 @@ async function eachBindingCommit(check: (root: string, rules: string[], commit: 
   }
 }
 
-test("@spec s-swwa85yvjyb4zpf has the reviewer judge the tests of each rule that a SpecTag binds, before or after the commit, to a symbol, a file bound as a whole or a test that the commit adds, changes or removes, and gives the reviewer the rule's wording", async () => {
-  await eachBindingCommit(async (root, rules, commit) => {
-    const input = await reviewInput(root, "Accounts\n");
-    assert.deepEqual(judgedRules(input), rules, commit);
-    assert.deepEqual(wordedRules(input), rules, commit);
-  });
-  assert.equal(sectionOf(await reviewInput(withChangedGeneratedCode(), "Titles\n"), TESTS_SECTION), undefined, "a commit that changes only generated code");
-});
-
 /** A project in which `opening` implements `open`, and `steps` implements `opening`. Code and a test are bound to `steps`. */
 function withChain(): string {
   const root = codeProject();
@@ -1923,25 +1945,21 @@ function withChain(): string {
 }
 const CODE_OF_STEPS = `src/steps.ts:2-4 steps (SpecTags: ${sid("steps")})`;
 const TEST_OF_STEPS = `test/steps.test.ts:1 the test "@spec ${sid("steps")} counts the steps" (SpecTags: ${sid("steps")})`;
-/** What the reviewer is shown of the tests of `open`, whose code the commit changes. */
+/** What the reviewer is shown of the tests of `open`, the rule that the step marked by the commit implements. */
 async function testsOfChanged(root: string): Promise<string> {
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   return sectionOf(await reviewInput(root, "Accounts\n"), TESTS_SECTION)!;
 }
 /** What the reviewer is shown of the code and the tests of `open`, whose implementation, as the commit's message states, needs no change. */
 const boundToStated = async (root: string) => sectionOf(await reviewInput(root, `Docs\n\nImplementation-Needs-No-Change: ${sid("open")}\n`), "The rules whose implementation, as the message states, needs no change")!;
-
-test("@spec s-swwa85yvjyb4zpf shows the reviewer the tests bound to a rule through a chain of several implements links", async () => {
-  const section = await testsOfChanged(withChain());
-  assert.ok(section.includes(`### ${TEST_OF_STEPS}`), section);
-});
 
 test("@spec s-kgqxg4gunzynwsv shows the reviewer the code and the tests bound to a rule through a chain of several implements links", async () => {
   const section = await boundToStated(withChain());
   for (const piece of [CODE_OF_STEPS, TEST_OF_STEPS]) assert.ok(section.includes(`#### ${piece}`), `${piece}\n${section}`);
 });
 
-test("@spec s-nyh9yk22ba6g77q shows the reviewer the tests of a rule whose code the commit changes, and the code and the tests of a rule whose implementation, as the commit's message states, needs no change. The reviewer is also shown those that are bound to either rule through a chain of several implements links", async () => {
+test("@spec s-nyh9yk22ba6g77q shows the reviewer the tests of a rule that the step marked by the commit implements, and the code and the tests of a rule whose implementation, as the commit's message states, needs no change. Both include what is bound to the rule through a chain of several implements links", async () => {
   const root = withChain();
   const stated = await boundToStated(root);
   for (const piece of ["src/open.ts:2-4 open", `test/open.test.ts:1 the test "@spec ${sid("open")} opens an account"`, CODE_OF_STEPS, TEST_OF_STEPS]) assert.ok(stated.includes(`#### ${piece}`), `${piece}\n${stated}`);
@@ -1952,6 +1970,7 @@ test("@spec s-nyh9yk22ba6g77q shows the reviewer the tests of a rule whose code 
 test("@spec s-swwa85yvjyb4zpf refuses the commit for a finding on the tests of a rule, and names the rule and what its tests leave out", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED_OPEN);
+  markStep(root, "open");
   const tests = { nodes: [sid("open")], judgement: "tests", file: null, line: null, problem: "no test checks the amount" };
   const found = await review(root, `Accounts (${sid("open")})\n`, { run: answer("refuse", [tests]) });
   assert.deepEqual(found, [{ where: "the review", message: `${sid("open")}: no test checks the amount` }]);
@@ -2033,18 +2052,18 @@ test("@spec s-nyh9yk22ba6g77q gives the reviewer, for each rule bound to code th
   editSpec(root, (d) => Object.assign(nodeIn(d, "states"), { title: "The states of an account", reason: "A state says what can be done.", examples: ["A new account is open."] }));
   commitAll(root);
   put(root, "src/states.ts", `// The states.\n${readFileSync(join(root, "src/states.ts"), "utf8")}`);
-  const nodes = sectionOf(await reviewInput(root, "Comments\n"), "The nodes that the message and the SpecTags name")!;
+  const nodes = sectionOf(await reviewInput(root, "Comments\n"), "The nodes that bear on the commit")!;
   for (const expected of [`The states of an account (${sid("states")})`, "What states requires.", "A state says what can be done.", "A new account is open.", '"valueList"']) assert.ok(nodes.includes(expected), `${expected}\n${nodes}`);
 });
 
-test("@spec s-nyh9yk22ba6g77q gives the reviewer the wording and shows it the tests of each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes, even where the commit's message does not name the rule", async () => {
+test("@spec s-nyh9yk22ba6g77q gives the reviewer the wording of each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes outside the files generated from the specification, even where the commit's message does not name the rule and the commit marks no step of a task as done", async () => {
   await eachBindingCommit(async (root, rules, commit) => {
     const input = await reviewInput(root, "Accounts\n");
     assert.deepEqual(wordedRules(input), rules, commit);
-    const nodes = sectionOf(input, "The nodes that the message and the SpecTags name")!;
+    const nodes = sectionOf(input, "The nodes that bear on the commit")!;
     for (const name of ["open", "states"]) assert.equal(nodes.includes(`What ${name} requires.`), rules.includes(sid(name)), commit);
-    assert.deepEqual(judgedRules(input), rules, commit);
   });
+  assert.deepEqual(wordedRules(await reviewInput(withChangedGeneratedCode(), "Titles\n")), [], "a commit that changes only generated code");
 });
 
 test("@spec s-nyh9yk22ba6g77q gives the reviewer the wording of each rule and of each term that the commit's message names", async () => {

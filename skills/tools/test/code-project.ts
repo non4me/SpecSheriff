@@ -25,6 +25,11 @@ export const editSpec = (root: string, change: (data: any) => void) => {
 export const nodeIn = (data: any, name: string): any => data.nodes[0].children.find((n: any) => n.sid === sid(name));
 
 export const OPEN = `/** @spec ${sid("open")} */\nexport function open(amount: number) {\n  return amount;\n}\n`;
+/**
+ * The code of `OPEN` with a symbol marked as technical added to it. A commit that adds this symbol to the project's code gives the reviewer a new
+ * SpecTag to judge, so the commit is reviewed even if it marks no step of a task.
+ */
+export const OPEN_WITH_NEW_TAG = `${OPEN}\n/** @spec none the module loader finds the module by this name */\nexport const loadedAs = "open";\n`;
 export const OPEN_TEST = `test("@spec ${sid("open")} opens an account", () => {});\n`;
 
 /** Approves the specification (s-qzthyh7yqvfhsa2), or sets it back to draft, by means of an entry in sheriff.config.json that names `me` (s-d3nkw9b6mn98vuw). */
@@ -73,6 +78,9 @@ export const stepText = (title: string, rules: string, { done = true, considered
 /** The text of a task file with the given title and steps. */
 export const taskText = (title: string, ...steps: string[]) =>
   `# ${title}\n\n## What is to be solved\n\nThe amounts are wrong.\n\n## Why\n\nPeople lose money.\n\n## Steps\n\n${steps.join("")}`;
+
+/** Writes a task file with one step, which is marked as done and implements the rules with the given names, so that the commit being made marks this step. */
+export const markStep = (root: string, ...rules: string[]) => put(root, "sheriff.task.md", taskText("Opening", stepText("The step of this commit.", cite(...rules))));
 
 /** Commits everything in the working tree, without the git hooks, and returns the commit's hash. */
 export function commitAll(root: string, message: string): string {

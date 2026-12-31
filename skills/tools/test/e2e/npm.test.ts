@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 import { Client } from "@modelcontextprotocol/client";
 import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { codeProject, OPEN, put } from "../code-project.ts";
+import { codeProject, OPEN_WITH_NEW_TAG as OPEN, put } from "../code-project.ts";
 import { BASE, file, node, NONE, OWN, OWNER, repo, sid } from "../fixture.ts";
 import { ARCHIVE, CODEX_PLUGIN, filesIn, nodesIn, PLUGIN, pluginCopy, slashed, toolsOf, inTools } from "../plugin.ts";
 import { writeRefusals } from "../refusals-log.ts";

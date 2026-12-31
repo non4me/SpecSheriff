@@ -30,12 +30,16 @@ the whole specification.
 
 Checks that give the same result for the same change hold the chain of rule, test and code together. The agent's hooks run them
 on each edit that the agent makes. The git hooks run them at every commit, as the last checks on each machine
-that can refuse the commit (§s-83ev4wwesbwnhnp, §s-jau82aq9juv9zzh). An independent reviewer,
-which is given only the change and the rules that bear on it, and which reads the project's files itself, makes the judgements that no such check can
-make (§s-m4h279nbaqkpa3t, §s-nyh9yk22ba6g77q):
-- on every commit that changes code, whether that code does only what its rules say;
-- on every commit that changes code, whether the tests of each rule whose code it changes check
-  everything that the rule requires;
+that can refuse the commit (§s-83ev4wwesbwnhnp, §s-jau82aq9juv9zzh). An independent reviewer makes the judgements that no such check can make (§s-m4h279nbaqkpa3t). It is given
+only the change, the commit's message, the task file with the step that the commit carries out, and the rules that bear on the commit. It opens the
+project's files itself where the SpecSheriff tools can limit it to the files that git tracks (§s-nyh9yk22ba6g77q). It judges the following:
+- on every commit, other than a merge commit, that carries out a step of a task, whether the commit does everything that the step calls for and makes no
+  other change to the code, and whether its code does only what its rules say;
+- on every such commit, whether tests check every part of the step's rules that the commit implements, and still check
+  what they checked before;
+- on every commit, other than a merge commit, that adds or changes a SpecTag, whether the SpecTag is correct. A SpecTag that names a rule is correct
+  if the code that it binds implements that rule, or if the test that it binds checks that rule. A SpecTag that marks code
+  as technical is correct if that code is technical and the SpecTag says what the technology in use requires of the code;
 - on every commit that adds or changes a comment in the code, whether the comment is consistent with
   the code and with its rules;
 - on a commit whose message states that a rule's implementation needs no change, whether that is true;

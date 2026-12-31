@@ -112,9 +112,11 @@ one agent for both reviewers, with the value `claude`, `codex`, `agy`, `gemini` 
 
 ## The reviewer
 
-At each commit that changes code, the commit-msg hook asks an independent reviewer whether the code
-does only what its rules say and whether the tests of those rules check everything that the rules require. A task is a change that is planned
-in the task file, `sheriff.task.md`, and its last commit deletes this file. On a push that sends the last commit of a task, the pre-push hook asks the reviewer whether the task as a
+A task is a change that is planned in steps in the task file, `sheriff.task.md`, and its last commit deletes this file. At each commit that
+marks a step in the task file as done, the commit-msg hook asks an independent reviewer whether the commit carries out that step: whether it does
+everything that the step calls for and makes no other change to the code, whether its code does only what its rules say, and whether tests check
+everything that the commit implements. The reviewer also judges each SpecTag and each comment that a commit adds or changes, whether or not the
+commit marks a step. It does not judge the SpecTags of a merge commit. On a push that sends the last commit of a task, the pre-push hook asks the reviewer whether the task as a
 whole is accomplished. With this plugin, both hooks run `codex exec` in a temporary folder, with a
 Codex home made for the run. That home contains only a copy of your sign-in credentials. None of your settings,
 instructions, skills or hooks reach the reviewer.
