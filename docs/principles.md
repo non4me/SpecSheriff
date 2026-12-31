@@ -29,8 +29,10 @@ the implementation, such as those of a user interface, are refined there.
 ## The specification first, in one direction
 
 Every change follows the same course. The specification changes first, in individual rules, each with its
-permanent identifier, the sid. Then the tests of those rules are written, and then the code that makes
-them pass. Never the reverse: wanting the code to behave differently is a reason to change a rule.
+permanent identifier, the sid. Then a task file is written, which says what the change is to achieve and by
+which steps. A change planned in this way is a task. Each of its steps is carried out in one commit: first the
+tests of the step's rules are written, and then the code that makes them pass. Never the reverse: wanting the
+code to behave differently is a reason to change a rule.
 
 ## Rule, test and code bound by the sid
 
@@ -45,8 +47,8 @@ Checks that produce the same result for the same change hold the chain of rule, 
 
 - hooks in the agent's harness run on each edit the agent makes, and make sure that a rule is written before
   its tests and its tests before its code;
-- git hooks run on every commit, as the last checks on each participant's machine that can refuse the commit,
-  whoever made the change.
+- git hooks run on every commit and on every push. They are the last checks on each participant's machine that
+  can refuse the commit or the push, whoever made the change.
 
 One check also depends on who makes the commit. Where a commit changes the system's code and marks no step of
 the task file as done, the check refuses an agent's commit and only warns a person.
@@ -65,6 +67,10 @@ An independent reviewer makes the judgements that are not deterministic:
 - for a commit in which a node of the technical appendix is approved, if the node implements a rule of the base
   specification: whether the node refines the rules of the base specification that it implements and contradicts
   no rule of the base specification;
+- for every push that completes a task: whether the task is accomplished. A task is accomplished if it has
+  achieved what the task file says that it is to achieve, if its steps are consistent with one another, and if
+  each rule that it implements is implemented in full and has tests that check everything that the rule requires.
+  The only exception is a part of a rule that the rules on tasks allow the task to leave out;
 - for every request by an agent to have nodes approved on behalf of one of their owners: whether each node that the
   request names falls under one of the cases listed in the principle "Nothing unapproved is implemented".
 
