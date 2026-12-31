@@ -1,0 +1,21 @@
+# The reviewer judges a whole task on a push
+
+## What is to be solved
+
+The independent reviewer judges each commit on its own. Nobody judges whether the commits of a task together accomplish the task. A rule that each step implements only in part, or two steps that contradict each other, can therefore reach the remote repository unnoticed.
+
+## Why
+
+Only a push that sends the last commit of a task shows everything that the task was to achieve and everything that it achieved. In a trial on three finished tasks, the review of a whole task found three real problems that the reviews of the commits had missed.
+
+## Steps
+
+- [x] **The commits of a task are found in the history.** The SpecSheriff tools find the commits of a finished task from the history of the task file, even if the task was continued after its file had been deleted.
+  Rules: §s-kmy56vbupvjbqtc
+  Takes into account: §s-rrgwyrexcb2schp, §s-x29efvyv77tv3qc, §s-zrk74kau78qxh83, §s-7yxhhxff68hbedh, §s-zefk589ykh37b8u, §s-4uatwmdqxdvef94
+- [ ] **A push that finishes a task is reviewed.** The pre-push hook finds each task whose last commit the push sends, and runs `sheriff review` for it before the tests. The reviewer judges whether the task is accomplished. The push is refused if the reviewer refuses a task, and the refusal is added to the log.
+  Rules: §s-m4h279nbaqkpa3t, §s-4uatwmdqxdvef94, §s-ys53mz68fgm9drv, §s-epaw9sgyaajzn8g, §s-94k7b6r5kf65udf, §s-3bupkra3tg7wd6c, §s-477gtdrkw34dzxw, §s-f5rz6b7dhxejjts, §s-6xq3kzr8wfm2n7p, §s-8a5eyy5n5hnsgrs, §s-b6qdtghnyha3fhk, §s-exg7j42k5uw7y8f, §s-xr5xxa9cxf2mq5u, §s-68ds99w8wd67aae, §s-avvnasjhsfkgajh, §s-wgedv32rdaqca9k, §s-u2n5hwwqkb6zk4z, §s-33ayhgzqvqcf8qu
+  Takes into account: §s-5j9s5dstbawdd69, §s-jau82aq9juv9zzh, §s-kmy56vbupvjbqtc, §s-pcnyfp7gev7syax, §s-dp76x2zfcrk6a9j, §s-qdnarhfm5gc273w, §s-p29yawkkkgk7kxb, §s-tnz9zgqx8c629a7, §s-3wh8uhgn9jr2k74, §s-9rbcbua7cex8uty, §s-c6bhrnzh25g6ue9, §s-m2r2ecxq6kauuaj
+- [ ] **A task that was refused before is judged only on its findings and on what has changed since.** `sheriff review` finds the earlier refusal in the log. The reviewer then judges whether each finding of that refusal has been resolved, and judges the changes made since the refused push.
+  Rules: §s-jveggrtm8vebprw, §s-7sawgstferpc5ja
+  Takes into account: §s-ha5knz6fw2kcemj, §s-33ayhgzqvqcf8qu, §s-kmy56vbupvjbqtc, §s-3bupkra3tg7wd6c, §s-4uatwmdqxdvef94

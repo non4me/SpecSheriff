@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { binding, citationsOutside } from "../../src/binding.ts";
 import { message } from "../../src/message.ts";
 import { reindex } from "../../src/reindex.ts";
+import { finishedTask } from "../../src/task.ts";
 import { NONE, sid } from "../fixture.ts";
 import { codeProject, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, withGenerator } from "../code-project.ts";
 
@@ -316,6 +317,82 @@ test("@spec s-7yxhhxff68hbedh compares a commit made by git commit --amend with 
   put(root, TASK, task(ticked(A, B)));
   assert.match((await refused(root, amending)).join("\n"), /marks 2 steps/);
   assert.deepEqual(await refused(root), []);
+});
+
+/**
+ * Makes one commit for each of `subjects` on the branch that is checked out. A subject such as "+ Accounts: one" adds or changes the task file: its title becomes
+ * "Accounts", and its only step, "one", is marked as done. The subject "-" deletes the task file. Any other subject changes another file.
+ */
+function history(root: string, ...subjects: string[]): void {
+  for (const subject of subjects) {
+    const [, title, done] = /^\+ (.*): (.*)$/.exec(subject) ?? [];
+    if (title) put(root, TASK, task(ticked(done!), { title }));
+    else if (subject === "-") rmSync(join(root, TASK));
+    else put(root, `${subject.replaceAll(" ", "-")}.md`, `${subject}\n`);
+    commitAll(root, subject);
+  }
+}
+/** The subjects of the commits of the task that the commit `last` finished, by default the latest commit. */
+const commitsOf = (root: string, last = "HEAD") =>
+  finishedTask(root, git(root, "rev-parse", last).stdout.trim()).commits.map((c) => git(root, "log", "-1", "--format=%s", c).stdout.trim());
+
+test("@spec s-kmy56vbupvjbqtc the commits of a task are the one that added the task file, the one that deleted it and every commit between them", () => {
+  const root = codeProject();
+  history(root, "before", "+ Accounts: one", "between", "+ Accounts: two", "-", "after");
+  assert.deepEqual(commitsOf(root, "HEAD~1"), ["+ Accounts: one", "between", "+ Accounts: two", "-"]);
+  // A task with a single step has at least two commits.
+  history(root, "+ Records: one", "-");
+  assert.deepEqual(commitsOf(root), ["+ Records: one", "-"]);
+});
+
+test("@spec s-kmy56vbupvjbqtc the commits of a task include neither merge commits nor commits that do not build on the one that added the task file", () => {
+  const root = codeProject();
+  const main = git(root, "branch", "--show-current").stdout.trim();
+  git(root, "checkout", "-q", "-b", "task");
+  history(root, "+ Accounts: one");
+  git(root, "checkout", "-q", "-b", "helper");
+  history(root, "of the helper");
+  git(root, "checkout", "-q", main);
+  // Another person finishes a task of their own, after ours was begun.
+  history(root, "of another person", "+ Records: one", "-");
+  git(root, "checkout", "-q", "task");
+  git(root, "merge", "-q", "--no-ff", "-m", "merge of the helper", "helper");
+  git(root, "merge", "-q", "--no-ff", "-m", "merge of the other person", main);
+  history(root, "+ Accounts: two", "-");
+  assert.deepEqual(commitsOf(root), ["+ Accounts: one", "of the helper", "+ Accounts: two", "-"]);
+  assert.deepEqual(commitsOf(root, main), ["+ Records: one", "-"]);
+});
+
+test("@spec s-kmy56vbupvjbqtc a commit that adds a task file with the title of the one deleted last continues that task, which keeps its earlier commits", () => {
+  const root = codeProject();
+  history(root, "+ Accounts: one", "-", "after the refusal", "+ Accounts: two", "+ Accounts: three", "-");
+  assert.deepEqual(commitsOf(root), ["+ Accounts: one", "-", "+ Accounts: two", "+ Accounts: three", "-"]);
+  history(root, "+ Accounts: four", "-");
+  assert.deepEqual(commitsOf(root), ["+ Accounts: one", "-", "+ Accounts: two", "+ Accounts: three", "-", "+ Accounts: four", "-"]);
+  // The commit that deleted the file for the first time was the last one of the task as it was then.
+  assert.deepEqual(commitsOf(root, "HEAD~6"), ["+ Accounts: one", "-"]);
+});
+
+test("@spec s-kmy56vbupvjbqtc a task whose file was deleted on another branch is continued only after that branch has been merged", () => {
+  for (const merged of [true, false]) {
+    const root = codeProject();
+    const main = git(root, "branch", "--show-current").stdout.trim();
+    git(root, "checkout", "-q", "-b", "task");
+    history(root, "+ Accounts: one", "-");
+    git(root, "checkout", "-q", main);
+    history(root, "of another person");
+    if (merged) git(root, "merge", "-q", "--no-ff", "-m", "merge of the task", "task");
+    history(root, "+ Accounts: two", "-");
+    assert.deepEqual(commitsOf(root), [...(merged ? ["+ Accounts: one", "-"] : []), "+ Accounts: two", "-"], `merged: ${merged}`);
+  }
+});
+
+test("@spec s-kmy56vbupvjbqtc a commit that adds a task file begins a new task if the task file deleted last had a different title", () => {
+  const root = codeProject();
+  history(root, "+ Accounts: one", "-", "+ Records: one", "-");
+  assert.deepEqual(commitsOf(root), ["+ Records: one", "-"]);
+  history(root, "+ Accounts: two", "-");
+  assert.deepEqual(commitsOf(root), ["+ Accounts: two", "-"]);
 });
 
 const CHANGED = OPEN.replace("return amount;", "return amount * 2;");

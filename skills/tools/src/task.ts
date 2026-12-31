@@ -1,4 +1,4 @@
-// The task file: how it is read (s-x29efvyv77tv3qc), what `sheriff binding` refuses in it, and the steps that a commit marks as done.
+// The task file: how it is read (s-x29efvyv77tv3qc), what `sheriff binding` refuses in it, the steps that a commit marks as done, and the commits of a finished task.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { git } from "./diff.ts";
@@ -231,11 +231,47 @@ function taskBefore(root: string, now: TaskFile, env: NodeJS.ProcessEnv): TaskFi
   const parent = parentOf(root, env);
   const held = git(root, "show", `${parent}:${TASK_FILE}`);
   if (held.ok) return readTask(held.out);
-  // With --full-history, git also follows a merged branch on which alone the task file existed.
+  // With --full-history, git also follows a merged branch, even if the task file existed only on that branch.
   const deleting = git(root, "log", "-1", "--full-history", "--diff-filter=D", "--format=%H", parent, "--", TASK_FILE).out.trim();
   const deleted = deleting ? git(root, "show", `${deleting}~1:${TASK_FILE}`) : { ok: false, out: "" };
   const was = deleted.ok ? readTask(deleted.out) : null;
   return was?.title === now.title ? was : null;
+}
+
+/** A task whose task file a commit deleted (s-kmy56vbupvjbqtc). */
+export interface FinishedTask {
+  /** The last commit of the task: the one that deleted the task file. */
+  last: string;
+  /** The task file as it was just before that commit: its text, and what was read from it. */
+  text: string;
+  file: TaskFile;
+  /** The commits of the task, each after its ancestors. */
+  commits: string[];
+}
+
+/**
+ * The commits that added the task file (`A`) or deleted it (`D`) in the given range of the history, the latest first. With --full-history, git
+ * also follows a merged branch, even if the task file existed only on that branch.
+ */
+const commitsWith = (root: string, change: "A" | "D", ...range: string[]) =>
+  git(root, "log", "--full-history", `--diff-filter=${change}`, "--format=%H", ...range, "--", TASK_FILE).out.split("\n").filter(Boolean);
+
+/** The task that the commit `last` finished by deleting the task file, with the commits of the task (s-kmy56vbupvjbqtc). */
+export function finishedTask(root: string, last: string): FinishedTask {
+  const textAt = (commit: string) => git(root, "show", `${commit}:${TASK_FILE}`).out;
+  const text = textAt(`${last}~1`);
+  const commits: string[] = [];
+  for (let deleting: string | undefined = last; deleting; ) {
+    // Another task that a merge brought into the branch may have been added later than this one. Its file was deleted before `deleting`.
+    const added: string | undefined = commitsWith(root, "A", deleting).find((commit) => commitsWith(root, "D", "--ancestry-path", `${commit}..${deleting}`).length === 1);
+    if (!added) break;
+    const later = git(root, "rev-list", "--reverse", "--topo-order", "--ancestry-path", "--no-merges", `${added}..${deleting}`).out.split("\n").filter(Boolean);
+    commits.unshift(added, ...later);
+    // The task goes on from an earlier one where the task file deleted last before `added` had the same title.
+    const before: string | undefined = commitsWith(root, "D", "-1", added)[0];
+    deleting = before && readTask(textAt(`${before}~1`)).title === readTask(textAt(added)).title ? before : undefined;
+  }
+  return { last, text, file: readTask(text), commits };
 }
 
 /** The steps that the commit being made marks as done (s-7yxhhxff68hbedh). */

@@ -10787,7 +10787,13 @@
                   "sid": "s-kmy56vbupvjbqtc",
                   "kind": "TextRule",
                   "title": "The commits of a task",
-                  "status": "draft",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "f34d45962e2517fadae916f455d8329844a282a7b8fd93717970f4f7537cb2e0",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-31T11:08:48Z"
+                  },
                   "text": "The commits of a task (§s-rrgwyrexcb2schp) are the following, except merge commits:\n- the commit that added the task file (§s-x29efvyv77tv3qc);\n- the last commit of the task, which deleted that file (§s-zrk74kau78qxh83);\n- each commit that has the former among its ancestors and that is itself an ancestor of the latter.\n\nA task is continued where a commit adds a task file and the latest of its ancestors that deleted a task file deleted one with the same title. The commits of the task then also include those that the task had when its file was deleted. Its last commit is then the one that deleted the task file last.",
                   "reason": "The history of the task file shows which commits belong to a task, so nobody has to keep a list of them. The commits of other people that a merge brings into the branch do not build on the commit that added the task file, so they are not counted among the commits of the task.",
                   "examples": [
@@ -10814,7 +10820,16 @@
                       "type": "cites",
                       "from": "s-3bupkra3tg7wd6c"
                     }
-                  ]
+                  ],
+                  "meta": {
+                    "tests": [
+                      "skills/tools/test/unit/task.test.ts::@spec s-kmy56vbupvjbqtc a commit that adds a task file begins a new task if the task file deleted last had a different title",
+                      "skills/tools/test/unit/task.test.ts::@spec s-kmy56vbupvjbqtc a commit that adds a task file with the title of the one deleted last continues that task, which keeps its earlier commits",
+                      "skills/tools/test/unit/task.test.ts::@spec s-kmy56vbupvjbqtc a task whose file was deleted on another branch is continued only after that branch has been merged",
+                      "skills/tools/test/unit/task.test.ts::@spec s-kmy56vbupvjbqtc the commits of a task are the one that added the task file, the one that deleted it and every commit between them",
+                      "skills/tools/test/unit/task.test.ts::@spec s-kmy56vbupvjbqtc the commits of a task include neither merge commits nor commits that do not build on the one that added the task file"
+                    ]
+                  }
                 },
                 {
                   "location": "_guidelines/tools/35.3.15",
