@@ -1445,6 +1445,53 @@
         "date": "2026-12-25",
         "reason": "This rule described the MCP server in the SpecSheriff plugins. The owner removed that server from the plugins on 2026-12-25 and kept it in the npm package `specsheriff`. Each plugin's skills, the agent's hooks and `sheriff` already gave the agent everything that the server offers."
       }
+    },
+    {
+      "location": "_guidelines/spec/10.1.55",
+      "kind": "TextRule",
+      "status": "approved",
+      "approval": {
+        "fingerprint": "89195eb7433e18cf3567a2daf2d2a5ee150a636af3f5dde4fb0127a6a4ca893a",
+        "by": "vladimir.troyanenko@gmail.com",
+        "byReviewer": true,
+        "updatedAt": "2026-12-18T01:17:10Z"
+      },
+      "text": "Where a commit changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3), the tests of each rule to which that code is bound before or after the commit, including the tests bound to the rule through a chain of `implements` links (§s-sn6au3vcr9uy5pm), check everything that the rule requires",
+      "refs": [
+        {
+          "type": "checks",
+          "to": "s-m4h279nbaqkpa3t"
+        },
+        {
+          "type": "checks",
+          "to": "s-nyh9yk22ba6g77q"
+        },
+        {
+          "type": "checks",
+          "to": "s-snnrrpjbqmakgcm"
+        },
+        {
+          "type": "cites",
+          "to": "s-hheus6f395ynqvc"
+        },
+        {
+          "type": "cites",
+          "to": "s-qyjw8xez6t6adc3"
+        },
+        {
+          "type": "cites",
+          "to": "s-sn6au3vcr9uy5pm"
+        }
+      ],
+      "reason": "A requirement that none of a rule's tests checks can be broken while every test passes.",
+      "meta": {
+        "readBefore": []
+      },
+      "archived": {
+        "date": "2026-12-31",
+        "reason": "A commit is judged against the step that it carries out, and that judgement also covers the tests of what the step adds. Whether the tests of a whole rule are complete is judged on the push that completes the task.",
+        "replacedBy": "s-zn4vrdpnv9bch62"
+      }
     }
   ]
 }

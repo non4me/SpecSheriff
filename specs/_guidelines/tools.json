@@ -8,7 +8,7 @@
       "sid": "s-qtq7t32yfqj2yzw",
       "kind": "section",
       "title": "The tools",
-      "status": "approved",
+      "status": "draft",
       "text": "How the SpecSheriff tools carry out the SpecSheriff guidelines, the extensions of the guidelines (§s-mbmnsnxenmavu3z), and the checks and code generators that a project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze).",
       "refs": [
         {
@@ -6247,7 +6247,7 @@
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
-          "status": "approved",
+          "status": "draft",
           "text": "How each check of the main table of checks (§s-jau82aq9juv9zzh) and of the table of checks of each extension of the guidelines (§s-gpzs5fcxvp6jkrp) is carried out, and which command carries it out.",
           "refs": [
             {
@@ -8495,7 +8495,7 @@
                     },
                     {
                       "type": "cites",
-                      "from": "s-swwa85yvjyb4zpf"
+                      "from": "s-fxu9cgbadvjjcss"
                     },
                     {
                       "type": "cites",
@@ -9632,7 +9632,27 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-vp24dqydygztqbt"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-rd9nftptjuz6bwv"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-swwa85yvjyb4zpf"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-syq7zumxwe573jt"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-bgbj96w9bsupxqd"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-33ayhgzqvqcf8qu"
                     }
                   ],
                   "reason": "The comparison with the last version in the history keeps a step that an earlier commit marked from being counted again, even where the task file has been deleted and brought back (§s-zrk74kau78qxh83).",
@@ -9659,7 +9679,7 @@
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
-              "status": "approved",
+              "status": "draft",
               "text": "How the checks that neither `sheriff validate` nor `sheriff binding` makes are carried out, and which command carries out each.",
               "refs": [
                 {
@@ -10167,14 +10187,14 @@
                   "sid": "s-vp24dqydygztqbt",
                   "kind": "TextRule",
                   "title": "The review of a commit",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "89eaa358d2b4f848a8b18fb4293888e1c8ca3074027ed6621b20183b4a3bcf4a",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
                     "updatedAt": "2026-12-30T21:26:50Z"
                   },
-                  "text": "`sheriff review` refuses a commit where the verdict of the independent reviewer (§s-m4h279nbaqkpa3t) refuses it. The refusal lists each finding of the verdict (§s-68ds99w8wd67aae). Where the commit leaves the specification a draft, `sheriff review` disregards each finding on a statement that a rule's implementation needs no change (§s-kgqxg4gunzynwsv). In that case, it refuses the commit only where the verdict lists a finding on code, on the tests of a rule or on a node that the commit approves.\n\n`sheriff review` asks for a verdict only on a commit for which the reviewer must make at least one of the following judgements (§s-epaw9sgyaajzn8g):\n- the judgement on the code that the commit adds or changes (§s-rd9nftptjuz6bwv);\n- the judgement on the tests of each rule bound, before or after the commit, to code or a test that the commit adds, changes or removes (§s-swwa85yvjyb4zpf);\n- the judgement on each comment that the commit adds or changes (§s-7vpsdsy8dpqdy6r);\n- the judgement on each statement in the commit's message that a rule's implementation needs no change (§s-kgqxg4gunzynwsv);\n- the judgement on each node of the technical appendix (§s-tj38pvm38nepaf5) that the commit approves and that implements a rule of the base specification (§s-5x737t9nee4zgaa, §s-4bwa4zepd4nwcv8).\n\nWhere `sheriff review` asks for a verdict, it gives the reviewer everything that the rule on what the reviewer is given lists for the commit (§s-nyh9yk22ba6g77q). It also shows the reviewer the tests and the code that the same rule lists (§s-exg7j42k5uw7y8f). The files generated from the specification, which `sheriff review` leaves out of the commit's change, are the files that `sheriff types` generates (§s-a8fn72xa782wvbk). `sheriff review` tells the reviewer which of those files the commit changes.\n\nWhere the runner (§s-xr5xxa9cxf2mq5u) ends with an error, the refusal or the warning (§s-94k7b6r5kf65udf) also names each part of what `sheriff review` gave the reviewer, with that part's length in characters.",
+                  "text": "`sheriff review` refuses a commit where the verdict of the independent reviewer (§s-m4h279nbaqkpa3t) refuses it. The refusal lists each finding of the verdict (§s-68ds99w8wd67aae). Where the commit leaves the specification a draft, `sheriff review` disregards each finding on a statement that a rule's implementation needs no change (§s-kgqxg4gunzynwsv). In that case, it refuses the commit only where the verdict lists a finding on code, on the tests of a rule or on a node that the commit approves.\n\n`sheriff review` asks for a verdict only on a commit for which the reviewer must make at least one of the following judgements (§s-epaw9sgyaajzn8g):\n- the judgement on the code of the step that the commit marks as done (§s-rd9nftptjuz6bwv);\n- the judgement on the tests of each rule that this step implements, and of each rule whose tests the commit changes or removes (§s-swwa85yvjyb4zpf);\n- the judgement on each SpecTag that the commit adds or changes (§s-fxu9cgbadvjjcss);\n- the judgement on each comment that the commit adds or changes (§s-7vpsdsy8dpqdy6r);\n- the judgement on each statement in the commit's message that a rule's implementation needs no change (§s-kgqxg4gunzynwsv);\n- the judgement on each node of the technical appendix (§s-tj38pvm38nepaf5) that the commit approves and that implements a rule of the base specification (§s-5x737t9nee4zgaa, §s-4bwa4zepd4nwcv8).\n\nWhere `sheriff review` asks for a verdict, it gives the reviewer everything that the rule on what the reviewer is given lists for the commit (§s-nyh9yk22ba6g77q). It also shows the reviewer the tests and the code that the same rule lists (§s-exg7j42k5uw7y8f). The files generated from the specification, which `sheriff review` leaves out of the commit's change, are the files that `sheriff types` generates (§s-a8fn72xa782wvbk). `sheriff review` tells the reviewer which of those files the commit changes. Where `git commit --amend` makes a commit that marks a step as done, the commit's change is its difference from the parent of the commit that it replaces (§s-7yxhhxff68hbedh).\n\nWhere the runner (§s-xr5xxa9cxf2mq5u) ends with an error, the refusal or the warning (§s-94k7b6r5kf65udf) also names each part of what `sheriff review` gave the reviewer, with that part's length in characters.",
                   "refs": [
                     {
                       "type": "implements",
@@ -10242,6 +10262,14 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-fxu9cgbadvjjcss"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-7yxhhxff68hbedh"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-rd9nftptjuz6bwv"
                     },
                     {
@@ -10284,14 +10312,14 @@
                   "sid": "s-rd9nftptjuz6bwv",
                   "kind": "TextRule",
                   "title": "The judgement on the code that a commit changes",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "e09206750a141895a29f722be5a2b27b03a40221354c912c4ce1c2d55c91558f",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
                     "updatedAt": "2026-12-30T21:26:50Z"
                   },
-                  "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it for a defect in the code that the commit adds or changes (§s-zn4vrdpnv9bch62). Each finding names the rule that it concerns, the file and the line.\n\nThe reviewer judges the changed code in every commit that adds or changes the system's code (§s-hheus6f395ynqvc), including its tests, outside the files generated from the specification (§s-qyjw8xez6t6adc3). Besides what `sheriff review` gives the reviewer in every review (§s-vp24dqydygztqbt), it shows the reviewer (§s-exg7j42k5uw7y8f) the changed code outside the files generated from the specification. That code consists of the following:\n- each symbol (§s-kgbzk2ph9e6jfb4) whose code the commit adds or changes (§s-2x58az67bm6cxq2);\n- each file that the commit adds or changes and that is bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft);\n- each test that the commit adds or changes.\n\nWhere the commit adds or changes the code outside every symbol of a file, which the SpecSheriff tools treat as one more symbol (§s-2x58az67bm6cxq2), `sheriff review` shows the reviewer that code in the same way.\n\nThe reviewer refuses the commit where any of the following holds:\n- a changed symbol or file whose SpecTags (§s-8xw4mgvpexyvw5q) name rules does something that none of those rules states;\n- a changed test checks something that the rule its SpecTag names does not state;\n- the changed code other than tests leaves out something required by a rule that a SpecTag on that code names, or by a rule that the commit's message names anywhere other than in an `Implementation-Needs-No-Change` trailer (§s-7gab4ptjt2khfr5);\n- a changed symbol or file carries a SpecTag naming a rule that it does not implement;\n- a changed symbol or file carries `@spec none` (§s-5z5gnu7pahr82xp), but implements the system's logic (§s-2jcmb9xe9d64t2t);\n- a changed symbol or file carries `@spec none` whose text does not say what the technology that the system is built with requires of it (§s-5z5gnu7pahr82xp).\n\nA finding on code that carries `@spec none` names the rule on how code is bound to its rules (§s-kgbzk2ph9e6jfb4) as the rule that it concerns.",
+                  "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it because of the way in which it carries out a step of a task (§s-zn4vrdpnv9bch62). Each finding names the rules that it concerns and, where the problem lies in the code, the file and the line. A finding on a step that implements no rule names the rule on the steps of a task (§s-p7f5g2fv6as7q26).\n\nThe reviewer makes this judgement on every commit, other than a merge commit, that marks a step as done (§s-7yxhhxff68hbedh). Besides what `sheriff review` gives the reviewer in every review (§s-vp24dqydygztqbt), it shows the reviewer (§s-exg7j42k5uw7y8f) the system's code (§s-hheus6f395ynqvc) that the commit adds or changes outside the files generated from the specification (§s-qyjw8xez6t6adc3). That code consists of the following:\n- each symbol (§s-kgbzk2ph9e6jfb4) whose code the commit adds or changes (§s-2x58az67bm6cxq2);\n- each file that the commit adds or changes and that is bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft);\n- each test that the commit adds or changes.\n\nWhere the commit adds or changes the code outside every symbol of a file, which the SpecSheriff tools treat as one more symbol (§s-2x58az67bm6cxq2), `sheriff review` shows the reviewer that code in the same way.\n\nThe reviewer refuses the commit where any of the following holds:\n- the commit fails to do something that the task file says is to be done in the step;\n- the commit makes a change to the system's code that the step does not call for;\n- a changed symbol or file whose SpecTags (§s-8xw4mgvpexyvw5q) name rules does something that none of those rules states;\n- the changed code no longer fits a SpecTag that the commit leaves as it was: it does not implement the rule that the SpecTag names or, where the SpecTag is `@spec none` (§s-5z5gnu7pahr82xp), it implements the system's logic (§s-2jcmb9xe9d64t2t);\n- the changed code contradicts a rule, or does not meet a requirement that a rule sets for what the step is to do;\n- the changed code or a changed test contradicts what an earlier step of the task has added;\n- a changed test checks something that the rule its SpecTag names does not state.\n\nWhere a later step is to implement the rest of a rule, the absence of the rest is no reason to refuse the commit.",
                   "refs": [
                     {
                       "type": "implements",
@@ -10323,10 +10351,6 @@
                     },
                     {
                       "type": "cites",
-                      "to": "s-7gab4ptjt2khfr5"
-                    },
-                    {
-                      "type": "cites",
                       "to": "s-5z5gnu7pahr82xp"
                     },
                     {
@@ -10351,12 +10375,25 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-p7f5g2fv6as7q26"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-7yxhhxff68hbedh"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-vp24dqydygztqbt"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-fxu9cgbadvjjcss"
                     }
                   ],
-                  "reason": "A SpecTag shows only which rule a piece of code is meant to implement. Whether the code does only what that rule says, including in the unchanged lines around a change, can be judged only by reading it.",
+                  "reason": "Whether a commit carries out its step can be judged only by reading the step, the rules and the code together, including the unchanged lines around a change.",
                   "examples": [
-                    "A commit changes one line of the function `close`, whose SpecTag names a rule saying that an account can be closed only when its balance is zero. An unchanged line of the same function also sends the account holder an email. The reviewer is shown the whole function and finds that no rule its SpecTag names says anything about the email. `sheriff review` refuses the commit, naming the rule and that line. The most likely mistake is to show the reviewer only the changed line, so that the email goes unnoticed."
+                    "A step is to let an operator close an account whose balance is zero. Its commit changes the function `close` as the step says and also makes it send the account holder an email. No rule says anything about the email. `sheriff review` refuses the commit, naming the rule on closing an account and the line that sends the email.",
+                    "A rule says that an account can be closed only when its balance is zero, and that a closed account is deleted after a year. The first step of a task implements closing an account, and the second step implements deleting it. The commit of the first step contains no code that deletes an account, and it passes the review. The most likely mistake is to refuse it because the rule is not implemented in full."
                   ],
                   "meta": {
                     "tests": [
@@ -10376,18 +10413,18 @@
                   "sid": "s-swwa85yvjyb4zpf",
                   "kind": "TextRule",
                   "title": "The judgement on the tests of a rule",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "15a622c455444a1be47d83220bf591280ac2a17e4a2ef4788c60cd8660513b1e",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
                     "updatedAt": "2026-12-30T21:26:50Z"
                   },
-                  "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it because the tests of a rule leave out something that the rule requires (§s-eqqzhb7tu4cmsg7). Each finding names the rule and what its tests leave out.\n\nThe reviewer judges the tests of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to a symbol (§s-kgbzk2ph9e6jfb4), a file bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft) or a test that the commit adds, changes or removes (§s-2x58az67bm6cxq2) outside the files generated from the specification (§s-qyjw8xez6t6adc3).\n\nFor each such rule, `sheriff review` gives the reviewer the rule's wording, and shows the reviewer (§s-exg7j42k5uw7y8f) each test bound to the rule, directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).\n\nThe reviewer refuses the commit unless, for each requirement that each such rule states, including each condition, each exception and each case, at least one test bound to the rule would fail if the system's code broke that requirement. This also holds for a requirement that code generated from the specification carries out.",
+                  "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it because the tests of a rule leave out some part of that rule that the commit implements, or no longer check something that they checked before the commit (§s-zn4vrdpnv9bch62). Each finding names the rule and what its tests leave out.\n\nThe reviewer makes this judgement on every commit, other than a merge commit, that marks a step of a task as done (§s-7yxhhxff68hbedh). It judges the tests of each rule that the step implements (§s-x29efvyv77tv3qc). `sheriff review` shows the reviewer (§s-exg7j42k5uw7y8f) each test bound, directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf), to such a rule or to a rule to which a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, a test that the commit changes or removes.\n\nThe reviewer refuses the commit unless, for each requirement of a rule of the step that the commit implements or changes, including each condition, each exception and each case, at least one test bound to the rule would fail if the system's code broke that requirement. That test can be one that the commit leaves unchanged. This also holds for a requirement that code generated from the specification (§s-qyjw8xez6t6adc3) carries out.\n\nThe reviewer also refuses the commit where a requirement that a rule still states was checked before the commit and, because the commit changes or removes a test, is no longer checked.",
                   "refs": [
                     {
                       "type": "implements",
-                      "to": "s-eqqzhb7tu4cmsg7"
+                      "to": "s-zn4vrdpnv9bch62"
                     },
                     {
                       "type": "implements",
@@ -10396,22 +10433,6 @@
                     {
                       "type": "cites",
                       "to": "s-8xw4mgvpexyvw5q"
-                    },
-                    {
-                      "type": "cites",
-                      "to": "s-kgbzk2ph9e6jfb4"
-                    },
-                    {
-                      "type": "cites",
-                      "to": "s-5qdjyf6t898rsd4"
-                    },
-                    {
-                      "type": "cites",
-                      "to": "s-trwczfskj5zmuft"
-                    },
-                    {
-                      "type": "cites",
-                      "to": "s-2x58az67bm6cxq2"
                     },
                     {
                       "type": "cites",
@@ -10427,12 +10448,20 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-7yxhhxff68hbedh"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-x29efvyv77tv3qc"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-vp24dqydygztqbt"
                     }
                   ],
-                  "reason": "A SpecTag on a test shows only which rule the test is meant to check. Whether the tests of a rule check everything that the rule requires can be judged only by reading the rule and all of its tests together, including the tests that the commit leaves as they were.",
+                  "reason": "A SpecTag on a test shows only which rule the test is meant to check. Whether the tests check everything that a commit implements can be judged only by reading the rule, the change and the tests together.",
                   "examples": [
-                    "A rule says that a refund is paid only for an order paid within the last thirty days, and only once for each order. A commit changes the function `refund`, whose SpecTag names that rule. The rule's tests, which the commit leaves as they were, check that an order paid a week ago is refunded and that one paid two months ago is not. No test checks that a second refund of the same order is refused. `sheriff review` refuses the commit, naming the rule and the case of a second refund. The most likely mistake is to show the reviewer only the tests that the commit changes, so that a requirement that the unchanged tests do not check goes unnoticed."
+                    "A rule says that a refund is paid only for an order paid within the last thirty days, and only once for each order. A step implements the limit of thirty days, and a later step is to implement the refusal of a second refund. The tests check that an order paid a week ago is refunded, but no test checks that an order paid two months ago is not. `sheriff review` refuses the commit, naming the rule and the case of the older order. The most likely mistake is to refuse the commit also because no test checks that a second refund is refused, which belongs to the later step."
                   ],
                   "meta": {
                     "tests": [
@@ -10448,6 +10477,67 @@
                 },
                 {
                   "location": "_guidelines/tools/35.3.9",
+                  "sid": "s-fxu9cgbadvjjcss",
+                  "kind": "TextRule",
+                  "title": "The judgement on a SpecTag that a commit adds or changes",
+                  "status": "draft",
+                  "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it because a SpecTag (§s-8xw4mgvpexyvw5q) that the commit adds or changes is wrong (§s-ehb2nfkpwhy98nv). Such a finding belongs to the judgement on code (§s-rd9nftptjuz6bwv). It names the rule that the SpecTag names, the file and the line. A finding on code that carries `@spec none` names the rule on how code is bound to its rules (§s-kgbzk2ph9e6jfb4) instead.\n\nThe reviewer makes this judgement on every commit, other than a merge commit, that adds or changes a SpecTag (§s-2x58az67bm6cxq2) outside the files generated from the specification (§s-qyjw8xez6t6adc3), whether or not the commit marks a step of a task as done. `sheriff review` shows the reviewer (§s-exg7j42k5uw7y8f) each symbol, each file bound as a whole and each test that such a SpecTag binds.\n\nThe reviewer refuses the commit where any of the following holds:\n- the SpecTag names a rule, and the symbol or the file that it binds does not implement that rule;\n- the SpecTag binds a test that checks nothing stated by the rule that the SpecTag names;\n- the SpecTag is `@spec none` (§s-5z5gnu7pahr82xp), but the code that it binds implements the system's logic (§s-2jcmb9xe9d64t2t);\n- the SpecTag is `@spec none`, and its text does not say what the technology that the system is built with requires of the code that the SpecTag binds.",
+                  "refs": [
+                    {
+                      "type": "implements",
+                      "to": "s-ehb2nfkpwhy98nv"
+                    },
+                    {
+                      "type": "implements",
+                      "to": "s-m4h279nbaqkpa3t"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-8xw4mgvpexyvw5q"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-rd9nftptjuz6bwv"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-kgbzk2ph9e6jfb4"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-2x58az67bm6cxq2"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-qyjw8xez6t6adc3"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-exg7j42k5uw7y8f"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-5z5gnu7pahr82xp"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-2jcmb9xe9d64t2t"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-vp24dqydygztqbt"
+                    }
+                  ],
+                  "reason": "The checks that need no reviewer find a SpecTag that is missing or that names no rule. Whether a SpecTag names the right rule can be judged only by reading the code or the test that it binds.",
+                  "examples": [
+                    "A project that already has code starts to use SpecSheriff. A commit adds SpecTags to forty functions and changes nothing else, so it needs no task file. One of the functions calculates a tax, and its SpecTag names the rule on rounding. `sheriff review` refuses the commit, naming the rule on rounding, the file and the line. The most likely mistake is to also judge whether the tests of the rules that these SpecTags name are complete."
+                  ],
+                  "meta": {
+                    "readBefore": []
+                  }
+                },
+                {
+                  "location": "_guidelines/tools/35.3.10",
                   "sid": "s-kgqxg4gunzynwsv",
                   "kind": "TextRule",
                   "title": "The judgement on a statement that a rule's implementation needs no change",
@@ -10508,7 +10598,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/35.3.10",
+                  "location": "_guidelines/tools/35.3.11",
                   "sid": "s-4bwa4zepd4nwcv8",
                   "kind": "TextRule",
                   "title": "The judgement on a node of the technical appendix that a commit approves",
@@ -10584,7 +10674,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/35.3.11",
+                  "location": "_guidelines/tools/35.3.12",
                   "sid": "s-7vpsdsy8dpqdy6r",
                   "kind": "TextRule",
                   "title": "The judgement on a comment that a commit adds or changes",
@@ -10676,7 +10766,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/35.3.12",
+                  "location": "_guidelines/tools/35.3.13",
                   "sid": "s-3bupkra3tg7wd6c",
                   "kind": "TextRule",
                   "title": "The review of a task",
@@ -10778,7 +10868,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/35.3.13",
+                  "location": "_guidelines/tools/35.3.14",
                   "sid": "s-7sawgstferpc5ja",
                   "kind": "TextRule",
                   "title": "How an earlier refusal of a task is found",
@@ -10829,7 +10919,40 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/35.3.14",
+                  "location": "_guidelines/tools/35.3.15",
+                  "sid": "s-syq7zumxwe573jt",
+                  "kind": "TextRule",
+                  "title": "How an earlier refusal of a step is found",
+                  "status": "draft",
+                  "text": "Before `sheriff review` reviews a commit that marks a step of a task as done (§s-7yxhhxff68hbedh), it looks for an earlier refusal of the same step in the log of the reviewer's refusals (§s-33ayhgzqvqcf8qu). That refusal is the latest one in the log for which all of the following hold:\n- its `step` is the title of the step;\n- its `parent` is the hash of the commit's parent;\n- the repository still holds the tree that its `tree` names.\n\nWhere the log holds such a refusal, `sheriff review` also gives the reviewer the following:\n- each finding of that refusal;\n- the differences between that tree and the files of the commit. The files generated from the specification (§s-qyjw8xez6t6adc3) are left out.",
+                  "refs": [
+                    {
+                      "type": "implements",
+                      "to": "s-jveggrtm8vebprw"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-7yxhhxff68hbedh"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-33ayhgzqvqcf8qu"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-qyjw8xez6t6adc3"
+                    }
+                  ],
+                  "reason": "A commit that is refused never enters the history, so only its tree shows what the reviewer judged. Where the new commit has a different parent, its files also differ from that tree by the changes that other commits have made, so the reviewer judges the new commit as a whole.",
+                  "examples": [
+                    "The reviewer refuses the commit of a step. The author corrects one function and commits again. `sheriff review` finds the refusal by the title of the step and the commit's parent. It gives the reviewer the findings of that refusal and the change to that function. The most likely mistake is to go by the first line of the commit's message, which the author can reword between the two attempts."
+                  ],
+                  "meta": {
+                    "readBefore": []
+                  }
+                },
+                {
+                  "location": "_guidelines/tools/35.3.16",
                   "sid": "s-kmy56vbupvjbqtc",
                   "kind": "TextRule",
                   "title": "The commits of a task",
@@ -10878,7 +11001,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/35.3.15",
+                  "location": "_guidelines/tools/35.3.17",
                   "sid": "s-b6qdtghnyha3fhk",
                   "kind": "TextRule",
                   "title": "Running the tests before a push",
@@ -11008,7 +11131,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/35.3.16",
+                  "location": "_guidelines/tools/35.3.18",
                   "sid": "s-bgbj96w9bsupxqd",
                   "kind": "TextRule",
                   "title": "A commit that marks no step",
@@ -11080,7 +11203,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/35.3.17",
+                  "location": "_guidelines/tools/35.3.19",
                   "sid": "s-fhm9dj8sze74tkv",
                   "kind": "TextRule",
                   "title": "How an agent's commit is told from a person's",
@@ -11122,7 +11245,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/35.3.18",
+                  "location": "_guidelines/tools/35.3.20",
                   "sid": "s-exg7j42k5uw7y8f",
                   "kind": "TextRule",
                   "title": "How the reviewer is shown code and tests",
@@ -11194,6 +11317,10 @@
                     {
                       "type": "cites",
                       "from": "s-swwa85yvjyb4zpf"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-fxu9cgbadvjjcss"
                     },
                     {
                       "type": "cites",
@@ -11359,6 +11486,10 @@
                 {
                   "type": "cites",
                   "from": "s-rd9nftptjuz6bwv"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-fxu9cgbadvjjcss"
                 },
                 {
                   "type": "cites",
@@ -11549,10 +11680,6 @@
                 {
                   "type": "cites",
                   "from": "s-rd9nftptjuz6bwv"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-swwa85yvjyb4zpf"
                 }
               ],
               "reason": "The lines before a file's content can be identified in any language without parsing. So the SpecTags of a file that the SpecSheriff tools cannot parse are kept there.",
@@ -11648,10 +11775,6 @@
                 {
                   "type": "cites",
                   "from": "s-rd9nftptjuz6bwv"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-swwa85yvjyb4zpf"
                 },
                 {
                   "type": "cites",
@@ -11788,10 +11911,6 @@
             },
             {
               "type": "cites",
-              "from": "s-rd9nftptjuz6bwv"
-            },
-            {
-              "type": "cites",
               "from": "s-kgqxg4gunzynwsv"
             }
           ],
@@ -11849,6 +11968,10 @@
             {
               "type": "cites",
               "from": "s-7yxhhxff68hbedh"
+            },
+            {
+              "type": "cites",
+              "from": "s-swwa85yvjyb4zpf"
             },
             {
               "type": "cites",
@@ -12956,7 +13079,7 @@
           "sid": "s-vjszt6fks73wedt",
           "kind": "section",
           "title": "The log of the reviewer's refusals",
-          "status": "approved",
+          "status": "draft",
           "text": "How the SpecSheriff tools keep the log of the reviewer's refusals (§s-ha5knz6fw2kcemj) and have the agent analyse it (§s-5qk8uqu57m2ks2w).",
           "refs": [
             {
@@ -12974,14 +13097,14 @@
               "sid": "s-33ayhgzqvqcf8qu",
               "kind": "TextRule",
               "title": "The file that holds the log",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "f9b9550c8f786405d2b40c0987efabd956067bc3b0fc010a2acb337882edf7f3",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
                 "updatedAt": "2026-12-31T11:28:15Z"
               },
-              "text": "The log of the reviewer's refusals (§s-ha5knz6fw2kcemj) is the file `specsheriff/refusals.jsonl` in the directory that `git rev-parse --git-common-dir` names. All the working trees of a clone share that directory. Each line of the file is a JSON object. The SpecSheriff tools only add lines to the file. `sheriff refusals --record` adds the lines that hold causes (§s-7exdet2mtdzhsq7).\n\nWhenever a command of the SpecSheriff tools refuses anything because of the reviewer's verdict, it adds one line to the file. A single request for an approval on an owner's behalf (§s-m76xuqwahcmak4r) adds at most one line, however many of its nodes the reviewer refuses to approve. Where `sheriff review` refuses several tasks on one push, it adds one line for each of them. The line holds:\n- `at`: the time of the refusal, an RFC 3339 timestamp in UTC, precise to the second, such as `2026-12-28T09:14:05Z`;\n- `subject`: what the reviewer refused. For a commit, it is the first line of the commit's message. For a task (§s-3bupkra3tg7wd6c), it is the title of the task. For a request for an approval, it is `request-approval` and the option that selects the case (§s-tq39ewyqr8u2wnt), such as `request-approval --decision`;\n- `commit`: only where the reviewer refused a task, the hash of the commit whose files the reviewer judged;\n- `findings`: each finding that led to the refusal. A finding holds the sids of the nodes that it concerns, as `nodes`, and the description of the problem, as `problem`. A finding on a commit or on a task also holds every other property that the verdict gives it (§s-68ds99w8wd67aae). A finding that belongs to the judgement on comments (§s-7vpsdsy8dpqdy6r), or that `sheriff review` disregards (§s-kgqxg4gunzynwsv), does not lead to a refusal. In a request for an approval, each reason that the reviewer gives for not approving a node (§s-xh3pb9bhmkugvys) is a finding. Where the reviewer gives no reason for such a node, one finding says so.\n\nWhere the command cannot add the line, it says why. The refusal stays the same.",
+              "text": "The log of the reviewer's refusals (§s-ha5knz6fw2kcemj) is the file `specsheriff/refusals.jsonl` in the directory that `git rev-parse --git-common-dir` names. All the working trees of a clone share that directory. Each line of the file is a JSON object. The SpecSheriff tools only add lines to the file. `sheriff refusals --record` adds the lines that hold causes (§s-7exdet2mtdzhsq7).\n\nWhenever a command of the SpecSheriff tools refuses anything because of the reviewer's verdict, it adds one line to the file. A single request for an approval on an owner's behalf (§s-m76xuqwahcmak4r) adds at most one line, however many of its nodes the reviewer refuses to approve. Where `sheriff review` refuses several tasks on one push, it adds one line for each of them. The line holds:\n- `at`: the time of the refusal, an RFC 3339 timestamp in UTC, precise to the second, such as `2026-12-28T09:14:05Z`;\n- `subject`: what the reviewer refused. For a commit, it is the first line of the commit's message. For a task (§s-3bupkra3tg7wd6c), it is the title of the task. For a request for an approval, it is `request-approval` and the option that selects the case (§s-tq39ewyqr8u2wnt), such as `request-approval --decision`;\n- `commit`: only where the reviewer refused a task, the hash of the commit whose files the reviewer judged;\n- `step`, `parent` and `tree`: only where the reviewer refused a commit that marks a step of a task as done (§s-7yxhhxff68hbedh) and that has a parent. `step` is the title of that step, `parent` is the hash of the commit's parent, and `tree` is the hash of the git tree that holds the files of the refused commit;\n- `findings`: each finding that led to the refusal. A finding holds the sids of the nodes that it concerns, as `nodes`, and the description of the problem, as `problem`. A finding on a commit or on a task also holds every other property that the verdict gives it (§s-68ds99w8wd67aae). A finding that belongs to the judgement on comments (§s-7vpsdsy8dpqdy6r), or that `sheriff review` disregards (§s-kgqxg4gunzynwsv), does not lead to a refusal. In a request for an approval, each reason that the reviewer gives for not approving a node (§s-xh3pb9bhmkugvys) is a finding. Where the reviewer gives no reason for such a node, one finding says so.\n\nWhere the command cannot add the line, it says why. The refusal stays the same.",
               "refs": [
                 {
                   "type": "implements",
@@ -13021,7 +13144,15 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-7yxhhxff68hbedh"
+                },
+                {
+                  "type": "cites",
                   "from": "s-7sawgstferpc5ja"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-syq7zumxwe573jt"
                 },
                 {
                   "type": "cites",
@@ -13034,7 +13165,7 @@
               ],
               "reason": "A cause that keeps recurring shows only in a log that holds every refusal made in the clone, whatever was refused and in whichever working tree.",
               "examples": [
-                "The reviewer refuses a commit because no test checks one of a rule's requirements. `sheriff review` adds this line: `{\"at\": \"2026-12-28T09:14:05Z\", \"subject\": \"Export: leave out deleted records\", \"findings\": [{\"nodes\": [\"<sid>\"], \"problem\": \"No test checks that deleted records are left out\", \"judgement\": \"tests\", \"file\": null, \"line\": null}]}`. The most likely mistake is to add a line where the runner reaches its time limit: that commit is refused too, but not because of a verdict."
+                "The reviewer refuses a commit because no test checks one of a rule's requirements. `sheriff review` adds this line: `{\"at\": \"2026-12-28T09:14:05Z\", \"subject\": \"Export: leave out deleted records\", \"step\": \"Leaving out deleted records\", \"parent\": \"<hash>\", \"tree\": \"<hash>\", \"findings\": [{\"nodes\": [\"<sid>\"], \"problem\": \"No test checks that deleted records are left out\", \"judgement\": \"tests\", \"file\": null, \"line\": null}]}`. The most likely mistake is to add a line where the runner reaches its time limit: that commit is refused too, but not because of a verdict."
               ],
               "meta": {
                 "tests": [
@@ -15574,14 +15705,14 @@
           "sid": "s-86t7hk7gzyxm5vz",
           "kind": "TextRule",
           "title": "How `spec` has an agent write tests",
-          "status": "approved",
+          "status": "draft",
           "approval": {
             "fingerprint": "20db37f0e988bfd82fb17f47f3392e56504b4897ed21f83975e4cc939afebed1",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
             "updatedAt": "2026-12-29T16:37:05Z"
           },
-          "text": "Whenever an agent is about to write or change the tests of a rule, `spec` (§s-napfbkb4dv28vg7) has the agent do the following, in this order:\n1. write out, in the session, a list of every requirement that the rule states, including each condition, each exception, each case, each value and each limit. A word that narrows a requirement, such as \"latest\" or \"only\", gets an entry of its own on the list;\n2. add to each requirement on the list a way in which the code could break that requirement and no other;\n3. write the tests so that at least one of them fails for each listed way in which the code could break a requirement;\n4. go through the list again and, for each requirement, name the test that fails if the code breaks it. The agent writes a test for each requirement that has none. The only exception is a part of the rule that the task file names as left out (§s-dp76x2zfcrk6a9j);\n5. go through everything that is checked by the tests whose SpecTag (§s-8xw4mgvpexyvw5q) names the rule, and find the words of the rule that state it. Where there are no such words, the agent moves the check to a test of the rule that states it. Where no rule states it, the agent removes the check, or has a rule changed first (§s-4gk82vt7zhzp4jt).\n\nWhere the agent has another agent write or change the tests, `spec` has the first agent give these steps to the other.",
+          "text": "Whenever an agent is about to write or change the tests of a rule, `spec` (§s-napfbkb4dv28vg7) has the agent do the following, in this order:\n1. write out, in the session, a list of every requirement that the rule states, including each condition, each exception, each case, each value and each limit. A word that narrows a requirement, such as \"latest\" or \"only\", gets an entry of its own on the list;\n2. add to each requirement on the list a way in which the code could break that requirement and no other;\n3. write the tests so that at least one of them fails for each listed way in which the code could break a requirement;\n4. go through the list again and, for each requirement, name the test that fails if the code breaks it. The agent writes a test for each requirement that has none. The only exceptions are a part of the rule that a later step of the same task is to implement (§s-sezkj22xwmrw3mk) and a part that the task file names as left out (§s-dp76x2zfcrk6a9j);\n5. go through everything that is checked by the tests whose SpecTag (§s-8xw4mgvpexyvw5q) names the rule, and find the words of the rule that state it. Where there are no such words, the agent moves the check to a test of the rule that states it. Where no rule states it, the agent removes the check, or has a rule changed first (§s-4gk82vt7zhzp4jt).\n\nWhere the agent has another agent write or change the tests, `spec` has the first agent give these steps to the other.",
           "refs": [
             {
               "type": "implements",
@@ -15606,6 +15737,10 @@
             {
               "type": "cites",
               "to": "s-dp76x2zfcrk6a9j"
+            },
+            {
+              "type": "cites",
+              "to": "s-sezkj22xwmrw3mk"
             }
           ],
           "reason": "An agent that writes tests straight from a rule's text checks the rule's main requirement and overlooks some of the others. In a list that has an entry for each requirement, a requirement without a test is easy to see.",

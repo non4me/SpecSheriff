@@ -8,7 +8,7 @@
       "sid": "s-fca9eumq4jabf6n",
       "kind": "section",
       "title": "Working with the specification",
-      "status": "approved",
+      "status": "draft",
       "text": "How the specification is kept and implemented.",
       "refs": [],
       "children": [
@@ -17,7 +17,7 @@
           "sid": "s-5z5setyh8putqph",
           "kind": "section",
           "title": "The foundations",
-          "status": "approved",
+          "status": "draft",
           "text": "The principles that every other rule of the guidelines refines, in the order in which a change passes through them: the node, the rule, its approval, its test and its code, with the checks holding the whole path together.",
           "refs": [],
           "children": [
@@ -687,6 +687,10 @@
                     {
                       "type": "cites",
                       "from": "s-rd9nftptjuz6bwv"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-fxu9cgbadvjjcss"
                     },
                     {
                       "type": "cites",
@@ -1418,7 +1422,7 @@
               "sid": "s-b86u9wvuwqb682t",
               "kind": "section",
               "title": "The test",
-              "status": "approved",
+              "status": "draft",
               "text": "What the implementation of a rule starts with.",
               "refs": [],
               "children": [
@@ -1525,14 +1529,14 @@
                   "sid": "s-snnrrpjbqmakgcm",
                   "kind": "TextRule",
                   "title": "Completeness of a rule's tests",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "ab219bec45b0a3b9375bddb1e6f75909cac3bd5ef59449dcb54c64834807020d",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
                     "updatedAt": "2026-12-29T16:36:53Z"
                   },
-                  "text": "The tests of a rule check every requirement that the rule states, including each condition, each exception and each case. The only exception is a part of the rule that a task has left out (§s-dp76x2zfcrk6a9j), and this exception lasts only until a later task implements that part. A requirement is checked if at least one of those tests would fail if the code broke that requirement. The tests of a rule are all the tests bound to it by SpecTags (§s-8xw4mgvpexyvw5q), directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).",
+                  "text": "The tests of a rule check every requirement that the rule states, including each condition, each exception and each case. The only exception is a part of the rule that the code does not implement yet, either because a later step of the same task is to implement it (§s-sezkj22xwmrw3mk) or because the task has left it out (§s-dp76x2zfcrk6a9j). A requirement is checked if at least one of those tests would fail if the code broke that requirement. The tests of a rule are all the tests bound to it by SpecTags (§s-8xw4mgvpexyvw5q), directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).",
                   "refs": [
                     {
                       "type": "cites",
@@ -1551,8 +1555,12 @@
                       "to": "s-dp76x2zfcrk6a9j"
                     },
                     {
+                      "type": "cites",
+                      "to": "s-sezkj22xwmrw3mk"
+                    },
+                    {
                       "type": "checks",
-                      "from": "s-eqqzhb7tu4cmsg7"
+                      "from": "s-zn4vrdpnv9bch62"
                     },
                     {
                       "type": "checks",
@@ -1717,6 +1725,10 @@
                     },
                     {
                       "type": "cites",
+                      "from": "s-m4h279nbaqkpa3t"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-6fw72j65jkqrfpf"
                     },
                     {
@@ -1734,6 +1746,10 @@
                     {
                       "type": "checks",
                       "from": "s-ffkv5qnqvet7bga"
+                    },
+                    {
+                      "type": "checks",
+                      "from": "s-ehb2nfkpwhy98nv"
                     },
                     {
                       "type": "cites",
@@ -1797,7 +1813,7 @@
                     },
                     {
                       "type": "cites",
-                      "from": "s-swwa85yvjyb4zpf"
+                      "from": "s-fxu9cgbadvjjcss"
                     },
                     {
                       "type": "cites",
@@ -1844,7 +1860,7 @@
               "sid": "s-wsyeghgzyht2474",
               "kind": "section",
               "title": "The checks",
-              "status": "approved",
+              "status": "draft",
               "text": "What holds together the whole path from a node to the code.",
               "refs": [],
               "children": [
@@ -1889,14 +1905,14 @@
                   "sid": "s-m4h279nbaqkpa3t",
                   "kind": "TextRule",
                   "title": "What the independent reviewer judges",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "88e8fda34dcdaf3630bd8b3ad3b77968068fd52fb210b89877b2e3ec09b1588d",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
                     "updatedAt": "2026-12-31T11:28:15Z"
                   },
-                  "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it and of the project's files that they let it open (§s-nyh9yk22ba6g77q, §s-4uatwmdqxdvef94):\n- for every commit that changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3): whether that code does what the rules named in the commit say and does nothing that they do not say;\n- for every commit that changes the system's code outside the files generated from the specification: whether, for each rule to which that code is bound before or after the commit, the tests bound to the rule check everything that the rule requires;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for every push that sends the last commit of a task (§s-rrgwyrexcb2schp, §s-zrk74kau78qxh83) of which at least one step is marked as done: whether the task is accomplished. A task is accomplished if all of the following hold after the push:\n  - the task has achieved what the task file says that it is to achieve;\n  - each rule that the task implements is implemented in full. The only exception is a part of a rule that the task file names as left out and that the rule on the rules that a task implements (§s-dp76x2zfcrk6a9j) allows the task to leave out;\n  - the tests bound to each rule that the task implements check everything that the rule requires, apart from such a part;\n  - the code and the tests of each step are consistent with those of the other steps;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether each node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.",
+                  "text": "An independent reviewer judges the following on the basis of what the SpecSheriff tools give it and of the project's files that they let it open (§s-nyh9yk22ba6g77q, §s-4uatwmdqxdvef94):\n- for every commit, other than a merge commit, that marks a step of a task as done (§s-rrgwyrexcb2schp, §s-qdnarhfm5gc273w): whether the commit carries out that step correctly. A commit carries out its step correctly if all of the following hold:\n  - the commit does everything that the task file says is to be done in that step, and makes no change to the system's code (§s-hheus6f395ynqvc) that the step does not call for;\n  - the system's code that the commit adds or changes outside the files generated from the specification (§s-qyjw8xez6t6adc3) does what the rules say. Code whose SpecTags (§s-8xw4mgvpexyvw5q) name rules does nothing beyond what those rules say, and code marked as technical (§s-kgbzk2ph9e6jfb4) implements none of the system's logic;\n  - the code and the tests that the commit adds or changes are consistent with those of the steps that were carried out earlier;\n  - the tests bound to each rule that the step implements check every part of that rule that the commit implements, and each requirement that the tests checked before the commit and that a rule still states is still checked after it;\n- for every commit, other than a merge commit, that adds or changes a SpecTag outside the files generated from the specification: whether the SpecTag is correct. A SpecTag that names a rule is correct if the code that it binds implements that rule, or if the test that it binds checks that rule. A SpecTag that marks code as technical is correct if that code implements none of the system's logic and the SpecTag says what the technology that the system is built with requires of that code;\n- for every commit that adds or changes a comment in the code or in a test outside the files generated from the specification: whether each such comment is consistent with the code that it describes and with the rules that the code implements or that the test is written from;\n- for a commit whose message states that a rule's implementation needs no change: whether that statement is true;\n- for a commit in which a node of the technical appendix (§s-qmmzf9nksfsa3qp) is approved, if the node has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa): whether the node refines the rules of the base specification that it implements and contradicts no rule of the base specification;\n- for every push that sends the last commit of a task (§s-rrgwyrexcb2schp, §s-zrk74kau78qxh83) of which at least one step is marked as done: whether the task is accomplished. A task is accomplished if all of the following hold after the push:\n  - the task has achieved what the task file says that it is to achieve;\n  - each rule that the task implements is implemented in full. The only exception is a part of a rule that the task file names as left out and that the rule on the rules that a task implements (§s-dp76x2zfcrk6a9j) allows the task to leave out;\n  - the tests bound to each rule that the task implements check everything that the rule requires, apart from such a part;\n  - the code and the tests of each step are consistent with those of the other steps;\n- for each request by an agent for an approval on an owner's behalf (§s-m76xuqwahcmak4r): whether each node that the request names falls under the case (§s-t5uw8zfxzhfdg86) that the request names.\n\nWhen the reviewer judges whether a commit carries out its step correctly, a defect that was there before the commit counts only if the commit makes it worse.",
                   "refs": [
                     {
                       "type": "cites",
@@ -1948,6 +1964,18 @@
                     },
                     {
                       "type": "cites",
+                      "to": "s-qdnarhfm5gc273w"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-8xw4mgvpexyvw5q"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-kgbzk2ph9e6jfb4"
+                    },
+                    {
+                      "type": "cites",
                       "from": "s-xqs2e24mx5253ye"
                     },
                     {
@@ -1976,7 +2004,7 @@
                     },
                     {
                       "type": "checks",
-                      "from": "s-eqqzhb7tu4cmsg7"
+                      "from": "s-ehb2nfkpwhy98nv"
                     },
                     {
                       "type": "checks",
@@ -2049,6 +2077,10 @@
                     {
                       "type": "implements",
                       "from": "s-swwa85yvjyb4zpf"
+                    },
+                    {
+                      "type": "implements",
+                      "from": "s-fxu9cgbadvjjcss"
                     },
                     {
                       "type": "implements",
@@ -2139,7 +2171,7 @@
                       "from": "s-ttsc8tpnu46q53s"
                     }
                   ],
-                  "reason": "Each judgement that this rule lists turns on what code, a comment, a task file or the wording of a node means, which no script can determine. So an independent reviewer makes these judgements. Code generated from the specification only restates the specification, so the reviewer has nothing to judge there.",
+                  "reason": "Each judgement that this rule lists turns on what code, a comment, a task file or the wording of a node means, which no script can determine. So an independent reviewer makes these judgements. A commit is judged against its step, because a later step can implement the rest of a rule. Code generated from the specification only restates the specification, so the reviewer has nothing to judge there.",
                   "meta": {
                     "decisions": [
                       {
@@ -2152,6 +2184,18 @@
                         "date": "2026-12-28",
                         "problem": "The reviewer judged each commit on its own. Nobody judged whether all the commits of a task together accomplish the task.",
                         "ruling": "The owner decided that the task as a whole is judged on a push. By then, all the code and all the tests of the task should be there, so the reviewer can judge whether they accomplish the task.",
+                        "type": "textual"
+                      },
+                      {
+                        "date": "2026-12-28",
+                        "problem": "When reviewing a commit, the reviewer judged as a whole each rule that the commit touched. It refused commits that implemented only a part of a rule, although a later commit was to implement the rest. It also refused commits because of old gaps in the tests of rules whose implementation the commit hardly changed.",
+                        "ruling": "The owner decided that a commit is judged against the step of the task that it carries out: whether it does everything that the step promises and nothing beyond that, and does it correctly.",
+                        "type": "textual"
+                      },
+                      {
+                        "date": "2026-12-31",
+                        "problem": "In a trial with planted defects, the reviews of the commits and the review of the task on a push found the same defects independently of each other.",
+                        "ruling": "The owner decided to keep both reviews, so that a defect is found before the next step is built on it.",
                         "type": "textual"
                       }
                     ],
@@ -4576,10 +4620,6 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-eqqzhb7tu4cmsg7"
-                },
-                {
-                  "type": "cites",
                   "from": "s-nudrdn5xvcg262k"
                 },
                 {
@@ -6691,14 +6731,6 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-zn4vrdpnv9bch62"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-eqqzhb7tu4cmsg7"
-                },
-                {
-                  "type": "cites",
                   "from": "s-xa55sq7xg3e3rvp"
                 },
                 {
@@ -6991,6 +7023,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "cites",
                   "from": "s-qjkx3zs8r8kj69t"
                 },
                 {
@@ -7016,6 +7052,10 @@
                 {
                   "type": "checks",
                   "from": "s-w4g56n2bs753rt3"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ehb2nfkpwhy98nv"
                 },
                 {
                   "type": "cites",
@@ -7084,6 +7124,10 @@
                 {
                   "type": "cites",
                   "from": "s-swwa85yvjyb4zpf"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-fxu9cgbadvjjcss"
                 },
                 {
                   "type": "cites",
@@ -7390,7 +7434,7 @@
           "sid": "s-m4dxqgfgew9afer",
           "kind": "section",
           "title": "The checks and the procedures",
-          "status": "approved",
+          "status": "draft",
           "text": "How a change to the specification or the code is checked, and how the procedures that SpecSheriff provides behave.",
           "refs": [],
           "children": [
@@ -7399,7 +7443,7 @@
               "sid": "s-jau82aq9juv9zzh",
               "kind": "TableRule",
               "title": "The main table of checks",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "5a0247a46a636e06b0f98c3ddb10a87a5aaf201403b5c47f86d6adec0d7c2c7b",
                 "by": "vladimir.troyanenko@gmail.com",
@@ -9568,12 +9612,12 @@
                             "location": "_guidelines/spec/10.1.54",
                             "sid": "s-zn4vrdpnv9bch62",
                             "kind": "TextRule",
-                            "status": "approved",
+                            "status": "draft",
                             "approval": {
                               "fingerprint": "d7dcecc14352d789a71191f961d5477500d4a9116d4475819fbe76f9a6486111",
                               "by": "vladimir.troyanenko@gmail.com"
                             },
-                            "text": "The system's code (§s-hheus6f395ynqvc) that a commit changes outside the files generated from the specification (§s-qyjw8xez6t6adc3) does what the rules named in the commit say, and nothing they do not",
+                            "text": "Each commit, except a merge commit, that marks a step of a task (§s-rrgwyrexcb2schp) as done carries out that step correctly in the sense defined by the rule on what the reviewer judges (§s-m4h279nbaqkpa3t)",
                             "refs": [
                               {
                                 "type": "checks",
@@ -9588,25 +9632,34 @@
                                 "to": "s-ep9hy2yqcqwq6ph"
                               },
                               {
-                                "type": "cites",
-                                "to": "s-hheus6f395ynqvc"
+                                "type": "checks",
+                                "to": "s-snnrrpjbqmakgcm"
+                              },
+                              {
+                                "type": "checks",
+                                "to": "s-qdnarhfm5gc273w"
                               },
                               {
                                 "type": "cites",
-                                "to": "s-qyjw8xez6t6adc3"
+                                "to": "s-rrgwyrexcb2schp"
                               },
                               {
                                 "type": "implements",
                                 "from": "s-rd9nftptjuz6bwv"
+                              },
+                              {
+                                "type": "implements",
+                                "from": "s-swwa85yvjyb4zpf"
                               }
                             ],
                             "meta": {
                               "readBefore": []
-                            }
+                            },
+                            "reason": "A defect is found before the next step is built on it."
                           }
                         },
                         "cost": {
-                          "text": "refused, naming the rule and the line"
+                          "text": "refused, naming each problem, the rules that it concerns and, where it lies in the code, the file and the line"
                         }
                       }
                     },
@@ -9615,16 +9668,10 @@
                         "check": {
                           "node": {
                             "location": "_guidelines/spec/10.1.55",
-                            "sid": "s-eqqzhb7tu4cmsg7",
+                            "sid": "s-ehb2nfkpwhy98nv",
                             "kind": "TextRule",
-                            "status": "approved",
-                            "approval": {
-                              "fingerprint": "89195eb7433e18cf3567a2daf2d2a5ee150a636af3f5dde4fb0127a6a4ca893a",
-                              "by": "vladimir.troyanenko@gmail.com",
-                              "byReviewer": true,
-                              "updatedAt": "2026-12-18T01:17:10Z"
-                            },
-                            "text": "Where a commit changes the system's code (§s-hheus6f395ynqvc) outside the files generated from the specification (§s-qyjw8xez6t6adc3), the tests of each rule to which that code is bound before or after the commit, including the tests bound to the rule through a chain of `implements` links (§s-sn6au3vcr9uy5pm), check everything that the rule requires",
+                            "status": "draft",
+                            "text": "Each SpecTag (§s-8xw4mgvpexyvw5q) that a commit, other than a merge commit, adds or changes outside the files generated from the specification (§s-qyjw8xez6t6adc3) is correct in the sense defined by the rule on what the reviewer judges (§s-m4h279nbaqkpa3t)",
                             "refs": [
                               {
                                 "type": "checks",
@@ -9636,33 +9683,29 @@
                               },
                               {
                                 "type": "checks",
-                                "to": "s-snnrrpjbqmakgcm"
+                                "to": "s-kgbzk2ph9e6jfb4"
                               },
                               {
                                 "type": "cites",
-                                "to": "s-hheus6f395ynqvc"
+                                "to": "s-8xw4mgvpexyvw5q"
                               },
                               {
                                 "type": "cites",
                                 "to": "s-qyjw8xez6t6adc3"
                               },
                               {
-                                "type": "cites",
-                                "to": "s-sn6au3vcr9uy5pm"
-                              },
-                              {
                                 "type": "implements",
-                                "from": "s-swwa85yvjyb4zpf"
+                                "from": "s-fxu9cgbadvjjcss"
                               }
                             ],
-                            "reason": "A requirement that none of a rule's tests checks can be broken while every test passes.",
+                            "reason": "A commit that changes only SpecTags carries out no step, so no other check would find that a SpecTag names the wrong rule.",
                             "meta": {
                               "readBefore": []
                             }
                           }
                         },
                         "cost": {
-                          "text": "refused, naming the rule and what its tests leave out"
+                          "text": "refused, naming the rule, the file and the line"
                         }
                       }
                     },
@@ -10398,14 +10441,14 @@
               "sid": "s-nyh9yk22ba6g77q",
               "kind": "TextRule",
               "title": "What the reviewer is given",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "8cd21b10bfc35f5a844f523bfaba614c46ca5bb5efe35d6433f8b25d1da497c1",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
                 "updatedAt": "2026-12-30T21:26:50Z"
               },
-              "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to code or a test that the commit adds, changes or removes, and of each rule that a SpecTag binds to code or a test that a comment added or changed by the commit describes;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording before the commit and after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nThe SpecSheriff tools also show the reviewer of a commit the following tests and code, as they are after the commit:\n- the code and the tests that the commit adds or changes, and the code and the tests described by each comment that the commit adds or changes, outside the files generated from the specification;\n- for each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes outside the files generated from the specification: the tests bound to the rule, directly or through a chain of `implements` links;\n- for each rule whose implementation, according to the commit's message, needs no change: the tests and the code bound to the rule, directly or through a chain of `implements` links.\n\nThe reviewer of a commit opens these tests and this code itself. The SpecSheriff tools tell it where they are. Of the files of the project and of the user, the reviewer can read only those that git tracks, as they are after the commit. It can change none of them. Where the SpecSheriff tools cannot restrict the reviewer in this way, they give it these tests and this code in full instead.\n\nFor an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r), the SpecSheriff tools give the reviewer the request and the wording of each node that the request names. Depending on the case that the request names, they also give the reviewer:\n- where the request names the case of an owner's decision:\n  - the owner's message that the request quotes, as it was recorded in the session in which the owner typed it;\n  - the messages that the agent in that session wrote to the owner between the owner's preceding message and the quoted one;\n  - what the owner and the agent in that session wrote to each other after the quoted message;\n  - each message that reached that session through a channel, such as a Telegram chat, after the owner typed the quoted message, with the sender that the channel names;\n  - for each node that was approved before the request, its wording as it was at its last approval;\n- where the request names the case that applies to a node of the technical appendix: the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule;\n- where the request names the case that applies to a replacement that keeps the node's meaning: the node's wording as it was at its last approval.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe only content of the project's sessions that the SpecSheriff tools give the reviewer is what this rule lists for a request that names the case of an owner's decision. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
+              "text": "The SpecSheriff tools give the independent reviewer (§s-m4h279nbaqkpa3t) of a commit the following:\n- the commit's message;\n- the commit's change, excluding the files generated from the specification;\n- where the commit marks a step of a task as done (§s-rrgwyrexcb2schp): the task file as it is after the commit, which step the commit marks, and the wording of each rule that this step implements and of each node that it takes into account (§s-s2cv5n62qe6zq3g);\n- the wording of each rule or term (§s-khqsmy6mhejkrhg) that the commit's message names;\n- the wording of each rule that a SpecTag (§s-8xw4mgvpexyvw5q) binds, before or after the commit, to code or a test that the commit adds, changes or removes outside the files generated from the specification, and of each rule that a SpecTag binds to code or a test that a comment added or changed by the commit describes;\n- for each rule whose implementation, according to the commit's message, needs no change: the rule's wording before the commit and after it;\n- for each node of the technical appendix (§s-qmmzf9nksfsa3qp) that is approved in the commit and has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule of the base specification (§s-5x737t9nee4zgaa):\n  - the node's wording;\n  - the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule.\n\nThe SpecSheriff tools also show the reviewer of a commit the following tests and code, as they are after the commit:\n- the code and the tests that the commit adds or changes, and the code and the tests described by each comment that the commit adds or changes, outside the files generated from the specification;\n- where the commit marks a step of a task as done, for each rule that this step implements and for each rule to which a SpecTag binds, before or after the commit, a test that the commit changes or removes: the tests bound to the rule, directly or through a chain of `implements` links;\n- for each rule whose implementation, according to the commit's message, needs no change: the tests and the code bound to the rule, directly or through a chain of `implements` links.\n\nThe reviewer of a commit opens these tests and this code itself. The SpecSheriff tools tell it where they are. Of the files of the project and of the user, the reviewer can read only those that git tracks, as they are after the commit. It can change none of them. Where the SpecSheriff tools cannot restrict the reviewer in this way, they give it these tests and this code in full instead.\n\nFor an agent's request for an approval on an owner's behalf (§s-m76xuqwahcmak4r), the SpecSheriff tools give the reviewer the request and the wording of each node that the request names. Depending on the case that the request names, they also give the reviewer:\n- where the request names the case of an owner's decision:\n  - the owner's message that the request quotes, as it was recorded in the session in which the owner typed it;\n  - the messages that the agent in that session wrote to the owner between the owner's preceding message and the quoted one;\n  - what the owner and the agent in that session wrote to each other after the quoted message;\n  - each message that reached that session through a channel, such as a Telegram chat, after the owner typed the quoted message, with the sender that the channel names;\n  - for each node that was approved before the request, its wording as it was at its last approval;\n- where the request names the case that applies to a node of the technical appendix: the wording of each rule of the base specification that the node implements, that has a link to or from such a rule, or that is in the same top-level section of the base specification as such a rule;\n- where the request names the case that applies to a replacement that keeps the node's meaning: the node's wording as it was at its last approval.\n\nIn this rule, a node's wording is its title, its text, its reason, its examples and the fields its kind adds, as an approval covers them (§s-5ah25f6gy99panq).\n\nThe only content of the project's sessions that the SpecSheriff tools give the reviewer is what this rule lists for a request that names the case of an owner's decision. They tell the reviewer that each file left out of the change is generated from the specification. The reviewer treats what a rule requires of generated code as implemented by that code.",
               "refs": [
                 {
                   "type": "refines",
@@ -10445,6 +10488,14 @@
                 },
                 {
                   "type": "cites",
+                  "to": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-s2cv5n62qe6zq3g"
+                },
+                {
+                  "type": "cites",
                   "from": "s-m4h279nbaqkpa3t"
                 },
                 {
@@ -10457,7 +10508,7 @@
                 },
                 {
                   "type": "checks",
-                  "from": "s-eqqzhb7tu4cmsg7"
+                  "from": "s-ehb2nfkpwhy98nv"
                 },
                 {
                   "type": "checks",
@@ -10664,18 +10715,19 @@
               "location": "_guidelines/spec/10.6",
               "sid": "s-jveggrtm8vebprw",
               "kind": "TextRule",
-              "title": "The review of a task that was refused before",
-              "status": "approved",
+              "title": "The review of a task or a step that was refused before",
+              "status": "draft",
               "approval": {
                 "fingerprint": "cd99c8f7b126d2456c83c07388e0f4cdc9817d72de5d50f471c5155956e3d845",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
                 "updatedAt": "2026-12-31T14:29:11Z"
               },
-              "text": "When the independent reviewer (§s-m4h279nbaqkpa3t) reviews a task (§s-rrgwyrexcb2schp) that it has refused before, the SpecSheriff tools also give it the findings of the latest refusal and the changes made since the refused push by the commits that build on those of the refused push. The reviewer judges whether each of these findings has been resolved. A finding that has not been resolved is a finding of the new review too. Beyond that, the reviewer judges only these changes.\n\nThe SpecSheriff tools take the findings from the log of the reviewer's refusals (§s-ha5knz6fw2kcemj). The reviewer judges the whole task where either of the following holds:\n- the log does not hold the refusal, for example because the refused push was made on another machine;\n- the refused commits are no longer in the history that the push sends, for example because their author has rebased them.",
-              "reason": "The reviewer has already judged everything that has not changed since the refused push. A second review of the whole task would cost about as much as the first one.",
+              "text": "When the independent reviewer (§s-m4h279nbaqkpa3t) reviews a task (§s-rrgwyrexcb2schp) that it has refused before, or a commit that marks the same step of a task as a commit that it has refused before, the SpecSheriff tools also give it the findings of the latest refusal and the changes made since that refusal. For a task, these are the changes made by the commits that build on those of the refused push. For a commit, they are the differences between the files of the refused commit and those of the new one. The reviewer judges whether each of these findings has been resolved. A finding that has not been resolved is a finding of the new review too. Beyond that, the reviewer judges only these changes and, for a commit, each statement in its message that a rule's implementation needs no change.\n\nThe SpecSheriff tools take the findings from the log of the reviewer's refusals (§s-ha5knz6fw2kcemj). The reviewer judges the whole task or the whole commit where any of the following holds:\n- the log does not hold the refusal, for example because the refused push was made on another machine;\n- the refused commits of the task are no longer in the history that the push sends, for example because their author has rebased them;\n- another commit has been made since the commit was refused.",
+              "reason": "The reviewer has already judged everything that has not changed since the refusal. A second review of the whole task or the whole commit would cost about as much as the first one. It could also raise findings about code that the first review passed.",
               "examples": [
-                "The reviewer refuses a task because no test checks that a cancelled request stays in the history. The author adds the test in one more step and pushes again. The reviewer judges whether the new test resolves the finding, and judges the commit of that step as part of the task. The most likely mistake is to have the reviewer judge the whole task again."
+                "The reviewer refuses a task because no test checks that a cancelled request stays in the history. The author adds the test in one more step and pushes again. The reviewer judges whether the new test resolves the finding, and judges the commit of that step as part of the task. The most likely mistake is to have the reviewer judge the whole task again.",
+                "The reviewer refuses a commit because the code of its step leaves out one case. The author corrects the code and commits again. The reviewer judges whether the correction resolves the finding, and judges the lines that were changed for it. The most likely mistake is to raise a new finding about a part of the commit that has not changed since the refusal."
               ],
               "refs": [
                 {
@@ -10693,6 +10745,10 @@
                 {
                   "type": "implements",
                   "from": "s-7sawgstferpc5ja"
+                },
+                {
+                  "type": "implements",
+                  "from": "s-syq7zumxwe573jt"
                 }
               ],
               "meta": {
@@ -10702,6 +10758,12 @@
                     "date": "2026-12-28",
                     "problem": "After a refused push, the author corrects what the reviewer found and pushes again. The second review would judge the whole task from the beginning.",
                     "ruling": "The owner agreed that after a refusal the reviewer is given its earlier findings and judges these and what has changed since.",
+                    "type": "textual"
+                  },
+                  {
+                    "date": "2026-12-28",
+                    "problem": "In one project, a third of the repeated refusals of a commit were about rules that the reviewer had not named before.",
+                    "ruling": "The owner agreed that the review of a refused commit, like that of a refused task, judges only the earlier findings and the changes made since the refusal.",
                     "type": "textual"
                   }
                 ],
@@ -11789,11 +11851,7 @@
                 },
                 {
                   "type": "cites",
-                  "from": "s-zn4vrdpnv9bch62"
-                },
-                {
-                  "type": "cites",
-                  "from": "s-eqqzhb7tu4cmsg7"
+                  "from": "s-ehb2nfkpwhy98nv"
                 },
                 {
                   "type": "cites",
@@ -11845,11 +11903,19 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-fxu9cgbadvjjcss"
+                },
+                {
+                  "type": "cites",
                   "from": "s-7vpsdsy8dpqdy6r"
                 },
                 {
                   "type": "cites",
                   "from": "s-7sawgstferpc5ja"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-syq7zumxwe573jt"
                 },
                 {
                   "type": "cites",
@@ -12452,6 +12518,10 @@
                 },
                 {
                   "type": "cites",
+                  "from": "s-zn4vrdpnv9bch62"
+                },
+                {
+                  "type": "cites",
                   "from": "s-ugqjgwud8ycemrm"
                 },
                 {
@@ -12473,6 +12543,10 @@
                 {
                   "type": "cites",
                   "from": "s-epaw9sgyaajzn8g"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-nyh9yk22ba6g77q"
                 },
                 {
                   "type": "cites",
@@ -12679,6 +12753,10 @@
                   "from": "s-qdnarhfm5gc273w"
                 },
                 {
+                  "type": "cites",
+                  "from": "s-rd9nftptjuz6bwv"
+                },
+                {
                   "type": "implements",
                   "from": "s-yaxfcg6weq6kp24"
                 }
@@ -12806,8 +12884,16 @@
                   "to": "s-6j8ystpj2yzcchq"
                 },
                 {
+                  "type": "cites",
+                  "from": "s-snnrrpjbqmakgcm"
+                },
+                {
                   "type": "implements",
                   "from": "s-yaxfcg6weq6kp24"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-86t7hk7gzyxm5vz"
                 }
               ],
               "reason": "A rule keeps together what its reader needs to see together, for example all the states of a request. If a rule were split to fit the steps, its reader would have to look for those states in several places.",
@@ -12853,6 +12939,10 @@
                 {
                   "type": "cites",
                   "to": "s-fyr7c22b5mtg26b"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-nyh9yk22ba6g77q"
                 },
                 {
                   "type": "cites",
@@ -12912,6 +13002,14 @@
                 {
                   "type": "cites",
                   "to": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-m4h279nbaqkpa3t"
+                },
+                {
+                  "type": "checks",
+                  "from": "s-zn4vrdpnv9bch62"
                 },
                 {
                   "type": "checks",

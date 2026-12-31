@@ -57,9 +57,13 @@ A team that needs the git hooks' checks to apply to everyone also runs them in C
 
 An independent reviewer makes the judgements that are not deterministic:
 
-- for every commit in which code is changed: whether the code does only what its rules say;
-- for every commit in which code is changed: whether the tests of each rule whose code is changed check everything that
-  the rule requires;
+- for every commit that carries out a step of a task: whether the commit does everything that the task file says is to
+  be done in that step and makes no other change to the code, whether its code does only what its rules say, and
+  whether tests check every part of the step's rules that the commit implements and still check what they checked
+  before;
+- for every commit, other than a merge commit, that adds or changes a SpecTag: whether the code that the SpecTag binds
+  implements the rule that the SpecTag names, whether the test that it binds checks that rule or, where the SpecTag marks
+  code as technical, whether that code is technical;
 - for every commit that adds or changes a comment in the code: whether each such comment is consistent with the
   code that it describes and with the rules that this code implements;
 - for a commit whose message states that a rule's implementation needs no change: whether that statement is
