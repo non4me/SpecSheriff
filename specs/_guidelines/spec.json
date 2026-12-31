@@ -1422,7 +1422,7 @@
               "sid": "s-b86u9wvuwqb682t",
               "kind": "section",
               "title": "The test",
-              "status": "draft",
+              "status": "approved",
               "text": "What the implementation of a rule starts with.",
               "refs": [],
               "children": [
@@ -1529,12 +1529,12 @@
                   "sid": "s-snnrrpjbqmakgcm",
                   "kind": "TextRule",
                   "title": "Completeness of a rule's tests",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "ab219bec45b0a3b9375bddb1e6f75909cac3bd5ef59449dcb54c64834807020d",
+                    "fingerprint": "67d154e2324bd81762fa3335cbea4887e660ea7e926bdebdbd6d5b74f2a6a123",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-29T16:36:53Z"
+                    "updatedAt": "2026-12-31T19:08:31Z"
                   },
                   "text": "The tests of a rule check every requirement that the rule states, including each condition, each exception and each case. The only exception is a part of the rule that the code does not implement yet, either because a later step of the same task is to implement it (§s-sezkj22xwmrw3mk) or because the task has left it out (§s-dp76x2zfcrk6a9j). A requirement is checked if at least one of those tests would fail if the code broke that requirement. The tests of a rule are all the tests bound to it by SpecTags (§s-8xw4mgvpexyvw5q), directly or through a chain of `implements` links (§s-6fw72j65jkqrfpf).",
                   "refs": [

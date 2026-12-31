@@ -82,8 +82,8 @@ Whenever you are about to write or change the tests of a rule, do the following,
 3. Write the tests so that at least one of them fails for each listed way in which the code could break a
    requirement.
 4. Go through the list again. For each requirement, name the test that fails if the code breaks it, and write
-   a test for each requirement that has none. The only exception is a part of the rule that the task file
-   names as left out.
+   a test for each requirement that has none. The only exceptions are a part of the rule that a later step
+   of the same task is to implement and a part that the task file names as left out.
 5. Go through everything that is checked by the tests whose SpecTag names the rule, and find the words of the
    rule that state it. Where there are no such words, move the check to a test of the rule that states it.
    Where no rule states it, remove the check, or have a rule changed first.

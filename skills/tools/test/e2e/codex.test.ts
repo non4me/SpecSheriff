@@ -312,7 +312,7 @@ test("@spec s-86t7hk7gzyxm5vz whenever an agent is about to write or change the 
       "4. Go through the list again",
       "For each requirement, name the test that fails if the code breaks it",
       "write a test for each requirement that has none",
-      "The only exception is a part of the rule that the task file names as left out",
+      "The only exceptions are a part of the rule that a later step of the same task is to implement and a part that the task file names as left out.",
       "5. Go through everything that is checked by the tests whose SpecTag names the rule, and find the words of the rule that state it",
       "Where there are no such words, move the check to a test of the rule that states it",
       "Where no rule states it, remove the check, or have a rule changed first",

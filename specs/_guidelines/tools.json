@@ -15721,12 +15721,12 @@
           "sid": "s-86t7hk7gzyxm5vz",
           "kind": "TextRule",
           "title": "How `spec` has an agent write tests",
-          "status": "draft",
+          "status": "approved",
           "approval": {
-            "fingerprint": "20db37f0e988bfd82fb17f47f3392e56504b4897ed21f83975e4cc939afebed1",
+            "fingerprint": "3aff4527141b403f3d26ea6bd657809b195461940b92f991c463f736685f72e8",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-29T16:37:05Z"
+            "updatedAt": "2026-12-31T19:08:31Z"
           },
           "text": "Whenever an agent is about to write or change the tests of a rule, `spec` (§s-napfbkb4dv28vg7) has the agent do the following, in this order:\n1. write out, in the session, a list of every requirement that the rule states, including each condition, each exception, each case, each value and each limit. A word that narrows a requirement, such as \"latest\" or \"only\", gets an entry of its own on the list;\n2. add to each requirement on the list a way in which the code could break that requirement and no other;\n3. write the tests so that at least one of them fails for each listed way in which the code could break a requirement;\n4. go through the list again and, for each requirement, name the test that fails if the code breaks it. The agent writes a test for each requirement that has none. The only exceptions are a part of the rule that a later step of the same task is to implement (§s-sezkj22xwmrw3mk) and a part that the task file names as left out (§s-dp76x2zfcrk6a9j);\n5. go through everything that is checked by the tests whose SpecTag (§s-8xw4mgvpexyvw5q) names the rule, and find the words of the rule that state it. Where there are no such words, the agent moves the check to a test of the rule that states it. Where no rule states it, the agent removes the check, or has a rule changed first (§s-4gk82vt7zhzp4jt).\n\nWhere the agent has another agent write or change the tests, `spec` has the first agent give these steps to the other.",
           "refs": [
