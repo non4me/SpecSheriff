@@ -14,8 +14,9 @@ import { partOf } from "./model.ts";
 import { addRefusal, earlierRefusal, type Refusal } from "./refusals.ts";
 import { cellPlace } from "./show.ts";
 import { loadSpecification, NOT_WORDING, type SpecNode, type Specification } from "./spec-files.ts";
-import { cited, finishedTask, TASK_FILE, type FinishedTask } from "./task.ts";
+import { cited, finishedTask, merging, TASK_FILE, type FinishedTask } from "./task.ts";
 import type { Finding } from "./validate.ts";
+import { tagText } from "./versions.ts";
 
 /**
  * How a run of a runner ended. With the status `missing` or `uncopied`, the runner's CLI was not run: it is not installed, or git could not copy
@@ -98,6 +99,13 @@ The judgement on code, "code". Judge each changed symbol, file and test shown un
 - a changed symbol or file carries \`@spec none\`, but implements the system's logic;
 - a changed symbol or file carries \`@spec none\` whose text does not say what the technology that the system is built with requires of it.
 A finding on code that carries \`@spec none\` names s-kgbzk2ph9e6jfb4, the rule on how code is bound to its rules, as the rule that it concerns.
+
+The judgement on SpecTags. Each symbol, file and test under "The SpecTags that the commit adds or changes" is followed by those of its SpecTags that the commit adds or changes. Judge each of these SpecTags. Refuse the commit where any of the following holds:
+- the SpecTag names a rule, and the symbol or the file that it binds does not implement that rule;
+- the SpecTag binds a test that checks nothing stated by the rule that the SpecTag names;
+- the SpecTag is \`@spec none\`, but the code that it binds implements the system's logic;
+- the SpecTag is \`@spec none\`, and its text does not say what the technology that the system is built with requires of the code that the SpecTag binds.
+Such a finding has the judgement "code". It names the rule that the SpecTag names, the file and the line. A finding on \`@spec none\` names s-kgbzk2ph9e6jfb4, the rule on how code is bound to its rules, instead. In this judgement, do not judge whether the tests of the rules that these SpecTags name are complete.
 
 The judgement on the tests of a rule, "tests". For each rule under "The tests of the rules whose code the commit changes", you are shown every test bound to it, directly or through a chain of implements links, as the commit leaves it, and its wording is under "The nodes that the message and the SpecTags name". Refuse the commit unless, for each requirement that the rule states, including each condition, each exception and each case, at least one of those tests would fail if the system's code broke that requirement. This also holds for a requirement that code generated from the specification carries out. The finding names the rule and, as its problem, what its tests leave out.
 
@@ -264,9 +272,18 @@ function generatedFiles(root: string, spec: Specification, config: Config): Set<
   return new Set(runGenerators(root, spec, config).files.map((f) => f.path));
 }
 
+/** A piece of code or a test that the commit adds or changes. `newTags` are those of its SpecTags that the commit adds or changes. */
+type ChangedPiece = Piece & { newTags: string[] };
+
 /** Each piece of code that the commit adds or changes outside the generated files (s-rd9nftptjuz6bwv). */
-function changedPieces(root: string, commit: Commit, generated: Set<string>): Piece[] {
-  const pieces: Piece[] = [];
+function changedPieces(root: string, commit: Commit, generated: Set<string>): ChangedPiece[] {
+  const pieces: ChangedPiece[] = [];
+  // Which SpecTags a commit adds or changes (s-2x58az67bm6cxq2). `key` is the key under which `commit.earlier` holds the SpecTags that the piece had in the commit's parent.
+  const withNew = (piece: Piece, tags: Tag[], key: unknown): ChangedPiece => {
+    const before = new Set((commit.earlier.get(key) ?? []).map(tagText));
+    const written = (tag: Tag) => commit.addedLines.get(piece.path)?.has(tag.line) || commit.changedEntries.has(piece.path);
+    return { ...piece, newTags: tagNames(tags.filter((tag) => written(tag) && !before.has(tagText(tag)))) };
+  };
   for (const file of [...commit.codeFiles, ...commit.testFiles]) {
     if (generated.has(file.path)) continue;
     const symbols = commit.changedSymbols.get(file.path) ?? new Set<CodeSymbol>();
@@ -274,9 +291,9 @@ function changedPieces(root: string, commit: Commit, generated: Set<string>): Pi
     const own = commit.changedFiles.has(file.path);
     if (!symbols.size && !tests.size && !own) continue;
     const at = piecesOf(file, readFileSync(join(root, file.path), "utf8"));
-    const found = [...symbols].map(at.symbol);
-    if (own) found.push(file.whole ? at.whole() : at.outside());
-    for (const c of file.tests) if (tests.has(c.name)) found.push(at.test(c));
+    const found = [...symbols].map((s) => withNew(at.symbol(s), s.tags, s));
+    if (own) found.push(withNew(file.whole ? at.whole() : at.outside(), file.fileTags, `file:${file.path}`));
+    for (const c of file.tests) if (tests.has(c.name)) found.push(withNew(at.test(c), c.sid ? [{ line: c.at, sid: c.sid }] : [], `test:${file.path}::${c.name}`));
     pieces.push(...found.sort((a, b) => a.start - b.start));
   }
   return pieces;
@@ -399,6 +416,8 @@ async function prepare(root: string, text: string, canOpen: () => boolean): Prom
   const files = new Map([...commit.codeFiles, ...commit.testFiles].map((f) => [f.path, f]));
 
   const pieces = changedPieces(root, commit, generated);
+  // The reviewer makes no judgement on the SpecTags of a merge commit (s-fxu9cgbadvjjcss).
+  const tagged = merging(root, process.env) ? [] : pieces.filter((piece) => piece.newTags.length);
   // Removing code that is bound to no rule leaves the reviewer nothing to judge.
   const removes = commit.removed.some((r) => !generated.has(r.path) && r.tags.some((t) => t.sid));
   const comments = [...commit.changedComments].filter(([path]) => !generated.has(path) && files.has(path)).flatMap(([path, found]) => {
@@ -432,6 +451,10 @@ async function prepare(root: string, text: string, canOpen: () => boolean): Prom
   const sections = [`# The commit's message\n\n${messageText(text).trim()}`, `# The nodes that the message and the SpecTags name\n\n${nodes.join("\n\n") || "(none)"}`];
   if (pieces.length || removes) {
     sections.push(`# The code the commit adds or changes\n\n${pieces.map((piece) => shown(piece)).join("\n\n") || "(none: the commit only removes code, which the change shows)"}`);
+  }
+  if (tagged.length) {
+    const each = tagged.map((piece) => `${shown(piece)}\n\nThe SpecTags that the commit adds to it or changes: ${piece.newTags.join(", ")}`);
+    sections.push(`# The SpecTags that the commit adds or changes\n\n${each.join("\n\n")}`);
   }
   if (touched.length) {
     const each = touched.map((sid) => `## ${sid}\n\n${boundTests(root, spec, commit, generated, sid).map((piece) => shown(piece, "###")).join("\n\n") || "(none)"}`);

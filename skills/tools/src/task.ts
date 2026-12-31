@@ -217,7 +217,7 @@ function amending(root: string, env: NodeJS.ProcessEnv): boolean {
 }
 
 /** Whether the commit being made is a merge commit. Where it replaces a merge commit, git sets no `MERGE_HEAD`, and `HEAD` has a second parent. */
-const merging = (root: string, env: NodeJS.ProcessEnv) =>
+export const merging = (root: string, env: NodeJS.ProcessEnv) =>
   git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD").ok || (amending(root, env) && git(root, "rev-parse", "-q", "--verify", "HEAD^2").ok);
 
 /** The parent of the commit being made. The parent of a commit that `git commit --amend` makes is that of the commit that it replaces. */

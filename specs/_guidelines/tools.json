@@ -10480,7 +10480,13 @@
                   "sid": "s-fxu9cgbadvjjcss",
                   "kind": "TextRule",
                   "title": "The judgement on a SpecTag that a commit adds or changes",
-                  "status": "draft",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "794a507db249812f8ccf6684dfbb5362de35e72ad54179ad6bdf9f078bebd7b2",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-31T19:08:31Z"
+                  },
                   "text": "`sheriff review` refuses a commit where the independent reviewer (§s-m4h279nbaqkpa3t) refuses it because a SpecTag (§s-8xw4mgvpexyvw5q) that the commit adds or changes is wrong (§s-ehb2nfkpwhy98nv). Such a finding belongs to the judgement on code (§s-rd9nftptjuz6bwv). It names the rule that the SpecTag names, the file and the line. A finding on code that carries `@spec none` names the rule on how code is bound to its rules (§s-kgbzk2ph9e6jfb4) instead.\n\nThe reviewer makes this judgement on every commit, other than a merge commit, that adds or changes a SpecTag (§s-2x58az67bm6cxq2) outside the files generated from the specification (§s-qyjw8xez6t6adc3), whether or not the commit marks a step of a task as done. `sheriff review` shows the reviewer (§s-exg7j42k5uw7y8f) each symbol, each file bound as a whole and each test that such a SpecTag binds.\n\nThe reviewer refuses the commit where any of the following holds:\n- the SpecTag names a rule, and the symbol or the file that it binds does not implement that rule;\n- the SpecTag binds a test that checks nothing stated by the rule that the SpecTag names;\n- the SpecTag is `@spec none` (§s-5z5gnu7pahr82xp), but the code that it binds implements the system's logic (§s-2jcmb9xe9d64t2t);\n- the SpecTag is `@spec none`, and its text does not say what the technology that the system is built with requires of the code that the SpecTag binds.",
                   "refs": [
                     {
@@ -10533,7 +10539,17 @@
                     "A project that already has code starts to use SpecSheriff. A commit adds SpecTags to forty functions and changes nothing else, so it needs no task file. One of the functions calculates a tax, and its SpecTag names the rule on rounding. `sheriff review` refuses the commit, naming the rule on rounding, the file and the line. The most likely mistake is to also judge whether the tests of the rules that these SpecTags name are complete."
                   ],
                   "meta": {
-                    "readBefore": []
+                    "readBefore": [],
+                    "tests": [
+                      "skills/tools/test/unit/review-tags.test.ts::@spec s-fxu9cgbadvjjcss asks for no judgement on SpecTags in a merge commit",
+                      "skills/tools/test/unit/review-tags.test.ts::@spec s-fxu9cgbadvjjcss asks for no judgement on SpecTags where the commit adds or changes none",
+                      "skills/tools/test/unit/review-tags.test.ts::@spec s-fxu9cgbadvjjcss asks the reviewer to refuse the commit in each case that the rule lists, with a finding that belongs to the judgement on code and names the rule, the file and the line",
+                      "skills/tools/test/unit/review-tags.test.ts::@spec s-fxu9cgbadvjjcss has the reviewer judge each SpecTag that the commit adds or changes, and shows it each symbol, each file bound as a whole and each test that such a SpecTag binds",
+                      "skills/tools/test/unit/review-tags.test.ts::@spec s-fxu9cgbadvjjcss has the reviewer judge the SpecTags whether or not the commit marks a step of a task as done",
+                      "skills/tools/test/unit/review-tags.test.ts::@spec s-fxu9cgbadvjjcss leaves out the SpecTags in the files generated from the specification",
+                      "skills/tools/test/unit/review-tags.test.ts::@spec s-fxu9cgbadvjjcss refuses a commit that the reviewer refuses because of a SpecTag, even if the commit changes nothing but SpecTags",
+                      "skills/tools/test/unit/review-tags.test.ts::@spec s-fxu9cgbadvjjcss shows the reviewer the code to which the commit binds a new or changed SpecTag: by its location if the reviewer opens the files itself, and otherwise by its text as well"
+                    ]
                   }
                 },
                 {

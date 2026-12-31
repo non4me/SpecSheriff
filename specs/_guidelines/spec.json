@@ -9670,7 +9670,13 @@
                             "location": "_guidelines/spec/10.1.55",
                             "sid": "s-ehb2nfkpwhy98nv",
                             "kind": "TextRule",
-                            "status": "draft",
+                            "status": "approved",
+                            "approval": {
+                              "fingerprint": "8a41d44c4087c8d724c4349c4f1d93ae9664f48bbd1b47a94e11a72e3e5dfb57",
+                              "by": "vladimir.troyanenko@gmail.com",
+                              "byReviewer": true,
+                              "updatedAt": "2026-12-31T19:08:31Z"
+                            },
                             "text": "Each SpecTag (§s-8xw4mgvpexyvw5q) that a commit, other than a merge commit, adds or changes outside the files generated from the specification (§s-qyjw8xez6t6adc3) is correct in the sense defined by the rule on what the reviewer judges (§s-m4h279nbaqkpa3t)",
                             "refs": [
                               {
@@ -9700,7 +9706,10 @@
                             ],
                             "reason": "A commit that changes only SpecTags carries out no step, so no other check would find that a SpecTag names the wrong rule.",
                             "meta": {
-                              "readBefore": []
+                              "readBefore": [],
+                              "tests": [
+                                "skills/tools/test/unit/review-tags.test.ts::@spec s-ehb2nfkpwhy98nv refuses a commit that adds a SpecTag which is not correct, naming the rule, the file and the line"
+                              ]
                             }
                           }
                         },
