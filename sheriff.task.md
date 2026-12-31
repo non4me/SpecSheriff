@@ -19,6 +19,6 @@ Only a push that sends the last commit of a task shows everything that the task 
 - [x] **Two defects that the review of an already finished task found are fixed.** If git cannot copy the project's files for the reviewer, `sheriff review` no longer says that a reviewer ran at the user's expense. A test checks that the reviewer is given something from the project's sessions only for a request for approval that names the case of an owner's decision.
   Rules: §s-94k7b6r5kf65udf, §s-tnz9zgqx8c629a7, §s-nyh9yk22ba6g77q
   Takes into account: §s-vp24dqydygztqbt, §s-3bupkra3tg7wd6c
-- [ ] **A task that was refused before is judged only on its findings and on what has changed since.** `sheriff review` finds the earlier refusal in the log. The reviewer then judges whether each finding of that refusal has been resolved, and judges the changes made since the refused push.
+- [x] **A task that was refused before is judged only on its findings and on what has changed since.** `sheriff review` finds the earlier refusal in the log. The reviewer then judges whether each finding of that refusal has been resolved, and judges the changes made since the refused push.
   Rules: §s-jveggrtm8vebprw, §s-7sawgstferpc5ja
   Takes into account: §s-ha5knz6fw2kcemj, §s-33ayhgzqvqcf8qu, §s-kmy56vbupvjbqtc, §s-3bupkra3tg7wd6c, §s-4uatwmdqxdvef94

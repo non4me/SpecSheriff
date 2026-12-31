@@ -8,7 +8,7 @@
       "sid": "s-fca9eumq4jabf6n",
       "kind": "section",
       "title": "Working with the specification",
-      "status": "draft",
+      "status": "approved",
       "text": "How the specification is kept and implemented.",
       "refs": [],
       "children": [
@@ -7390,7 +7390,7 @@
           "sid": "s-m4dxqgfgew9afer",
           "kind": "section",
           "title": "The checks and the procedures",
-          "status": "draft",
+          "status": "approved",
           "text": "How a change to the specification or the code is checked, and how the procedures that SpecSheriff provides behave.",
           "refs": [],
           "children": [
@@ -10660,7 +10660,13 @@
               "sid": "s-jveggrtm8vebprw",
               "kind": "TextRule",
               "title": "The review of a task that was refused before",
-              "status": "draft",
+              "status": "approved",
+              "approval": {
+                "fingerprint": "cd99c8f7b126d2456c83c07388e0f4cdc9817d72de5d50f471c5155956e3d845",
+                "by": "vladimir.troyanenko@gmail.com",
+                "byReviewer": true,
+                "updatedAt": "2026-12-31T14:29:11Z"
+              },
               "text": "When the independent reviewer (§s-m4h279nbaqkpa3t) reviews a task (§s-rrgwyrexcb2schp) that it has refused before, the SpecSheriff tools also give it the findings of the latest refusal and the changes made since the refused push by the commits that build on those of the refused push. The reviewer judges whether each of these findings has been resolved. A finding that has not been resolved is a finding of the new review too. Beyond that, the reviewer judges only these changes.\n\nThe SpecSheriff tools take the findings from the log of the reviewer's refusals (§s-ha5knz6fw2kcemj). The reviewer judges the whole task where either of the following holds:\n- the log does not hold the refusal, for example because the refused push was made on another machine;\n- the refused commits are no longer in the history that the push sends, for example because their author has rebased them.",
               "reason": "The reviewer has already judged everything that has not changed since the refused push. A second review of the whole task would cost about as much as the first one.",
               "examples": [
@@ -10693,6 +10699,12 @@
                     "ruling": "The owner agreed that after a refusal the reviewer is given its earlier findings and judges these and what has changed since.",
                     "type": "textual"
                   }
+                ],
+                "tests": [
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-jveggrtm8vebprw gives a previously refused task the kind of review meant for such a task, both where the reviewer opens the project's files itself and where it is given their text",
+                  "skills/tools/test/unit/review-refused-task.test.ts::@spec s-jveggrtm8vebprw has the reviewer judge the whole task in two cases: the log contains no earlier refusal of the task, or the refused commits are no longer in the history that the push sends",
+                  "skills/tools/test/unit/review-refused-task.test.ts::@spec s-jveggrtm8vebprw where the reviewer has refused the task before, gives it the findings of the latest refusal and the changes made since then, in addition to what the reviewer of any task is given",
+                  "skills/tools/test/unit/review-refused-task.test.ts::@spec s-jveggrtm8vebprw where the reviewer has refused the task before, tells the reviewer to judge whether each finding of the refusal has been resolved, to repeat each one that has not, and beyond that to judge only the changes made since then"
                 ]
               }
             },

@@ -13,7 +13,7 @@ export interface RefusalFinding {
 }
 
 /** A line of the log that holds a refusal. */
-interface Refusal {
+export interface Refusal {
   at: string;
   subject: string;
   /** Only in a refusal of a task: the commit whose files the reviewer judged. */
@@ -86,6 +86,14 @@ export function readRefusals(root: string): RefusalLog {
     else apply(log, line);
   }
   return log;
+}
+
+/**
+ * Finds an earlier refusal of a task in the log (s-7sawgstferpc5ja): the latest refusal whose subject is the given title and whose commit is an
+ * ancestor of the commit `judged`, or is that commit itself. Returns undefined where the log contains no such refusal.
+ */
+export function earlierRefusal(root: string, title: string, judged: string): Refusal | undefined {
+  return readRefusals(root).refusals.findLast(({ subject, commit }) => subject === title && commit !== undefined && git(root, "merge-base", "--is-ancestor", commit, judged).ok);
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
+import { refusalsFile } from "../../src/refusals.ts";
 import { reindex } from "../../src/reindex.ts";
 import { reviewTask, taskReviewInput, TASK_FILES_PROMPT, TASK_PROMPT, TASK_VERDICT_SCHEMA, VERDICT_SCHEMA, type RunResult, type Runner } from "../../src/review.ts";
 import { finishedTasks } from "../../src/task.ts";
@@ -69,8 +70,12 @@ function finished(): Finished {
   return { root, last, judged: commitAll(root, `Another change (${sid("other")})`) };
 }
 let shared: Finished | undefined;
-/** The project that `finished` makes, for the tests that leave it as it is. */
-const project = () => (shared ??= finished());
+/** The project that `finished` makes, for the tests that change nothing in it but the log of refusals. Each call of `project` empties the log, so the task of the project has not been refused before. */
+function project(): Finished {
+  shared ??= finished();
+  rmSync(refusalsFile(shared.root), { force: true });
+  return shared;
+}
 
 const TITLES = [
   "The task file",

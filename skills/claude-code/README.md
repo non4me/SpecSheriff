@@ -453,7 +453,7 @@ an environment variable, a git alias, or a command passed as a string to another
 | a SpecTag names a draft node | Nothing unapproved is implemented: have the rule approved first. |
 | a rule whose code changes has no test | Write the test first; it carries the rule's SpecTag. |
 | the message names no node | In the commit message, name the sid of every rule to which a SpecTag binds the changed code. |
-| `the task "Greetings": …` | The reviewer refused the push because the task is not accomplished. The message names what is missing. Bring the task file back with one more step, carry out the step, delete the file again and push. |
+| `the task "Greetings": …` | The reviewer refused the push because the task is not accomplished. The message names what is missing. Bring the task file back with one more step, carry out the step, delete the file again and push. The reviewer then judges only two things: whether its findings have been resolved, and the changes made since the refusal. |
 | the reviewer names a node and a line | The code does something its rules do not say. Change the code, or change the rule first, with its owner. `@spec none` on code that implements the system's logic is refused here. |
 | an approved node has no approval in force for its current wording | Its wording changed after it was approved, or its approval was withdrawn. One of its owners approves it again. Where its approval was not withdrawn, the independent reviewer may approve it on an owner's behalf instead, in the cases that the guidelines list. Right after upgrading to 0.8.0, run `sheriff reindex` first, as the notes on 0.8.0 below say. |
 | the `by` field of an entry in `approvalStatus`, `strict` or `extensions` names someone who is not an owner, or an earlier entry has been changed | Only an owner of the specification changes these settings, with `sheriff settings` or the skill `spec-settings`. Each change is a new entry at the end of the setting's list, and the earlier entries stay as they are. |
@@ -753,8 +753,12 @@ the command only the following:
 - the message of each commit of the task;
 - the wording of each node that the task file or one of these messages names;
 - the path of each file that the commits of the task add, change or remove, except the files generated from the specification;
-- the path, the line numbers and the SpecTags of all the code and all the tests bound to each rule that the task implements,
-  directly or through `implements` links.
+- the paths, the line numbers and the SpecTags of all the code and all the tests that are bound, directly or through
+  `implements` links, to each rule that the task implements;
+- if the reviewer has refused the task before:
+  - each finding of the latest refusal;
+  - the changes made by each commit since that refusal, except changes to the task file and to the files generated from the
+    specification.
 
 The reviewer opens the code and the tests itself, in a copy of your project's files. `sheriff review` makes the copy in a temporary folder
 and deletes it after the review. The copy contains the files that git tracks, except those named `GEMINI.md`. For the review of a commit, it contains
