@@ -7,7 +7,7 @@ import { addedApprovals } from "./approvals.ts";
 import { implementing, parentSpecification, readCommit, type Commit } from "./binding.ts";
 import type { CodeComment, CodeFile, CodeSymbol, CodeTest, Tag } from "./code.ts";
 import { loadConfig, ownerSettings, strictDefault, type Config, type ReviewSettings } from "./config.ts";
-import { base, changes, git } from "./diff.ts";
+import { base, changes, git, pathsIn } from "./diff.ts";
 import { runGenerators } from "./generators.ts";
 import { commentOf, messageText, noChangeTrailers } from "./message.ts";
 import { partOf } from "./model.ts";
@@ -133,7 +133,7 @@ interface TaskPassages {
 }
 
 /** What the reviewer of a task that it has refused before is also asked (s-jveggrtm8vebprw). */
-const REFUSED_BEFORE = `You have reviewed this task before and refused it. The input also gives you the findings of that review and the changes made since then. For each of those findings, judge whether it has been resolved. One that has not been resolved is a finding of this review too: report it again, with the same judgement. Beyond these findings, judge only the changes made since the earlier review: report a problem only if these changes cause it or make it worse. You have already judged everything else. Use the rest of the input to understand the changes.`;
+const REFUSED_BEFORE = `You have reviewed this task before and refused it. The input also gives you the findings of that review and the changes made since then. For each of those findings, judge whether it has been resolved. One that has not been resolved is a finding of this review too: report it again, with the same judgement. Beyond these findings, judge only the changes made since the earlier review: report a problem only if these changes cause it or make it worse. What these commits changed in the task file is also part of these changes. It is under "How the commits of the task changed the task file". You have already judged everything else. Use the rest of the input to understand the changes.`;
 
 /** The system prompt of the reviewer of a task (s-m4h279nbaqkpa3t). `also` contains any further paragraphs. */
 const taskPrompt = ({ given, shown, missing, read, compare }: TaskPassages, ...also: string[]) => `You are the independent reviewer of a whole task, just before it is pushed. You are given the task file, which says what the task is to solve, why, and by which steps; how the commits of the task changed that file; the messages of these commits; the wording of every node that the task file and the messages name; ${given}; and the paths of the files that the task changed.
@@ -389,9 +389,10 @@ export function bearingRules(spec: Specification, sid: string): string[] {
  * Returns what the reviewer is given for a commit, and which of the reviewer's judgements the commit needs (s-vp24dqydygztqbt). Each of the
  * `parts` of what the reviewer is given begins with a first-level heading that names the part. `due` says whether the commit needs any
  * judgement. `onlyComments` says whether it needs only the judgement on comments. `canOpen` finds out whether the reviewer can open the project's
- * files itself, and is called only where the commit needs a judgement. `opens` is its answer.
+ * files itself, and is called only where the commit needs a judgement. `opens` is its answer. `failure` says why the review cannot be carried
+ * out, or is null.
  */
-async function prepare(root: string, text: string, canOpen: () => boolean): Promise<{ parts: string[]; due: boolean; onlyComments: boolean; opens: boolean }> {
+async function prepare(root: string, text: string, canOpen: () => boolean): Promise<{ parts: string[]; failure: string | null; due: boolean; onlyComments: boolean; opens: boolean }> {
   const spec = loadSpecification(root);
   const config = loadConfig(root);
   const commit = await readCommit(root, config, spec);
@@ -470,15 +471,46 @@ async function prepare(root: string, text: string, canOpen: () => boolean): Prom
   // The whole change, less the generated files, which another check compares with what the nodes produce. Those that the commit
   // changes are named to the reviewer, so that their absence does not read as something the commit leaves out.
   const changed = changes(root);
-  const excluded = [...generated].map((path) => `:(exclude)${path}`);
-  const diff = changed.length ? git(root, "diff", base(root), "--no-color", "--no-ext-diff", "--", ".", ...excluded).out : "";
-  sections.push(`# The change\n\n\`\`\`diff\n${diff}\`\`\``);
   const left = [...generated].filter((path) => changed.some((c) => c.path === path || c.before === path)).sort();
+  let diff = "";
+  let failure: string | null = null;
+  try {
+    if (changed.length) diff = without(generated, (form) => printed(root, "diff", base(root), ...form));
+  } catch (error) {
+    failure = (error as Error).message;
+  }
+  sections.push(`# The change\n\n\`\`\`diff\n${diff}\`\`\``);
   if (left.length) {
     const list = left.map((path) => `- ${path}`).join("\n");
     sections.push(`# The files left out of the change\n\nThe commit changes these files, which are generated from the specification. They contain what a project's generator wrote, and another check compares them with what the nodes produce. They are left out of the change:\n\n${list}`);
   }
-  return { parts: sections, due, onlyComments: due && !beyondComments, opens };
+  return { parts: sections, failure, due, onlyComments: due && !beyondComments, opens };
+}
+
+/**
+ * Returns what git prints. Where git fails, this function throws, because the review cannot be carried out (s-94k7b6r5kf65udf).
+ * If it did not throw, the reviewer would judge only a part of the changes without anyone noticing.
+ */
+function printed(root: string, ...args: string[]): string {
+  const run = git(root, ...args);
+  if (!run.ok) throw new Error(`the review cannot be carried out: git ${args[0]} failed, so the reviewer cannot be given all the changes that it is to judge`);
+  return run.out;
+}
+
+/** The options with which git prints a change in the same form whatever the user's git configuration says. */
+const DIFF_FORM = ["--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"];
+
+/**
+ * Returns a change without the sections for the files in `left`. `print` has git print the change with the options that it is given. The sections
+ * are cut out of git's output, because the paths of all the files generated from the specification may not fit into one git command.
+ */
+function without(left: Set<string>, print: (form: string[]) => string): string {
+  // In a regular expression, `^` also matches after a carriage return, which a line of a changed file can contain. So a section is taken to begin only after a line feed.
+  const sections = (renames: string) => print([...DIFF_FORM, renames]).split(/(?<=\n)(?=diff --git )/).filter(Boolean).map((text) => ({ text, ...pathsIn(text) }));
+  let found = sections("--find-renames");
+  // Git can take a new file in `left` for another file that has been renamed. The change is then printed without renames, so that each file has a section of its own.
+  if (found.some(({ before, path }) => left.has(before) !== left.has(path))) found = sections("--no-renames");
+  return found.filter(({ path }) => !left.has(path)).map(({ text }) => text).join("");
 }
 
 /**
@@ -496,10 +528,10 @@ async function taskParts(root: string, { text, file, commits }: FinishedTask, ju
   const numbered = (texts: string[]) => texts.map((of, i) => `## Commit ${i + 1}\n\n${of}`).join("\n\n");
   const changeOf = (c: string) => {
     if (!git(root, "cat-file", "-e", `${c}:${TASK_FILE}`).ok) return "(the commit deletes the task file)";
-    const diff = git(root, "show", "--format=", "--no-color", "--no-ext-diff", c, "--", TASK_FILE).out;
+    const diff = printed(root, "show", "--format=", "--no-color", "--no-ext-diff", c, "--", TASK_FILE);
     return diff ? codeBlock(diff, "diff").trimEnd() : "(the commit leaves the task file as it was)";
   };
-  const messages = commits.map((c) => git(root, "show", "-s", "--format=%B", c).out.trim());
+  const messages = commits.map((c) => printed(root, "show", "-s", "--format=%B", c).trim());
   const named = [...new Set([text, ...messages].join("\n").match(SIDS) ?? [])].flatMap((sid) => {
     const node = spec.nodes.get(sid)?.node;
     return node ? [wordingOf(spec, node)] : [];
@@ -508,7 +540,7 @@ async function taskParts(root: string, { text, file, commits }: FinishedTask, ju
   // changed files leaves such files out.
   const rules = [...new Set(file.steps.flatMap((step) => step.rules.flatMap((line) => cited(line.text))))];
   const bound = rules.map((sid) => `## ${sid}\n\n${boundPieces(root, spec, commit, new Set(), sid).map((piece) => shown(piece, "###")).join("\n\n") || "(none)"}`);
-  const changed = new Set(commits.flatMap((c) => git(root, "show", "--format=", "--name-only", "--no-renames", "-z", c).out.split("\0").filter(Boolean)));
+  const changed = new Set(commits.flatMap((c) => printed(root, "show", "--format=", "--name-only", "--no-renames", "-z", c).split("\0").filter(Boolean)));
   return [
     `# The task file\n\n${codeBlock(text).trimEnd()}`,
     `# How the commits of the task changed the task file\n\n${numbered(commits.map(changeOf))}`,
@@ -516,20 +548,21 @@ async function taskParts(root: string, { text, file, commits }: FinishedTask, ju
     `# The nodes that the task file and the messages name\n\n${named.join("\n\n") || "(none)"}`,
     `# The code and the tests of the rules that the task implements\n\n${bound.join("\n\n") || "(the task implements no rule)"}`,
     `# The files that the task changed\n\n${[...changed].filter((path) => !generated.has(path)).sort().map((path) => `- ${path}`).join("\n")}`,
-    ...(refusal ? sinceRefusal(root, refusal, judged, [TASK_FILE, ...generated]) : []),
+    ...(refusal ? sinceRefusal(root, refusal, judged, new Set([TASK_FILE, ...generated])) : []),
   ];
 }
 
 /**
  * What the reviewer of a task that it has refused before is also given (s-7sawgstferpc5ja). It is given the findings of that refusal, and the change
- * made by each commit that descends from the commit named in the refusal, up to and including `judged`, except merge commits. Changes to the files in `excluded`
- * are not shown. A commit that changes no other file is not listed.
+ * made by each commit that descends from the commit named in the refusal, up to and including `judged`, except merge commits. Changes to the files in `left`
+ * are not shown.
  */
-function sinceRefusal(root: string, { commit, findings }: Refusal, judged: string, excluded: string[]): string[] {
-  const since = git(root, "rev-list", "--reverse", "--topo-order", "--ancestry-path", "--no-merges", `${commit}..${judged}`).out.split("\n").filter(Boolean);
-  const made = since.flatMap((c) => {
-    const diff = git(root, "show", "--format=", "--no-color", "--no-ext-diff", c, "--", ".", ...excluded.map((path) => `:(exclude)${path}`)).out;
-    return diff ? [`## ${git(root, "show", "-s", "--format=%s", c).out.trim()}\n\n${codeBlock(diff, "diff").trimEnd()}`] : [];
+function sinceRefusal(root: string, { commit, findings }: Refusal, judged: string, left: Set<string>): string[] {
+  const since = printed(root, "rev-list", "--reverse", "--topo-order", "--ancestry-path", "--no-merges", `${commit}..${judged}`).split("\n").filter(Boolean);
+  const made = since.map((c) => {
+    const diff = without(left, (form) => printed(root, "show", "--format=", ...form, c));
+    const shown = diff ? codeBlock(diff, "diff").trimEnd() : "(the commit changes nothing outside the task file and the files generated from the specification)";
+    return `## ${printed(root, "show", "-s", "--format=%s", c).trim()}\n\n${shown}`;
   });
   return [
     `# The findings of the earlier review\n\n${codeBlock(JSON.stringify(findings, null, 2) + "\n", "json").trimEnd()}`,
@@ -1200,10 +1233,10 @@ const placeOf = ({ file, line }: Verdict["findings"][number]) => (file === null 
  */
 export async function review(root: string, text: string, options: ReviewOptions = {}): Promise<Finding[]> {
   const config = loadConfig(root);
-  const { parts, due, onlyComments, opens } = await prepare(root, text, options.run ? () => false : OPENS[config.review.runner]);
+  const { parts, failure, due, onlyComments, opens } = await prepare(root, text, options.run ? () => false : OPENS[config.review.runner]);
   if (!due) return [];
   const where = "the review";
-  const verdict = verdictOn(root, parts, OF_COMMIT, opens, config.review, options);
+  const verdict = failure ?? verdictOn(root, parts, OF_COMMIT, opens, config.review, options);
   if (typeof verdict === "string") return [{ where, message: verdict, ...(onlyComments ? { reported: true as const } : {}) }];
   // Where the commit leaves the specification a draft, a finding on a statement that a rule's implementation needs no change is
   // disregarded (s-kgqxg4gunzynwsv). A finding on comments is only a warning, so the

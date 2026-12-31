@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { approve } from "../src/approvals.ts";
 import { reindex } from "../src/reindex.ts";
@@ -82,6 +82,12 @@ export function commitAll(root: string, message: string): string {
   return git(root, "rev-parse", "HEAD").stdout.trim();
 }
 
+/** Deletes from the repository the content of a file as a commit holds it, so that git can no longer read it. */
+export function forget(root: string, commit: string, path: string): void {
+  const blob = git(root, "rev-parse", `${commit}:${path}`).stdout.trim();
+  rmSync(join(root, ".git", "objects", blob.slice(0, 2), blob.slice(2)), { force: true });
+}
+
 /** The base's rule on a project's own generators, which the rule listing them refines. */
 export const OWN_GENERATORS = "s-km4x4s26kv7pjze";
 
@@ -115,6 +121,13 @@ export function withGenerator(root: string, path = "gen/titles.txt", from = "ope
   reindex(root);
   approve(root, [sid("our generators")], { me: OWNER });
   reindex(root);
+}
+
+/** Makes the generator that `withGenerator` adds print so many files, all under `gen/many/`, that their paths do not fit into one command line on Windows. */
+export function generatingMany(root: string): void {
+  const gen = join(root, "gen.mjs");
+  const all = '...Array.from({ length: 900 }, (_, i) => ({ path: `gen/many/${"title-".repeat(6)}${i}.txt`, content: "# @spec " + open.sid + "\\n", sids: [open.sid] }))';
+  writeFileSync(gen, readFileSync(gen, "utf8").replace("JSON.stringify([", `JSON.stringify([${all}, `));
 }
 
 /**

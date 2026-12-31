@@ -51,6 +51,16 @@ function unquoted(path: string): string {
   return Buffer.from(bytes).toString("utf8");
 }
 
+/** The paths that a file has before and after a change, read from the section that git prints for this file in a diff. */
+export function pathsIn(section: string): { before: string; path: string } {
+  const [from, to] = ["from", "to"].map((side) => new RegExp(`\\nrename ${side} (.*)\\n`).exec(section)?.[1]);
+  if (from !== undefined && to !== undefined) return { before: unquoted(from), path: unquoted(to) };
+  // For a file that is not renamed, the header contains the same path twice: `a/<path> b/<path>`. So the path is in the first half of this text.
+  const both = section.slice("diff --git ".length, section.indexOf("\n"));
+  const path = unquoted(both.slice(0, (both.length - 1) / 2)).slice(2);
+  return { before: path, path };
+}
+
 /** What a commit is compared with: the commit that `ref` names, by default the last one, or the empty tree where there is none. */
 export function base(root: string, ref = "HEAD"): string {
   return git(root, "rev-parse", "--verify", "-q", ref).ok ? ref : EMPTY_TREE;

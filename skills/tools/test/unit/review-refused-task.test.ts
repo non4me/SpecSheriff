@@ -7,7 +7,7 @@ import { approve } from "../../src/approvals.ts";
 import { addRefusal, refusalsFile } from "../../src/refusals.ts";
 import { REFUSED_TASK_FILES_PROMPT, REFUSED_TASK_PROMPT, reviewTask, TASK_FILES_PROMPT, TASK_PROMPT } from "../../src/review.ts";
 import { writeTypes } from "../../src/types.ts";
-import { cite, codeProject, commitAll, editSpec, git, nodeIn, put, stepText, taskText, withGenerator } from "../code-project.ts";
+import { cite, codeProject, commitAll, editSpec, forget, generatingMany, git, nodeIn, put, stepText, taskText, withGenerator } from "../code-project.ts";
 import { OWNER, sid } from "../fixture.ts";
 
 const TASK = "sheriff.task.md";
@@ -51,7 +51,7 @@ test("@spec s-jveggrtm8vebprw where the reviewer has refused the task before, gi
   await reviewed(root, work(root, "one", "two"), { findings: [WRONG] });
   const { input } = await reviewed(root, work(root, "one", "two", "three"));
   assert.deepEqual(findingsIn(input), [WRONG]);
-  assert.deepEqual(changesIn(input), ["Docs: three"]);
+  assert.deepEqual(changesIn(input), ["Docs: three", "Docs: the task is finished with three"]);
   assert.match(part(input, "The changes made since the earlier review")!, /^\+The text of three\.$/m);
   const titles = (text: string) => [...text.matchAll(/^# (The .*)$/gm)].map(([, title]) => title);
   assert.deepEqual(titles(input).filter((title) => !/earlier review$/.test(title!)), titles(first.input));
@@ -66,6 +66,10 @@ test("@spec s-jveggrtm8vebprw where the reviewer has refused the task before, te
     assert.match(prompt, /For each of those findings, judge whether it has been resolved/);
     assert.match(prompt, /One that has not been resolved is a finding of this review too/);
     assert.match(prompt, /Beyond these findings, judge only the changes made since the earlier review/);
+    // The changes that the same commits made to the task file are in another part of what the reviewer is given.
+    assert.match(prompt, /What these commits changed in the task file is also part of these changes/);
+    const title = /It is under "(.*?)"/.exec(prompt)![1]!;
+    assert.match(part(again.input, title)!, /^\+- \[x\] \*\*Writing two\.\*\*/m);
     // The rest of the prompt is the one for any task.
     const added = prompt.split("\n\n").filter((paragraph) => !ordinary.split("\n\n").includes(paragraph));
     assert.equal(prompt.replace(`${added.join("\n\n")}\n\n`, ""), ordinary);
@@ -106,7 +110,7 @@ test("@spec s-7sawgstferpc5ja finds in the log the latest refusal whose subject 
   addRefusal(root, TITLE, [UNTESTED]);
   const { input } = await reviewed(root, last);
   assert.deepEqual(findingsIn(input), [WRONG]);
-  assert.deepEqual(changesIn(input), ["Docs: two"]);
+  assert.deepEqual(changesIn(input), ["Docs: two", "Docs: the task is finished with two"]);
 });
 
 test("@spec s-7sawgstferpc5ja also finds a refusal whose commit is the very commit whose files the reviewer is to judge", async () => {
@@ -156,8 +160,29 @@ test("@spec s-7sawgstferpc5ja leaves the changes to the task file and to the fil
   const last = work(root, "one", "two");
   assert.match(git(root, "show", "--name-only", "--format=", `${last}~1`).stdout, /^gen\/titles\.txt$[^]*^sheriff\.task\.md$/m);
   const { input } = await reviewed(root, last);
-  // The last commit of the task only deletes the task file, so nothing of it is shown.
-  assert.deepEqual(changesIn(input), ["Docs: two"]);
-  const files = [...part(input, "The changes made since the earlier review")!.matchAll(/^diff --git a\/(\S+)/gm)].map(([, path]) => path);
+  const changes = part(input, "The changes made since the earlier review")!;
+  const files = [...changes.matchAll(/^diff --git a\/(\S+)/gm)].map(([, path]) => path);
   assert.deepEqual(files, ["docs/two.md", "specs/contracts/c.json"]);
+  // The last commit of the task only deletes the task file. It is named all the same, so the reviewer can find its change to the task file.
+  assert.match(changes, /^## Docs: the task is finished with two\n\n\(the commit changes nothing outside the task file and the files generated from the specification\)$/m);
+});
+
+test("@spec s-7sawgstferpc5ja gives the reviewer the change made by a commit even where the commit changes so many files generated from the specification that their paths are too long for one command line", async () => {
+  const root = codeProject();
+  await reviewed(root, work(root, "one"), { findings: [WRONG] });
+  withGenerator(root);
+  generatingMany(root);
+  writeTypes(root);
+  const { input } = await reviewed(root, work(root, "one", "two"));
+  const changes = part(input, "The changes made since the earlier review")!;
+  assert.match(changes, /^\+The text of two\.$/m);
+  assert.doesNotMatch(changes, /^diff --git a\/gen\//m);
+});
+
+test("@spec s-94k7b6r5kf65udf refuses the push where git cannot read a change that the reviewer is to be given, and says so", async () => {
+  const root = codeProject();
+  await reviewed(root, work(root, "one"), { findings: [WRONG] });
+  const last = work(root, "one", "two");
+  forget(root, last, "docs/two.md");
+  await assert.rejects(reviewTask(root, last, last, { run: () => assert.fail("the reviewer is run") }), /git show failed/);
 });

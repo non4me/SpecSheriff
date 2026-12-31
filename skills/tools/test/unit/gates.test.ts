@@ -9,6 +9,7 @@ import { message, noChangeTrailers } from "../../src/message.ts";
 import { claudeArgs, claudeRunner, codexArgs, codexRunner, defaultsNotice, programOfShim, review, reviewInput, runCli, runnerEnv, runnerSettings, SYSTEM_PROMPT, VERDICT_SCHEMA, WATCHDOG, type Runner } from "../../src/review.ts";
 import { spawn, spawnSync } from "node:child_process";
 import { gitConfig } from "../repo.ts";
+import { pathsIn } from "../../src/diff.ts";
 import { loadConfig } from "../../src/config.ts";
 import { writeTypes } from "../../src/types.ts";
 import { file, node, NONE, OWNER, SCHEMA_VERSION, sid, table, writing } from "../fixture.ts";
@@ -16,7 +17,7 @@ import { approve } from "../../src/approvals.ts";
 import { fingerprint } from "../../src/model.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
 import { recordingSystemCalls } from "../system-calls.ts";
-import { approveSpecification, codeProject, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, withGenerator } from "../code-project.ts";
+import { approveSpecification, codeProject, editSpec, forget, generatingMany, git, nodeIn, OPEN, OPEN_TEST, put, titlesOf, withGenerator } from "../code-project.ts";
 
 const CHANGED_OPEN = OPEN.replace("return amount;", "return amount * 2;");
 const texts = (findings: Array<{ where: string; message: string }>) => findings.map((f) => `${f.where}: ${f.message}`);
@@ -931,6 +932,80 @@ test("@spec s-vp24dqydygztqbt leaves out every file that `sheriff types` writes,
   commitAll(root);
   put(root, "src/open.ts", OPEN);
   assert.equal(sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), "The files left out of the change"), undefined);
+});
+
+test("@spec s-nyh9yk22ba6g77q gives the reviewer the commit's change, without the files generated from the specification, even where the commit changes so many of them that their paths are too long for one command line", async () => {
+  const root = codeProject();
+  withGenerator(root);
+  generatingMany(root);
+  put(root, "src/open.ts", CHANGED_OPEN);
+  // A line of a document that contains the header of the change to a generated file, after a carriage return.
+  put(root, "docs/notes.md", "The first line.\rdiff --git a/gen/titles.txt b/gen/titles.txt\nThe second line.\n");
+  writeTypes(root);
+  git(root, "add", "-A");
+  const change = sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), "The change")!;
+  assert.match(change, /^\+  return amount \* 2;$/m);
+  assert.match(change, /^\+The second line\.$/m);
+  assert.doesNotMatch(change, /\ndiff --git a\/gen\//);
+});
+
+test("@spec s-94k7b6r5kf65udf refuses a commit that changes code where git cannot print the commit's change, and only warns where the commit changes nothing but comments", async () => {
+  // The last commit needs no judgement, so nothing is said about it.
+  const commits: Array<[string, string, boolean[]]> = [["src/close.ts", OPEN, [false]], ["src/close.ts", "// Closes an account.\n", [true]], ["docs/close.md", "Closing.\n", []]];
+  for (const [path, text, warnings] of commits) {
+    const root = codeProject();
+    put(root, "docs/notes.md", "The first line.\n");
+    commitAll(root, "notes");
+    put(root, "docs/notes.md", "The second line.\n");
+    forget(root, "HEAD", "docs/notes.md");
+    // Git does not know this file yet, so it is seen as changed even though git cannot print the change.
+    put(root, path, text);
+    const findings = await review(root, `Accounts (${sid("open")})\n`, { run: () => assert.fail("the reviewer is run") });
+    assert.deepEqual(findings.map((f) => Boolean(f.reported)), warnings);
+    for (const f of findings) assert.match(f.message, /git diff failed/);
+  }
+});
+
+test("@spec s-nyh9yk22ba6g77q leaves a file generated from the specification out of the commit's change even where the user has set git to detect copies and the file is a copy of another file", async () => {
+  const root = codeProject();
+  withGenerator(root);
+  put(root, "docs/titles.md", titlesOf());
+  put(root, "docs/old.md", "The first line.\nThe second line.\nThe third line.\n");
+  commitAll(root, "generator");
+  git(root, "mv", "docs/old.md", "docs/new.md");
+  git(root, "config", "diff.renames", "copies");
+  put(root, "docs/titles.md", `${titlesOf()}One more line.\n`);
+  writeTypes(root);
+  put(root, "src/open.ts", CHANGED_OPEN);
+  git(root, "add", "-A");
+  assert.match(git(root, "diff", "HEAD").stdout, /^copy to gen\/titles\.txt$/m);
+  const change = sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), "The change")!;
+  assert.match(change, /^\+One more line\.$/m);
+  assert.match(change, /^rename to docs\/new\.md$/m);
+  assert.doesNotMatch(change, /gen\/titles\.txt/);
+});
+
+test("@spec s-nyh9yk22ba6g77q shows the reviewer that the commit deletes a file even where git takes a file generated from the specification for that file, renamed", async () => {
+  const root = codeProject();
+  withGenerator(root);
+  put(root, "docs/titles.md", titlesOf());
+  commitAll(root, "generator");
+  rmSync(join(root, "docs/titles.md"), { force: true });
+  writeTypes(root);
+  put(root, "src/open.ts", CHANGED_OPEN);
+  git(root, "add", "-A");
+  assert.match(git(root, "diff", "HEAD").stdout, /^rename from docs\/titles\.md\nrename to gen\/titles\.txt$/m);
+  const change = sectionOf(await reviewInput(root, `Accounts (${sid("open")})\n`), "The change")!;
+  assert.match(change, /^diff --git a\/docs\/titles\.md b\/docs\/titles\.md\ndeleted file/m);
+  assert.doesNotMatch(change, /gen\/titles\.txt/);
+});
+
+test("@spec s-nyh9yk22ba6g77q finds which file each part of the commit's diff belongs to, whatever characters the file's path contains", () => {
+  const section = (header: string, ...lines: string[]) => [`diff --git ${header}`, ...lines, "@@ -1 +1 @@", "-rename to x", "+rename from x", ""].join("\n");
+  const same = (path: string) => ({ before: path, path });
+  assert.deepEqual(pathsIn(section("a/gen/a b/c.txt b/gen/a b/c.txt")), same("gen/a b/c.txt"));
+  assert.deepEqual(pathsIn(section('"a/gen/a \\"b\\".txt" "b/gen/a \\"b\\".txt"')), same('gen/a "b".txt'));
+  assert.deepEqual(pathsIn(section("a/one.txt b/two.txt", "rename from one.txt", 'rename to "t\\two.txt"')), { before: "one.txt", path: "t\two.txt" });
 });
 
 test("@spec s-nyh9yk22ba6g77q tells the reviewer that each file left out of the change is generated from the specification, and that it is to treat what a rule requires of generated code as implemented by that code", async () => {

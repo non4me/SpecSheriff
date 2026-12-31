@@ -22,3 +22,6 @@ Only a push that sends the last commit of a task shows everything that the task 
 - [x] **A task that was refused before is judged only on its findings and on what has changed since.** `sheriff review` finds the earlier refusal in the log. The reviewer then judges whether each finding of that refusal has been resolved, and judges the changes made since the refused push.
   Rules: §s-jveggrtm8vebprw, §s-7sawgstferpc5ja
   Takes into account: §s-ha5knz6fw2kcemj, §s-33ayhgzqvqcf8qu, §s-kmy56vbupvjbqtc, §s-3bupkra3tg7wd6c, §s-4uatwmdqxdvef94
+- [x] **The reviewer is never given only a part of the changes without anyone noticing.** The reviewer is given all the changes to files that are not generated from the specification, however many generated files there are. If git cannot print a change that the reviewer is to judge, `sheriff review` says that the review cannot be carried out. When the reviewer judges a task that was refused before, it also judges what has changed in the task file since then.
+  Rules: §s-94k7b6r5kf65udf, §s-nyh9yk22ba6g77q, §s-jveggrtm8vebprw, §s-7sawgstferpc5ja
+  Takes into account: §s-4uatwmdqxdvef94, §s-vp24dqydygztqbt, §s-qyjw8xez6t6adc3, §s-3bupkra3tg7wd6c
