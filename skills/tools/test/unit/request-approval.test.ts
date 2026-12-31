@@ -1,17 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
 import { fingerprint, LEVELS_RULE } from "../../src/model.ts";
 import { reindex } from "../../src/reindex.ts";
 import { checkRequest, parseRequest, REQUEST_PROMPT, REQUEST_SCHEMA, REQUEST_TASK, requestApproval, type CheckedRequest, type RequestCase } from "../../src/request-approval.ts";
-import { agyRunner, claudeRunner, codexRunner, geminiRunner, qwenRunner, type Runner } from "../../src/review.ts";
+import { agyRunner, claudeRunner, codexRunner, geminiRunner, qwenRunner, reviewInput, taskReviewInput, type Runner } from "../../src/review.ts";
 import { loadSpecification } from "../../src/spec-files.ts";
-import { projectFolderName } from "../../src/transcripts.ts";
+import { findQuoted, projectFolderName } from "../../src/transcripts.ts";
 import { agentWrote, typedIntoAntigravity } from "../antigravity-sessions.ts";
+import { cite, commitAll, stepText, taskText } from "../code-project.ts";
 import { geminiTranscript, logs, qwenTranscript, typedIntoGemini } from "../gemini-qwen-sessions.ts";
 import { fakeRunners } from "../fake-runners.ts";
 import { BASE, file, node, NONE, OWNER, repo, sid, table, taking } from "../fixture.ts";
@@ -617,6 +618,41 @@ test("@spec s-nyh9yk22ba6g77q gives the reviewer, for a node of the technical ap
   const replaced = reviewer(falls());
   request(root, config, [sid("renamed")], { kind: "replacement" }, replaced);
   assert.ok(replaced.input.includes("What renamed requires.") && replaced.input.includes("What renamed requires, with the term renamed."));
+});
+
+test("@spec s-nyh9yk22ba6g77q gives the reviewer nothing from the project's sessions for a commit, for a task, or for a request that names any case other than an owner's decision", async () => {
+  const { root, config } = project();
+  const talk = ["What about the limit?", "Proposed wording: 30 minutes.", "Agreed to the limit.", "Recorded the limit.", "Wait, revert the limit."];
+  conversation(root, config, [human(talk[0]!), agent(said(talk[1]!)), human(talk[2]!), agent(said(talk[3]!)), channel("bob", "7", talk[4]!)]);
+  const given = (name: string, req: RequestCase) => {
+    const run = reviewer(falls());
+    request(root, config, [sid(name)], req, run);
+    return run.input;
+  };
+  // The reviewer of a request that names an owner's decision is given these messages, so the SpecSheriff tools can find the session.
+  for (const text of talk.slice(1)) assert.ok(given("drafted rule", decision(talk[2]!)).includes(text), text);
+  const others = [given("timeout", { kind: "implements", rule: sid("idle limit") }), given("renamed", { kind: "replacement" })];
+  writeFileSync(join(root, "notes.txt"), "Notes.\n");
+  git(root, ["add", "-A"]);
+  const saved = process.env.CLAUDE_CONFIG_DIR;
+  process.env.CLAUDE_CONFIG_DIR = config;
+  try {
+    assert.ok(findQuoted(root, talk[2]!));
+    others.push(await reviewInput(root, `Sessions: the limit (${sid("idle limit")})\n`));
+    const [task, message] = [join(root, "sheriff.task.md"), `Sessions (${sid("idle limit")})`];
+    writeFileSync(task, taskText("Sessions", stepText("Setting the limit.", cite("idle limit"))));
+    commitAll(root, message);
+    rmSync(task);
+    const last = commitAll(root, message);
+    others.push(await taskReviewInput(root, last, last));
+  } finally {
+    if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+    else process.env.CLAUDE_CONFIG_DIR = saved;
+  }
+  for (const input of others) {
+    assert.match(input, /^# /m);
+    for (const text of [...talk, "bob", "The conversation around the owner's message"]) assert.ok(!input.includes(text), `${text}\n${input}`);
+  }
 });
 
 /** The part of the reviewer's input that gives the wording of each node at its last approval. */

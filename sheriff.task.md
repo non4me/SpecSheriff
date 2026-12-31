@@ -16,9 +16,9 @@ Only a push that sends the last commit of a task shows everything that the task 
 - [x] **A push that finishes a task is reviewed.** The pre-push hook finds each task whose last commit the push sends, and runs `sheriff review` for it before the tests. The reviewer judges whether the task is accomplished. The push is refused if the reviewer refuses a task, and the refusal is added to the log.
   Rules: §s-m4h279nbaqkpa3t, §s-4uatwmdqxdvef94, §s-ys53mz68fgm9drv, §s-epaw9sgyaajzn8g, §s-94k7b6r5kf65udf, §s-3bupkra3tg7wd6c, §s-477gtdrkw34dzxw, §s-f5rz6b7dhxejjts, §s-6xq3kzr8wfm2n7p, §s-8a5eyy5n5hnsgrs, §s-b6qdtghnyha3fhk, §s-exg7j42k5uw7y8f, §s-xr5xxa9cxf2mq5u, §s-68ds99w8wd67aae, §s-avvnasjhsfkgajh, §s-wgedv32rdaqca9k, §s-u2n5hwwqkb6zk4z, §s-33ayhgzqvqcf8qu
   Takes into account: §s-5j9s5dstbawdd69, §s-jau82aq9juv9zzh, §s-kmy56vbupvjbqtc, §s-pcnyfp7gev7syax, §s-dp76x2zfcrk6a9j, §s-qdnarhfm5gc273w, §s-p29yawkkkgk7kxb, §s-tnz9zgqx8c629a7, §s-3wh8uhgn9jr2k74, §s-9rbcbua7cex8uty, §s-c6bhrnzh25g6ue9, §s-m2r2ecxq6kauuaj
-- [ ] **Two defects that the review of an already finished task found are fixed.** If git cannot copy the project's files for the reviewer, `sheriff review` no longer says that a reviewer ran at the user's cost. A test checks that the reviewer of a request for an approval is given nothing from the project's sessions unless the request names the case of an owner's decision.
-  Rules: §s-tnz9zgqx8c629a7, §s-nyh9yk22ba6g77q
-  Takes into account: §s-94k7b6r5kf65udf, §s-vp24dqydygztqbt, §s-3bupkra3tg7wd6c
+- [x] **Two defects that the review of an already finished task found are fixed.** If git cannot copy the project's files for the reviewer, `sheriff review` no longer says that a reviewer ran at the user's expense. A test checks that the reviewer is given something from the project's sessions only for a request for approval that names the case of an owner's decision.
+  Rules: §s-94k7b6r5kf65udf, §s-tnz9zgqx8c629a7, §s-nyh9yk22ba6g77q
+  Takes into account: §s-vp24dqydygztqbt, §s-3bupkra3tg7wd6c
 - [ ] **A task that was refused before is judged only on its findings and on what has changed since.** `sheriff review` finds the earlier refusal in the log. The reviewer then judges whether each finding of that refusal has been resolved, and judges the changes made since the refused push.
   Rules: §s-jveggrtm8vebprw, §s-7sawgstferpc5ja
   Takes into account: §s-ha5knz6fw2kcemj, §s-33ayhgzqvqcf8qu, §s-kmy56vbupvjbqtc, §s-3bupkra3tg7wd6c, §s-4uatwmdqxdvef94

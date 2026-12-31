@@ -5,7 +5,7 @@ import { guide } from "./generated.ts";
 import { outsideLines } from "./instructions-block.ts";
 import { currentTexts, readSnapshot } from "./instruction-snapshot.ts";
 import { partOf } from "./model.ts";
-import { answerOf, defaultsNotice, RUNNER_BY_NAME, runnerSettings, type Runner, type RunnerTask } from "./review.ts";
+import { answerOf, defaultsNotice, RUNNER_BY_NAME, runnerSettings, wasRun, type Runner, type RunnerTask } from "./review.ts";
 import { loadSpecification } from "./spec-files.ts";
 
 // The reader of instruction files for agents (s-rp46jyt787c6ka5): an agent, run by sheriff doctor --read, that sorts what the
@@ -165,9 +165,8 @@ export function readInstructions(root: string, { run, runners = RUNNER_BY_NAME, 
   const { values, defaulted } = runnerSettings(root, runner);
   const result = (run ?? runners[runner]!)(given.input, { minutes, values }, READER_TASK);
   const who = "the reader of instruction files for agents";
-  // If the runner's program is missing, the reader did not run and used no default settings, so no notice about them is given.
-  if (defaulted.length && result.status !== "missing") notice?.(defaultsNotice(runner, defaulted, "sheriff doctor", who));
-  if (result.status === "missing") return { error: `${who} cannot be run: ${result.detail}` };
+  if (defaulted.length && wasRun(result)) notice?.(defaultsNotice(runner, defaulted, "sheriff doctor", who));
+  if (result.status === "missing" || result.status === "uncopied") return { error: `${who} cannot be run: ${result.detail}` };
   if (result.status === "timeout") return { error: `${who} did not end within ${result.detail}` };
   if (result.status !== "ok") return { error: `${who} failed: ${result.detail}` };
   const answer = readAnswer(result.out);

@@ -6,7 +6,7 @@ import { git } from "./diff.ts";
 import { fingerprint, isContainer, ownersOf, partOf } from "./model.ts";
 import { addRefusal, type RefusalFinding } from "./refusals.ts";
 import { reindex } from "./reindex.ts";
-import { answerOf, bearingRules, defaultsNotice, isBaseRule, RUNNER_BY_NAME, runnerSettings, wordingOf, type Runner, type RunnerTask } from "./review.ts";
+import { answerOf, bearingRules, defaultsNotice, isBaseRule, RUNNER_BY_NAME, runnerSettings, wasRun, wordingOf, type Runner, type RunnerTask } from "./review.ts";
 import { loadSpecification, writeSpecFile, type Specification } from "./spec-files.ts";
 import { aroundQuoted, findQuoted, type SessionMessage, type TypedMessage } from "./transcripts.ts";
 
@@ -310,14 +310,13 @@ export function requestApproval(
     const { runner, minutes } = loadConfig(root).review;
     const { values, defaulted } = runnerSettings(root, runner);
     const result = (run ?? RUNNER_BY_NAME[runner])(input, { minutes, values }, REQUEST_TASK);
-    // If the runner's program is missing, the reviewer does not run and uses no default settings, so no notice about them is given.
-    if (defaulted.length && result.status !== "missing") notice?.(defaultsNotice(runner, defaulted, "sheriff request-approval"));
+    if (defaulted.length && wasRun(result)) notice?.(defaultsNotice(runner, defaulted, "sheriff request-approval"));
     const verdict = result.status === "ok" ? requestVerdict(result.out, given) : null;
     if (!verdict) {
       const why =
         result.status === "ok"
           ? `the reviewer's answer cannot be read: ${result.out.trim().slice(0, 300)}`
-          : `${{ missing: "no reviewer to run", timeout: "the reviewer's run did not end within", failed: "the reviewer failed:" }[result.status]} ${result.detail}`;
+          : `${{ missing: "no reviewer to run", uncopied: "no reviewer was run:", timeout: "the reviewer's run did not end within", failed: "the reviewer failed:" }[result.status]} ${result.detail}`;
       for (const sid of given) outcomes.set(sid, { sid, approved: false, reasons: [why] });
       return;
     }

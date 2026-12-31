@@ -12927,6 +12927,7 @@
                   "skills/tools/test/unit/gates.test.ts::@spec s-tnz9zgqx8c629a7 runs the reviewer with the settings it has read, and in every review that ran with a default names each setting whose default it used and how the user confirms that setting",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-tnz9zgqx8c629a7 passes nothing to Gemini CLI or Qwen Code for an empty setting",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-tnz9zgqx8c629a7 reads the settings of the runners gemini and qwen from the user's git configuration. By default, sheriff review runs gemini with the model pro at the reasoning effort that Gemini CLI chooses, and qwen with the model and the reasoning effort that the user has chosen in Qwen Code, and says how the user confirms each default",
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-tnz9zgqx8c629a7 where git cannot copy the project's files for the reviewer, names no setting whose default sheriff review would have used, since no review ran",
                   "skills/tools/test/unit/review-task.test.ts::@spec s-tnz9zgqx8c629a7 runs the reviewer of a task with the settings of the user who pushes, and names each setting for which it used the default"
                 ]
               }

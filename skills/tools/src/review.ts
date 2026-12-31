@@ -17,7 +17,13 @@ import { loadSpecification, NOT_WORDING, type SpecNode, type Specification } fro
 import { cited, finishedTask, TASK_FILE, type FinishedTask } from "./task.ts";
 import type { Finding } from "./validate.ts";
 
-export type RunResult = { status: "ok"; out: string } | { status: "missing" | "timeout" | "failed"; detail: string };
+/**
+ * How a run of a runner ended. With the status `missing` or `uncopied`, the runner's CLI was not run: it is not installed, or git could not copy
+ * the project's files for the reviewer.
+ */
+export type RunResult = { status: "ok"; out: string } | { status: "missing" | "uncopied" | "timeout" | "failed"; detail: string };
+/** Whether the runner's CLI was run. If it was not, no default setting was used, so no notice about the settings is given. */
+export const wasRun = ({ status }: RunResult) => status !== "missing" && status !== "uncopied";
 /** What a runner is run at: the settings of its runner the user's git configuration gives, or their defaults, and the time limit. */
 export interface RunSettings {
   minutes: number;
@@ -677,7 +683,7 @@ function openedIn(workDir: string, { prompt, project }: RunnerTask): string | nu
   // Some of the CLIs accept only absolute paths, and the model does not know its working directory.
   return `${prompt}\n\nThe absolute path of the folder \`project\` is \`${copy}\`.`;
 }
-const NOT_COPIED: RunResult = { status: "failed", detail: "git could not copy the project's files for the reviewer" };
+const NOT_COPIED: RunResult = { status: "uncopied", detail: "git could not copy the project's files for the reviewer" };
 
 /** The Claude Code CLI in print mode, started in a directory of its own with no settings, memory or session, and with no tools but those that open the project's files (s-3wh8uhgn9jr2k74). */
 export const claudeRunner: Runner = (input, settings, task = REVIEW_TASK) => {
@@ -1145,10 +1151,9 @@ function verdictOn(root: string, parts: string[], kind: ReviewKind, opens: boole
   const { values, defaulted } = runnerSettings(root, runner);
   const task = { prompt: opens ? kind.files : kind.text, schema: kind.schema, ...(opens ? { project: root } : {}) };
   const result = (run ?? RUNNER_BY_NAME[runner])(inputOf(parts), { minutes, values }, task);
-  // If the runner's program is missing, the review did not run and used no default settings, so no notice about them is given.
-  if (defaulted.length && result.status !== "missing") notice?.(defaultsNotice(runner, defaulted));
+  if (defaulted.length && wasRun(result)) notice?.(defaultsNotice(runner, defaulted));
   if (result.status !== "ok") {
-    const why = { missing: "no reviewer to run", timeout: "the review did not end within", failed: "the reviewer failed:" }[result.status];
+    const why = { missing: "no reviewer to run", uncopied: "no reviewer was run:", timeout: "the review did not end within", failed: "the reviewer failed:" }[result.status];
     // The error can be that the model accepts no input as long as this one. The lengths show the author which part is too long.
     return `${why} ${result.detail}${result.status === "failed" ? `\n${lengthsOf(parts)}` : ""}`;
   }

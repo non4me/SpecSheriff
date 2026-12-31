@@ -52,7 +52,7 @@ const here = (name) => new URL(name, import.meta.url);
 const plan = JSON.parse(readFileSync(here("plan.json"), "utf8"));
 const args = process.argv.slice(2);
 const after = (option) => args[args.indexOf(option) + 1];
-const { CODEX_HOME, GEMINI_CLI_HOME, GEMINI_SYSTEM_MD, QWEN_SYSTEM_MD, HOME } = process.env;
+const { CODEX_HOME, GEMINI_CLI_HOME, GEMINI_SYSTEM_MD, QWEN_HOME, QWEN_SYSTEM_MD, HOME } = process.env;
 if (args[0] === "sandbox") {
   const [program, ...rest] = args.slice(args.indexOf("--") + 1);
   appendFileSync(here("sandbox.jsonl"), JSON.stringify({ args, cwd: process.cwd(), home: CODEX_HOME, reviewed: existsSync(here("seen.json")) }) + "\\n");
@@ -75,7 +75,8 @@ const agent = args.includes("--agent") ? HOME + "/.gemini/config/agents/" + afte
 const prompt = readFileSync(instructions ?? agent ?? GEMINI_SYSTEM_MD ?? QWEN_SYSTEM_MD ?? after("--system-prompt-file"), "utf8");
 const option = ["--json-schema", "--output-schema"].find((name) => args.includes(name));
 const schema = option ? after(option).startsWith("{") ? after(option) : readFileSync(after(option).replace(/^@/, ""), "utf8") : null;
-const settings = GEMINI_CLI_HOME ? JSON.parse(readFileSync(GEMINI_CLI_HOME + "/.gemini/settings.json", "utf8")) : null;
+const settingsFile = GEMINI_CLI_HOME ? GEMINI_CLI_HOME + "/.gemini/settings.json" : QWEN_HOME ? QWEN_HOME + "/settings.json" : null;
+const settings = settingsFile ? JSON.parse(readFileSync(settingsFile, "utf8")) : null;
 writeFileSync(here("seen.json"), JSON.stringify({ args, cwd: process.cwd(), files, prompt, text: prompt + "\\n" + readFileSync(0, "utf8"), settings, schema }));
 if (plan.end === "fail") { console.error("Prompt is too long"); process.exit(1); }
 if (plan.end === "endless") await new Promise((done) => setTimeout(done, 60000));
@@ -85,8 +86,8 @@ else console.log(JSON.stringify(GEMINI_SYSTEM_MD ? { response: JSON.stringify(ve
 `;
 
 /**
- * Reviews the commit being made in `root` or, where `task` is given, the task whose last commit it is. The CLI of the given runner is the stand-in. The function returns the findings and
- * what the stand-in recorded.
+ * Reviews the commit being made in `root` or, where the commit `task` is given, the task whose last commit is `task`. A stand-in takes the place of the given runner's CLI. The function returns
+ * the findings, the notices and what the stand-in recorded. `seen` is null if the stand-in was not run.
  */
 async function reviewed(root: string, runner: Name, { message = `Opening (${sid("open")})\n`, minutes = 5, task, ...plan }: Partial<Plan> & { message?: string; minutes?: number; task?: string } = {}) {
   const config = join(root, "sheriff.config.json");
@@ -100,9 +101,12 @@ async function reviewed(root: string, runner: Name, { message = `Opening (${sid(
   const saved = Object.fromEntries(Object.keys(given).map((key) => [key, process.env[key]]));
   Object.assign(process.env, given);
   try {
-    const findings = await (task ? reviewTask(root, task, task) : review(root, message));
+    const notices: string[] = [];
+    const notice = (said: string) => void notices.push(said);
+    const findings = await (task ? reviewTask(root, task, task, { notice }) : review(root, message, { notice }));
     const sandboxed: Sandboxed[] = existsSync(join(bin, "sandbox.jsonl")) ? readFileSync(join(bin, "sandbox.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
-    return { findings, sandboxed, seen: JSON.parse(readFileSync(join(bin, "seen.json"), "utf8")) as Seen };
+    const seen = existsSync(join(bin, "seen.json")) ? JSON.parse(readFileSync(join(bin, "seen.json"), "utf8")) : null;
+    return { findings, notices, sandboxed, seen: seen as Seen };
   } finally {
     for (const [key, value] of Object.entries(saved)) {
       if (value === undefined) delete process.env[key];
@@ -298,26 +302,52 @@ test("@spec s-nyh9yk22ba6g77q tells a reviewer that opens the tests and the code
   assert.doesNotMatch(SYSTEM_PROMPT, /folder `project`/);
 });
 
+/** The part of what each runner's CLI is given that decides which tools its model has. */
+const TOOLS_GIVEN: Record<string, (seen: Seen) => unknown> = {
+  claude: ({ args }) => args[args.indexOf("--tools") + 1],
+  codex: ({ args }) => args.filter((a) => a.startsWith("permissions.") || a === "-s"),
+  gemini: ({ settings }) => settings.tools.core.join(","),
+  qwen: ({ args }) => args[args.indexOf("--core-tools") + 1],
+};
+const READING: Record<string, unknown> = {
+  claude: "Read,Grep,Glob",
+  codex: ['permissions.reviewer.filesystem={":minimal"="read",":workspace_roots"={"."="read"}}'],
+  gemini: "read_file,grep_search,glob,list_directory",
+  qwen: "structured_output,read_file,grep_search,glob,list_directory",
+};
+/**
+ * The options and the settings that each CLI except `codex` is given. These CLIs let their tools open only what is in the working directory, unless an option or a setting names another
+ * folder or turns off the permission checks. None of the options and settings listed here does so. For `codex`, the permissions in READING name what it can read.
+ */
+const GIVEN: Record<string, { options: string[]; settings: string[] }> = {
+  claude: {
+    options: [
+      "-p", "--model", "--fallback-model", "--effort", "--tools", "--setting-sources", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--output-format",
+      "--json-schema", "--system-prompt-file",
+    ],
+    settings: [],
+  },
+  gemini: { options: ["--prompt=", "--output-format", "--approval-mode", "--extensions", "--model"], settings: ["tools", "modelConfigs"] },
+  qwen: { options: ["--json-schema", "--output-format", "--approval-mode", "--chat-recording=false", "--core-tools", "--exclude-tools"], settings: ["security", "memory"] },
+};
+/** Checks that the reviewer's tools can only read, and that they can read only the copy of the project's files. The working directory contains nothing else. */
+function assertReadsOnlyTheCopy(runner: Name, seen: Seen): void {
+  assert.ok(Object.keys(seen.files).every((path) => path.startsWith("project/")), runner);
+  assert.deepEqual(TOOLS_GIVEN[runner]!(seen), READING[runner], runner);
+  const given = GIVEN[runner];
+  if (!given) return;
+  assert.deepEqual(seen.args.filter((a) => a.startsWith("-")), given.options, runner);
+  assert.deepEqual(Object.keys(seen.settings ?? {}), given.settings, runner);
+  if (given.options.includes("--approval-mode")) assert.equal(seen.args[seen.args.indexOf("--approval-mode") + 1], "default", runner);
+}
+
 test("@spec s-nyh9yk22ba6g77q lets the reviewer of a commit read only the files that git tracks, as they are after the commit, and gives it no means to change them", async () => {
   const root = project();
   put(root, "notes-of-the-author.txt", "Why I did it.\n");
-  const tools: Record<string, (seen: Seen) => unknown> = {
-    claude: ({ args }) => args[args.indexOf("--tools") + 1],
-    codex: ({ args }) => args.filter((a) => a.startsWith("permissions.")),
-    gemini: ({ settings }) => settings.tools.core.join(","),
-    qwen: ({ args }) => args[args.indexOf("--core-tools") + 1],
-  };
-  const reading = {
-    claude: "Read,Grep,Glob",
-    codex: ['permissions.reviewer.filesystem={":minimal"="read",":workspace_roots"={"."="read"}}'],
-    gemini: "read_file,grep_search,glob,list_directory",
-    qwen: "structured_output,read_file,grep_search,glob,list_directory",
-  } as Record<string, unknown>;
   for (const runner of OPENING) {
     const { seen } = await reviewed(root, runner);
     assert.ok(!Object.keys(seen.files).some((path) => path.includes("notes-of-the-author")), runner);
-    assert.ok(Object.keys(seen.files).every((path) => path.startsWith("project/")), runner);
-    assert.deepEqual(tools[runner]!(seen), reading[runner], runner);
+    assertReadsOnlyTheCopy(runner, seen);
   }
 });
 
@@ -333,6 +363,31 @@ test("@spec s-avvnasjhsfkgajh where the reviewer opens the project's files itsel
   }
   // Only the reviewer of a commit or of a task opens the project's files.
   for (const task of [REQUEST_TASK, READER_TASK]) assert.equal(task.project, undefined);
+});
+
+/** What each runner's review of a commit and its review of a task return where git cannot copy the project's files for the reviewer. */
+async function uncopied() {
+  const [commit, { root, task }] = [project(), finished()];
+  for (const damaged of [commit, root]) {
+    // Without this object, git cannot write out a file that no rule of the review concerns.
+    const blob = git(damaged, "rev-parse", ":notes.txt").stdout.trim();
+    rmSync(join(damaged, ".git", "objects", blob.slice(0, 2), blob.slice(2)), { force: true });
+  }
+  const results: Array<[Name, Awaited<ReturnType<typeof reviewed>>]> = [];
+  for (const runner of OPENING) results.push([runner, await reviewed(commit, runner)], [runner, await reviewed(root, runner, { task })]);
+  return results;
+}
+
+test("@spec s-94k7b6r5kf65udf refuses the commit or the push where git cannot copy the project's files for the reviewer, and says that this is why no reviewer was run", async () => {
+  for (const [runner, { findings, seen }] of await uncopied()) {
+    assert.deepEqual(findings.map((f) => [f.message, Boolean(f.reported)]), [["no reviewer was run: git could not copy the project's files for the reviewer", false]], runner);
+    assert.equal(seen, null, runner);
+  }
+});
+
+test("@spec s-tnz9zgqx8c629a7 where git cannot copy the project's files for the reviewer, names no setting whose default sheriff review would have used, since no review ran", async () => {
+  for (const [runner, { notices }] of await uncopied()) assert.deepEqual(notices, [], runner);
+  assert.notDeepEqual((await usually("claude")).notices, []);
 });
 
 test("@spec s-3wh8uhgn9jr2k74 where the reviewer opens the project's files itself, gives Claude Code no tools other than Read, Grep, Glob and the one with which it gives its answer", async () => {
@@ -478,20 +533,13 @@ test("@spec s-exg7j42k5uw7y8f gives the reviewer of a task the text of each piec
 });
 
 test("@spec s-4uatwmdqxdvef94 tells a task's reviewer that opens the code and the tests itself where they are, lets it read only the files that git tracks, as they are after the push, and lets it change nothing", async () => {
-  const reads: Record<string, (seen: Seen) => boolean> = {
-    claude: ({ args }) => args[args.indexOf("--tools") + 1] === "Read,Grep,Glob",
-    codex: ({ args }) => args.includes('permissions.reviewer.filesystem={":minimal"="read",":workspace_roots"={"."="read"}}') && !args.includes("-s"),
-    gemini: ({ settings }) => settings.tools.core.join() === "read_file,grep_search,glob,list_directory",
-    qwen: ({ args }) => args[args.indexOf("--core-tools") + 1] === "structured_output,read_file,grep_search,glob,list_directory",
-  };
   for (const runner of OPENING) {
     const { seen } = await taskUsually(runner);
     assert.match(seen.prompt, /The folder `project` in your working directory holds the files that git tracks in the project's repository, as the push leaves them\./, runner);
     assert.match(seen.prompt, /names each piece of code and each test by the path of its file in that folder and by its lines, without its text/, runner);
     const [, path] = /The absolute path of the folder `project` is `([^`]+)`\./.exec(seen.prompt) ?? [];
     assert.equal(basename(dirname(path!)), basename(seen.cwd), runner);
-    assert.ok(Object.keys(seen.files).every((file) => file.startsWith("project/")), runner);
-    assert.ok(reads[runner]!(seen), `${runner}: ${seen.args.join(" ")}`);
+    assertReadsOnlyTheCopy(runner, seen);
   }
 });
 
