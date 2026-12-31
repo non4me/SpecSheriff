@@ -10540,6 +10540,7 @@
                 ],
                 "tests": [
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q finds which file each part of the commit's diff belongs to, whatever characters the file's path contains",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer a commit's change to a submodule whatever the user's git settings on submodules say, even where the commit changes nothing else",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the commit's change, without the files generated from the specification, even where the commit changes so many of them that their paths are too long for one command line",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording and shows it the tests of each rule that a SpecTag binds, before or after the commit, to code or a test that the commit adds, changes or removes, even where the commit's message does not name the rule",
                   "skills/tools/test/unit/gates.test.ts::@spec s-nyh9yk22ba6g77q gives the reviewer the wording and the tests of each rule whose test the commit removes or binds to another rule, with the tests as the commit leaves them",

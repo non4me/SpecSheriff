@@ -471,7 +471,7 @@ async function prepare(root: string, text: string, canOpen: () => boolean): Prom
   // changes are named to the reviewer, so that their absence does not read as something the commit leaves out.
   const changed = changes(root);
   const left = [...generated].filter((path) => changed.some((c) => c.path === path || c.before === path)).sort();
-  const diff = changed.length ? without(generated, (form) => printed(root, "diff", base(root), ...form)) : "";
+  const diff = without(generated, (form) => printed(root, "diff", base(root), ...form));
   sections.push(`# The change\n\n\`\`\`diff\n${diff}\`\`\``);
   if (left.length) {
     const list = left.map((path) => `- ${path}`).join("\n");
@@ -490,8 +490,8 @@ function printed(root: string, ...args: string[]): string {
   return run.out;
 }
 
-/** The options with which git prints a change in the same form whatever the user's git configuration says. */
-const DIFF_FORM = ["--no-color", "--no-ext-diff", "--submodule=short", "--src-prefix=a/", "--dst-prefix=b/"];
+/** The options with which git prints each changed file and each changed submodule in a section of its own, with a header, even where the user's git settings say otherwise. */
+const DIFF_FORM = ["--no-color", "--no-ext-diff", "--submodule=short", "--ignore-submodules=dirty", "--src-prefix=a/", "--dst-prefix=b/"];
 
 /**
  * Returns a change without the sections for the files in `left`. `print` has git print the change with the options that it is given. The sections

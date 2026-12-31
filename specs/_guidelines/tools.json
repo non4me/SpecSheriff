@@ -10820,10 +10820,10 @@
                     "tests": [
                       "skills/tools/test/unit/review-refused-task.test.ts::@spec s-7sawgstferpc5ja also finds a refusal whose commit is the very commit whose files the reviewer is to judge",
                       "skills/tools/test/unit/review-refused-task.test.ts::@spec s-7sawgstferpc5ja finds in the log the latest refusal whose subject is the title of the task and whose commit is an ancestor of the commit whose files the reviewer is to judge",
+                      "skills/tools/test/unit/review-refused-task.test.ts::@spec s-7sawgstferpc5ja gives the reviewer a commit's change to a submodule whatever the user's git settings on submodules say",
                       "skills/tools/test/unit/review-refused-task.test.ts::@spec s-7sawgstferpc5ja gives the reviewer each finding of the earlier refusal, with everything that the log records about the finding",
                       "skills/tools/test/unit/review-refused-task.test.ts::@spec s-7sawgstferpc5ja gives the reviewer the change made by a commit even where the commit changes so many files generated from the specification that their paths are too long for one command line",
                       "skills/tools/test/unit/review-refused-task.test.ts::@spec s-7sawgstferpc5ja gives the reviewer the change made by each commit, other than a merge commit, that has the refused commit among its ancestors and that is reachable from the commit whose files the reviewer is to judge",
-                      "skills/tools/test/unit/review-refused-task.test.ts::@spec s-7sawgstferpc5ja gives the reviewer the change to a submodule even where the user has set git to print such a change as a list of commits",
                       "skills/tools/test/unit/review-refused-task.test.ts::@spec s-7sawgstferpc5ja leaves the changes to the task file and to the files generated from the specification out of the changes that the reviewer is given"
                     ]
                   }

@@ -17,7 +17,7 @@ import { approve } from "../../src/approvals.ts";
 import { fingerprint } from "../../src/model.ts";
 import { reindex, writeLists } from "../../src/reindex.ts";
 import { recordingSystemCalls } from "../system-calls.ts";
-import { approveSpecification, codeProject, editSpec, forget, generatingMany, git, nodeIn, OPEN, OPEN_TEST, put, titlesOf, withGenerator } from "../code-project.ts";
+import { approveSpecification, codeProject, editSpec, forget, generatingMany, git, nodeIn, OPEN, OPEN_TEST, put, stageSubmodule, SUBMODULE_SETTINGS, titlesOf, withGenerator } from "../code-project.ts";
 
 const CHANGED_OPEN = OPEN.replace("return amount;", "return amount * 2;");
 const texts = (findings: Array<{ where: string; message: string }>) => findings.map((f) => `${f.where}: ${f.message}`);
@@ -957,7 +957,7 @@ test("@spec s-94k7b6r5kf65udf refuses the commit where git cannot print what the
   put(root, "src/open.ts", CHANGED_OPEN);
   git(root, "add", "-A");
   forget(root, "HEAD", "docs/notes.md");
-  await assert.rejects(review(root, `Accounts (${sid("open")})\n`, { run: () => assert.fail("the reviewer is run") }), /git diff failed/);
+  await assert.rejects(review(root, `Accounts (${sid("open")})\n`, { run: () => assert.fail("the reviewer is run") }), /git diff failed, so the SpecSheriff tools cannot tell what has changed/);
 });
 
 test("@spec s-nyh9yk22ba6g77q leaves a file generated from the specification out of the commit's change even where the user has set git to detect copies and the file is a copy of another file", async () => {
@@ -977,6 +977,16 @@ test("@spec s-nyh9yk22ba6g77q leaves a file generated from the specification out
   assert.match(change, /^\+One more line\.$/m);
   assert.match(change, /^rename to docs\/new\.md$/m);
   assert.doesNotMatch(change, /gen\/titles\.txt/);
+});
+
+test("@spec s-nyh9yk22ba6g77q gives the reviewer a commit's change to a submodule whatever the user's git settings on submodules say, even where the commit changes nothing else", async () => {
+  for (const [name, value] of SUBMODULE_SETTINGS) {
+    const root = codeProject();
+    git(root, "config", name, value);
+    stageSubmodule(root, "vendor/lib");
+    const input = await reviewInput(root, `The library\n\nImplementation-Needs-No-Change: ${sid("open")}\n`);
+    assert.match(sectionOf(input, "The change")!, /^diff --git a\/vendor\/lib b\/vendor\/lib$/m, name);
+  }
 });
 
 test("@spec s-nyh9yk22ba6g77q shows the reviewer that the commit deletes a file even where git takes a file generated from the specification for that file, renamed", async () => {

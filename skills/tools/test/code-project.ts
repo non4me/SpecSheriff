@@ -88,6 +88,15 @@ export function forget(root: string, commit: string, path: string): void {
   rmSync(join(root, ".git", "objects", blob.slice(0, 2), blob.slice(2)), { force: true });
 }
 
+/** Settings that make git hide changes to submodules or print them as a list of commits. */
+export const SUBMODULE_SETTINGS = [["diff.ignoreSubmodules", "all"], ["diff.submodule", "log"]] as const;
+
+/** Stages a new submodule at `path`. Its commit does not exist, and git does not check that it does. */
+export function stageSubmodule(root: string, path: string): void {
+  mkdirSync(join(root, path), { recursive: true });
+  git(root, "update-index", "--add", "--cacheinfo", `160000,${"1".repeat(40)},${path}`);
+}
+
 /** The base's rule on a project's own generators, which the rule listing them refines. */
 export const OWN_GENERATORS = "s-km4x4s26kv7pjze";
 
