@@ -389,10 +389,9 @@ export function bearingRules(spec: Specification, sid: string): string[] {
  * Returns what the reviewer is given for a commit, and which of the reviewer's judgements the commit needs (s-vp24dqydygztqbt). Each of the
  * `parts` of what the reviewer is given begins with a first-level heading that names the part. `due` says whether the commit needs any
  * judgement. `onlyComments` says whether it needs only the judgement on comments. `canOpen` finds out whether the reviewer can open the project's
- * files itself, and is called only where the commit needs a judgement. `opens` is its answer. `failure` says why the review cannot be carried
- * out, or is null.
+ * files itself, and is called only where the commit needs a judgement. `opens` is its answer.
  */
-async function prepare(root: string, text: string, canOpen: () => boolean): Promise<{ parts: string[]; failure: string | null; due: boolean; onlyComments: boolean; opens: boolean }> {
+async function prepare(root: string, text: string, canOpen: () => boolean): Promise<{ parts: string[]; due: boolean; onlyComments: boolean; opens: boolean }> {
   const spec = loadSpecification(root);
   const config = loadConfig(root);
   const commit = await readCommit(root, config, spec);
@@ -472,19 +471,13 @@ async function prepare(root: string, text: string, canOpen: () => boolean): Prom
   // changes are named to the reviewer, so that their absence does not read as something the commit leaves out.
   const changed = changes(root);
   const left = [...generated].filter((path) => changed.some((c) => c.path === path || c.before === path)).sort();
-  let diff = "";
-  let failure: string | null = null;
-  try {
-    if (changed.length) diff = without(generated, (form) => printed(root, "diff", base(root), ...form));
-  } catch (error) {
-    failure = (error as Error).message;
-  }
+  const diff = changed.length ? without(generated, (form) => printed(root, "diff", base(root), ...form)) : "";
   sections.push(`# The change\n\n\`\`\`diff\n${diff}\`\`\``);
   if (left.length) {
     const list = left.map((path) => `- ${path}`).join("\n");
     sections.push(`# The files left out of the change\n\nThe commit changes these files, which are generated from the specification. They contain what a project's generator wrote, and another check compares them with what the nodes produce. They are left out of the change:\n\n${list}`);
   }
-  return { parts: sections, failure, due, onlyComments: due && !beyondComments, opens };
+  return { parts: sections, due, onlyComments: due && !beyondComments, opens };
 }
 
 /**
@@ -498,7 +491,7 @@ function printed(root: string, ...args: string[]): string {
 }
 
 /** The options with which git prints a change in the same form whatever the user's git configuration says. */
-const DIFF_FORM = ["--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"];
+const DIFF_FORM = ["--no-color", "--no-ext-diff", "--submodule=short", "--src-prefix=a/", "--dst-prefix=b/"];
 
 /**
  * Returns a change without the sections for the files in `left`. `print` has git print the change with the options that it is given. The sections
@@ -1233,10 +1226,10 @@ const placeOf = ({ file, line }: Verdict["findings"][number]) => (file === null 
  */
 export async function review(root: string, text: string, options: ReviewOptions = {}): Promise<Finding[]> {
   const config = loadConfig(root);
-  const { parts, failure, due, onlyComments, opens } = await prepare(root, text, options.run ? () => false : OPENS[config.review.runner]);
+  const { parts, due, onlyComments, opens } = await prepare(root, text, options.run ? () => false : OPENS[config.review.runner]);
   if (!due) return [];
   const where = "the review";
-  const verdict = failure ?? verdictOn(root, parts, OF_COMMIT, opens, config.review, options);
+  const verdict = verdictOn(root, parts, OF_COMMIT, opens, config.review, options);
   if (typeof verdict === "string") return [{ where, message: verdict, ...(onlyComments ? { reported: true as const } : {}) }];
   // Where the commit leaves the specification a draft, a finding on a statement that a rule's implementation needs no change is
   // disregarded (s-kgqxg4gunzynwsv). A finding on comments is only a warning, so the

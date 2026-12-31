@@ -86,7 +86,8 @@ export function trackedFiles(root: string): string[] {
 
 /**
  * The commit being made: the differences, line by line, between the working tree and the commit that `ref` names, by default the last one. A file
- * that git does not know yet counts as added in full.
+ * that git does not know yet counts as added in full. Where git fails, this function throws. If it returned nothing instead, the checks would pass
+ * a commit that they have not read.
  */
 export function changes(root: string, ref = "HEAD"): FileChange[] {
   const out: FileChange[] = [];
@@ -96,7 +97,9 @@ export function changes(root: string, ref = "HEAD"): FileChange[] {
   // Whether the lines read so far for the current file include its first hunk. A line of a hunk that starts with `--- ` or
   // `+++ `, such as a removed line `-- note`, is a line of the file and not one of its headers.
   let inHunk = false;
-  for (const raw of git(root, "diff", base(root, ref), "-U0", "-M", "--no-color", "--no-ext-diff").out.split("\n")) {
+  const diff = git(root, "diff", base(root, ref), "-U0", "-M", "--no-color", "--no-ext-diff");
+  if (!diff.ok) throw new Error("git diff failed, so the SpecSheriff tools cannot tell what has changed");
+  for (const raw of diff.out.split("\n")) {
     if (raw.startsWith("diff --git ")) {
       const m = / ("b\/(?:[^"\\]|\\.)*"|b\/.*)$/.exec(raw);
       current = { path: m ? unquoted(m[1]!).slice(2) : "", added: [], removed: [] };

@@ -949,21 +949,15 @@ test("@spec s-nyh9yk22ba6g77q gives the reviewer the commit's change, without th
   assert.doesNotMatch(change, /\ndiff --git a\/gen\//);
 });
 
-test("@spec s-94k7b6r5kf65udf refuses a commit that changes code where git cannot print the commit's change, and only warns where the commit changes nothing but comments", async () => {
-  // The last commit needs no judgement, so nothing is said about it.
-  const commits: Array<[string, string, boolean[]]> = [["src/close.ts", OPEN, [false]], ["src/close.ts", "// Closes an account.\n", [true]], ["docs/close.md", "Closing.\n", []]];
-  for (const [path, text, warnings] of commits) {
-    const root = codeProject();
-    put(root, "docs/notes.md", "The first line.\n");
-    commitAll(root, "notes");
-    put(root, "docs/notes.md", "The second line.\n");
-    forget(root, "HEAD", "docs/notes.md");
-    // Git does not know this file yet, so it is seen as changed even though git cannot print the change.
-    put(root, path, text);
-    const findings = await review(root, `Accounts (${sid("open")})\n`, { run: () => assert.fail("the reviewer is run") });
-    assert.deepEqual(findings.map((f) => Boolean(f.reported)), warnings);
-    for (const f of findings) assert.match(f.message, /git diff failed/);
-  }
+test("@spec s-94k7b6r5kf65udf refuses the commit where git cannot print what the commit changes, since the tools then cannot tell which judgements the commit needs", async () => {
+  const root = codeProject();
+  put(root, "docs/notes.md", "The first line.\n");
+  commitAll(root, "notes");
+  put(root, "docs/notes.md", "The second line.\n");
+  put(root, "src/open.ts", CHANGED_OPEN);
+  git(root, "add", "-A");
+  forget(root, "HEAD", "docs/notes.md");
+  await assert.rejects(review(root, `Accounts (${sid("open")})\n`, { run: () => assert.fail("the reviewer is run") }), /git diff failed/);
 });
 
 test("@spec s-nyh9yk22ba6g77q leaves a file generated from the specification out of the commit's change even where the user has set git to detect copies and the file is a copy of another file", async () => {

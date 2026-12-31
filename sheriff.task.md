@@ -25,3 +25,6 @@ Only a push that sends the last commit of a task shows everything that the task 
 - [x] **The reviewer is never given only a part of the changes without anyone noticing.** The reviewer is given all the changes to files that are not generated from the specification, however many generated files there are. If git cannot print a change that the reviewer is to judge, `sheriff review` says that the review cannot be carried out. When the reviewer judges a task that was refused before, it also judges what has changed in the task file since then.
   Rules: §s-94k7b6r5kf65udf, §s-nyh9yk22ba6g77q, §s-jveggrtm8vebprw, §s-7sawgstferpc5ja
   Takes into account: §s-4uatwmdqxdvef94, §s-vp24dqydygztqbt, §s-qyjw8xez6t6adc3, §s-3bupkra3tg7wd6c
+- [x] **A commit is refused if git cannot print what it changes.** Until now, the SpecSheriff tools took such a commit for one that changes nothing, so it passed without a review. The reviewer is also given the change to a submodule in the same form whatever the user's git settings say.
+  Rules: §s-94k7b6r5kf65udf, §s-nyh9yk22ba6g77q, §s-7sawgstferpc5ja
+  Takes into account: §s-vp24dqydygztqbt, §s-jveggrtm8vebprw, §s-pcnyfp7gev7syax

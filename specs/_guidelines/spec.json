@@ -10804,7 +10804,7 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/agy-runner.test.ts::@spec s-94k7b6r5kf65udf gives the reason that Antigravity CLI reports in the error field of the JSON object that it prints",
-                  "skills/tools/test/unit/gates.test.ts::@spec s-94k7b6r5kf65udf refuses a commit that changes code where git cannot print the commit's change, and only warns where the commit changes nothing but comments",
+                  "skills/tools/test/unit/gates.test.ts::@spec s-94k7b6r5kf65udf refuses the commit where git cannot print what the commit changes, since the tools then cannot tell which judgements the commit needs",
                   "skills/tools/test/unit/gates.test.ts::@spec s-94k7b6r5kf65udf refuses the commit where the runner's CLI exits with an error, and states the reason that the CLI reports, wherever in its output the CLI prints it",
                   "skills/tools/test/unit/gemini-qwen-runners.test.ts::@spec s-94k7b6r5kf65udf gives the reason that Gemini CLI reports in the JSON object at the end of its standard error, and the one that Qwen Code reports in the last event that it prints",
                   "skills/tools/test/unit/review-files.test.ts::@spec s-94k7b6r5kf65udf refuses the commit or the push where git cannot copy the project's files for the reviewer, and says that this is why no reviewer was run",

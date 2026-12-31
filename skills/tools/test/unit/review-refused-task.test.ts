@@ -1,7 +1,7 @@
 // The review of a task that the reviewer has refused before: how the refusal is found in the log, and what the reviewer is given because of it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { approve } from "../../src/approvals.ts";
 import { addRefusal, refusalsFile } from "../../src/refusals.ts";
@@ -177,6 +177,20 @@ test("@spec s-7sawgstferpc5ja gives the reviewer the change made by a commit eve
   const changes = part(input, "The changes made since the earlier review")!;
   assert.match(changes, /^\+The text of two\.$/m);
   assert.doesNotMatch(changes, /^diff --git a\/gen\//m);
+});
+
+test("@spec s-7sawgstferpc5ja gives the reviewer the change to a submodule even where the user has set git to print such a change as a list of commits", async () => {
+  const root = codeProject();
+  await reviewed(root, work(root, "one"), { findings: [WRONG] });
+  git(root, "config", "diff.submodule", "log");
+  put(root, TASK, taskText(TITLE, stepText("Writing one.", cite("open"))));
+  mkdirSync(join(root, "vendor/lib"), { recursive: true });
+  git(root, "add", "-A");
+  git(root, "update-index", "--add", "--cacheinfo", `160000,${"1".repeat(40)},vendor/lib`);
+  git(root, "commit", "-qnm", "Vendor: the library");
+  assert.match(git(root, "show", "--format=", "HEAD").stdout, /^Submodule vendor\/lib /m);
+  const { input } = await reviewed(root, work(root, "one", "two"));
+  assert.match(part(input, "The changes made since the earlier review")!, /^## Vendor: the library\n\n```diff\ndiff --git a\/vendor\/lib b\/vendor\/lib$/m);
 });
 
 test("@spec s-94k7b6r5kf65udf refuses the push where git cannot read a change that the reviewer is to be given, and says so", async () => {
