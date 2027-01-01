@@ -12,12 +12,22 @@ export interface RefusalFinding {
   line?: number | null;
 }
 
-/** A line of the log that holds a refusal. */
-export interface Refusal {
-  at: string;
-  subject: string;
+/** What the reviewer judged, by which a later review finds the refusal. */
+export interface Judged {
   /** Only in a refusal of a task: the commit whose files the reviewer judged. */
   commit?: string;
+  /** The title of the step. Like `parent` and `tree`, it is present only in a refusal of a commit that marks a step of a task as done and that has a parent. */
+  step?: string;
+  /** The hash of the commit's parent. */
+  parent?: string;
+  /** The hash of the git tree that holds the files of the refused commit. */
+  tree?: string;
+}
+
+/** A line of the log that holds a refusal. */
+export interface Refusal extends Judged {
+  at: string;
+  subject: string;
   findings: RefusalFinding[];
 }
 
@@ -60,13 +70,13 @@ function addLines(root: string, lines: object[]): void {
 
 /**
  * Adds a refusal to the log (s-33ayhgzqvqcf8qu), given the findings that led to it. With no such finding, there is no refusal, and nothing
- * is added. `commit` is given only where a task is refused: the commit whose files the reviewer judged. Where the line cannot be added,
- * `notice` is told why, and the function returns as usual, so the refusal itself is unaffected.
+ * is added. `judged` is given only where a task or a step of a task is refused. Where the line cannot be added, `notice` is told why, and
+ * the function returns as usual, so the refusal itself is unaffected.
  */
-export function addRefusal(root: string, subject: string, findings: RefusalFinding[], notice?: (message: string) => void, commit?: string): void {
+export function addRefusal(root: string, subject: string, findings: RefusalFinding[], notice?: (message: string) => void, judged: Judged = {}): void {
   if (!findings.length) return;
   try {
-    addLines(root, [{ at: now(), subject, commit, findings }]);
+    addLines(root, [{ at: now(), subject, ...judged, findings }]);
   } catch (error) {
     notice?.(`sheriff: this refusal could not be added to the log of the reviewer's refusals: ${(error as Error).message}\n`);
   }
@@ -94,6 +104,15 @@ export function readRefusals(root: string): RefusalLog {
  */
 export function earlierRefusal(root: string, title: string, judged: string): Refusal | undefined {
   return readRefusals(root).refusals.findLast(({ subject, commit }) => subject === title && commit !== undefined && git(root, "merge-base", "--is-ancestor", commit, judged).ok);
+}
+
+/**
+ * Finds an earlier refusal of a step in the log (s-syq7zumxwe573jt). Of the refusals of commits that marked the step with the given title and
+ * had the given parent, it returns the latest one whose tree, which holds the files of the refused commit, is still in the repository. Returns
+ * undefined where the log contains no such refusal.
+ */
+export function earlierStepRefusal(root: string, title: string, parent: string): Refusal | undefined {
+  return readRefusals(root).refusals.findLast((refusal) => refusal.step === title && refusal.parent === parent && git(root, "cat-file", "-e", `${refusal.tree}^{tree}`).ok);
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);

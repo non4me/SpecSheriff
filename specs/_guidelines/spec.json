@@ -8,7 +8,7 @@
       "sid": "s-fca9eumq4jabf6n",
       "kind": "section",
       "title": "Working with the specification",
-      "status": "draft",
+      "status": "approved",
       "text": "How the specification is kept and implemented.",
       "refs": [],
       "children": [
@@ -7435,7 +7435,7 @@
           "sid": "s-m4dxqgfgew9afer",
           "kind": "section",
           "title": "The checks and the procedures",
-          "status": "draft",
+          "status": "approved",
           "text": "How a change to the specification or the code is checked, and how the procedures that SpecSheriff provides behave.",
           "refs": [],
           "children": [
@@ -10735,12 +10735,12 @@
               "sid": "s-jveggrtm8vebprw",
               "kind": "TextRule",
               "title": "The review of a task or a step that was refused before",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "cd99c8f7b126d2456c83c07388e0f4cdc9817d72de5d50f471c5155956e3d845",
+                "fingerprint": "a0b96011c600894b4e683d567a388cfd34aa056ab99c83c4eefa9f394ff54c75",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-31T14:29:11Z"
+                "updatedAt": "2026-12-31T19:08:31Z"
               },
               "text": "When the independent reviewer (§s-m4h279nbaqkpa3t) reviews a task (§s-rrgwyrexcb2schp) that it has refused before, or a commit that marks the same step of a task as a commit that it has refused before, the SpecSheriff tools also give it the findings of the latest refusal and the changes made since that refusal. For a task, these are the changes made by the commits that build on those of the refused push. For a commit, they are the differences between the files of the refused commit and those of the new one. The reviewer judges whether each of these findings has been resolved. A finding that has not been resolved is a finding of the new review too. Beyond that, the reviewer judges only these changes and, for a commit, each statement in its message that a rule's implementation needs no change.\n\nThe SpecSheriff tools take the findings from the log of the reviewer's refusals (§s-ha5knz6fw2kcemj). The reviewer judges the whole task or the whole commit where any of the following holds:\n- the log does not hold the refusal, for example because the refused push was made on another machine;\n- the refused commits of the task are no longer in the history that the push sends, for example because their author has rebased them;\n- another commit has been made since the commit was refused.",
               "reason": "The reviewer has already judged everything that has not changed since the refusal. A second review of the whole task or the whole commit would cost about as much as the first one. It could also raise findings about code that the first review passed.",
@@ -10787,7 +10787,11 @@
                   }
                 ],
                 "tests": [
+                  "skills/tools/test/unit/review-files.test.ts::@spec s-jveggrtm8vebprw gives a commit that marks a previously refused step the kind of review meant for such a commit, both where the reviewer opens the project's files itself and where it is given their text",
                   "skills/tools/test/unit/review-files.test.ts::@spec s-jveggrtm8vebprw gives a previously refused task the kind of review meant for such a task, both where the reviewer opens the project's files itself and where it is given their text",
+                  "skills/tools/test/unit/review-refused-step.test.ts::@spec s-jveggrtm8vebprw has the reviewer judge the whole commit in two cases: the log does not hold the earlier refusal, or another commit has been made since that refusal",
+                  "skills/tools/test/unit/review-refused-step.test.ts::@spec s-jveggrtm8vebprw where the reviewer has refused a commit that marks the same step, gives it the findings of the latest refusal and the differences between the files of the refused commit and those of the new one, in addition to what the reviewer of any commit is given",
+                  "skills/tools/test/unit/review-refused-step.test.ts::@spec s-jveggrtm8vebprw where the reviewer has refused the step before, tells the reviewer to judge whether each finding of the refusal has been resolved, to repeat each one that has not been, and beyond that to judge only the changes made since then and each statement in the message that a rule's implementation needs no change",
                   "skills/tools/test/unit/review-refused-task.test.ts::@spec s-jveggrtm8vebprw has the reviewer judge the whole task in two cases: the log contains no earlier refusal of the task, or the refused commits are no longer in the history that the push sends",
                   "skills/tools/test/unit/review-refused-task.test.ts::@spec s-jveggrtm8vebprw where the reviewer has refused the task before, gives it the findings of the latest refusal and the changes made since then, in addition to what the reviewer of any task is given",
                   "skills/tools/test/unit/review-refused-task.test.ts::@spec s-jveggrtm8vebprw where the reviewer has refused the task before, tells the reviewer to judge whether each finding of the refusal has been resolved, to repeat each one that has not, and beyond that to judge only the changes made since then"

@@ -116,7 +116,11 @@ A task is a change that is planned in steps in the task file, `sheriff.task.md`,
 marks a step in the task file as done, the commit-msg hook asks an independent reviewer whether the commit carries out that step: whether it does
 everything that the step calls for and makes no other change to the code, whether its code does only what its rules say, and whether tests check
 everything that the commit implements. The reviewer also judges each SpecTag and each comment that a commit adds or changes, whether or not the
-commit marks a step. It does not judge the SpecTags of a merge commit. On a push that sends the last commit of a task, the pre-push hook asks the reviewer whether the task as a
+commit marks a step. It does not judge the SpecTags of a merge commit.
+A commit that marks a step is judged more narrowly if the log of refusals on your machine holds an earlier refusal of a commit that marked the same
+step, and no other commit has been made since. The reviewer then judges only whether each finding of the latest refusal has been resolved, what has changed since that refusal, and
+each statement in the message that a rule's implementation needs no change.
+On a push that sends the last commit of a task, the pre-push hook asks the reviewer whether the task as a
 whole is accomplished. With this plugin, both hooks run `codex exec` in a temporary folder, with a
 Codex home made for the run. That home contains only a copy of your sign-in credentials. None of your settings,
 instructions, skills or hooks reach the reviewer.

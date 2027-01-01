@@ -10,7 +10,7 @@ import { READER_TASK } from "../../src/reader.ts";
 import { reindex } from "../../src/reindex.ts";
 import { addRefusal } from "../../src/refusals.ts";
 import { REQUEST_TASK } from "../../src/request-approval.ts";
-import { codexArgs, REFUSED_TASK_FILES_PROMPT, REFUSED_TASK_PROMPT, review, reviewInput, reviewTask, SYSTEM_PROMPT, TASK_PROMPT, TASK_VERDICT_SCHEMA, VERDICT_SCHEMA } from "../../src/review.ts";
+import { codexArgs, REFUSED_STEP_FILES_PROMPT, REFUSED_STEP_PROMPT, REFUSED_TASK_FILES_PROMPT, REFUSED_TASK_PROMPT, review, reviewInput, reviewTask, SYSTEM_PROMPT, TASK_PROMPT, TASK_VERDICT_SCHEMA, VERDICT_SCHEMA } from "../../src/review.ts";
 import { cite, codeProject, commitAll, git, markStep, OPEN, put, stepText, taskText } from "../code-project.ts";
 import { file, node, OWNER, sid } from "../fixture.ts";
 
@@ -559,9 +559,20 @@ test("@spec s-4uatwmdqxdvef94 gives the reviewer of a task the code and the test
 
 test("@spec s-jveggrtm8vebprw gives a previously refused task the kind of review meant for such a task, both where the reviewer opens the project's files itself and where it is given their text", async () => {
   const { root, task } = finished();
-  addRefusal(root, "Opening", [{ nodes: [sid("open")], problem: "No test opens an account" }], undefined, task);
+  addRefusal(root, "Opening", [{ nodes: [sid("open")], problem: "No test opens an account" }], undefined, { commit: task });
   for (const [runner, prompt] of [["claude", REFUSED_TASK_FILES_PROMPT], ["agy", REFUSED_TASK_PROMPT]] as const) {
     const { seen } = await reviewed(root, runner, { task });
+    assert.ok(seen.prompt.includes(prompt), runner);
+    assert.match(seen.text, /"problem": "No test opens an account"/, runner);
+  }
+});
+
+test("@spec s-jveggrtm8vebprw gives a commit that marks a previously refused step the kind of review meant for such a commit, both where the reviewer opens the project's files itself and where it is given their text", async () => {
+  const root = project();
+  const [parent, tree] = ["HEAD", "HEAD^{tree}"].map((of) => git(root, "rev-parse", of).stdout.trim());
+  addRefusal(root, "Opening", [{ nodes: [sid("open")], problem: "No test opens an account" }], undefined, { step: "The step of this commit.", parent, tree });
+  for (const [runner, prompt] of [["claude", REFUSED_STEP_FILES_PROMPT], ["agy", REFUSED_STEP_PROMPT]] as const) {
+    const { seen } = await reviewed(root, runner);
     assert.ok(seen.prompt.includes(prompt), runner);
     assert.match(seen.text, /"problem": "No test opens an account"/, runner);
   }

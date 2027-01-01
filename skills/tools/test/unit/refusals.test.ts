@@ -8,7 +8,7 @@ import { reindex } from "../../src/reindex.ts";
 import { recordAnalysis, refusalsFile, refusalsReport } from "../../src/refusals.ts";
 import { requestApproval, type RequestCase } from "../../src/request-approval.ts";
 import { review, type RunResult, type Runner } from "../../src/review.ts";
-import { approveSpecification, codeProject, commitAll, editSpec, git, nodeIn, OPEN, put } from "../code-project.ts";
+import { approveSpecification, codeProject, commitAll, editSpec, git, markStep, nodeIn, OPEN, put, whileAmending } from "../code-project.ts";
 import { file, node, OWNER, sid } from "../fixture.ts";
 
 const LOG = join(".git", "specsheriff", "refusals.jsonl");
@@ -113,6 +113,38 @@ test("@spec s-33ayhgzqvqcf8qu sheriff review adds one line for a refused commit:
   assert.ok(Date.parse(log[0].at) > started - 1000 && Date.parse(log[0].at) <= ended);
   assert.equal(log[0].subject, `Accounts: opening doubles the amount (${sid("open")})`);
   assert.deepEqual(log[0].findings, [CODE, TESTS], "the finding on a comment did not lead to the refusal");
+});
+
+test("@spec s-33ayhgzqvqcf8qu where the refused commit marks a step of a task as done and has a parent, the line in the log also contains the title of the step, the hash of the commit's parent and the hash of the git tree with the files of the refused commit", async () => {
+  const root = changed();
+  const parent = git(root, "rev-parse", "HEAD").stdout.trim();
+  const refused = async () => {
+    git(root, "add", "-A");
+    await review(root, MESSAGE, { run: answering("refuse", CODE) });
+    return logOf(root).at(-1);
+  };
+  markStep(root, "open");
+  const line = await refused();
+  assert.deepEqual(Object.keys(line), ["at", "subject", "step", "parent", "tree", "findings"]);
+  assert.deepEqual([line.subject, line.step, line.parent, line.findings], [MESSAGE.split("\n")[0], "The step of this commit.", parent, [CODE]]);
+  assert.equal(git(root, "cat-file", "-t", line.tree).stdout.trim(), "tree");
+  assert.equal(git(root, "diff", "--cached", "--name-only", line.tree).stdout, "", "the tree holds what is staged");
+  // The parent of a commit that git commit --amend makes is that of the commit that it replaces.
+  commitAll(root, "the step");
+  put(root, "README.md", "Accounts.\n");
+  assert.equal((await whileAmending(root, refused)).parent, parent);
+});
+
+test("@spec s-33ayhgzqvqcf8qu the line in the log contains none of the step, the parent and the tree where the refused commit marks no step as done or has no parent", async () => {
+  const keys = async (root: string) => {
+    await review(root, MESSAGE, { run: answering("refuse", CODE) });
+    return Object.keys(logOf(root).at(-1));
+  };
+  const root = changed();
+  assert.deepEqual(await keys(root), ["at", "subject", "findings"]);
+  markStep(root, "open");
+  git(root, "update-ref", "-d", "HEAD");
+  assert.deepEqual(await keys(root), ["at", "subject", "findings"]);
 });
 
 test("@spec s-33ayhgzqvqcf8qu a finding that sheriff review disregards is not in the log, and adds no line where the verdict lists no other", async () => {

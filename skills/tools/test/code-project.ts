@@ -82,6 +82,18 @@ export const taskText = (title: string, ...steps: string[]) =>
 /** Writes a task file with one step, which is marked as done and implements the rules with the given names, so that the commit being made marks this step. */
 export const markStep = (root: string, ...rules: string[]) => put(root, "sheriff.task.md", taskText("Opening", stepText("The step of this commit.", cite(...rules))));
 
+/** Runs `check` as git runs a hook while `git commit --amend` replaces the last commit. */
+export async function whileAmending<T>(root: string, check: () => Promise<T>): Promise<T> {
+  const authored = process.env.GIT_AUTHOR_DATE;
+  process.env.GIT_AUTHOR_DATE = `@${git(root, "log", "-1", "--format=%ad", "--date=raw").stdout.trim()}`;
+  try {
+    return await check();
+  } finally {
+    if (authored === undefined) delete process.env.GIT_AUTHOR_DATE;
+    else process.env.GIT_AUTHOR_DATE = authored;
+  }
+}
+
 /** Commits everything in the working tree, without the git hooks, and returns the commit's hash. */
 export function commitAll(root: string, message: string): string {
   git(root, "add", "-A");

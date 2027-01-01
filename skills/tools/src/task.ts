@@ -314,6 +314,8 @@ const marked = (now: TaskFile, before: TaskFile | null) => now.steps.filter((s) 
 export interface CarriedOut {
   /** The task file as the commit leaves it. */
   text: string;
+  /** The title of the step. */
+  title: string;
   /** The step as it is written in the task file. */
   step: string;
   /** The sids of the rules that the step implements. */
@@ -332,7 +334,7 @@ export function carriedOut(root: string, env: NodeJS.ProcessEnv): CarriedOut | n
   if (!step) return null;
   const text = readFileSync(join(root, TASK_FILE), "utf8");
   const citedIn = (lines: Step["rules"]) => [...new Set(lines.flatMap((line) => cited(line.text)))];
-  return { text, step: linesOf(text, step), rules: citedIn(step.rules), account: citedIn(step.account), parent: parentOf(root, env) };
+  return { text, title: step.title, step: linesOf(text, step), rules: citedIn(step.rules), account: citedIn(step.account), parent: parentOf(root, env) };
 }
 
 /**

@@ -429,6 +429,9 @@ an environment variable, a git alias, or a command passed as a string to another
   also judges whether each SpecTag that the commit adds or changes is correct.
   It also judges a commit message's statement that a rule's implementation needs no change, and a node
   of the technical appendix that the commit approves. A finding about a comment is only a warning.
+  A commit that marks a step is judged more narrowly if the log of refusals on your machine holds an earlier refusal of a commit that marked the
+  same step, and no other commit has been made since. The reviewer then judges only whether each finding of the latest refusal has been resolved, what has changed since that
+  refusal, and each statement in the message that a rule's implementation needs no change.
 - `pre-push` runs the project's own tools for that hook and then does the following, until one of these actions gives it a
   reason to refuse the push:
   - It compares the working tree with the commits to be tested, and refuses the push if they differ. It does this only where
@@ -732,6 +735,11 @@ no MCP servers, none of your settings files and no saved session, and gives it o
 - the commit message;
 - where the commit marks a step in the task file as done: the task file, that step, and the wording of each node that the step names
   on its `Rules:` and `Takes into account:` lines;
+- if the log of refusals on your machine holds an earlier refusal of a commit that marked the same step, and no other commit has been
+  made since:
+  - each finding of the latest refusal;
+  - the differences between the files of the refused commit and those of the new one, except in the files generated from the
+    specification;
 - the wording of each rule that the commit message names;
 - the wording of each rule to which a SpecTag binds code or a test that the commit adds, changes or removes;
 - the wording of each rule to which a SpecTag binds code or a test described by a comment that the commit adds or changes;

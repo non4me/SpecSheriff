@@ -101,12 +101,13 @@ test("@spec s-7sawgstferpc5ja finds in the log the latest refusal whose subject 
   const elsewhere = document(root, "elsewhere");
   git(root, "checkout", "-q", main);
   const last = work(root, "one", "two");
-  addRefusal(root, TITLE, [UNTESTED], undefined, refused);
+  addRefusal(root, TITLE, [UNTESTED], undefined, { commit: refused });
   assert.deepEqual(findingsIn((await reviewed(root, last)).input), [UNTESTED]);
-  addRefusal(root, TITLE, [WRONG], undefined, refused);
+  addRefusal(root, TITLE, [WRONG], undefined, { commit: refused });
   // None of these is a refusal of this task on this branch.
-  addRefusal(root, "Limits", [UNTESTED], undefined, refused);
-  addRefusal(root, TITLE, [UNTESTED], undefined, elsewhere);
+  addRefusal(root, "Limits", [UNTESTED], undefined, { commit: refused });
+  addRefusal(root, TITLE, [UNTESTED], undefined, { commit: elsewhere });
+  addRefusal(root, TITLE, [UNTESTED], undefined, { step: TITLE, parent: refused, tree: refused });
   addRefusal(root, TITLE, [UNTESTED]);
   const { input } = await reviewed(root, last);
   assert.deepEqual(findingsIn(input), [WRONG]);

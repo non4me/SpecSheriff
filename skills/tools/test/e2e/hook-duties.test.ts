@@ -518,6 +518,27 @@ test("@spec s-33ayhgzqvqcf8qu a commit that the reviewer refuses in the commit-m
   ]);
 });
 
+test("@spec s-syq7zumxwe573jt in the commit-msg hook, on the second attempt at a step, the reviewer is given the findings of the first refusal and the differences between what the two attempts commit, even where git commit is given -a or the paths of the files to commit", () => {
+  const root = withTask(taskStep(" ", "Doubling", "The amount is doubled."), "");
+  const finding = { nodes: [sid("open")], judgement: "tests", file: null, line: null, problem: "no test checks the doubled amount" };
+  const reviewer = fakeReviewer({ verdict: "refuse", findings: [finding] });
+  const attempt = (...args: string[]) => {
+    const run = spawnSync("git", ["commit", "-qm", `Accounts: the amount is doubled (${sid("open")})`, ...args], { cwd: root, encoding: "utf8", env: current(reviewer.env) });
+    assert.match(run.stdout + run.stderr, /no test checks the doubled amount/);
+    return JSON.parse(linesOf(reviewer.seen).at(-1)!).input as string;
+  };
+  const since = (input: string) => input.split("\n# The changes made since the earlier review\n")[1];
+  put(root, "sheriff.task.md", taskFile(taskStep("x", "Doubling", "The amount is doubled."), ""));
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return amount * 2;"));
+  assert.equal(since(attempt("-a")), undefined);
+  put(root, "src/open.ts", OPEN.replace("return amount;", "return 2 * amount;"));
+  // A change that the second attempt does not commit.
+  put(root, "README.md", "Not committed.\n");
+  const second = attempt("src/open.ts", "sheriff.task.md");
+  assert.match(second, /"problem": "no test checks the doubled amount"/);
+  assert.deepEqual(since(second)!.split("\n").filter((line) => /^[+-](?![+-]{2} )/.test(line)), ["-  return amount * 2;", "+  return 2 * amount;"]);
+});
+
 test("@spec s-477gtdrkw34dzxw the commit-msg hook copies what is staged into a separate directory, together with the files outside specs/ that git ignores, so that a project's generator, run there by sheriff review, finds a library installed for the project", () => {
   const root = hooked();
   withGenerator(root);

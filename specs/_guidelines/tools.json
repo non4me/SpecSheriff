@@ -8,7 +8,7 @@
       "sid": "s-qtq7t32yfqj2yzw",
       "kind": "section",
       "title": "The tools",
-      "status": "draft",
+      "status": "approved",
       "text": "How the SpecSheriff tools carry out the SpecSheriff guidelines, the extensions of the guidelines (§s-mbmnsnxenmavu3z), and the checks and code generators that a project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze).",
       "refs": [
         {
@@ -6247,7 +6247,7 @@
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
-          "status": "draft",
+          "status": "approved",
           "text": "How each check of the main table of checks (§s-jau82aq9juv9zzh) and of the table of checks of each extension of the guidelines (§s-gpzs5fcxvp6jkrp) is carried out, and which command carries it out.",
           "refs": [
             {
@@ -9679,7 +9679,7 @@
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
-              "status": "draft",
+              "status": "approved",
               "text": "How the checks that neither `sheriff validate` nor `sheriff binding` makes are carried out, and which command carries out each.",
               "refs": [
                 {
@@ -10946,7 +10946,13 @@
                   "sid": "s-syq7zumxwe573jt",
                   "kind": "TextRule",
                   "title": "How an earlier refusal of a step is found",
-                  "status": "draft",
+                  "status": "approved",
+                  "approval": {
+                    "fingerprint": "718d48c182786f9b91a7755229db9f17b2dca428f77c95d895fecb7798c17747",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2026-12-31T19:08:31Z"
+                  },
                   "text": "Before `sheriff review` reviews a commit that marks a step of a task as done (§s-7yxhhxff68hbedh), it looks for an earlier refusal of the same step in the log of the reviewer's refusals (§s-33ayhgzqvqcf8qu). That refusal is the latest one in the log for which all of the following hold:\n- its `step` is the title of the step;\n- its `parent` is the hash of the commit's parent;\n- the repository still holds the tree that its `tree` names.\n\nWhere the log holds such a refusal, `sheriff review` also gives the reviewer the following:\n- each finding of that refusal;\n- the differences between that tree and the files of the commit. The files generated from the specification (§s-qyjw8xez6t6adc3) are left out.",
                   "refs": [
                     {
@@ -10971,7 +10977,16 @@
                     "The reviewer refuses the commit of a step. The author corrects one function and commits again. `sheriff review` finds the refusal by the title of the step and the commit's parent. It gives the reviewer the findings of that refusal and the change to that function. The most likely mistake is to go by the first line of the commit's message, which the author can reword between the two attempts."
                   ],
                   "meta": {
-                    "readBefore": []
+                    "readBefore": [],
+                    "tests": [
+                      "skills/tools/test/e2e/hook-duties.test.ts::@spec s-syq7zumxwe573jt in the commit-msg hook, on the second attempt at a step, the reviewer is given the findings of the first refusal and the differences between what the two attempts commit, even where git commit is given -a or the paths of the files to commit",
+                      "skills/tools/test/unit/review-refused-step.test.ts::@spec s-syq7zumxwe573jt finds in the log the latest refusal whose `step` is the title of the step and whose `parent` is the hash of the commit's parent, whatever the message of the commit says",
+                      "skills/tools/test/unit/review-refused-step.test.ts::@spec s-syq7zumxwe573jt finds the earlier refusal of a commit that git commit --amend makes by the parent of the commit that it replaces",
+                      "skills/tools/test/unit/review-refused-step.test.ts::@spec s-syq7zumxwe573jt gives the reviewer each finding of the earlier refusal, with everything that the log records about the finding",
+                      "skills/tools/test/unit/review-refused-step.test.ts::@spec s-syq7zumxwe573jt gives the reviewer every difference between the files of the refused commit and those of the new one: a changed, an added and a deleted file, and the task file, but not the files generated from the specification",
+                      "skills/tools/test/unit/review-refused-step.test.ts::@spec s-syq7zumxwe573jt gives the reviewer no earlier refusal where the commit marks a step other than the refused one, marks no step or has no parent",
+                      "skills/tools/test/unit/review-refused-step.test.ts::@spec s-syq7zumxwe573jt passes over a refusal whose tree the repository no longer holds"
+                    ]
                   }
                 },
                 {
@@ -13103,7 +13118,7 @@
           "sid": "s-vjszt6fks73wedt",
           "kind": "section",
           "title": "The log of the reviewer's refusals",
-          "status": "draft",
+          "status": "approved",
           "text": "How the SpecSheriff tools keep the log of the reviewer's refusals (§s-ha5knz6fw2kcemj) and have the agent analyse it (§s-5qk8uqu57m2ks2w).",
           "refs": [
             {
@@ -13121,12 +13136,12 @@
               "sid": "s-33ayhgzqvqcf8qu",
               "kind": "TextRule",
               "title": "The file that holds the log",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "f9b9550c8f786405d2b40c0987efabd956067bc3b0fc010a2acb337882edf7f3",
+                "fingerprint": "4329539f33e1949df1cdc7652889fb0047dfe1e0640baabfb98cb48d61d16f7c",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-31T11:28:15Z"
+                "updatedAt": "2026-12-31T19:08:31Z"
               },
               "text": "The log of the reviewer's refusals (§s-ha5knz6fw2kcemj) is the file `specsheriff/refusals.jsonl` in the directory that `git rev-parse --git-common-dir` names. All the working trees of a clone share that directory. Each line of the file is a JSON object. The SpecSheriff tools only add lines to the file. `sheriff refusals --record` adds the lines that hold causes (§s-7exdet2mtdzhsq7).\n\nWhenever a command of the SpecSheriff tools refuses anything because of the reviewer's verdict, it adds one line to the file. A single request for an approval on an owner's behalf (§s-m76xuqwahcmak4r) adds at most one line, however many of its nodes the reviewer refuses to approve. Where `sheriff review` refuses several tasks on one push, it adds one line for each of them. The line holds:\n- `at`: the time of the refusal, an RFC 3339 timestamp in UTC, precise to the second, such as `2026-12-28T09:14:05Z`;\n- `subject`: what the reviewer refused. For a commit, it is the first line of the commit's message. For a task (§s-3bupkra3tg7wd6c), it is the title of the task. For a request for an approval, it is `request-approval` and the option that selects the case (§s-tq39ewyqr8u2wnt), such as `request-approval --decision`;\n- `commit`: only where the reviewer refused a task, the hash of the commit whose files the reviewer judged;\n- `step`, `parent` and `tree`: only where the reviewer refused a commit that marks a step of a task as done (§s-7yxhhxff68hbedh) and that has a parent. `step` is the title of that step, `parent` is the hash of the commit's parent, and `tree` is the hash of the git tree that holds the files of the refused commit;\n- `findings`: each finding that led to the refusal. A finding holds the sids of the nodes that it concerns, as `nodes`, and the description of the problem, as `problem`. A finding on a commit or on a task also holds every other property that the verdict gives it (§s-68ds99w8wd67aae). A finding that belongs to the judgement on comments (§s-7vpsdsy8dpqdy6r), or that `sheriff review` disregards (§s-kgqxg4gunzynwsv), does not lead to a refusal. In a request for an approval, each reason that the reviewer gives for not approving a node (§s-xh3pb9bhmkugvys) is a finding. Where the reviewer gives no reason for such a node, one finding says so.\n\nWhere the command cannot add the line, it says why. The refusal stays the same.",
               "refs": [
@@ -13201,9 +13216,11 @@
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu sheriff review adds no line for a commit that the reviewer passes or whose review gives no verdict",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu sheriff review adds one line for a refused commit: the time in UTC, the first line of the message, and each finding that led to the refusal with every property that the verdict gives it",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu the SpecSheriff tools only add lines: a refusal and the record of a cause leave every earlier line as it was",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu the line in the log contains none of the step, the parent and the tree where the refused commit marks no step as done or has no parent",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu the log is specsheriff/refusals.jsonl in the git directory that all the working trees of a clone share",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu the subject of a refused request is request-approval and the option that selects its case",
                   "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu where the line cannot be added, sheriff review and sheriff request-approval say why, and their refusals stay the same",
+                  "skills/tools/test/unit/refusals.test.ts::@spec s-33ayhgzqvqcf8qu where the refused commit marks a step of a task as done and has a parent, the line in the log also contains the title of the step, the hash of the commit's parent and the hash of the git tree with the files of the refused commit",
                   "skills/tools/test/unit/request-approval.test.ts::@spec s-33ayhgzqvqcf8qu a request that names an owner's decision and that the reviewer refuses is in the log as request-approval --decision, and a node that a check refuses is not among its findings",
                   "skills/tools/test/unit/review-task.test.ts::@spec s-33ayhgzqvqcf8qu sheriff review adds one line for a refused task: the time, the title of the task, the commit whose files the reviewer judged, and each finding with every property that the verdict gives it"
                 ]
