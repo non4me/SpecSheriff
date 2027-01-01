@@ -8,7 +8,7 @@
       "sid": "s-fca9eumq4jabf6n",
       "kind": "section",
       "title": "Working with the specification",
-      "status": "approved",
+      "status": "draft",
       "text": "How the specification is kept and implemented.",
       "refs": [],
       "children": [
@@ -7435,7 +7435,7 @@
           "sid": "s-m4dxqgfgew9afer",
           "kind": "section",
           "title": "The checks and the procedures",
-          "status": "approved",
+          "status": "draft",
           "text": "How a change to the specification or the code is checked, and how the procedures that SpecSheriff provides behave.",
           "refs": [],
           "children": [
@@ -7444,7 +7444,7 @@
               "sid": "s-jau82aq9juv9zzh",
               "kind": "TableRule",
               "title": "The main table of checks",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "bf41b0c0aa1a99bdf18bbe70bb245ef6c54617ac1c88f762b7ff33001083c987",
                 "by": "vladimir.troyanenko@gmail.com",
@@ -7532,6 +7532,10 @@
                 {
                   "type": "cites",
                   "to": "s-rrgwyrexcb2schp"
+                },
+                {
+                  "type": "cites",
+                  "to": "s-q3pfzyaxvpr2zj2"
                 },
                 {
                   "type": "refines",
@@ -9986,14 +9990,14 @@
                             "location": "_guidelines/spec/10.1.62",
                             "sid": "s-xa55sq7xg3e3rvp",
                             "kind": "TextRule",
-                            "status": "approved",
+                            "status": "draft",
                             "approval": {
                               "fingerprint": "d22a36d85611c324d6a75fa541047e1d6ac40cd57a7d363151387d75b29917bd",
                               "by": "vladimir.troyanenko@gmail.com",
                               "byReviewer": true,
                               "updatedAt": "2026-12-29T16:36:53Z"
                             },
-                            "text": "Each commit, except a merge commit, that makes a change to the system's code (§s-hheus6f395ynqvc) for which a task file (§s-rrgwyrexcb2schp) is needed marks a step of the task file as done",
+                            "text": "Each commit, except a merge commit, that makes a change to the system's code (§s-hheus6f395ynqvc) for which a task file (§s-rrgwyrexcb2schp) is needed marks a step of the task file as done. The commits judged are the following:\n- on a commit: that commit;\n- on a merge commit: each commit that the merge brings in, except those that an earlier merge commit brought into the branch being merged;\n- on a push: each commit that the push sends, except those that an earlier merge commit brought into the pushed branch.\n\nOn a merge commit and on a push, a commit is judged only if it, or a commit that it builds on, added a task file",
                             "refs": [
                               {
                                 "type": "checks",
@@ -10009,6 +10013,10 @@
                               },
                               {
                                 "type": "cites",
+                                "to": "s-q3pfzyaxvpr2zj2"
+                              },
+                              {
+                                "type": "cites",
                                 "from": "s-epaw9sgyaajzn8g"
                               },
                               {
@@ -10021,16 +10029,32 @@
                               },
                               {
                                 "type": "implements",
+                                "from": "s-ytrb9nt89v5794k"
+                              },
+                              {
+                                "type": "implements",
                                 "from": "s-fhm9dj8sze74tkv"
                               }
                             ],
-                            "reason": "Only a commit shows whether the code that was changed belongs to a step of a task. An agent works under the rules of SpecSheriff, so a commit that it makes without marking a step as done is refused. A person can have reasons of their own for making a change such as a one-line correction, so a person is only warned.",
+                            "reason": "Only a commit shows whether the code that was changed belongs to a step of a task. An agent works under the rules of SpecSheriff, so a commit that it makes without marking a step as done is refused. A person can have reasons of their own for making a change such as a one-line correction. So a person is only warned, unless the owners have turned on the `strict` flag (§s-q3pfzyaxvpr2zj2) to have every change to the code follow the method.\n\nA commit can reach a branch without having been checked when it was made, for example from a machine without the git hooks. A check made only while a commit is being made would miss it.",
                             "meta": {
                               "decisions": [
                                 {
                                   "date": "2026-12-29",
                                   "problem": "Refusing every commit that marks no step as done would make a person write a task file in order to correct one line. Only warning about every such commit would let an agent change code without a plan.",
                                   "ruling": "The owner decided that a commit that marks no step as done is refused if an agent that works under the rules of SpecSheriff initiated it. If a person initiated it for reasons of their own, the commit only gets a warning. A script cannot see who initiated a commit, so the SpecSheriff tools go by who runs `git commit`.",
+                                  "type": "textual"
+                                },
+                                {
+                                  "date": "2026-12-31",
+                                  "problem": "Code that was not written from the specification could reach a project unnoticed. The `strict` flag changed nothing for a person's commit that marks no step. A commit made on a machine without the git hooks was never checked, because merge commits were left out and nothing checked the commits that a push sends.",
+                                  "ruling": "The owner decided that code written outside a task causes a warning while the `strict` flag is off and a refusal while it is on, because writing such code departs from the course that leads from the specification to the code. The check runs primarily when a commit is made. It also runs on a merge commit, over the merged commits. On a push, it runs only over the commits that may have slipped past the check on a commit and the check on a merge commit. An agent's own commit is refused whether the flag is on or off, as before.",
+                                  "type": "textual"
+                                },
+                                {
+                                  "date": "2027-01-01",
+                                  "problem": "If only the merge commit's `strict` flag counted, a project that turned the flag on could no longer merge work that had been done correctly while the flag was off. The same would hold for work done before the project used task files. If a refusal required only that the flag be on both in the judged commit and in the merge commit, a commit that an owner once let pass by turning the flag off would be refused again at a later merge, after the flag had been turned on again.",
+                                  "ruling": "The owner agreed that a merge or a push is refused only if the `strict` flag is on in the commit that is judged and the entry that turned it on is still the flag's latest entry in the merge commit or the pushed commit. A commit is judged only if it, or a commit that it builds on, added a task file. A commit that a squash merge makes on a server is not exempt, because squashing departs from the rule that each step is one commit. The following cases are deliberately not judged. Code that is written in a merge commit itself is not judged, because none of the 50 merge commits found in three projects contained such code, and refusing it would stop an agent that is resolving a conflict. A merge that only moves a branch forward makes no commit, so no git hook runs. If the merged commits are already in a remote repository, a later push does not send them, so they are not judged. No git hook runs for a merge commit made on a server either, so none of the commits that it brings in is judged at the merge.",
                                   "type": "textual"
                                 }
                               ],
@@ -10039,7 +10063,7 @@
                           }
                         },
                         "cost": {
-                          "text": "refused where an agent makes the commit; reported as a warning where a person makes it. Either way, the refusal or the warning says whether the task file is missing or the commit marks no step as done"
+                          "text": "on a commit: refused where an agent makes the commit or while the `strict` flag (§s-q3pfzyaxvpr2zj2) is on; otherwise reported as a warning. On a merge commit or a push: refused where the flag is on in the judged commit and the entry that turned it on is still the flag's latest entry in the merge commit or in the commit that the pushed branch or tag points to; otherwise reported as a warning. Each refusal and each warning says whether the task file is missing or the commit marks no step as done"
                         }
                       }
                     },
@@ -10116,14 +10140,14 @@
               "sid": "s-epaw9sgyaajzn8g",
               "kind": "TextRule",
               "title": "When the checks run",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "d1abc1c160019c3b4add84e059ffc8c03148d66ca281711be0eb51d5be5d6eb9",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
                 "updatedAt": "2026-12-31T11:28:15Z"
               },
-              "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a shell command whose text contains a call to the command that records an owner's own approval of a node: the check that lets the shell command run only after the person that the agent is working with confirms it, and that refuses the shell command where the agent's harness cannot ask for that confirmation (§s-ctkr3q6j9fpf4sw);\n- before an agent runs a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks: the check that refuses the shell command (§s-pq2c9y7b69ttjsg);\n- when an agent requests an approval on an owner's behalf (§s-m76xuqwahcmak4r): the checks that can refuse the request before the reviewer judges it;\n- once an agent's request for an approval on an owner's behalf has passed the checks that can refuse it: the review of the request, in which an independent reviewer makes the judgement that the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names for such a request;\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension. The only exception is the check that finds a commit that changes the system's code and marks no step of the task file as done (§s-xa55sq7xg3e3rvp), which runs only on a commit;\n- on a commit: every check in those tables except the tests and the reviews;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names a judgement: the review of each task (§s-rrgwyrexcb2schp) that the judgement concerns, in which an independent reviewer makes that judgement;\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
+              "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a shell command whose text contains a call to the command that records an owner's own approval of a node: the check that lets the shell command run only after the person that the agent is working with confirms it, and that refuses the shell command where the agent's harness cannot ask for that confirmation (§s-ctkr3q6j9fpf4sw);\n- before an agent runs a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks: the check that refuses the shell command (§s-pq2c9y7b69ttjsg);\n- when an agent requests an approval on an owner's behalf (§s-m76xuqwahcmak4r): the checks that can refuse the request before the reviewer judges it;\n- once an agent's request for an approval on an owner's behalf has passed the checks that can refuse it: the review of the request, in which an independent reviewer makes the judgement that the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names for such a request;\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension. The only exception is the check that finds a commit that changes the system's code and marks no step of the task file as done (§s-xa55sq7xg3e3rvp), which runs only on a commit and on a push;\n- on a commit: every check in those tables except the tests and the reviews;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names a judgement: the review of each task (§s-rrgwyrexcb2schp) that the judgement concerns, in which an independent reviewer makes that judgement;\n- on a push: the check that finds a commit that changes the system's code and marks no step of the task file as done (§s-xa55sq7xg3e3rvp);\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
               "refs": [
                 {
                   "type": "cites",
@@ -10262,7 +10286,7 @@
                   "from": "s-587nhdwch2m86re"
                 }
               ],
-              "reason": "Each check except the tests and the review of a task runs at the earliest moment at which it can give a correct result, so a mistake is caught and fixed where it is made.",
+              "reason": "Except for the tests and the review of a task, each check first runs at the earliest moment at which it can give a correct result, so a mistake is caught and fixed where it is made.",
               "meta": {
                 "todos": [
                   {
@@ -11113,8 +11137,16 @@
                   "from": "s-kkbqcb9xrpaepwn"
                 },
                 {
+                  "type": "cites",
+                  "from": "s-jau82aq9juv9zzh"
+                },
+                {
                   "type": "checks",
                   "from": "s-y5w6xwvwh857azx"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-xa55sq7xg3e3rvp"
                 },
                 {
                   "type": "cites",
@@ -11183,6 +11215,14 @@
                 {
                   "type": "cites",
                   "from": "s-j9r8z4xdrfkfs47"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-bgbj96w9bsupxqd"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ytrb9nt89v5794k"
                 },
                 {
                   "type": "cites",

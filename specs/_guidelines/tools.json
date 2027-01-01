@@ -8,7 +8,7 @@
       "sid": "s-qtq7t32yfqj2yzw",
       "kind": "section",
       "title": "The tools",
-      "status": "approved",
+      "status": "draft",
       "text": "How the SpecSheriff tools carry out the SpecSheriff guidelines, the extensions of the guidelines (§s-mbmnsnxenmavu3z), and the checks and code generators that a project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze).",
       "refs": [
         {
@@ -693,7 +693,7 @@
           "sid": "s-qk8ezwujq95er7x",
           "kind": "section",
           "title": "The commands",
-          "status": "approved",
+          "status": "draft",
           "text": "What each command of the SpecSheriff tools does, and which node describes it.",
           "refs": [],
           "children": [
@@ -2218,6 +2218,10 @@
                 {
                   "type": "cites",
                   "from": "s-st6td4mua9uqt9z"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ytrb9nt89v5794k"
                 }
               ],
               "reason": "The entries record every change that an owner has made to the settings that only an owner of the specification changes, each with the email address of the owner who made it, but only the last entry of each list sets the value of its setting. `sheriff reindex` writes an entry in place of the rule through which an owner approved the specification in an earlier release (§s-gb8s9657a65hqmv). Since no entry holds anything that depends on when it is written, the check on the entries (§s-j9r8z4xdrfkfs47) never mistakes the entry that `sheriff reindex` writes for an entry that was changed.",
@@ -2239,13 +2243,13 @@
               "sid": "s-m59dqwkw2e96wne",
               "kind": "TextRule",
               "title": "Approving the specification",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "f6756348ab4929616adad8995819927ff755a22412e091e248b4838e4d415edd",
                 "by": "vladimir.troyanenko@gmail.com",
                 "updatedAt": "2026-12-11T00:03:58Z"
               },
-              "text": "Before `sheriff settings` records an entry that approves the specification (§s-chsfpkgpmfk4fft, §s-d3nkw9b6mn98vuw), it runs every check that the rule on the specification's approval status requires before the specification is approved (§s-qzthyh7yqvfhsa2). These are the checks that `sheriff validate`, `sheriff binding` and `sheriff citations` make (§s-4kd2pave7vm4hmd), and the check for a node from which nothing is generated, which a project's own generator makes (§s-y5yk7eu6h4zrjpr, §s-f8fmudceuyaj942).\n\nThe checks before an approval treat the specification as approved, whatever the entries in `sheriff.config.json` set. They judge the files in the working tree as if one commit added the following:\n- each node of the specification in the files that the repository keeps;\n- the approval that is in force for each approved node (§s-v4qus7raqnwzneb);\n- all of the system's code (§s-hheus6f395ynqvc), including its tests;\n- the bindings file (§s-trwczfskj5zmuft).\n\nThe checks before an approval treat everything else that the repository keeps, such as the archive (§s-f2b5zvc565s242f), the `approval` of each draft node and the entries in `sheriff.config.json`, as unchanged by that one commit. So the assumed commit adds no approval to a node that is a draft (§s-75ue25v6r23jkk8). The project's own checks (§s-2fau85dfyyeq66m, §s-7pk89t8z6wymmj9) receive a model of the specification (§s-w6gybeqn2ttydqx) in which the specification is approved and its `strict` flag (§s-q3pfzyaxvpr2zj2) has the value that those entries set.\n\nThe SpecSheriff tools run the checks before an approval on a copy of the working tree's files, which they make in a separate directory. They also place in that directory each file and directory outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\n`sheriff settings` runs each of the project's own generators as `sheriff types` does (§s-y5yk7eu6h4zrjpr), but writes no file.\n\n`sheriff settings` shows the owner who approves the specification what the checks before an approval find: every refusal, warning and report. Where they find nothing, it records the entry that approves the specification. Otherwise, it records that entry only after the owner confirms the approval, as the node on `sheriff settings` says (§s-chsfpkgpmfk4fft).\n\nWhile the `strict` flag is on, `sheriff settings` first runs the checks that the flag makes stricter, as it does when asked to turn the flag on (§s-nxgkp988mej79eg). It refuses to record the approval in each case in which it would refuse to turn the flag on. The run of `sheriff settings` ends with that refusal. The refusal names what the refusal to turn the flag on would name in that case.",
+              "text": "Before `sheriff settings` records an entry that approves the specification (§s-chsfpkgpmfk4fft, §s-d3nkw9b6mn98vuw), it runs every check that the rule on the specification's approval status requires before the specification is approved (§s-qzthyh7yqvfhsa2). These are the checks that `sheriff validate`, `sheriff binding` and `sheriff citations` make (§s-4kd2pave7vm4hmd), and the check for a node from which nothing is generated, which a project's own generator makes (§s-y5yk7eu6h4zrjpr, §s-f8fmudceuyaj942).\n\nThe checks before an approval treat the specification as approved, whatever the entries in `sheriff.config.json` set. They judge the files in the working tree as if one commit added the following:\n- each node of the specification in the files that the repository keeps;\n- the approval that is in force for each approved node (§s-v4qus7raqnwzneb);\n- all of the system's code (§s-hheus6f395ynqvc), including its tests;\n- the bindings file (§s-trwczfskj5zmuft).\n\nThe checks before an approval treat everything else that the repository keeps, such as the archive (§s-f2b5zvc565s242f), the `approval` of each draft node and the entries in `sheriff.config.json`, as unchanged by that one commit. So the assumed commit adds no approval to a node that is a draft (§s-75ue25v6r23jkk8). The project's own checks (§s-2fau85dfyyeq66m, §s-7pk89t8z6wymmj9) receive a model of the specification (§s-w6gybeqn2ttydqx) in which the specification is approved and its `strict` flag (§s-q3pfzyaxvpr2zj2) has the value that those entries set.\n\nThe SpecSheriff tools run the checks before an approval on a copy of the working tree's files, which they make in a separate directory. They also place in that directory each file and directory outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\n`sheriff settings` runs each of the project's own generators as `sheriff types` does (§s-y5yk7eu6h4zrjpr), but writes no file.\n\n`sheriff settings` shows the owner who approves the specification what the checks before an approval find: every refusal, warning and report. Where they find nothing, it records the entry that approves the specification. Otherwise, it records that entry only after the owner confirms the approval, as the node on `sheriff settings` says (§s-chsfpkgpmfk4fft).\n\nWhile the `strict` flag is on, `sheriff settings` first runs the checks that it runs when asked to turn the flag on (§s-nxgkp988mej79eg). It refuses to record the approval in each case in which it would refuse to turn the flag on. The run of `sheriff settings` ends with that refusal. The refusal names what the refusal to turn the flag on would name in that case.",
               "refs": [
                 {
                   "type": "implements",
@@ -2353,14 +2357,14 @@
               "sid": "s-nxgkp988mej79eg",
               "kind": "TextRule",
               "title": "Turning the `strict` flag on",
-              "status": "approved",
+              "status": "draft",
               "approval": {
                 "fingerprint": "8383a0dfc033df292618bf54567cb2c709568bdb5b74ba2ffbfeb42c8ac3ec95",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
                 "updatedAt": "2026-12-06T19:42:39Z"
               },
-              "text": "`sheriff settings` (§s-chsfpkgpmfk4fft) refuses to turn the `strict` flag on (§s-q3pfzyaxvpr2zj2) where a check that the flag makes stricter would refuse a commit or a push that changes nothing. It runs these checks on the files in the working tree, as if the specification were approved and the flag were on. The refusal names, for each check that would refuse, the command that lists what that check finds. Where no such check would refuse, `sheriff settings` records the entry that turns the flag on (§s-d3nkw9b6mn98vuw).\n\nThe checks that the `strict` flag makes stricter, the cases in which each would refuse a commit or a push that changes nothing, and the command that the refusal to turn the flag on names for each are the following:\n- the check for code and tests outside the commit (§s-3xx2eukc8gtd2tx) that no SpecTag (§s-8xw4mgvpexyvw5q) binds: it would refuse where `sheriff untagged` (§s-weuyx98r7c923ab) would list anything, and the refusal to turn the flag on names `sheriff untagged`;\n- each of the project's own checks (§s-2fau85dfyyeq66m), any of which a rule of the project's own guidelines (§s-u7tw6m8npxmv5tu) may make stricter (§s-q3pfzyaxvpr2zj2): such a check would refuse where `sheriff validate --strict` would refuse because of that check (§s-7pk89t8z6wymmj9), and the refusal to turn the flag on names `sheriff validate --strict`.\n\n`sheriff settings` also refuses to turn the `strict` flag on while the files of the specification fail the check for a key written more than once (§s-7zqsstgnuc772ba) or the validation against their schema (§s-xzcw3hv4hmxz7h7). The refusal names `sheriff validate`, which lists what those checks find.",
+              "text": "`sheriff settings` (§s-chsfpkgpmfk4fft) refuses to turn the `strict` flag on (§s-q3pfzyaxvpr2zj2) where a check that the flag makes stricter would refuse a commit or a push that changes nothing. It runs these checks on the files in the working tree, as if the specification were approved and the flag were on. The refusal names, for each check that would refuse, the command that lists what that check finds. Where no such check would refuse, `sheriff settings` records the entry that turns the flag on (§s-d3nkw9b6mn98vuw).\n\nThe checks that the `strict` flag makes stricter and that can refuse a commit or a push that changes nothing, the cases in which each would refuse it, and the command that the refusal to turn the flag on names for each are the following:\n- the check for code and tests outside the commit (§s-3xx2eukc8gtd2tx) that no SpecTag (§s-8xw4mgvpexyvw5q) binds: it would refuse where `sheriff untagged` (§s-weuyx98r7c923ab) would list anything, and the refusal to turn the flag on names `sheriff untagged`;\n- each of the project's own checks (§s-2fau85dfyyeq66m), any of which a rule of the project's own guidelines (§s-u7tw6m8npxmv5tu) may make stricter (§s-q3pfzyaxvpr2zj2): such a check would refuse where `sheriff validate --strict` would refuse because of that check (§s-7pk89t8z6wymmj9), and the refusal to turn the flag on names `sheriff validate --strict`.\n\n`sheriff settings` also refuses to turn the `strict` flag on while the files of the specification fail the check for a key written more than once (§s-7zqsstgnuc772ba) or the validation against their schema (§s-xzcw3hv4hmxz7h7). The refusal names `sheriff validate`, which lists what those checks find.",
               "refs": [
                 {
                   "type": "implements",
@@ -4974,14 +4978,14 @@
           "sid": "s-477gtdrkw34dzxw",
           "kind": "TextRule",
           "title": "The hooks",
-          "status": "approved",
+          "status": "draft",
           "approval": {
             "fingerprint": "ac60d9da03c97fa3ab0b50dadf372a9170add11921c7ff76550773a20963306f",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
             "updatedAt": "2026-12-31T11:28:15Z"
           },
-          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit or shell command, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then does the following, in this order, until one of these actions gives it a reason to refuse the push:\n    - compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs);\n    - runs `sheriff review` for each task that the reviewer is to judge on the push (§s-3bupkra3tg7wd6c);\n    - runs the tests (§s-b6qdtghnyha3fhk).\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5), which `sheriff init` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x), Gemini CLI and Qwen Code (§s-587nhdwch2m86re), and which the plugin for OpenCode and Pi runs (§s-54zv8kp3kapmcwy):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - where Node.js is missing or older than the version that the SpecSheriff tools need, has the agent tell the user so and, where Node.js is missing, give the user the command that installs it (§s-3pn9jcjwsuhs649);\n    - installs the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - in Claude Code, writes into the user's git configuration the settings of the runner `claude` that the user has set in the plugin's options (§s-zc7kgjcecj8cnyy);\n    - runs the checks of the repository's setup, and has the agent tell the user about each check that fails (§s-y8rg2exffxayph4);\n    - names each extension of the guidelines that the project has chosen and that the installed SpecSheriff plugin does not deliver (§s-eajb9dhnynmz77u);\n    - where the log of the reviewer's refusals holds findings for which no cause is recorded, asks the agent to analyse them (§s-fhn4trt5n7gnzvb);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-nz83vj6screqddp);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools or with `apply_patch`, a hook that runs `sheriff hook before-edit` (§s-gp5r2hrv4bdjpyu), which refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - runs `sheriff hook after-edit` (§s-gp5r2hrv4bdjpyu), which writes what is generated from the nodes and runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command, a hook that runs `sheriff hook before-command` (§s-gp5r2hrv4bdjpyu), which does the following:\n    - has the user decide whether a shell command runs, where its text contains a call to the command that records an owner's own approval of a node (§s-bv6sfnm7q65pwk2);\n    - refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks (§s-jgn5784wyv78tg7).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a separate directory. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p). For the review of each task, the pre-push hook writes out the files of the commit whose files the reviewer judges (§s-3bupkra3tg7wd6c) to a directory of its own, and runs `sheriff review` there. The SpecSheriff tools place the same ignored files and directories there.\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the environment variables by which the SpecSheriff tools tell an agent's commit from a person's (§s-fhm9dj8sze74tkv) and recognise a commit that `git commit --amend` makes (§s-7yxhhxff68hbedh);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
+          "text": "The following hooks run the SpecSheriff tools, and with them the checks before and after an agent's edit or shell command, on a commit and on a push (§s-epaw9sgyaajzn8g):\n- the git hooks, which `sheriff init` writes into `.githooks/` (§s-7unxytshhc4md54). Each of them runs the SpecSheriff tools that a plugin keeps on the machine (§s-4mej6ccn7xu3d3p). The git hooks are the following:\n  - `pre-commit`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), `sheriff types` (§s-a8fn72xa782wvbk) and the checks (§s-npnmwyt6s3gypwe);\n  - `commit-msg`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p), then `sheriff commit-message`, and then, only after `sheriff commit-message` has passed, `sheriff review` (§s-4kd2pave7vm4hmd);\n  - `pre-push`, which runs the project's own tools for that hook (§s-n4m5zvh96yb299p) and then does the following, in this order, until one of these actions gives it a reason to refuse the push:\n    - compares the working tree with each commit that the tests judge (§s-8a5eyy5n5hnsgrs);\n    - looks among the commits that the push sends for those that change the system's code and mark no step of the task file as done (§s-ytrb9nt89v5794k);\n    - runs `sheriff review` for each task that the reviewer is to judge on the push (§s-3bupkra3tg7wd6c);\n    - runs the tests (§s-b6qdtghnyha3fhk).\n- the agent's hooks, which the plugin for Claude Code declares (§s-zh2vcr3xjumppg5), which `sheriff init` writes into the project for Codex CLI (§s-n76wt2bkqdmh78x), Gemini CLI and Qwen Code (§s-587nhdwch2m86re), and which the plugin for OpenCode and Pi runs (§s-54zv8kp3kapmcwy):\n  - when a session starts, a hook that does the following:\n    - turns the git hooks on (§s-jgcveum8dwdnyzr);\n    - where Node.js is missing or older than the version that the SpecSheriff tools need, has the agent tell the user so and, where Node.js is missing, give the user the command that installs it (§s-3pn9jcjwsuhs649);\n    - installs the SpecSheriff tools, where the plugin's root lacks them (§s-9acdarufnkp3wkk);\n    - updates the copy of the SpecSheriff tools that the plugin for Claude Code keeps;\n    - in Claude Code, writes into the user's git configuration the settings of the runner `claude` that the user has set in the plugin's options (§s-zc7kgjcecj8cnyy);\n    - runs the checks of the repository's setup, and has the agent tell the user about each check that fails (§s-y8rg2exffxayph4);\n    - names each extension of the guidelines that the project has chosen and that the installed SpecSheriff plugin does not deliver (§s-eajb9dhnynmz77u);\n    - where the log of the reviewer's refusals holds findings for which no cause is recorded, asks the agent to analyse them (§s-fhn4trt5n7gnzvb);\n    - has the agent ask the user for the settings of each runner (§s-tnz9zgqx8c629a7, §s-p29yawkkkgk7kxb);\n    - has the agent tell the user which settings of each runner differ from their defaults, and how to reset them (§s-nz83vj6screqddp);\n    - starts the `sheriff view` process or records the session's harness for that process (§s-8hp4kz9xthqc6u8);\n  - before an edit made with the file-editing tools or with `apply_patch`, a hook that runs `sheriff hook before-edit` (§s-gp5r2hrv4bdjpyu), which refuses the edit where the SpecSheriff guidelines forbid it (§s-st6td4mua9uqt9z);\n  - after such an edit or a shell command, a hook that does the following:\n    - runs `sheriff hook after-edit` (§s-gp5r2hrv4bdjpyu), which writes what is generated from the nodes and runs the checks (§s-hcmpjmwtgfwzncu);\n    - records the session's harness for the `sheriff view` process (§s-8hp4kz9xthqc6u8);\n  - before a shell command, a hook that runs `sheriff hook before-command` (§s-gp5r2hrv4bdjpyu), which does the following:\n    - has the user decide whether a shell command runs, where its text contains a call to the command that records an owner's own approval of a node (§s-bv6sfnm7q65pwk2);\n    - refuses a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks (§s-jgn5784wyv78tg7).\n\nOn a commit, the pre-commit hook and the commit-msg hook each write out what is staged to a separate directory. Each of them runs its checks there, with that directory as git's working tree, against the repository's history. The SpecSheriff tools also place in each such directory the files and directories outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p). For the review of each task, the pre-push hook writes out the files of the commit whose files the reviewer judges (§s-3bupkra3tg7wd6c) to a directory of its own, and runs `sheriff review` there. The SpecSheriff tools place the same ignored files and directories there.\n\nEach check run by the pre-commit hook, the commit-msg hook or the agent's hook after an edit reads the commit being made. On a commit, the commit being made is what is staged. After an edit, it is the difference between the working tree and the last commit. Besides that commit, such a check reads only the following:\n- the SpecSheriff guidelines and the extensions of the guidelines that the project has chosen (§s-9ttvcwpqkehm58g), with the schema of the guidelines and that of each such extension that has one, as they are delivered with the SpecSheriff tools that run the check (§s-bsya3febm6u64ab);\n- the settings of the reviewer's runner in the git configuration of the user who commits, for the review (§s-tnz9zgqx8c629a7);\n- the environment variables by which the SpecSheriff tools tell an agent's commit from a person's (§s-fhm9dj8sze74tkv) and recognise a commit that `git commit --amend` makes (§s-7yxhhxff68hbedh);\n- the repository's history and the commit message, where the node on how the check is made (§s-4kd2pave7vm4hmd) says so;\n- the files and directories outside `specs/` that git ignores, which a project's own generator (§s-km4x4s26kv7pjze) or check (§s-2fau85dfyyeq66m) may need in order to run (§s-6xq3kzr8wfm2n7p).",
           "refs": [
             {
               "type": "cites",
@@ -5133,6 +5137,10 @@
             },
             {
               "type": "cites",
+              "to": "s-ytrb9nt89v5794k"
+            },
+            {
+              "type": "cites",
               "from": "s-tjsv2wv4j2cuapa"
             },
             {
@@ -5190,6 +5198,10 @@
             {
               "type": "cites",
               "from": "s-b6qdtghnyha3fhk"
+            },
+            {
+              "type": "cites",
+              "from": "s-ytrb9nt89v5794k"
             },
             {
               "type": "cites",
@@ -6247,7 +6259,7 @@
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
-          "status": "approved",
+          "status": "draft",
           "text": "How each check of the main table of checks (§s-jau82aq9juv9zzh) and of the table of checks of each extension of the guidelines (§s-gpzs5fcxvp6jkrp) is carried out, and which command carries it out.",
           "refs": [
             {
@@ -8376,7 +8388,7 @@
               "sid": "s-p34692nwceaxq2p",
               "kind": "section",
               "title": "Checks run by `sheriff binding`",
-              "status": "approved",
+              "status": "draft",
               "text": "How `sheriff binding` makes each of its checks.",
               "refs": [
                 {
@@ -9601,14 +9613,14 @@
                   "sid": "s-7yxhhxff68hbedh",
                   "kind": "TextRule",
                   "title": "The steps that a commit marks",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "5b15fa7c90f50c6f88764997cf9745bc894f1906d57a81a2e52c9450b73f8b3c",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
                     "updatedAt": "2026-12-29T16:37:05Z"
                   },
-                  "text": "`sheriff binding` refuses a commit in each of the following cases (§s-bfh5qun4wwrbg5a), and names each step concerned:\n- the commit marks more than one step of the task file (§s-rrgwyrexcb2schp) as done;\n- the commit leaves a task file in the repository, but changes or removes in it a step that was marked as done before the commit.\n\nNeither of these cases applies to a merge commit, since each of the merged commits was checked when it was made.\n\nA commit marks a step as done where, in the task file as the commit leaves it, the step's checkbox is ticked (§s-x29efvyv77tv3qc), and no ticked step has the same title in the version before the commit. That version is the one in the commit's parent. Where the parent has no task file, it is the version deleted by the latest commit that deleted the task file, provided that this version gives the task the same title. Where there is no such version, the commit marks as done every step that is ticked.\n\nFor a commit that `git commit --amend` makes, the version before the commit is the one in the parent of the commit that it replaces. The SpecSheriff tools take a commit to be such a commit where the author date that git gives its hooks in the environment variable `GIT_AUTHOR_DATE` is the author date of the commit that `HEAD` names.",
+                  "text": "`sheriff binding` refuses a commit in each of the following cases (§s-bfh5qun4wwrbg5a), and names each step concerned:\n- the commit marks more than one step of the task file (§s-rrgwyrexcb2schp) as done;\n- the commit leaves a task file in the repository, but changes or removes in it a step that was marked as done before the commit.\n\nNeither of these cases applies to a merge commit.\n\nA commit marks a step as done where, in the task file as the commit leaves it, the step's checkbox is ticked (§s-x29efvyv77tv3qc), and no ticked step has the same title in the version before the commit. That version is the one in the commit's parent. Where the parent has no task file, it is the version deleted by the latest commit that deleted the task file, provided that this version gives the task the same title. Where there is no such version, the commit marks as done every step that is ticked.\n\nFor a commit that `git commit --amend` makes, the version before the commit is the one in the parent of the commit that it replaces. The SpecSheriff tools take a commit to be such a commit where the author date that git gives its hooks in the environment variable `GIT_AUTHOR_DATE` is the author date of the commit that `HEAD` names.",
                   "refs": [
                     {
                       "type": "implements",
@@ -9679,7 +9691,7 @@
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
-              "status": "approved",
+              "status": "draft",
               "text": "How the checks that neither `sheriff validate` nor `sheriff binding` makes are carried out, and which command carries out each.",
               "refs": [
                 {
@@ -10033,12 +10045,12 @@
                   "sid": "s-qqs2svksmjct753",
                   "kind": "TextRule",
                   "title": "The nodes that a commit message must name",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "b2ad6c3e55caa1866e8c2540c6223510f55ac691afc5f2a0599fa369eb9a413b",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "`sheriff commit-message` accepts a commit message only where it contains the sid of each node to which a SpecTag (§s-5z5gnu7pahr82xp) binds code that the commit adds or changes (§s-2x58az67bm6cxq2, §s-7sk3s553ukzwtbm). It refuses any other message. For each node whose sid the message lacks, the refusal names the node's file, sid and location (§s-kag2m9tzdnduxdx).\n\nThis check counts as code the following parts of the system's code (§s-hheus6f395ynqvc), other than tests: the symbols (§s-kgbzk2ph9e6jfb4), the code outside every symbol that the SpecSheriff tools treat as one more symbol (§s-2x58az67bm6cxq2), and the files bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft). `sheriff commit-message` reads their SpecTags as the commit leaves them.\n\nA message contains a node's sid where the sid appears anywhere in the message. `sheriff commit-message` ignores each line of the message that starts with git's comment character (`core.commentChar`, by default `#`). It also ignores the scissors line that `git commit --verbose` writes and every line after it, since the lines after it hold the diff that git leaves out of the commit message.\n\nFor a merge commit, `sheriff commit-message` counts only the code that differs from its version in every parent of the merge, since each merged commit was checked when it was made.\n\n`sheriff commit-message` runs this check regardless of whether the specification is approved or a draft (§s-7sk3s553ukzwtbm).",
+                  "text": "`sheriff commit-message` accepts a commit message only where it contains the sid of each node to which a SpecTag (§s-5z5gnu7pahr82xp) binds code that the commit adds or changes (§s-2x58az67bm6cxq2, §s-7sk3s553ukzwtbm). It refuses any other message. For each node whose sid the message lacks, the refusal names the node's file, sid and location (§s-kag2m9tzdnduxdx).\n\nThis check counts as code the following parts of the system's code (§s-hheus6f395ynqvc), other than tests: the symbols (§s-kgbzk2ph9e6jfb4), the code outside every symbol that the SpecSheriff tools treat as one more symbol (§s-2x58az67bm6cxq2), and the files bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft). `sheriff commit-message` reads their SpecTags as the commit leaves them.\n\nA message contains a node's sid where the sid appears anywhere in the message. `sheriff commit-message` ignores each line of the message that starts with git's comment character (`core.commentChar`, by default `#`). It also ignores the scissors line that `git commit --verbose` writes and every line after it, since the lines after it hold the diff that git leaves out of the commit message.\n\nFor a merge commit, `sheriff commit-message` counts only the code that differs from its version in every parent of the merge.\n\n`sheriff commit-message` runs this check regardless of whether the specification is approved or a draft (§s-7sk3s553ukzwtbm).",
                   "refs": [
                     {
                       "type": "implements",
@@ -10105,12 +10117,12 @@
                   "sid": "s-txbwsthdqhvyzd2",
                   "kind": "TextRule",
                   "title": "An approved rule whose tests or code lag behind it",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "434567b8ae726bd456c8def05d63ceff78cdf684a1d7edd7426fc4f247c2b46a",
                     "by": "vladimir.troyanenko@gmail.com"
                   },
-                  "text": "`sheriff commit-message` refuses a commit after which the tests or the code of an approved rule lag behind that rule (§s-ddd2e96uke4y83j). Such a commit passes where its message states that the rule's implementation needs no change (§s-7gab4ptjt2khfr5). The refusal names the rule by its file, its sid and its location (§s-kag2m9tzdnduxdx). It says whether the rule's tests, its code or both lag. It also names the trailer (§s-7gab4ptjt2khfr5) with which the commit message can make that statement.\n\nThe tests of an approved rule lag behind it where all of the following hold:\n- the commit changes the rule's approved wording;\n- a test of the system's code (§s-hheus6f395ynqvc) is bound to the rule before the commit (§s-zrsc6asgmhv8tnc);\n- the commit adds, changes or removes no test that is bound to the rule before or after the commit (§s-2x58az67bm6cxq2).\n\nThe code of an approved rule lags behind it where all of the following hold:\n- the commit changes the rule's approved wording, or adds, changes or removes a test that is bound to the rule before or after the commit;\n- code of the system other than tests is bound to the rule before the commit (§s-kgbzk2ph9e6jfb4);\n- the commit adds, changes or removes no such code that is bound to the rule before or after the commit.\n\nCode or a test is bound to a rule before the commit where it is bound in the commit's parent. It is bound after the commit where it is bound in the code and the tests as the commit leaves them.\n\nCode or a test bound to a node that has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule, directly or through a chain of such links, also counts as bound to that rule (§s-6fw72j65jkqrfpf).\n\nA commit changes the approved wording of a rule where all of the following hold:\n- the rule is approved as the commit leaves it;\n- the commit's parent holds an approval of the rule (§s-v4qus7raqnwzneb);\n- the fingerprint (§s-v4qus7raqnwzneb) of the rule's wording as the commit leaves it differs from the fingerprint that the rule's last approval in the commit's parent records.\n\n`sheriff commit-message` reads the approvals of the commit's parent in the form into which `sheriff reindex` would rewrite them (§s-gb8s9657a65hqmv).\n\n`sheriff commit-message` judges a merge commit as follows, since each merged commit was checked when it was made:\n- the merge counts as changing a rule's approved wording, or as adding, changing or removing a test or code, only where it does so relative to each of its parents;\n- code or a test is bound to a rule before the commit where it is bound in any of the merge commit's parents.\n\n`sheriff commit-message` checks each approved rule of the specification in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). A rule here is a node of one of the kinds that the node on the form of a SpecTag lists (§s-5z5gnu7pahr82xp).\n\n`sheriff commit-message` runs this check only where the commit leaves the specification approved (§s-qzthyh7yqvfhsa2, §s-ddd2e96uke4y83j). Where the commit leaves the specification a draft, the check passes and reports nothing.",
+                  "text": "`sheriff commit-message` refuses a commit after which the tests or the code of an approved rule lag behind that rule (§s-ddd2e96uke4y83j). Such a commit passes where its message states that the rule's implementation needs no change (§s-7gab4ptjt2khfr5). The refusal names the rule by its file, its sid and its location (§s-kag2m9tzdnduxdx). It says whether the rule's tests, its code or both lag. It also names the trailer (§s-7gab4ptjt2khfr5) with which the commit message can make that statement.\n\nThe tests of an approved rule lag behind it where all of the following hold:\n- the commit changes the rule's approved wording;\n- a test of the system's code (§s-hheus6f395ynqvc) is bound to the rule before the commit (§s-zrsc6asgmhv8tnc);\n- the commit adds, changes or removes no test that is bound to the rule before or after the commit (§s-2x58az67bm6cxq2).\n\nThe code of an approved rule lags behind it where all of the following hold:\n- the commit changes the rule's approved wording, or adds, changes or removes a test that is bound to the rule before or after the commit;\n- code of the system other than tests is bound to the rule before the commit (§s-kgbzk2ph9e6jfb4);\n- the commit adds, changes or removes no such code that is bound to the rule before or after the commit.\n\nCode or a test is bound to a rule before the commit where it is bound in the commit's parent. It is bound after the commit where it is bound in the code and the tests as the commit leaves them.\n\nCode or a test bound to a node that has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule, directly or through a chain of such links, also counts as bound to that rule (§s-6fw72j65jkqrfpf).\n\nA commit changes the approved wording of a rule where all of the following hold:\n- the rule is approved as the commit leaves it;\n- the commit's parent holds an approval of the rule (§s-v4qus7raqnwzneb);\n- the fingerprint (§s-v4qus7raqnwzneb) of the rule's wording as the commit leaves it differs from the fingerprint that the rule's last approval in the commit's parent records.\n\n`sheriff commit-message` reads the approvals of the commit's parent in the form into which `sheriff reindex` would rewrite them (§s-gb8s9657a65hqmv).\n\n`sheriff commit-message` judges a merge commit as follows:\n- the merge counts as changing a rule's approved wording, or as adding, changing or removing a test or code, only where it does so relative to each of its parents;\n- code or a test is bound to a rule before the commit where it is bound in any of the merge commit's parents.\n\n`sheriff commit-message` checks each approved rule of the specification in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). A rule here is a node of one of the kinds that the node on the form of a SpecTag lists (§s-5z5gnu7pahr82xp).\n\n`sheriff commit-message` runs this check only where the commit leaves the specification approved (§s-qzthyh7yqvfhsa2, §s-ddd2e96uke4y83j). Where the commit leaves the specification a draft, the check passes and reports nothing.",
                   "refs": [
                     {
                       "type": "implements",
@@ -11173,14 +11185,14 @@
                   "sid": "s-bgbj96w9bsupxqd",
                   "kind": "TextRule",
                   "title": "A commit that marks no step",
-                  "status": "approved",
+                  "status": "draft",
                   "approval": {
                     "fingerprint": "33dcad84ecd764a28b660ac22ecafe31b36349e501c64522c594c0c710b8b5d8",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
                     "updatedAt": "2026-12-29T16:37:05Z"
                   },
-                  "text": "`sheriff commit-message` finds each commit that adds, changes or removes any part of the system's code (§s-hheus6f395ynqvc, §s-2x58az67bm6cxq2), including its tests, and marks no step of the task file as done (§s-xa55sq7xg3e3rvp, §s-7yxhhxff68hbedh). Where an agent makes the commit (§s-fhm9dj8sze74tkv), `sheriff commit-message` refuses it. Where a person makes the commit, `sheriff commit-message` gives a warning, and the commit passes.\n\nThe refusal or the warning says which of the following is the case:\n- the repository holds no task file (§s-zefk589ykh37b8u). The refusal or the warning then tells whoever makes the commit to write one;\n- the task file is there, but the commit marks no step in it as done. The refusal or the warning then tells whoever makes the commit to mark the step that the commit carries out.\n\nThe following commits get neither a refusal nor a warning (§s-rrgwyrexcb2schp):\n- a merge commit;\n- a commit that changes nothing in the system's code but SpecTags (§s-8xw4mgvpexyvw5q) or code generated from the specification (§s-qyjw8xez6t6adc3).",
+                  "text": "`sheriff commit-message` finds each commit that adds, changes or removes any part of the system's code (§s-hheus6f395ynqvc, §s-2x58az67bm6cxq2), including its tests, and marks no step of the task file as done (§s-xa55sq7xg3e3rvp, §s-7yxhhxff68hbedh). It treats such a commit as follows:\n- where an agent makes the commit (§s-fhm9dj8sze74tkv), `sheriff commit-message` refuses it;\n- where a person makes the commit, `sheriff commit-message` refuses it if the specification's `strict` flag (§s-q3pfzyaxvpr2zj2) is on as the commit leaves it. Otherwise, `sheriff commit-message` gives a warning, and the commit passes.\n\nThe refusal or the warning says which of the following is the case:\n- the repository holds no task file (§s-zefk589ykh37b8u). The refusal or the warning then tells whoever makes the commit to write one;\n- the task file is there, but the commit marks no step in it as done. The refusal or the warning then tells whoever makes the commit to mark the step that the commit carries out.\n\nA commit that changes nothing in the system's code but SpecTags (§s-8xw4mgvpexyvw5q) or code generated from the specification (§s-qyjw8xez6t6adc3) gets neither a refusal nor a warning (§s-rrgwyrexcb2schp).\n\nFor a merge commit, `sheriff commit-message` judges the merged commits instead (§s-ytrb9nt89v5794k).",
                   "refs": [
                     {
                       "type": "implements",
@@ -11217,11 +11229,23 @@
                     {
                       "type": "cites",
                       "to": "s-qyjw8xez6t6adc3"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-q3pfzyaxvpr2zj2"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-ytrb9nt89v5794k"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-ytrb9nt89v5794k"
                     }
                   ],
                   "reason": "`sheriff commit-message` runs only when a commit is being made. After an edit, the step is still being carried out, so it would be wrong to refuse the edit because the step is not marked as done.",
                   "examples": [
-                    "A person corrects one line of a function and commits the correction from their own terminal, without a task file. `sheriff commit-message` warns that the repository holds no task file, and the commit passes. Where an agent makes the same commit, it is refused. The most likely mistake is to have `sheriff binding` make this check, so that every edit that an agent makes is refused until the agent has finished the step."
+                    "A person corrects one line of a function and commits the correction from their own terminal, without a task file. The `strict` flag is off. `sheriff commit-message` warns that the repository holds no task file, and the commit passes. Where an agent makes the same commit, or where the flag is on, the commit is refused. The most likely mistake is to have `sheriff binding` make this check. Then every edit that an agent makes would be refused until the agent has finished the step."
                   ],
                   "meta": {
                     "tests": [
@@ -11242,6 +11266,53 @@
                 },
                 {
                   "location": "_guidelines/tools/35.3.19",
+                  "sid": "s-ytrb9nt89v5794k",
+                  "kind": "TextRule",
+                  "title": "Merged and pushed commits that mark no step",
+                  "status": "draft",
+                  "text": "On a merge commit and on a push, the SpecSheriff tools look for commits that change the system's code and mark no step of the task file as done (§s-xa55sq7xg3e3rvp). Merge commits themselves are not judged. The following commits are judged:\n- on a merge commit, `sheriff commit-message` judges the commit being merged, its first parent, the first parent of that parent and so on, until it reaches a commit that the current branch already contains;\n- on a push, the pre-push hook (§s-477gtdrkw34dzxw) judges the commit that a pushed ref points to, its first parent and so on in the same way, until it reaches a commit that a remote-tracking branch contains.\n\nA commit is judged only if that commit or one of its ancestors added a task file.\n\nA judged commit is considered a found commit in the same cases in which `sheriff commit-message` refuses a commit or warns about it while the commit is being made (§s-bgbj96w9bsupxqd). The SpecSheriff tools read the settings, the specification and the task file as the judged commit leaves them. Who made that commit is not considered.\n\n`sheriff commit-message` refuses the merge commit, and the pre-push hook refuses the push, if both of the following hold for at least one found commit:\n- the `strict` flag (§s-q3pfzyaxvpr2zj2) is on as that commit leaves it;\n- no entry has been added since that commit to the list of the flag's entries (§s-d3nkw9b6mn98vuw) in `sheriff.config.json` as the merge commit, or the commit that the pushed ref points to, leaves that file.\n\nOtherwise, `sheriff commit-message` or the pre-push hook gives one warning for all the commits found.\n\nThe refusal or the warning names each found commit by its hash and the first line of its message. It says whether that commit leaves no task file in the repository or marks no step of the task file as done. The refusal also says that either of the following lets the merge or the push pass:\n- the change that each found commit makes is redone as a step of a task, on a branch that contains none of these commits;\n- an owner turns the `strict` flag off. After the merge or the push, an owner can turn it on again.",
+                  "reason": "Code that belongs to no task can come from a machine without the git hooks, where nobody was warned about it. Whoever merges or pushes such code learns of it before it goes further. Work that broke no rule when it was done can still be merged after the `strict` flag has been turned on or after the project has started to use task files.",
+                  "examples": [
+                    "A colleague whose machine has no git hooks commits a change to `src/request.ts` on a branch and marks no step. While the `strict` flag is off, the merge of that branch passes with a warning that names the colleague's commit. If the flag is on as that commit leaves it and nobody has turned it off since, the merge commit is refused. The most likely mistake is to read the flag only in the merge commit. Then the merge of a branch whose commits were made before an owner turned the flag on would be refused."
+                  ],
+                  "refs": [
+                    {
+                      "type": "implements",
+                      "to": "s-xa55sq7xg3e3rvp"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-477gtdrkw34dzxw"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-bgbj96w9bsupxqd"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-q3pfzyaxvpr2zj2"
+                    },
+                    {
+                      "type": "cites",
+                      "to": "s-d3nkw9b6mn98vuw"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-477gtdrkw34dzxw"
+                    },
+                    {
+                      "type": "cites",
+                      "from": "s-bgbj96w9bsupxqd"
+                    }
+                  ],
+                  "meta": {
+                    "readBefore": [
+                      "commit"
+                    ]
+                  }
+                },
+                {
+                  "location": "_guidelines/tools/35.3.20",
                   "sid": "s-fhm9dj8sze74tkv",
                   "kind": "TextRule",
                   "title": "How an agent's commit is told from a person's",
@@ -11283,7 +11354,7 @@
                   }
                 },
                 {
-                  "location": "_guidelines/tools/35.3.20",
+                  "location": "_guidelines/tools/35.3.21",
                   "sid": "s-exg7j42k5uw7y8f",
                   "kind": "TextRule",
                   "title": "How the reviewer is shown code and tests",

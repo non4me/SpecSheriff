@@ -51,7 +51,12 @@ Checks that produce the same result for the same change hold the chain of rule, 
   can refuse the commit or the push, whoever made the change.
 
 One check also depends on who makes the commit. Where a commit changes the system's code and marks no step of
-the task file as done, the check refuses an agent's commit and only warns a person.
+the task file as done, the check refuses an agent's commit. It refuses a person's commit only while the
+specification's strict flag is on, and otherwise only warns the person. That flag is a setting that an owner
+of the specification uses to make the project's checks stricter. A merge and a push are checked as well,
+because they may carry such a commit from a machine without the git hooks. They are refused only if the flag
+was on in the project as that commit left it and has not been turned off since. Otherwise, whoever merges or
+pushes is only warned.
 
 A team that needs the git hooks' checks to apply to everyone also runs them in CI.
 
@@ -107,8 +112,7 @@ following cases:
 The reviewer reads the owner's decision in the owner's own words, as recorded during the session by the agent's
 harness or by SpecSheriff code that runs in the harness. An approval that the reviewer gives is marked as given
 by the reviewer. The reviewer approves a node on an owner's behalf only
-while the specification's strict flag is off. That flag
-is a setting that an owner of the specification uses to make the project's checks stricter. The agent that
+while the specification's strict flag is off. The agent that
 requested such an approval reports it to the owner on whose behalf the node was approved.
 
 The specification has one or more default owners. A domain or any section may name its own owners, and a
