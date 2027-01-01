@@ -40,6 +40,45 @@ test("@spec s-u6mj5yv8ngnz79v compares two versions of a file bound as a whole a
   assert.deepEqual(await compare("bin/run.sh", "#!/bin/sh\nx=1\n", "#!/bin/bash\nx=1\n"), { ...NOTHING, changed: [""] });
   assert.deepEqual(await compare("conf/settings.json", '{"retries": 2, "mode": "fast"}\n', '{\n  "retries": 2,\n  "mode": "fast"\n}\n'), NOTHING);
   assert.deepEqual(await compare("conf/settings.json", '{"retries": 2}\n', '{"retries": 3}\n'), { ...NOTHING, changed: [""] });
+  // Only in a JSON Schema file is a $comment a comment.
+  assert.deepEqual(await compare("conf/settings.json", '{"$comment": "one"}\n', '{"$comment": "two"}\n'), { ...NOTHING, changed: [""] });
+});
+
+test("@spec s-u6mj5yv8ngnz79v counts as changed a token whose text is edited, even if the grammar finds other tokens inside that token", async () => {
+  const python = (body: string) => `# @spec ${A}\ndef f(x):\n    return ${body}\n`;
+  for (const [path, was, now] of [
+    // A number with a unit and a color in a stylesheet.
+    ["src/page.css", "a { margin: 2px; }\n", "a { margin: 3px; }\n"],
+    ["src/page.css", "a { margin: 1.5em; }\n", "a { margin: 2.5em; }\n"],
+    ["src/page.css", "a { color: #ffffff; }\n", "a { color: #000000; }\n"],
+    // A string in quotes and a block of text in YAML.
+    ["conf/app.yml", 'name: "one"\n', 'name: "two"\n'],
+    ["conf/app.yml", "version: '9.0'\n", "version: '9.1'\n"],
+    ["conf/app.yml", 'name: "\\n  \\n"\n', 'name: "\\n \\n"\n'],
+    ["conf/app.yml", "separator: ' '\n", "separator: '  '\n"],
+    ["conf/app.yml", "script: |\n  npm ci\n  npm test\n", "script: |\n  npm ci\n  npm run test\n"],
+    // A string in Python with an escape sequence, and the format specifier of a value in an f-string.
+    ["src/a.py", python('"one\\ntwo"'), python('"six\\ntwo"')],
+    ["src/a.py", python('"\\n  ".join(x)'), python('"\\n    ".join(x)')],
+    ["src/a.py", python('f"{x:<13}"'), python('f"{x:<14}"')],
+    ["src/a.py", python('f"{x: }"'), python('f"{x:}"')],
+    ["src/a.py", python('f"{x = }"'), python('f"{x=}"')],
+    ["src/a.py", python('f"{x+1=}"'), python('f"{x + 1=}"')],
+    // The indentation of the text of a here-document in Bash.
+    ["bin/run.sh", "cat <<'END'\n one\nEND\n", "cat <<'END'\n  one\nEND\n"],
+    // A piece of text in Bash into which a variable's value is substituted.
+    ["bin/run.sh", "cat <<END\none $y\nEND\n", "cat <<END\ntwo $y\nEND\n"],
+    ["bin/run.sh", "cat <<END\n$x\n\n$y\nEND\n", "cat <<END\n$x\n$y\nEND\n"],
+    ["bin/run.sh", 'echo "$a\n\n$b"\n', 'echo "$a\n$b"\n'],
+  ] as const) {
+    const { added, changed, removed } = await compare(path, was, now);
+    assert.deepEqual([added.length, changed.length, removed.length], [0, 1, 0], `${was}\n${now}`);
+  }
+  // The spaces and the line breaks between tokens still change nothing, and neither does a comment that starts with #! below the first line.
+  assert.deepEqual(await compare("bin/run.sh", "cat << END  >out\none\nEND\n", "cat <<END >out\none\nEND\n"), NOTHING);
+  assert.deepEqual(await compare("bin/run.sh", "x=1\n#! one\n", "x=1\n#! two\n"), NOTHING);
+  assert.deepEqual(await compare("src/page.css", "a { margin: 2px 3px; }\n", "a {\n  margin:  2px\n    3px;\n}\n"), NOTHING);
+  assert.deepEqual(await compare("bin/run.sh", 'run "one $y" --fast\n', 'run "one $y" \\\n  --fast\n'), NOTHING);
 });
 
 test("@spec s-u6mj5yv8ngnz79v compares by their text two versions of a file in a language with no grammar, or where the grammar finds a syntax error in either", async () => {

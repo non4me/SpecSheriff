@@ -158,15 +158,37 @@ export async function parse(grammar: string, text: string) {
 /** What goes into a shape in place of a node: nothing (null), the given text (a string), or the node's own shape (undefined). */
 type Leave = (n: Node) => string | null | undefined;
 
+/** The kinds of syntax-tree node in Python, YAML and Bash that contain text of a string. Whitespace between their inner tokens is part of that text. */
+const STRING_TEXTS = new Set(["string_content", "double_quote_scalar", "single_quote_scalar", "string"]);
+/** Whitespace between tokens. In Bash, a backslash at the end of a line continues the line, so the backslash and the line break count as whitespace. */
+const BLANK = /^(?:\s|\\\r?\n)*$/;
+
 /**
  * A node's syntax tree as text (s-u6mj5yv8ngnz79v). It holds the kind of each construct, how the constructs nest and the text
- * of each token, except what `leave` leaves out. It holds none of the whitespace between tokens.
+ * of each token, except what `leave` leaves out. It holds none of the whitespace between tokens. Some tokens have other tokens inside them,
+ * such as `2px` in CSS, which has its unit inside it. Any text of such a token that lies outside its inner tokens is kept too.
  */
 function shapeOf(node: Node, leave: Leave): string {
   const instead = leave(node);
   if (instead !== undefined) return instead ?? "";
-  if (node.childCount === 0) return `${node.type}=${JSON.stringify(node.text)}`;
-  return `${node.type}(${node.children.flatMap((c) => (c ? [shapeOf(c, leave)] : [])).filter(Boolean).join(" ")})`;
+  // A value in a Python f-string is kept as it is written, because `{x = }` prints that text.
+  if (node.childCount === 0 || node.type === "interpolation") return `${node.type}=${JSON.stringify(node.text)}`;
+  const parts: string[] = [];
+  const text = node.text;
+  let end = node.startIndex;
+  // The whitespace before the body of a here-document in Bash is part of its text.
+  const between = (start: number, next?: string) => {
+    const own = text.slice(end - node.startIndex, start - node.startIndex);
+    if (own && (STRING_TEXTS.has(node.type) || next === "heredoc_body" || !BLANK.test(own))) parts.push(JSON.stringify(own));
+  };
+  for (const child of node.children) {
+    if (!child) continue;
+    between(child.startIndex, child.type);
+    parts.push(shapeOf(child, leave));
+    end = child.endIndex;
+  }
+  between(node.endIndex);
+  return `${node.type}(${parts.filter(Boolean).join(" ")})`;
 }
 
 /** Whether a syntax-tree node starts on the file's first line and opens with `#!`. A comparison of two versions of code does not leave such a line out. */

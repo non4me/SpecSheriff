@@ -19,6 +19,9 @@ The owners of a project that has turned the `strict` flag on want every change t
 - [x] **The rules on turning the `strict` flag on and on approving the specification have a test for each requirement.** The wording of both rules now leaves out the check on the steps of a task, which never refuses a commit that changes nothing. What `sheriff settings` does stays the same. The tests that these rules lack are written.
   Rules: §s-nxgkp988mej79eg, §s-m59dqwkw2e96wne
   Takes into account: §s-xa55sq7xg3e3rvp, §s-chsfpkgpmfk4fft, §s-weuyx98r7c923ab, §s-7pk89t8z6wymmj9, §s-6xq3kzr8wfm2n7p
+- [x] **An edit to the text of any token counts as a change to the code.** Some tokens have other tokens inside them. Examples are the number `2px`, which has its unit inside it, and a Python string with an escape sequence. The SpecSheriff tools leave the rest of the text of such a token out of the syntax tree when they compare two versions of the code. An edit from `2px` to `3px` therefore counts as no change, and no check would catch a commit that makes such an edit outside a task. The comparison now includes all the text of each token.
+  Rules: §s-u6mj5yv8ngnz79v
+  Takes into account: §s-9j2mmnuuwmx5ksn, §s-2x58az67bm6cxq2, §s-33fw3ga4ctd94dq, §s-kgbzk2ph9e6jfb4, §s-bgbj96w9bsupxqd
 - [ ] **The rules on a commit's message, on what lags behind a rule and on marking a step have a test for each requirement.** Their wording no longer says that each merged commit was checked when it was made. What `sheriff commit-message` does with a merge commit under these rules stays the same. The tests that these rules lack are written.
   Rules: §s-qqs2svksmjct753, §s-txbwsthdqhvyzd2, §s-7yxhhxff68hbedh
   Takes into account: §s-ytrb9nt89v5794k, §s-7gab4ptjt2khfr5

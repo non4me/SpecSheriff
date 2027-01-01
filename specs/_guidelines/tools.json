@@ -8626,6 +8626,7 @@
                       "skills/tools/test/unit/binding.test.ts::@spec s-u6mj5yv8ngnz79v counts as unchanged a symbol whose only change is a line inside a comment of several lines",
                       "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v compares by their text two versions of a file in a language with no grammar, or where the grammar finds a syntax error in either",
                       "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v compares two versions of a file bound as a whole and written in YAML, CSS, Bash or JSON by their syntax trees, with comments and spacing left out",
+                      "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v counts as changed a token whose text is edited, even if the grammar finds other tokens inside that token",
                       "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v counts as unchanged a call re-wrapped onto several lines with a comment added above it, and as changed a renamed identifier",
                       "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v leaves each $comment of a JSON Schema file out of its tree, other than the SpecTags in it",
                       "skills/tools/test/unit/versions.test.ts::@spec s-u6mj5yv8ngnz79v treats a test that is renamed and keeps its SpecTag as unchanged, and a test whose body or SpecTag changes as changed"
