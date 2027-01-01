@@ -15,10 +15,10 @@ cat > "$own_input"
 failed=0
 own_rewriting "$@" || failed=1
 # git's own environment, which the project's own tools run in, kept before the checks point git at a copy of what is staged.
-git_dir=${GIT_DIR-} work_tree=${GIT_WORK_TREE-} marked=${SPECSHERIFF_GUIDELINES_REPO-}
+git_dir=${GIT_DIR-} work_tree=${GIT_WORK_TREE-} index_file=${GIT_INDEX_FILE-} marked=${SPECSHERIFF_GUIDELINES_REPO-}
 . "$(dirname "$0")/staged.sh"
 second=$(mktemp -d) && second=$(cd "$second" && pwd -P) || exit 1
-trap 'rm -rf "$staged" "$second" "$own_input"' EXIT
+trap 'rm -rf "$staged" "$index" "$second" "$own_input"' EXIT
 git checkout-index -a --prefix="$second/" || exit 1
 node "$tools/dist/place-ignored.js" "$root" "$second"
 written=$(cd "$second" && { [ "${SPECSHERIFF_GUIDELINES_REPO-}" = "$staged" ] && SPECSHERIFF_GUIDELINES_REPO="$second"; sheriff types; })
@@ -33,6 +33,7 @@ done || failed=1
 (
   if [ -n "$git_dir" ]; then GIT_DIR=$git_dir; export GIT_DIR; else unset GIT_DIR; fi
   if [ -n "$work_tree" ]; then GIT_WORK_TREE=$work_tree; export GIT_WORK_TREE; else unset GIT_WORK_TREE; fi
+  if [ -n "$index_file" ]; then GIT_INDEX_FILE=$index_file; export GIT_INDEX_FILE; else unset GIT_INDEX_FILE; fi
   if [ -n "$marked" ]; then SPECSHERIFF_GUIDELINES_REPO=$marked; export SPECSHERIFF_GUIDELINES_REPO; fi
   own_others "$@"
 ) || failed=1

@@ -5421,12 +5421,12 @@
           "title": "The pre-commit hook",
           "status": "approved",
           "approval": {
-            "fingerprint": "7ef82f660a0450673f5116e7427f7f4afd670144df109cc940fb79d4df19384f",
+            "fingerprint": "60f1629d5e654c87c538728bc46f1e10eb5a14695b2983d7665cf914d711c16a",
             "by": "vladimir.troyanenko@gmail.com",
             "byReviewer": true,
-            "updatedAt": "2026-12-11T01:23:11Z"
+            "updatedAt": "2027-01-01T18:36:24Z"
           },
-          "text": "The pre-commit hook runs the following, in this order (§s-pcnyfp7gev7syax):\n- those of the project's own tools for that hook that the project's own guidelines (§s-u7tw6m8npxmv5tu) list as tools that rewrite files (§s-t9j29hppag2nren, §s-n4m5zvh96yb299p);\n- `sheriff types` (§s-a8fn72xa782wvbk), run on the files as they are staged;\n- the project's other tools for that hook (§s-n4m5zvh96yb299p);\n- `sheriff validate` (§s-6uqu6vn5fnp7fwb), which first checks for a key written more than once (§s-7zqsstgnuc772ba) and validates the files of the specification against their schema (§s-xzcw3hv4hmxz7h7), and runs the project's own checks (§s-2fau85dfyyeq66m, §s-7pk89t8z6wymmj9) only after both have passed;\n- `sheriff binding` (§s-p34692nwceaxq2p) and `sheriff citations` (§s-bgegrkhrgpefs69), only after the check for a key written more than once and the validation against the schema have passed;\n- where the project has chosen the Views extension (§s-qgg6sfawtmwvrbb), `sheriff markdown` (§s-e3495enbc5h75c3) and `sheriff map` (§s-rpv4fkdqqguptqd), in the working tree.\n\nThe hook writes out what is staged to a directory of its own (§s-477gtdrkw34dzxw) once the project's tools that rewrite files have run. The checks run in that directory.\n\nFor each file that `sheriff types` writes, the hook writes that file into the working tree, not into that directory, replacing whatever is at the same path. The checks therefore read each such file as it is staged. The hook tells the author to stage each such file. The hook itself leaves git's index as it is.\n\nA failure of `sheriff markdown` or `sheriff map` to write its files is reported, and the hook judges the commit by its other steps alone.",
+          "text": "The pre-commit hook runs the following, in this order (§s-pcnyfp7gev7syax):\n- those of the project's own tools for that hook that the project's own guidelines (§s-u7tw6m8npxmv5tu) list as tools that rewrite files (§s-t9j29hppag2nren, §s-n4m5zvh96yb299p);\n- `sheriff types` (§s-a8fn72xa782wvbk), run on the files as they are staged;\n- the project's other tools for that hook (§s-n4m5zvh96yb299p);\n- `sheriff validate` (§s-6uqu6vn5fnp7fwb), which first checks for a key written more than once (§s-7zqsstgnuc772ba) and validates the files of the specification against their schema (§s-xzcw3hv4hmxz7h7), and runs the project's own checks (§s-2fau85dfyyeq66m, §s-7pk89t8z6wymmj9) only after both have passed;\n- `sheriff binding` (§s-p34692nwceaxq2p) and `sheriff citations` (§s-bgegrkhrgpefs69), only after the check for a key written more than once and the validation against the schema have passed;\n- where the project has chosen the Views extension (§s-qgg6sfawtmwvrbb), `sheriff markdown` (§s-e3495enbc5h75c3) and `sheriff map` (§s-rpv4fkdqqguptqd), in the working tree.\n\nThe hook writes out what is staged to a directory of its own (§s-477gtdrkw34dzxw) once the project's tools that rewrite files have run. The checks run in that directory.\n\nFor each file that `sheriff types` writes, the hook writes that file into the working tree, not into that directory. If a file is already at that path, the hook replaces it, even if that file contains changes that are not staged. The checks therefore read each such file as it is staged. The hook tells the author to stage each such file. The hook itself leaves git's index as it is.\n\nA failure of `sheriff markdown` or `sheriff map` to write its files is reported, and the hook judges the commit by its other steps alone.",
           "refs": [
             {
               "type": "implements",
@@ -5510,13 +5510,28 @@
             "A developer edits a node from which one of the project's own generators writes types, an owner approves the new wording, and the developer stages the specification and commits. `sheriff types` runs the generator on the staged nodes, and the hook writes the node's new types into the working tree and names the files it has written. `sheriff binding` refuses the commit, since the staged types differ from what the approved wording produces (§s-dbk2vyeg8z5jxna). The developer stages the new types and commits again. The most likely mistake is to let the checks read the types that `sheriff types` has just written, so that the commit passes with the old types staged."
           ],
           "meta": {
+            "decisions": [
+              {
+                "date": "2027-01-01",
+                "problem": "The rule said that the hook replaces whatever is at the path of a generated file. The hook replaces only a file, and not a directory. In none of the projects whose history was examined had a directory ever existed at a path where there is now a file.",
+                "ruling": "The owner agreed that the rule should state only what happens to a file that is already at the path of a generated file.",
+                "type": "textual"
+              }
+            ],
             "tests": [
               "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe a changed node is committed before its approval, while the files of a project's generator are still generated from its last approved wording",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe a commit changing no code passes the hooks, and the export and the map are written only where the Views extension is chosen",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe a commit proceeds where only the export or only the map cannot be written, and the pre-commit hook reports this",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe a commit proceeds where the Views extension is chosen and the export and the map cannot be written from the working tree, and the hook reports this",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe if a generated file does not exist yet, the pre-commit hook creates the file and its folder in the working tree, and tells the author to stage the file",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe the pre-commit hook leaves git's index as it is, whether or not it finds a problem, so that git merge --abort works after the hook has refused a merge commit",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe the pre-commit hook refuses a commit in which only sheriff binding finds a problem",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe the pre-commit hook refuses a commit in which only sheriff citations finds a problem, and runs sheriff citations before sheriff markdown and sheriff map",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe the pre-commit hook refuses a commit in which only sheriff types finds a problem",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe the pre-commit hook refuses a commit whose specification sheriff validate refuses",
-              "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe the pre-commit hook runs sheriff binding and sheriff citations only where the check for a key written more than once and the validation against the schema have passed",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe the pre-commit hook runs the project's own tools that rewrite files, then sheriff types on what is staged, then the project's other tools, then sheriff validate, which runs the project's own checks, then sheriff binding, and last sheriff markdown and sheriff map",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe the pre-commit hook stops a commit where sheriff types, run on the staged files, refuses a project's generator",
+              "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe the pre-commit hook waits until the check for a key written more than once and the validation against the schema have passed before it runs the project's own checks, sheriff binding and sheriff citations",
               "skills/tools/test/e2e/hooks.test.ts::@spec s-npnmwyt6s3gypwe the pre-commit hook writes the files that sheriff types generates from the staged nodes into the working tree, stages none of them, and stops the commit until its author stages them"
             ]
           }

@@ -9,7 +9,7 @@ import { file, loc, node, OWNER, repo, SCHEMA_VERSION, sid, writing } from "../f
 import { reindex } from "../../src/reindex.ts";
 import { processTable, readServer, records, recordsDir } from "../../src/viewer-life.ts";
 import { FIXTURES_RULE, ORDER_RULE } from "../../src/model.ts";
-import { approveSpecification, codeProject, OPEN, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
+import { approveSpecification, codeProject, OPEN, OWN_GENERATORS, put, titlesOf, withGenerator, withLibrary } from "../code-project.ts";
 import { antigravityHook, current, handed, hookCommand, PLUGIN, pluginHook, plugins, slashed, TOOLS } from "../plugin.ts";
 
 const machine = plugins();
@@ -64,12 +64,28 @@ test("@spec s-npnmwyt6s3gypwe the pre-commit hook writes the files that sheriff 
   const root = generating();
   retitle(root, "Opening", true);
   git(root, "add", "specs");
+  put(root, "gen/titles.txt", "Edited by hand, and not staged.\n");
   const run = commit(root, `Accounts: an account is opened under a new title (${sid("open")})`);
   assert.notEqual(run.status, 0);
   assert.match(run.stdout + run.stderr, /^written: gen\/titles\.txt, to be staged$/m);
   assert.match(run.stdout + run.stderr, /gen\/titles\.txt: not what the generator "titles" generates now/);
   assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open", "Opening"));
   assert.ok(!git(root, "diff", "--cached", "--name-only").stdout.includes("gen/titles.txt"), "nothing staged by the hook");
+});
+
+test("@spec s-npnmwyt6s3gypwe if a generated file does not exist yet, the pre-commit hook creates the file and its folder in the working tree, and tells the author to stage the file", () => {
+  const root = hooked();
+  withGenerator(root);
+  const gen = join(root, "gen.mjs");
+  writeFileSync(gen, readFileSync(gen, "utf8").replace("JSON.stringify([", 'JSON.stringify([{ path: "gen/more/sid.txt", content: "# @spec " + open.sid + "\\n", sids: [open.sid] }, '));
+  git(root, "add", "-A");
+  assert.ok(!existsSync(join(root, "gen")));
+  const run = git(root, "hook", "run", "pre-commit");
+  assert.match(run.stdout + run.stderr, /^written: gen\/titles\.txt, to be staged$/m);
+  assert.match(run.stdout + run.stderr, /^written: gen\/more\/sid\.txt, to be staged$/m);
+  assert.equal(readFileSync(join(root, "gen", "more", "sid.txt"), "utf8"), `# @spec ${sid("open")}\n`);
+  assert.equal(readFileSync(join(root, "gen", "titles.txt"), "utf8"), titlesOf("open", "open"));
+  assert.equal(git(root, "ls-files", "gen").stdout, "", "nothing staged by the hook");
 });
 
 test("@spec s-npnmwyt6s3gypwe a changed node is committed before its approval, while the files of a project's generator are still generated from its last approved wording", () => {
@@ -107,6 +123,7 @@ test("@spec s-npnmwyt6s3gypwe a commit changing no code passes the hooks, and th
   const run = commit(root, "Docs: the readme reworded");
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.ok(!existsSync(join(root, "md-version")), "no export where the Views extension is not chosen");
+  assert.ok(!existsSync(join(root, "specs", "_map")), "no map where the Views extension is not chosen");
   put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
   const path = join(root, "sheriff.config.json");
   const settings = JSON.parse(readFileSync(path, "utf8"));
@@ -128,6 +145,82 @@ test("@spec s-npnmwyt6s3gypwe the pre-commit hook refuses a commit whose specifi
   const run = commit(root, "Contracts: a location moved by hand");
   assert.notEqual(run.status, 0);
   assert.match(run.stdout + run.stderr, /contracts\/9 differs from the location computed for it/);
+});
+
+test("@spec s-npnmwyt6s3gypwe the pre-commit hook leaves git's index as it is, whether or not it finds a problem, so that git merge --abort works after the hook has refused a merge commit", () => {
+  const root = hooked();
+  const setUp = commit(root, "Set up");
+  assert.equal(setUp.status, 0, setUp.stdout + setUp.stderr);
+  git(root, "checkout", "-q", "-b", "side");
+  put(root, "README.md", "Reworded on the side.\n");
+  git(root, "add", "-A");
+  commit(root, "Docs: the readme reworded");
+  git(root, "checkout", "-q", "-");
+  git(root, "merge", "-q", "--no-commit", "--no-ff", "side");
+  const passed = git(root, "hook", "run", "pre-commit");
+  assert.equal(passed.status, 0, passed.stdout + passed.stderr);
+  assert.equal(git(root, "diff-files", "--name-only").stdout, "", "git treats no file in the working tree as changed");
+  const path = join(root, "specs", "contracts", "c.json");
+  writeFileSync(path, readFileSync(path, "utf8").replace(`"location": "${loc("contracts", "1")}"`, `"location": "${loc("contracts", "9")}"`));
+  git(root, "add", "-A");
+  const refused = commit(root, "The merge of side");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stdout + refused.stderr, /contracts\/9 differs from the location computed for it/);
+  const aborted = git(root, "merge", "--abort");
+  assert.equal(aborted.status, 0, aborted.stderr);
+  assert.equal(git(root, "status", "--porcelain").stdout, "");
+});
+
+/** The path of a new log file outside the project. Each program that a test sets up adds a line to the file whenever it runs. */
+const logFile = () => slashed(join(mkdtempSync(join(tmpdir(), "sheriff-log-")), "log.txt"));
+/** The lines of the log file `log`, except any line that repeats the one before it. */
+const logged = (log: string) => (existsSync(log) ? readFileSync(log, "utf8") : "").split("\n").filter((line, i, all) => line && line !== all[i - 1]);
+
+/** Adds to a project a check of its own, which passes. Each run of the check logs the text of the copy of docs/a.md that is in the directory where the check runs. */
+function withOwnCheck(root: string, log: string): void {
+  const path = join(root, "specs", "_guidelines", "project.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  data.nodes[0].children.push(node("our checks", { refs: [{ type: "refines", to: "s-2fau85dfyyeq66m" }], list: { of: "the project's own checks", members: ["ours"] } }));
+  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+  put(root, "check.mjs", `import { appendFileSync, readFileSync } from "node:fs";\nappendFileSync("${log}", "check: " + readFileSync("docs/a.md", "utf8"));\n`);
+  const settings = join(root, "sheriff.config.json");
+  writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), checks: [{ rule: sid("our checks"), name: "ours", command: "node check.mjs", code: ["check.mjs"], tests: [] }] }, null, 2) + "\n");
+  sheriff(root, "reindex");
+  sheriff(root, "approve", sid("our checks"));
+}
+
+test("@spec s-npnmwyt6s3gypwe the pre-commit hook runs the project's own tools that rewrite files, then sheriff types on what is staged, then the project's other tools, then sheriff validate, which runs the project's own checks, then sheriff binding, and last sheriff markdown and sheriff map", () => {
+  const root = hooked();
+  const log = logFile();
+  const base = join(root, "specs", "_guidelines", "spec.json");
+  const guidelines = JSON.parse(readFileSync(base, "utf8"));
+  guidelines.nodes[0].children.push({ ...node("the order of tools and checks"), sid: ORDER_RULE });
+  writeFileSync(base, JSON.stringify(guidelines, null, 2) + "\n");
+  const own = join(root, "specs", "_guidelines", "project.json");
+  const rules = JSON.parse(readFileSync(own, "utf8"));
+  rules.nodes[0].children.push(node("our rewriters", { refs: [{ type: "refines", to: ORDER_RULE }], list: { of: "the tools that rewrite files", members: ["pre-commit.d/90-format.sh"] } }));
+  writeFileSync(own, JSON.stringify(rules, null, 2) + "\n");
+  sheriff(root, "reindex");
+  sheriff(root, "approve", ORDER_RULE, sid("our rewriters"));
+  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
+  const settings = join(root, "sheriff.config.json");
+  writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), extensions: [{ name: "views", chosen: true, by: OWNER }] }, null, 2) + "\n");
+  withGenerator(root);
+  const gen = join(root, "gen.mjs");
+  const views = [slashed(join(root, "md-version")), slashed(join(root, "specs", "_map"))];
+  writeFileSync(gen, `import { appendFileSync, existsSync, readFileSync } from "node:fs";\nappendFileSync("${log}", "generator: " + readFileSync("docs/a.md", "utf8"));\nif (${JSON.stringify(views)}.some((path) => existsSync(path))) appendFileSync("${log}", "the export or the map is written\\n");\n` + readFileSync(gen, "utf8"));
+  put(root, "docs/a.md", "A note.\n");
+  withOwnCheck(root, log);
+  const tools = join(root, ".githooks", "pre-commit.d");
+  mkdirSync(tools);
+  writeFileSync(join(tools, "10-scan.sh"), `#!/bin/sh\necho "other tool" >> '${log}'\n`);
+  writeFileSync(join(tools, "90-format.sh"), `#!/bin/sh\necho "rewriting tool" >> '${log}'\necho Formatted. > docs/a.md\ngit add docs/a.md\necho "Not staged." > docs/a.md\n`);
+  git(root, "add", "-A");
+  for (const path of [log, ...views]) rmSync(path, { recursive: true, force: true });
+  git(root, "hook", "run", "pre-commit");
+  // sheriff binding runs the generator once more, to compare the staged files with what the generator prints now.
+  assert.deepEqual(logged(log), ["rewriting tool", "generator: Formatted.", "other tool", "check: Formatted.", "generator: Formatted."]);
+  assert.deepEqual(views.map((path) => existsSync(path)), [true, true]);
 });
 
 test("@spec s-477gtdrkw34dzxw the checks read what is staged, not what the working tree holds beside it", () => {
@@ -155,6 +248,89 @@ test("@spec s-npnmwyt6s3gypwe a commit proceeds where the Views extension is cho
   const run = commit(root, "Docs: staged alone, the working tree's specification broken");
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stderr, /the export and the map were not written from the working tree/);
+});
+
+test("@spec s-npnmwyt6s3gypwe a commit proceeds where only the export or only the map cannot be written, and the pre-commit hook reports this", () => {
+  const root = hooked();
+  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
+  const settings = join(root, "sheriff.config.json");
+  writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), extensions: [{ name: "views", chosen: true, by: OWNER }] }, null, 2) + "\n");
+  writeFileSync(join(root, ".gitignore"), "md-version\nspecs/_map\n");
+  git(root, "add", "-A");
+  const reported = /the export and the map were not written from the working tree/;
+  const written = git(root, "hook", "run", "pre-commit");
+  assert.equal(written.status, 0, written.stdout + written.stderr);
+  assert.doesNotMatch(written.stderr, reported);
+  for (const folder of [join(root, "md-version"), join(root, "specs", "_map")]) {
+    // A file at the path of the folder keeps the command from writing its files there.
+    rmSync(folder, { recursive: true });
+    writeFileSync(folder, "not a folder\n");
+    const run = git(root, "hook", "run", "pre-commit");
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    assert.match(run.stderr, reported);
+    rmSync(folder);
+    git(root, "hook", "run", "pre-commit");
+  }
+});
+
+test("@spec s-npnmwyt6s3gypwe the pre-commit hook refuses a commit in which only sheriff binding finds a problem", () => {
+  const root = hooked();
+  const hook = () => {
+    git(root, "add", "-A");
+    const run = git(root, "hook", "run", "pre-commit");
+    return { status: run.status, said: run.stdout + run.stderr };
+  };
+  const passed = hook();
+  assert.equal(passed.status, 0, passed.said);
+  put(root, "src/open.ts", OPEN + "export function close() {}\n");
+  const refused = hook();
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.said, /close carries no SpecTag/);
+});
+
+test("@spec s-npnmwyt6s3gypwe the pre-commit hook refuses a commit in which only sheriff types finds a problem", () => {
+  const root = hooked();
+  const base = join(root, "specs", "_guidelines", "spec.json");
+  const guidelines = JSON.parse(readFileSync(base, "utf8"));
+  guidelines.nodes[0].children.push({ ...node("the project's own generators"), sid: OWN_GENERATORS });
+  writeFileSync(base, JSON.stringify(guidelines, null, 2) + "\n");
+  sheriff(root, "reindex");
+  sheriff(root, "approve", OWN_GENERATORS);
+  withGenerator(root);
+  // The generator fails only while this file exists, and then deletes it. So it fails for sheriff types, which runs it first, and not for sheriff binding.
+  const fails = slashed(join(mkdtempSync(join(tmpdir(), "sheriff-fails-")), "fails"));
+  const gen = join(root, "gen.mjs");
+  writeFileSync(gen, `import { existsSync, rmSync } from "node:fs";\nif (existsSync("${fails}")) {\n  rmSync("${fails}");\n  process.exit(1);\n}\n` + readFileSync(gen, "utf8"));
+  sheriff(root, "types");
+  sheriff(root, "reindex");
+  git(root, "add", "-A");
+  const passed = git(root, "hook", "run", "pre-commit");
+  assert.equal(passed.status, 0, passed.stdout + passed.stderr);
+  writeFileSync(fails, "");
+  const refused = git(root, "hook", "run", "pre-commit");
+  assert.notEqual(refused.status, 0);
+  assert.equal((refused.stdout + refused.stderr).match(/ended with exit status 1/g)?.length, 1, refused.stdout + refused.stderr);
+});
+
+test("@spec s-npnmwyt6s3gypwe the pre-commit hook refuses a commit in which only sheriff citations finds a problem, and runs sheriff citations before sheriff markdown and sheriff map", () => {
+  const root = hooked();
+  put(root, "specs/_guidelines/extensions/views.json", JSON.stringify({ schemaVersion: SCHEMA_VERSION, scope: "_guidelines/extensions", section: "views", nodes: [] }, null, 2) + "\n");
+  const settings = join(root, "sheriff.config.json");
+  writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, "utf8")), extensions: [{ name: "views", chosen: true, by: OWNER }] }, null, 2) + "\n");
+  git(root, "add", "-A");
+  commit(root, "Set up");
+  put(root, "README.md", `Cites §${sid("no such node")}.\n`);
+  git(root, "add", "README.md");
+  // In the working tree, the specification cannot be read, so the hook says that the export and the map were not written.
+  writeFileSync(join(root, "specs", "contracts", "c.json"), "{ not json\n");
+  const run = spawnSync("sh", ["-c", "git hook run pre-commit 2>&1"], { cwd: root, encoding: "utf8", env: current(machine.env) });
+  assert.notEqual(run.status, 0);
+  const lines = run.stdout.split("\n").filter((line) => /names no node|were not written/.test(line));
+  assert.equal(lines.length, 2, run.stdout);
+  assert.match(lines[0]!, new RegExp(`^README\\.md:1: .*${sid("no such node")} names no node`), run.stdout);
+  rmSync(join(root, "README.md"));
+  git(root, "rm", "-q", "--cached", "README.md");
+  assert.equal(git(root, "hook", "run", "pre-commit").status, 0, "nothing else is refused");
 });
 
 test("@spec s-477gtdrkw34dzxw the commit-msg hook refuses a message that leaves out a node the changed code serves", () => {
@@ -888,17 +1064,33 @@ test("@spec s-n4m5zvh96yb299p runs the project's own tools in git's own environm
   assert.equal(readFileSync(join(root, "md-version", "locale.txt"), "utf8").trim(), machine.env.LC_ALL ?? "unset");
 });
 
-test("@spec s-npnmwyt6s3gypwe the pre-commit hook runs sheriff binding and sheriff citations only where the check for a key written more than once and the validation against the schema have passed", () => {
+test("@spec s-npnmwyt6s3gypwe the pre-commit hook waits until the check for a key written more than once and the validation against the schema have passed before it runs the project's own checks, sheriff binding and sheriff citations", () => {
   const root = hooked();
-  assert.equal(commit(root, "Set up").status, 0);
+  const log = logFile();
+  put(root, "docs/a.md", `Cites §${sid("no such node")}, which no node has.\n`);
+  withOwnCheck(root, log);
+  put(root, "src/open.ts", OPEN + "export function close() {}\n");
   const path = join(root, "specs", "contracts", "c.json");
   const text = readFileSync(path, "utf8");
-  writeFileSync(path, text.replace('"status": ', '"status": "draft",\n      "status": '));
-  git(root, "add", "-A");
-  const run = commit(root, "Contracts: a key written twice");
-  assert.notEqual(run.status, 0);
-  const said = run.stdout + run.stderr;
-  assert.equal(said.match(/is written 2 times in one object/g)?.length, 1, said);
+  const run = (staged: string) => {
+    writeFileSync(path, staged);
+    git(root, "add", "-A");
+    rmSync(log, { force: true });
+    const hook = git(root, "hook", "run", "pre-commit");
+    const said = hook.stdout + hook.stderr;
+    assert.notEqual(hook.status, 0, said);
+    return { said, check: logged(log).length > 0, binding: /close carries no SpecTag/.test(said), citations: said.includes(`${sid("no such node")} names no node`) };
+  };
+  const twice = run(text.replace('"status": ', '"status": "draft",\n      "status": '));
+  assert.equal(twice.said.match(/is written 2 times in one object/g)?.length, 1, twice.said);
+  assert.deepEqual([twice.check, twice.binding, twice.citations], [false, false, false], twice.said);
+  const invalid = run(text.replace('"status": ', '"colour": "red",\n      "status": '));
+  assert.match(invalid.said, /colour/);
+  assert.deepEqual([invalid.check, invalid.binding, invalid.citations], [false, false, false], invalid.said);
+  const valid = run(text.replace(`"location": "${loc("contracts", "1")}"`, `"location": "${loc("contracts", "9")}"`));
+  assert.deepEqual([valid.check, valid.binding, valid.citations], [true, true, true], valid.said);
+  const order = [/contracts\/9 differs from the location computed for it/, /close carries no SpecTag/, /docs\/a\.md:1: /].map((problem) => valid.said.search(problem));
+  assert.ok(order[0]! >= 0 && order[0]! < order[1]! && order[1]! < order[2]!, `sheriff validate, sheriff binding and then sheriff citations:\n${valid.said}`);
 });
 
 test("@spec s-hcmpjmwtgfwzncu after an agent's edit to the code of a project's own generator alone, the hook writes the types and writes neither the export nor the map", () => {

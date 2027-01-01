@@ -13,6 +13,6 @@ own_rewriting "$@" || failed=1
 own_others "$@" || failed=1
 message=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 . "$(dirname "$0")/staged.sh"
-trap 'rm -rf "$staged" "$own_input"' EXIT
+trap 'rm -rf "$staged" "$index" "$own_input"' EXIT
 (cd "$staged" && sheriff commit-message "$message" && sheriff review "$message") || failed=1
 exit $failed
