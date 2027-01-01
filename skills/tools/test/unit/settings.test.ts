@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { changeSetting, parseChange, settingsText } from "../../src/settings.ts";
@@ -28,6 +28,23 @@ function project(): string {
   return root;
 }
 const PAD = "/** @spec none formatting only, no rule of the system */\nexport function pad(s: string) {\n  return s.padStart(4);\n}\n\nexport function raw(s: string) {\n  return s;\n}\n";
+
+/**
+ * Adds to a project a check of its own that runs `script` with the model of the specification in the constant `model`. Unless the test
+ * says otherwise, a failure of the check causes a refusal while the strict flag is on, and is only reported while the flag is off.
+ */
+function withOwnCheck(root: string, script: string, onFailure = "reportedUnlessStrict"): void {
+  const path = join(root, "specs", "_guidelines", "project.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  data.nodes[0].children.push(node("our checks", { refs: [{ type: "refines", to: OWN_CHECKS }], list: { of: "the project's own checks", property: "name", members: [{ name: "ours", onFailure }] } }));
+  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+  put(root, "check.mjs", `import { appendFileSync, existsSync, readFileSync } from "node:fs";\nconst model = JSON.parse(readFileSync(0, "utf8"));\n${script}\n`);
+  setSettings(root, (s) => (s.checks = [{ rule: sid("our checks"), name: "ours", command: "node check.mjs", code: ["check.mjs"], tests: [] }]));
+  reindex(root);
+  approve(root, [sid("our checks")], { me: OWNER });
+  reindex(root);
+  commitAll(root);
+}
 
 test("@spec s-chsfpkgpmfk4fft reads one change from its arguments, and accepts `--confirm` only with `status approved`", () => {
   assert.deepEqual(parseChange(["status", "approved"]), { change: { status: "approved" }, confirm: false });
@@ -99,20 +116,58 @@ test("@spec s-m59dqwkw2e96wne approves a specification at once where the checks 
   assert.deepEqual(settingsOf(root).approvalStatus, [{ status: "approved", by: OWNER }]);
 });
 
-test("@spec s-m59dqwkw2e96wne judges the working tree as if one commit added every node, the approvals in force, all the code and the tests, and records the approval only once the owner confirms it", async () => {
+test("@spec s-m59dqwkw2e96wne judges the working tree as if one commit added every node, the approvals in force, all the code, the tests and the bindings file, and records the approval of the specification only once the owner confirms it", async () => {
   const root = project();
-  editSpec(root, (d) => (d.nodes[0].children = d.nodes[0].children.filter((n: any) => n.sid !== sid("draft"))));
+  // Whoever approved the node is no longer one of its owners. The approval is still in force.
+  editSpec(root, (d) => (nodeIn(d, "open").approval.by = "former@example.org"));
   put(root, "src/pad.ts", PAD);
-  commitAll(root);
+  put(root, "test/pad.test.ts", 'test("pads", () => {});\n');
+  put(root, "sheriff.bindings.json", JSON.stringify({ "src/open.ts": [`@spec ${sid("open")}`] }, null, 2) + "\n");
+  const before = git(root, "status", "--porcelain").stdout;
   const first = await changeSetting(root, { status: "approved" }, { me: OWNER });
   assert.equal(first.recorded, false);
   assert.equal(first.unconfirmed, true);
-  assert.ok(first.found.some((f) => /src\/pad\.ts:6: raw carries no SpecTag that binds it/.test(f)), first.found.join("\n"));
+  for (const problem of [
+    /src\/pad\.ts:6: raw carries no SpecTag that binds it/,
+    /test\/pad\.test\.ts:1: the test "pads" carries no SpecTag/,
+    new RegExp(`${sid("states")} .*: an approved rule that the commit includes lacks a test that runs`),
+    new RegExp(`${sid("open")} .*: approved by former@example\\.org, who is none of its owners`),
+    /sheriff\.bindings\.json:2: the entry for src\/open\.ts binds nothing/,
+  ]) {
+    assert.ok(first.found.some((f) => problem.test(f)), `${problem}\n${first.found.join("\n")}`);
+  }
   assert.equal(settingsOf(root).approvalStatus, undefined);
-  assert.equal(git(root, "status", "--porcelain").stdout, "", "the checks change nothing in the repository");
+  assert.equal(git(root, "status", "--porcelain").stdout, before, "the checks change nothing in the repository");
   const confirmed = await changeSetting(root, { status: "approved" }, { me: OWNER, confirm: true });
   assert.equal(confirmed.recorded, true, JSON.stringify(confirmed));
   assert.deepEqual(settingsOf(root).approvalStatus, [{ status: "approved", by: OWNER }]);
+});
+
+test("@spec s-m59dqwkw2e96wne runs the checks before an approval as if the commit that adds the nodes and the code left the archive and the entries in sheriff.config.json unchanged", async () => {
+  const root = project();
+  const { sid: _, ...gone } = node("old rule");
+  put(root, "specs/_archive/c.json", JSON.stringify(file("archive", "c", { ...gone, location: "contracts/9", archived: { date: "2026-11-01", reason: "Replaced.", replacedBy: sid("open") } }), null, 2) + "\n");
+  // Whoever made these entries is no longer an owner of the specification.
+  setSettings(root, (s) => (s.approvalStatus = [{ status: "approved", by: "former@example.org" }, { status: "draft", by: "former@example.org" }]));
+  commitAll(root);
+  const { found } = await changeSetting(root, { status: "approved" }, { me: OWNER });
+  assert.deepEqual(found.filter((f) => /_archive|sheriff\.config\.json/.test(f)), []);
+});
+
+test("@spec s-m59dqwkw2e96wne shows the owner what sheriff validate, sheriff binding and sheriff citations find", async () => {
+  const root = project();
+  const path = join(root, "specs", "contracts", "c.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  nodeIn(data, "open").location = "contracts/9";
+  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+  put(root, "src/pad.ts", PAD);
+  put(root, "README.md", `See §${sid("no such node")}.\n`);
+  commitAll(root);
+  const { found, recorded } = await changeSetting(root, { status: "approved" }, { me: OWNER });
+  assert.equal(recorded, false);
+  for (const problem of [/contracts\/9 differs from the location computed for it/, /raw carries no SpecTag/, new RegExp(`README\\.md:1: .*${sid("no such node")} names no node`)]) {
+    assert.ok(found.some((f) => problem.test(f)), `${problem}\n${found.join("\n")}`);
+  }
 });
 
 test("@spec s-m59dqwkw2e96wne treats the approval of a draft node as unchanged by the commit that the checks assume, so the checks add no approval to a draft", async () => {
@@ -124,15 +179,26 @@ test("@spec s-m59dqwkw2e96wne treats the approval of a draft node as unchanged b
   assert.ok(!result.found.some((f) => /stranger/.test(f)), result.found.join("\n"));
 });
 
-test("@spec s-m59dqwkw2e96wne refuses to approve the specification while the strict flag is on and a check that the flag makes stricter would refuse, naming the command that lists what it finds", async () => {
-  const root = project();
-  setSettings(root, (s) => (s.strict = [{ on: true, by: OWNER }]));
-  put(root, "src/pad.ts", PAD);
-  commitAll(root);
-  const refused = await changeSetting(root, { status: "approved" }, { me: OWNER, confirm: true });
-  assert.equal(refused.recorded, false);
-  assert.match(refused.refused.join("\n"), /sheriff untagged/);
-  assert.equal(settingsOf(root).approvalStatus, undefined);
+test("@spec s-m59dqwkw2e96wne while the strict flag is on, refuses to approve the specification in each case in which turning the flag on would be refused, names what that refusal would name, and ends the run of sheriff settings", async () => {
+  const specFile = (root: string) => join(root, "specs", "contracts", "c.json");
+  const cases: Array<[RegExp, (root: string) => void]> = [
+    [/sheriff untagged/, (root) => put(root, "src/pad.ts", PAD)],
+    [/sheriff validate --strict/, (root) => withOwnCheck(root, "process.exit(1);")],
+    [/sheriff validate\b(?! --strict)/, (root) => writeFileSync(specFile(root), readFileSync(specFile(root), "utf8").replace('"status": ', '"status": "draft",\n      "status": '))],
+    [/sheriff validate\b(?! --strict)/, (root) => writeFileSync(specFile(root), readFileSync(specFile(root), "utf8").replace('"status": ', '"colour": "red",\n      "status": '))],
+  ];
+  for (const [names, fault] of cases) {
+    const root = project();
+    fault(root);
+    const turningOn = await changeSetting(root, { strict: true }, { me: OWNER });
+    assert.match(turningOn.refused.join("\n"), names);
+    setSettings(root, (s) => (s.strict = [{ on: true, by: OWNER }]));
+    const approving = await changeSetting(root, { status: "approved" }, { me: OWNER, confirm: true });
+    assert.equal(approving.recorded, false);
+    assert.deepEqual(approving.refused, turningOn.refused);
+    assert.deepEqual(approving.found, [], "the run ends with the refusal, before the checks before an approval");
+    assert.equal(settingsOf(root).approvalStatus, undefined);
+  }
 });
 
 test("@spec s-nxgkp988mej79eg refuses to turn the strict flag on while sheriff untagged would list anything, and turns it on once nothing is unbound", async () => {
@@ -143,7 +209,45 @@ test("@spec s-nxgkp988mej79eg refuses to turn the strict flag on while sheriff u
   assert.match(refused.refused.join("\n"), /sheriff untagged/);
   assert.equal(settingsOf(root).strict, undefined);
   put(root, "src/pad.ts", PAD.replace("\nexport function raw", "\n/** @spec none formatting only */\nexport function raw"));
+  put(root, "test/pad.test.ts", 'test("pads", () => {});\n');
+  assert.match((await changeSetting(root, { strict: true }, { me: OWNER })).refused.join("\n"), /sheriff untagged/, "a test that no SpecTag binds is listed too");
+  put(root, "test/pad.test.ts", `test("@spec ${sid("open")} pads", () => {});\n`);
   assert.equal((await changeSetting(root, { strict: true }, { me: OWNER })).recorded, true);
+  assert.deepEqual(settingsOf(root).strict, [{ on: true, by: OWNER }]);
+});
+
+test("@spec s-nxgkp988mej79eg refuses to turn the strict flag on, and names sheriff validate --strict in the refusal, while one of the project's own checks would refuse a commit that changes nothing if the specification were approved and the flag were on", async () => {
+  const root = project();
+  // The specification is a draft and the flag is off, so the check fails only if it gets the model that the rule describes.
+  withOwnCheck(root, 'process.exit(model.approvalStatus === "approved" && model.strict && !existsSync("passes.txt") ? 1 : 0);');
+  const refused = await changeSetting(root, { strict: true }, { me: OWNER });
+  assert.equal(refused.recorded, false);
+  assert.match(refused.refused.join("\n"), /sheriff validate --strict/);
+  assert.doesNotMatch(refused.refused.join("\n"), /sheriff untagged/);
+  assert.equal(settingsOf(root).strict, undefined);
+  put(root, "src/pad.ts", PAD);
+  const both = (await changeSetting(root, { strict: true }, { me: OWNER })).refused.join("\n");
+  assert.match(both, /sheriff untagged/);
+  assert.match(both, /sheriff validate --strict/);
+  put(root, "src/pad.ts", "");
+  put(root, "passes.txt", "");
+  assert.equal((await changeSetting(root, { strict: true }, { me: OWNER })).recorded, true);
+});
+
+test("@spec s-nxgkp988mej79eg turns the strict flag on although one of the project's own checks fails, if that check's failure is only reported even with the flag on", async () => {
+  const root = project();
+  withOwnCheck(root, "process.exit(1);", "reported");
+  assert.equal((await changeSetting(root, { strict: true }, { me: OWNER })).recorded, true);
+});
+
+test("@spec s-nxgkp988mej79eg refuses to turn the strict flag on, and names sheriff validate in the refusal, while a file of the specification contains a key written more than once in one object", async () => {
+  const root = project();
+  const path = join(root, "specs", "contracts", "c.json");
+  writeFileSync(path, readFileSync(path, "utf8").replace('"status": ', '"status": "draft",\n      "status": '));
+  const refused = await changeSetting(root, { strict: true }, { me: OWNER });
+  assert.equal(refused.recorded, false);
+  assert.match(refused.refused.join("\n"), /sheriff validate\b/);
+  assert.equal(settingsOf(root).strict, undefined);
 });
 
 test("@spec s-nxgkp988mej79eg refuses to turn the strict flag on while a file of the specification fails the validation against its schema, naming sheriff validate", async () => {
@@ -256,6 +360,24 @@ test("@spec s-6xq3kzr8wfm2n7p sheriff settings places the files that git ignores
   assert.deepEqual(done.found.filter((f) => f.includes("titles")), []);
 });
 
+test("@spec s-m59dqwkw2e96wne runs the checks before an approval on a copy of the working tree's files, places in the copy each file and directory outside specs/ that git ignores, and gives the project's own checks a model in which the specification is approved and the strict flag has the value that the entries in sheriff.config.json set", async () => {
+  for (const strict of [false, true]) {
+    const root = project();
+    const log = join(mkdtempSync(join(tmpdir(), "sheriff-log-")), "log.txt").replaceAll("\\", "/");
+    put(root, ".gitignore", "node_modules/\nlocal.json\nspecs/contracts/aside.json\n");
+    put(root, "node_modules/marks/index.js", "export {};\n");
+    put(root, "local.json", "{}\n");
+    put(root, "specs/contracts/aside.json", JSON.stringify(file("contracts", "aside", node("set aside")), null, 2) + "\n");
+    setSettings(root, (s) => (s.strict = [{ on: strict, by: OWNER }]));
+    withOwnCheck(root, `appendFileSync("${log}", JSON.stringify({ at: process.cwd(), library: existsSync("node_modules/marks/index.js"), local: existsSync("local.json"), aside: existsSync("specs/contracts/aside.json"), status: model.approvalStatus, strict: model.strict }) + "\\n");`);
+    await changeSetting(root, { status: "approved" }, { me: OWNER });
+    // While the flag is on, the check also runs in the working tree first, as it does when the flag is to be turned on.
+    const runs = readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    const copied = runs.filter((run) => realpathSync(root) !== run.at);
+    assert.deepEqual(copied.map(({ at, ...run }) => run), [{ library: true, local: true, aside: false, status: "approved", strict }]);
+  }
+});
+
 test("@spec s-m59dqwkw2e96wne runs each of the project's own generators as sheriff types does, shows the owner, in a report, each line that a generator writes to its standard error, and writes no file", async () => {
   const root = project();
   editSpec(root, (d) => (d.nodes[0].children = d.nodes[0].children.filter((n: any) => n.sid !== sid("draft"))));
@@ -267,7 +389,11 @@ test("@spec s-m59dqwkw2e96wne runs each of the project's own generators as sheri
   reindex(root);
   await writeLists(root);
   commitAll(root);
+  // The file that the generator prints is missing, so a run that wrote it would bring it back.
+  rmSync(join(root, "gen", "titles.txt"));
+  const before = git(root, "status", "--porcelain").stdout;
   const done = await changeSetting(root, { status: "approved" }, { me: OWNER });
   assert.ok(done.found.includes(`reported: titles: ${sid("states")} is left out`), done.found.join("\n"));
-  assert.equal(git(root, "status", "--porcelain").stdout, "", "the checks write no file into the repository");
+  assert.ok(!existsSync(join(root, "gen", "titles.txt")), "the generated file is not written");
+  assert.equal(git(root, "status", "--porcelain").stdout, before, "the checks write no file into the repository");
 });

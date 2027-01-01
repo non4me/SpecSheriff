@@ -693,7 +693,7 @@
           "sid": "s-qk8ezwujq95er7x",
           "kind": "section",
           "title": "The commands",
-          "status": "draft",
+          "status": "approved",
           "text": "What each command of the SpecSheriff tools does, and which node describes it.",
           "refs": [],
           "children": [
@@ -2243,11 +2243,12 @@
               "sid": "s-m59dqwkw2e96wne",
               "kind": "TextRule",
               "title": "Approving the specification",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "f6756348ab4929616adad8995819927ff755a22412e091e248b4838e4d415edd",
+                "fingerprint": "80bdde87601472683336fff06cbc5633b426e2d1e2b328c8a34da6dcfb67195e",
                 "by": "vladimir.troyanenko@gmail.com",
-                "updatedAt": "2026-12-11T00:03:58Z"
+                "byReviewer": true,
+                "updatedAt": "2027-01-01T14:00:06Z"
               },
               "text": "Before `sheriff settings` records an entry that approves the specification (§s-chsfpkgpmfk4fft, §s-d3nkw9b6mn98vuw), it runs every check that the rule on the specification's approval status requires before the specification is approved (§s-qzthyh7yqvfhsa2). These are the checks that `sheriff validate`, `sheriff binding` and `sheriff citations` make (§s-4kd2pave7vm4hmd), and the check for a node from which nothing is generated, which a project's own generator makes (§s-y5yk7eu6h4zrjpr, §s-f8fmudceuyaj942).\n\nThe checks before an approval treat the specification as approved, whatever the entries in `sheriff.config.json` set. They judge the files in the working tree as if one commit added the following:\n- each node of the specification in the files that the repository keeps;\n- the approval that is in force for each approved node (§s-v4qus7raqnwzneb);\n- all of the system's code (§s-hheus6f395ynqvc), including its tests;\n- the bindings file (§s-trwczfskj5zmuft).\n\nThe checks before an approval treat everything else that the repository keeps, such as the archive (§s-f2b5zvc565s242f), the `approval` of each draft node and the entries in `sheriff.config.json`, as unchanged by that one commit. So the assumed commit adds no approval to a node that is a draft (§s-75ue25v6r23jkk8). The project's own checks (§s-2fau85dfyyeq66m, §s-7pk89t8z6wymmj9) receive a model of the specification (§s-w6gybeqn2ttydqx) in which the specification is approved and its `strict` flag (§s-q3pfzyaxvpr2zj2) has the value that those entries set.\n\nThe SpecSheriff tools run the checks before an approval on a copy of the working tree's files, which they make in a separate directory. They also place in that directory each file and directory outside `specs/` that git ignores, such as the libraries installed for the project (§s-6xq3kzr8wfm2n7p).\n\n`sheriff settings` runs each of the project's own generators as `sheriff types` does (§s-y5yk7eu6h4zrjpr), but writes no file.\n\n`sheriff settings` shows the owner who approves the specification what the checks before an approval find: every refusal, warning and report. Where they find nothing, it records the entry that approves the specification. Otherwise, it records that entry only after the owner confirms the approval, as the node on `sheriff settings` says (§s-chsfpkgpmfk4fft).\n\nWhile the `strict` flag is on, `sheriff settings` first runs the checks that it runs when asked to turn the flag on (§s-nxgkp988mej79eg). It refuses to record the approval in each case in which it would refuse to turn the flag on. The run of `sheriff settings` ends with that refusal. The refusal names what the refusal to turn the flag on would name in that case.",
               "refs": [
@@ -2335,10 +2336,13 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne approves a specification at once where the checks before an approval find nothing",
-                  "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne judges the working tree as if one commit added every node, the approvals in force, all the code and the tests, and records the approval only once the owner confirms it",
-                  "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne refuses to approve the specification while the strict flag is on and a check that the flag makes stricter would refuse, naming the command that lists what it finds",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne judges the working tree as if one commit added every node, the approvals in force, all the code, the tests and the bindings file, and records the approval of the specification only once the owner confirms it",
                   "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne runs each of the project's own generators as sheriff types does, shows the owner, in a report, each line that a generator writes to its standard error, and writes no file",
-                  "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne treats the approval of a draft node as unchanged by the commit that the checks assume, so the checks add no approval to a draft"
+                  "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne runs the checks before an approval as if the commit that adds the nodes and the code left the archive and the entries in sheriff.config.json unchanged",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne runs the checks before an approval on a copy of the working tree's files, places in the copy each file and directory outside specs/ that git ignores, and gives the project's own checks a model in which the specification is approved and the strict flag has the value that the entries in sheriff.config.json set",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne shows the owner what sheriff validate, sheriff binding and sheriff citations find",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne treats the approval of a draft node as unchanged by the commit that the checks assume, so the checks add no approval to a draft",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-m59dqwkw2e96wne while the strict flag is on, refuses to approve the specification in each case in which turning the flag on would be refused, names what that refusal would name, and ends the run of sheriff settings"
                 ],
                 "todos": [
                   {
@@ -2357,12 +2361,12 @@
               "sid": "s-nxgkp988mej79eg",
               "kind": "TextRule",
               "title": "Turning the `strict` flag on",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "8383a0dfc033df292618bf54567cb2c709568bdb5b74ba2ffbfeb42c8ac3ec95",
+                "fingerprint": "20029a899d37859c06cb3c0aaddf7d94e9f66a310cbbcac1dac34ddd29323cae",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-06T19:42:39Z"
+                "updatedAt": "2027-01-01T14:00:06Z"
               },
               "text": "`sheriff settings` (§s-chsfpkgpmfk4fft) refuses to turn the `strict` flag on (§s-q3pfzyaxvpr2zj2) where a check that the flag makes stricter would refuse a commit or a push that changes nothing. It runs these checks on the files in the working tree, as if the specification were approved and the flag were on. The refusal names, for each check that would refuse, the command that lists what that check finds. Where no such check would refuse, `sheriff settings` records the entry that turns the flag on (§s-d3nkw9b6mn98vuw).\n\nThe checks that the `strict` flag makes stricter and that can refuse a commit or a push that changes nothing, the cases in which each would refuse it, and the command that the refusal to turn the flag on names for each are the following:\n- the check for code and tests outside the commit (§s-3xx2eukc8gtd2tx) that no SpecTag (§s-8xw4mgvpexyvw5q) binds: it would refuse where `sheriff untagged` (§s-weuyx98r7c923ab) would list anything, and the refusal to turn the flag on names `sheriff untagged`;\n- each of the project's own checks (§s-2fau85dfyyeq66m), any of which a rule of the project's own guidelines (§s-u7tw6m8npxmv5tu) may make stricter (§s-q3pfzyaxvpr2zj2): such a check would refuse where `sheriff validate --strict` would refuse because of that check (§s-7pk89t8z6wymmj9), and the refusal to turn the flag on names `sheriff validate --strict`.\n\n`sheriff settings` also refuses to turn the `strict` flag on while the files of the specification fail the check for a key written more than once (§s-7zqsstgnuc772ba) or the validation against their schema (§s-xzcw3hv4hmxz7h7). The refusal names `sheriff validate`, which lists what those checks find.",
               "refs": [
@@ -2422,7 +2426,10 @@
               "meta": {
                 "tests": [
                   "skills/tools/test/unit/settings.test.ts::@spec s-nxgkp988mej79eg refuses to turn the strict flag on while a file of the specification fails the validation against its schema, naming sheriff validate",
-                  "skills/tools/test/unit/settings.test.ts::@spec s-nxgkp988mej79eg refuses to turn the strict flag on while sheriff untagged would list anything, and turns it on once nothing is unbound"
+                  "skills/tools/test/unit/settings.test.ts::@spec s-nxgkp988mej79eg refuses to turn the strict flag on while sheriff untagged would list anything, and turns it on once nothing is unbound",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-nxgkp988mej79eg refuses to turn the strict flag on, and names sheriff validate --strict in the refusal, while one of the project's own checks would refuse a commit that changes nothing if the specification were approved and the flag were on",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-nxgkp988mej79eg refuses to turn the strict flag on, and names sheriff validate in the refusal, while a file of the specification contains a key written more than once in one object",
+                  "skills/tools/test/unit/settings.test.ts::@spec s-nxgkp988mej79eg turns the strict flag on although one of the project's own checks fails, if that check's failure is only reported even with the flag on"
                 ],
                 "readBefore": [
                   "settings"
