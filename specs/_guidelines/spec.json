@@ -8,7 +8,7 @@
       "sid": "s-fca9eumq4jabf6n",
       "kind": "section",
       "title": "Working with the specification",
-      "status": "draft",
+      "status": "approved",
       "text": "How the specification is kept and implemented.",
       "refs": [],
       "children": [
@@ -7435,7 +7435,7 @@
           "sid": "s-m4dxqgfgew9afer",
           "kind": "section",
           "title": "The checks and the procedures",
-          "status": "draft",
+          "status": "approved",
           "text": "How a change to the specification or the code is checked, and how the procedures that SpecSheriff provides behave.",
           "refs": [],
           "children": [
@@ -7444,12 +7444,12 @@
               "sid": "s-jau82aq9juv9zzh",
               "kind": "TableRule",
               "title": "The main table of checks",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "bf41b0c0aa1a99bdf18bbe70bb245ef6c54617ac1c88f762b7ff33001083c987",
+                "fingerprint": "1925d084181101057be2fe16ae7c5acaefad84e59de078b6e8c3b47099b47c45",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-31T19:08:31Z"
+                "updatedAt": "2027-01-01T14:00:06Z"
               },
               "text": "This table contains the complete list of the checks of the SpecSheriff guidelines that run after an edit to the specification, to the code, including its tests, or to the task file (§s-rrgwyrexcb2schp).",
               "refs": [
@@ -9990,12 +9990,12 @@
                             "location": "_guidelines/spec/10.1.62",
                             "sid": "s-xa55sq7xg3e3rvp",
                             "kind": "TextRule",
-                            "status": "draft",
+                            "status": "approved",
                             "approval": {
-                              "fingerprint": "d22a36d85611c324d6a75fa541047e1d6ac40cd57a7d363151387d75b29917bd",
+                              "fingerprint": "4fb8d1529443d7c53aa8ad69336b3c0d4531b809963753c45576e36cc131b6da",
                               "by": "vladimir.troyanenko@gmail.com",
                               "byReviewer": true,
-                              "updatedAt": "2026-12-29T16:36:53Z"
+                              "updatedAt": "2027-01-01T14:00:06Z"
                             },
                             "text": "Each commit, except a merge commit, that makes a change to the system's code (§s-hheus6f395ynqvc) for which a task file (§s-rrgwyrexcb2schp) is needed marks a step of the task file as done. The commits judged are the following:\n- on a commit: that commit;\n- on a merge commit: each commit that the merge brings in, except those that an earlier merge commit brought into the branch being merged;\n- on a push: each commit that the push sends, except those that an earlier merge commit brought into the pushed branch.\n\nOn a merge commit and on a push, a commit is judged only if it, or a commit that it builds on, added a task file",
                             "refs": [
@@ -10140,12 +10140,12 @@
               "sid": "s-epaw9sgyaajzn8g",
               "kind": "TextRule",
               "title": "When the checks run",
-              "status": "draft",
+              "status": "approved",
               "approval": {
-                "fingerprint": "d1abc1c160019c3b4add84e059ffc8c03148d66ca281711be0eb51d5be5d6eb9",
+                "fingerprint": "c26524626a090e7fa6c7d6f5395646aa64b790071a23e69d29f86319986be103",
                 "by": "vladimir.troyanenko@gmail.com",
                 "byReviewer": true,
-                "updatedAt": "2026-12-31T11:28:15Z"
+                "updatedAt": "2027-01-01T14:00:06Z"
               },
               "text": "The SpecSheriff tools run the checks at these moments:\n- before an agent's edit is made: the checks that can tell from the edit itself that it would break a rule, and that refuse it (§s-83ev4wwesbwnhnp);\n- before an agent runs a shell command whose text contains a call to the command that records an owner's own approval of a node: the check that lets the shell command run only after the person that the agent is working with confirms it, and that refuses the shell command where the agent's harness cannot ask for that confirmation (§s-ctkr3q6j9fpf4sw);\n- before an agent runs a shell command whose text contains a call to git with arguments that tell it to bypass the git hooks: the check that refuses the shell command (§s-pq2c9y7b69ttjsg);\n- when an agent requests an approval on an owner's behalf (§s-m76xuqwahcmak4r): the checks that can refuse the request before the reviewer judges it;\n- once an agent's request for an approval on an owner's behalf has passed the checks that can refuse it: the review of the request, in which an independent reviewer makes the judgement that the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names for such a request;\n- after each edit by an agent: every check that needs neither a commit message nor a run of the tests, from the main table of checks (§s-jau82aq9juv9zzh) or from the table of checks of an extension. The only exception is the check that finds a commit that changes the system's code and marks no step of the task file as done (§s-xa55sq7xg3e3rvp), which runs only on a commit and on a push;\n- on a commit: every check in those tables except the tests and the reviews;\n- on a commit for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names at least one judgement: also the review, in which an independent reviewer makes every judgement that the list names for that commit;\n- on a push for which the list of the reviewer's judgements (§s-m4h279nbaqkpa3t) names a judgement: the review of each task (§s-rrgwyrexcb2schp) that the judgement concerns, in which an independent reviewer makes that judgement;\n- on a push: the check that finds a commit that changes the system's code and marks no step of the task file as done (§s-xa55sq7xg3e3rvp);\n- on a push: the check that each of the project's own tools that run after the tools that rewrite files, other than the project's own checks (§s-2fau85dfyyeq66m), leaves the commit message, what is staged and the working tree as they were, except for the files that git ignores (§s-yn5tdx2bp4f5rq7);\n- on a push, where the project's own guidelines (§s-u7tw6m8npxmv5tu) name a push as the moment at which the tests run, and as long as the specification has the status `approved`: the tests of the system's code and of the project's own checks and generators;\n- before the approval procedure records an approval of the specification: the checks that the rule on the specification's approval status names (§s-qzthyh7yqvfhsa2), run over the whole specification and all of the system's code.\n\nAfter an agent's edit, the SpecSheriff tools tell the agent what the checks refuse.",
               "refs": [
@@ -10297,6 +10297,7 @@
                 ],
                 "tests": [
                   "skills/tools/test/e2e/hook-duties.test.ts::@spec s-epaw9sgyaajzn8g after an agent's edit that changes the code, no check refuses the edit because no step of the task file is marked as done",
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-epaw9sgyaajzn8g on a push, the check that finds a commit that changes the code and marks no step is made whether or not the tests run",
                   "skills/tools/test/e2e/hooks.test.ts::@spec s-epaw9sgyaajzn8g a commit is refused where one of the project's own tools changes the commit message, which git does not pass to any hook on a push",
                   "skills/tools/test/e2e/hooks.test.ts::@spec s-epaw9sgyaajzn8g a push is refused where one of the project's own tools changes what is staged or the working tree, apart from the files that git ignores",
                   "skills/tools/test/e2e/hooks.test.ts::@spec s-epaw9sgyaajzn8g a push runs the tests of the system's code, of the project's own checks and of its own generators",
@@ -11465,6 +11466,10 @@
                 {
                   "type": "cites",
                   "from": "s-b6qdtghnyha3fhk"
+                },
+                {
+                  "type": "cites",
+                  "from": "s-ytrb9nt89v5794k"
                 }
               ],
               "reason": "A project may need code generated from the nodes of its specification, for example from nodes of the project's own kinds (§s-vsh384ybt4w25a2). Under this rule, such code implements only what the owners of the nodes that it is generated from have approved (§s-utvqbypzhmgndug). The code can also be checked against those nodes.",
@@ -11673,6 +11678,7 @@
                   "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax on a commit, the project's own tools that rewrite files run first, then its generators, then the rest of its own tools and its own checks, and then the SpecSheriff checks. Every one of these runs regardless of what failed before it",
                   "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax on a push, the project's own tools that rewrite files run first, then the rest of its own tools, and then the reviewer of a finished task, even where some of these tools have failed",
                   "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax on a push, the tests of the system's code run even where one of the project's own tools has failed, and the push is refused",
+                  "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they look for the commits that mark no step",
                   "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they look for the tasks that the push finishes",
                   "skills/tools/test/e2e/hook-duties.test.ts::@spec s-pcnyfp7gev7syax where the SpecSheriff tools cannot run, the project's own tools still run on a commit and on a push, and the git hook says that no SpecSheriff check ran. The commit or the push is refused only where one of the project's own tools fails",
                   "skills/tools/test/e2e/hooks.test.ts::@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they decide whether the tests run"

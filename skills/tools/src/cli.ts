@@ -64,7 +64,8 @@ Commands:
   untagged                    list the system's code and the tests that no SpecTag binds
   citations                   check the sids in the code, the tests and the documents
   commit-message <file>       check a commit's message against the code it changes, and check that a commit that changes the
-                              code marks a step of the task file as done
+                              code, or each commit that a merge commit brings in and that changes it, marks a step of
+                              the task file as done
   review <file> | --task <last commit> <commit>
                               ask the independent reviewer for its verdict on the commit being made, or on a task whose
                               last commit a push sends, judged by the files of the second commit

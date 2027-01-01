@@ -598,21 +598,49 @@ function push(root: string, reviewer: { env: NodeJS.ProcessEnv }, ...refs: strin
   const { status, stderr } = spawnSync("git", ["push", "-q", "origin", ...refs], { cwd: root, encoding: "utf8", env: current(reviewer.env) });
   return { status, stderr };
 }
+/** Adds an entry for the `strict` flag to the settings (s-d3nkw9b6mn98vuw), in a commit made without the git hooks. */
+function strict(root: string, on: boolean): void {
+  const path = join(root, "sheriff.config.json");
+  const settings = JSON.parse(readFileSync(path, "utf8"));
+  writeFileSync(path, JSON.stringify({ ...settings, strict: [...(settings.strict ?? []), { on, by: OWNER }] }, null, 2) + "\n");
+  commitAll(root, `The strict flag is ${on ? "on" : "off"}`);
+}
+/** Changes the code of "open" in a commit that marks no step of a task and is made without the git hooks, and returns the commit's hash. */
+function unplanned(root: string, n: number): string {
+  put(root, "src/open.ts", OPEN.replace("return amount;", `return amount * ${n};`));
+  return commitAll(root, `Accounts: times ${n} (${sid("open")})`);
+}
+/** Without the git hooks, commits a task file in which no step is marked as done, so that later commits are judged. */
+function planned(root: string): string {
+  put(root, "sheriff.task.md", taskText("Amounts", stepText("Changing the amount.", cite("open"), { done: false })));
+  commitAll(root, "The task");
+  return root;
+}
+/** The hashes that a git hook named on its standard error, in the order in which it named them. */
+const hashesIn = (stderr: string) => stderr.match(/\b[0-9a-f]{40}\b/g) ?? [];
 const WRONG = { nodes: [sid("open")], judgement: "code", file: "src/open.ts", line: 3, problem: "the amount is wrong" };
 const REFUSAL = { verdict: "refuse", findings: [WRONG] };
 
-test("@spec s-477gtdrkw34dzxw the pre-push hook compares the working tree with the pushed commit, then runs sheriff review for the task, and then runs the tests, until one of these gives it a reason to refuse the push", () => {
+test("@spec s-477gtdrkw34dzxw the pre-push hook compares the working tree with the pushed commit, then looks for commits that change the code and mark no step, then runs sheriff review for the finished task, and then runs the tests, and stops as soon as one of these actions gives it a reason to refuse the push", () => {
   const root = pushing();
   const tests = logFile();
   testCommand(root, `echo tests >> '${tests}'`);
   finishTask(root, "Amounts", "amount * 2");
+  strict(root, true);
+  const unmarked = unplanned(root, 3);
   const refusing = fakeReviewer(REFUSAL);
   put(root, "notes.txt", "a draft\n");
   const differing = push(root, refusing, "HEAD");
   assert.notEqual(differing.status, 0);
   assert.match(differing.stderr, /notes\.txt/);
+  assert.deepEqual(hashesIn(differing.stderr), [], "no commit is looked for");
   assert.deepEqual([linesOf(refusing.log), linesOf(tests)], [[], []], "neither the review nor the tests run");
   rmSync(join(root, "notes.txt"));
+  const outside = push(root, refusing, "HEAD");
+  assert.notEqual(outside.status, 0);
+  assert.deepEqual(hashesIn(outside.stderr), [unmarked]);
+  assert.deepEqual([linesOf(refusing.log), linesOf(tests)], [[], []], "neither the review nor the tests run");
+  strict(root, false);
   const refused = push(root, refusing, "HEAD");
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /the amount is wrong/);
@@ -621,6 +649,103 @@ test("@spec s-477gtdrkw34dzxw the pre-push hook compares the working tree with t
   const pushed = push(root, passing, "HEAD");
   assert.equal(pushed.status, 0, pushed.stderr);
   assert.deepEqual([linesOf(passing.log), linesOf(tests)], [["review"], ["tests"]]);
+});
+
+test("@spec s-ytrb9nt89v5794k on a push, names, in a single warning, all the commits that change the code and mark no step, except those that a remote-tracking branch contains", () => {
+  const root = planned(drafted());
+  const first = [unplanned(root, 2), unplanned(root, 3)];
+  const warned = push(root, fakeReviewer(), "HEAD");
+  assert.equal(warned.status, 0, warned.stderr);
+  assert.deepEqual(hashesIn(warned.stderr).sort(), first.sort());
+  assert.equal(warned.stderr.match(/mark no step of the task file as done/g)?.length, 1, warned.stderr);
+  const later = unplanned(root, 4);
+  assert.deepEqual(hashesIn(push(root, fakeReviewer(), "HEAD").stderr), [later]);
+});
+
+test("@spec s-ytrb9nt89v5794k refuses a push where the strict flag is on as a found commit leaves it and no entry for the flag has been added since, and says what lets the push pass", () => {
+  const root = planned(drafted());
+  strict(root, true);
+  const commit = unplanned(root, 2);
+  const refused = push(root, fakeReviewer(), "HEAD");
+  assert.notEqual(refused.status, 0);
+  assert.deepEqual(hashesIn(refused.stderr), [commit]);
+  assert.match(refused.stderr, /either of the following lets the push pass/i);
+  assert.match(refused.stderr, /After the push, an owner can turn it on again/);
+  strict(root, false);
+  const warned = push(root, fakeReviewer(), "HEAD");
+  assert.equal(warned.status, 0, warned.stderr);
+  assert.deepEqual(hashesIn(warned.stderr), [commit]);
+  assert.doesNotMatch(warned.stderr, /lets the push pass/);
+});
+
+test("@spec s-ytrb9nt89v5794k on a push, judges the commits of each pushed ref by the strict flag's entries in the commit that the ref points to, and refuses the push if there is a reason to refuse it for at least one ref", () => {
+  const root = planned(drafted());
+  strict(root, true);
+  const commit = unplanned(root, 2);
+  git(root, "branch", "as-it-was");
+  strict(root, false);
+  const both = push(root, fakeReviewer(), "HEAD", "as-it-was");
+  assert.notEqual(both.status, 0);
+  assert.deepEqual(hashesIn(both.stderr), [commit]);
+  const one = push(root, fakeReviewer(), "HEAD");
+  assert.equal(one.status, 0, one.stderr);
+  git(root, "checkout", "-q", "-b", "halves");
+  const halved = unplanned(root, 0.5);
+  git(root, "checkout", "-q", "-b", "quarters", "HEAD~1");
+  const quartered = unplanned(root, 0.25);
+  assert.deepEqual(hashesIn(push(root, fakeReviewer(), "halves", "quarters").stderr).sort(), [halved, quartered].sort());
+});
+
+test("@spec s-ytrb9nt89v5794k on a push, follows only the first parents, so that no commit that a merge commit brought in is named, and names only once a commit that both a pushed branch and a pushed tag contain", () => {
+  const root = planned(drafted());
+  git(root, "checkout", "-q", "-b", "side");
+  unplanned(root, 2);
+  git(root, "checkout", "-q", "-");
+  git(root, "merge", "-q", "--no-ff", "--no-commit", "side");
+  commitAll(root, "The merge of side");
+  const commit = unplanned(root, 3);
+  git(root, "tag", "-a", "v1", "-m", "v1");
+  const pushed = push(root, fakeReviewer(), "HEAD", "refs/tags/v1");
+  assert.equal(pushed.status, 0, pushed.stderr);
+  assert.deepEqual(hashesIn(pushed.stderr), [commit]);
+  unplanned(root, 4);
+  const deleting = push(root, fakeReviewer(), ":refs/tags/v1");
+  assert.equal(deleting.status, 0, deleting.stderr);
+  assert.deepEqual(hashesIn(deleting.stderr), [], "a push that only deletes a ref sends no commit");
+});
+
+test("@spec s-ytrb9nt89v5794k when git merge makes a merge commit, the commit-msg hook refuses it because of a merged commit that marks no step, but gives only a warning after an owner has turned the strict flag off", () => {
+  const root = planned(drafted());
+  strict(root, true);
+  git(root, "checkout", "-q", "-b", "side");
+  const commit = unplanned(root, 2);
+  git(root, "checkout", "-q", "-");
+  const merge = () => {
+    const run = spawnSync("git", ["merge", "-q", "--no-ff", "-m", "The merge of side", "side"], { cwd: root, encoding: "utf8", env: current(fakeReviewer().env) });
+    return { status: run.status, out: run.stdout + run.stderr };
+  };
+  const refused = merge();
+  assert.notEqual(refused.status, 0, refused.out);
+  assert.deepEqual(hashesIn(refused.out), [commit], refused.out);
+  git(root, "reset", "-q", "--hard");
+  strict(root, false);
+  const warned = merge();
+  assert.equal(warned.status, 0, warned.out);
+  assert.deepEqual(hashesIn(warned.out), [commit], warned.out);
+  assert.equal(git(root, "log", "-1", "--format=%s").stdout.trim(), "The merge of side");
+});
+
+test("@spec s-epaw9sgyaajzn8g on a push, the check that finds a commit that changes the code and marks no step is made whether or not the tests run", () => {
+  for (const testsRun of [true, false]) {
+    const root = planned(testsRun ? pushing() : drafted());
+    const tests = logFile();
+    if (testsRun) testCommand(root, `echo tests >> '${tests}'`);
+    const commit = unplanned(root, 2);
+    const pushed = push(root, fakeReviewer(), "HEAD");
+    assert.equal(pushed.status, 0, pushed.stderr);
+    assert.deepEqual(hashesIn(pushed.stderr), [commit]);
+    assert.deepEqual(linesOf(tests), testsRun ? ["tests"] : []);
+  }
 });
 
 /** Adds to a project a generator that needs a library that git ignores. `sheriff review` can tell that a file is generated, and so exclude it from the files that a task changed, only where the generator finds that library. */
@@ -893,14 +1018,31 @@ test("@spec s-pcnyfp7gev7syax on a push, the tests of the system's code run even
   assert.deepEqual(linesOf(log), ["tool", "tests"]);
 });
 
-test("@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they look for the tasks that the push finishes", () => {
-  const root = drafted();
-  const first = finishTask(root, "Amounts", "amount * 2");
-  // Without the object of an earlier commit, git cannot read the history of the task file.
-  const lost = git(root, "rev-parse", `${first}~2`).stdout.trim();
+/** Deletes a commit's object, so that git can no longer read the history that leads to the commit. */
+function loseCommit(root: string, commit: string): void {
+  const lost = git(root, "rev-parse", commit).stdout.trim();
   const object = join(root, ".git", "objects", lost.slice(0, 2), lost.slice(2));
   chmodSync(object, 0o666);
   rmSync(object);
+}
+
+test("@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they look for the commits that mark no step", () => {
+  const root = drafted();
+  loseCommit(root, `${finishTask(root, "Amounts", "amount * 2")}~2`);
+  const refused = push(root, fakeReviewer(), "HEAD");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /the push is refused, since the SpecSheriff tools could not read the commits that it sends/);
+});
+
+test("@spec s-pcnyfp7gev7syax the pre-push hook refuses a push where the SpecSheriff tools fail while they look for the tasks that the push finishes", () => {
+  const root = drafted();
+  git(root, "checkout", "-q", "-b", "side");
+  const last = finishTask(root, "Amounts", "amount * 2");
+  git(root, "checkout", "-q", "-");
+  git(root, "merge", "-q", "--no-ff", "--no-commit", "side");
+  commitAll(root, "The merge of side");
+  // Only the history of the merged branch can no longer be read. The commits that the merge brought in are not judged by their steps.
+  loseCommit(root, `${last}~1`);
   const refused = push(root, fakeReviewer(), "HEAD");
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /the push is refused, since the SpecSheriff tools could not find the tasks that it finishes/);

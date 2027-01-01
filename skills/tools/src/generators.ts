@@ -89,6 +89,16 @@ export function runGenerators(root: string, spec: Specification, config: Config,
   return { files, refusals, waiting: [...waiting], said, named: [...new Set(wordings.named)] };
 }
 
+/** Those of the given paths that the project's own generators do not print from any of the given versions of the specification. */
+export function notGenerated(root: string, paths: string[], versions: Array<Specification | null>, config: Config): string[] {
+  for (const spec of versions) {
+    if (!paths.length || !spec) break;
+    const generated = new Set(runGenerators(root, spec, config).files.map((f) => f.path));
+    paths = paths.filter((p) => !generated.has(p));
+  }
+  return paths;
+}
+
 /**
  * The paths for which `sheriff types` would write different texts (s-dbk2vyeg8z5jxna), such as a path that two generators print
  * with different content. Each path is named together with each generator that prints it.

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { before } from "./diff.ts";
 import { matchesGlob } from "./glob.ts";
 import { PLUGIN_ROOT } from "./plugin.ts";
 import { defaultRunner, isRunner, type Runner } from "./runner.ts";
@@ -73,9 +74,20 @@ const ENTRIES = {
  * SpecSheriff tools whose file `agent` contains the value of the parameter `agent`.
  */
 export function loadConfig(root: string, agent: string | null = AGENT): Config {
+  return readConfig(() => readFileSync(join(root, FILE), "utf8"), agent);
+}
+
+/** The settings as the given commit leaves them, or null where the commit contains no `sheriff.config.json`. */
+export function configAt(root: string, commit: string): Config | null {
+  const text = before(root, FILE, commit);
+  return text === null ? null : readConfig(() => text, AGENT);
+}
+
+/** The settings in the text that `read` returns. */
+function readConfig(read: () => string, agent: string | null): Config {
   let raw: Record<string, unknown>;
   try {
-    raw = JSON.parse(readFileSync(join(root, FILE), "utf8"));
+    raw = JSON.parse(read());
   } catch (error) {
     throw new Error(`${FILE}: ${(error as Error).message}`);
   }

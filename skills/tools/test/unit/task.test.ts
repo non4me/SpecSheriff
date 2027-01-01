@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { binding, citationsOutside } from "../../src/binding.ts";
 import { message } from "../../src/message.ts";
 import { reindex } from "../../src/reindex.ts";
 import { finishedTask } from "../../src/task.ts";
-import { NONE, sid } from "../fixture.ts";
+import { NONE, OWNER, sid } from "../fixture.ts";
 import { codeProject, editSpec, git, nodeIn, OPEN, OPEN_TEST, put, withGenerator } from "../code-project.ts";
 
 const TASK = "sheriff.task.md";
@@ -401,7 +401,14 @@ const AGENT = { CLAUDECODE: "1" };
 /** The findings of `sheriff commit-message` on the steps of the task file, for a commit made in the environment `env`. */
 const unmarked = async (root: string, env: NodeJS.ProcessEnv = AGENT) => (await message(root, MESSAGE, { env })).filter((f) => f.where === TASK);
 
-test("@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code where the repository holds no task file, and only warns a person, telling both to write one", async () => {
+/** Adds entries for the `strict` flag to the settings, in the order given, as `sheriff settings` does (s-d3nkw9b6mn98vuw). */
+function strict(root: string, ...flags: boolean[]): void {
+  const settings = JSON.parse(readFileSync(join(root, "sheriff.config.json"), "utf8"));
+  settings.strict = [...(settings.strict ?? []), ...flags.map((on) => ({ on, by: OWNER }))];
+  put(root, "sheriff.config.json", JSON.stringify(settings, null, 2) + "\n");
+}
+
+test("@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code where the repository holds no task file, and only warns a person who makes such a commit while the strict flag is off, telling both to write one", async () => {
   const root = codeProject();
   put(root, "src/open.ts", CHANGED);
   for (const [env, reported] of [[AGENT, undefined], [{}, true]] as const) {
@@ -412,7 +419,7 @@ test("@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code where 
   }
 });
 
-test("@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code and marks no step of the task file as done, and only warns a person, telling both to mark the step that the commit carries out", async () => {
+test("@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code and marks no step of the task file as done, and only warns a person who makes such a commit while the strict flag is off, telling both to mark the step that the commit carries out", async () => {
   const root = planned(task(ticked(A) + open(B)));
   put(root, "src/open.ts", CHANGED);
   for (const [env, reported] of [[AGENT, undefined], [{}, true]] as const) {
@@ -423,6 +430,35 @@ test("@spec s-bgbj96w9bsupxqd refuses an agent's commit that changes code and ma
   }
   put(root, TASK, task(ticked(A, B)));
   assert.deepEqual(await unmarked(root), []);
+});
+
+test("@spec s-bgbj96w9bsupxqd refuses a commit that changes code and marks no step while the strict flag is on, whether a person or an agent makes the commit, and says whether the repository holds no task file or the commit marks no step in the task file", async () => {
+  for (const [root, said] of [[codeProject(), /the repository holds no task file.*write one/], [planned(task(ticked(A) + open(B))), /marks no step.*mark the step that the commit carries out/]] as const) {
+    strict(root, true);
+    commitAll(root, "the flag is on");
+    put(root, "src/open.ts", CHANGED);
+    for (const env of [{}, AGENT]) {
+      const found = await unmarked(root, env);
+      assert.deepEqual(found.map((f) => f.reported), [undefined]);
+      assert.match(found[0]!.message, said);
+    }
+    put(root, TASK, task(ticked(A, B)));
+    git(root, "add", "-A");
+    assert.deepEqual(await unmarked(root, {}), [], "the commit marks a step");
+  }
+});
+
+test("@spec s-bgbj96w9bsupxqd reads the strict flag as the commit itself leaves it", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED);
+  const warned = async () => (await unmarked(root, {})).map((f) => f.reported);
+  strict(root, true);
+  assert.deepEqual(await warned(), [undefined], "the commit turns the flag on");
+  git(root, "add", "sheriff.config.json");
+  git(root, "commit", "-qm", "the flag is on");
+  strict(root, false);
+  assert.deepEqual(await warned(), [true], "the commit turns the flag off");
+  assert.deepEqual((await unmarked(root, AGENT)).map((f) => f.reported), [undefined], "an agent's commit is refused all the same");
 });
 
 test("@spec s-bgbj96w9bsupxqd judges a commit made by git commit --amend by everything that the commit changes compared with the parent of the commit that it replaces", async () => {
@@ -470,6 +506,21 @@ test("@spec s-bgbj96w9bsupxqd finds a commit that adds, changes or removes a sym
   }
 });
 
+test("@spec s-bgbj96w9bsupxqd finds a commit that moves a file into or out of the system's code, and finds nothing in a commit that only renames a file within it", async () => {
+  const root = codeProject();
+  const moved = async (from: string, to: string) => {
+    mkdirSync(dirname(join(root, to)), { recursive: true });
+    renameSync(join(root, from), join(root, to));
+    git(root, "add", "-A");
+    const found = (await unmarked(root)).length;
+    commitAll(root, `${from} becomes ${to}`);
+    return found;
+  };
+  assert.equal(await moved("src/open.ts", "src/opening.ts"), 0);
+  assert.equal(await moved("src/opening.ts", "old/opening.ts"), 1);
+  assert.equal(await moved("old/opening.ts", "src/open.ts"), 1);
+});
+
 test("@spec s-bgbj96w9bsupxqd finds nothing in a commit that changes no code, such as one that changes the specification or the documentation", async () => {
   const root = codeProject();
   editSpec(root, (d) => (nodeIn(d, "draft").text = "Another text."));
@@ -477,7 +528,7 @@ test("@spec s-bgbj96w9bsupxqd finds nothing in a commit that changes no code, su
   assert.deepEqual(await unmarked(root), []);
 });
 
-test("@spec s-bgbj96w9bsupxqd finds nothing in a merge commit, nor in a commit that git commit --amend makes in place of one", async () => {
+test("@spec s-bgbj96w9bsupxqd does not require a merge commit itself, or a commit that git commit --amend makes in place of one, to mark a step", async () => {
   const root = codeProject();
   git(root, "checkout", "-q", "-b", "side");
   put(root, "src/open.ts", CHANGED);

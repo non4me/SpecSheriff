@@ -227,11 +227,10 @@ export const merging = (root: string, env: NodeJS.ProcessEnv) =>
 const parentOf = (root: string, env: NodeJS.ProcessEnv) => (amending(root, env) ? "HEAD~1" : "HEAD");
 
 /**
- * The version of the task file before the commit being made (s-7yxhhxff68hbedh): the one in the commit's parent or, where the parent has
+ * The version of the task file before a commit whose parent is `parent` (s-7yxhhxff68hbedh): the one in that parent or, where the parent has
  * none, the one deleted by the latest commit that deleted the task file, provided that this version gives the task the same title.
  */
-function taskBefore(root: string, now: TaskFile, env: NodeJS.ProcessEnv): TaskFile | null {
-  const parent = parentOf(root, env);
+function taskBefore(root: string, now: TaskFile, parent: string): TaskFile | null {
   const held = git(root, "show", `${parent}:${TASK_FILE}`);
   if (held.ok) return readTask(held.out);
   // With --full-history, git also follows a merged branch, even if the task file existed only on that branch.
@@ -307,8 +306,19 @@ export function finishedTasks(root: string, pushed: string[]): Array<{ last: str
     .filter(({ last }) => !continued.has(last) && readTask(textAt(root, `${last}~1`)).steps.some((step) => step.done));
 }
 
-/** The steps that the commit being made marks as done (s-7yxhhxff68hbedh). */
+/** The steps that a commit marks as done (s-7yxhhxff68hbedh), given the versions of the task file after it and before it. */
 const marked = (now: TaskFile, before: TaskFile | null) => now.steps.filter((s) => s.done && !before?.steps.some((b) => b.done && b.title === s.title));
+
+/** What a past commit does with the task file: whether it leaves one in the repository, and whether it marks a step in that file as done. */
+export function taskIn(root: string, commit: string): { planned: boolean; marks: boolean } {
+  const held = git(root, "show", `${commit}:${TASK_FILE}`);
+  if (!held.ok) return { planned: false, marks: false };
+  const now = readTask(held.out);
+  return { planned: true, marks: marked(now, taskBefore(root, now, `${commit}~1`)).length > 0 };
+}
+
+/** Whether the given commit or one of its ancestors added a task file. */
+export const addedBy = (root: string, commit: string) => commitsWith(root, "A", "-1", commit).length > 0;
 
 /** The step of a task that the commit being made carries out. */
 export interface CarriedOut {
@@ -330,7 +340,7 @@ export interface CarriedOut {
 export function carriedOut(root: string, env: NodeJS.ProcessEnv): CarriedOut | null {
   const now = taskNow(root);
   if (!now || merging(root, env)) return null;
-  const step = marked(now, taskBefore(root, now, env))[0];
+  const step = marked(now, taskBefore(root, now, parentOf(root, env)))[0];
   if (!step) return null;
   const text = readFileSync(join(root, TASK_FILE), "utf8");
   const citedIn = (lines: Step["rules"]) => [...new Set(lines.flatMap((line) => cited(line.text)))];
@@ -344,7 +354,7 @@ export function carriedOut(root: string, env: NodeJS.ProcessEnv): CarriedOut | n
 export function markedSteps(root: string, env: NodeJS.ProcessEnv): Finding[] {
   const now = taskNow(root);
   if (!now || merging(root, env)) return [];
-  const before = taskBefore(root, now, env);
+  const before = taskBefore(root, now, parentOf(root, env));
   const found: Finding[] = [];
   const steps = marked(now, before);
   if (steps.length > 1) {
@@ -374,15 +384,15 @@ const madeByAgent = (env: NodeJS.ProcessEnv) => HARNESS_VARIABLES.some((name) =>
 
 /**
  * The finding on a commit that changes the system's code and marks no step of the task file as done (s-bgbj96w9bsupxqd): a refusal where an
- * agent makes the commit, and a warning where a person does. `changesCode` says whether the commit, compared with the given parent, changes
- * anything in the system's code but SpecTags and generated code. It is called only where the commit is not a merge commit and marks no step.
+ * agent makes the commit or where the `strict` flag is on as the commit leaves it, and a warning otherwise. `changesCode` says whether the
+ * commit, compared with the given parent, changes anything in the system's code but SpecTags and generated code. `changesCode` is called
+ * only where the commit marks no step. For a merge commit, the merged commits are judged instead (s-ytrb9nt89v5794k).
  */
-export async function unmarkedChange(root: string, env: NodeJS.ProcessEnv, changesCode: (parent: string) => Promise<boolean>): Promise<Finding[]> {
-  if (merging(root, env)) return [];
+export async function unmarkedChange(root: string, env: NodeJS.ProcessEnv, strict: boolean, changesCode: (parent: string) => Promise<boolean>): Promise<Finding[]> {
   const now = taskNow(root);
-  if ((now && marked(now, taskBefore(root, now, env)).length) || !(await changesCode(parentOf(root, env)))) return [];
+  if ((now && marked(now, taskBefore(root, now, parentOf(root, env))).length) || !(await changesCode(parentOf(root, env)))) return [];
   const message = now
     ? "the commit changes the system's code and marks no step of the task file as done: mark the step that the commit carries out"
     : "the commit changes the system's code, and the repository holds no task file: write one, with the step that the commit carries out marked as done";
-  return [{ where: TASK_FILE, message, ...(madeByAgent(env) ? {} : { reported: true as const }) }];
+  return [{ where: TASK_FILE, message, ...(strict || madeByAgent(env) ? {} : { reported: true as const }) }];
 }

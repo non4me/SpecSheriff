@@ -3,6 +3,8 @@
 # refuse the push (s-477gtdrkw34dzxw):
 # - it compares the working tree with each commit for which the tests run, because the tests run in the working tree
 #   (s-8a5eyy5n5hnsgrs);
+# - it looks among the commits that the push sends for those that change the system's code and mark no step of the task file as
+#   done (s-ytrb9nt89v5794k);
 # - it has the independent reviewer judge each task that the push finishes (s-3bupkra3tg7wd6c);
 # - it runs the tests of the system's code with the command that sheriff.config.json names (s-b6qdtghnyha3fhk).
 # The tests run only where a ref that the push creates or updates points to a commit that leaves the specification approved and
@@ -61,6 +63,17 @@ if [ "$decided" -eq 0 ]; then
     sed 's/^/  /' "$work/differ" >&2
     exit 1
   fi
+fi
+# push-commits.js names each commit that it finds. It exits with status 0 where the push passes, with or without a warning, and with
+# status 3 where it refuses the push. Any other status means that it failed, and the push is refused (s-pcnyfp7gev7syax).
+node "$tools/dist/push-commits.js" $(cat "$work/commits")
+judged=$?
+if [ "$judged" -eq 3 ]; then
+  echo "sheriff: the push is refused, since it sends commits that change the code outside a task" >&2
+  exit 1
+elif [ "$judged" -ne 0 ]; then
+  echo "sheriff: the push is refused, since the SpecSheriff tools could not read the commits that it sends" >&2
+  exit 1
 fi
 # push-tasks.js prints, for each task that the push finishes, its last commit and the commit whose files the reviewer judges.
 if ! node "$tools/dist/push-tasks.js" $(cat "$work/commits") > "$work/tasks"; then

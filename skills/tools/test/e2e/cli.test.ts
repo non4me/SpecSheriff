@@ -63,7 +63,7 @@ test("@spec s-f5rz6b7dhxejjts given an unknown word in place of a command, sheri
 test("@spec s-f5rz6b7dhxejjts sheriff with no command lists sheriff binding, which also checks the task file, and sheriff commit-message, which also checks that a commit that changes the code marks a step of the task file as done", () => {
   const usage = sheriff().stdout.replace(/\s+/g, " ");
   assert.match(usage, / binding check the specification against the code and the tests, and check the task file untagged /);
-  assert.match(usage, / commit-message <file> check a commit's message against the code it changes, and check that a commit that changes the code marks a step of the task file as done review /);
+  assert.match(usage, / commit-message <file> check a commit's message against the code it changes, and check that a commit that changes the code, or each commit that a merge commit brings in and that changes it, marks a step of the task file as done review /);
 });
 
 /** The commands that sheriff accepts, each with the words in which sheriff's list of commands states its purpose. */
@@ -72,7 +72,7 @@ const PURPOSES: Record<string, string[]> = {
   binding: ["check the specification against the code and the tests, and check the task file"],
   citations: ["check the sids in the code, the tests and the documents"],
   hook: ["judge the edit (before-edit) or the shell command (before-command)", "write what is generated from the nodes and run the checks after an edit or a shell command (after-edit)"],
-  "commit-message": ["check a commit's message against the code it changes", "check that a commit that changes the code marks a step of the task file as done"],
+  "commit-message": ["check a commit's message against the code it changes", "check that a commit that changes the code, or each commit that a merge commit brings in and that changes it, marks a step of the task file as done"],
   review: ["<file> | --task <last commit> <commit>", "ask the independent reviewer for its verdict on the commit being made, or on a task whose last commit a push sends"],
   refusals: ["print the findings of the reviewer's refusals that have no recorded cause", "record the result of the analysis"],
   init: ["set the repository up: the git hooks, the agent's plugin or hooks, settings"],

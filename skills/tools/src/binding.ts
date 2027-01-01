@@ -81,6 +81,11 @@ export async function readCommit(root: string, config: Config, spec = loadSpecif
     if (bindings.entries.has(path)) commit.changedEntries.add(path);
     if (reads(path) !== null && !compared.some((c) => c.path === path)) compared.push({ path, before: path });
   }
+  // A file that the commit moves out of the system's code is removed from the code, and a file that it moves into the code is added to it.
+  for (const c of changed) {
+    const from = c.before ?? c.path;
+    if ((reads(from) === null) !== (reads(c.path) === null)) commit.changedBeyondTags.add(reads(c.path) === null ? from : c.path);
+  }
   for (const c of compared) {
     const was = before(root, c.before, parent);
     const old = was === null ? null : await readParent(c.before, was);

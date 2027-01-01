@@ -1,14 +1,17 @@
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { implemented, implementing, parentSpecification, readCommit, type Commit } from "./binding.ts";
 import type { Tag } from "./code.ts";
 import { loadConfig, ownerSettings, strictDefault, type Config } from "./config.ts";
 import { fingerprint } from "./model.ts";
 import { missingExtensions, ruleKinds } from "./schema.ts";
 import { git } from "./diff.ts";
-import { runGenerators } from "./generators.ts";
+import { notGenerated } from "./generators.ts";
 import { codeReader } from "./lists.ts";
+import { unmarkedCommits } from "./past-commits.ts";
 import { loadSpecification, type Specification } from "./spec-files.ts";
-import { unmarkedChange } from "./task.ts";
+import { merging, unmarkedChange } from "./task.ts";
 import type { Finding } from "./validate.ts";
 import { compareFiles } from "./versions.ts";
 
@@ -81,7 +84,7 @@ async function boundByChangedCode(root: string, spec: Specification, commit: Com
  * A commit's message contains the sid of each node to which a SpecTag binds code that the commit adds or changes
  * (s-qqs2svksmjct753). A refusal names each node whose sid the message lacks, by its file, its sid and its location. Where `env`,
  * the environment of the git hook, is given, the function also checks that a commit that changes code marks a step of the task file as
- * done (s-bgbj96w9bsupxqd).
+ * done (s-bgbj96w9bsupxqd). For a merge commit, it checks this for each merged commit instead (s-ytrb9nt89v5794k).
  */
 export async function message(root: string, text: string, { env }: { env?: NodeJS.ProcessEnv } = {}): Promise<Finding[]> {
   // The check reads which kinds of node need code from the schemas of the chosen extensions, so it does not run while one of them is
@@ -99,8 +102,10 @@ export async function message(root: string, text: string, { env }: { env?: NodeJ
     const node = at ? `${sid} (${at.node.location}) in ${at.file.path}` : sid;
     findings.push({ where: "the message", message: `the commit adds or changes code bound to ${node}, and the message does not name it` });
   }
-  if (ownerSettings(config, strictDefault(root)).approved) findings.push(...lagging(root, spec, commit, text));
-  if (env) findings.push(...await unmarkedChange(root, env, async (parent) => changesCode(root, spec, config, parent === "HEAD" ? commit : await readCommit(root, config, spec, parent), parent)));
+  const { approved, strict } = ownerSettings(config, strictDefault(root));
+  if (approved) findings.push(...lagging(root, spec, commit, text));
+  if (env && merging(root, env)) findings.push(...await unmarkedCommits(root, "merge", mergedCommits(root).map((range) => ({ range, entries: config.strict.length }))));
+  else if (env) findings.push(...await unmarkedChange(root, env, strict, async (parent) => changesCode(root, spec, config, parent === "HEAD" ? commit : await readCommit(root, config, spec, parent), parent)));
   return findings;
 }
 
@@ -110,13 +115,19 @@ export async function message(root: string, text: string, { env }: { env?: NodeJ
  * `parent` names that parent.
  */
 function changesCode(root: string, spec: Specification, config: Config, commit: Commit, parent: string): boolean {
-  let paths = [...commit.changedBeyondTags];
-  for (const state of [spec, parentSpecification(root, parent)]) {
-    if (!paths.length || !state) break;
-    const generated = new Set(runGenerators(root, state, config).files.map((f) => f.path));
-    paths = paths.filter((p) => !generated.has(p));
-  }
-  return paths.length > 0;
+  return notGenerated(root, [...commit.changedBeyondTags], [spec, parentSpecification(root, parent)], config).length > 0;
+}
+
+/**
+ * The commits that a merge commit brings into the current branch: one range of git's history for each merged branch. Git lists the last commit
+ * of each merged branch in the file `MERGE_HEAD`. Where the commit being made replaces a merge commit, that file does not exist, and the last
+ * commits of the merged branches are the parents of the replaced commit other than the first.
+ */
+function mergedCommits(root: string): string[][] {
+  const file = resolve(root, git(root, "rev-parse", "--git-path", "MERGE_HEAD").out.trim());
+  if (existsSync(file)) return readFileSync(file, "utf8").split("\n").filter(Boolean).map((merged) => [merged, "--not", "HEAD"]);
+  const parents = git(root, "rev-list", "--parents", "-n", "1", "HEAD").out.trim().split(" ").slice(1);
+  return parents.slice(1).map((merged) => [merged, "--not", parents[0]!]);
 }
 
 /** The specification as a commit holds it, each node with the approval that `sheriff reindex` would move into it (s-gb8s9657a65hqmv). */
