@@ -94,10 +94,13 @@ export async function whileAmending<T>(root: string, check: () => Promise<T>): P
   }
 }
 
-/** Commits everything in the working tree, without the git hooks, and returns the commit's hash. */
+/**
+ * Commits everything in the working tree, without the git hooks, and returns the commit's hash. The commit gets an earlier author date. Otherwise, the
+ * next commit could get the same one, and the hooks would take it for a commit that `git commit --amend` makes.
+ */
 export function commitAll(root: string, message: string): string {
   git(root, "add", "-A");
-  const run = git(root, "commit", "-qnm", message);
+  const run = git(root, "commit", "-qnm", message, "--date=2026-01-01T00:00:00Z");
   if (run.status !== 0) throw new Error(run.stdout + run.stderr);
   return git(root, "rev-parse", "HEAD").stdout.trim();
 }

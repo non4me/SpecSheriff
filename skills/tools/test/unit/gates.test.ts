@@ -71,6 +71,106 @@ test("@spec s-qqs2svksmjct753 counts in a merge commit only the code that differ
   assert.deepEqual(texts(await message(root, "Merge the side branch\n")), []);
 });
 
+/** Which of the nodes with the given names are named in the refusals of a commit that has the given message. */
+const unnamed = async (root: string, text: string, ...names: string[]) => {
+  const found = texts(await message(root, text)).filter((m) => m.includes("the message does not name it"));
+  return names.filter((name) => found.some((m) => m.includes(sid(name))));
+};
+
+test("@spec s-qqs2svksmjct753 names in the refusal each node whose sid the message lacks and no other, for code that the commit adds and code that it changes", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  put(root, "src/more.ts", `/** @spec ${sid("states")} */\nexport const more = 1;\n`);
+  const names = ["open", "states"];
+  assert.deepEqual(await unnamed(root, "Accounts: more\n", ...names), names);
+  assert.deepEqual(await unnamed(root, `Accounts: more (${sid("open")})\n`, ...names), ["states"]);
+  assert.deepEqual(await unnamed(root, `Accounts: more (${sid("states")})\n`, ...names), ["open"]);
+  // A symbol can have a SpecTag for each of several nodes.
+  git(root, "checkout", "-q", "--", "src/open.ts");
+  put(root, "src/more.ts", `/**\n * @spec ${sid("open")}\n * @spec ${sid("states")}\n */\nexport const more = 1;\n`);
+  assert.deepEqual(await unnamed(root, "Accounts: more\n", ...names), names);
+});
+
+test("@spec s-qqs2svksmjct753 reads the SpecTags as the commit leaves them, and does not count code that the commit removes", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", OPEN.replace(sid("open"), sid("states")));
+  assert.deepEqual(await unnamed(root, "Accounts: opening\n", "open", "states"), ["states"]);
+  rmSync(join(root, "src/open.ts"));
+  assert.deepEqual(texts(await message(root, "Accounts: opening is removed\n")), []);
+});
+
+test("@spec s-qqs2svksmjct753 counts a file bound as a whole by the SpecTag at its start, and no file outside the system's code", async () => {
+  const root = codeProject();
+  put(root, "scripts/tool.ts", `/** @spec ${sid("states")} */\nexport const tool = 1;\n`);
+  assert.deepEqual(texts(await message(root, "Tools: a script\n")), []);
+  put(root, "src/page.css", `/* @spec ${sid("open")} */\nbody { margin: 0; }\n`);
+  assert.deepEqual(await unnamed(root, "Accounts: the page\n", "open", "states"), ["open"]);
+  commitAll(root, "the page");
+  put(root, "src/page.css", `/* @spec ${sid("open")} */\nbody { margin: 1px; }\n`);
+  assert.deepEqual(await unnamed(root, "Accounts: the page\n", "open", "states"), ["open"]);
+});
+
+test("@spec s-qqs2svksmjct753 judges each symbol of a changed file separately, including a nested symbol, and requires no sid for an unchanged symbol, for technical code or for a moved file", async () => {
+  const root = await boundProject();
+  put(root, "src/desk.ts", nested(1));
+  commitAll(root, "the desk");
+  put(root, "src/desk.ts", nested(2));
+  assert.deepEqual(await unnamed(root, "Accounts: the desk\n", "open", "states"), ["open"]);
+  assert.equal(texts(await message(root, "Accounts: the desk\n")).length, 1);
+  restore(root);
+  put(root, "src/more.ts", codeOf("open", "more") + codeOf("states", "other", 2));
+  assert.deepEqual(await unnamed(root, "Accounts: the other\n", "open", "states"), ["states"]);
+  restore(root);
+  git(root, "mv", "src/more.ts", "src/moved.ts");
+  assert.deepEqual(texts(await message(root, "Accounts: a file is moved\n")).filter((m) => m.includes("does not name it")), []);
+});
+
+test("@spec s-qqs2svksmjct753 names the node to which the bindings file binds a file, where the commit changes only that file", async () => {
+  const root = await boundProject();
+  put(root, "src/texts.json", '{ "a": 1 }\n');
+  assert.deepEqual(await unnamed(root, "Accounts: the texts\n", "open", "states"), ["open"]);
+});
+
+test("@spec s-qqs2svksmjct753 finds a node's sid anywhere in the message, except in the lines that git leaves out", async () => {
+  const root = codeProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  const scissors = "# ------------------------ >8 ------------------------\n";
+  for (const text of [
+    `${sid("open")}: opening doubles the amount\n`,
+    `Accounts: opening\n\nIt doubles the amount (§${sid("open")}).\n`,
+    `Accounts: opening\n\nIt doubles the amount.\n\nRule: ${sid("open")}\n`,
+    `Accounts: request #12 (${sid("open")})\n\nIt doubles the amount.\n`,
+    `Accounts: opening (${sid("open")})\n${scissors}# Do not modify or remove the line above.\n`,
+  ]) assert.deepEqual(await unnamed(root, text, "open"), [], text);
+  for (const text of [
+    `Accounts: opening\n# Changes to be committed:\n#\t${sid("open")}\n`,
+    `Accounts: opening\n${scissors}# Do not modify or remove the line above.\n+ ${sid("open")}\n`,
+  ]) assert.deepEqual(await unnamed(root, text, "open"), ["open"], text);
+});
+
+test("@spec s-qqs2svksmjct753 counts in a merge commit the code that the merge itself changes, and not a file that only the merged branch changed", async () => {
+  const root = codeProject();
+  const amount = (factor: number) => OPEN.replace("return amount;", `return amount * ${factor};`);
+  const files = (n: number) => {
+    put(root, "src/open.ts", amount(n));
+    put(root, "src/boot.ts", `/** @spec ${sid("states")} */\n\nstart(${n});\n`);
+    put(root, "src/page.css", `/* @spec ${sid("page")} */\nbody { margin: ${n}px; }\n`);
+  };
+  editSpec(root, (d) => d.nodes[0].children.push(node("page")));
+  commitAll(root, "the page is a rule");
+  git(root, "checkout", "-q", "-b", "side");
+  files(2);
+  commitAll(root, "side");
+  git(root, "checkout", "-q", "-");
+  put(root, "README.md", "Changed.\n");
+  commitAll(root, "the readme");
+  git(root, "merge", "-q", "--no-ff", "--no-commit", "side");
+  const names = ["open", "states", "page"];
+  assert.deepEqual(await unnamed(root, "Merge the side branch\n", ...names), []);
+  files(3);
+  assert.deepEqual(await unnamed(root, "Merge the side branch\n", ...names), names);
+});
+
 test("@spec s-7gab4ptjt2khfr5 reads the trailers as git interpret-trailers --parse does, each spelled exactly as given and holding a single sid", () => {
   const root = codeProject();
   const body = (trailers: string) => `Accounts: reworded\n\nThe rule is reworded.\n\n${trailers}\n`;
@@ -152,10 +252,453 @@ test("@spec s-txbwsthdqhvyzd2 counts in a merge commit only what the merge chang
   assert.deepEqual(await lags(root, "Merge the side branch\n"), []);
 });
 
-test("@spec s-qqs2svksmjct753 excludes the SpecTags on symbols in the tests from what a commit message must name", async () => {
+/** What, according to the refusal, lags behind the rule with the given name: "tests", "code" or "tests and code". Nothing if the commit is not refused because of the rule. */
+const lagOf = async (root: string, name = "open", text = "Accounts: changed\n") => {
+  const found = (await lags(root, text)).filter((m) => m.startsWith(sid(name)));
+  assert.ok(found.length <= 1, found.join("\n"));
+  return found[0]?.match(/its tests and its code lag|its tests lag|its code lags/)?.[0].replace(/ lags?$/, "").replaceAll("its ", "");
+};
+const testOf = (name: string, title: string, body = "") => `test("@spec ${sid(name)} ${title}", () => {${body}});\n`;
+const codeOf = (name: string, symbol: string, value = 1) => `/** @spec ${sid(name)} */\nexport const ${symbol} = ${value};\n`;
+/** A class without a rule, with a method that is bound to the rule `open`. */
+const nested = (value: number) => `/** @spec none it only groups the methods */\nexport class Desk {\n  /** @spec ${sid("open")} */\n  serve() {\n    return ${value};\n  }\n}\n`;
+/** Resets the working tree and git's index to the last commit, and deletes the files that git does not track. */
+const restore = (root: string) => {
+  git(root, "reset", "-q", "--hard");
+  git(root, "clean", "-fdq");
+};
+
+/**
+ * A project with an approved specification. The rule `open` has two tests and two symbols. It also has a file bound as a whole, a file with code
+ * outside every symbol and a file that the bindings file binds. The rule `states` has code and no test, and the rule `tested` has a test and no code.
+ */
+async function boundProject(): Promise<string> {
+  const root = codeProject();
+  editSpec(root, (d) => d.nodes[0].children.push(node("tested"), node("bare")));
+  approve(root, [sid("tested"), sid("bare")], { me: OWNER });
+  put(root, "test/more.test.ts", testOf("open", "opens one more account") + testOf("tested", "is tested"));
+  put(root, "src/more.ts", codeOf("open", "more") + codeOf("states", "other"));
+  put(root, "src/page.css", `/* @spec ${sid("open")} */\nbody { margin: 0; }\n`);
+  put(root, "src/boot.ts", `/** @spec ${sid("open")} */\n\nstart();\n`);
+  put(root, "src/texts.json", "{}\n");
+  put(root, "sheriff.bindings.json", JSON.stringify({ "src/texts.json": [`@spec ${sid("open")}`] }) + "\n");
+  put(root, "src/labels.json", "{}\n");
+  approveSpecification(root);
+  await writeLists(root);
+  commitAll(root, "approved");
+  return root;
+}
+/** The ways in which a commit adds, changes or removes a test that is bound to the rule `open` before or after the commit. */
+const TOUCHING_TESTS: Array<[string, string, string | null]> = [
+  ["adds a test", "test/new.test.ts", testOf("open", "opens a third account")],
+  ["changes a test", "test/open.test.ts", testOf("open", "opens an account", " void 0; ")],
+  ["removes a test", "test/open.test.ts", null],
+  ["binds a test of another rule to the rule", "test/more.test.ts", testOf("open", "opens one more account") + testOf("open", "is tested")],
+  ["binds a test of the rule to another rule", "test/more.test.ts", testOf("tested", "opens one more account") + testOf("tested", "is tested")],
+];
+/** The same for code other than tests. */
+const TOUCHING_CODE: Array<[string, string, string | null]> = [
+  ["adds a symbol", "src/new.ts", codeOf("open", "fresh")],
+  ["adds a symbol that SpecTags bind to two rules", "src/new.ts", `/**\n * @spec ${sid("states")}\n * @spec ${sid("open")}\n */\nexport const fresh = 1;\n`],
+  ["adds a symbol nested in another", "src/new.ts", nested(1)],
+  ["adds a file bound as a whole", "src/new.css", `/* @spec ${sid("open")} */\nbody { margin: 0; }\n`],
+  ["adds a file's entry to the bindings file", "sheriff.bindings.json", JSON.stringify({ "src/texts.json": [`@spec ${sid("open")}`], "src/labels.json": [`@spec ${sid("open")}`] }) + "\n"],
+  ["changes a symbol", "src/more.ts", codeOf("open", "more", 2) + codeOf("states", "other")],
+  ["removes a symbol", "src/more.ts", codeOf("states", "other")],
+  ["binds a symbol of another rule to the rule", "src/states.ts", `/** @spec ${sid("open")} */\nexport type State = "open" | "closed";\n`],
+  ["binds a symbol of the rule to another rule", "src/more.ts", codeOf("states", "more") + codeOf("states", "other")],
+  ["changes a file bound as a whole", "src/page.css", `/* @spec ${sid("open")} */\nbody { margin: 1px; }\n`],
+  ["binds a file bound as a whole to another rule", "src/page.css", `/* @spec ${sid("states")} */\nbody { margin: 0; }\n`],
+  ["removes a file bound as a whole", "src/page.css", null],
+  ["changes the code outside every symbol", "src/boot.ts", `/** @spec ${sid("open")} */\n\nstart(1);\n`],
+  ["changes a file that the bindings file binds", "src/texts.json", '{ "a": 1 }\n'],
+  ["removes a file's entry in the bindings file", "sheriff.bindings.json", "{}\n"],
+];
+const change = (root: string, path: string, text: string | null) => (text === null ? rmSync(join(root, path)) : put(root, path, text));
+
+test("@spec s-txbwsthdqhvyzd2 says whether the tests, the code or both lag behind a reworded rule, judging by what the commit adds, changes or removes", async () => {
+  const root = await boundProject();
+  for (const [what, path, text] of TOUCHING_TESTS) {
+    reword(root);
+    change(root, path, text);
+    assert.equal(await lagOf(root), "code", what);
+    restore(root);
+  }
+  for (const [what, path, text] of TOUCHING_CODE) {
+    reword(root);
+    change(root, path, text);
+    assert.equal(await lagOf(root), "tests", what);
+    restore(root);
+  }
+  // None of these is a change to a test or to code that is bound to the rule.
+  for (const [what, path, text] of [
+    ["nothing else", "README.md", "Changed.\n"],
+    ["a renamed test", "test/open.test.ts", testOf("open", "opens one account")],
+    ["a test of another rule", "test/more.test.ts", testOf("open", "opens one more account") + testOf("tested", "is tested", " void 0; ")],
+    ["a test outside the system's code", "scripts/check.test.ts", testOf("open", "is checked")],
+    ["code of another rule", "src/more.ts", codeOf("open", "more") + codeOf("states", "other", 2)],
+    ["a comment", "src/open.ts", OPEN.replace("  return", "  // The same amount.\n  return")],
+    ["code outside the system's code", "scripts/tool.ts", codeOf("open", "tool")],
+  ] as const) {
+    reword(root);
+    put(root, path, text);
+    assert.equal(await lagOf(root), "tests and code", what);
+    restore(root);
+  }
+});
+
+test("@spec s-txbwsthdqhvyzd2 refuses a commit that adds, changes or removes a test of a rule and leaves the rule's code as it is, and passes one that changes only the code", async () => {
+  const root = await boundProject();
+  for (const [what, path, text] of TOUCHING_TESTS) {
+    change(root, path, text);
+    assert.equal(await lagOf(root), "code", what);
+    put(root, "src/open.ts", CHANGED_OPEN);
+    assert.equal(await lagOf(root), undefined, `${what}, and the code changes`);
+    restore(root);
+  }
+  for (const [what, path, text] of TOUCHING_CODE) {
+    change(root, path, text);
+    assert.equal(await lagOf(root), undefined, what);
+    restore(root);
+  }
+});
+
+test("@spec s-txbwsthdqhvyzd2 judges only tests and code that were bound to the rule before the commit", async () => {
+  const root = await boundProject();
+  reword(root, "states");
+  assert.equal(await lagOf(root, "states"), "code");
+  restore(root);
+  reword(root, "tested");
+  assert.equal(await lagOf(root, "tested"), "tests");
+  put(root, "test/more.test.ts", testOf("open", "opens one more account") + testOf("tested", "is tested", " void 0; "));
+  assert.equal(await lagOf(root, "tested"), undefined);
+  restore(root);
+  reword(root, "bare");
+  put(root, "test/bare.test.ts", testOf("bare", "has its first test"));
+  assert.equal(await lagOf(root, "bare"), undefined);
+});
+
+test("@spec s-txbwsthdqhvyzd2 counts what is bound to a node that implements the rule through a chain of implements links, and not what is bound to a node that only cites the rule", async () => {
+  const root = approvedCode();
+  const linked = (name: string, type: string, to: string, text = `§${sid(to)} is carried out.`) => node(name, { text, refs: [{ type, to: sid(to) }] });
+  editSpec(root, (d) => d.nodes[0].children.push(node("close"), linked("closing", "implements", "close"), linked("closing in steps", "implements", "closing"), node("cited"), linked("citing", "cites", "cited"), linked("noting", "cites", "close")));
+  approve(root, ["close", "closing", "closing in steps", "cited", "citing", "noting"].map((name) => sid(name)), { me: OWNER });
+  put(root, "src/close.ts", codeOf("closing in steps", "close") + codeOf("citing", "cite"));
+  put(root, "test/close.test.ts", testOf("closing in steps", "closes") + testOf("citing", "cites"));
+  await writeLists(root);
+  commitAll(root, "closing");
+  reword(root, "cited");
+  assert.equal(await lagOf(root, "cited"), undefined);
+  reword(root, "close");
+  assert.equal(await lagOf(root, "close"), "tests and code");
+  put(root, "test/note.test.ts", testOf("noting", "notes"));
+  put(root, "src/note.ts", codeOf("noting", "note"));
+  assert.equal(await lagOf(root, "close"), "tests and code");
+  put(root, "test/close.test.ts", testOf("closing in steps", "closes", " void 0; ") + testOf("citing", "cites"));
+  assert.equal(await lagOf(root, "close"), "code");
+  put(root, "src/close.ts", codeOf("closing in steps", "close", 2) + codeOf("citing", "cite"));
+  assert.equal(await lagOf(root, "close"), undefined);
+  // The commit itself adds a node that implements the rule, with its test and its code.
+  restore(root);
+  reword(root, "close");
+  editSpec(root, (d) => d.nodes[0].children.push(linked("closing at once", "implements", "close")));
+  put(root, "test/once.test.ts", testOf("closing at once", "closes at once"));
+  put(root, "src/once.ts", codeOf("closing at once", "once"));
+  assert.equal(await lagOf(root, "close"), undefined);
+  // The commit itself removes such a node, with its test and its code.
+  restore(root);
+  reword(root, "close");
+  editSpec(root, (d) => (d.nodes[0].children = d.nodes[0].children.filter((n: { sid: string }) => n.sid !== sid("closing in steps"))));
+  put(root, "test/close.test.ts", testOf("citing", "cites"));
+  put(root, "src/close.ts", codeOf("citing", "cite"));
+  assert.equal(await lagOf(root, "close"), undefined);
+});
+
+test("@spec s-txbwsthdqhvyzd2 finds no change to a rule's approved wording where the commit leaves the rule a draft, where the rule had no approval before the commit, or where the commit restores the last approved wording", async () => {
+  const root = approvedCode();
+  const text = (to: string) => editSpec(root, (d) => (nodeIn(d, "open").text = to));
+  text("Reworded.");
+  assert.equal(await lagOf(root), undefined);
+  commitAll(root, "reworded, a draft");
+  text("What open requires.");
+  approve(root, [sid("open")], { me: OWNER });
+  assert.equal(await lagOf(root), undefined);
+  restore(root);
+  put(root, "src/draft.ts", codeOf("draft", "draft"));
+  put(root, "test/draft.test.ts", testOf("draft", "is a draft"));
+  await writeLists(root);
+  commitAll(root, "code of a draft");
+  reword(root, "draft");
+  assert.equal(await lagOf(root, "draft"), undefined);
+});
+
+test("@spec s-txbwsthdqhvyzd2 reads the approvals of the commit's parent from the approvals file in which releases before 0.8.0 kept them", async () => {
+  const root = approvedCode();
+  const path = "specs/contracts/c.json";
+  const data = JSON.parse(readFileSync(join(root, path), "utf8"));
+  const { approval } = nodeIn(data, "open");
+  delete nodeIn(data, "open").approval;
+  put(root, path, JSON.stringify(data, null, 2) + "\n");
+  put(root, "specs/_approvals.jsonl", JSON.stringify({ sid: sid("open"), fingerprint: approval.fingerprint, by: OWNER }) + "\n");
+  commitAll(root, "written by an earlier release");
+  reindex(root);
+  reword(root);
+  assert.equal(await lagOf(root), "tests and code");
+});
+
+test("@spec s-txbwsthdqhvyzd2 exempts only the rules that the trailers of the message name", async () => {
+  const root = await boundProject();
+  reword(root);
+  reword(root, "states");
+  const text = `Accounts: reworded\n\nImplementation-Needs-No-Change: ${sid("states")}\n`;
+  assert.equal(await lagOf(root, "states", text), undefined);
+  assert.equal(await lagOf(root, "open", text), "tests and code");
+  // The trailer also counts where the commit changes only a test of the rule.
+  restore(root);
+  put(root, "test/open.test.ts", testOf("open", "opens an account", " void 0; "));
+  assert.equal(await lagOf(root, "open", text), "code");
+  assert.equal(await lagOf(root, "open", text.replace(sid("states"), sid("open"))), undefined);
+});
+
+test("@spec s-txbwsthdqhvyzd2 checks a TableRule, a node in one of its cells and a node of a project's own kind that needs code, and no node of a kind that needs none", async () => {
+  const root = codeProject();
+  put(root, "specs/_schema/project.schema.json", JSON.stringify({ kinds: { job: { needsCode: true, schema: {} }, note: { needsCode: false, schema: {} } } }));
+  editSpec(root, (d) => d.nodes[0].children.push(table("limits", [["the daily limit", "refuses"]]), node("nightly", { kind: "job" }), node("remark", { kind: "note" })));
+  const names = ["limits", "the daily limit", "nightly", "remark"];
+  const wording = (to: string) => {
+    editSpec(root, (d) => {
+      for (const name of ["limits", "nightly", "remark"]) nodeIn(d, name).text = to;
+      nodeIn(d, "limits").groups[0].rows[0].cells.check.node.text = to;
+    });
+    approve(root, names.map((name) => sid(name)), { me: OWNER });
+  };
+  wording("The first wording.");
+  put(root, "src/kinds.ts", names.map((name, i) => codeOf(name, `kind${i}`)).join(""));
+  approveSpecification(root);
+  await writeLists(root);
+  // The specification binds code to the remark too, although its kind needs none.
+  editSpec(root, (d) => (nodeIn(d, "remark").meta = { ...nodeIn(d, "remark").meta, code: [{ file: "src/kinds.ts" }] }));
+  commitAll(root, "the kinds");
+  for (const name of names) assert.equal(await lagOf(root, name), undefined, name);
+  wording("The second wording.");
+  for (const name of names) assert.equal(await lagOf(root, name), name === "remark" ? undefined : "code", name);
+});
+
+test("@spec s-txbwsthdqhvyzd2 checks nothing where the commit itself returns the specification to draft", async () => {
+  const root = approvedCode();
+  reword(root);
+  assert.equal(await lagOf(root), "tests and code");
+  approveSpecification(root, { withdraw: true });
+  assert.equal(await lagOf(root), undefined);
+});
+
+test("@spec s-txbwsthdqhvyzd2 counts in a merge commit only the tests and the code that the merge changes relative to every parent, and treats as bound to a rule before the merge whatever any parent binds to it", async () => {
+  /** Commits the changes made by `side` on a new branch and those made by `main` on the current one, and then merges the new branch without committing the merge. */
+  const merge = async (side: (root: string) => unknown, main: (root: string) => unknown) => {
+    const root = await boundProject();
+    git(root, "checkout", "-q", "-b", "side");
+    await side(root);
+    commitAll(root, "side");
+    git(root, "checkout", "-q", "-");
+    await main(root);
+    commitAll(root, "main");
+    const merged = git(root, "merge", "-q", "--no-ff", "--no-commit", "side");
+    assert.equal(merged.status, 0, merged.stdout + merged.stderr);
+    return root;
+  };
+  const readme = (root: string) => put(root, "README.md", "Changed.\n");
+  const changed = testOf("open", "opens an account", " void 0; ");
+  const moreChanged = testOf("open", "opens one more account", " void 0; ") + testOf("tested", "is tested");
+  // A test changed on the merged branch alone, and a different test of the same rule changed on each branch.
+  const one = await merge((root) => put(root, "test/open.test.ts", changed), readme);
+  assert.equal(await lagOf(one), undefined);
+  const each = await merge((root) => put(root, "test/open.test.ts", changed), (root) => put(root, "test/more.test.ts", moreChanged));
+  assert.equal(await lagOf(each), undefined);
+  // The merge commit itself changes a test, and the code that it takes over from the merged branch is not a change of its own.
+  const own = await merge((root) => put(root, "src/open.ts", CHANGED_OPEN), readme);
+  put(own, "test/open.test.ts", changed);
+  assert.equal(await lagOf(own), "code");
+  put(own, "src/open.ts", OPEN.replace("return amount;", "return amount * 3;"));
+  assert.equal(await lagOf(own), undefined);
+  // The same for a test that the merge commit removes.
+  const removing = await merge(readme, (root) => put(root, "NOTES.md", "Notes.\n"));
+  rmSync(join(removing, "test/open.test.ts"));
+  assert.equal(await lagOf(removing), "code");
+  // A test that was removed on the merged branch alone. The merge commit then rewords the rule itself.
+  const testRemoved = await merge((root) => rmSync(join(root, "test/open.test.ts")), readme);
+  assert.equal(await lagOf(testRemoved), undefined);
+  reword(testRemoved);
+  assert.equal(await lagOf(testRemoved), "tests and code");
+  // Code that was removed on the merged branch alone. The merge commit then changes a test of the rule itself.
+  const codeRemoved = await merge((root) => rmSync(join(root, "src/page.css")), readme);
+  put(codeRemoved, "test/open.test.ts", changed);
+  assert.equal(await lagOf(codeRemoved), "code");
+  // A wording that was changed on one of the two branches.
+  assert.equal(await lagOf(await merge(reword, readme)), undefined);
+  assert.equal(await lagOf(await merge(readme, reword)), undefined);
+  // The merge commit itself rewords a rule.
+  const reworded = await merge(readme, (root) => put(root, "NOTES.md", "Notes.\n"));
+  reword(reworded);
+  assert.equal(await lagOf(reworded), "tests and code");
+  // Only the merged branch binds a test and code to the rule `bare`.
+  const bound = await merge(bindBare, readme);
+  assert.equal(await lagOf(bound, "bare"), undefined);
+  reword(bound, "bare");
+  assert.equal(await lagOf(bound, "bare"), "tests and code");
+  // Only the current branch binds them.
+  const first = await merge(readme, bindBare);
+  reword(first, "bare");
+  assert.equal(await lagOf(first, "bare"), "tests and code");
+  // The merge commit itself binds to the rule `bare` a symbol that the one parent binds to the rule `states` and the other to the rule `tested`.
+  const binding = (root: string, name: string) => put(root, "src/more.ts", codeOf("open", "more") + codeOf(name, "other"));
+  const rebound = await merge(async (root) => {
+    binding(root, "tested");
+    await writeLists(root);
+  }, readme);
+  reword(rebound, "tested");
+  assert.equal(await lagOf(rebound, "tested"), "tests and code");
+  binding(rebound, "bare");
+  assert.equal(await lagOf(rebound, "tested"), "tests");
+});
+
+/** Binds a test and code to the rule `bare`. */
+async function bindBare(root: string): Promise<void> {
+  put(root, "src/bare.ts", codeOf("bare", "bare"));
+  put(root, "test/bare.test.ts", testOf("bare", "is bound"));
+  await writeLists(root);
+}
+/** Commits each of the given changes on a new branch of its own. Then merges all these branches with a single `git merge` command, which leaves the merge uncommitted. */
+async function mergeAll(...changes: Array<(root: string) => unknown>): Promise<string> {
+  return mergeInto(await boundProject(), ...changes);
+}
+/** Does in the given project what `mergeAll` does in a new one. */
+async function mergeInto(root: string, ...changes: Array<(root: string) => unknown>): Promise<string> {
+  for (const [i, apply] of changes.entries()) {
+    git(root, "checkout", "-q", "-b", `side-${i}`);
+    await apply(root);
+    commitAll(root, `side ${i}`);
+    git(root, "checkout", "-q", "-");
+  }
+  put(root, "README.md", "Changed.\n");
+  commitAll(root, "the readme");
+  const merged = git(root, "merge", "-q", "--no-ff", "--no-commit", ...changes.map((_, i) => `side-${i}`));
+  assert.equal(merged.status, 0, merged.stdout + merged.stderr);
+  return root;
+}
+
+test("@spec s-qqs2svksmjct753 compares a commit that merges several branches with each of them", async () => {
+  const root = await mergeAll((r) => put(r, "src/open.ts", CHANGED_OPEN), (r) => put(r, "src/states.ts", codeOf("states", "changed")));
+  assert.deepEqual(await unnamed(root, "Merge both branches\n", "open", "states"), []);
+});
+
+test("@spec s-txbwsthdqhvyzd2 compares a commit that merges several branches with each of them", async () => {
+  const root = await mergeAll(bindBare, (r) => put(r, "test/open.test.ts", testOf("open", "opens an account", " void 0; ")));
+  assert.equal(await lagOf(root), undefined);
+  const last = await mergeAll((r) => put(r, "NOTES.md", "Notes.\n"), bindBare);
+  assert.equal(await lagOf(last, "bare"), undefined);
+  reword(last, "bare");
+  assert.equal(await lagOf(last, "bare"), "tests and code");
+});
+
+/** Writes a file with two symbols and a file with two tests, all bound to the rule `open`. In each file, unchanged lines separate the two, so git can merge a change to one with a change to the other. */
+const pairs = (first: number, second: number) => (root: string) => {
+  const gap = "\n\n\n\n\n";
+  put(root, "src/pair.ts", codeOf("open", "first", first) + gap + codeOf("open", "second", second));
+  put(root, "test/pair.test.ts", testOf("open", "opens the first", ` void ${first}; `) + gap + testOf("open", "opens the second", ` void ${second}; `));
+};
+/** A merge commit whose two branches change different symbols of one file and different tests of another. */
+const mergedPairs = async () => {
+  const root = await boundProject();
+  pairs(1, 1)(root);
+  commitAll(root, "the pairs");
+  return mergeInto(root, pairs(2, 1), pairs(1, 2));
+};
+
+test("@spec s-qqs2svksmjct753 compares a merge commit with its parents symbol by symbol", async () => {
+  assert.deepEqual(await unnamed(await mergedPairs(), "Merge both branches\n", "open"), []);
+});
+
+test("@spec s-txbwsthdqhvyzd2 compares a merge commit with its parents test by test and symbol by symbol", async () => {
+  const root = await mergedPairs();
+  assert.equal(await lagOf(root), undefined);
+  reword(root);
+  assert.equal(await lagOf(root), "tests and code");
+});
+
+/** The findings on the message of a commit that `git commit --amend` makes to replace the last commit. Git gives the hook the author date of the replaced commit. */
+const amended = async (root: string, text = "Accounts: amended\n") =>
+  texts(await message(root, text, { env: { GIT_AUTHOR_DATE: `@${git(root, "log", "-1", "--format=%ad", "--date=raw").stdout.trim()}` } }));
+
+test("@spec s-qqs2svksmjct753 compares a commit that git commit --amend makes with the parents of the commit that it replaces", async () => {
+  const named = async (root: string) => (await amended(root)).filter((m) => m.includes("does not name it") && m.includes(sid("open"))).length;
+  const root = codeProject();
+  assert.equal(await named(root), 1, "the first commit of the repository");
+  put(root, "README.md", "Changed.\n");
+  commitAll(root, "the readme");
+  assert.equal(await named(root), 0, "a commit that leaves the code as it is");
+  put(root, "src/open.ts", CHANGED_OPEN);
+  commitAll(root, "opening");
+  assert.equal(await named(root), 1, "a commit that changes the code");
+  const merged = await mergeAll((r) => put(r, "src/open.ts", CHANGED_OPEN));
+  commitAll(merged, "Merge the branch");
+  assert.equal(await named(merged), 0, "a merge commit that takes over the code of a branch");
+});
+
+test("@spec s-txbwsthdqhvyzd2 compares a commit that git commit --amend makes with the parents of the commit that it replaces", async () => {
+  const lagging = async (root: string) => (await amended(root)).filter((m) => m.startsWith(sid("open")) && /behind it/.test(m)).length;
+  const root = await boundProject();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  put(root, "test/open.test.ts", testOf("open", "opens an account", " void 0; "));
+  commitAll(root, "a test and its code");
+  put(root, "test/open.test.ts", testOf("open", "opens an account", " void 1; "));
+  assert.equal(await lagging(root), 0, "the amended commit changes the test again");
+  restore(root);
+  reword(root);
+  commitAll(root, "reworded");
+  assert.equal(await lagging(root), 1, "the amended commit keeps the new wording");
+});
+
+test("@spec s-txbwsthdqhvyzd2 does not count the project's own tools and their tests as code and tests of the system", async () => {
+  const root = await boundProject();
+  // `sheriff reindex` also lists the project's own tools, such as a check, and their tests in the rule that they carry out.
+  editSpec(root, (d) => (nodeIn(d, "bare").meta = { code: [{ file: "scripts/check.ts" }], tests: [`scripts/check.test.ts::@spec ${sid("bare")} checks`] }));
+  commitAll(root, "a check of the project");
+  reword(root, "bare");
+  assert.equal(await lagOf(root, "bare"), undefined);
+});
+
+test("@spec s-txbwsthdqhvyzd2 does not check a rule in a file that the repository does not keep", async () => {
+  const root = approvedCode();
+  const wording = (text: string) => {
+    put(root, "specs/contracts/kept.json", JSON.stringify(file("contracts", "Kept", node("kept", { text })), null, 2) + "\n");
+    approve(root, [sid("kept")], { me: OWNER });
+  };
+  wording("The first wording.");
+  put(root, "src/kept.ts", codeOf("kept", "kept"));
+  put(root, "test/kept.test.ts", testOf("kept", "is kept"));
+  await writeLists(root);
+  commitAll(root, "one more file");
+  wording("The second wording.");
+  assert.equal(await lagOf(root, "kept"), "tests and code");
+  put(root, ".gitignore", "specs/contracts/kept.json\n");
+  git(root, "rm", "-q", "--cached", "specs/contracts/kept.json");
+  assert.equal(await lagOf(root, "kept"), undefined);
+});
+
+test("@spec s-qqs2svksmjct753 requires the sids both while the specification is approved and while it is a draft", async () => {
+  const root = approvedCode();
+  put(root, "src/open.ts", CHANGED_OPEN);
+  assert.deepEqual(await unnamed(root, "Accounts: opening\n", "open"), ["open"]);
+  approveSpecification(root, { withdraw: true });
+  assert.deepEqual(await unnamed(root, "Accounts: opening\n", "open"), ["open"]);
+});
+
+test("@spec s-qqs2svksmjct753 ignores the SpecTags of the tests, and those on symbols in the tests, when it determines which nodes a commit message must name", async () => {
   const root = codeProject();
   put(root, "test/open.test.ts", `${OPEN_TEST}/** @spec ${sid("open")} */\nexport function helper() {\n  return 2;\n}\n`);
   assert.deepEqual(texts(await message(root, "Tests: a helper added\n")), []);
+  put(root, "test/open.test.ts", testOf("open", "opens an account", " void 0; ") + testOf("open", "opens a second account"));
+  assert.deepEqual(texts(await message(root, "Tests: one test changed and one added\n")), []);
 });
 
 test("@spec s-qqs2svksmjct753 accepts a message that names a section or a sid of no node", async () => {

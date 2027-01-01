@@ -214,7 +214,7 @@ export function incompleteTask(root: string, spec: Specification, isRule: (kind?
  * Whether `git commit --amend` makes the commit, so that the commit replaces the one that `HEAD` names (s-7yxhhxff68hbedh). Git gives its
  * hooks the author date of the commit being made, and a commit that replaces another keeps the author date of the commit that it replaces.
  */
-function amending(root: string, env: NodeJS.ProcessEnv): boolean {
+export function amending(root: string, env: NodeJS.ProcessEnv): boolean {
   const authored = env.GIT_AUTHOR_DATE?.replace(/^@/, "");
   return Boolean(authored) && git(root, "log", "-1", "--format=%ad", "--date=raw", "HEAD").out.trim() === authored;
 }

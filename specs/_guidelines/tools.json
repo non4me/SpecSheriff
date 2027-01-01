@@ -8,7 +8,7 @@
       "sid": "s-qtq7t32yfqj2yzw",
       "kind": "section",
       "title": "The tools",
-      "status": "draft",
+      "status": "approved",
       "text": "How the SpecSheriff tools carry out the SpecSheriff guidelines, the extensions of the guidelines (§s-mbmnsnxenmavu3z), and the checks and code generators that a project's own guidelines add (§s-2fau85dfyyeq66m, §s-km4x4s26kv7pjze).",
       "refs": [
         {
@@ -6281,7 +6281,7 @@
           "sid": "s-4kd2pave7vm4hmd",
           "kind": "section",
           "title": "How each check is made",
-          "status": "draft",
+          "status": "approved",
           "text": "How each check of the main table of checks (§s-jau82aq9juv9zzh) and of the table of checks of each extension of the guidelines (§s-gpzs5fcxvp6jkrp) is carried out, and which command carries it out.",
           "refs": [
             {
@@ -8410,7 +8410,7 @@
               "sid": "s-p34692nwceaxq2p",
               "kind": "section",
               "title": "Checks run by `sheriff binding`",
-              "status": "draft",
+              "status": "approved",
               "text": "How `sheriff binding` makes each of its checks.",
               "refs": [
                 {
@@ -9636,12 +9636,12 @@
                   "sid": "s-7yxhhxff68hbedh",
                   "kind": "TextRule",
                   "title": "The steps that a commit marks",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "5b15fa7c90f50c6f88764997cf9745bc894f1906d57a81a2e52c9450b73f8b3c",
+                    "fingerprint": "6fb1aa3a13124032fac5b7ef87b050c4c3703fc3e70a518a24d3e807168e5383",
                     "by": "vladimir.troyanenko@gmail.com",
                     "byReviewer": true,
-                    "updatedAt": "2026-12-29T16:37:05Z"
+                    "updatedAt": "2027-01-01T14:00:06Z"
                   },
                   "text": "`sheriff binding` refuses a commit in each of the following cases (§s-bfh5qun4wwrbg5a), and names each step concerned:\n- the commit marks more than one step of the task file (§s-rrgwyrexcb2schp) as done;\n- the commit leaves a task file in the repository, but changes or removes in it a step that was marked as done before the commit.\n\nNeither of these cases applies to a merge commit.\n\nA commit marks a step as done where, in the task file as the commit leaves it, the step's checkbox is ticked (§s-x29efvyv77tv3qc), and no ticked step has the same title in the version before the commit. That version is the one in the commit's parent. Where the parent has no task file, it is the version deleted by the latest commit that deleted the task file, provided that this version gives the task the same title. Where there is no such version, the commit marks as done every step that is ticked.\n\nFor a commit that `git commit --amend` makes, the version before the commit is the one in the parent of the commit that it replaces. The SpecSheriff tools take a commit to be such a commit where the author date that git gives its hooks in the environment variable `GIT_AUTHOR_DATE` is the author date of the commit that `HEAD` names.",
                   "refs": [
@@ -9700,10 +9700,12 @@
                       "skills/tools/test/unit/task.test.ts::@spec s-7yxhhxff68hbedh accepts a merge commit, and a commit that git commit --amend makes in place of one, even if it marks more than one step or changes a step that was marked as done before it",
                       "skills/tools/test/unit/task.test.ts::@spec s-7yxhhxff68hbedh compares a commit made by git commit --amend with the parent of the commit that it replaces",
                       "skills/tools/test/unit/task.test.ts::@spec s-7yxhhxff68hbedh compares a restored task file with the version deleted by the latest commit that deleted the task file",
+                      "skills/tools/test/unit/task.test.ts::@spec s-7yxhhxff68hbedh compares the task file with the one in the commit's parent, even if an earlier commit deleted a task file with the same title",
                       "skills/tools/test/unit/task.test.ts::@spec s-7yxhhxff68hbedh counts every ticked step of a task file that no earlier version is compared with",
                       "skills/tools/test/unit/task.test.ts::@spec s-7yxhhxff68hbedh does not compare a task file that the parent lacks with a deleted version that gives the task a different title",
                       "skills/tools/test/unit/task.test.ts::@spec s-7yxhhxff68hbedh refuses a commit that changes, unticks or removes a step that was marked as done before it, naming the step, and accepts changes to the other steps",
-                      "skills/tools/test/unit/task.test.ts::@spec s-7yxhhxff68hbedh refuses a commit that marks more than one step as done, naming each of them, and accepts a commit that marks one step"
+                      "skills/tools/test/unit/task.test.ts::@spec s-7yxhhxff68hbedh refuses a commit that marks more than one step as done, naming each of them, and accepts a commit that marks one step",
+                      "skills/tools/test/unit/task.test.ts::@spec s-7yxhhxff68hbedh tells the steps apart by their titles, and names each step that was marked as done before the commit and that the commit changes"
                     ]
                   }
                 }
@@ -9714,7 +9716,7 @@
               "sid": "s-bgegrkhrgpefs69",
               "kind": "section",
               "title": "Checks run by the other commands",
-              "status": "draft",
+              "status": "approved",
               "text": "How the checks that neither `sheriff validate` nor `sheriff binding` makes are carried out, and which command carries out each.",
               "refs": [
                 {
@@ -10068,10 +10070,12 @@
                   "sid": "s-qqs2svksmjct753",
                   "kind": "TextRule",
                   "title": "The nodes that a commit message must name",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "b2ad6c3e55caa1866e8c2540c6223510f55ac691afc5f2a0599fa369eb9a413b",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "18a11f98dbef7a3b5702744df5e057c67e091cee23022eaa89ed5885c3155e29",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2027-01-01T14:00:06Z"
                   },
                   "text": "`sheriff commit-message` accepts a commit message only where it contains the sid of each node to which a SpecTag (§s-5z5gnu7pahr82xp) binds code that the commit adds or changes (§s-2x58az67bm6cxq2, §s-7sk3s553ukzwtbm). It refuses any other message. For each node whose sid the message lacks, the refusal names the node's file, sid and location (§s-kag2m9tzdnduxdx).\n\nThis check counts as code the following parts of the system's code (§s-hheus6f395ynqvc), other than tests: the symbols (§s-kgbzk2ph9e6jfb4), the code outside every symbol that the SpecSheriff tools treat as one more symbol (§s-2x58az67bm6cxq2), and the files bound as a whole (§s-5qdjyf6t898rsd4, §s-trwczfskj5zmuft). `sheriff commit-message` reads their SpecTags as the commit leaves them.\n\nA message contains a node's sid where the sid appears anywhere in the message. `sheriff commit-message` ignores each line of the message that starts with git's comment character (`core.commentChar`, by default `#`). It also ignores the scissors line that `git commit --verbose` writes and every line after it, since the lines after it hold the diff that git leaves out of the commit message.\n\nFor a merge commit, `sheriff commit-message` counts only the code that differs from its version in every parent of the merge.\n\n`sheriff commit-message` runs this check regardless of whether the specification is approved or a draft (§s-7sk3s553ukzwtbm).",
                   "refs": [
@@ -10123,12 +10127,23 @@
                   "meta": {
                     "tests": [
                       "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 accepts a message that names a section or a sid of no node",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 compares a commit that git commit --amend makes with the parents of the commit that it replaces",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 compares a commit that merges several branches with each of them",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 compares a merge commit with its parents symbol by symbol",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 counts a file bound as a whole by the SpecTag at its start, and no file outside the system's code",
                       "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 counts in a merge commit only the code that differs from every parent",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 counts in a merge commit the code that the merge itself changes, and not a file that only the merged branch changed",
                       "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 counts the code outside every symbol and a file that the bindings file binds",
-                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 excludes the SpecTags on symbols in the tests from what a commit message must name",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 finds a node's sid anywhere in the message, except in the lines that git leaves out",
                       "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 ignores git's comment lines, by core.commentChar, and the scissors line with every line after it",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 ignores the SpecTags of the tests, and those on symbols in the tests, when it determines which nodes a commit message must name",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 judges each symbol of a changed file separately, including a nested symbol, and requires no sid for an unchanged symbol, for technical code or for a moved file",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 names in the refusal each node whose sid the message lacks and no other, for code that the commit adds and code that it changes",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 names the node to which the bindings file binds a file, where the commit changes only that file",
                       "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 passes a commit message that names every node that the SpecTags on the changed symbols name",
-                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 refuses a commit message that leaves out a node that a changed symbol's SpecTag names, naming the node's file, sid and location"
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 reads the SpecTags as the commit leaves them, and does not count code that the commit removes",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 refuses a commit message that leaves out a node that a changed symbol's SpecTag names, naming the node's file, sid and location",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-qqs2svksmjct753 requires the sids both while the specification is approved and while it is a draft"
                     ],
                     "readBefore": [
                       "commit"
@@ -10140,10 +10155,12 @@
                   "sid": "s-txbwsthdqhvyzd2",
                   "kind": "TextRule",
                   "title": "An approved rule whose tests or code lag behind it",
-                  "status": "draft",
+                  "status": "approved",
                   "approval": {
-                    "fingerprint": "434567b8ae726bd456c8def05d63ceff78cdf684a1d7edd7426fc4f247c2b46a",
-                    "by": "vladimir.troyanenko@gmail.com"
+                    "fingerprint": "b7b3f9597f368f20f425f322fcd0dd0494b080b98af5eae0fc4db32aaa7689f4",
+                    "by": "vladimir.troyanenko@gmail.com",
+                    "byReviewer": true,
+                    "updatedAt": "2027-01-01T14:00:06Z"
                   },
                   "text": "`sheriff commit-message` refuses a commit after which the tests or the code of an approved rule lag behind that rule (§s-ddd2e96uke4y83j). Such a commit passes where its message states that the rule's implementation needs no change (§s-7gab4ptjt2khfr5). The refusal names the rule by its file, its sid and its location (§s-kag2m9tzdnduxdx). It says whether the rule's tests, its code or both lag. It also names the trailer (§s-7gab4ptjt2khfr5) with which the commit message can make that statement.\n\nThe tests of an approved rule lag behind it where all of the following hold:\n- the commit changes the rule's approved wording;\n- a test of the system's code (§s-hheus6f395ynqvc) is bound to the rule before the commit (§s-zrsc6asgmhv8tnc);\n- the commit adds, changes or removes no test that is bound to the rule before or after the commit (§s-2x58az67bm6cxq2).\n\nThe code of an approved rule lags behind it where all of the following hold:\n- the commit changes the rule's approved wording, or adds, changes or removes a test that is bound to the rule before or after the commit;\n- code of the system other than tests is bound to the rule before the commit (§s-kgbzk2ph9e6jfb4);\n- the commit adds, changes or removes no such code that is bound to the rule before or after the commit.\n\nCode or a test is bound to a rule before the commit where it is bound in the commit's parent. It is bound after the commit where it is bound in the code and the tests as the commit leaves them.\n\nCode or a test bound to a node that has an `implements` link (§s-sn6au3vcr9uy5pm) to a rule, directly or through a chain of such links, also counts as bound to that rule (§s-6fw72j65jkqrfpf).\n\nA commit changes the approved wording of a rule where all of the following hold:\n- the rule is approved as the commit leaves it;\n- the commit's parent holds an approval of the rule (§s-v4qus7raqnwzneb);\n- the fingerprint (§s-v4qus7raqnwzneb) of the rule's wording as the commit leaves it differs from the fingerprint that the rule's last approval in the commit's parent records.\n\n`sheriff commit-message` reads the approvals of the commit's parent in the form into which `sheriff reindex` would rewrite them (§s-gb8s9657a65hqmv).\n\n`sheriff commit-message` judges a merge commit as follows:\n- the merge counts as changing a rule's approved wording, or as adding, changing or removing a test or code, only where it does so relative to each of its parents;\n- code or a test is bound to a rule before the commit where it is bound in any of the merge commit's parents.\n\n`sheriff commit-message` checks each approved rule of the specification in the files that the repository keeps, including a node in a cell of a `TableRule` (§s-5fewsp22mmdz7y6). A rule here is a node of one of the kinds that the node on the form of a SpecTag lists (§s-5z5gnu7pahr82xp).\n\n`sheriff commit-message` runs this check only where the commit leaves the specification approved (§s-qzthyh7yqvfhsa2, §s-ddd2e96uke4y83j). Where the commit leaves the specification a draft, the check passes and reports nothing.",
                   "refs": [
@@ -10210,10 +10227,25 @@
                   ],
                   "meta": {
                     "tests": [
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 checks a TableRule, a node in one of its cells and a node of a project's own kind that needs code, and no node of a kind that needs none",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 checks nothing where the commit itself returns the specification to draft",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 compares a commit that git commit --amend makes with the parents of the commit that it replaces",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 compares a commit that merges several branches with each of them",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 compares a merge commit with its parents test by test and symbol by symbol",
                       "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 counts a wording approved after an earlier reword, and the tests and the code of a node that implements the rule",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 counts in a merge commit only the tests and the code that the merge changes relative to every parent, and treats as bound to a rule before the merge whatever any parent binds to it",
                       "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 counts in a merge commit only what the merge changes relative to every parent",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 counts what is bound to a node that implements the rule through a chain of implements links, and not what is bound to a node that only cites the rule",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 does not check a rule in a file that the repository does not keep",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 does not count the project's own tools and their tests as code and tests of the system",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 exempts only the rules that the trailers of the message name",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 finds no change to a rule's approved wording where the commit leaves the rule a draft, where the rule had no approval before the commit, or where the commit restores the last approved wording",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 judges only tests and code that were bound to the rule before the commit",
                       "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 passes a commit whose message states with the trailer that the rule's implementation needs no change, and checks nothing while the specification is a draft",
-                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 refuses, while the specification is approved, a commit that changes a rule's approved wording and leaves its tests and its code as they are, naming the trailer"
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 reads the approvals of the commit's parent from the approvals file in which releases before 0.8.0 kept them",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 refuses a commit that adds, changes or removes a test of a rule and leaves the rule's code as it is, and passes one that changes only the code",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 refuses, while the specification is approved, a commit that changes a rule's approved wording and leaves its tests and its code as they are, naming the trailer",
+                      "skills/tools/test/unit/gates.test.ts::@spec s-txbwsthdqhvyzd2 says whether the tests, the code or both lag behind a reworded rule, judging by what the commit adds, changes or removes"
                     ]
                   }
                 },

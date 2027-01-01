@@ -15,7 +15,12 @@ import { CODEX_TOOLS, codexHome, codexHook, current, handed, pathWithNode, PLUGI
 // declares, and a git hook as git runs the hook that sheriff init writes into .githooks/.
 
 const machine = plugins();
-const git = (root: string, ...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", env: current(machine.env) });
+/**
+ * Runs git. A commit made without the hooks (`-qnm`) gets an earlier author date. Otherwise, the next commit could get the same one, and the
+ * hooks would take it for a commit that `git commit --amend` makes.
+ */
+const git = (root: string, ...args: string[]) =>
+  spawnSync("git", args[1] === "-qnm" ? [...args, "--date=2026-01-01T00:00:00Z"] : args, { cwd: root, encoding: "utf8", env: current(machine.env) });
 const sheriff = (root: string, ...args: string[]) => spawnSync(process.execPath, [`${TOOLS}/dist/cli.js`, ...args], { cwd: root, encoding: "utf8" });
 const commit = (root: string, message: string) => git(root, "commit", "-qm", message);
 

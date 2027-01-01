@@ -3,17 +3,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { implemented, implementing, parentSpecification, readCommit, type Commit } from "./binding.ts";
 import type { Tag } from "./code.ts";
-import { loadConfig, ownerSettings, strictDefault, type Config } from "./config.ts";
+import { loadConfig, ownerSettings, readsAs, strictDefault, type Config } from "./config.ts";
 import { fingerprint } from "./model.ts";
 import { missingExtensions, ruleKinds } from "./schema.ts";
-import { git } from "./diff.ts";
+import { git, trackedFiles } from "./diff.ts";
 import { notGenerated } from "./generators.ts";
-import { codeReader } from "./lists.ts";
 import { unmarkedCommits } from "./past-commits.ts";
 import { loadSpecification, type Specification } from "./spec-files.ts";
-import { merging, unmarkedChange } from "./task.ts";
+import { amending, unmarkedChange } from "./task.ts";
 import type { Finding } from "./validate.ts";
-import { compareFiles } from "./versions.ts";
 
 const SID = /^s-[2-9a-hjkmnp-z]{15}$/;
 const SIDS = /\bs-[2-9a-hjkmnp-z]{15}\b/g;
@@ -53,31 +51,32 @@ export function noChangeTrailers(root: string, text: string): Set<string> {
   return sids;
 }
 
+/** A parent of the commit being made: the parent's specification, and what the commit adds, changes and removes relative to that parent. */
+interface Parent {
+  spec: Specification | null;
+  commit: Commit;
+}
+
+/** A symbol, a test or a file's own code that the commit adds, changes or removes relative to each of its parents. */
+interface Touched {
+  test: boolean;
+  /** Its SpecTags as the commit leaves them. */
+  now: Tag[];
+  /** Its SpecTags in each parent, in the order of the parents. */
+  was: Tag[][];
+}
+
 /**
- * The sids of the SpecTags that bind the code, other than tests, that the commit adds or changes (s-qqs2svksmjct753). That code
- * is the symbols, the code outside every symbol and the files bound as a whole. Their SpecTags are read as the commit leaves
- * them. In a merge, only the code that differs from its version in every parent counts.
+ * What the commit adds, changes and removes. In a merge commit, only what it adds, changes or removes relative to every parent counts
+ * (s-qqs2svksmjct753, s-txbwsthdqhvyzd2).
  */
-async function boundByChangedCode(root: string, spec: Specification, commit: Commit): Promise<Set<string>> {
-  const merging = git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD").ok;
-  const read = codeReader(root, spec);
-  const sids = new Set<string>();
-  const add = (tags: Array<{ sid?: string }>) => tags.forEach((t) => t.sid && sids.add(t.sid));
-  for (const file of commit.codeFiles) {
-    const symbols = commit.changedSymbols.get(file.path) ?? new Set();
-    const own = commit.changedFiles.has(file.path);
-    if (!symbols.size && !own) continue;
-    // In a merge, only a change that also differs from the parent being merged in counts.
-    let fromOther: Set<unknown> | null = null;
-    if (merging) {
-      const shown = git(root, "show", `MERGE_HEAD:${file.path}`);
-      const { added, changed } = compareFiles(shown.ok ? await read(file.path, shown.out) : null, file);
-      fromOther = new Set([...added, ...changed].map((u) => u.symbol ?? (u.kind === "file" ? "file" : u)));
-    }
-    for (const s of symbols) if (!fromOther || fromOther.has(s)) add(s.tags);
-    if (own && (!fromOther || fromOther.has("file"))) add(file.fileTags);
+function touchedIn(parents: Parent[]): Touched[] {
+  const found: Touched[] = [];
+  for (const [key, { kind, now }] of parents[0]!.commit.touched) {
+    const versions = parents.flatMap((p) => p.commit.touched.get(key) ?? []);
+    if (versions.length === parents.length) found.push({ test: kind === "test", now, was: versions.map((v) => v.was) });
   }
-  return sids;
+  return found;
 }
 
 /**
@@ -95,17 +94,22 @@ export async function message(root: string, text: string, { env }: { env?: NodeJ
   const named = new Set(messageText(text, commentOf(root)).match(SIDS) ?? []);
   const findings: Finding[] = [];
   const config = loadConfig(root);
-  const commit = await readCommit(root, config, spec);
-  for (const sid of await boundByChangedCode(root, spec, commit)) {
+  const [first, ...merged] = parentsOf(root, env);
+  const parents: Parent[] = [];
+  for (const ref of [first!, ...merged]) parents.push({ spec: parentSpecification(root, ref), commit: await readCommit(root, config, spec, ref) });
+  const touched = touchedIn(parents);
+  // The nodes to which SpecTags bind the code that the commit adds or changes. The SpecTags are read as the commit leaves them.
+  for (const sid of new Set(touched.filter((u) => !u.test).flatMap((u) => u.now.flatMap((tag) => tag.sid ?? [])))) {
     if (named.has(sid)) continue;
     const at = spec.nodes.get(sid);
     const node = at ? `${sid} (${at.node.location}) in ${at.file.path}` : sid;
     findings.push({ where: "the message", message: `the commit adds or changes code bound to ${node}, and the message does not name it` });
   }
   const { approved, strict } = ownerSettings(config, strictDefault(root));
-  if (approved) findings.push(...lagging(root, spec, commit, text));
-  if (env && merging(root, env)) findings.push(...await unmarkedCommits(root, "merge", mergedCommits(root).map((range) => ({ range, entries: config.strict.length }))));
-  else if (env) findings.push(...await unmarkedChange(root, env, strict, async (parent) => changesCode(root, spec, config, parent === "HEAD" ? commit : await readCommit(root, config, spec, parent), parent)));
+  if (approved) findings.push(...lagging(root, spec, config, parents, touched, text));
+  // The commits that a merge commit brings into the current branch are one range of git's history for each merged branch.
+  if (env && merged.length) findings.push(...await unmarkedCommits(root, "merge", merged.map((ref) => ({ range: [ref, "--not", first!], entries: config.strict.length }))));
+  else if (env) findings.push(...await unmarkedChange(root, env, strict, async (parent) => changesCode(root, spec, config, parents[0]!.commit, parent)));
   return findings;
 }
 
@@ -119,66 +123,52 @@ function changesCode(root: string, spec: Specification, config: Config, commit: 
 }
 
 /**
- * The commits that a merge commit brings into the current branch: one range of git's history for each merged branch. Git lists the last commit
- * of each merged branch in the file `MERGE_HEAD`. Where the commit being made replaces a merge commit, that file does not exist, and the last
- * commits of the merged branches are the parents of the replaced commit other than the first.
+ * The parents of the commit being made: the last commit and, in a merge, the last commit of each merged branch. Git lists the last commits of the
+ * merged branches in the file `MERGE_HEAD`. A commit that `git commit --amend` makes has the parents of the commit that it replaces. Only `env`, the
+ * environment of the git hook, shows whether a commit is made in this way.
  */
-function mergedCommits(root: string): string[][] {
+function parentsOf(root: string, env?: NodeJS.ProcessEnv): string[] {
   const file = resolve(root, git(root, "rev-parse", "--git-path", "MERGE_HEAD").out.trim());
-  if (existsSync(file)) return readFileSync(file, "utf8").split("\n").filter(Boolean).map((merged) => [merged, "--not", "HEAD"]);
-  const parents = git(root, "rev-list", "--parents", "-n", "1", "HEAD").out.trim().split(" ").slice(1);
-  return parents.slice(1).map((merged) => [merged, "--not", parents[0]!]);
-}
-
-/** The specification as a commit holds it, each node with the approval that `sheriff reindex` would move into it (s-gb8s9657a65hqmv). */
-function stateAt(root: string, ref: string): { spec: Specification | null } {
-  return { spec: parentSpecification(root, ref) };
+  const merged = existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : [];
+  if (merged.length || !env || !amending(root, env)) return ["HEAD", ...merged];
+  const replaced = git(root, "rev-list", "--parents", "-n", "1", "HEAD").out.trim().split(" ").slice(1);
+  // The first commit of a repository has no parent, so `HEAD~1` names no commit there, and the commit is compared with an empty repository.
+  return replaced.length ? replaced : ["HEAD~1"];
 }
 
 /**
- * The approved rules whose tests or code lag behind them after the commit (s-txbwsthdqhvyzd2), each refused unless a trailer of
- * the message says that its implementation needs no change (s-7gab4ptjt2khfr5). The tests lag where the commit changes the rule's
- * approved wording, tests were bound to it before, and the commit touches none of them. The code lags where the commit changes the
- * wording or touches the rule's tests, code was bound to it before, and the commit touches none of that code. Code and tests count
- * through chains of `implements` links. In a merge, the wording counts as changed only where it differs from every parent's.
+ * The approved rules whose tests or code lag behind them after the commit (s-txbwsthdqhvyzd2). The commit is refused for each of them unless a
+ * trailer in the message says that the rule's implementation needs no change (s-7gab4ptjt2khfr5). The tests lag where the commit changes the
+ * rule's approved wording, tests were bound to it before, and the commit touches no test that is bound to it before or after the commit. The code lags
+ * where the commit changes the wording or touches the rule's tests, code was bound to it before, and the commit touches no code that is bound to it
+ * before or after the commit. Code and tests that are bound to the rule through chains of `implements` links count too. In a merge commit, the
+ * wording counts as changed only where it differs from every parent's, and code and tests count as bound before the commit where any parent binds
+ * them.
  */
-function lagging(root: string, spec: Specification, commit: Commit, text: string): Finding[] {
-  const merging = git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD").ok;
-  const parent = stateAt(root, "HEAD");
-  const parents = merging ? [parent, stateAt(root, "MERGE_HEAD")] : [parent];
+function lagging(root: string, spec: Specification, config: Config, parents: Parent[], touched: Touched[], text: string): Finding[] {
   const isRule = ruleKinds(root);
-  // The rules whose tests or code the commit adds, changes or removes, read from the specification after the commit and from that of
-  // its parent.
+  const kept = new Set(trackedFiles(root));
+  // The rules to which the tests or the code that the commit adds, changes or removes are bound, after the commit or in a parent.
   const tests = new Set<string>();
   const code = new Set<string>();
-  const touch = (into: Set<string>, tags: Tag[], state: Specification | null) => {
-    for (const t of tags) if (t.sid) for (const r of implemented(state ?? spec, t.sid)) into.add(r);
-  };
-  for (const file of commit.testFiles) for (const t of file.tests) {
-    if (!commit.changedTests.get(file.path)?.has(t.name)) continue;
-    touch(tests, t.sid ? [{ line: t.at, sid: t.sid }] : [], spec);
-    touch(tests, commit.earlier.get(`test:${file.path}::${t.name}`) ?? [], parent.spec);
+  for (const unit of touched) {
+    const bind = (tags: Tag[], state: Specification | null) => {
+      for (const tag of tags) if (tag.sid) for (const rule of implemented(state ?? spec, tag.sid)) (unit.test ? tests : code).add(rule);
+    };
+    bind(unit.now, spec);
+    unit.was.forEach((tags, i) => bind(tags, parents[i]!.spec));
   }
-  for (const file of commit.codeFiles) {
-    for (const s of commit.changedSymbols.get(file.path) ?? []) {
-      touch(code, s.tags, spec);
-      touch(code, commit.earlier.get(s) ?? [], parent.spec);
-    }
-    if (commit.changedFiles.has(file.path)) {
-      touch(code, file.fileTags, spec);
-      touch(code, commit.earlier.get(`file:${file.path}`) ?? [], parent.spec);
-    }
-  }
-  for (const r of commit.removed) touch(r.kind === "test" ? tests : code, r.tags, parent.spec);
-  // Bound before the commit: the lists of the rule and of the nodes that implement it, as the parent holds them.
-  const before = (sid: string, list: "code" | "tests") => Boolean(parent.spec) && [...implementing(parent.spec!, sid)].some((s) => {
-    const meta = parent.spec!.nodes.get(s)?.node.meta as { code?: unknown[]; tests?: unknown[] } | undefined;
-    return Boolean(meta?.[list]?.length);
-  });
+  // Bound before the commit: the lists of the rule and of the nodes that implement it, as a parent holds them. These lists also name the project's
+  // own tools and their tests, which are no part of the system's code (s-hheus6f395ynqvc).
+  const before = (sid: string, list: "code" | "tests") => parents.some(({ spec: was }) => was && [...implementing(was, sid)].some((s) => {
+    const meta = was.nodes.get(s)?.node.meta as { code?: Array<{ file: string }>; tests?: string[] } | undefined;
+    const paths = list === "code" ? meta?.code?.map((c) => c.file) : meta?.tests?.map((t) => t.split("::")[0]!);
+    return Boolean(paths?.some((path) => readsAs(config, path) === list));
+  }));
   const stated = noChangeTrailers(root, text);
   const found: Finding[] = [];
   for (const [sid, { node, file, cell }] of spec.nodes) {
-    if (node.status !== "approved" || !isRule(node.kind) || stated.has(sid)) continue;
+    if (!kept.has(file.path) || node.status !== "approved" || !isRule(node.kind) || stated.has(sid)) continue;
     const now = fingerprint(node, cell);
     // The approved wording counts as changed where, for each parent, it differs from the last approval that the parent records for the rule.
     const reworded = parents.every(({ spec: was }) => {

@@ -220,6 +220,36 @@ test("@spec s-7yxhhxff68hbedh refuses a commit that changes, unticks or removes 
   }
 });
 
+test("@spec s-7yxhhxff68hbedh tells the steps apart by their titles, and names each step that was marked as done before the commit and that the commit changes", async () => {
+  const root = planned(task(ticked(A, B) + open(C)));
+  // A step that was marked as done keeps its mark when its place in the file or its text changes, so only C is newly marked.
+  put(root, TASK, task(ticked(C, B, A)));
+  assert.deepEqual(await refused(root), []);
+  put(root, TASK, task(ticked(A) + step(B, { done: true, what: "Another text." }) + ticked(C)));
+  const one = await refused(root);
+  assert.equal(one.length, 1, one.join("\n"));
+  assert.match(one[0]!, /"Listing the states\.".*changed/);
+  const both = task(step(A, { done: true, what: "Another text." }) + open(B, C));
+  put(root, TASK, both);
+  const two = await refused(root);
+  assert.equal(two.length, 2, two.join("\n"));
+  assert.match(two[0]!, /"Opening an account\.".*changed/);
+  assert.match(two[1]!, /"Listing the states\.".*no longer marked as done/);
+  // Under a new title, a ticked step is a newly marked one, and the step with the old title is removed.
+  put(root, TASK, task(ticked(A, "Listing all the states.", C)));
+  const retitled = (await refused(root)).join("\n");
+  assert.match(retitled, /marks 2 steps.*"Listing all the states\.".*"Closing an account\."/);
+  assert.match(retitled, /"Listing the states\.".*removed/);
+});
+
+test("@spec s-7yxhhxff68hbedh compares the task file with the one in the commit's parent, even if an earlier commit deleted a task file with the same title", async () => {
+  const root = deleted(task(ticked(A) + open(B, C)));
+  put(root, TASK, task(ticked(A, B) + open(C)));
+  commitAll(root, "one more step");
+  put(root, TASK, task(ticked(A, B, C)));
+  assert.deepEqual(await refused(root), []);
+});
+
 test("@spec s-7yxhhxff68hbedh accepts a commit that deletes the task file", async () => {
   const root = planned(task(ticked(A)));
   rmSync(join(root, TASK));

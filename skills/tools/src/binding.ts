@@ -41,6 +41,11 @@ export interface Commit {
    * name, its first line in the parent and its SpecTags.
    */
   removed: Array<{ path: string; key: string; kind: Unit["kind"]; name: string; line: number; tags: Tag[] }>;
+  /**
+   * Each symbol, each test and each file's own code that the commit adds, changes or removes, by its kind, its file and its key. `now` contains
+   * its SpecTags as the commit leaves them, and `was` contains its SpecTags in the parent.
+   */
+  touched: Map<string, { kind: Unit["kind"]; now: Tag[]; was: Tag[] }>;
   /** The lines that the commit adds to each file, as git shows them. */
   addedLines: Map<string, Set<number>>;
   /** The SpecTags in the commit's parent of each unit that the commit changes, by its symbol, or by `test:` or `file:`, its path and its name. */
@@ -72,7 +77,7 @@ export async function readCommit(root: string, config: Config, spec = loadSpecif
   const now = new Map([...codeFiles, ...testFiles].map((f) => [f.path, f]));
   const changed = changes(root, parent);
   const compared = changed.filter((c) => reads(c.path) !== null).map((c) => ({ path: c.path, before: c.before ?? c.path }));
-  const commit: Commit = { codeFiles, testFiles, changedSymbols: new Map(), changedTests: new Map(), changedFiles: new Set(), removed: [], addedLines: new Map(), earlier: new Map(), changedEntries: new Set(), changedBeyondTags: new Set(), changedComments: new Map() };
+  const commit: Commit = { codeFiles, testFiles, changedSymbols: new Map(), changedTests: new Map(), changedFiles: new Set(), removed: [], touched: new Map(), addedLines: new Map(), earlier: new Map(), changedEntries: new Set(), changedBeyondTags: new Set(), changedComments: new Map() };
   for (const c of changed) commit.addedLines.set(c.path, new Set(c.added.map((l) => l.line)));
   const entry = (tags: Tag[] | undefined) => (tags ?? []).map(tagText).sort().join("\n");
   for (const path of new Set([...bindings.entries.keys(), ...parentBindings.entries.keys()])) {
@@ -103,6 +108,8 @@ export async function readCommit(root: string, config: Config, spec = loadSpecif
       else if (u.test) tests.add(u.test.name);
       else commit.changedFiles.add(c.path);
     }
+    for (const u of [...added, ...changed]) commit.touched.set(`${u.kind}:${c.path}:${u.key}`, { kind: u.kind, now: u.tags, was: u.was?.tags ?? [] });
+    for (const u of removed) commit.touched.set(`${u.kind}:${c.path}:${u.key}`, { kind: u.kind, now: [], was: u.tags });
     for (const u of changed) commit.earlier.set(u.symbol ?? (u.test ? `test:${c.path}::${u.test.name}` : `file:${c.path}`), u.was?.tags ?? []);
     commit.changedSymbols.set(c.path, symbols);
     commit.changedTests.set(c.path, tests);
